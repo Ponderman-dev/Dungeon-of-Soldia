@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
 import { drawWindow, drawCursor, drawRarityFrame, rarityShine, tintFrame } from '../entities/uiKit.js';
-import Character from '../entities/Character.js';
+import Character, { headPortrait } from '../entities/Character.js';
 import itemTypes from '../data/itemTypes.json';
 import rarities from '../data/rarities.json';
 import { canReceive } from '../systems/items.js';
@@ -381,8 +381,8 @@ export default class RewardScene extends Phaser.Scene {
       const g = this.track(this.add.graphics());
       const HC = tintFrame(hero.def.color || '0x8a8a9a'); // each hero's row + skill boxes wear the hero's own colour (user)
       drawRarityFrame(g, PAD, y, CARD_W, rowH - 10, HC);
-      const ch = new Character(this, PAD + 30, y + TOP - 2, hero.def);
-      ch.setScale(2).setAlpha(hero.alive ? 1 : 0.35);
+      const ch = headPortrait(this, hero.def, PAD + 32, y + TOP / 2 + 2, 3); // the hero's head only (user)
+      ch.setAlpha(hero.alive ? 1 : 0.35);
       this.track(ch);
       this.text(PAD + 60, y + 16, hero.name, 17, UI.text, true).setAlpha(hero.alive ? 1 : 0.5);
       const bw = CARD_W - 24;
@@ -435,7 +435,7 @@ export default class RewardScene extends Phaser.Scene {
     const y = this.btnY;
     drawWindow(g, PAD, y, CARD_W, BTN_H, { line: t ? UI.line : COLORS.dim });
     const name = t && this.payload.state.skillDefs[t.hero.skills[t.idx].id].name;
-    this.buttonText.setText(t ? (t.fit === 'replace' ? 'Choose what it replaces' : `Write it into ${name}`) : 'Pick a skill').setColor(t ? UI.text : UI.dim);
+    this.buttonText.setText(t ? (t.fit === 'replace' ? 'Choose what it replaces' : `Enhance ${name}`) : 'Pick a skill').setColor(t ? UI.text : UI.dim);
     // A long label wraps onto 2 lines at the big size (user 2026-12-04: the small size was too small to read).
     this.buttonText.setFontSize(16).setLineSpacing(4).setAlign('center').setWordWrapWidth(CARD_W - 64, true);
     if (t) drawCursor(g, Math.round(GAME_WIDTH / 2 - this.buttonText.width / 2 - 18), y + BTN_H / 2); // the ▶ cursor: ready to confirm

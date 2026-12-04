@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
 import { drawWindow, uiText, sceneFade, sceneFadeIn, pageBackdrop } from '../entities/uiKit.js';
-import Character from '../entities/Character.js';
+import { headPortrait } from '../entities/Character.js';
 import { floorCrop } from '../entities/floorTexture.js';
 import { itemIconKey } from '../entities/itemIconTexture.js';
 import G from '../data/gameOver.json';
@@ -165,7 +165,7 @@ export default class GameOverScene extends Phaser.Scene {
     page.add(drawWindow(this.add.graphics(), x, y, W, hh));
     const px = x + pad, py = y + pad, ps = P.portrait;
     page.add(floorCrop(this, dungeons.A.tileColors[0], 200, px, py, ps, ps));
-    page.add(this.headPortrait(def, px + ps / 2, py + ps / 2, P.headScale));
+    page.add(headPortrait(this, def, px + ps / 2, py + ps / 2, P.headScale));
     page.add(this.add.graphics().fillStyle(hex(col), 1).fillRect(px, py + ps, ps, P.colorBarH));
     const tx = x + P.textX;
     this.text(page, tx, y + P.nameY, h.name.toUpperCase(), 'normal', UI.gold);
@@ -189,15 +189,6 @@ export default class GameOverScene extends Phaser.Scene {
       const n = (h.copies && h.copies[id]) || 1;
       if (n > 1) page.add(copiesText(this, ix + 22, jy + 22, n, 8));
     });
-  }
-
-  // Only the hero's head (the other parts hidden), centred on (cx, cy).
-  headPortrait(def, cx, cy, scale) {
-    const head = def.parts.head || Object.values(def.parts)[0];
-    const ch = new Character(this, cx - head.x * scale, cy - head.y * scale, def).setScale(scale);
-    const keep = ch.parts.head || Object.values(ch.parts)[0];
-    for (const part of Object.values(ch.parts)) if (part !== keep) part.image.setVisible(false);
-    return ch;
   }
 
   // BOSSES BEATEN (name, floor, time) in columns, NEXT: FLOOR N on the right.

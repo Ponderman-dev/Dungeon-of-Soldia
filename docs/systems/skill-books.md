@@ -105,3 +105,5 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   size, '0/3 stats 0/2 mods' under it, skill icon on the right); was 2 half-width boxes with 8px names. The confirm
   button's long label ('Write it into Arrow Rain') wraps to 2 big lines instead of dropping to 8px. Reward sheet BACK
   button 84x28 / 8px -> 100x40 / 16px (every step). RewardScene `showSkillPick()`, `backButton()`, `drawBookButton()`.
+  Then (user, same day): the row shows the hero's HEAD only (`headPortrait()` in Character.js, shared with the game
+  over cards), and the confirm label reads 'Enhance <skill>' (was 'Write it into <skill>').

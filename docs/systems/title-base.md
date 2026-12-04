@@ -216,6 +216,8 @@ Next ideas: the user's drawn logo (Studio), real screens behind the NPCs, settin
   they never touch), items with copies (an extra icon row grows the card; too long = smaller steps, then the share bar
   is dropped); BOSSES BEATEN (name, floor, time; NEXT: FLOOR N); run code; CAMP / TRY AGAIN 64px tall. Spare room is
   spread over the gaps. All numbers in `gameOver.json`.
+  COPY (user, 2026-12-04): a COPY button beside "RUN <code>" (`drawCode()`, `systems/clipboard.js copyText()`:
+  clipboard API, else the hidden-textarea copy); shows COPIED! (or FAILED) for `code.doneMs`.
   COPIES (user, 2026-11-28): the summary keeps `copies` (id -> n) per hero and per item; a white number on the icon
   (2+ copies only, like the reward screen) on the hero card and the ITEMS page; "Held by Knight x2, Cleric."
   RUN CODE (user, 2026-11-28): every run gets `SOL-XXXX-XXXX-XXXX` (`runStats.makeRunCode()`, crypto random, 31^12

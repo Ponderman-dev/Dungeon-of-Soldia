@@ -10,7 +10,7 @@
   "hero": { "h": 146, "portrait": 56, "headScale": 5, "colorBarH": 4, "textX": 80, "nameY": 14, "fellY": 40,
     "statsY": 80, "valueDy": 12, "statX": [0, 88, 170, 240], "itemsY": 120, "iconStep": 24, "extraRowH": 24 },
   "bosses": { "h": 54, "labelY": 9, "rowY": 26, "rowH": 13, "cols": 2 },
-  "code": { "dy": 10 },
+  "code": { "h": 26, "gap": 10, "btnW": 72, "space": 10, "doneMs": 1500 },
   "bottom": { "h": 64, "gap": 12, "margin": 24 },
   "bg": "0x0c0b10"
 }

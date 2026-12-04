@@ -10,6 +10,7 @@ import items from '../data/items.json';
 import dungeons from '../data/dungeons.json';
 import { clockText } from '../systems/runStats.js';
 import * as sfx from '../audio/sfx.js';
+import { copyText } from '../systems/clipboard.js';
 
 // The game-over summary (docs/systems/title-base.md), after the defeat screen's CONTINUE. ONE page, layout C 'HERO
 // ROWS' (user's pick 2026-12-04): run card, damage-share bar, a card per hero (head portrait, fell to, 4 stats, items
@@ -76,8 +77,8 @@ export default class GameOverScene extends Phaser.Scene {
     const B = G.bottom, by = GAME_HEIGHT - B.margin - B.h, bw = (W - B.gap) / 2;
     this.button(page, x, by, bw, B.h, 'CAMP', () => this.leave('Base', { fromTitle: true }));
     this.button(page, x + bw + B.gap, by, bw, B.h, 'TRY AGAIN', () => this.leave('Squad', { lastRun: this.lastRun }), 'filled');
-    const codeY = by - G.code.dy - 8;
-    if (S.code) this.text(page, cx, codeY, `RUN ${S.code}`, 'small', UI.dim).setOrigin(0.5, 0);
+    const codeY = by - G.code.gap - G.code.h;
+    if (S.code) this.drawCode(page, codeY);
     // Hero card heights: one more icon row per row of items past the first (smaller steps first if it would not fit).
     const top = G.run.y + G.run.h, room = codeY - 8 - top;
     const layoutFor = (step) => {
@@ -101,6 +102,30 @@ export default class GameOverScene extends Phaser.Scene {
       y += L.hs[i] + gap;
     });
     this.drawBosses(page, y);
+  }
+
+  // RUN <code> with a COPY button beside it (centred together); the button says COPIED! for a moment.
+  drawCode(page, y) {
+    const C = G.code, cx = GAME_WIDTH / 2, code = this.summary.code;
+    const label = this.text(page, 0, y + C.h / 2, `RUN ${code}`, 'small', UI.text).setOrigin(0, 0.5);
+    const left = Math.round(cx - (label.width + C.space + C.btnW) / 2), bx = left + label.width + C.space;
+    label.setX(left);
+    const g = this.add.graphics();
+    const btn = this.text(page, bx + C.btnW / 2, y + C.h / 2, 'COPY', 'small', UI.text).setOrigin(0.5);
+    page.addAt(g, page.list.indexOf(btn));
+    const draw = (line) => g.clear() && drawWindow(g, bx, y, C.btnW, C.h, { line });
+    draw(UI.line);
+    // A finger-sized tap area round the small button.
+    const zone = this.add.zone(bx - 8, y - 10, C.btnW + 16, C.h + 20).setOrigin(0).setInteractive({ useHandCursor: true });
+    page.add(zone);
+    zone.onPress(async () => {
+      if (this.leaving) return; // (onPress already plays the tap)
+      const ok = await copyText(code);
+      if (!btn.active) return; // left the screen meanwhile
+      btn.setText(ok ? 'COPIED!' : 'FAILED').setColor(ok ? UI.green : UI.red);
+      draw(gold());
+      this.time.delayedCall(C.doneMs, () => { if (btn.active) { btn.setText('COPY').setColor(UI.text); draw(UI.line); } });
+    });
   }
 
   // FLOOR / TIME / KILLS, then NEW BEST! (old N) or the best floor.

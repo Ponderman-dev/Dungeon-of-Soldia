@@ -11,6 +11,7 @@ import items from '../data/items.json';
 import dungeons from '../data/dungeons.json';
 import { clockText } from '../systems/runStats.js';
 import * as sfx from '../audio/sfx.js';
+import { gameOverLayouts } from './gameOverLayouts.js';
 
 // The game-over summary (docs/systems/title-base.md section 5, user's pick B), after the defeat screen's CONTINUE.
 // Page 1: the run (floor, time, kills, NEW BEST!), the 3 heroes on the dungeon floor (tap one = gold outline + bigger)
@@ -34,6 +35,7 @@ export default class GameOverScene extends Phaser.Scene {
   init(data) {
     this.summary = data.summary;
     this.lastRun = data.lastRun;
+    this.layout = data.layout || null; // MOCKUP A / B / C (gameOverLayouts.js)
     this.picked = 0;
     this.leaving = false;
   }
@@ -71,6 +73,7 @@ export default class GameOverScene extends Phaser.Scene {
   // ---- page 1: the run ---------------------------------------------------------------------------
 
   showSummary() {
+    if (this.layout && this[`layout${this.layout}`]) return this[`layout${this.layout}`](this.newPage());
     const S = this.summary, page = this.newPage(), x = G.side, cx = GAME_WIDTH / 2;
     this.text(page, cx, G.title.y, G.title.text, 'big', UI.red).setOrigin(0.5, 0);
     // The run card: FLOOR / TIME / KILLS, then NEW BEST! (gold tag) or the best floor so far.
@@ -245,3 +248,5 @@ export default class GameOverScene extends Phaser.Scene {
     sceneFade(this, key, data);
   }
 }
+
+Object.assign(GameOverScene.prototype, gameOverLayouts);

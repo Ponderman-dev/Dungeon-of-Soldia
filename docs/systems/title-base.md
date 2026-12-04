@@ -208,6 +208,14 @@ Next ideas: the user's drawn logo (Studio), real screens behind the NPCs, settin
   (newRunStats at Battle create, countEvents in showEvents, finishRun in onLoss). BattleState events now carry who did
   it: heal `by` (skill/item heals that name a healer, else the healed hero), dot `shares` (uid -> part of the tick).
   Minions count for their holder; slow regen is not counted as healing. Test: run-stats.test.mjs.
+  REWORK (user, 2026-12-04: 'hard to compare heroes, info hidden on pages, big empty gap'; mockups A columns / B
+  scoreboard / C hero rows, user picked C 'neater, head only, bigger buttons'): ONE page, no BOSSES / ITEMS pages, no hero
+  picking. Run card; DAMAGE SHARE bar in the heroes' colours (`heroColors`, % under each part); a card per hero: HEAD-only
+  portrait (`headPortrait()`: a Character with every part but the head hidden) on a floor tile with the colour bar,
+  name, 'Fell on floor N to <KILLER>', DAMAGE / HEALING / KILLS / TAKEN in 4 columns (`statX`; 1000+ shown as 1.8K so
+  they never touch), items with copies (an extra icon row grows the card; too long = smaller steps, then the share bar
+  is dropped); BOSSES BEATEN (name, floor, time; NEXT: FLOOR N); run code; CAMP / TRY AGAIN 64px tall. Spare room is
+  spread over the gaps. All numbers in `gameOver.json`.
   COPIES (user, 2026-11-28): the summary keeps `copies` (id -> n) per hero and per item; a white number on the icon
   (2+ copies only, like the reward screen) on the hero card and the ITEMS page; "Held by Knight x2, Cleric."
   RUN CODE (user, 2026-11-28): every run gets `SOL-XXXX-XXXX-XXXX` (`runStats.makeRunCode()`, crypto random, 31^12

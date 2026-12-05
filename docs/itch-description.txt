@@ -1,0 +1,36 @@
+Dungeon of Soldia
+
+A pocket-sized auto-battler roguelike for your phone.
+
+Pick a squad of 3 heroes and send them down into the dungeon. Your heroes fight on their own, but you call the shots: tap an enemy to focus it, drag a hero onto an enemy to give an order, and fire each hero's skills at the right moment. Fallen heroes stay fallen, and the run ends when all three are down. How deep can you go?
+
+
+HOW TO PLAY
+- Tap an enemy: your squad focuses it.
+- Drag a hero onto an enemy: that hero goes after it.
+- Tap the floor: your squad walks there together.
+- Tap a skill button when it is ready. Every hero has an attack skill and a support skill. No mana, just cooldowns.
+- After every cleared floor, pick a reward: an item, a skill book or a potion.
+
+
+FEATURES
+- 10 heroes, each with their own skills, a party perk and a passive: the Knight, Berserker, Rogue, Archer, Samurai, Mage, Cleric, Necromage, Warden and Alchemist. Start with 3 and unlock the rest as you play.
+- Over 100 items that stack and combine: burn, poison, chill, chain lightning, shields, summons and much more.
+- Skill books: put pages on your heroes' skills to change what they do. Add poison to every hit, bounce to a second enemy, summon skeletons, grow to giant size...
+- Physical and magic damage (fire, ice, electric, dark). Enemies have weaknesses and resistances, so pick your squad wisely.
+- A boss every 20 floors, each with its own tricks.
+- Elite enemies, a surprise Monster House, and special rooms: treasure, rest fountains, puzzles and the Skill Dealer.
+- A camp to come back to between runs: hero pages with your records, a glossary that fills in as you play, achievements and banners.
+- Hand-made pixel art and a retro RPG soundtrack.
+
+
+GOOD TO KNOW
+- Made for phones in portrait mode. On a computer it works too: use the fullscreen button.
+- Your progress (best floor, unlocked heroes, records) is saved in your browser. Clearing your browser's site data resets it.
+- This is an early playtest build, so things will change often. Check the devlogs for what's new.
+
+
+FEEDBACK
+I'd love to hear from you in the comments: How deep did you get? What took your squad down? Was anything confusing? Which phone and browser did you play on?
+
+Thanks for playing!

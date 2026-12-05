@@ -555,3 +555,13 @@ export default class Character extends Phaser.GameObjects.Container {
     });
   }
 }
+
+// A HEAD-ONLY portrait (game over hero cards, skill book rows): a Character with every part but the head hidden,
+// placed so the head's middle sits on (cx, cy).
+export function headPortrait(scene, def, cx, cy, scale) {
+  const head = def.parts.head || Object.values(def.parts)[0];
+  const ch = new Character(scene, cx - head.x * scale, cy - head.y * scale, def).setScale(scale);
+  const keep = ch.parts.head || Object.values(ch.parts)[0];
+  for (const part of Object.values(ch.parts)) if (part !== keep) part.image.setVisible(false);
+  return ch;
+}

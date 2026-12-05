@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
 import { drawWindow, drawCursor, drawRarityFrame, rarityShine, tintFrame } from '../entities/uiKit.js';
-import Character from '../entities/Character.js';
+import Character, { headPortrait } from '../entities/Character.js';
 import itemTypes from '../data/itemTypes.json';
 import rarities from '../data/rarities.json';
 import { canReceive } from '../systems/items.js';
@@ -33,7 +33,8 @@ const ICON_X = ICON_PAD + ICON_PX / 2; // the icon column's middle
 const TEXT_X = ICON_PAD + ICON_PX + 16;
 const CARD_H = new Map(); // item id -> its card's height (measured once by drawCard) // where a card's text starts (the same gap again right of the icon)
 const DESC_PX = 8; // description text size
-const BACK_W = 84; // the Back pill's width (top right of the sheet)
+const BACK_W = 100; // the Back button's width (top right of the sheet; user 2026-12-04: bigger)
+const BACK_H = 40;
 const TITLE_H = 54; // the step title above the cards
 const BTN_H = 76; // the big confirm button at the bottom (Give / Write it in); user: "needs to be bigger"
 const STAT_LABEL = { attack: 'ATK', health: 'HP', defense: 'DEF', resist: 'RES', evasion: 'EVA', crit: 'CRIT', attackEfficiency: 'SPD' };
@@ -283,10 +284,10 @@ export default class RewardScene extends Phaser.Scene {
     const bw = BACK_W;
     const bx = GAME_WIDTH - PAD - bw;
     const bb = this.track(this.add.graphics());
-    const by = this.top + 10; // in the top row, beside FLOOR N CLEARED
-    drawWindow(bb, bx, by, bw, 28);
-    this.text(bx + bw / 2, by + 14, 'Back', 8, UI.text).setOrigin(0.5);
-    this.track(this.add.zone(bx + bw / 2, by + 14, bw + 10, 40).setInteractive()).onPress(() => { sfx.play('tap'); onTap(); });
+    const by = this.top + 6; // in the top row, beside FLOOR N CLEARED
+    drawWindow(bb, bx, by, bw, BACK_H);
+    this.text(bx + bw / 2, by + BACK_H / 2, 'Back', 16, UI.text).setOrigin(0.5);
+    this.track(this.add.zone(bx + bw / 2, by + BACK_H / 2, bw + 10, BACK_H + 8).setInteractive()).onPress(() => { sfx.play('tap'); onTap(); });
   }
 
   // Page card sizes: normal, or COMPACT when a book shows more than 3 pages (the Skill Dealer's 5) so all fit.
@@ -364,7 +365,9 @@ export default class RewardScene extends Phaser.Scene {
     this.target = null;
     const heroes = this.payload.state.heroes;
     const sumText = `${page.name}: ${page.text}`;
-    const rowH = 132; // one hero row (its two skill buttons)
+    // One hero row: the hero + name on top, then its two skills as FULL-WIDTH boxes one under the other (user
+    // 2026-12-04: the boxes were too small; full width = the skill name fits in the big size).
+    const TOP = 50, BOX_H = 62, BOX_GAP = 4, rowH = TOP + 2 * BOX_H + BOX_GAP + 8 + 10;
     const T = this.fitSheet(42 + this.measure(sumText, 13, CARD_W) + 12 + rowH * heroes.length + 4 + BTN_H + 14) + HEAD - 6;
     this.backButton(() => this.showPages());
     this.text(PAD, T, 'Which skill?', 26, UI.text, true);
@@ -372,20 +375,20 @@ export default class RewardScene extends Phaser.Scene {
     const limits = this.payload.state.rules.books || {};
     const skillDefs = this.payload.state.skillDefs;
     let y = T + 42 + sum.height;
-    const bh = rowH - 10 - 40; // a skill button's height
+    const bh = BOX_H;
     this.skillButtons = [];
     for (const hero of heroes) {
       const g = this.track(this.add.graphics());
       const HC = tintFrame(hero.def.color || '0x8a8a9a'); // each hero's row + skill boxes wear the hero's own colour (user)
       drawRarityFrame(g, PAD, y, CARD_W, rowH - 10, HC);
-      const ch = new Character(this, PAD + 36, y + rowH - 26, hero.def);
-      ch.setScale(2.5).setAlpha(hero.alive ? 1 : 0.35);
+      const ch = headPortrait(this, hero.def, PAD + 32, y + TOP / 2 + 2, 3); // the hero's head only (user)
+      ch.setAlpha(hero.alive ? 1 : 0.35);
       this.track(ch);
-      this.text(PAD + 76, y + 10, hero.name, 17, UI.text, true).setAlpha(hero.alive ? 1 : 0.5);
-      const bw = (CARD_W - 76 - 16) / 2;
+      this.text(PAD + 60, y + 16, hero.name, 17, UI.text, true).setAlpha(hero.alive ? 1 : 0.5);
+      const bw = CARD_W - 24;
       hero.skills.forEach((slot, idx) => {
-        const bx = PAD + 76 + idx * (bw + 6);
-        const by = y + 34;
+        const bx = PAD + 12;
+        const by = y + TOP + idx * (BOX_H + BOX_GAP);
         const fit = pageFit(hero, idx, page, limits);
         const usable = fit === 'ok' || fit === 'replace' || fit === 'swap';
         const pages = slot.pages || [];
@@ -401,12 +404,12 @@ export default class RewardScene extends Phaser.Scene {
         };
         btn.paint(false);
         const IN = 12; // the text's gap from the box's frame (user: neater)
-        this.fitText(bx + IN, by + IN - 2, skillDefs[slot.id].name, 13, usable ? UI.text : MUTE, bw - 2 * IN, 34, true);
+        this.fitText(bx + IN, by + 10, skillDefs[slot.id].name, 17, usable ? UI.text : MUTE, bw - 2 * IN - 40, 28, true); // big name, one line
         const note = fit === 'dead' ? 'Fallen' : fit === 'full' ? 'Stat pages full' : fit === 'duplicate' ? 'Already has it' : fit === 'wrongSkill' ? 'Not this skill' : fit === 'replace' ? 'Full: replaces one' : fit === 'swap' ? `Swaps ${groupMate(slot.pages, page).name}` : `${stats}${limits.maxStatPages != null ? '/' + limits.maxStatPages : ''} stats\n${mods}${limits.modifierSlots != null ? '/' + limits.modifierSlots : ''} mods`;
         // The skill's own pixel icon (skillIcons.json, at the battle HUD's 2x) in the bottom-right corner (user, session 54)
         const iconKey = skillIconKey(this, slot.id), ICON = 32;
-        if (iconKey) this.track(this.add.image(bx + bw - IN - ICON / 2 + 2, by + bh - IN - ICON / 2 + 4, iconKey).setScale(2).setAlpha(usable ? 1 : 0.4));
-        this.fitText(bx + IN, by + bh - 30 - IN + 6, note, 11, fit === 'replace' || fit === 'swap' ? '#ffd9a0' : MUTE, bw - 2 * IN - (iconKey ? ICON + 2 : 0), 26); // shrinks to stay inside the box
+        if (iconKey) this.track(this.add.image(bx + bw - IN - ICON / 2 + 2, by + bh / 2, iconKey).setScale(2).setAlpha(usable ? 1 : 0.4));
+        this.fitText(bx + IN, by + 42, note.replace('\n', '   '), 11, fit === 'replace' || fit === 'swap' ? '#ffd9a0' : MUTE, bw - 2 * IN - (iconKey ? ICON + 2 : 0), 26); // shrinks to stay inside the box
         if (usable) this.track(this.add.zone(bx + bw / 2, by + bh / 2, bw, bh).setInteractive()).onPress(() => this.selectSkill(btn));
         this.skillButtons.push(btn);
       });
@@ -432,8 +435,9 @@ export default class RewardScene extends Phaser.Scene {
     const y = this.btnY;
     drawWindow(g, PAD, y, CARD_W, BTN_H, { line: t ? UI.line : COLORS.dim });
     const name = t && this.payload.state.skillDefs[t.hero.skills[t.idx].id].name;
-    this.buttonText.setText(t ? (t.fit === 'replace' ? 'Choose what it replaces' : `Write it into ${name}`) : 'Pick a skill').setColor(t ? UI.text : UI.dim);
-    this.buttonText.setFontSize(this.buttonText.setFontSize(16).width > CARD_W - 48 ? 8 : 16); // long labels drop to the small size
+    this.buttonText.setText(t ? (t.fit === 'replace' ? 'Choose what it replaces' : `Enhance ${name}`) : 'Pick a skill').setColor(t ? UI.text : UI.dim);
+    // A long label wraps onto 2 lines at the big size (user 2026-12-04: the small size was too small to read).
+    this.buttonText.setFontSize(16).setLineSpacing(4).setAlign('center').setWordWrapWidth(CARD_W - 64, true);
     if (t) drawCursor(g, Math.round(GAME_WIDTH / 2 - this.buttonText.width / 2 - 18), y + BTN_H / 2); // the ▶ cursor: ready to confirm
   }
 

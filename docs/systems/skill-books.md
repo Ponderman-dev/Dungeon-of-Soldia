@@ -100,3 +100,10 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   Then (user: options 1 + 2): MEND has NO cooldown cost and works on ANY skill (attack too): pageruns 12 Mend +6.2,
   Greater Mend +7.7, Second Wind +1.1 (Second Wind = a smaller Mend now: open question for the user).
   SECOND WIND PAGE REMOVED (user, session 59: 'ditch it'; it was a smaller Mend). Page + icon deleted; the Second Wind FLASK item is a different thing and stays.
+- BIGGER BUTTONS (user, 2026-12-04: 'buttons too small' on the skill book): 'Which skill?' = per hero a top line (hero
+  at 2x + name), then its 2 skills as FULL-WIDTH boxes one under the other (62px tall, skill name at the big 16px
+  size, '0/3 stats 0/2 mods' under it, skill icon on the right); was 2 half-width boxes with 8px names. The confirm
+  button's long label ('Write it into Arrow Rain') wraps to 2 big lines instead of dropping to 8px. Reward sheet BACK
+  button 84x28 / 8px -> 100x40 / 16px (every step). RewardScene `showSkillPick()`, `backButton()`, `drawBookButton()`.
+  Then (user, same day): the row shows the hero's HEAD only (`headPortrait()` in Character.js, shared with the game
+  over cards), and the confirm label reads 'Enhance <skill>' (was 'Write it into <skill>').

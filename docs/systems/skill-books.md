@@ -114,3 +114,8 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
     Kept apart from the Chain Spark page (a small jump AFTER the normal cast).
   Build order idea: Nova + Frost Lance first (sets up the spell group), then the three legendaries one by one.
   Numbers are first drafts: run `pageruns.mjs` after building.
+- **CURSED BOOKS / FORBIDDEN LIBRARY (PLANNED, not built; user decisions):** a new special room (6th kind) with ONE
+  cursed book on an altar: take it or walk away. The card text is '???' but the book's OWN ICON is shown from the
+  start (players learn icons). Taking it reveals the boost + price right away. A curse is NEVER removed for the run.
+  Some cursed books SWAP a hero's skill. The book list itself is still to be designed with the user. The 7 Spell Pages
+  (Nova, Frost Lance, Blink Strike, Triple Fireball, Chain Lightning, Soul Drain, Dark Tornado) stay NORMAL pages.

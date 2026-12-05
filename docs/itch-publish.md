@@ -34,7 +34,10 @@ On itch.io: your profile menu -> **Upload new project**.
    old one), keep "played in the browser" ticked, Save.
 4. Optional: post a devlog (itch.io Devlog tab). Drafts live in `docs/devlog/` (one file per update).
 
-## What playtesters will see (current build, 0.2.1)
+## What playtesters will see (current build, 0.2.3)
+- 0.2.3: new GAME OVER screen (one page: damage share, a card per hero with head portrait, stats, items with copies,
+  bosses, a RUN CODE with a COPY button), Knight's Challenge 200px / 4.5s, bigger skill book buttons ('Enhance <skill>').
+- NOTE (2026-12-05): upload ONLY this zip (one index.html). The project / source zip shows a black screen on itch.
 - 0.2.1: a LOADING bar before the title (no first-visit stutter), smoother page slide-ins, SKILL AIM starts on INSTANT
   (a skill fires at once at the usual target; TAP = tap the enemy too, in Settings > GAME).
 - Title screen (forest from above) -> tap -> the camp, a random unlocked hero walks in.

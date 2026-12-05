@@ -100,3 +100,17 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   Then (user: options 1 + 2): MEND has NO cooldown cost and works on ANY skill (attack too): pageruns 12 Mend +6.2,
   Greater Mend +7.7, Second Wind +1.1 (Second Wind = a smaller Mend now: open question for the user).
   SECOND WIND PAGE REMOVED (user, session 59: 'ditch it'; it was a smaller Mend). Page + icon deleted; the Second Wind FLASK item is a different thing and stays.
+- **SPELL PAGES (PLANNED, not built; user idea, session 'complex skill books'):** a new page family that REPLACES what
+  the skill does (current pages only add to it). Rules: `group: 'spell'` (1 per skill, a new one swaps the old, like
+  inks), `onlyKind: 'attack'`. Rarity MIXED (user): Nova + Frost Lance = RARE; Blink Strike, Triple Fireball, Chain
+  Lightning = LEGENDARY (golden book only). Each needs its own look (skillFx) + pageIcons.json entry.
+  - **Nova:** the skill hits EVERY enemy at 0.6x damage (a downgrade on skills that already hit many: a real choice).
+  - **Frost Lance:** the targeted enemy takes 1.5x and is FROZEN (existing `freeze` status); bosses get a short
+    freeze or a slow instead (to decide when building).
+  - **Blink Strike:** a new TELEPORT move to the enemy with the MOST health, a guaranteed crit at 2x. The hero STAYS
+    there afterwards (user: dramatic; risky for ranged heroes, which is part of the choice).
+  - **Triple Fireball:** 3 fireballs at random enemies, 1.5x each, fire damage; the same enemy can be hit twice.
+  - **Chain Lightning:** the skill becomes a bolt that jumps 4 times, weaker each jump (100/80/60/40%), electric.
+    Kept apart from the Chain Spark page (a small jump AFTER the normal cast).
+  Build order idea: Nova + Frost Lance first (sets up the spell group), then the three legendaries one by one.
+  Numbers are first drafts: run `pageruns.mjs` after building.

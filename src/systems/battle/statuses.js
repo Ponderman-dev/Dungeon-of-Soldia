@@ -27,7 +27,16 @@ export const statusesMethods = {
 
   // A shield was broken: tell the scene, and run its `onBreak` effect if it has one
   // (Bone Ward: bone shards hit every enemy of the holder for damageMultiplier x the caster's attack).
-  breakEffects(unit, broken, events) {
+  breakEffects(unit, broken, events, breaker = null) {
+    // Spiked Aegis SHIELD BREAK SPIKES (user, session 59): when an enemy breaks a shield on the holder, spikes hit THAT
+    // enemy only: `shieldBlast`% of the holder's attack as melee damage + `shieldBlastSpec` (a 1s stun). Once per break,
+    // however many shields broke together. No breaker (damage over time) = no spikes.
+    const sp = unit.side === 'hero' && unit.alive && unit.specials;
+    if (broken.length && sp && sp.shieldBlast && breaker && breaker.alive && breaker.side === 'enemy') {
+      events.push({ type: 'proc', unit, label: 'Spikes!', itemId: 'spiked_aegis', target: breaker });
+      this.strike(unit, breaker, events, { multiplier: sp.shieldBlast / 100, damageType: 'melee', item: true });
+      if (breaker.alive && sp.shieldBlastSpec) this.applyStatus(breaker, sp.shieldBlastSpec, unit, 'spiked_aegis', events);
+    }
     for (const shield of broken) {
       events.push({ type: 'shieldBreak', unit, status: shield });
       if (!shield.onBreak) continue;

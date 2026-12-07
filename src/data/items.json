@@ -873,11 +873,28 @@
     "rarity": "epic",
     "type": "onhit",
     "scope": "self",
-    "description": "Burns from this hero deal +40% damage, and when a Burn ends the enemy explodes for 150% fire damage nearby.",
+    "description": "15% on attack: Burn 3s. Burns from this hero deal +80% damage; when one ends the enemy explodes for 150% fire nearby.",
     "effects": [
       {
+        "proc": "onAttack",
+        "chance": 15,
+        "chancePerExtra": 5,
+        "unique": true,
+        "label": "Burn!",
+        "targets": "target",
+        "apply": [
+          {
+            "status": "burn",
+            "durationMs": 3000,
+            "damageMultiplier": 0.25,
+            "damageType": "fire"
+          }
+        ]
+      },
+      {
         "special": "magmaBurn",
-        "percent": 40
+        "percent": 80,
+        "perExtra": 40
       },
       {
         "special": "eruption",
@@ -887,9 +904,10 @@
       }
     ],
     "dropWeight": 90,
-    "perStack": "+40% burn damage, +75% explosion",
+    "perStack": "+5% Burn chance, +40% burn damage, +75% explosion",
     "provides": [
-      "fire"
+      "fire",
+      "burn"
     ]
   },
   "shatter_hammer": {
@@ -1098,7 +1116,7 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "Shields on this hero are 10% bigger. While it has a shield, melee attackers take 60% of their hit back.",
+    "description": "Shields on this hero are 10% bigger; melee attackers take 60% back while shielded. The enemy that breaks its shield takes 200% damage and is stunned 1s.",
     "effects": [
       {
         "special": "shieldThorns",
@@ -1107,11 +1125,20 @@
       {
         "special": "shieldBonus",
         "percent": 10
+      },
+      {
+        "special": "shieldBlast",
+        "percent": 200,
+        "perExtra": 100,
+        "spec": {
+          "status": "stun",
+          "durationMs": 1000
+        }
       }
     ],
     "dropWeight": 80,
     "needs": "shield",
-    "perStack": "+60% reflected while shielded, +10% shields"
+    "perStack": "+60% reflected, +10% shields, +100% burst damage"
   },
   "provokers_horn": {
     "name": "Provoker's Horn",
@@ -1491,21 +1518,30 @@
     "rarity": "rare",
     "type": "minion",
     "scope": "self",
-    "description": "+1 weak minion allowed. Weak minions attack 25% faster.",
+    "description": "+1 weak minion allowed. 5% on attack: all minions heal 30% and get +40% attack and attack speed for 4s.",
     "effects": [
       {
         "special": "whistleCap",
-        "percent": 1
+        "percent": 1,
+        "unique": true
       },
       {
-        "special": "whistleSpeed",
-        "percent": 25,
-        "perExtra": 10
+        "proc": "onAttack",
+        "chance": 5,
+        "chancePerExtra": 2,
+        "unique": true,
+        "label": "Whistle!",
+        "minionRally": {
+          "healPercent": 30,
+          "attackPercent": 40,
+          "speedPercent": 40,
+          "durationMs": 4000
+        }
       }
     ],
     "dropWeight": 70,
     "needs": "minion",
-    "perStack": "+1 weak minion, +10% speed"
+    "perStack": "+2% whistle chance"
   },
   "grave_dust": {
     "name": "Grave Dust",
@@ -2694,12 +2730,22 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "Every enemy this hero kills heals the OTHER living heroes 10% max health.",
+    "description": "Every enemy this hero kills heals the OTHER living heroes 10% and gives the squad +10% attack for the floor (max +50%).",
     "effects": [
       {
         "special": "conqueror",
         "percent": 10,
         "perExtra": 5
+      },
+      {
+        "special": "conquerAttack",
+        "percent": 10,
+        "unique": true
+      },
+      {
+        "special": "conquerAttackCap",
+        "percent": 50,
+        "unique": true
       }
     ],
     "dropWeight": 90,

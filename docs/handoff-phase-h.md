@@ -9,6 +9,9 @@
   `docs/proposals/art-redraw/` (`pilot.png` = the sheet they saw, `pilot.py` = source + renderer, `pilot-parts.json` =
   parts in game format, styles A / B / C). PICK = C: big heads, tiny bodies, big eyes, flat colour, soft COLOURED
   outline (darkest tone of each colour, not black), almost no detail. One shared 30-colour palette (in pilot.py).
+- KIV (user, same day): 'I like B too': style B 'MOODY CRAWLER' (no outline, hard top-left light, 3-4 tone ramps) is
+  KEPT for later, NOT dropped (maybe a second look / alternate skins; ask before using). Its pilot parts stay in
+  pilot-parts.json. Go on with C.
 - NEXT: redraw the cast in C in batches (heroes first, then enemies, minions, bosses), show each batch, then apply.
   Watch: C changes proportions, so part `x/y/w/h/anchor` are new (replace only those + `art`, keep `idle` / `anims`);
   weapon grips moved (C Goblin club ~3 px lower); CHECK every animation clip in the Studio; the pilot parts were never

@@ -21,12 +21,13 @@ User's sketch + picks (2026-10-21). Flow: Title -> walk into the dungeon -> one 
 - Code: `scenes/TitleScene.js`, `systems/titleArt.js` (skyLayer, twinkleSpots, moonLayers, cloudLayer, canopyLayer),
   `data/title.json`, test `title-art.test.mjs`. Canopy = rows of domed tree tops (round shading, drop shadows, hazier
   far away), mountains + mist on the horizon, a lone tower on the left.
-- LOGO (2026-12-07, 4th design 'chiselled metal'; user rejected a trace, a loose redraw and a rounded type system):
-  after the user's sketch but angular: straight cuts + 45 degree chamfers, every letter bevelled (light top-left, dark
-  bottom-right), ink seams, outer outline, dark 3D drop. Big hooked S (top spike, blade tail), OF in its upper opening,
-  boxy O with slot, L with notch + upward blade, D, i with octagon dot, A (user removed its flag and bolt),
-  DUNGEON silver, centred. `scripts/art/logo-design.py` -> `data/logo.json` rows (one letter per px, colour per letter
-  in title.json `logo.colors.map`); `titleArt.logoLayer` adds outline + drop. 2 screen px per px (390 px wide).
+- LOGO (2026-12-07, 'chiselled metal' after the user's sketch; rejected before: a trace, a loose redraw, a rounded
+  type system): clean SANS letters (user: no serifs, no jaggy parts), edges only at 0 / 45 degrees or a steady 1:4 slope,
+  each letter bevelled (light top-left, dark bottom-right), ink seams, outer outline, dark 3D drop. Big S drop cap with
+  45 degree spikes (top right up, bottom left down), short o with OF ON TOP of it (user), L, D, i with octagon dot, A.
+  DUNGEON silver, right edge lined up with the A (user: it spilled over). Bolt + A flag removed (user).
+  `scripts/art/logo-design.py` -> `data/logo.json` rows (colour per letter in title.json `logo.colors.map`);
+  `titleArt.logoLayer` adds outline + drop. 2 screen px per px.
 - Tap anywhere: UI fades, camera pans + zooms to the tower, fades out, starts 'Base' with { walkIn: true }.
 - Settings (gear, top left) and the camp's NPCs/profile use `comingSoonWindow()` (entities/uiKit.js).
 - Old plan notes for the title (kept for history):

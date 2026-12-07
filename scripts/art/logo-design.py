@@ -62,65 +62,68 @@ def stamp(m, pal, bev=2):
     canvas[m & lt & ~(dk & ~up1)] = light
 
 
-GOLD, FLAG, SILV, BOLT = ('G', 'g', 'h'), ('F', 'f', 'e'), ('S', 's', 't'), ('B', 'b', 'c')
+GOLD, SILV = ('G', 'g', 'h'), ('S', 's', 't')
 CT, BL, ST = 28, 63, 9       # cap top, baseline, stroke of OLDIA
 
-ax = 137
+XH = CT + 11                 # top of the short letters (o, i): OF and the dot sit above them
+GAP = 4                      # space between letters
+# Clean sans letters: no serifs, no notches; only straight edges at 0, 45 degrees or a steady 1:4 slope.
 
-# ---- S: a big angular S (drop cap), barb on its top right, a blade tail to the bottom left
+# ---- S: a big angular S (drop cap) with a 45 degree spike up on the top right and one down on the bottom left
 sx, st = 10, 9
 top = CT - 11
-S = box(sx, top, sx + 36, top + st - 1, 6, bl=False, br=False)                          # top bar
-S |= box(sx + 36 - st + 1, top + 2, sx + 36, top + st + 3, 3, tl=False, tr=False, bl=False)  # top terminal hook
-S |= poly([(sx + 30, top + 1), (sx + 41, top - 9), (sx + 37, top + 6)])                # top spike (sketch)
-S |= box(sx, top + 4, sx + st - 1, CT + 12, 0)                                          # upper left
-S |= box(sx, CT + 8, sx + 36, CT + 8 + st - 1, 5, tl=False, br=False)                   # middle bar
-S |= box(sx + 36 - st + 1, CT + 12, sx + 36, BL - 4, 0)                                 # lower right
-S |= box(sx, BL - st + 1, sx + 36, BL, 6, tl=False, tr=False)                           # bottom bar
-S |= box(sx, BL - st - 3, sx + st - 1, BL - 4, 3, tr=False, br=False, bl=False)          # bottom terminal hook
-S |= poly([(sx + 4, BL - 2), (sx + 6, BL + 1), (sx - 2, BL + 1), (sx - 9, BL + 11), (sx - 4, BL - 3)])  # tail blade
+S = box(sx, top, sx + 36, top + st - 1, 6, tr=False, bl=False, br=False)                # top bar
+S |= box(sx, top, sx + st - 1, CT + 12, 6, tr=False, bl=False, br=False)                # upper left
+S |= box(sx, CT + 8, sx + 36, CT + 8 + st - 1, 4, tl=False, br=False)                   # middle bar
+S |= box(sx + 36 - st + 1, CT + 12, sx + 36, BL, 6, tl=False, tr=False, bl=False)       # lower right
+S |= box(sx, BL - st + 1, sx + 36, BL, 6, tl=False, tr=False, bl=False)                 # bottom bar
+S |= poly([(sx + 27, top), (sx + 37, top - 10), (sx + 37, top)])                        # spike up (sketch)
+S |= poly([(sx + 10, BL + 1), (sx, BL + 11), (sx, BL + 1)])                             # spike down (the tail)
 stamp(S, GOLD)
+x = sx + 37 + GAP + 1
 
-# ---- OF, in the S's upper opening
-oy, oh = top + st + 1, 9
-ox = sx + st + 3
-o = box(ox, oy, ox + 7, oy + oh - 1, 2) & ~box(ox + 3, oy + 3, ox + 4, oy + oh - 4, 0)
-stamp(o, SILV, bev=1); canvas[box(ox + 3, oy + 3, ox + 4, oy + oh - 4, 0)] = 'k'
-fx = ox + 10
-f = box(fx, oy, fx + 2, oy + oh - 1, 0) | box(fx, oy, fx + 7, oy + 2, 1, tl=False, bl=False, br=False) | box(fx, oy + 4, fx + 5, oy + 5, 0)
-stamp(f, SILV, bev=1)
-
-# ---- O: boxy, slot counter
-x = sx + 40
-O = box(x, CT, x + 21, BL, 5)
-Oc = box(x + ST, CT + ST - 1, x + 21 - ST, BL - ST + 1, 1)
+# ---- O: short (same height as the i), a slot counter; OF sits on top of it
+O = box(x, XH, x + 19, BL, 5)
+Oc = box(x + 8, XH + 7, x + 11, BL - 7, 0)
 stamp(O & ~Oc, GOLD)
-x += 22 + 4
-# ---- L: notch on top, foot ending in an upward blade
-L = box(x, CT, x + ST - 1, BL, 2, br=False, bl=False) | box(x, BL - ST + 1, x + 15, BL, 0) | poly([(x + 15, BL - ST + 1), (x + 21, BL - ST - 5), (x + 21, BL + 1), (x + 15, BL + 1)])
-L &= ~poly([(x + 2.5, CT), (x + 6.5, CT), (x + 4.5, CT + 3)])
+ox, oh = x + 1, 9
+o = box(ox, CT, ox + 7, CT + oh - 1, 2)
+oc = box(ox + 3, CT + 3, ox + 4, CT + oh - 4, 0)
+stamp(o & ~oc, SILV, bev=1); canvas[oc] = 'k'
+fx = ox + 10
+f = box(fx, CT, fx + 2, CT + oh - 1, 0) | box(fx, CT, fx + 7, CT + 2, 0) | box(fx, CT + 4, fx + 5, CT + 5, 0)
+stamp(f, SILV, bev=1)
+x += 20 + GAP
+
+# ---- L
+L = box(x, CT, x + ST - 1, BL, 0) | box(x, BL - ST + 1, x + 19, BL, 0)
 stamp(L, GOLD)
-x += 22 + 3
-# ---- D: chamfered bowl
-D = box(x, CT, x + 21, BL, 0, ) & poly([(x, CT), (x + 14, CT), (x + 22, CT + 8), (x + 22, BL + 1 - 8), (x + 14, BL + 1), (x, BL + 1)])
-Dc = poly([(x + ST, CT + ST - 1), (x + 11, CT + ST - 1), (x + 13, CT + ST + 1), (x + 13, BL - ST), (x + 11, BL - ST + 2), (x + ST, BL - ST + 2)])
-D &= ~poly([(x + 2.5, CT), (x + 6.5, CT), (x + 4.5, CT + 3)])
+x += 20 + GAP
+
+# ---- D: 45 degree corners on the bowl
+D = poly([(x, CT), (x + 14, CT), (x + 22, CT + 8), (x + 22, BL + 1 - 8), (x + 14, BL + 1), (x, BL + 1)])
+Dc = poly([(x + ST, CT + ST), (x + 11, CT + ST), (x + 13, CT + ST + 2), (x + 13, BL + 1 - ST - 2), (x + 11, BL + 1 - ST), (x + ST, BL + 1 - ST)])
 stamp(D & ~Dc, GOLD)
-x += 22 + 4
-# ---- i: stem with a notched top, an octagon dot
-I = box(x, CT + 11, x + ST - 1, BL, 2, bl=False, br=False) & ~poly([(x + 2.5, CT + 11), (x + 6.5, CT + 11), (x + 4.5, CT + 14)])
+x += 22 + GAP
+
+# ---- i: short stem, octagon dot on top
+I = box(x, XH, x + ST - 1, BL, 0)
 stamp(I, GOLD)
 dot = box(x, CT, x + ST - 1, CT + 8, 3)
 stamp(dot, GOLD)
-# ---- A
-x = ax
-A = poly([(x + 10, CT), (x + 22, CT), (x + 32, BL + 1), (x + 22, BL + 1), (x + 20, BL - 8), (x + 12, BL - 8), (x + 10, BL + 1), (x, BL + 1)])
-Ac = poly([(x + 15, CT + 10), (x + 17, CT + 10), (x + 19.5, CT + 21), (x + 12.5, CT + 21)])
+x += ST + GAP
+
+# ---- A: legs on a steady 1:4 slope
+ax = x
+A = poly([(x + 9, CT), (x + 22, CT), (x + 31, BL + 1), (x + 22, BL + 1), (x + 20.25, CT + 29), (x + 10.75, CT + 29), (x + 9, BL + 1), (x, BL + 1)])
+Ac = poly([(x + 15.5, CT + 10), (x + 18.5, CT + 22), (x + 12.5, CT + 22)])
 stamp(A & ~Ac, GOLD)
-# ---- DUNGEON: angular small caps, centred over OLDIA
-cw, cg, s4 = 15, 3, 4
+right = x + 31
+
+# ---- DUNGEON: angular small caps over OLDIA, right edge lined up with the A
+cw, cg, s4 = 15, 2, 4
 t0, t1 = 4, 19
-x0 = round((sx + 40 + ax + 32) / 2 - (7 * cw + 6 * cg) / 2)
+x0 = right - (7 * cw + 6 * cg) + 1
 for i, ch in enumerate('DUNGEON'):
     x = x0 + i * (cw + cg)
     if ch == 'D':

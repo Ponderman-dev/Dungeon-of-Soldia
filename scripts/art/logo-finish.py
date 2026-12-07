@@ -121,6 +121,7 @@ def finish(chars, kind, tmap, st, pad=3, lid=None):
     for k, R in (("b", st["big"]), ("s", st["small"])):
         put(side & (sidek == k), R[1]); put(last & (sidek == k), R[0])
     put(side & ~outside, DARK)
+    put(~outside & ~body & ~side, DARK)       # tiny closed holes (a counter's bottom the side does not reach)
 
     # outline: 1 px coloured dark around everything + the ink seams
     allshape = body | side
@@ -179,8 +180,9 @@ def finish(chars, kind, tmap, st, pad=3, lid=None):
         cy = (dy0 + dy1) / 2 + 0.5
         band = rect(bx0, dy0 - 5, bx1, dy1 + 4) & ~poly([(bx1 + 1, dy0 - 5), (bx1 + 1, dy1 + 5), (bx1 - 3.5, cy)]) \
             & ~poly([(bx0, dy0 - 5), (bx0, dy1 + 5), (bx0 + 4.5, cy)])
-        obj(band, BANNER)
-        put(band & ((YY == dy0 - 3) | (YY == dy1 + 2)) & (XX % 2 == 0), BANNER[1])     # stitching
+        BR = st.get("banner_ramp", BANNER)
+        obj(band, BR)
+        put(band & ((YY == dy0 - 3) | (YY == dy1 + 2)) & (XX % 2 == 0), BR[1])     # stitching
         m = letters[:, :, 3] > 0
         img[m] = letters[m]
     return img, ink

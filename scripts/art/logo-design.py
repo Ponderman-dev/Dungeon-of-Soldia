@@ -197,53 +197,43 @@ dot = box(x, CT - 1, x + ST - 1, CT + 5, 2) | box(x + 1, CT, x + ST - 2, CT + 4,
 stamp(dot, GOLD, WORD)
 x += ST + SF + GAP
 
-# ---- a: the d's bowl with a short stem (top right corner cut) and a foot serif to the right
-A = box(x, XH, x + bw, BL, 4, br=False)
-A |= serif(x + bw - ST + 1, x + bw, BL, False, left=False)
-Ac = box(x + 6, XH + 6, x + bw - ST, BL - 6, 0)
+# ---- a: two-storey (user: make the a read as an a): a top arm with a hooked end, an opening on the left, a bowl
+# under it joined to the right stem, a foot serif to the right
+st_x = x + bw - ST + 1
+A = box(x + 2, XH, x + bw, XH + 4, 3, bl=False, br=False)                 # top arm
+A |= box(x + 1, XH + 1, x + 5, XH + 4, 2, tr=False, br=False)             # its hooked end
+A |= box(st_x, XH, x + bw, BL, 3, tl=False, bl=False, br=False)          # right stem
+A |= box(x, XH + 9, st_x, BL, 3, tr=False, br=False)                      # bowl
+A |= serif(st_x, x + bw, BL, False, left=False)
+Ac = box(x + 6, XH + 12, st_x - 1, BL - 3, 1, tr=False, br=False)
 stamp(A & ~Ac, GOLD, WORD)
 right = x + bw + SF
 
-# ---- DUNGEON: serif small caps (stem 3, slab serifs 1 px out), starting just right of the S's spike
-# (user: close to the S; same letter width and normal spacing, no stretching)
-t0, t1, s4, cw = 3, 15, 3, 10
+# ---- DUNGEON v2 (user: "imbalanced, not neat"): clean small caps on a strict grid: 10 px wide, 13 rows, every
+# stroke 3 px, every counter 4 px wide, every gap between bars 2 rows, outer corners cut 3, inner corners cut 1;
+# no 1 px serifs. Starts just right of the S's spike, ends flush with the a.
+t0, t1, s3, cw = 3, 15, 3, 10
 start = sx + sw + 1 + GAP + 1
-cg, extra = 3, 0
-def sm(x0_, x1_, y, top, left=True, right=True):
-    return serif(x0_, x1_, y, top, left, right, reach=1, tall=2, br=1)
+cg = 3
 x = start
-for i, ch in enumerate('DUNGEON'):
-    R = x + cw                       # right edge (poly coordinate); last pixel column is x + cw - 1
+for ch in 'DUNGEON':
+    R = x + cw - 1                   # last pixel column
     if ch == 'D':
-        g = poly([(x, t0), (R - 4, t0), (R, t0 + 4), (R, t1 + 1 - 4), (R - 4, t1 + 1), (x, t1 + 1)])
-        g |= sm(x, x + s4 - 1, t0, True, right=False) | sm(x, x + s4 - 1, t1, False, right=False)
-        c = poly([(x + s4, t0 + s4), (R - 5, t0 + s4), (R - 3, t0 + s4 + 2), (R - 3, t1 + 1 - s4 - 2), (R - 5, t1 + 1 - s4), (x + s4, t1 + 1 - s4)])
-        stamp(g & ~c, SILV, (t0, t1)); canvas[c] = 'k'
+        g = box(x, t0, R, t1, 3, tl=False, bl=False) & ~box(x + s3, t0 + s3, R - s3, t1 - s3, 1, tl=False, bl=False)
     elif ch == 'U':
-        g = box(x, t0, R - 1, t1, 3, tl=False, tr=False) & ~box(x + s4, t0, R - 1 - s4, t1 - s4, 0)
-        g |= sm(x, x + s4 - 1, t0, True) | sm(R - s4, R - 1, t0, True)
-        stamp(g, SILV, (t0, t1))
+        g = box(x, t0, R, t1, 3, tl=False, tr=False) & ~box(x + s3, t0, R - s3, t1 - s3, 1, tl=False, tr=False)
     elif ch == 'N':
-        g = box(x, t0, x + s4 - 1, t1, 0) | box(R - s4, t0, R - 1, t1, 0) | poly([(x, t0), (x + 4, t0), (R, t1 + 1), (R - 4, t1 + 1)])
-        g |= sm(x, x + s4 - 1, t1, False) | sm(R - s4, R - 1, t0, True) | sm(x, x + s4 - 1, t0, True, right=False)
-        stamp(g, SILV, (t0, t1))
+        g = box(x, t0, x + s3 - 1, t1, 0) | box(R - s3 + 1, t0, R, t1, 0) | poly([(x, t0), (x + s3, t0), (R + 1, t1 + 1), (R + 1 - s3, t1 + 1)])
     elif ch == 'G':
-        outer = box(x, t0, R - 1, t1, 3)
-        g = outer & ~box(x + s4, t0 + s4, R - 1, t1 - s4, 1, tr=False, br=False)
-        g |= box(R - 5, t0 + 5, R, t0 + 7, 0) | box(R - 3, t0 + 5, R - 1, t1 - 2, 0)
-        g &= box(x, t0, R, t1, 3)
-        g &= ~box(R - 3, t0 + s4, R - 1, t0 + 4, 0)
-        g |= box(R - 2, t0, R - 1, t0 + 3, 0) & outer
-        stamp(g, SILV, (t0, t1))
+        g = box(x, t0, R, t1, 3) & ~box(x + s3, t0 + s3, R, t1 - s3, 1, tr=False, br=False)
+        g &= ~box(R - s3 + 1, t0 + s3, R, t0 + 4, 0)          # the opening on the right
+        g |= box(x + 5, t0 + 5, R, t0 + 7, 0) | (box(R - s3 + 1, t0 + 5, R, t1, 0) & box(x, t0, R, t1, 3))
     elif ch == 'E':
-        g = box(x, t0, x + s4 - 1, t1, 0) | box(x, t0, R - 1, t0 + 2, 0) | box(x, t0 + 5, R - 3, t0 + 7, 0) | box(x, t1 - 2, R - 1, t1, 0)
-        g |= box(R - 2, t0, R - 1, t0 + 4, 0) | box(R - 2, t1 - 4, R - 1, t1, 0) | sm(x, x + s4 - 1, t0, True, right=False) | sm(x, x + s4 - 1, t1, False, right=False)
-        stamp(g, SILV, (t0, t1))
+        g = box(x, t0, x + s3 - 1, t1, 0) | box(x, t0, R, t0 + 2, 0) | box(x, t0 + 5, R - 2, t0 + 7, 0) | box(x, t1 - 2, R, t1, 0)
     elif ch == 'O':
-        g = box(x, t0, R - 1, t1, 3)
-        c = box(x + s4 + 1, t0 + s4, R - 2 - s4, t1 - s4, 1)
-        stamp(g & ~c, SILV, (t0, t1)); canvas[c] = 'k'
-    x = R + cg + (1 if i < extra else 0)
+        g = box(x, t0, R, t1, 3) & ~box(x + s3, t0 + s3, R - s3, t1 - s3, 1)
+    stamp(g, SILV, (t0, t1))
+    x = R + 1 + cg
 print('DUNGEON ends', x - cg, 'A ends', right)
 
 # ---- the 3D side: every letter (with its ink line) pushed straight down DEPTH px in a darker tone of its metal;

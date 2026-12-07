@@ -4,7 +4,7 @@
 #   2. MAGE was too dark on the floor: robe one step lighter (dusky purple instead of near-black).
 #   3. WARDEN vs KNIGHT (both grey helmets): the warden's cage + armour become rusty bronze iron.
 #   4. ARCHER vs CLERIC (both green tops): the cleric's dress is white with a green sash + hem.
-#   5. SAMURAI: the hat ribbon is a thin band, not a blue block.
+#   (samurai thin ribbon was tried and rejected: user 'ronin keep long ribbon'.)
 # Run:  python3 docs/proposals/art-redraw/cohesion.py <out.png>   Writes the before / after sheet + cohesion-parts.json.
 import json, os, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -29,11 +29,6 @@ r2 = __import__('rogue2')
 _r = hero(r2.HOOD[:6] + ['vVffkfffkFVV', 'vVffkfffkFVV'] + r2.MASK, ['vvvvvvVV', 'VvppppVV', 'fvppppVf', 'VvppppVV', 'VuuuoUUV',
           'VvvvvVVV', 'Vpp..ppV', '.pp..pp.', '.kk..kk.'], r2.DAGGER, (1, 6))
 NEW['rogue'] = dict(_r, weapon=fists.ROGUE['weapon'], offhand=fists.ROGUE['offhand']); CHANGED['rogue'] = 'eyes'
-
-# samurai: thin ribbon
-sf = __import__('samurai-final'); sb = __import__('samurai-blue')
-NEW['samurai'] = hero(['.....tt.....', '...tBBBBt...', '.tttttttttu.', 'tttttttttttu', '.kkkkkkkkkk.', '.kkkkkkkwkk.'] + sb.SCARF,
-                      sf.BODY, sf.HELD, (1, 13), hand=(5.5, -6.5)); CHANGED['samurai'] = 'thin ribbon'
 
 # mage: lighter robe
 ms = __import__('mage-storm')

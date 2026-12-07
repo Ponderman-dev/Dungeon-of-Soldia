@@ -95,10 +95,23 @@ def f(cv):
     cv.rect(5, 12, 10, 12, 'o'); cv.rect(13, 9, 13, 13, 'l'); cv.px(13, 14, 'o'); cv.px(13, 15, 'u')
 S['cult a  SKULL MASK'] = ('red robe, bone mask, knife', make(robe('R'), f, 16, 20))
 
-def f(cv):
-    cv.ell(5, 5, 10, 10, 'p'); cv.rect(7, 7, 8, 8, 'x')
-    cv.rect(13, 11, 13, 14, 'C'); cv.px(13, 10, 'o'); cv.px(13, 9, 'e'); cv.rect(5, 13, 10, 13, 'v')
-S['cult b  ONE EYE'] = ('pointed hood, one eye, candle', make(robe('q', 'point'), f, 16, 20))
+pilot.PAL['Q'] = 0x44385f; pilot.PAL['j'] = 0x7868a4; pilot.FAM['Q'] = pilot.FAM['j'] = 1   # robe shadow / light
+
+def f(cv):  # PICKED (user: 'cult b but better shading'): a hard shadow down the right third, a light edge on the left
+    for y, row in enumerate(cv.g):
+        xs = [x for x, c in enumerate(row) if c == 'q']
+        if not xs: continue
+        x0, x1 = xs[0], xs[-1]; cut = x0 + round((x1 - x0 + 1) * 0.62)
+        for x in xs:
+            if x >= cut: row[x] = 'Q'
+        if x1 - x0 > 3: row[x0] = 'j'
+    for y in range(14, 20): cv.px(6, y, 'Q')                                   # one fold in the cloth
+    cv.rect(2, 19, 13, 19, 'Q')                                                 # hem
+    cv.ell(5, 5, 10, 10, 'p'); cv.rect(7, 7, 8, 8, 'x'); cv.px(7, 7, 'w')       # the dark hood opening, one eye
+    cv.rect(4, 12, 11, 12, 'v'); cv.rect(9, 12, 11, 12, 'V')                    # sash
+    cv.rect(11, 13, 13, 14, 'q'); cv.px(11, 14, 'Q'); cv.px(12, 14, 'Q')        # the sleeve that holds the candle
+    cv.rect(13, 10, 13, 13, 'C'); cv.px(13, 9, 'o'); cv.px(13, 8, 'e')
+S['cult b  ONE EYE'] = ('pointed hood, one eye, candle', make(robe('q', 'point'), f, 16, 20, keep='kwerqQj'))
 
 def d(cv):
     robe('u')(cv); cv.rect(14, 3, 14, 19, 't'); cv.ell(13, 0, 15, 2, 'x')

@@ -6,17 +6,18 @@
 # 'unnecessary detail' (the chainmail ring pattern was dropped for one flat tone).
 import json, os
 from knights2 import sheet
+import fists   # knight / berserker / rogue / archer with a fist on the weapon (added after they were picked)
 
 FINAL = {}
 # KNIGHT = 'Sun Knight': slitted helm + red feather, flat dark red shirt, gold belt, sword, red kite shield (own part).
-FINAL['knight'] = ('picked', __import__('sun-mail').K['C Flat dark red'][1])
+FINAL['knight'] = ('picked', fists.KNIGHT)
 # BERSERKER = bear-head hood + iron muzzle, wide bare body, red wraps, iron boots, flail (mix B).
-FINAL['berserker'] = ('picked', __import__('berserker-bear').K['B Bear + flail'][1])
+FINAL['berserker'] = ('picked', fists.BERSERKER)
 # ROGUE = 'Purple twin': pointed purple hood, dark mask, cloak, TWO daggers (the second = part 'offhand').
 # Rogue taste: costumes (fox, jester, pirate) were 'too different', small hood tweaks 'too samey': aim BETWEEN.
-FINAL['rogue'] = ('picked', __import__('rogue3').K['1 Purple twin'][1])
+FINAL['rogue'] = ('picked', fists.ROGUE)
 # ARCHER = green hood + white feather, green tunic, DARKER green cape, bow held in front. Green stays her main colour.
-FINAL['archer'] = ('picked', __import__('archer-final').ARCHER)
+FINAL['archer'] = ('picked', fists.ARCHER)
 # SAMURAI = 'Blue Ronin': straw hat pulled low (one glinting eye), blue hat ribbon, blue scarf + kimono, LONG katana
 # with a fist on the handle. User: weapons must look HELD (hand on the handle), not floating beside the body.
 FINAL['samurai'] = ('picked', __import__('samurai-final').SAMURAI)
@@ -30,7 +31,9 @@ FINAL['cleric'] = ('picked', __import__('cleric-hair').K['3 Silver long'][1])
 FINAL['necromancer'] = ('picked', __import__('necro-flame').K['H Ash grey'][1])
 # WARDEN (id 'bard') = 'Cage Helm': iron cage helmet, BLACK between the bars, no eyes, wide leather body, BIG steel hook.
 FINAL['bard'] = ('picked', __import__('warden-cage').WARDEN)
+# ALCHEMIST = brown messy hair, one wide blue VISOR in a gold frame, white coat with a BANDOLIER (2 vials), green flask.
+FINAL['alchemist'] = ('picked', __import__('alchemist-body').K['B Bandolier'][1])
 
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__))
-    sheet(os.path.join(here, 'final.png'), FINAL, 'FINAL PICKS so far', 'final-parts.json')
+    sheet(os.path.join(here, 'final.png'), FINAL, 'ALL 10 HEROES: final picks', 'final-parts.json')

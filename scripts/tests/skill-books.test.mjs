@@ -358,14 +358,14 @@ import { bossNumber } from '../../src/systems/books.js';
   ok('...runes go on attack skills only', pageFit(k, 0, pageOf(data, runes[0])) === 'ok' && pageFit(k, 1, pageOf(data, runes[0])) === 'wrongSkill' && s.addPage(k.uid, 1, page(runes[0])).reason === 'wrongSkill');
   s.addPage(k.uid, 0, page(runes[0]));
   ok('...one element per skill (another rune or Elemental Storm swaps it)', pageFit(k, 0, pageOf(data, runes[1])) === 'swap' && pageFit(k, 0, pageOf(data, 'elementalStorm')) === 'swap');
-  ok('Mend pages: support skills only', pageFit(k, 1, pageOf(data, 'mend')) === 'ok' && pageFit(k, 0, pageOf(data, 'mend')) === 'wrongSkill'); }
+  ok('Greater Mend: support skills only (Mend fits any skill)', pageFit(k, 1, pageOf(data, 'greaterMend')) === 'ok' && pageFit(k, 0, pageOf(data, 'greaterMend')) === 'wrongSkill' && pageFit(k, 0, pageOf(data, 'mend')) === 'ok'); }
 for (const id of Object.keys(books).filter((x) => books[x].element)) {
   const a = mk(['knight'], 0), b = withPage(id, 0, ['knight']);
   for (const m of [a, b]) for (const e of m.es) { e.weak = []; e.stats.resist = 0; }
   const d0 = dmgOf(a.s.castSkill(a.h[0].uid, 0)); const ev = b.s.castSkill(b.h[0].uid, 0); const d1 = dmgOf(ev);
   ok(`${books[id].name}: the skill's hits turn ${books[id].element}`, ev.filter((e) => e.type === 'attack' && e.skill).every((e) => e.damageType === books[id].element) && ev.some((e) => e.type === 'attack' && e.skill));
   ok('...and hit harder by its power', d1 > d0 * (1 + books[id].power / 100) * 0.9, `${d0}->${d1}`); }
-for (const id of ['mend', 'greaterMend']) {
+for (const id of ['greaterMend']) {
   const { s, h } = withPage(id, 1, ['knight', 'rogue', 'archer']); const pct = books[id].allyHeal.percentMaxHp;
   s.refreshStats(); const hp0 = [0.1, 0.2, 0.9].map((f, i) => (h[i].hp = Math.round(h[i].maxHp * f)));
   const healed = (i) => h[i].hp - hp0[i] >= Math.floor((h[i].maxHp * pct) / 100);

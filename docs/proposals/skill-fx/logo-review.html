@@ -46,7 +46,7 @@ textarea { width: 100%; min-height: 60px; resize: vertical; font: 14px/1.45 var(
 <div class="wrap">
   <header>
     <h1>Logo: which style?</h1>
-    <p class="lede">The same logo shapes (SOLDIA with the big S, OF on the small o, DUNGEON on top) in 12 looks: <b>A</b> is what the game has now, <b>B to L</b> are new colours, textures and pixel-art styles. Each picture is the real title screen at phone size, pixel for pixel. Tap <b>PICK</b> on your favourite and add a note if you want a mix (e.g. "B but with the frost icicles").</p>
+    <p class="lede">The logo, now smaller (about 3/4 of before) and with a simpler shine: each letter is just two flat tones (light top, darker bottom) with a bright top line. 10 colour versions: <b>A</b> is today's gold and silver, <b>B to J</b> are new. Each picture is the real title screen at phone size, pixel for pixel. Tap <b>PICK</b> on your favourite and add a note if you want a mix (e.g. "C but with a silver DUNGEON").</p>
     <p class="status" id="status" aria-live="polite">Connecting…</p>
   </header>
 
@@ -69,7 +69,7 @@ textarea { width: 100%; min-height: 60px; resize: vertical; font: 14px/1.45 var(
 
 <script>
 const notes = {}; let db = null;
-function local(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('soldia-logo') || 'null'); localStorage.setItem('soldia-logo', JSON.stringify(v)); } catch (e) { return null; } }
+function local(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('soldia-logo2') || 'null'); localStorage.setItem('soldia-logo2', JSON.stringify(v)); } catch (e) { return null; } }
 function render() {
   for (const o of document.querySelectorAll('.opt')) {
     const on = (notes[o.dataset.group] || {}).pick === o.dataset.id;
@@ -81,7 +81,7 @@ async function save(id, patch, el) {
   const cur = { ...(notes[id] || {}), ...patch }; notes[id] = cur; local(notes); render();
   if (!db) { el.textContent = 'Kept in this browser only (not saved online)'; el.className = 'saved bad'; return; }
   try {
-    const ref = db.collection('logo').doc(id);
+    const ref = db.collection('logo2').doc(id);
     if (!cur.pick && !(cur.text || '').trim()) await ref.delete(); else await ref.set({ pick: cur.pick || null, text: cur.text || '', updatedAt: new Date().toISOString() });
     el.textContent = 'Saved'; el.className = 'saved ok';
   } catch (e) { el.textContent = 'Could not save: ' + (e && e.message ? e.message : 'try again'); el.className = 'saved bad'; }
@@ -101,6 +101,6 @@ Object.assign(notes, local() || {}); render();
   db = window.claude ? await window.claude.use('db') : null;
   if (!db) { st.textContent = 'Picks stay in this browser (sign in to claude.ai to save them)'; st.classList.add('bad'); return; }
   st.textContent = 'Picks and notes save automatically';
-  db.collection('logo').onSnapshot((snap) => { for (const d of snap.docs) { const v = d.data() || {}; notes[d.id] = { pick: v.pick || null, text: v.text || '' }; } local(notes); render(); });
+  db.collection('logo2').onSnapshot((snap) => { for (const d of snap.docs) { const v = d.data() || {}; notes[d.id] = { pick: v.pick || null, text: v.text || '' }; } local(notes); render(); });
 })();
 </script>

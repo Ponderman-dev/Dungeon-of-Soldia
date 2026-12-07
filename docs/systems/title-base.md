@@ -24,10 +24,10 @@ User's sketch + picks (2026-10-21). Flow: Title -> walk into the dungeon -> one 
 - LOGO (2026-12-07, after the user's sketch and many rounds of notes). SHAPES: `scripts/art/logo-design.py`
   (serif chiselled letters, big S drop cap with spikes, short o with OF on top, DUNGEON from just right of the S).
   FINISH: `scripts/art/logo-finish.py`, made with the Pixel Art Studio method (github.com/Gamezxz/pixel-art-studio, MIT;
-  user: the generated looks were 'too AI'): hand-picked hue-shifted gold/silver ramps, chrome metal recipe (bright
-  top, brightest line over a dark horizon, reflected light below; uneven band widths), night-purple outline, 3D side
-  (deep shadow inside enclosed gaps), 2 hand-placed glints; checked against its critique list (no orphan px, 15
-  colours). Rows -> `data/logo.json`, colours -> title.json `logo.colors.map`; `titleArt.logoLayer` adds the outer
+  user: the generated looks were 'too AI'): v2 (user: smaller + simpler shine): design at about 3/4 size
+  (138x58 art px = 280 screen px), each face just two flat tones (light top half, mid bottom half) + bright top line +
+  shade bottom line, hue-shifted ramps, night-purple outline, 3D side 3 px (deep shadow inside enclosed gaps), 2
+  hand-placed glints. Colour versions = `STYLES` in logo-finish.py (A = in the game; `logo-finish.py shapes.npz out A`). Rows -> `data/logo.json`, colours -> title.json `logo.colors.map`; `titleArt.logoLayer` adds the outer
   outline. 2 screen px per px. Style review page (12 looks, rejected as 'too AI'): `docs/proposals/skill-fx/make-logo-review.py`.
 - Tap anywhere: UI fades, camera pans + zooms to the tower, fades out, starts 'Base' with { walkIn: true }.
 - Settings (gear, top left) and the camp's NPCs/profile use `comingSoonWindow()` (entities/uiKit.js).

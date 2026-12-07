@@ -123,7 +123,7 @@
     "bands": [0.15, 0.5, 0.82]
   },
   "logo": {
-    "_about": "The user's drawn logo (data/logo.json rows, systems/titleArt.js logoLayer). pixel = screen px per logo px (2 so it fits the 390 px screen; the forest uses 3); y = its middle (screen px); drop = 3D drop px; colors: ink lines, drop, map = the colour of each letter in logo.json (gold G g h, flag F f e, silver S s t: light / face / dark).",
+    "_about": "The user's drawn logo (data/logo.json rows, systems/titleArt.js logoLayer). pixel = screen px per logo px (2 so it fits the 390 px screen; the forest uses 3); y = its middle (screen px); drop = 3D drop px; colors: ink lines, drop, map = the colour of each letter in logo.json (gold G g h, silver S s t: light / face / dark).",
     "pixel": 2,
     "y": 440,
     "drop": 4,
@@ -132,7 +132,6 @@
       "drop": "0x4a2014",
       "map": {
         "G": "0xfff4b0", "g": "0xf6c442", "h": "0xb8701e",
-        "F": "0xe8a046", "f": "0xb06222", "e": "0x6e341a",
         "S": "0xffffff", "s": "0xccc8de", "t": "0x7a7498"
       }
     }

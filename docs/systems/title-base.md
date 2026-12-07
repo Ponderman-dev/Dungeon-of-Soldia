@@ -23,8 +23,8 @@ User's sketch + picks (2026-10-21). Flow: Title -> walk into the dungeon -> one 
   far away), mountains + mist on the horizon, a lone tower on the left.
 - LOGO (2026-12-07, 4th design 'chiselled metal'; user rejected a trace, a loose redraw and a rounded type system):
   after the user's sketch but angular: straight cuts + 45 degree chamfers, every letter bevelled (light top-left, dark
-  bottom-right), ink seams, outer outline, dark 3D drop. Big hooked S (top spike; tail removed by user), OF in its upper opening,
-  boxy O with slot, L with notch + upward blade, D, i with octagon dot, A with bronze flag blade (bolt removed by user),
+  bottom-right), ink seams, outer outline, dark 3D drop. Big hooked S (top spike, blade tail), OF in its upper opening,
+  boxy O with slot, L with notch + upward blade, D, i with octagon dot, A (user removed its flag and bolt),
   DUNGEON silver, centred. `scripts/art/logo-design.py` -> `data/logo.json` rows (one letter per px, colour per letter
   in title.json `logo.colors.map`); `titleArt.logoLayer` adds outline + drop. 2 screen px per px (390 px wide).
 - Tap anywhere: UI fades, camera pans + zooms to the tower, fades out, starts 'Base' with { walkIn: true }.

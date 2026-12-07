@@ -1,6 +1,6 @@
 # Logo v4 "chiselled metal": angular letters (straight cuts, 45 degree chamfers), bevelled (light top-left,
 # dark bottom-right). Layout after the user's sketch.
-# Rows: . empty, k ink; gold G g h (light/face/dark); flag F f e; silver S s t.
+# Rows: . empty, k ink; gold G g h (light/face/dark); silver S s t.
 import json, sys
 import numpy as np
 from PIL import Image
@@ -65,12 +65,9 @@ def stamp(m, pal, bev=2):
 GOLD, FLAG, SILV, BOLT = ('G', 'g', 'h'), ('F', 'f', 'e'), ('S', 's', 't'), ('B', 'b', 'c')
 CT, BL, ST = 28, 63, 9       # cap top, baseline, stroke of OLDIA
 
-# ---- A's flag (behind the A), a straight blade up to the top right
 ax = 137
-flag = poly([(ax + 15, CT + 2), (W - 3, 3), (ax + 31, CT + 10), (ax + 24, CT + 18)])
-stamp(flag, FLAG)
 
-# ---- S: a big angular S (drop cap), barb on its top right
+# ---- S: a big angular S (drop cap), barb on its top right, a blade tail to the bottom left
 sx, st = 10, 9
 top = CT - 11
 S = box(sx, top, sx + 36, top + st - 1, 6, bl=False, br=False)                          # top bar
@@ -81,6 +78,7 @@ S |= box(sx, CT + 8, sx + 36, CT + 8 + st - 1, 5, tl=False, br=False)           
 S |= box(sx + 36 - st + 1, CT + 12, sx + 36, BL - 4, 0)                                 # lower right
 S |= box(sx, BL - st + 1, sx + 36, BL, 6, tl=False, tr=False)                           # bottom bar
 S |= box(sx, BL - st - 3, sx + st - 1, BL - 4, 3, tr=False, br=False, bl=False)          # bottom terminal hook
+S |= poly([(sx + 4, BL - 2), (sx + 6, BL + 1), (sx - 2, BL + 1), (sx - 9, BL + 11), (sx - 4, BL - 3)])  # tail blade
 stamp(S, GOLD)
 
 # ---- OF, in the S's upper opening

@@ -67,11 +67,11 @@ VESH = '''
 ......VvVUffF
 ......VvVfUUF
 ......VvVfwkF
-......VvMMMMM
-.....VVvMRRRR
-.....VvvVMMMM
-....VVvvvVMMM
-...VVvvvvvVpp
+......Vvddddd
+.....VVvddddd
+.....VvvVdddd
+....VVvvvVpdd
+...VVvvvvvVpd
 ...VvvvvvVppp
 ..VVvvvvVpppp
 ..VvvvvVppppp

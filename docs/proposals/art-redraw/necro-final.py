@@ -7,13 +7,15 @@ from cleric import cl
 import necro as n
 nf = __import__('necro-flame')
 
-SOFT = [r.replace('k', 'N') for r in n.ROBE]
-grey = lambda shade: recolour(cl(nf.HEAD, SOFT, n.GFLAME), dict(p=0x6a7088, N=shade))
+# Round 2 (user: 'how about his left side?'): the robe's OUTLINE and ragged hem were still black on the left. Now the
+# whole robe is drawn in its own letters (B = robe, d = shadow, outline N / p), so shadow AND outline can be greys.
+SOFT = [r.replace('p', 'B').replace('k', 'd') for r in n.ROBE]
+grey = lambda shade, edge: recolour(cl(nf.HEAD, SOFT, n.GFLAME), dict(B=0x6a7088, d=shade, N=edge, p=edge))
 K = {
-    'Before': ('black shadow', nf.K['H Ash grey'][1]),
-    'A Soft': ('dark grey shadow', grey(0x4a4e64)),
-    'B Softer': ('shadow only a step darker', grey(0x596078)),
-    'C None': ('one flat grey', grey(0x6a7088)),
+    'Before': ('black shadow + black edge', nf.K['H Ash grey'][1]),
+    'A Soft': ('dark grey shadow, grey edge', grey(0x4a4e64, 0x34364a)),
+    'B Softer': ('lighter shadow, grey edge', grey(0x596078, 0x3c4056)),
+    'C None': ('flat grey, grey edge', grey(0x6a7088, 0x3c4056)),
 }
 
 if __name__ == '__main__':

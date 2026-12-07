@@ -1,7 +1,7 @@
 # ENEMY REDRAW (style C), BATCH 1: the 7 early-floor enemies, ONE design each (same creatures, new style).
 # The user only flags the ones to change. Run: python3 enemies1.py <out.png>   Writes enemies1-parts.json.
 import sys
-from pilot import Cv, PAL, part, styled
+from pilot import Cv, PAL, part, styled, outline
 from heroes import hero
 from knights2 import sheet
 import slime
@@ -37,21 +37,20 @@ E['skeletonArcher'] = ('skull, ribs, bow', _sk)
 
 
 def _spider():
-    cv = Cv(22, 12)
+    cv = Cv(26, 12)
     def line(pts, c):
         for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
             n = max(abs(x1 - x0), abs(y1 - y0))
             for i in range(n + 1): cv.px(round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n), c)
-    for legs in ([(7, 5), (3, 2), (1, 6)], [(7, 7), (3, 6), (0, 11)], [(8, 9), (5, 9), (4, 11)]):
-        line(legs, 'V'); line([(21 - x, y) for x, y in legs], 'V')
-    cv.ell(6, 1, 15, 10, 'v')
-    for x in (15, 14, 13): cv.px(x, 8 + (15 - x) // 2, 'V')
-    cv.rect(8, 10, 13, 10, 'V')
-    for x in (9, 12): cv.px(x, 5, 'k'); cv.px(x, 6, 'k')
-    cv.px(8, 3, 'R'); cv.px(13, 3, 'R'); cv.px(8, 2, 'x'); cv.px(9, 2, 'x')
-    cv.px(10, 9, 'w'); cv.px(11, 9, 'w')
-    return dict(body=part(styled('C', cv.rows()), bottom=0))
-E['spider'] = ('seen from the front, 6 legs out', _spider())
+    for legs in ([(9, 5), (3, 0), (0, 11)], [(8, 8), (5, 6), (5, 11)]):  # 2 clear legs a side, 4 px apart
+        line(legs, 'V'); line([(25 - x, y) for x, y in legs], 'V')
+    cv.ell(8, 2, 17, 11, 'V')
+    cv.px(10, 4, 'v'); cv.px(11, 4, 'v'); cv.px(10, 5, 'v')
+    for x in (10, 14): cv.rect(x, 7, x + 1, 8, 'R')
+    cv.px(10, 7, 'r'); cv.px(14, 7, 'r')
+    cv.px(12, 10, 'w'); cv.px(13, 10, 'w')
+    return dict(body=part(outline(cv.g), bottom=0))  # dark body: black outline (a purple one would vanish)
+E['spider'] = ('dark, red eyes, 4 clear legs', _spider())
 
 E['bandit'] = ('red bandana + scarf, short blade', hero(
     ['...RRRRRR...', '..RRRRRRRM..', '.RRRRRRRRRM.', 'RRRRRRRRRRMM', 'RRffffffffFM', 'R.ffkfffkfF.', 'M.ffkfffkfF.',

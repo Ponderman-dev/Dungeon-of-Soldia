@@ -54,7 +54,7 @@ def witch():
     for y, r in enumerate(g):                               # a mirror: bright slanted reflections across the glass
         for x, c in enumerate(r):
             if c == '1': r[x] = {0: 'w', 1: 'w', 5: 'n'}.get((x + y) % 9, 'z')   # blue glass, so the face stands apart from the white hair
-    for x, y in CRACK_BIG: g[TOP + y][PAD + x] = 'd'
+    # no crack on the glass (user)
     old = pilot.EDGE[1]; pilot.EDGE[1] = 'd'
     try: return finish(g)
     finally: pilot.EDGE[1] = old

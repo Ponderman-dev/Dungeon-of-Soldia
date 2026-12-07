@@ -1,7 +1,7 @@
 // Title screen pixel art (systems/titleArt.js, title.json): the sky, moon, clouds and the forest from above all draw,
 // the forest fills everything below the horizon, it is lit (more than one colour), and the tower sits on screen.
 import fs from 'fs';
-import { skyLayer, twinkleSpots, moonLayers, cloudLayer, canopyLayer } from '../../src/systems/titleArt.js';
+import { skyLayer, twinkleSpots, moonLayers, cloudLayer, canopyLayer, logoLayer } from '../../src/systems/titleArt.js';
 const T = JSON.parse(fs.readFileSync(new URL('../../src/data/title.json', import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const width = 130, height = 282;
@@ -18,3 +18,9 @@ for (let y = T.canopy.horizon; y < height; y++) for (let x = 0; x < width; x++) 
 ok('forest fills everything below the horizon', gaps === 0, `${gaps} empty`);
 ok('forest is shaded (many colours)', new Set(F.layer.pixels).size > 20);
 ok('tower is on screen', F.tower.x > 0 && F.tower.x < width && F.tower.y > 0 && F.tower.y < height);
+// The user's drawn logo (data/logo.json): even rows, known letters only, fits the screen, coloured.
+const LG = JSON.parse(fs.readFileSync(new URL('../../src/data/logo.json', import.meta.url))).rows;
+ok('logo rows: all the same width, only . k g s', LG.every((r) => r.length === LG[0].length && /^[.kgs]+$/.test(r)));
+const logo = logoLayer(T, LG);
+ok('logo fits the 390 px screen', logo.w * T.logo.pixel <= 390, `${logo.w * T.logo.pixel} px`);
+ok('logo draws ink, gold and pale', ['ink', 'drop'].every((k) => logo.pixels.includes(Number(T.logo.colors[k]))) && logo.pixels.includes(Number(T.logo.colors.big[0])) && logo.pixels.includes(Number(T.logo.colors.small[0])));

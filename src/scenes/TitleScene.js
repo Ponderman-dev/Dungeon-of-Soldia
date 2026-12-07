@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
 import title from '../data/title.json';
 import pkg from '../../package.json';
-import { skyLayer, twinkleSpots, moonLayers, cloudLayer, canopyLayer } from '../systems/titleArt.js';
+import { skyLayer, twinkleSpots, moonLayers, cloudLayer, canopyLayer, logoLayer } from '../systems/titleArt.js';
+import logoArt from '../data/logo.json';
 import { layerTexture } from '../entities/pixelLayer.js';
 import { drawWindow, uiText, drawGear } from '../entities/uiKit.js';
 import { warmUpSteps, drawAllOnce } from '../entities/warmUp.js';
@@ -11,7 +12,7 @@ import * as sfx from '../audio/sfx.js';
 import * as music from '../audio/music.js';
 
 // The title screen (docs/systems/title-base.md): a thick night forest seen from above with the dungeon tower far away,
-// full moon, drifting clouds, twinkling stars, the logo (stand-in text), TAP TO START, best floor, settings, version.
+// full moon, drifting clouds, twinkling stars, the logo (the user's drawn sketch), TAP TO START, best floor, settings, version.
 // Tap: the camera flies to the tower and fades into the camp (Base), the hub with 3 heroes by the fire. Pixel art: systems/titleArt.js, title.json.
 const P = title.pixel;
 const DEPTH = { sky: 0, moon: 1, clouds: 2, forest: 3, ui: 10, modal: 20 };
@@ -129,16 +130,13 @@ export default class TitleScene extends Phaser.Scene {
 
   drawUi() {
     const L = title.logo, cx = GAME_WIDTH / 2, outline = { stroke: '#000000', strokeThickness: 6 };
-    // Stand-in logo (the user will draw the real one): two lines of the pixel font, the name twice as big.
-    const ui = [
-      uiText(this, cx, L.smallY, L.small, 'big', '#ffffff', outline).setOrigin(0.5),
-      uiText(this, cx, L.bigY, L.big, 'big', UI.gold, { stroke: '#000000', strokeThickness: 4 }).setOrigin(0.5).setScale(L.bigScale),
-    ];
+    // The user's drawn logo (traced from their sketch into pixel rows, data/logo.json).
+    const ui = [this.add.image(cx, L.y, layerTexture(this, 'title-logo', logoLayer(title, logoArt.rows))).setScale(L.pixel)];
     // TAP TO START (user, session 40): no button box (a tap ANYWHERE starts), just the words, smaller, blinking softly.
     const S = title.start;
     const tap = (this.tap = uiText(this, cx, S.y, S.text, S.size, '#ffffff', outline).setOrigin(0.5)); // white: the title keeps its own colours (user: salmon looked weird)
     this.blinkTap(); // a soft blink
-    this.logo = ui.slice(); // the two logo lines (the intro brings them in after its glide)
+    this.logo = ui.slice(); // the logo (the intro brings them in after its glide)
     ui.push(tap);
     // Best floor (user: unreadable small): the big pixel font in gold on a dark strip.
     const best = loadProgress().stats.bestFloor;

@@ -188,3 +188,38 @@ export function canopyLayer(T, { width, height }) {
   }
   return { layer: { w: width, h: height, ax: 0, ay: 0, pixels }, tower: { x: tw.x, y: tw.base - tw.windows[0] } };
 }
+
+// The game logo (the user's drawn sketch, traced into pixel rows in data/logo.json): ink lines, the big letters in
+// gold bands (light at the top, darker down), the small words (DUNGEON, of) in pale bands, a light rim under the ink
+// on top edges, one more dark outline round it all, and a dark 3D drop under it. Colours: title.json logo.colors.
+export function logoLayer(T, rows) {
+  const C = T.logo.colors, drop = T.logo.drop, pad = 1;
+  const rw = rows[0].length, rh = rows.length, w = rw + pad * 2, h = rh + pad * 2 + drop;
+  const at = (x, y) => (x < 0 || y < 0 || x >= rw || y >= rh ? '.' : rows[y][x]);
+  const span = (ch) => {
+    const ys = rows.map((r, y) => (r.includes(ch) ? y : -1)).filter((y) => y >= 0);
+    return [Math.min(...ys), Math.max(...ys)];
+  };
+  const spans = { g: span('g'), s: span('s') }, bands = { g: C.big, s: C.small };
+  const pixels = new Int32Array(w * h).fill(-1);
+  const put = (x, y, c) => { pixels[(y + pad) * w + x + pad] = num(c); };
+  // the drop: the logo's shape pushed down `drop` px, under everything
+  for (let d = drop; d >= 1; d--) for (let y = 0; y < rh; y++) for (let x = 0; x < rw; x++) if (at(x, y) !== '.') put(x, y + d, C.drop);
+  // the outer outline (every empty px next to the logo)
+  for (let y = -pad; y < rh + pad; y++) for (let x = -pad; x < rw + pad; x++) {
+    if (at(x, y) !== '.') continue;
+    let near = false;
+    for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) if (at(x + dx, y + dy) !== '.') { near = true; break; }
+    if (near) put(x, y, C.ink);
+  }
+  for (let y = 0; y < rh; y++) for (let x = 0; x < rw; x++) {
+    const ch = at(x, y);
+    if (ch === 'k') put(x, y, C.ink);
+    else if (ch === 'g' || ch === 's') {
+      const [y0, y1] = spans[ch], b = bands[ch];
+      const i = Math.min(b.length - 1, Math.floor(((y - y0) / Math.max(1, y1 - y0 + 1)) * b.length));
+      put(x, y, at(x, y - 1) === 'k' ? C.rim[ch] : b[i]);
+    }
+  }
+  return { w, h, ax: Math.floor(w / 2), ay: Math.floor(h / 2), pixels };
+}

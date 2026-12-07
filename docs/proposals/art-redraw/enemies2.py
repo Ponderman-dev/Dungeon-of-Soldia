@@ -1,5 +1,6 @@
 # ENEMY REDRAW (style C), BATCH 2: 8 enemies, ONE design each. Run: python3 enemies2.py <out.png>
 import sys
+import pilot
 from pilot import part, styled
 from heroes import hero
 from knights2 import sheet
@@ -48,11 +49,14 @@ def d(cv):
 def f(cv): eyes(cv, 8, 11, 5); cv.px(7, 4, 'e'); cv.px(6, 5, 'e'); cv.rect(9, 9, 10, 9, 'O')
 E['stormSprite'] = ('a yellow spark with cloud wings', make(d, f, 20, 16, keep='kwr'))
 
-E['cultist'] = ('dark hood, glowing eyes, floating orb', one([
-    '.....pp.......', '....pppp......', '...pppppp.....', '..pppppppp....', '.pppppppppp...', '.ppkkkkkkpp...',
-    '.ppkxkkxkpp...', '.ppkxkkxkpp...', '.ppkkkkkkpp...', '..pppppppp....', '.vvvvvvvvvv...', '.pppppppppp.x.',
-    'pppppppppppxwx', 'pppppppppp..x.', '.ppppvpppp....', '.ppppvpppp....', '.ppppvpppp....', 'pppppvppppp...',
-    'pppppvppppp...', 'kkkkkkkkkkk...']))
+# lesson from the spider: NO ink outline. The robe is a dusky purple-grey ('q'), so its outline is the same soft dark
+# the ghost has, not black.
+pilot.PAL['q'] = 0x5a4c78; pilot.FAM['q'] = 1
+E['cultist'] = ('dusky hood, glowing eyes, floating orb', one([
+    '.....qq.......', '....qqqq......', '...qqqqqq.....', '..qqqqqqqq....', '.qqqqqqqqqq...', '.qqkkkkkkqq...',
+    '.qqkxkkxkqq...', '.qqkxkkxkqq...', '.qqkkkkkkqq...', '..qqqqqqqq....', '.vvvvvvvvvv...', '.qqqqqqqqqq.x.',
+    'qqqqqqqqqqqxwx', 'qqqqqqqqqq..x.', '.qqqqvqqqq....', '.qqqqvqqqq....', '.qqqqvqqqq....', 'qqqqqvqqqqq...',
+    'qqqqqvqqqqq...', 'qqqqqqqqqqq...']))
 
 def d(cv):
     cv.ell(1, 0, 14, 14, 'w'); cv.rect(1, 7, 14, 13, 'w'); cv.rect(0, 7, 0, 8, 'w'); cv.rect(15, 7, 15, 8, 'w')

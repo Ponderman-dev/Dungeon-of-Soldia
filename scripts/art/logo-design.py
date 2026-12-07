@@ -1,6 +1,6 @@
 # Logo v4 "chiselled metal": angular letters (straight cuts, 45 degree chamfers), bevelled (light top-left,
 # dark bottom-right). Layout after the user's sketch.
-# Rows: . empty, k ink; gold G g h (light/face/dark); flag F f e; silver S s t; bolt B b c.
+# Rows: . empty, k ink; gold G g h (light/face/dark); flag F f e; silver S s t.
 import json, sys
 import numpy as np
 from PIL import Image
@@ -70,7 +70,7 @@ ax = 137
 flag = poly([(ax + 15, CT + 2), (W - 3, 3), (ax + 31, CT + 10), (ax + 24, CT + 18)])
 stamp(flag, FLAG)
 
-# ---- S: a big angular S (drop cap), barb on its top right, a blade tail to the bottom left
+# ---- S: a big angular S (drop cap), barb on its top right
 sx, st = 10, 9
 top = CT - 11
 S = box(sx, top, sx + 36, top + st - 1, 6, bl=False, br=False)                          # top bar
@@ -81,7 +81,6 @@ S |= box(sx, CT + 8, sx + 36, CT + 8 + st - 1, 5, tl=False, br=False)           
 S |= box(sx + 36 - st + 1, CT + 12, sx + 36, BL - 4, 0)                                 # lower right
 S |= box(sx, BL - st + 1, sx + 36, BL, 6, tl=False, tr=False)                           # bottom bar
 S |= box(sx, BL - st - 3, sx + st - 1, BL - 4, 3, tr=False, br=False, bl=False)          # bottom terminal hook
-S |= poly([(sx + 4, BL - 2), (sx + 6, BL + 1), (sx - 2, BL + 1), (sx - 9, BL + 11), (sx - 4, BL - 3)])  # tail blade
 stamp(S, GOLD)
 
 # ---- OF, in the S's upper opening
@@ -120,11 +119,6 @@ x = ax
 A = poly([(x + 10, CT), (x + 22, CT), (x + 32, BL + 1), (x + 22, BL + 1), (x + 20, BL - 8), (x + 12, BL - 8), (x + 10, BL + 1), (x, BL + 1)])
 Ac = poly([(x + 15, CT + 10), (x + 17, CT + 10), (x + 19.5, CT + 21), (x + 12.5, CT + 21)])
 stamp(A & ~Ac, GOLD)
-# ---- the bolt, from the A's middle down through its left leg
-bx = x + 12
-bolt = poly([(bx + 5, CT + 17), (bx + 13, CT + 17), (bx + 8, CT + 26), (bx + 13, CT + 26), (bx - 6, BL + 14), (bx + 1, CT + 31), (bx - 3, CT + 31)])
-stamp(bolt, BOLT, bev=1)
-
 # ---- DUNGEON: angular small caps, centred over OLDIA
 cw, cg, s4 = 15, 3, 4
 t0, t1 = 4, 19

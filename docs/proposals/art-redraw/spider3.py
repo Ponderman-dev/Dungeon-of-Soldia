@@ -29,17 +29,19 @@ S['c  THIN DARK'] = ('legs 1 px, darker purple', spider(1, 'V'))
 S['d  THICK DARK'] = ('legs 2 px, darker purple', spider(2, 'V'))
 
 def final():
-    """PICKED look + user round 4: 3 legs a side, and 'blend with the other designs' = the body gets a visible
-    darker-PURPLE outline (same rule as the slime's dark green one; never ink), bare legs in the body colour."""
+    """Round 5 (user: 'a round thing with legs, not a spider'): the SPIDER SHAPE = a big oval back, a narrow waist, a
+    small head with the eyes, and 4 bent legs a side that ALL start at the head. Body: darker-purple outline (never
+    ink); legs: bare (user), body colour."""
     PAL['Z'] = 0x2c1a52
-    W, H = 29, 13
+    W, H = 27, 16
     body = Cv(W, H)
-    body.ell(10, 0, 18, 7, 'V'); body.ell(11, 5, 17, 11, 'V'); body.rect(12, 1, 13, 1, 'v'); body.px(12, 2, 'v')
-    face(body, 12, 15, 7, 10)
+    body.ell(8, 0, 18, 8, 'V'); body.ell(11, 8, 15, 13, 'V')
+    body.rect(10, 2, 12, 2, 'v'); body.px(10, 3, 'v')
+    face(body, 11, 14, 10); body.px(12, 13, 'w'); body.px(14, 13, 'w')
     g = [['Z' if c == 'k' else c for c in r] for r in outline(body.g)]
-    for x in range(12, 19, 2): g[6][x] = 'Z'                 # the seam between head and back
     legs = Cv(W + 2, H + 2)
-    for pts in ([(11, 5), (4, 0), (0, 12)], [(11, 7), (7, 4), (4, 12)], [(11, 9), (9, 8), (8, 12)]):
+    for pts in ([(11, 9), (4, 3), (0, 8)], [(11, 10), (5, 7), (2, 13)], [(11, 11), (7, 10), (5, 15)],
+                [(11, 12), (9, 13), (9, 15)]):
         for m in (lambda x: x + 1, lambda x: W - 2 - x + 1):
             line(legs, [(m(x), y + 1) for x, y in pts], 'V', 2)
     g = [[b if b != '.' else l for b, l in zip(br, lr)] for br, lr in zip(g, legs.g)]

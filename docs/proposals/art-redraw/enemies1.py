@@ -39,7 +39,7 @@ E['skeletonArcher'] = ('skull, ribs, bow, grey outline', _sk)
 
 
 import spider3  # PICKED by the user: 'head + back', dark body, 2 px darker legs with NO outline (spider3 option d)
-E['spider'] = ('head + back, 3 bare legs a side', spider3.final())
+E['spider'] = ('big back, small head, 8 legs', spider3.final())
 
 E['bandit'] = ('red bandana + scarf, short blade', hero(
     ['...RRRRRR...', '..RRRRRRRM..', '.RRRRRRRRRM.', 'RRRRRRRRRRMM', 'RRffffffffFM', 'R.ffkfffkfF.', 'M.ffkfffkfF.',

@@ -10,6 +10,8 @@ from knights2 import sheet
 FINAL = {}
 # KNIGHT = 'Sun Knight': slitted helm + red feather, flat dark red shirt, gold belt, sword, red kite shield (own part).
 FINAL['knight'] = ('picked', __import__('sun-mail').K['C Flat dark red'][1])
+# BERSERKER = bear-head hood + iron muzzle, wide bare body, red wraps, iron boots, flail (mix B).
+FINAL['berserker'] = ('picked', __import__('berserker-bear').K['B Bear + flail'][1])
 
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__))

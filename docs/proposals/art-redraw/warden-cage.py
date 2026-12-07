@@ -21,3 +21,9 @@ K = {
 
 if __name__ == '__main__':
     sheet(sys.argv[1] if len(sys.argv) > 1 else 'warden-cage.png', K, 'CAGE HELM warden: black between the bars', 'warden-cage-parts.json')
+
+# FINAL (user: 'no eyes but the big key turn into big hook'): cage C + a big steel hook, fist on the shaft.
+BIGHOOK = ['....lll.', '...ll.ll', '...l...l', '...l...l', '...l...s', '...l....', '...l....', '.ffs....', '...u....', '...u....',
+           '...u....', '...U....']
+WARDEN = hero(['..dddddddd..', '.dddddddddp.'] + ['dkdkdkdkdkdp'] * 4 + ['ddddddddddpp', '.dddddddddp.', '...fffffF...'],
+              BODY, BIGHOOK, (2, 7), hand=(6.5, -5.5))

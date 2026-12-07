@@ -28,6 +28,8 @@ FINAL['cleric'] = ('picked', __import__('cleric-hair').K['3 Silver long'][1])
 # NECROMAGE = 'Green Flame': bare skull wrapped in green fire, ASH GREY robe (KEEP the black shadow + black edge: the
 # softer versions were tried and the user said 'before is still better'), green flame staff, bone fist.
 FINAL['necromancer'] = ('picked', __import__('necro-flame').K['H Ash grey'][1])
+# WARDEN (id 'bard') = 'Cage Helm': iron cage helmet, BLACK between the bars, no eyes, wide leather body, BIG steel hook.
+FINAL['bard'] = ('picked', __import__('warden-cage').WARDEN)
 
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__))

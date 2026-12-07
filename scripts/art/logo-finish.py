@@ -48,7 +48,7 @@ DARK = "#1c1226"
 DEPTH = 3
 
 
-# the banner behind DUNGEON (red cloth, swallow tails folded behind): face ramp + the darker tails ramp
+# the banner behind DUNGEON (red cloth, a swallowtail notch on its right end): face ramp + the darker tails ramp
 BANNER = ["#24060e", "#6a1020", "#b02234", "#e04a4a", "#ff8a7a"]
 BANNER_TAIL = ["#14040a", "#3e0a16", "#6a1020", "#8a1a2a", "#a02634"]
 
@@ -172,11 +172,13 @@ def finish(chars, kind, tmap, st, pad=3, lid=None):
             put(m & ~sh(m, 0, -1), R[1]); put(m & ~sh(m, 0, 1), R[4])
         dys, dxs = np.nonzero(np.isin(lid, list(range(9, 16))) & small)
         dx0, dy0, dx1, dy1 = dxs.min(), dys.min(), dxs.max(), dys.max()
-        for s, ex in ((-1, dx0), (1, dx1)):
-            o, f = ex + s * 6, ex + s * 22
-            obj(poly([(o, dy0 + 1), (f, dy0 + 1), (f - s * 5, (dy0 + dy1) / 2 + 4), (f, dy1 + 9), (o, dy1 + 9)]), BANNER_TAIL)
-            put(poly([(ex + s * 8.5, dy1 + 5), (ex + s * 3.5, dy1 + 5), (ex + s * 8.5, dy1 + 9.5)]), BANNER_TAIL[0])
-        band = rect(dx0 - 8, dy0 - 5, dx1 + 8, dy1 + 4)
+        # no hanging tails (user: they made it lopsided): the band runs the whole logo width, from the S's left edge
+        # to just past the a, a swallowtail notch at both ends (the S sits in front of its left part)
+        bx0 = np.nonzero(((lid == 0) & big).any(0))[0].min() - 2
+        bx1 = dx1 + 6
+        cy = (dy0 + dy1) / 2 + 0.5
+        band = rect(bx0, dy0 - 5, bx1, dy1 + 4) & ~poly([(bx1 + 1, dy0 - 5), (bx1 + 1, dy1 + 5), (bx1 - 3.5, cy)]) \
+            & ~poly([(bx0, dy0 - 5), (bx0, dy1 + 5), (bx0 + 4.5, cy)])
         obj(band, BANNER)
         put(band & ((YY == dy0 - 3) | (YY == dy1 + 2)) & (XX % 2 == 0), BANNER[1])     # stitching
         m = letters[:, :, 3] > 0

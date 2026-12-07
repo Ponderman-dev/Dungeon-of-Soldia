@@ -29,7 +29,7 @@ User's sketch + picks (2026-10-21). Flow: Title -> walk into the dungeon -> one 
   shade bottom line, hue-shifted ramps, night-purple outline, 3D side 3 px (deep shadow inside enclosed gaps), 2
   hand-placed glints. Colour versions = `STYLES` in logo-finish.py. v3 (user picked idea I of the ideas round, `make-logo-ideas.py`):
   lowercase o l d i a after the capital S (bowls built like the o; d / a end flush with DUNGEON), DUNGEON on a red cloth
-  banner = style `A+` (in the game: `logo-finish.py shapes.npz out A+`, needs the npz `lid` letter ids). Rows -> `data/logo.json`, colours -> title.json `logo.colors.map`; `titleArt.logoLayer` adds the outer
+  banner (full logo width, notched both ends: hanging tails were lopsided) = style `A+` (in the game: `logo-finish.py shapes.npz out A+`, needs the npz `lid` letter ids). Rows -> `data/logo.json`, colours -> title.json `logo.colors.map`; `titleArt.logoLayer` adds the outer
   outline. 2 screen px per px. Style review page (12 looks, rejected as 'too AI'): `docs/proposals/skill-fx/make-logo-review.py`.
 - Tap anywhere: UI fades, camera pans + zooms to the tower, fades out, starts 'Base' with { walkIn: true }.
 - Settings (gear, top left) and the camp's NPCs/profile use `comingSoonWindow()` (entities/uiKit.js).

@@ -22,7 +22,8 @@ CHANGED = {}
 # berserker: same eyes
 bb = __import__('berserker-bear')
 _h = list(bb.BEAR); _h[6] = 'uwffkfffkFwU'
-_b = bb.fla(_h); NEW['berserker'] = dict(_b, weapon=fists.BERSERKER['weapon']); CHANGED['berserker'] = 'eyes'
+_mace = fists.wpn(['.l.s.', 'llssd', '.lsd.', 'ssddd', '.d.d.', '..d..', '..d..', '..u..', 'ffu..', '..U..'], (2, 8), (6.5, -7))  # shaded ball (user: 'mace needs shading as well')
+_b = bb.fla(_h); NEW['berserker'] = dict(_b, weapon=_mace); CHANGED['berserker'] = 'eyes, mace'
 
 # rogue: same eyes
 r2 = __import__('rogue2')

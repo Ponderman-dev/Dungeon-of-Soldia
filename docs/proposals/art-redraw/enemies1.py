@@ -33,11 +33,13 @@ _sk = hero(
 _bow = _sk['weapon']['art']  # the string goes on after the outline so the bow stays open inside
 _bow['palette'].append('0x%06x' % PAL['l']); _si = '0123456789abcdefghijklmnopqrstuvwxyz'[len(_bow['palette']) - 1]
 _bow['rows'] = [r if not 2 <= i <= 10 else r[:2] + _si + r[3:] for i, r in enumerate(_bow['rows'])]
-E['skeletonArcher'] = ('skull, ribs, bow', _sk)
+for _p in ('head', 'body'):  # user: 'change the outline': bone's brown outline -> cool grey
+    _sk[_p]['art']['palette'] = ['0x%06x' % PAL['d'] if c == '0x%06x' % PAL['u'] else c for c in _sk[_p]['art']['palette']]
+E['skeletonArcher'] = ('skull, ribs, bow, grey outline', _sk)
 
 
 import spider3  # PICKED by the user: 'head + back', dark body, 2 px darker legs with NO outline (spider3 option d)
-E['spider'] = ('PICKED: head + back, bare dark legs', spider3.spider(2, 'V'))
+E['spider'] = ('head + back, 3 bare legs a side', spider3.final())
 
 E['bandit'] = ('red bandana + scarf, short blade', hero(
     ['...RRRRRR...', '..RRRRRRRM..', '.RRRRRRRRRM.', 'RRRRRRRRRRMM', 'RRffffffffFM', 'R.ffkfffkfF.', 'M.ffkfffkfF.',

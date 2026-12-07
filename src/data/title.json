@@ -123,16 +123,16 @@
     "bands": [0.15, 0.5, 0.82]
   },
   "logo": {
-    "_about": "The user's drawn logo (data/logo.json rows, systems/titleArt.js logoLayer). pixel = screen px per logo px (2 so it fits the 390 px screen; the forest uses 3); y = its middle (screen px); drop = extra flat drop px under it (0: the rows have their own 3D side now); colors: ink lines, drop, map = the colour of each letter in logo.json (gold G a b c d h x X, silver S p q r u t y Y: highlight, bands top to bottom, bottom shade, 3D side, its lowest row).",
+    "_about": "The user's drawn logo (data/logo.json rows, systems/titleArt.js logoLayer). pixel = screen px per logo px (2 so it fits the 390 px screen; the forest uses 3); y = its middle (screen px); drop = extra flat drop px under it (0: the rows have their own 3D side now); colors: ink lines, drop, map = the colour of each letter in logo.json (written by scripts/art/logo-finish.py).",
     "pixel": 2,
     "y": 440,
     "drop": 0,
     "colors": {
-      "ink": "0x160c12",
+      "ink": "0x1c1226",
       "drop": "0x4a2014",
       "map": {
-        "G": "0xfffcde", "a": "0xfff09e", "b": "0xffd648", "c": "0xf6ac28", "d": "0xde801e", "h": "0x964a14", "x": "0x803a16", "X": "0x522212",
-        "S": "0xffffff", "p": "0xf0eefa", "q": "0xcecae4", "r": "0xa8a0c8", "u": "0x847aaa", "t": "0x544a76", "y": "0x463a64", "Y": "0x2c2242"
+        "A": "0xffffff", "B": "0xe9e5f7", "C": "0xffd85e", "D": "0x8a80b6", "E": "0x3a3064", "F": "0xc2bbe0", "G": "0x1e1836", "H": "0x56497f",
+        "I": "0xfff4c8", "J": "0xd9771c", "M": "0x7c2c20", "N": "0x3e1420", "O": "0xf5ad2e", "P": "0xa3401c"
       }
     }
   },

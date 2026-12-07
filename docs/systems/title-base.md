@@ -21,14 +21,14 @@ User's sketch + picks (2026-10-21). Flow: Title -> walk into the dungeon -> one 
 - Code: `scenes/TitleScene.js`, `systems/titleArt.js` (skyLayer, twinkleSpots, moonLayers, cloudLayer, canopyLayer),
   `data/title.json`, test `title-art.test.mjs`. Canopy = rows of domed tree tops (round shading, drop shadows, hazier
   far away), mountains + mist on the horizon, a lone tower on the left.
-- LOGO (2026-12-07, 'chiselled metal', after the user's sketch and several rounds of notes): SERIF letters (bracketed
-  slab serifs), straight edges at 0 / 45 degrees or a steady 1:4 slope, lit like a metal sheet (user: side bevels looked lopsided):
-  colour bands top to bottom lined up across each word, 1 px top highlight, 1 px bottom shade, a solid 3D side
-  (darker tone of the metal) under every letter, ink seams, outer outline. Big S drop cap
-  (spike up top right, spike down bottom left, serif beaks), short o with OF on top, L, D, i with a round dot, A;
-  DUNGEON silver serif small caps starting just right of the S's spike, normal spacing (user: close to the S, not thicker, no gaps).
-  `scripts/art/logo-design.py` -> `data/logo.json` rows (colour per letter in title.json `logo.colors.map`);
-  `titleArt.logoLayer` adds outline + drop. 2 screen px per px.
+- LOGO (2026-12-07, after the user's sketch and many rounds of notes). SHAPES: `scripts/art/logo-design.py`
+  (serif chiselled letters, big S drop cap with spikes, short o with OF on top, DUNGEON from just right of the S).
+  FINISH: `scripts/art/logo-finish.py`, made with the Pixel Art Studio method (github.com/Gamezxz/pixel-art-studio, MIT;
+  user: the generated looks were 'too AI'): hand-picked hue-shifted gold/silver ramps, chrome metal recipe (bright
+  top, brightest line over a dark horizon, reflected light below; uneven band widths), night-purple outline, 3D side
+  (deep shadow inside enclosed gaps), 2 hand-placed glints; checked against its critique list (no orphan px, 15
+  colours). Rows -> `data/logo.json`, colours -> title.json `logo.colors.map`; `titleArt.logoLayer` adds the outer
+  outline. 2 screen px per px. Style review page (12 looks, rejected as 'too AI'): `docs/proposals/skill-fx/make-logo-review.py`.
 - Tap anywhere: UI fades, camera pans + zooms to the tower, fades out, starts 'Base' with { walkIn: true }.
 - Settings (gear, top left) and the camp's NPCs/profile use `comingSoonWindow()` (entities/uiKit.js).
 - Old plan notes for the title (kept for history):

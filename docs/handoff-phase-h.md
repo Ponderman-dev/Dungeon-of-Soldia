@@ -1,6 +1,25 @@
 # Handoff (phase H). Short on purpose: only the current state. Old sessions: `docs/handoff-archive.md` (search it).
 
-## START HERE (session 60): ITEM / HEALING TUNING (continue), game page NOT republished yet
+## START HERE (session 61): ART REDRAW of ALL 66 characters in STYLE C 'BOLD CHUNKY' (user's pick, 2026-12-07)
+- USER (voice): redraw EVERY character (10 heroes, 46 enemies incl. 9 bosses, 10 minions): pixel art, SAME SIZE as now,
+  more polished / cleaner / COHESIVE. The SAME characters (knight stays the knight: same gear, role, colours), only the
+  ART STYLE changes ('same cast in a different RPG game'). IGNORE the old knight sketches (docs/proposals/hero-art).
+  They want the drawing done on the FABLE model.
+- PILOT DONE (nothing in the game yet, src/data untouched): 3 styles on knight, mage, Goblin, Slime, Grukk in
+  `docs/proposals/art-redraw/` (`pilot.png` = the sheet they saw, `pilot.py` = source + renderer, `pilot-parts.json` =
+  parts in game format, styles A / B / C). PICK = C: big heads, tiny bodies, big eyes, flat colour, soft COLOURED
+  outline (darkest tone of each colour, not black), almost no detail. One shared 30-colour palette (in pilot.py).
+- NEXT: redraw the cast in C in batches (heroes first, then enemies, minions, bosses), show each batch, then apply.
+  Watch: C changes proportions, so part `x/y/w/h/anchor` are new (replace only those + `art`, keep `idle` / `anims`);
+  weapon grips moved (C Goblin club ~3 px lower); CHECK every animation clip in the Studio; the pilot parts were never
+  loaded in the game; pilot Grukk was shape-drawn, redo by hand; boss in-game scale not checked. This settles the
+  outline KIV in art.md (update art.md when applied). Estimate ~6-7 h of drawing, ~4 sessions + 1 to apply and tweak.
+
+- BROKEN TEST ON MAIN (found session 61, NOT from the art work, not fixed): `npm test` stops at `items-s.test.mjs`
+  (items.js:111 `item` undefined in computeHeroStats via giveItem, test line 207: probably an item removed / renamed
+  in a later session). Fix it first.
+
+## PREVIOUS, STILL OPEN (session 60): ITEM / HEALING TUNING (continue), game page NOT republished yet
 - BRANCH: `main` has EVERYTHING (session 59 pushed to main). Start the next branch from `main`. Version 0.2.2
   (itch zip 0.2.2 given mid-session: it has the totem / music / Warden / boss resist / dealer changes, NOT the later
   item and page changes below).

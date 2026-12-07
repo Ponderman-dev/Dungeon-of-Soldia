@@ -1,6 +1,6 @@
 # ENEMY REDRAW (style C): GIANT SPIDER, options sheet (the one-design tries were rejected). python3 spider.py <out.png>
 import sys
-from pilot import Cv, part, outline
+from pilot import Cv, part, outline, rim
 from knights2 import sheet
 from slime import crop
 
@@ -19,9 +19,11 @@ def both(cv, W, pts, c, t=2):
     line(cv, pts, c, t); line(cv, [(W - t - x, y) for x, y in pts], c, t)
 
 
-def done(cv, dark=True):  # dark = the user's 'a bit darker': purple drops one tone (the bat keeps the light purple)
-    g = [[{'v': 'V', 'x': 'v'}.get(c, c) if dark else c for c in r] for r in cv.g]
-    return {'body': part(outline(crop(g)), bottom=0)}
+def done(cv):
+    """Same outline rule as every other enemy: a darker shade of the fill (NOT ink). So the fill cannot be the darkest
+    purple (its outline would be black: the user asked why the spider alone had one)."""
+    g = [['v' if c == 'V' else c for c in r] for r in crop(cv.g)]  # legs = body colour, the outline parts them
+    return {'body': part(outline(g, coloured=True), bottom=0)}
 
 
 def face(cv, x1, x2, y, fang_y=None):

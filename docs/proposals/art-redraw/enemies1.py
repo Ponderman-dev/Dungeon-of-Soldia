@@ -36,20 +36,8 @@ _bow['rows'] = [r if not 2 <= i <= 10 else r[:2] + _si + r[3:] for i, r in enume
 E['skeletonArcher'] = ('skull, ribs, bow', _sk)
 
 
-def _spider():
-    cv = Cv(28, 12)
-    for m in (lambda x: x, lambda x: 27 - x):  # 2 CHUNKY legs a side (2 px thick, like the other enemies' limbs)
-        for x in range(2, 10): cv.px(m(x), 2, 'V'); cv.px(m(x), 3, 'V')
-        for y in range(3, 12): cv.px(m(0), y, 'V'); cv.px(m(1), y, 'V')
-        cv.px(m(0), 3, '.')
-        for y in range(8, 12): cv.px(m(5), y, 'V'); cv.px(m(6), y, 'V')
-        cv.px(m(7), 8, 'V'); cv.px(m(7), 9, 'V')
-    cv.ell(8, 0, 19, 11, 'V')
-    cv.rect(10, 2, 13, 3, 'v'); cv.rect(10, 4, 11, 4, 'v'); cv.px(10, 2, 'x'); cv.px(11, 2, 'x')
-    for x in (11, 15): cv.rect(x, 6, x + 1, 7, 'R')
-    cv.px(13, 10, 'w'); cv.px(14, 10, 'w')
-    return dict(body=part(outline(cv.g), bottom=0))  # dark fill: ink outline (a purple one would vanish)
-E['spider'] = ('dark purple, red eyes, chunky legs', _spider())
+import spider3  # PICKED by the user: 'head + back', dark body, 2 px darker legs with NO outline (spider3 option d)
+E['spider'] = ('PICKED: head + back, bare dark legs', spider3.spider(2, 'V'))
 
 E['bandit'] = ('red bandana + scarf, short blade', hero(
     ['...RRRRRR...', '..RRRRRRRM..', '.RRRRRRRRRM.', 'RRRRRRRRRRMM', 'RRffffffffFM', 'R.ffkfffkfF.', 'M.ffkfffkfF.',

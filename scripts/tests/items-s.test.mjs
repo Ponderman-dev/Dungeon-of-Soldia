@@ -203,9 +203,6 @@ ok('Minion upkeep: the defense part is 0', r('combat.json').minions.upkeepDefens
   const hit = ev.find((x) => x.type === 'attack' && x.target === e); const p = e.statuses.find((x) => x.type === 'poison');
   ok('Poison Bombs: plain (physical) damage and a plain poison', hit && r('damageTypes.json')[hit.damageType].category === 'physical' && p && r('damageTypes.json')[p.damageType].category === 'physical', `${hit && hit.damageType} ${p && p.damageType}`);
   ok('...never counts as an element', !(itemDefs.poison_bombs.provides || []).includes('dark')); }
-// Kindling: a chance to Burn.
-{ const { s, e, k } = mk(['goblin'], () => 0); give(s, k, 'kindling'); s.rollProcs(k, 'onAttack', [], { target: e, hit: true, folded: true });
-  ok('Kindling: ' + proc('kindling') && 'Kindling: can Burn on attack', e.statuses.some((x) => x.type === 'burn')); }
 
 // ---- batch 2: elements ----
 const lost = (e) => 1e7 - e.hp;
@@ -213,25 +210,25 @@ const flush = (s, ev = []) => { for (let i = 0; i < 20; i++) s.tickDelays(100, e
 const per = r('combat.json').elementMix.penaltyPerExtraPercent;
 // Fused pairs: Ghastly Fire (fire + dark) and Frozen Thunderbolt (electric + ice) count as one element.
 { const cut = (ids) => { const { s, k } = mk(); for (const id of ids) give(s, k, id); return k.elementCut; };
-  ok('Fused pairs: Kindling + Ghastly Fire = 1 element (no cut)', cut(['kindling', 'ghastly_fire']) === 0);
-  ok('...+ Frost Charm = 2 elements (-' + per + '%)', cut(['kindling', 'ghastly_fire', 'frost_charm']) === per);
+  ok('Fused pairs: Ember Charm + Ghastly Fire = 1 element (no cut)', cut(['ember_charm', 'ghastly_fire']) === 0);
+  ok('...+ Frost Charm = 2 elements (-' + per + '%)', cut(['ember_charm', 'ghastly_fire', 'frost_charm']) === per);
   ok('...Storm Charm + Frozen Thunderbolt = 1 element', cut(['storm_charm', 'frozen_thunderbolt']) === 0);
-  ok('...minion items never count', cut(['kindling', 'wisp_lantern']) === 0 && cut(['kindling', 'fire_imp_brazier', 'frost_charm']) === per); }
+  ok('...minion items never count', cut(['ember_charm', 'wisp_lantern']) === 0 && cut(['ember_charm', 'fire_imp_brazier', 'frost_charm']) === per); }
 // Euclid of Elements: +X% per element past the first (negative cut), +perExtra per element per extra copy.
-{ const eu = eff('euclid_of_elements', 'euclid'); const c = (n) => { const { s, k } = mk(); for (const id of ['kindling', 'frost_charm', 'storm_charm', 'shadow_charm']) give(s, k, id); give(s, k, 'euclid_of_elements', n); return -k.elementCut; };
+{ const eu = eff('euclid_of_elements', 'euclid'); const c = (n) => { const { s, k } = mk(); for (const id of ['ember_charm', 'frost_charm', 'storm_charm', 'shadow_charm']) give(s, k, id); give(s, k, 'euclid_of_elements', n); return -k.elementCut; };
   ok('Euclid: 4 elements, 1 copy = +' + 3 * eu.percent + '%, 2 copies = +' + 3 * (eu.percent + eu.perExtra) + '%', c(1) === 3 * eu.percent && c(2) === 3 * (eu.percent + eu.perExtra), `${c(1)} ${c(2)}`); }
 { const fill = eff('euclid_of_elements', 'prismFill').percent, pr = eff('euclid_of_elements', 'prism');
-  const { s, es, k } = mk(['goblin', 'goblin'], () => 0.5); give(s, k, 'kindling'); give(s, k, 'frost_charm'); give(s, k, 'euclid_of_elements');
+  const { s, es, k } = mk(['goblin', 'goblin'], () => 0.5); give(s, k, 'ember_charm'); give(s, k, 'frost_charm'); give(s, k, 'euclid_of_elements');
   const ev = []; let n = 0; while (!ev.some((x) => x.label === 'Prism burst!') && n++ < 200) s.landAttack(k, es[0], ev);
   const before = lost(es[1]); const ev2 = flush(s);
   const types = new Set(ev2.filter((x) => x.type === 'attack' && x.target === es[1]).map((x) => x.damageType));
   ok('Euclid PRISM BURST: 2-element hits fill the prism (' + fill + '% of attack), then fire+ice+electric+dark hit EVERY enemy', n < 200 && lost(es[1]) > before && ['fire', 'ice', 'electric', 'dark'].every((t) => types.has(t)), `${n} ${[...types]}`);
-  const { s: s2, e: e2, k: k2 } = mk(); give(s2, k2, 'kindling'); give(s2, k2, 'euclid_of_elements'); for (let i = 0; i < 50; i++) s2.landAttack(k2, e2, []);
+  const { s: s2, e: e2, k: k2 } = mk(); give(s2, k2, 'ember_charm'); give(s2, k2, 'euclid_of_elements'); for (let i = 0; i < 50; i++) s2.landAttack(k2, e2, []);
   ok('...one element never fills it', !k2.prismStore); }
-// Ember Charm (BURNING SKIN): + resist, melee attackers burn.
-{ const { s, e, k } = mk(); const r0 = k.stats.resist; give(s, k, 'ember_charm'); e.damageType = 'melee'; s.strike(e, k, [], {});
-  ok('Ember Charm: +' + itemDefs.ember_charm.effects[0].flat + ' resist, a melee attacker is Burned', k.stats.resist - r0 === itemDefs.ember_charm.effects[0].flat && e.statuses.some((x) => x.type === 'burn'));
-  ok('...it is rare now', itemDefs.ember_charm.rarity === 'rare'); }
+// Cinder Cloak (BURNING SKIN): + resist, melee attackers burn.
+{ const { s, e, k } = mk(); const r0 = k.stats.resist; give(s, k, 'cinder_cloak'); e.damageType = 'melee'; s.strike(e, k, [], {});
+  ok('Cinder Cloak: +' + itemDefs.cinder_cloak.effects[0].flat + ' resist, a melee attacker is Burned', k.stats.resist - r0 === itemDefs.cinder_cloak.effects[0].flat && e.statuses.some((x) => x.type === 'burn'));
+  ok('...it is rare now', itemDefs.cinder_cloak.rarity === 'rare'); }
 // Magma Core (ERUPTION): no fire hit; when a Burn ends the enemy explodes.
 { const { s, es, k } = mk(['goblin', 'goblin']); give(s, k, 'magma_core'); for (const e of es) { e.x = 100; e.y = 100; }
   ok('Magma Core: no fire rider any more', !s.riders(k).length);

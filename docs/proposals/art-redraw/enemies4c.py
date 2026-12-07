@@ -30,7 +30,7 @@ def _f(cv):
     for y in range(9, 13): cv.px(4, y, 'u'); cv.px(13, y, 'u')        # where the arms part from the body
     cv.rect(6, 5, 11, 5, 'u')                                          # under the head
 _g2 = make(_d, _f, 18, 18)
-S['golem 2  DARK SLATE'] = ('dark slate, orange crystal', recolour(_g2, dict(t=PAL['d'], u=0x4a5068, U=PAL['p'], b=PAL['o'], N=PAL['O'])))
+S['golem 2  DARK SLATE'] = ('dark slate, orange crystal', recolour(_g2, dict(t=PAL['d'], u=0x4a5068, U=0x2c2238, b=PAL['o'], N=PAL['O'])))
 S['golem 3  SAND'] = ('sandstone, purple crystal', recolour(_g, dict(t=PAL['c'], u=0x8c8068, U=PAL['u'], b=PAL['x'], N=PAL['V'])))
 
 if __name__ == '__main__':

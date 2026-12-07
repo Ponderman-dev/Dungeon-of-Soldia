@@ -75,6 +75,8 @@ def erode(m, n):
 
 
 kind = np.full((H, W), '.', dtype='<U1')   # which metal each drawn px belongs to (for the 3D side)
+lid = np.full((H, W), -1)                 # which stamp() call drew each px (0 S, 1 O, 2 o, 3 f, 4 L, 5 D, 6 i, 7 dot, 8 A, 9-15 DUNGEON)
+NSTAMP = [0]
 tmap = np.zeros((H, W))                   # how far down its colour bands each px is (0 top .. 1 bottom), for restyling
 
 
@@ -101,7 +103,7 @@ def stamp(m, pal, span=None):
     highlight on top edges, a 1 px shade on bottom edges."""
     hi, bands, lo, k = pal
     r = ring(m)
-    canvas[r] = 'k'; kind[r] = k
+    canvas[r] = 'k'; kind[r] = k; lid[r | m] = NSTAMP[0]; NSTAMP[0] += 1
     if span is None:
         ys = np.nonzero(m.any(1))[0]
         span = (ys.min(), ys.max())
@@ -266,7 +268,7 @@ c = canvas[nz[0].min():nz[0].max() + 1, nz[1].min():nz[1].max() + 1]
 rows = [''.join(r) for r in c]
 if len(sys.argv) > 3:   # also save the shapes for the style review (docs/proposals/skill-fx/make-logo-review.py)
     sl = (slice(nz[0].min(), nz[0].max() + 1), slice(nz[1].min(), nz[1].max() + 1))
-    np.savez(sys.argv[3], chars=c, kind=kind[sl], t=tmap[sl])
+    np.savez(sys.argv[3], chars=c, kind=kind[sl], t=tmap[sl], lid=lid[sl])
 json.dump(rows, open(sys.argv[1], 'w'))
 pal = {'.': (34, 44, 62), 'k': (22, 12, 18),
        'G': (255, 252, 222), 'a': (255, 240, 158), 'b': (255, 214, 72), 'c': (246, 172, 40), 'd': (222, 128, 30), 'h': (150, 74, 20),

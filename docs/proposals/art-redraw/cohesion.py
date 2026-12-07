@@ -41,7 +41,7 @@ NEW['cleric'] = cc.cl(ch.TOP + _rows, cf.WHITE, cc.staff(cc.LEAF)); CHANGED['cle
 
 # warden: rusty bronze iron (not the hook)
 wc = __import__('warden-cage')
-_w = recolour(wc.WARDEN, dict(d=0x8a6648, p=0x56402e)); _w['weapon'] = wc.WARDEN['weapon']
+_w = recolour(wc.WARDEN, dict(d=0xb08458, p=0x70543a)); _w['weapon'] = wc.WARDEN['weapon']
 NEW['bard'] = _w; CHANGED['bard'] = 'bronze iron'
 
 

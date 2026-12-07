@@ -37,11 +37,11 @@ sym(cv, W, [[(10, 5), (4, 0), (0, 14)], [(10, 6), (7, 3), (5, 14)], [(10, 8), (9
 cv.ell(9, 3, 15, 9, 'v'); cv.px(10, 4, 'x'); face(cv, 10, 13, 5, 8)
 S['d  LONG LEGS'] = ('tiny body carried high on stilts', done(cv))
 
-def wide_sheet(out, K, title):  # like knights2.sheet, but 2 per row: these sprites are too wide for its cells
+def wide_sheet(out, K, title, name='spider2-parts.json'):  # like knights2.sheet, but 2 per row: these sprites are too wide for its cells
     from PIL import Image, ImageDraw, ImageFont
     from pilot import render, floor
     import json, os
-    json.dump({k: v[1] for k, v in K.items()}, open(os.path.join(os.path.dirname(__file__), 'spider2-parts.json'), 'w'), indent=1)
+    json.dump({k: v[1] for k, v in K.items()}, open(os.path.join(os.path.dirname(__file__), name), 'w'), indent=1)
     Z, CW, RH = 8, 300, 200
     im = Image.new('RGB', (32 + CW * 2, 50 + RH * 2 + 120), (0x12, 0x10, 0x1c)); d = ImageDraw.Draw(im)
     f1 = ImageFont.load_default(size=17); f2 = ImageFont.load_default(size=12); f3 = ImageFont.load_default(size=14)

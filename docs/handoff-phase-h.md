@@ -1,29 +1,33 @@
 # Handoff (phase H). Short on purpose: only the current state. Old sessions: `docs/handoff-archive.md` (search it).
 
-## START HERE (session 61): ART REDRAW of ALL 66 characters in STYLE C 'BOLD CHUNKY' (user's pick, 2026-12-07)
-- USER (voice): redraw EVERY character (10 heroes, 46 enemies incl. 9 bosses, 10 minions): pixel art, SAME SIZE as now,
-  more polished / cleaner / COHESIVE. The SAME characters (knight stays the knight: same gear, role, colours), only the
-  ART STYLE changes ('same cast in a different RPG game'). IGNORE the old knight sketches (docs/proposals/hero-art).
-  They want the drawing done on the FABLE model.
-- PILOT DONE (nothing in the game yet, src/data untouched): 3 styles on knight, mage, Goblin, Slime, Grukk in
-  `docs/proposals/art-redraw/` (`pilot.png` = the sheet they saw, `pilot.py` = source + renderer, `pilot-parts.json` =
-  parts in game format, styles A / B / C). PICK = C: big heads, tiny bodies, big eyes, flat colour, soft COLOURED
-  outline (darkest tone of each colour, not black), almost no detail. One shared 30-colour palette (in pilot.py).
-- KIV (user, same day): 'I like B too': style B 'MOODY CRAWLER' (no outline, hard top-left light, 3-4 tone ramps) is
-  KEPT for later, NOT dropped (maybe a second look / alternate skins; ask before using). Its pilot parts stay in
-  pilot-parts.json. Go on with C.
-- NEXT: redraw the cast in C in batches (heroes first, then enemies, minions, bosses), show each batch, then apply.
-  Watch: C changes proportions, so part `x/y/w/h/anchor` are new (replace only those + `art`, keep `idle` / `anims`);
-  weapon grips moved (C Goblin club ~3 px lower); CHECK every animation clip in the Studio; the pilot parts were never
-  loaded in the game; pilot Grukk was shape-drawn, redo by hand; boss in-game scale not checked. This settles the
-  outline KIV in art.md (update art.md when applied). Estimate ~6-7 h of drawing, ~4 sessions + 1 to apply and tweak.
-
-- BROKEN TEST ON MAIN (found session 61, NOT from the art work, not fixed): `npm test` stops at `items-s.test.mjs`
-  (items.js:111 `item` undefined in computeHeroStats via giveItem, test line 207: probably an item removed / renamed
-  in a later session). Fix it first.
+## START HERE (session 62): ENEMY DESIGN in STYLE C (art redraw goes on; heroes are PICKED, not in the game yet)
+- BRANCH: `main` has EVERYTHING (session 61 pushed to main). Start the next branch from `main`. `npm test` passes
+  (session 61 fixed 3 stale tests). src/data is UNTOUCHED by the art work: all art so far is proposal files.
+- THE 10 HEROES ARE PICKED (user, session 61). Truth = `docs/proposals/art-redraw/cohesion-parts.json` (game part
+  format; built by `cohesion.py` from `final.py` + tweaks). Pictures: `cohesion.png` (sheet), `in-game.png` (4 real
+  battle screens). Each hero's taste notes are comments in `final.py`. Knight has a `shield` part, rogue an `offhand`.
+- NEXT (user: 'handoff for enemy design now'): design the ENEMIES in style C: 46 in enemies.json (incl. 9 bosses and
+  objects like war_drum / egg_sac / phylactery), then 9 minions (minions.json). Ask first: which enemy / group to
+  start with, and whether enemies stay the SAME creatures (slime stays a slime) or get new designs like the heroes did.
+- HOW IT WORKED FOR HEROES (do the same): ONE character at a time; a sheet of ~8 options that differ in KIND (not
+  costumes of one idea, not near-copies), sent with SendUserFile; user picks / mixes ('b', '4 but ...'); 1-2 variation
+  rounds; save; next. At the end one COHESION pass + an IN-GAME mock. Short replies, no question tool needed.
+- TOOLS (all in `docs/proposals/art-redraw/`, python + PIL): `pilot.py` (palette `PAL`, `styled('C', rows)` = adds the
+  coloured outline, `part`, `render`, `floor`), `heroes.py` `hero(head, body, wpn, grip_px, hand)`, `knights2.py`
+  `recolour(parts, {letter: hex})` + `sheet(out, {name: (note, parts)}, title, json_name)` (4 per row + phone-size
+  strip). Rows in one part must be the same width. Enemies have other part sets: read enemies.json parts first.
+- IN-GAME MOCK (worked first try): copy index.html / package.json / src / public to the scratchpad, symlink
+  node_modules, merge the new parts over heroes.json parts (`old.update(new)`: keeps idle / anims), vite on its own
+  port, Playwright: `__game.scene.start('Battle')` with `?floor=N`, screenshot after ~2.6 s. Extra parts drew fine.
+- USER TASTE (session 61): no cross emblems; flat colour, 'chainmail is unnecessary detail'; a held thing must read
+  apart from the body (own part, own outline, other colour); every weapon shows a FIST on the handle; heroes must not
+  share a main colour; hard dark shadow edges are liked (softer necromage rejected); all faces = eyes 2 px tall, black.
+- STILL TO DO after the designs: APPLY to the game (replace part x/y/w/h/anchor/art, keep idle / anims; check EVERY
+  animation clip in the Studio; hero `height`; update docs/systems/art.md, which settles its outline KIV). Old enemies
+  look thin next to the new heroes until they are redrawn. Style B 'moody crawler' is KIV (ask before using).
 
 ## PREVIOUS, STILL OPEN (session 60): ITEM / HEALING TUNING (continue), game page NOT republished yet
-- BRANCH: `main` has EVERYTHING (session 59 pushed to main). Start the next branch from `main`. Version 0.2.2
+- Version 0.2.2
   (itch zip 0.2.2 given mid-session: it has the totem / music / Warden / boss resist / dealer changes, NOT the later
   item and page changes below).
 - USER: 'don't update the game page yet, a lot of work still': NO republish until they say so (commit + push only).
@@ -55,6 +59,9 @@
   `music`).
 
 ## How we work with this user
+- SESSION 61 lessons (art): they dropped 'same characters, new style' for 'entirely different designs', one hero at
+  a time. Round 1 too wild ('too different'), round 2 too close ('too samey'): aim between. They answer with a letter
+  or number plus one fix; 'before is still better' = revert at once. A mock in the real battle screen settled colours.
 - SESSION 59 lessons: they send many small requests in a row, often with voice-typo words ('sharp portion' = Shared
   Potion, 'man / greater man' = Mend / Greater Mend, 'merchsnt' = Skill Dealer): read the closest real name, say which
   one you took. Short answers with a missing number: pick one, say it, give the test-run numbers. When a wording has 2+

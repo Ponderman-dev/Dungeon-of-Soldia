@@ -42,6 +42,17 @@ NEW['cleric'] = cc.cl(ch.TOP + _rows, cf.WHITE, cc.staff(cc.LEAF)); CHANGED['cle
 # warden: rusty bronze iron (not the hook)
 wc = __import__('warden-cage')
 _w = recolour(wc.WARDEN, dict(d=0xb08458, p=0x70543a)); _w['weapon'] = wc.WARDEN['weapon']
+def _no_black_rim(pt, keep_last=0):  # the grey shadow's outline was black: on bronze it read as a black edge (user)
+    a = pt['art']; pal = a['palette']; rows = [list(r) for r in a['rows']]
+    k = '0123456789abcdefghijklmnopqrstuvwxyz'[pal.index('0x1a1020')]; o = '0123456789abcdefghijklmnopqrstuvwxyz'[pal.index('0x%06x' % 0x70543a)]
+    H = len(rows) - keep_last; W = len(rows[0])
+    for y in range(H):
+        for x in range(W):
+            if rows[y][x] == k and any(not (0 <= yy < len(rows) and 0 <= xx < W) or rows[yy][xx] == '.'
+                                       for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))):
+                rows[y][x] = o
+    return dict(pt, art=dict(a, rows=[''.join(r) for r in rows]))
+_w['head'] = _no_black_rim(_w['head']); _w['body'] = _no_black_rim(_w['body'], keep_last=2)  # boots stay black
 NEW['bard'] = _w; CHANGED['bard'] = 'bronze iron'
 
 

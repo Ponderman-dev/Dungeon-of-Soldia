@@ -112,6 +112,8 @@ def f(cv):  # PICKED (user: 'cult b but better shading'): a hard shadow down the
     cv.rect(11, 13, 13, 14, 'q'); cv.px(11, 14, 'Q'); cv.px(12, 14, 'Q')        # the sleeve that holds the candle
     cv.rect(13, 10, 13, 13, 'C'); cv.px(13, 9, 'o'); cv.px(13, 8, 'e')
 S['cult b  ONE EYE'] = ('pointed hood, one eye, candle', make(robe('q', 'point'), f, 16, 20, keep='kwerqQj'))
+_a = S['cult b  ONE EYE'][1]['body']['art']  # user: 'slightly darker outline' (also darkens the hood opening)
+_a['palette'] = ['0x2c2238' if c == '0x%06x' % pilot.PAL['p'] else c for c in _a['palette']]
 
 def d(cv):
     robe('u')(cv); cv.rect(14, 3, 14, 19, 't'); cv.ell(13, 0, 15, 2, 'x')

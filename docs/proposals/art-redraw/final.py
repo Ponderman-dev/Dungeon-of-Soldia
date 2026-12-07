@@ -23,6 +23,8 @@ FINAL['samurai'] = ('picked', __import__('samurai-final').SAMURAI)
 # MAGE = 'Storm Caller': pointed BLACK hood, orange eyes + trim (palette G 'Ember'), long grey beard over the robe,
 # purple ORB staff (H). Mage taste: 'try change more' = bolder than small tweaks was right for him.
 FINAL['mage'] = ('picked', (lambda m: m.storm(m.ORB, dict(N=0x3a2e4a, e=0xf8a040)))(__import__('mage-storm')))
+# CLERIC = 'Forest Healer': small antlers + flower crown, long SILVER hair (hair 3), green top, white dress, leaf staff.
+FINAL['cleric'] = ('picked', __import__('cleric-hair').K['3 Silver long'][1])
 
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__))

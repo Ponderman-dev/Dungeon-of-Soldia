@@ -8,7 +8,8 @@ from enemies4b import S as P, KH, KB
 
 S = {}
 S['sapper  SHORT LEGS'] = ('barrel kobold, shorter legs', hero(
-    KH, KB[:-2] + KB[-1:], ['......oe', '.....t..', '.uuuuuu.', 'dddddddd', 'tttttttu', 'tttttttu', 'dddddddd', '.uuuuuU.'],
+    KH, KB[:-2] + ['..R..R..'],  # user: shorter, then THINNER legs (1 px)
+    ['......oe', '.....t..', '.uuuuuu.', 'dddddddd', 'tttttttu', 'tttttttu', 'dddddddd', '.uuuuuU.'],
     (3, 7), hand=(-0.5, -15)))
 
 _k = P['shield a  RED KNIGHT'][1]
@@ -18,7 +19,9 @@ S['shield 3  GREEN'] = ('green tabard and shield', recolour(_k, dict(R=PAL['g'],
 
 _g = P['golem b  CRYSTAL HEART'][1]
 S['golem 1  GREY'] = ('grey stone, blue crystal', recolour(_g, dict(t=PAL['s'], u=PAL['d'], U=PAL['p'])))
-S['golem 2  DARK SLATE'] = ('dark slate, orange crystal', recolour(_g, dict(t=PAL['d'], u=0x444a60, U=PAL['p'], b=PAL['o'], N=PAL['O'])))
+# user: 'why is the outline thick?' -> the shadow tone was almost the outline colour and read as part of it;
+# it is now only a little darker than the stone, so the line is 1 px again.
+S['golem 2  DARK SLATE'] = ('dark slate, orange crystal', recolour(_g, dict(t=PAL['d'], u=0x4f556e, U=PAL['p'], b=PAL['o'], N=PAL['O'])))
 S['golem 3  SAND'] = ('sandstone, purple crystal', recolour(_g, dict(t=PAL['c'], u=0x8c8068, U=PAL['u'], b=PAL['x'], N=PAL['V'])))
 
 if __name__ == '__main__':

@@ -58,12 +58,12 @@ E['acolyte'] = ('lavender robe, skull face, green staff', make(d, f, 16, 20, kee
 from enemies4b import S as P
 from enemies4c import S as P2
 import hound
-E['sapper'] = ('PICKED c: barrel kobold, short legs', P2['sapper  SHORT LEGS'][1])
+E['sapper'] = ('PICKED c: barrel kobold, short thin legs', P2['sapper  SHORT LEGS'][1])
 E['hound'] = ('PICKED c: hellhound, flame mane, longer legs', hound.S['c  HELLHOUND'][1])
 E['worm'] = ('PICKED a: arcs out of the ground', P['worm a  ARC'][1])
 E['acolyte'] = ('PICKED c: floating bones, two orbs', P['aco c  FLOATING BONES'][1])
-E['shieldbearer'] = ('PICKED a (knight); COLOUR STILL OPEN', P['shield a  RED KNIGHT'][1])
-E['golem'] = ('PICKED b (crystal heart); COLOUR STILL OPEN', P['golem b  CRYSTAL HEART'][1])
+E['shieldbearer'] = ('PICKED a: closed-helm knight, purple', P2['shield 2  PURPLE'][1])
+E['golem'] = ('PICKED b: dark slate, orange crystal heart', P2['golem 2  DARK SLATE'][1])
 
 if __name__ == '__main__':
     sheet(sys.argv[1] if len(sys.argv) > 1 else 'enemies4.png', E,

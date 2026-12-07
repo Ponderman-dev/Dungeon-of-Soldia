@@ -15,6 +15,8 @@ FINAL['berserker'] = ('picked', __import__('berserker-bear').K['B Bear + flail']
 # ROGUE = 'Purple twin': pointed purple hood, dark mask, cloak, TWO daggers (the second = part 'offhand').
 # Rogue taste: costumes (fox, jester, pirate) were 'too different', small hood tweaks 'too samey': aim BETWEEN.
 FINAL['rogue'] = ('picked', __import__('rogue3').K['1 Purple twin'][1])
+# ARCHER = green hood + white feather, green tunic, DARKER green cape, bow held in front. Green stays her main colour.
+FINAL['archer'] = ('picked', __import__('archer-final').ARCHER)
 
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__))

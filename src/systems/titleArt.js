@@ -189,16 +189,12 @@ export function canopyLayer(T, { width, height }) {
   return { layer: { w: width, h: height, ax: 0, ay: 0, pixels }, tower: { x: tw.x, y: tw.base - tw.windows[0] } };
 }
 
-// The game logo (the user's sketch, redesigned as clean pixel letters in data/logo.json): ink lines and each kind of
-// fill (g gold SOLDIA, s pale DUNGEON / of, f the A's flag, b the bolt) in colour bands (light at the top, darker
-// down), a light rim under the ink on top edges, one more dark outline round it all, and a dark 3D drop under it.
-// Colours: title.json logo.colors.
+// The game logo (data/logo.json rows: one letter per px, its colour in title.json logo.colors.map; the bevels are
+// already in the rows), one more dark outline round it all and a dark 3D drop under it.
 export function logoLayer(T, rows) {
   const C = T.logo.colors, drop = T.logo.drop, pad = 1;
   const rw = rows[0].length, rh = rows.length, w = rw + pad * 2, h = rh + pad * 2 + drop;
   const at = (x, y) => (x < 0 || y < 0 || x >= rw || y >= rh ? '.' : rows[y][x]);
-  const spans = {};
-  rows.forEach((r, y) => { for (const ch of r) if (C.fills[ch]) { const s = (spans[ch] ||= [y, y]); s[1] = y; } });
   const pixels = new Int32Array(w * h).fill(-1);
   const put = (x, y, c) => { pixels[(y + pad) * w + x + pad] = num(c); };
   // the drop: the logo's shape pushed down `drop` px, under everything
@@ -211,12 +207,9 @@ export function logoLayer(T, rows) {
     if (near) put(x, y, C.ink);
   }
   for (let y = 0; y < rh; y++) for (let x = 0; x < rw; x++) {
-    const ch = at(x, y), b = C.fills[ch];
+    const ch = at(x, y);
     if (ch === 'k') put(x, y, C.ink);
-    else if (b) {
-      const [y0, y1] = spans[ch], i = Math.min(b.length - 1, Math.floor(((y - y0) / (y1 - y0 + 1)) * b.length));
-      put(x, y, at(x, y - 1) === 'k' && C.rim[ch] ? C.rim[ch] : b[i]);
-    }
+    else if (ch !== '.') put(x, y, C.map[ch]);
   }
   return { w, h, ax: Math.floor(w / 2), ay: Math.floor(h / 2), pixels };
 }

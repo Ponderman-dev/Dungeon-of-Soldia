@@ -21,13 +21,12 @@ User's sketch + picks (2026-10-21). Flow: Title -> walk into the dungeon -> one 
 - Code: `scenes/TitleScene.js`, `systems/titleArt.js` (skyLayer, twinkleSpots, moonLayers, cloudLayer, canopyLayer),
   `data/title.json`, test `title-art.test.mjs`. Canopy = rows of domed tree tops (round shading, drop shadows, hazier
   far away), mountains + mist on the horizon, a lone tower on the left.
-- LOGO (2026-12-07, 3rd try; user rejected a straight trace and a loose redraw: 'not balanced, not uniform'):
-  ONE type system after the user's sketch. OLDIA: same cap height, 8 px stems, 7 px bars, wedge serifs, notched stem
-  tops, one baseline, even spacing, see-through counters. S = drop cap over both lines (round brush, same weight),
-  'OF' in its upper curve; DUNGEON small caps centred over OLDIA (ink counters). Balance: S top spike + tapering tail
-  (left) vs the A's tapering horn (f) + bolt (b) (right). Built by `scripts/art/logo-design.py` -> `data/logo.json`
-  rows (. k g s f b). `titleArt.logoLayer`: colour bands per fill, light rim under top ink, outer outline, 3D drop.
-  2 screen px per px (forest is 3). Colours: title.json `logo`.
+- LOGO (2026-12-07, 4th design 'chiselled metal'; user rejected a trace, a loose redraw and a rounded type system):
+  after the user's sketch but angular: straight cuts + 45 degree chamfers, every letter bevelled (light top-left, dark
+  bottom-right), ink seams, outer outline, dark 3D drop. Big hooked S (top spike, blade tail), OF in its upper opening,
+  boxy O with slot, L with notch + upward blade, D, i with octagon dot, A with bronze flag blade + lightning bolt,
+  DUNGEON silver, centred. `scripts/art/logo-design.py` -> `data/logo.json` rows (one letter per px, colour per letter
+  in title.json `logo.colors.map`); `titleArt.logoLayer` adds outline + drop. 2 screen px per px (390 px wide).
 - Tap anywhere: UI fades, camera pans + zooms to the tower, fades out, starts 'Base' with { walkIn: true }.
 - Settings (gear, top left) and the camp's NPCs/profile use `comingSoonWindow()` (entities/uiKit.js).
 - Old plan notes for the title (kept for history):

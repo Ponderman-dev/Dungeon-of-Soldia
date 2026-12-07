@@ -20,7 +20,7 @@ ok('forest is shaded (many colours)', new Set(F.layer.pixels).size > 20);
 ok('tower is on screen', F.tower.x > 0 && F.tower.x < width && F.tower.y > 0 && F.tower.y < height);
 // The user's drawn logo (data/logo.json): even rows, known letters only, fits the screen, coloured.
 const LG = JSON.parse(fs.readFileSync(new URL('../../src/data/logo.json', import.meta.url))).rows;
-ok('logo rows: all the same width, only . k g s f b', LG.every((r) => r.length === LG[0].length && /^[.kgsfb]+$/.test(r)));
+ok('logo rows: all the same width, every letter has a colour', LG.every((r) => r.length === LG[0].length && [...r].every((ch) => ch === '.' || ch === 'k' || T.logo.colors.map[ch])));
 const logo = logoLayer(T, LG);
 ok('logo fits the 390 px screen', logo.w * T.logo.pixel <= 390, `${logo.w * T.logo.pixel} px`);
-ok('logo draws ink, gold and pale', ['ink', 'drop'].every((k) => logo.pixels.includes(Number(T.logo.colors[k]))) && Object.values(T.logo.colors.fills).every((b) => b.some((c) => logo.pixels.includes(Number(c)))));
+ok('logo draws ink, drop and every colour', ['ink', 'drop'].every((k) => logo.pixels.includes(Number(T.logo.colors[k]))) && Object.values(T.logo.colors.map).every((c) => logo.pixels.includes(Number(c))));

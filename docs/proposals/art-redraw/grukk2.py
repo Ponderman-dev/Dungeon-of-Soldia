@@ -12,7 +12,7 @@ MAP = {'0x2f5a1c': 'G', '0x4f8f30': 'g', '0xff3a2a': 'R', '0xefe6cf': 'C', '0x4a
 INK = '0x1a1020'
 
 
-def restyle(p, keep_ink_in='Cc'):
+def restyle_grid(p, keep_ink_in='Cc', MAP=MAP):
     pal = p['art']['palette']; digits = '0123456789abcdefghijklmnopqrstuvwxyz'
     g = [[('.' if ch == '.' else ('#' if pal[digits.index(ch)] == INK else MAP[pal[digits.index(ch)]])) for ch in r] for r in p['art']['rows']]
     h, w = len(g), len(g[0]); get = lambda x, y: g[y][x] if 0 <= y < h and 0 <= x < w else '.'
@@ -35,6 +35,11 @@ def restyle(p, keep_ink_in='Cc'):
             for x in range(w):
                 if out[y][x] == '#' or (out[y][x] == 'k' and any((out[y + dy][x + dx] if 0 <= y + dy < h and 0 <= x + dx < w else '.') == '.' for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 1)))):
                     out[y][x] = '.'; changed = True
+    return out
+
+
+def restyle(p, keep_ink_in='Cc', MAP=MAP):
+    out = restyle_grid(p, keep_ink_in, MAP); h, w = len(out), len(out[0])
     left = p['x'] - w / 2 - 1; top = p['y'] - h / 2 - 1
     return part(outline(out, coloured=True), left=left, top=top)
 
@@ -42,6 +47,11 @@ def restyle(p, keep_ink_in='Cc'):
 old = json.load(open(os.path.join(REPO, 'src/data/enemies.json')))['grukk']['parts']
 NEW = {k: restyle(v) for k, v in old.items()}
 S = {'IN THE GAME NOW': ('black outline, old colours', old), 'NEW STYLE': ('same design, style C colours + soft outline', NEW)}
+
+def boss(name, MAP, keep_ink_in='Cc'):
+    old = json.load(open(os.path.join(REPO, 'src/data/enemies.json')))[name]['parts']
+    return old, {k: restyle(v, keep_ink_in, MAP) for k, v in old.items()}
+
 
 if __name__ == '__main__':
     big_sheet(sys.argv[1] if len(sys.argv) > 1 else 'grukk2.png', S, 'GRUKK: the current design in the new style', 'grukk2-parts.json', Z=6, per=2, CW=330, RH=340)

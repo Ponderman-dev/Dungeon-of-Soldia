@@ -401,10 +401,16 @@ export default class RewardScene extends Phaser.Scene {
           bg.clear();
           if (usable) drawRarityFrame(bg, bx, by, bw, bh, HC, { lit: on });
           else drawWindow(bg, bx, by, bw, bh, { line: COLORS.dim });
+          if (on) { // PICKED (user 2026-12-06: bolder): a light glow inside + a thick gold border just outside the box
+            const T = 4;
+            bg.fillStyle(0xffffff, 0.14).fillRect(bx + 2, by + 2, bw - 4, bh - 4);
+            bg.fillStyle(COLORS.gold, 1).fillRect(bx - T - 1, by - T - 1, bw + 2 * T + 2, T).fillRect(bx - T - 1, by + bh + 1, bw + 2 * T + 2, T)
+              .fillRect(bx - T - 1, by - 1, T, bh + 2).fillRect(bx + bw + 1, by - 1, T, bh + 2);
+          }
         };
         btn.paint(false);
         const IN = 12; // the text's gap from the box's frame (user: neater)
-        this.fitText(bx + IN, by + 10, skillDefs[slot.id].name, 17, usable ? UI.text : MUTE, bw - 2 * IN - 40, 28, true); // big name, one line
+        btn.nameText = this.fitText(bx + IN, by + 10, skillDefs[slot.id].name, 17, usable ? UI.text : MUTE, bw - 2 * IN - 40, 28, true); // big name, one line
         const note = fit === 'dead' ? 'Fallen' : fit === 'full' ? 'Stat pages full' : fit === 'duplicate' ? 'Already has it' : fit === 'wrongSkill' ? 'Not this skill' : fit === 'replace' ? 'Full: replaces one' : fit === 'swap' ? `Swaps ${groupMate(slot.pages, page).name}` : `${stats}${limits.maxStatPages != null ? '/' + limits.maxStatPages : ''} stats\n${mods}${limits.modifierSlots != null ? '/' + limits.modifierSlots : ''} mods`;
         // The skill's own pixel icon (skillIcons.json, at the battle HUD's 2x) in the bottom-right corner (user, session 54)
         const iconKey = skillIconKey(this, slot.id), ICON = 32;
@@ -424,7 +430,10 @@ export default class RewardScene extends Phaser.Scene {
   selectSkill(btn) {
     sfx.play('tap');
     this.target = btn;
-    for (const b of this.skillButtons) b.paint(b === btn);
+    for (const b of this.skillButtons) {
+      b.paint(b === btn);
+      if (b.nameText) b.nameText.setColor(b === btn ? UI.gold : UI.text); // the picked skill's name turns gold
+    }
     this.drawBookButton();
   }
 

@@ -408,7 +408,7 @@ export default class SquadScene extends Phaser.Scene {
     section(def.skills.attack, `ATTACK - ${atk.cooldownMs / 1000}s`, UI.red, atk.name, atk.description);
     section(def.skills.support, `SUPPORT - ${sup.cooldownMs / 1000}s`, UI.green, sup.name, sup.description);
     // The button at the bottom; the tip (one) in its own box above it, only when it fits.
-    const by = Y + H - 64;
+    const BTN = 76, by = Y + H - 16 - BTN; // the card's main button: like the reward screen's confirm (user 2026-12-06; was 48)
     if (def.tips && def.tips.length) {
       const P = C.pad, tip = prose(bx + P, y + P, `TIP: ${def.tips[0]}`, C.tip, bw - 2 * P);
       const h = tip.height + 2 * P;
@@ -436,12 +436,12 @@ export default class SquadScene extends Phaser.Scene {
     }
     // The two card buttons push in when held (pressed fill + the label drops), and act on release (UI.press).
     const bg = put(this.add.graphics());
-    const lt = text(GAME_WIDTH / 2, by + 25, label, 17, action ? UI.text : UI.dim, true).setOrigin(0.5);
+    const lt = text(GAME_WIDTH / 2, by + BTN / 2 + 1, label, 18, action ? UI.text : UI.dim, true).setOrigin(0.5);
     const cur = put(this.add.graphics());
-    if (action) drawCursor(cur, Math.round(GAME_WIDTH / 2 - lt.width / 2 - 20), by + 24);
-    const drawMain = (pressed) => drawWindow(bg.clear(), X + 16, by, W - 32, 48, { line: action ? UI.line : 0x4a4a5a, ...(pressed ? { fill: UI.pressed } : {}) });
+    if (action) drawCursor(cur, Math.round(GAME_WIDTH / 2 - lt.width / 2 - 20), by + BTN / 2);
+    const drawMain = (pressed) => drawWindow(bg.clear(), X + 16, by, W - 32, BTN, { line: action ? UI.line : 0x4a4a5a, ...(pressed ? { fill: UI.pressed } : {}) });
     drawMain(false);
-    const mainHit = add(this.add.zone(GAME_WIDTH / 2, by + 24, W - 32, 48).setInteractive());
+    const mainHit = add(this.add.zone(GAME_WIDTH / 2, by + BTN / 2, W - 32, BTN).setInteractive());
     if (action) pressable(this, mainHit, { redraw: drawMain, sink: [lt, cur], enabled: () => this.panel === objs, onTap: () => { this.closePanel(); action(); } });
     else mainHit.on('pointerdown', () => this.closePanel()); // LOCKED: no push, a tap just closes the card
     // Close (X) in the corner, and a tap outside the card closes it too.

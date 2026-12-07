@@ -111,3 +111,4 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   gold '?' (its goal is on the card a tap opens; the two goal lines are gone). All 10 heroes fit (2 rows), so nothing
   scrolls any more (the swipe / arrow tabs / scroll bar code stays for a row wider than the screen). A new player sees one
   centred row (3 + '?') and 'n more heroes to find'. BEGIN DESCENT is as wide as CAMP + RANDOM (`SIDE` margins).
+- HERO CARD BUTTON (user, 2026-12-06): CHOOSE / SEND BACK is 76px tall like the reward screen's confirm button (was 48); the X stays 32px.

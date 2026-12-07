@@ -56,14 +56,14 @@ K['13 Sun knight'] = ('yellow tabard, red sun', hero(
     SWORD, (2, 8)))
 
 
-def sheet(out):
-    json.dump({k: v[1] for k, v in K.items()}, open(os.path.join(os.path.dirname(__file__), 'knights2-parts.json'), 'w'), indent=1)
+def sheet(out, K=K, title='KNIGHT: 8 more designs, each with its own colours', name='knights2-parts.json'):
+    json.dump({k: v[1] for k, v in K.items()}, open(os.path.join(os.path.dirname(__file__), name), 'w'), indent=1)
     cols = [(k, v[0], v[1]) for k, v in K.items()]
     Z = 8; CW = 200; RH = 250; per = 4; nrow = (len(cols) + per - 1) // per
     Wd = 16 * 2 + CW * per; Hd = 50 + RH * nrow + 130
     im = Image.new('RGB', (Wd, Hd), (0x12, 0x10, 0x1c)); d = ImageDraw.Draw(im)
     f1 = ImageFont.load_default(size=17); f2 = ImageFont.load_default(size=12); f3 = ImageFont.load_default(size=14)
-    d.text((16, 14), 'KNIGHT: 8 more designs, each with its own colours', font=f1, fill=(0xf0, 0x8a, 0x6a))
+    d.text((16, 14), title, font=f1, fill=(0xf0, 0x8a, 0x6a))
     for i, (name, sub, parts) in enumerate(cols):
         x = 16 + (i % per) * CW; y = 50 + (i // per) * RH
         floor(d, x, y, x + CW - 6, y + RH - 6)
@@ -74,7 +74,7 @@ def sheet(out):
     d.text((16, y + 4), 'GAME SIZE (as big as on the phone), same order', font=f2, fill=(0xca, 0xc6, 0xdc))
     floor(d, 16, y + 24, Wd - 17, y + 118); x = 40
     for name, sub, parts in cols:
-        spr, fx, fy = render(parts, 3); im.paste(spr, (x, y + 108 - fy), spr); x += 92
+        spr, fx, fy = render(parts, 3); im.paste(spr, (x, y + 108 - fy), spr); x += min(92, (Wd - 80) // len(cols))
     im.save(out); print('wrote', out, im.size)
 
 

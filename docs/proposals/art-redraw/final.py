@@ -12,6 +12,9 @@ FINAL = {}
 FINAL['knight'] = ('picked', __import__('sun-mail').K['C Flat dark red'][1])
 # BERSERKER = bear-head hood + iron muzzle, wide bare body, red wraps, iron boots, flail (mix B).
 FINAL['berserker'] = ('picked', __import__('berserker-bear').K['B Bear + flail'][1])
+# ROGUE = 'Purple twin': pointed purple hood, dark mask, cloak, TWO daggers (the second = part 'offhand').
+# Rogue taste: costumes (fox, jester, pirate) were 'too different', small hood tweaks 'too samey': aim BETWEEN.
+FINAL['rogue'] = ('picked', __import__('rogue3').K['1 Purple twin'][1])
 
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__))

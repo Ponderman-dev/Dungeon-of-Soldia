@@ -41,8 +41,9 @@ def final():
     face(body, 11, 14, 10); body.px(12, 13, 'w'); body.px(14, 13, 'w')
     g = [['Z' if c == 'k' else c for c in r] for r in outline(body.g)]
     legs = Cv(W + 2, H + 2)
-    for pts in ([(11, 9), (4, 3), (0, 8)], [(11, 10), (5, 7), (2, 13)], [(11, 11), (7, 10), (5, 15)],
-                [(11, 12), (9, 13), (9, 15)]):
+    # NEAT legs (user): every piece is an exact 45 degree line, the 4 shins are parallel and evenly spaced
+    for pts in ([(11, 9), (5, 3), (0, 8)], [(11, 10), (7, 6), (1, 12)], [(11, 11), (9, 9), (3, 15)],
+                [(11, 12), (8, 15)]):
         for m in (lambda x: x + 1, lambda x: W - 2 - x + 1):
             line(legs, [(m(x), y + 1) for x, y in pts], 'V', 2)
     g = [[b if b != '.' else l for b, l in zip(br, lr)] for br, lr in zip(g, legs.g)]

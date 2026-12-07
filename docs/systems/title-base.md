@@ -21,12 +21,13 @@ User's sketch + picks (2026-10-21). Flow: Title -> walk into the dungeon -> one 
 - Code: `scenes/TitleScene.js`, `systems/titleArt.js` (skyLayer, twinkleSpots, moonLayers, cloudLayer, canopyLayer),
   `data/title.json`, test `title-art.test.mjs`. Canopy = rows of domed tree tops (round shading, drop shadows, hazier
   far away), mountains + mist on the horizon, a lone tower on the left.
-- LOGO (2026-12-07): the user's hand-drawn sketch REDESIGNED as clean pixel letters (user rejected a straight trace:
-  'a new coat of paint'). Layout after the sketch: big round-brush S with a wavy tail, 'OF' tucked in its curve, boxy
-  O with a slot, L with a notch + blade foot, D, i with a round dot, A with a flag blade (f) and a lightning bolt (b);
-  DUNGEON on top in pale. Built by `scripts/art/logo-design.py` (shapes -> rows) into `data/logo.json`
-  (. k g s f b). `titleArt.logoLayer`: colour bands per fill, a light rim under top ink, outer outline, dark 3D drop.
-  Shown at 2 screen px per px (forest is 3) so it fits. Colours: title.json `logo`.
+- LOGO (2026-12-07, 3rd try; user rejected a straight trace and a loose redraw: 'not balanced, not uniform'):
+  ONE type system after the user's sketch. OLDIA: same cap height, 8 px stems, 7 px bars, wedge serifs, notched stem
+  tops, one baseline, even spacing, see-through counters. S = drop cap over both lines (round brush, same weight),
+  'OF' in its upper curve; DUNGEON small caps centred over OLDIA (ink counters). Balance: S top spike + tapering tail
+  (left) vs the A's tapering horn (f) + bolt (b) (right). Built by `scripts/art/logo-design.py` -> `data/logo.json`
+  rows (. k g s f b). `titleArt.logoLayer`: colour bands per fill, light rim under top ink, outer outline, 3D drop.
+  2 screen px per px (forest is 3). Colours: title.json `logo`.
 - Tap anywhere: UI fades, camera pans + zooms to the tower, fades out, starts 'Base' with { walkIn: true }.
 - Settings (gear, top left) and the camp's NPCs/profile use `comingSoonWindow()` (entities/uiKit.js).
 - Old plan notes for the title (kept for history):

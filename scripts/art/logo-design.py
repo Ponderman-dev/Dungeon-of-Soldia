@@ -1,24 +1,24 @@
-# Designed pixel logo (built from clean shapes, laid out after the user's sketch).
-# Output rows: . empty, k ink, g gold (SOLDIA), s pale (DUNGEON, of), b bolt.
-import json, math, sys
+# Logo v3: one type system. Big letters: same cap height, stroke, wedge serifs, baseline, spacing.
+# S = drop cap over both lines (OF in its upper curve), DUNGEON centred over OLDIA,
+# balance: S top spike + tail (left) <-> A flag + bolt (right).
+import json, sys
 import numpy as np
 from PIL import Image
 
-W, H = 190, 114
+W, H = 200, 110
 canvas = np.full((H, W), '.', dtype='<U1')
 YY, XX = np.mgrid[0:H, 0:W]
 CX, CY = XX + 0.5, YY + 0.5
 
 
-def rect(x0, y0, x1, y1):  # inclusive pixel box
+def rect(x0, y0, x1, y1):
     return (XX >= x0) & (XX <= x1) & (YY >= y0) & (YY <= y1)
 
 
 def poly(pts):
     m = np.zeros((H, W), bool)
-    n = len(pts)
-    for i in range(n):
-        (x1, y1), (x2, y2) = pts[i], pts[(i + 1) % n]
+    for i in range(len(pts)):
+        (x1, y1), (x2, y2) = pts[i], pts[(i + 1) % len(pts)]
         cond = ((y1 <= CY) & (CY < y2)) | ((y2 <= CY) & (CY < y1))
         xint = x1 + (CY - y1) * (x2 - x1) / ((y2 - y1) or 1e-9)
         m ^= cond & (CX < xint)
@@ -29,142 +29,147 @@ def ell(cx, cy, rx, ry):
     return ((CX - cx) / rx) ** 2 + ((CY - cy) / ry) ** 2 <= 1
 
 
-def brush(path, step=0.25):
-    """A round brush along a smooth path of (x, y, r) points (Catmull-Rom)."""
+def brush(path, step=0.2):
     m = np.zeros((H, W), bool)
     P = [path[0]] + path + [path[-1]]
     for i in range(1, len(P) - 2):
         p0, p1, p2, p3 = (np.array(P[j], float) for j in range(i - 1, i + 3))
-        seg = max(4, int(np.linalg.norm(p2[:2] - p1[:2]) / step))
-        for k in range(seg + 1):
-            t = k / seg
+        n = max(4, int(np.linalg.norm(p2[:2] - p1[:2]) / step))
+        for k in range(n + 1):
+            t = k / n
             q = 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3)
             m |= ell(q[0], q[1], max(q[2], 0.6), max(q[2], 0.6))
     return m
 
 
-def holes(fill):
-    """Empty pixels inside a shape that cannot reach the outside."""
-    from collections import deque
-    out = np.zeros_like(fill)
-    q = deque()
-    for y in range(H):
-        for x in (0, W - 1):
-            if not fill[y, x] and not out[y, x]: out[y, x] = True; q.append((y, x))
-    for x in range(W):
-        for y in (0, H - 1):
-            if not fill[y, x] and not out[y, x]: out[y, x] = True; q.append((y, x))
-    while q:
-        y, x = q.popleft()
-        for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
-            if 0 <= yy < H and 0 <= xx < W and not fill[yy, xx] and not out[yy, xx]:
-                out[yy, xx] = True; q.append((yy, xx))
-    return ~fill & ~out
+def ring(f):
+    d = f.copy()
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            d |= np.roll(np.roll(f, dy, 0), dx, 1)
+    return d & ~f
 
 
-def ring(fill):
-    d = fill.copy()
-    d[1:] |= fill[:-1]; d[:-1] |= fill[1:]; d[:, 1:] |= fill[:, :-1]; d[:, :-1] |= fill[:, 1:]
-    d[1:, 1:] |= fill[:-1, :-1]; d[1:, :-1] |= fill[:-1, 1:]; d[:-1, 1:] |= fill[1:, :-1]; d[:-1, :-1] |= fill[1:, 1:]
-    return d & ~fill
-
-
-def stamp(fill, cls, ink_holes=False, inner=None):
-    """Draw a glyph: its ink ring, then its fill; ink_holes paints enclosed holes ink; inner = extra ink details."""
-    if ink_holes:
-        h = holes(fill)
-        canvas[ring(fill | h)] = 'k'
-        canvas[h] = 'k'
-    else:
-        canvas[ring(fill)] = 'k'
+def stamp(fill, cls, inner=None):
+    canvas[ring(fill)] = 'k'
     canvas[fill] = cls
     if inner is not None:
-        canvas[inner & fill] = 'k'
+        canvas[inner] = 'k'
 
 
-# ---------------- SOLDIA (gold) ----------------
-# S: a thick round-brush S with a top spike (by the 'of') and a long wavy tail to the left.
-S = brush([(44, 15, 1.0), (42, 21, 3.5), (36, 21, 5.5), (25, 19, 6.5), (14, 24, 6.5), (10, 34, 6.5), (17, 43, 6.5),
-           (29, 50, 6.5), (37, 60, 6.5), (34, 71, 6.5), (24, 77, 6.0), (14, 76, 5.0), (8, 70, 3.6),
-           (3, 71, 2.6), (1, 78, 1.2)])
-stamp(S, 'g')
+def wedge(x0, x1, y, down, left=True, right=True, F=2, R=3):
+    """Wedge serif on a stem x0..x1 at row y (top if down=True): flares F px out, tapering over R rows."""
+    m = np.zeros((H, W), bool)
+    for k in range(R):
+        e = round(F * (R - k) / R + 0.49) if k < R - 1 else 1
+        yy = y + k if down else y - k
+        m |= rect(x0 - (e if left else 0), yy, x1 + (e if right else 0), yy)
+    return m
 
-# of (pale), tucked in the S's top curve
-of_o = ell(49.5, 35.5, 5, 5.5) & ~ell(49.5, 35.5, 1.6, 2.4)
-stamp(of_o, 's', ink_holes=True)
-of_f = rect(56, 30, 58, 41) | rect(56, 30, 63, 32) | rect(56, 35, 61, 37) | rect(55, 40, 59, 41)
-stamp(of_f, 's')
 
-# O: a boxy O with a slot counter (sketch: a box with a narrow slit), sits a little low
-O = poly([(46, 44), (62, 44), (65, 47), (65, 79), (62, 82), (46, 82), (43, 79), (43, 47)])
-slot = rect(52, 51, 55, 74) | rect(51, 55, 51, 56) | rect(56, 66, 56, 67)
-stamp(O & ~slot, 'g', ink_holes=True)
+# ---------- the system ----------
+CT, BL = 40, 74          # cap top / baseline of OLDIA
+SW = 8                   # stem width
+HS = 7                   # horizontal stroke
+GAP = 3                  # letter spacing (ink seam + air)
 
-# L: tall stem with a notch on top, a foot to the right that ends in a down blade
-L = poly([(66, 31), (78, 31), (78, 66), (95, 66), (97, 84), (91, 77), (66, 77)])
-L &= ~poly([(70, 30), (74, 30), (72, 35)])
+x = 50
+# O: rounded box, slot counter
+O = rect(x, CT, x + 21, BL) & ~(rect(x, CT, x + 2, CT + 2) & ~poly([(x, CT + 3), (x + 3, CT), (x + 22, CT), (x + 22, BL + 1), (x, BL + 1)]))
+O = poly([(x + 4, CT), (x + 18, CT), (x + 22, CT + 4), (x + 22, BL - 3), (x + 18, BL + 1), (x + 4, BL + 1), (x, BL - 3), (x, CT + 4)])
+Oc = poly([(x + 9, CT + HS), (x + 13, CT + HS), (x + 14, CT + HS + 1), (x + 14, BL - HS), (x + 13, BL - HS + 1), (x + 9, BL - HS + 1), (x + 8, BL - HS), (x + 8, CT + HS + 1)])
+stamp(O & ~Oc, 'g')
+xO = x + 22
+# L
+x = xO + GAP + 2
+L = rect(x, CT, x + SW - 1, BL) | wedge(x, x + SW - 1, CT, True) | wedge(x, x + SW - 1, BL, False, right=False)
+L |= rect(x, BL - HS + 1, x + 19, BL) | poly([(x + 16, BL - HS - 5), (x + 20, BL - HS - 7), (x + 20, BL + 1), (x + 16, BL + 1)])
+L &= ~poly([(x + 2.5, CT - 1), (x + 5.5, CT - 1), (x + 4, CT + 2)])  # notch
 stamp(L, 'g')
-
-# D: stem + round bowl, open counter, small flick at the bottom left
-D = rect(89, 38, 98, 77) | (ell(98, 57.5, 13, 20) & (XX >= 98)) | poly([(85, 77), (89, 71), (89, 77)])
-Dc = rect(95, 45, 98, 70) | (ell(98, 57.5, 6, 13) & (XX >= 98))
+xL = x + 20
+# D
+x = xL + GAP + 1
+cy, ry = (CT + BL + 1) / 2, (BL + 1 - CT) / 2
+D = rect(x, CT, x + 11, BL) | (ell(x + 11, cy, 13, ry) & (XX >= x + 11)) | wedge(x, x + SW - 1, CT, True, right=False) | wedge(x, x + SW - 1, BL, False, right=False)
+Dc = rect(x + SW, CT + HS, x + 11, BL - HS) | (ell(x + 11, cy, 13 - SW + 1, ry - HS) & (XX >= x + 11))
+D &= ~poly([(x + 2.5, CT - 1), (x + 5.5, CT - 1), (x + 4, CT + 2)])
 stamp(D & ~Dc, 'g')
-
-# i: stem with a top serif and a wide flared foot; the round dot
-I = rect(115, 46, 124, 77) | rect(112, 46, 124, 48) | poly([(110, 78), (128, 78), (125, 71), (114, 71)])
+xD = x + 24
+# i
+x = xD + GAP + 3
+IT = CT + 11
+I = rect(x, IT, x + SW - 1, BL) | wedge(x, x + SW - 1, IT, True) | wedge(x, x + SW - 1, BL, False)
+I &= ~poly([(x + 2.5, IT - 1), (x + 5.5, IT - 1), (x + 4, IT + 2)])
 stamp(I, 'g')
-dot = ell(120, 35.5, 6, 6)
+dot = ell(x + 4, CT + 3.5, 4.6, 4.6)
 stamp(dot, 'g')
-
-# A: the flag behind it (a long blade to the top right), then the A, then the bolt
-flag = poly([(149, 33), (158, 35), (188, 3), (177, 28), (168, 54), (161, 61)])
+xI = x + SW + 2
+# A (with flag behind it and bolt in front)
+x = xI + GAP + 1
+ax0, ax1 = x, x + 31
+apL, apR = x + 12, x + 19
+flag = brush([(apR - 1, CT + 5, 4.2), (apR + 7, CT - 2, 4.0), (apR + 15, CT - 12, 3.2), (apR + 20, CT - 22, 2.2), (apR + 24, CT - 30, 1.2), (apR + 28, CT - 33, 0.6)])
 stamp(flag, 'f')
-A = poly([(140, 30), (150, 30), (171, 79), (175, 84), (155, 84), (156, 79), (153, 71), (137, 71), (134, 79), (136, 84), (121, 84), (125, 79)])
-Ac = poly([(145, 44), (149, 61), (140, 61)])
+A = poly([(apL, CT), (apR, CT), (ax1, BL + 1), (ax1 - 11, BL + 1), (ax1 - 14, BL - 8), (ax0 + 14, BL - 8), (ax0 + 11, BL + 1), (ax0, BL + 1)])
+A |= wedge(ax0 + 1, ax0 + 10, BL, False) | wedge(ax1 - 10, ax1 - 1, BL, False)
+Ac = poly([(apL + 3.5, CT + 12), (apL + 7.5, CT + 23), (apL - 0.5, CT + 23)])
 stamp(A & ~Ac, 'g')
-bolt = poly([(146, 63), (154, 63), (145, 79), (151, 79), (130, 112), (136, 88), (130, 88)])
+bx = ax0 + 13
+bolt = poly([(bx + 4, BL - 10), (bx + 11, BL - 10), (bx + 6, BL - 1), (bx + 11, BL - 1), (bx - 2, BL + 18), (bx + 1, BL + 4), (bx - 4, BL + 4)])
 stamp(bolt, 'b')
 
-# ---------------- DUNGEON (pale) ----------------
-y0, y1, sw = 3, 22, 4
-def letter(i):
-    return 32 + i * 19
-cx = lambda i: letter(i) + 8
-# D
-x = letter(0)
-g = rect(x, y0, x + 8, y1) | (ell(x + 8, 12.5, 8, 10) & (XX >= x + 8)) | rect(x - 1, y0, x + sw, y0 + 1) | rect(x - 1, y1 - 1, x + sw, y1)
-stamp(g, 's', ink_holes=True, inner=rect(x + sw, y0 + sw, x + 8, y1 - sw) | (ell(x + 8, 12.5, 4, 6) & (XX >= x + 8)))
-# U
-x = letter(1)
-g = rect(x, y0, x + 3, 14) | rect(x + 12, y0, x + 15, 14) | ((ell(x + 8, 13, 8, 9.5) & ~ell(x + 8, 13, 4, 5.5)) & (YY >= 13)) \
-    | rect(x - 1, y0, x + 4, y0 + 1) | rect(x + 11, y0, x + 16, y0 + 1)
-stamp(g, 's')
-# N
-x = letter(2)
-g = rect(x, y0, x + 3, y1) | rect(x + 12, y0, x + 15, y1) | poly([(x, y0), (x + 5, y0), (x + 16, y1 + 1), (x + 11, y1 + 1)]) \
-    | rect(x - 1, y1 - 1, x + 4, y1) | rect(x + 11, y0, x + 16, y0 + 1)
-stamp(g, 's')
-# G
-x = letter(3)
-g = (ell(x + 8, 12.5, 8.5, 10) & ~ell(x + 8, 12.5, 4.5, 6)) & ~rect(x + 10, 8, x + 17, 11)
-g |= rect(x + 8, 12, x + 16, 15) | rect(x + 12, 12, x + 16, y1 - 2)
-stamp(g, 's')
-# E
-x = letter(4)
-g = rect(x, y0, x + 3, y1) | rect(x, y0, x + 15, y0 + 3) | rect(x, 11, x + 12, 14) | rect(x, y1 - 3, x + 15, y1) | rect(x - 1, y0, x, y1)
-g |= rect(x + 14, y0, x + 15, y0 + 5) | rect(x + 14, y1 - 5, x + 15, y1)
-stamp(g, 's')
-# O
-x = letter(5)
-g = ell(x + 8, 12.5, 8.5, 10)
-stamp(g & ~ell(x + 8, 12.5, 3, 5.5), 's', ink_holes=True)
-# N
-x = letter(6)
-g = rect(x, y0, x + 3, y1) | rect(x + 12, y0, x + 15, y1) | poly([(x, y0), (x + 5, y0), (x + 16, y1 + 1), (x + 11, y1 + 1)]) \
-    | rect(x - 1, y1 - 1, x + 4, y1) | rect(x + 11, y0, x + 16, y0 + 1)
-stamp(g, 's')
+# S drop cap (behind OF): uniform round brush, top spike, tapering tail that curls under
+sx = 10
+S = brush([(sx + 37, 17, 1.2), (sx + 34, 21, 4.0), (sx + 25, 23.5, 5.5), (sx + 14, 25, 5.5), (sx + 7, 32, 5.5),
+           (sx + 10, 41, 5.5), (sx + 21, 47, 5.5), (sx + 32, 54, 5.5), (sx + 34, 62, 5.5), (sx + 27, 69, 5.5),
+           (sx + 15, 69.5, 5.2), (sx + 6, 65, 4.4), (sx - 2, 66, 3.4), (sx - 6, 73, 2.4), (sx - 3, 79, 1.5), (sx + 3, 80, 0.7)])
+# drawn under the letters that overlap it
+under = canvas.copy()
+canvas[:] = '.'
+stamp(S, 'g')
+canvas[under != '.'] = under[under != '.']
+canvas[ring(S) & (canvas == '.')] = 'k'
 
-# trim
+# OF in the S's upper curve
+ox, oy, oh = sx + 18, 31, 9
+o = ell(ox + 3.5, oy + oh / 2, 3.6, oh / 2) & ~ell(ox + 3.5, oy + oh / 2, 1.2, 2.3)
+stamp(o, 's', inner=ell(ox + 3.5, oy + oh / 2, 1.2, 2.3))
+fx = ox + 9
+f = rect(fx, oy, fx + 1, oy + oh - 1) | rect(fx, oy, fx + 6, oy + 1) | rect(fx, oy + 4, fx + 4, oy + 5)
+stamp(f, 's')
+
+# DUNGEON: small caps, same wedge style, centred over OLDIA
+cw, cg, st = 13, 3, 3
+t0, t1 = 20, 35
+mid = (50 + ax1) / 2
+x0 = round(mid - (7 * cw + 6 * cg) / 2)
+def small(i):
+    return x0 + i * (cw + cg)
+for i, ch in enumerate('DUNGEON'):
+    x = small(i)
+    if ch == 'D':
+        g = rect(x, t0, x + 6, t1) | (ell(x + 6, (t0 + t1 + 1) / 2, 6, (t1 + 1 - t0) / 2) & (XX >= x + 6))
+        c = rect(x + st, t0 + st, x + 6, t1 - st) | (ell(x + 6, (t0 + t1 + 1) / 2, 3, (t1 + 1 - t0) / 2 - st) & (XX >= x + 6))
+        stamp(g & ~c, 's', inner=c)
+    elif ch == 'U':
+        g = rect(x, t0, x + st - 1, t1 - 4) | rect(x + cw - st, t0, x + cw - 1, t1 - 4) | (ell(x + 6, t1 - 4, 6, 5) & ~ell(x + 6, t1 - 4, 3, 2) & (YY >= t1 - 4))
+        stamp(g, 's')
+    elif ch == 'N':
+        g = rect(x, t0, x + st - 1, t1) | rect(x + cw - st, t0, x + cw - 1, t1) | poly([(x, t0), (x + 4, t0), (x + cw, t1 + 1), (x + cw - 4, t1 + 1)])
+        stamp(g, 's')
+    elif ch == 'G':
+        e = ell(x + 6, (t0 + t1 + 1) / 2, 6, (t1 + 1 - t0) / 2)
+        g = e & ~ell(x + 6, (t0 + t1 + 1) / 2, 3, (t1 + 1 - t0) / 2 - st) & ~rect(x + 7, t0 + 3, x + cw, t0 + 6)
+        g |= rect(x + 6, t0 + 7, x + cw - 1, t0 + 9) & e | rect(x + cw - st, t0 + 7, x + cw - 1, t1 - 2) & e
+        stamp(g, 's')
+    elif ch == 'E':
+        g = rect(x, t0, x + st - 1, t1) | rect(x, t0, x + cw - 1, t0 + st - 1) | rect(x, t0 + 5, x + cw - 3, t0 + 5 + st - 2) | rect(x, t1 - st + 1, x + cw - 1, t1)
+        stamp(g, 's')
+    elif ch == 'O':
+        e = ell(x + 6, (t0 + t1 + 1) / 2, 6, (t1 + 1 - t0) / 2)
+        c = ell(x + 6, (t0 + t1 + 1) / 2, 2.6, (t1 + 1 - t0) / 2 - st)
+        stamp(e & ~c, 's', inner=c)
+
 nz = np.nonzero(canvas != '.')
 c = canvas[nz[0].min():nz[0].max() + 1, nz[1].min():nz[1].max() + 1]
 rows = [''.join(r) for r in c]

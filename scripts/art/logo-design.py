@@ -1,4 +1,4 @@
-# Logo v6 (v5 at 3/4 size) "chiselled metal, serif": straight cuts + 45 degree chamfers, bracketed slab serifs, smooth bevels
+# Logo v7 (v6 = v5 at 3/4 size; v7 = lowercase oldia) "chiselled metal, serif": straight cuts + 45 degree chamfers, bracketed slab serifs, smooth bevels
 # (each edge shaded by the way it faces: light top-left, dark bottom-right). Layout after the user's sketch.
 # Rows: . empty, k ink; gold: G highlight, a b c d bands, h shade, x X 3D side; silver: S, p q r u, t, y Y.
 import json, sys
@@ -175,34 +175,34 @@ f = box(fx, CT, fx + 1, CT + oh - 1, 0) | box(fx, CT, fx + 5, CT + 1, 0) | box(f
 stamp(f, SILV)
 x += 15 + GAP + SF
 
-# ---- L: serifs top (both sides) and bottom left; the foot ends in a beak serif going up
-L = box(x, CT, x + ST - 1, BL, 0) | box(x, BL - ST + 1, x + 14, BL, 0)
-L |= serif(x, x + ST - 1, CT, True) | serif(x, x + ST - 1, BL, False, right=False)
-L |= box(x + 13, BL - ST - 4, x + 14, BL, 1, bl=False, br=False, tr=False) | poly([(x + 11, BL - ST + 1), (x + 13, BL - ST - 1), (x + 13, BL - ST + 1)])
+# v7 (2026-12-07, user: "SOLDIA lowercase with a capital S"): o l d i a are lowercase. The bowls share the o's
+# build (6 px walls, 45 degree corner cuts of 4, a slot counter); l and d have ascenders up to the cap line.
+# ---- l: a tall stem, flag serif top left, feet both sides (the i without its dot, taller)
+L = box(x, CT, x + ST - 1, BL, 0) | serif(x, x + ST - 1, CT, True, right=False) | serif(x, x + ST - 1, BL, False)
 stamp(L, GOLD, WORD)
-x += 15 + GAP + SF
+x += ST + SF + GAP + SF
 
-# ---- D: 45 degree corners on the bowl, serifs on the stem's left
-D = poly([(x, CT), (x + 11, CT), (x + 17, CT + 6), (x + 17, BL + 1 - 6), (x + 11, BL + 1), (x, BL + 1)])
-D |= serif(x, x + ST - 1, CT, True, right=False) | serif(x, x + ST - 1, BL, False, right=False)
-Dc = poly([(x + ST, CT + ST), (x + 8, CT + ST), (x + 10, CT + ST + 2), (x + 10, BL + 1 - ST - 2), (x + 8, BL + 1 - ST), (x + ST, BL + 1 - ST)])
+# ---- d: a bowl on the left, a tall stem on the right (flag serif top left of the stem, foot right)
+bw = 17
+D = box(x, XH, x + bw, BL, 4, tr=False, br=False) | box(x + bw - ST + 1, CT, x + bw, BL, 0)
+D |= serif(x + bw - ST + 1, x + bw, CT, True, right=False) | serif(x + bw - ST + 1, x + bw, BL, False, left=False)
+Dc = box(x + 6, XH + 6, x + bw - ST, BL - 6, 0)
 stamp(D & ~Dc, GOLD, WORD)
-x += 18 + GAP + SF
+x += bw + 1 + SF + GAP
 
 # ---- i: a flag serif on the top left, feet both sides, a round dot
 I = box(x, XH, x + ST - 1, BL, 0) | serif(x, x + ST - 1, XH, True, right=False) | serif(x, x + ST - 1, BL, False)
 stamp(I, GOLD, WORD)
 dot = box(x, CT - 1, x + ST - 1, CT + 5, 2) | box(x + 1, CT, x + ST - 2, CT + 4, 0)
 stamp(dot, GOLD, WORD)
-x += ST + SF + GAP + SF
+x += ST + SF + GAP
 
-# ---- A: legs on a steady 1:4 slope, slab feet, a serif on the apex's left
-A = poly([(x + 7, CT), (x + 17, CT), (x + 24, BL + 1), (x + 17, BL + 1), (x + 15.5, CT + 22), (x + 8.5, CT + 22), (x + 7, BL + 1), (x, BL + 1)])
-A |= box(x + 4, CT, x + 9, CT + SH - 1, 1, bl=False, br=False)
-A |= box(x - SF, BL - SH + 1, x + 7 + SF - 1, BL, 1, tl=False, tr=False) | box(x + 17 - SF + 1, BL - SH + 1, x + 24 + SF, BL, 1, tl=False, tr=False)
-Ac = poly([(x + 12, CT + 8), (x + 14.25, CT + 17), (x + 9.75, CT + 17)])
+# ---- a: the d's bowl with a short stem (top right corner cut) and a foot serif to the right
+A = box(x, XH, x + bw, BL, 4, br=False)
+A |= serif(x + bw - ST + 1, x + bw, BL, False, left=False)
+Ac = box(x + 6, XH + 6, x + bw - ST, BL - 6, 0)
 stamp(A & ~Ac, GOLD, WORD)
-right = x + 24 + SF
+right = x + bw + SF
 
 # ---- DUNGEON: serif small caps (stem 3, slab serifs 1 px out), starting just right of the S's spike
 # (user: close to the S; same letter width and normal spacing, no stretching)

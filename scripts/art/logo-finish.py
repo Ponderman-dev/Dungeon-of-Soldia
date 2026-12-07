@@ -19,6 +19,8 @@ SILV = ["#1e1836", "#3a3064", "#6a5f9a", "#b4acd8", "#e4e0f4", "#ffffff"]
 STYLES = [
     ('A', 'Gold and silver', 'Today\'s colours with the simple two-tone shine: gold SOLDIA, silver DUNGEON.',
      {'big': GOLD, 'small': SILV, 'glints': True}),
+    ('A+', 'Gold and silver + banner', 'A with DUNGEON on a red cloth banner (logo ideas round, user picked I): in the game.',
+     {'big': GOLD, 'small': SILV, 'glints': True, 'banner': True}),
     ('B', 'All gold', 'Everything gold, DUNGEON a paler gold so it still reads as the smaller line.',
      {'big': GOLD, 'small': ["#4e1a22", "#7c2e1e", "#a8601e", "#e8b44a", "#fbe08a", "#fff8dc"], 'glints': True}),
     ('C', 'Knight steel', 'Cool blue steel letters, gold DUNGEON on top. Calm and heroic, like polished armour.',
@@ -46,16 +48,25 @@ DARK = "#1c1226"
 DEPTH = 3
 
 
-def finish(chars, kind, tmap, st, pad=3):
+# the banner behind DUNGEON (red cloth, swallow tails folded behind): face ramp + the darker tails ramp
+BANNER = ["#24060e", "#6a1020", "#b02234", "#e04a4a", "#ff8a7a"]
+BANNER_TAIL = ["#14040a", "#3e0a16", "#6a1020", "#8a1a2a", "#a02634"]
+
+
+def finish(chars, kind, tmap, st, pad=3, lid=None):
+    """lid (letter ids from logo-design.py: 7 = the i dot, 9-15 = DUNGEON) places the glint and the banner."""
+    padx = 26 if st.get("banner") else pad
+    pad = 8 if st.get("banner") else pad
     h0, w0 = chars.shape
-    H, W = h0 + pad * 2 + DEPTH + 1, w0 + pad * 2
+    H, W = h0 + pad * 2 + DEPTH + 1, w0 + padx * 2
 
     def padded(a, fill):
         out = np.full((H, W), fill, dtype=a.dtype)
-        out[pad:pad + h0, pad:pad + w0] = a
+        out[pad:pad + h0, padx:padx + w0] = a
         return out
 
     chars, kind, tmap = padded(chars, "."), padded(kind, "."), padded(tmap, 0.0)
+    lid = padded(lid, -1) if lid is not None else None
     big = np.isin(chars, list("Gabcdh"))
     small = np.isin(chars, list("Spqrut"))
     ink = chars == "k"
@@ -134,9 +145,42 @@ def finish(chars, kind, tmap, st, pad=3):
         ys, xs = np.nonzero(big)
         ty, tx = min(zip(ys, xs), key=lambda p: p[0] + p[1])
         glint(tx + 3, ty + 2)
-        gx = W * 0.75                 # the i dot: the topmost gold px near 75% across
-        dy0, dx0 = min((y, x) for y, x in zip(ys, xs) if abs(x - gx) < 7)
+        if lid is not None and (lid == 7).any():
+            dys, dxs = np.nonzero((lid == 7) & big); dy0, dx0 = dys.min(), dxs.min()
+        else:
+            gx = W * 0.75                 # the i dot: the topmost gold px near 75% across
+            dy0, dx0 = min((y, x) for y, x in zip(ys, xs) if abs(x - gx) < 7)
         glint(dx0 + 2, dy0 + 2)
+
+    if st.get("banner"):              # drawn on its own layer, the letters go on top
+        YY, XX = np.mgrid[0:H, 0:W]; PX, PY = XX + 0.5, YY + 0.5
+        def poly(pts):
+            m = np.zeros((H, W), bool)
+            for i in range(len(pts)):
+                (x1, y1), (x2, y2) = pts[i], pts[(i + 1) % len(pts)]
+                cond = ((y1 <= PY) & (PY < y2)) | ((y2 <= PY) & (PY < y1))
+                m ^= cond & (PX < x1 + (PY - y1) * (x2 - x1) / ((y2 - y1) or 1e-9))
+            return m
+        rect = lambda x0, y0, x1, y1: (XX >= x0) & (XX <= x1) & (YY >= y0) & (YY <= y1)
+        letters = img.copy()
+        img[:] = 0
+        def obj(m, R):
+            r = np.zeros_like(m)
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1): r |= sh(m, dx, dy)
+            put(r & ~m, DARK); put(m, R[2]); put(m & ~sh(m, 1, 0), R[3]); put(m & ~sh(m, -1, 0), R[1])
+            put(m & ~sh(m, 0, -1), R[1]); put(m & ~sh(m, 0, 1), R[4])
+        dys, dxs = np.nonzero(np.isin(lid, list(range(9, 16))) & small)
+        dx0, dy0, dx1, dy1 = dxs.min(), dys.min(), dxs.max(), dys.max()
+        for s, ex in ((-1, dx0), (1, dx1)):
+            o, f = ex + s * 6, ex + s * 22
+            obj(poly([(o, dy0 + 1), (f, dy0 + 1), (f - s * 5, (dy0 + dy1) / 2 + 4), (f, dy1 + 9), (o, dy1 + 9)]), BANNER_TAIL)
+            put(poly([(ex + s * 8.5, dy1 + 5), (ex + s * 3.5, dy1 + 5), (ex + s * 8.5, dy1 + 9.5)]), BANNER_TAIL[0])
+        band = rect(dx0 - 8, dy0 - 5, dx1 + 8, dy1 + 4)
+        obj(band, BANNER)
+        put(band & ((YY == dy0 - 3) | (YY == dy1 + 2)) & (XX % 2 == 0), BANNER[1])     # stitching
+        m = letters[:, :, 3] > 0
+        img[m] = letters[m]
     return img, ink
 
 
@@ -171,7 +215,7 @@ if __name__ == "__main__":
     pick = sys.argv[3] if len(sys.argv) > 3 else "A"
     z = np.load(sys.argv[1])
     st = next(s for p, _, _, s in STYLES if p == pick)
-    img, ink = finish(z["chars"], z["kind"], z["t"], st)
+    img, ink = finish(z["chars"], z["kind"], z["t"], st, lid=z["lid"] if "lid" in z else None)
     Image.fromarray(img, "RGBA").save(out + "logo_1x.png")
     res = rows_for_game(img, ink)
     json.dump(res, open(out + "logo_rows.json", "w"))

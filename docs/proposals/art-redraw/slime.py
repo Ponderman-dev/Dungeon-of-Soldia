@@ -10,10 +10,10 @@ def crop(g):
     return [r[xs[0]:xs[-1] + 1] for r in g[ys[0]:ys[-1] + 1]]
 
 
-def make(draw, face, w=22, h=18, dark=1):
+def make(draw, face, w=22, h=18, dark=1, keep='kwerGV'):
     """draw(cv) = flat shapes; then a hard dark edge on the right / bottom; face(cv) = eyes, shine (never shaded)."""
     cv = Cv(w, h); draw(cv)
-    cv.g = rim(cv.g, dark=dark, keep='kwerGV')
+    cv.g = rim(cv.g, dark=dark, keep=keep)
     face(cv)
     return {'body': part(outline(crop(cv.g), coloured=True), bottom=0)}
 

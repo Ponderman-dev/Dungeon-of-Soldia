@@ -22,7 +22,8 @@ def both(cv, W, pts, c, t=2):
 def done(cv):
     """Same outline rule as every other enemy: a darker shade of the fill (NOT ink). So the fill cannot be the darkest
     purple (its outline would be black: the user asked why the spider alone had one)."""
-    g = [['v' if c == 'V' else c for c in r] for r in crop(cv.g)]  # legs = body colour, the outline parts them
+    # user: 'body darker, legs separate': DARK body (melts into its own dark outline), LIGHTER legs with gaps
+    g = [[{'v': 'V', 'V': 'v', 'x': 'v'}.get(c, c) for c in r] for r in crop(cv.g)]
     return {'body': part(outline(g, coloured=True), bottom=0)}
 
 
@@ -32,9 +33,9 @@ def face(cv, x1, x2, y, fang_y=None):
 
 
 # a. front, knees up
-W = 24; cv = Cv(W, 13)
-both(cv, W, [(8, 5), (4, 1), (0, 11)], 'V'); both(cv, W, [(8, 8), (5, 6), (4, 11)], 'V')
-cv.ell(7, 2, 16, 11, 'v'); cv.rect(9, 3, 11, 3, 'x'); cv.px(9, 4, 'x'); face(cv, 9, 13, 6, 9)
+W = 28; cv = Cv(W, 13)
+both(cv, W, [(9, 5), (4, 1), (0, 11)], 'V'); both(cv, W, [(9, 9), (7, 8), (6, 11)], 'V')
+cv.ell(9, 2, 18, 11, 'v'); cv.rect(11, 3, 13, 3, 'x'); cv.px(11, 4, 'x'); face(cv, 11, 15, 6, 9)
 S['a  KNEES UP'] = ('front view, legs bent high', done(cv))
 
 # b. side view: big back, small head, facing right

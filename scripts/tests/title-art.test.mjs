@@ -23,4 +23,4 @@ const LG = JSON.parse(fs.readFileSync(new URL('../../src/data/logo.json', import
 ok('logo rows: all the same width, every letter has a colour', LG.every((r) => r.length === LG[0].length && [...r].every((ch) => ch === '.' || ch === 'k' || T.logo.colors.map[ch])));
 const logo = logoLayer(T, LG);
 ok('logo fits the 390 px screen', logo.w * T.logo.pixel <= 390, `${logo.w * T.logo.pixel} px`);
-ok('logo draws ink, drop and every colour', ['ink', 'drop'].every((k) => logo.pixels.includes(Number(T.logo.colors[k]))) && Object.values(T.logo.colors.map).every((c) => logo.pixels.includes(Number(c))));
+ok('logo draws ink, drop and every colour', logo.pixels.includes(Number(T.logo.colors.ink)) && (!T.logo.drop || logo.pixels.includes(Number(T.logo.colors.drop))) && Object.values(T.logo.colors.map).every((c) => logo.pixels.includes(Number(c))));

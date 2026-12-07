@@ -22,8 +22,9 @@ User's sketch + picks (2026-10-21). Flow: Title -> walk into the dungeon -> one 
   `data/title.json`, test `title-art.test.mjs`. Canopy = rows of domed tree tops (round shading, drop shadows, hazier
   far away), mountains + mist on the horizon, a lone tower on the left.
 - LOGO (2026-12-07, 'chiselled metal', after the user's sketch and several rounds of notes): SERIF letters (bracketed
-  slab serifs), straight edges at 0 / 45 degrees or a steady 1:4 slope, smooth bevels (each edge shaded by the way it
-  faces, from a blurred copy of the shape: no stair flicker), ink seams, outer outline, dark 3D drop. Big S drop cap
+  slab serifs), straight edges at 0 / 45 degrees or a steady 1:4 slope, lit like a metal sheet (user: side bevels looked lopsided):
+  colour bands top to bottom lined up across each word, 1 px top highlight, 1 px bottom shade, a solid 3D side
+  (darker tone of the metal) under every letter, ink seams, outer outline. Big S drop cap
   (spike up top right, spike down bottom left, serif beaks), short o with OF on top, L, D, i with a round dot, A;
   DUNGEON silver serif small caps starting just right of the S's spike, normal spacing (user: close to the S, not thicker, no gaps).
   `scripts/art/logo-design.py` -> `data/logo.json` rows (colour per letter in title.json `logo.colors.map`);

@@ -123,16 +123,20 @@
     "bands": [0.15, 0.5, 0.82]
   },
   "logo": {
-    "_about": "The user's drawn logo (data/logo.json rows, systems/titleArt.js logoLayer). pixel = screen px per logo px (2 so it fits the 390 px screen; the forest uses 3); y = its middle (screen px); drop = 3D drop px; colors: ink lines, drop, big = SOLDIA bands top to bottom, small = DUNGEON / of bands, rim = the light row under the ink on top edges.",
+    "_about": "The user's drawn logo (data/logo.json rows, systems/titleArt.js logoLayer). pixel = screen px per logo px (2 so it fits the 390 px screen; the forest uses 3); y = its middle (screen px); drop = 3D drop px; colors: ink lines, drop, fills = colour bands top to bottom for each fill letter of logo.json (g SOLDIA, s DUNGEON / of, f the A's flag, b the bolt), rim = the light row under the ink on top edges.",
     "pixel": 2,
     "y": 440,
     "drop": 3,
     "colors": {
       "ink": "0x1a0f14",
       "drop": "0x5a2530",
-      "big": ["0xffe680", "0xffd84a", "0xf0b83c", "0xd8902e"],
-      "small": ["0xf4f0e8", "0xdcd6e4", "0xbbb3d0"],
-      "rim": { "g": "0xfff6c8", "s": "0xffffff" }
+      "fills": {
+        "g": ["0xffe680", "0xffd84a", "0xf0b83c", "0xd8902e"],
+        "s": ["0xf4f0e8", "0xdcd6e4", "0xbbb3d0"],
+        "f": ["0xd8902e", "0xb86a26", "0x8e4a22"],
+        "b": ["0xffffff", "0xbfeeff", "0x7fd0ff"]
+      },
+      "rim": { "g": "0xfff6c8", "s": "0xffffff", "f": "0xf0b83c" }
     }
   },
   "start": {

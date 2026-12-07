@@ -25,7 +25,7 @@ User's sketch + picks (2026-10-21). Flow: Title -> walk into the dungeon -> one 
   slab serifs), straight edges at 0 / 45 degrees or a steady 1:4 slope, smooth bevels (each edge shaded by the way it
   faces, from a blurred copy of the shape: no stair flicker), ink seams, outer outline, dark 3D drop. Big S drop cap
   (spike up top right, spike down bottom left, serif beaks), short o with OF on top, L, D, i with a round dot, A;
-  DUNGEON silver serif small caps, right edge lined up with the A. No bolt, no flag (user). Made by
+  DUNGEON silver serif small caps starting just right of the S's spike, normal spacing (user: close to the S, not thicker, no gaps).
   `scripts/art/logo-design.py` -> `data/logo.json` rows (colour per letter in title.json `logo.colors.map`);
   `titleArt.logoLayer` adds outline + drop. 2 screen px per px.
 - Tap anywhere: UI fades, camera pans + zooms to the tower, fades out, starts 'Base' with { walkIn: true }.

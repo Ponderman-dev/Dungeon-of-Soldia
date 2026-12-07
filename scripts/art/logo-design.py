@@ -170,42 +170,46 @@ Ac = poly([(x + 15.5, CT + 10), (x + 18.5, CT + 22), (x + 12.5, CT + 22)])
 stamp(A & ~Ac, GOLD)
 right = x + 31 + SF
 
-# ---- DUNGEON: serif small caps (stem 4, slab serifs 1 px out), right edge lined up with the A
-cw, cg, s4 = 13, 4, 4
-t0, t1 = 4, 19
-x0 = right - (7 * cw + 6 * cg) + 1 - 1
+# ---- DUNGEON: serif small caps (stem 4, slab serifs 1 px out), starting just right of the S's spike
+# (user: close to the S; same letter width and normal spacing, no stretching)
+t0, t1, s4, cw = 4, 19, 4, 13
+start = sx + 37 + GAP + 1
+cg, extra = 4, 0
 def sm(x0_, x1_, y, top, left=True, right=True):
     return serif(x0_, x1_, y, top, left, right, reach=1, tall=2, br=1)
+x = start
 for i, ch in enumerate('DUNGEON'):
-    x = x0 + i * (cw + cg)
+    R = x + cw                       # right edge (poly coordinate); last pixel column is x + cw - 1
     if ch == 'D':
-        g = poly([(x, t0), (x + 8, t0), (x + 13, t0 + 5), (x + 13, t1 + 1 - 5), (x + 8, t1 + 1), (x, t1 + 1)])
+        g = poly([(x, t0), (R - 5, t0), (R, t0 + 5), (R, t1 + 1 - 5), (R - 5, t1 + 1), (x, t1 + 1)])
         g |= sm(x, x + s4 - 1, t0, True, right=False) | sm(x, x + s4 - 1, t1, False, right=False)
-        c = poly([(x + s4, t0 + s4), (x + 7, t0 + s4), (x + 9, t0 + s4 + 2), (x + 9, t1 + 1 - s4 - 2), (x + 7, t1 + 1 - s4), (x + s4, t1 + 1 - s4)])
+        c = poly([(x + s4, t0 + s4), (R - 6, t0 + s4), (R - 4, t0 + s4 + 2), (R - 4, t1 + 1 - s4 - 2), (R - 6, t1 + 1 - s4), (x + s4, t1 + 1 - s4)])
         stamp(g & ~c, SILV, 1); canvas[c] = 'k'
     elif ch == 'U':
-        g = box(x, t0, x + 12, t1, 4, tl=False, tr=False) & ~box(x + s4, t0, x + 12 - s4, t1 - s4, 0)
-        g |= sm(x, x + s4 - 1, t0, True) | sm(x + 13 - s4, x + 12, t0, True)
+        g = box(x, t0, R - 1, t1, 4, tl=False, tr=False) & ~box(x + s4, t0, R - 1 - s4, t1 - s4, 0)
+        g |= sm(x, x + s4 - 1, t0, True) | sm(R - s4, R - 1, t0, True)
         stamp(g, SILV, 1)
     elif ch == 'N':
-        g = box(x, t0, x + 2, t1, 0) | box(x + 10, t0, x + 12, t1, 0) | poly([(x, t0), (x + 4, t0), (x + 13, t1 + 1), (x + 9, t1 + 1)])
-        g |= sm(x, x + 2, t1, False) | sm(x + 10, x + 12, t0, True) | sm(x, x + 3, t0, True, right=False)
+        g = box(x, t0, x + 2, t1, 0) | box(R - 3, t0, R - 1, t1, 0) | poly([(x, t0), (x + 4, t0), (R, t1 + 1), (R - 4, t1 + 1)])
+        g |= sm(x, x + 2, t1, False) | sm(R - 3, R - 1, t0, True) | sm(x, x + 3, t0, True, right=False)
         stamp(g, SILV, 1)
     elif ch == 'G':
-        g = box(x, t0, x + 12, t1, 4) & ~box(x + s4, t0 + s4, x + 12, t1 - s4, 1, tr=False, br=False)
-        g |= box(x + 7, t0 + 7, x + 13, t0 + 9, 0) | box(x + 9, t0 + 7, x + 12, t1 - 2, 0)
-        g &= box(x, t0, x + 13, t1, 4)
-        g &= ~box(x + 9, t0 + s4, x + 12, t0 + 6, 0)
-        g |= box(x + 10, t0, x + 12, t0 + 5, 0) & box(x, t0, x + 12, t1, 4)
+        outer = box(x, t0, R - 1, t1, 4)
+        g = outer & ~box(x + s4, t0 + s4, R - 1, t1 - s4, 1, tr=False, br=False)
+        g |= box(R - 6, t0 + 7, R, t0 + 9, 0) | box(R - 4, t0 + 7, R - 1, t1 - 2, 0)
+        g &= box(x, t0, R, t1, 4)
+        g &= ~box(R - 4, t0 + s4, R - 1, t0 + 6, 0)
+        g |= box(R - 3, t0, R - 1, t0 + 5, 0) & outer
         stamp(g, SILV, 1)
     elif ch == 'E':
-        g = box(x, t0, x + s4 - 1, t1, 0) | box(x, t0, x + 12, t0 + 3, 0) | box(x, t0 + 6, x + 9, t0 + 9, 0) | box(x, t1 - 3, x + 12, t1, 0)
-        g |= box(x + 11, t0, x + 12, t0 + 5, 0) | box(x + 11, t1 - 5, x + 12, t1, 0) | sm(x, x + s4 - 1, t0, True, right=False) | sm(x, x + s4 - 1, t1, False, right=False)
+        g = box(x, t0, x + s4 - 1, t1, 0) | box(x, t0, R - 1, t0 + 3, 0) | box(x, t0 + 6, R - 4, t0 + 9, 0) | box(x, t1 - 3, R - 1, t1, 0)
+        g |= box(R - 2, t0, R - 1, t0 + 5, 0) | box(R - 2, t1 - 5, R - 1, t1, 0) | sm(x, x + s4 - 1, t0, True, right=False) | sm(x, x + s4 - 1, t1, False, right=False)
         stamp(g, SILV, 1)
     elif ch == 'O':
-        g = box(x, t0, x + 12, t1, 4)
-        c = box(x + s4 + 1, t0 + s4, x + 12 - s4 - 1, t1 - s4, 1)
+        g = box(x, t0, R - 1, t1, 4)
+        c = box(x + s4 + 1, t0 + s4, R - 2 - s4, t1 - s4, 1)
         stamp(g & ~c, SILV, 1); canvas[c] = 'k'
+    x = R + cg + (1 if i < extra else 0)
 
 nz = np.nonzero(canvas != '.')
 c = canvas[nz[0].min():nz[0].max() + 1, nz[1].min():nz[1].max() + 1]

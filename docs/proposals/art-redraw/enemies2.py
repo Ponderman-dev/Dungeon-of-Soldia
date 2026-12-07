@@ -30,12 +30,8 @@ E['puffshroom'] = ('red spotted cap, face on the stalk', make(d, f, 20, 14))
 
 E['beetle'] = ('PICKED a: rhino, one big horn', P['beetle a  RHINO'][1])
 
-def d(cv):
-    cv.ell(0, 4, 6, 9, 'l'); cv.ell(13, 4, 19, 9, 'l'); cv.ell(5, 2, 14, 11, 'o')
-    cv.poly([(8, 3), (9, 0), (10, 0), (11, 3)], 'o')
-    for p in ((9, 12), (10, 12), (10, 13), (11, 13), (11, 14)): cv.px(*p, 'o')
-def f(cv): eyes(cv, 8, 11, 5); cv.px(7, 4, 'e'); cv.px(6, 5, 'e'); cv.rect(9, 9, 10, 9, 'O')
-E['stormSprite'] = ('a yellow spark with cloud wings', make(d, f, 20, 16, keep='kwr'))
+import sprite
+E['stormSprite'] = ('PICKED c: ball lightning, blue sparks', sprite.S['c  BALL'][1])
 
 E['cultist'] = ('PICKED b: pointed hood, one eye, candle', P['cult b  ONE EYE'][1])
 

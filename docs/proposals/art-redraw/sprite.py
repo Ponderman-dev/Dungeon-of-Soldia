@@ -17,9 +17,11 @@ def f(cv): eyes(cv, 8, 11, 3); cv.px(10, 1, 'e'); cv.px(11, 1, 'e'); cv.px(7, 6,
 S['b  BOLT'] = ('a living lightning bolt', make(d, f, 20, 16, keep='kwr'))
 
 def d(cv):
-    for p in ((2, 3), (3, 4), (2, 5), (17, 9), (16, 10), (17, 11), (15, 1), (16, 2), (3, 12), (4, 13)): cv.px(*p, 'o')
+    for p in ((2, 3), (3, 4), (2, 5), (17, 9), (16, 10), (17, 11), (15, 1), (16, 2), (3, 12), (4, 13)): cv.px(*p, 'b')  # PICKED c; user: 'not yellow sparks' -> the ball's own blue
     cv.ell(4, 2, 15, 13, 'b')
-def f(cv): cv.ell(6, 4, 13, 11, 'w'); eyes(cv, 8, 11, 6); cv.rect(9, 9, 10, 9, 'b')
+def f(cv):
+    cv.ell(6, 4, 13, 11, 'w'); eyes(cv, 8, 11, 6); cv.rect(9, 9, 10, 9, 'b')
+    for p in ((3, 4), (16, 10), (16, 2), (3, 12)): cv.px(*p, 'w')
 S['c  BALL'] = ('ball lightning: bright core, sparks', make(d, f, 20, 16))
 
 def d(cv):

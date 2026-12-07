@@ -1,8 +1,8 @@
 # Handoff (phase H). Short on purpose: only the current state. Old sessions: `docs/handoff-archive.md` (search it).
 
 ## START HERE (session 62): ENEMY DESIGN in STYLE C (art redraw goes on; heroes are PICKED, not in the game yet)
-- BRANCH: `main` has EVERYTHING (session 61 pushed to main). Start the next branch from `main`. `npm test` passes
-  (session 61 fixed 3 stale tests). src/data is UNTOUCHED by the art work: all art so far is proposal files.
+- BRANCH: `main` has EVERYTHING (session 61 pushed to main). Start the next branch from `main`. `npm test` passes.
+  A PARALLEL session did item work on main meanwhile (version 0.2.3: Whistle, Spiked Aegis, Flag, Magma Core; see git log). src/data is UNTOUCHED by the art work: all art so far is proposal files.
 - THE 10 HEROES ARE PICKED (user, session 61). Truth = `docs/proposals/art-redraw/cohesion-parts.json` (game part
   format; built by `cohesion.py` from `final.py` + tweaks). Pictures: `cohesion.png` (sheet), `in-game.png` (4 real
   battle screens). Each hero's taste notes are comments in `final.py`. Knight has a `shield` part, rogue an `offhand`.

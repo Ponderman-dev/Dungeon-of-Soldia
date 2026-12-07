@@ -203,6 +203,9 @@ ok('Minion upkeep: the defense part is 0', r('combat.json').minions.upkeepDefens
   const hit = ev.find((x) => x.type === 'attack' && x.target === e); const p = e.statuses.find((x) => x.type === 'poison');
   ok('Poison Bombs: plain (physical) damage and a plain poison', hit && r('damageTypes.json')[hit.damageType].category === 'physical' && p && r('damageTypes.json')[p.damageType].category === 'physical', `${hit && hit.damageType} ${p && p.damageType}`);
   ok('...never counts as an element', !(itemDefs.poison_bombs.provides || []).includes('dark')); }
+// Ember Charm (the fire charm; was Kindling): every attack adds a fire hit.
+{ const { s, e, k } = mk(['goblin'], () => 0); give(s, k, 'ember_charm'); const ev = []; s.rollProcs(k, 'onAttack', ev, { target: e, hit: true });
+  ok('Ember Charm: adds a fire hit on attack', ev.some((x) => x.type === 'attack' && x.target === e && x.damageType === 'fire')); }
 
 // ---- batch 2: elements ----
 const lost = (e) => 1e7 - e.hp;
@@ -278,9 +281,7 @@ const per = r('combat.json').elementMix.penaltyPerExtraPercent;
 
 // ---- batch 3: minions, defense, banners, cleave, fear ----
 const M = r('combat.json').minions;
-// Overseer's Whistle: +1 weak minion per copy, faster; no health part.
-{ const w = eff('overseers_whistle', 'whistleSpeed'); const { s, k } = mk(); give(s, k, 'overseers_whistle', 2); const b = s.minionBoost();
-  ok("Overseer's Whistle: 2 copies +2 weak minions, +" + (w.percent + w.perExtra) + '% speed, no health bonus', b.weakCap === 2 && b.weakSpeed === w.percent + w.perExtra && !b.weakHealth, JSON.stringify(b)); }
+// Overseer's Whistle: see whistle.test.mjs (reworked in session 59).
 // Necro Crown: +38% minions, kill skeletons in their own group, max 4 (+2 per extra crown).
 { const c = eff('necro_crown', 'necroCrownSkeletons'); const { s, es, k } = mk(['goblin', 'goblin']); give(s, k, 'necro_crown');
   ok('Necro Crown: +' + eff('necro_crown', 'boneCharm').percent + '% minion health and attack', s.minionBoost().bone === eff('necro_crown', 'boneCharm').percent);

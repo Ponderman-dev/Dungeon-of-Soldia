@@ -107,3 +107,18 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   button 84x28 / 8px -> 100x40 / 16px (every step). RewardScene `showSkillPick()`, `backButton()`, `drawBookButton()`.
   Then (user, same day): the row shows the hero's HEAD only (`headPortrait()` in Character.js, shared with the game
   over cards), and the confirm label reads 'Enhance <skill>' (was 'Write it into <skill>').
+  PICKED skill box (user, 2026-12-06: 'bolder'): a 4px gold border just outside the box, a light glow inside, and the skill name turns gold (`btn.paint`, `selectSkill()`).
+- **SPELL PAGES (PLANNED, not built; user idea, session 'complex skill books'):** a new page family that REPLACES what
+  the skill does (current pages only add to it). Rules: `group: 'spell'` (1 per skill, a new one swaps the old, like
+  inks), `onlyKind: 'attack'`. Rarity MIXED (user): Nova + Frost Lance = RARE; Blink Strike, Triple Fireball, Chain
+  Lightning = LEGENDARY (golden book only). Each needs its own look (skillFx) + pageIcons.json entry.
+  - **Nova:** the skill hits EVERY enemy at 0.6x damage (a downgrade on skills that already hit many: a real choice).
+  - **Frost Lance:** the targeted enemy takes 1.5x and is FROZEN (existing `freeze` status); bosses get a short
+    freeze or a slow instead (to decide when building).
+  - **Blink Strike:** a new TELEPORT move to the enemy with the MOST health, a guaranteed crit at 2x. The hero STAYS
+    there afterwards (user: dramatic; risky for ranged heroes, which is part of the choice).
+  - **Triple Fireball:** 3 fireballs at random enemies, 1.5x each, fire damage; the same enemy can be hit twice.
+  - **Chain Lightning:** the skill becomes a bolt that jumps 4 times, weaker each jump (100/80/60/40%), electric.
+    Kept apart from the Chain Spark page (a small jump AFTER the normal cast).
+  Build order idea: Nova + Frost Lance first (sets up the spell group), then the three legendaries one by one.
+  Numbers are first drafts: run `pageruns.mjs` after building.

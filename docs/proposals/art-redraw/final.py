@@ -17,6 +17,9 @@ FINAL['berserker'] = ('picked', __import__('berserker-bear').K['B Bear + flail']
 FINAL['rogue'] = ('picked', __import__('rogue3').K['1 Purple twin'][1])
 # ARCHER = green hood + white feather, green tunic, DARKER green cape, bow held in front. Green stays her main colour.
 FINAL['archer'] = ('picked', __import__('archer-final').ARCHER)
+# SAMURAI = 'Blue Ronin': straw hat pulled low (one glinting eye), blue hat ribbon, blue scarf + kimono, LONG katana
+# with a fist on the handle. User: weapons must look HELD (hand on the handle), not floating beside the body.
+FINAL['samurai'] = ('picked', __import__('samurai-final').SAMURAI)
 
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__))

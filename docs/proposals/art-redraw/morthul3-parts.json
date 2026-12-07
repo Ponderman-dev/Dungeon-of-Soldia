@@ -1,0 +1,82 @@
+{
+ "MORTHUL the Bone Archon": {
+  "body": {
+   "x": 0.0,
+   "y": -23.0,
+   "w": 38,
+   "h": 46,
+   "anchor": [
+    19.0,
+    46
+   ],
+   "art": {
+    "palette": [
+     "0xb86a1e",
+     "0xffe880",
+     "0x2c5a34",
+     "0xf2b63c",
+     "0xc8e87a",
+     "0x8cc24a",
+     "0x4f8f3a",
+     "0x7a4e2e",
+     "0xb8ac90",
+     "0xefe6cf",
+     "0x4a2e80",
+     "0x35205e",
+     "0x3a2e4a",
+     "0x4a2e22",
+     "0x7a4fc0",
+     "0x7a2030"
+    ],
+    "rows": [
+     "............0..0..00..0..0............",
+     "...........0100100110010010......2....",
+     "...........0310310330130130.....242...",
+     "...........0333331331333330....24542..",
+     "...........0333533333353330...2455562.",
+     ".......0...7000000000000007...2455662.",
+     "......030.789999999999999987.0325662..",
+     "......a03078999999999999998703a326230.",
+     ".....abaa3089ccc999999ccc9873aa333330.",
+     ".....abaaa389cc5c9999c5cc983aaab0700..",
+     "....abbaaa3889ccc9cc9ccc9883aaabb7d...",
+     "....abaaaaa389999cccc999983aaaaab7d...",
+     "...abbaaaaa3889999999999883aaaaab7d...",
+     "...abaaaaaaa39c9c9cc9c9c93aaaaaaa7d...",
+     "..abbaaaaaaab388888888883baaaaaaa7d...",
+     "...abbaaaaaaabbc888888cbbaaaaaaab7d...",
+     "..abbaaaaaaabc999c88c999cbaaaaaaa7da..",
+     ".abbaaaaaaaabcccc9889ccccbaaaaaaa7dba.",
+     ".abaaeaaaaaabc999c88c999cbaaaaaae7dba.",
+     ".abaaeaaaaaabcccc9889ccccbaaaaaae7dba.",
+     ".abaaaaaaaaabc99cc88cc99cbaaaaaaa7dba.",
+     ".abbaaaaaaaabccccc88cccccbaaaaaaa7dba.",
+     ".abaaaaaaaaabb3333333333bbaaaaaaa7dba.",
+     ".abaaaeaaaaaa3ffffffffff3aaaaaaea7dba.",
+     "abbaaeaaaaaaa3ffffffffff3aaaaaaae7dbba",
+     "abaaeaaaabaaa3ffffffffff3aaabaaaa7daba",
+     "abbbbbbbbbaaa3ffffffffff3aaabbbbbbbbba",
+     ".a89898aabaaa3ffffffffff3aaabaa89898a.",
+     ".7878787abaaa3ffffffffff3aaaba7878787.",
+     "..7.7.7.abaaa3ffffffffff3aaaba.7d7d7..",
+     ".......abbaaa3ffffffffff3aaabba.d7d...",
+     ".......abaaaa3ffffffffff3aaaaba.d7d...",
+     ".......abaaaa3ffffffffff3aaaaba.d7d...",
+     "......abbaaaa3ffffffffff3aaaabbad7d...",
+     "......abaaaaa3ffffffffff3aaaaabad7d...",
+     "......abaaaab3ffffffffff3baaaabad7d...",
+     ".....abbaaaa3ffffffffffff3aaaabba7d...",
+     ".....abaaaaa3ffffffffffff3aaaaaba7d...",
+     ".....abaaaaa3ffffffffffff3aaaaaba7d...",
+     "....abbaaaaa3ffffffffffff3aaaaabb7d...",
+     "....abaabaaa3ffffffffffff3aaabaab7d...",
+     "....abaaabaa3ff.ffffff.ff3aabaaab7d...",
+     "....aba.aba03ff.ffffff.ff30aba.ab7d...",
+     "....aba.aba.0f...f..f...f0.aba.ab7d...",
+     ".....a...a..................a...a7d...",
+     ".................................d...."
+    ]
+   }
+  }
+ }
+}

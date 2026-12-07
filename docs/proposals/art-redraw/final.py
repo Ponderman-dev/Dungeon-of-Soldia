@@ -20,6 +20,9 @@ FINAL['archer'] = ('picked', __import__('archer-final').ARCHER)
 # SAMURAI = 'Blue Ronin': straw hat pulled low (one glinting eye), blue hat ribbon, blue scarf + kimono, LONG katana
 # with a fist on the handle. User: weapons must look HELD (hand on the handle), not floating beside the body.
 FINAL['samurai'] = ('picked', __import__('samurai-final').SAMURAI)
+# MAGE = 'Storm Caller': pointed BLACK hood, orange eyes + trim (palette G 'Ember'), long grey beard over the robe,
+# purple ORB staff (H). Mage taste: 'try change more' = bolder than small tweaks was right for him.
+FINAL['mage'] = ('picked', (lambda m: m.storm(m.ORB, dict(N=0x3a2e4a, e=0xf8a040)))(__import__('mage-storm')))
 
 if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__))

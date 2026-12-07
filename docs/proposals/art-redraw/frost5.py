@@ -8,6 +8,9 @@ from twins import finish
 from frost4 import CROWN, BODY, plates
 
 W = 27
+# user: 'his armor needs to be bluish to differentiate': the plates are BLUE ice, the body stays teal
+pilot.PAL.update(E=0x6f9bea, D=0x5580d8, H=0xb8d2f8, K=0x3b5fc4); pilot.FAM.update(E=12, D=12, H=12, K=12); pilot.EDGE[12] = 'K'
+BLUE = dict(z='E', n='D', w='H', m='K')
 SHOULDER = (0, 14, '''
 .mmmmmmmmmmmmm.
 mzwwwzzzzzzzznm
@@ -42,7 +45,7 @@ def warden(left=False, right=False, chest=False):
         x0, y0, t = piece
         for dy, r in enumerate(t.strip('\n').split('\n')):
             for dx, c in enumerate(r):
-                if c != '.': g[y0 + dy][(2 * W - 1 - (x0 + dx)) if flip else x0 + dx] = c
+                if c != '.': g[y0 + dy][(2 * W - 1 - (x0 + dx)) if flip else x0 + dx] = BLUE[c]
     if left: lay(SHOULDER, False)
     if right: lay(SHOULDER, True)
     if chest: lay(CHEST, False); lay(CHEST, True)

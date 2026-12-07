@@ -32,10 +32,11 @@ def final():
     """Round 5 (user: 'a round thing with legs, not a spider'): the SPIDER SHAPE = a big oval back, a narrow waist, a
     small head with the eyes, and 4 bent legs a side that ALL start at the head. Body: darker-purple outline (never
     ink); legs: bare (user), body colour."""
-    PAL['Z'] = 0x2c1a52
+    PAL['Z'] = PAL['V']   # outline = the SAME dark purple the bat's outline uses (user: 'only it has a dark outline')
+    PAL['Y'] = 0x5f3da0   # body: between the two purples, so that outline shows
     W, H = 27, 16
     body = Cv(W, H)
-    body.ell(8, 0, 18, 8, 'V'); body.ell(11, 8, 15, 13, 'V')
+    body.ell(8, 0, 18, 8, 'Y'); body.ell(11, 8, 15, 13, 'Y')
     body.rect(10, 2, 12, 2, 'v'); body.px(10, 3, 'v')
     face(body, 11, 14, 10); body.px(12, 13, 'w'); body.px(14, 13, 'w')
     g = [['Z' if c == 'k' else c for c in r] for r in outline(body.g)]

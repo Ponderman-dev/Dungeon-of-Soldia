@@ -41,18 +41,18 @@ function common(o) {
     // Breathing: the chest rises, the head follows a beat later, the weapon hand drifts.
     idle: { length: I, keys: [
       [0, 'ease', REST],
-      [I * 0.25, 'ease', { b: [0, 0, -0.5], h: [0, 0, -0.3], w: [o.sway * 0.5, 0, -0.5], s: [0, 0, -0.2], o: [-o.sway * 0.4, 0, -0.3] }],
-      [I * 0.5, 'ease', { b: [0, 0, -1], h: [-1.5, 0, -1.3], w: [o.sway, 0, -1], s: [-2, 0, -0.8], o: [-o.sway, 0, -0.8] }],
-      [I * 0.65, 'ease', { b: [0, 0, -0.7], h: [-1, 0, -1.6], w: [o.sway * 0.8, 0, -0.9], s: [-2, 0, -1], o: [-o.sway * 0.8, 0, -1] }],
+      [I * 0.25, 'ease', { b: [0, 0, -0.5], h: [0, 0, -0.3], w: [o.sway * 0.5, 0, -0.5], s: [0, 0, -0.2], o: [-o.sway * 0.15, 0, -0.3] }],
+      [I * 0.5, 'ease', { b: [0, 0, -1], h: [-1.5, 0, -1.3], w: [o.sway, 0, -1], s: [-2, 0, -0.8], o: [-o.sway * 0.3, 0, -0.8] }],
+      [I * 0.65, 'ease', { b: [0, 0, -0.7], h: [-1, 0, -1.6], w: [o.sway * 0.8, 0, -0.9], s: [-2, 0, -1], o: [-o.sway * 0.25, 0, -1] }],
       [I, 'ease', REST],
     ] },
     // Two steps per loop: leaning in, the head nods, the arms swing against each other.
     walk: { length: W, keys: [
-      [0, 'ease', { h: [3, 0, 0], w: [-o.armSwing, -0.5, 0], s: [0, 0.8, 0], o: [o.armSwing, 0.6, 0] }],
+      [0, 'ease', { h: [3, 0, 0], w: [-o.armSwing, -0.5, 0], s: [0, 0.8, 0], o: [o.armSwing * 0.3, 0.3, 0] }],
       [W * 0.25, 'ease', { b: [0, 0, -1], h: [-2, 0, -1.4], w: [0, 0, -1], s: [0, 0, -1], o: [0, 0, -1] }],
-      [W * 0.5, 'ease', { h: [3, 0, 0], w: [o.armSwing, 0.5, 0], s: [0, -0.8, 0], o: [-o.armSwing, -0.6, 0] }],
+      [W * 0.5, 'ease', { h: [3, 0, 0], w: [o.armSwing, 0.5, 0], s: [0, -0.8, 0], o: [-o.armSwing * 0.3, -0.3, 0] }],
       [W * 0.75, 'ease', { b: [0, 0, -1], h: [-2, 0, -1.4], w: [0, 0, -1], s: [0, 0, -1], o: [0, 0, -1] }],
-      [W, 'ease', { h: [3, 0, 0], w: [-o.armSwing, -0.5, 0], s: [0, 0.8, 0], o: [o.armSwing, 0.6, 0] }],
+      [W, 'ease', { h: [3, 0, 0], w: [-o.armSwing, -0.5, 0], s: [0, 0.8, 0], o: [o.armSwing * 0.3, 0.3, 0] }],
     ] },
     // A flinch: knocked down into itself, the head jolts, then it springs back up. Added on top of what it is doing.
     hurt: { length: 260, keys: [
@@ -63,26 +63,26 @@ function common(o) {
     ] },
     // Dizzy: swaying on its feet, the head lolls a beat behind, the weapon hangs low.
     stunned: { length: 1000, keys: [
-      [0, 'ease', { L: -4, h: [9, 0, 0.5], w: [28, 0, 1], s: [-10, 0, 1], o: [-24, 0, 1] }],
-      [250, 'ease', { L: 0, h: [-5, 0, 0.8], w: [32, 0, 1.3], s: [-12, 0, 1.2], o: [-28, 0, 1.2] }],
-      [500, 'ease', { L: 4, h: [-10, 0, 0.5], w: [28, 0, 1], s: [-10, 0, 1], o: [-24, 0, 1] }],
-      [750, 'ease', { L: 0, h: [5, 0, 0.8], w: [32, 0, 1.3], s: [-12, 0, 1.2], o: [-28, 0, 1.2] }],
-      [1000, 'ease', { L: -4, h: [9, 0, 0.5], w: [28, 0, 1], s: [-10, 0, 1], o: [-24, 0, 1] }],
+      [0, 'ease', { L: -4, h: [9, 0, 0.5], w: [28, 0, 1], s: [-10, 0, 1], o: [-8, 0, 1] }],
+      [250, 'ease', { L: 0, h: [-5, 0, 0.8], w: [32, 0, 1.3], s: [-12, 0, 1.2], o: [-10, 0, 1.2] }],
+      [500, 'ease', { L: 4, h: [-10, 0, 0.5], w: [28, 0, 1], s: [-10, 0, 1], o: [-8, 0, 1] }],
+      [750, 'ease', { L: 0, h: [5, 0, 0.8], w: [32, 0, 1.3], s: [-12, 0, 1.2], o: [-10, 0, 1.2] }],
+      [1000, 'ease', { L: -4, h: [9, 0, 0.5], w: [28, 0, 1], s: [-10, 0, 1], o: [-8, 0, 1] }],
     ] },
     // Going limp (the game itself tips the hero over): the head drops back, the weapon slips out of the hand.
     death: { length: 600, keys: [
       [0, 'ease', REST],
-      [130, 'ease', { h: [-16, -1, 0], w: [25, 1, 0], s: [-15, -0.5, 0], o: [-20, -0.5, 0] }],
-      [600, 'bounce', { h: [-9, -0.5, 0.5], w: [85, 4, 2], s: [-40, -2, 1.5], o: [-75, -3, 2] }],
+      [130, 'ease', { h: [-16, -1, 0], w: [25, 1, 0], s: [-15, -0.5, 0], o: [-10, -0.5, 0] }],
+      [600, 'bounce', { h: [-9, -0.5, 0.5], w: [85, 4, 2], s: [-40, -2, 1.5], o: [-35, -1.5, 1.5] }],
     ] },
     // Won: a dip, a hop with the weapon thrown up, a soft landing, one more pump of the weapon.
     victory: { length: 1000, keys: [
       [0, 'ease', REST],
       [130, 'ease', { C: 1.2, L: -2, w: [10, 0, 0] }],
-      [300, 'ease', { Y: -5, h: [-8, 0, -0.5], w: [o.cheer, 0.5, -5], s: [-12, 0, -1.5], o: [-o.cheer * 0.6, 0, -3] }],
+      [300, 'ease', { Y: -5, h: [-8, 0, -0.5], w: [o.cheer, 0.5, -5], s: [-12, 0, -1.5], o: [-o.cheer * 0.3, 0, -1.5] }],
       [470, 'ease', { C: 1, w: [o.cheer * 0.5, 0.3, -2], h: [3, 0, 0] }],
-      [600, 'ease', { h: [-5, 0, -0.5], w: [o.cheer, 0.5, -5.5], s: [-8, 0, -1], o: [-o.cheer * 0.6, 0, -3.5] }],
-      [760, 'ease', { h: [-5, 0, -0.5], w: [o.cheer * 0.9, 0.5, -5], s: [-8, 0, -1], o: [-o.cheer * 0.5, 0, -3] }],
+      [600, 'ease', { h: [-5, 0, -0.5], w: [o.cheer, 0.5, -5.5], s: [-8, 0, -1], o: [-o.cheer * 0.3, 0, -1.5] }],
+      [760, 'ease', { h: [-5, 0, -0.5], w: [o.cheer * 0.9, 0.5, -5], s: [-8, 0, -1], o: [-o.cheer * 0.3, 0, -1.5] }],
       [1000, 'ease', REST],
     ] },
   };
@@ -240,37 +240,40 @@ function berserker() {
   };
 }
 
-// ---- ROGUE: two daggers. Quick and low; the second blade always follows the first. --------------------------------
+// ---- ROGUE: two daggers. Quick and low. The RIGHT dagger does the work; the left one stays tucked at his side as a
+// guard and barely moves (user: with both swinging he 'feels whacky, always flapping').
 function rogue() {
-  const crossed = { C: 2, h: [3, 0, 0], w: [-16, -1.5, -1], o: [16, 1.5, -1] };
+  const low = { C: 2, h: [3, 0, 0], w: [-6, -0.5, -1.5], o: [5, 0.5, -0.5] };
+  const back = { C: 1.6, h: [-3, 0, 0], w: [4, -0.8, -1], o: [5, 0.5, -0.5] }; // the dagger drawn back
+  const stab = (c, a) => ({ C: c, h: [4, 0, 0], w: [a, 2.2, -1.5], o: [5, 0.5, -0.8] }); // the dagger driven out
   return {
-    ...common({ idleMs: 1100, walkMs: 320, sway: 6, armSwing: 12, cheer: -12 }),
-    // A short stab (the hit), then the other dagger slashes out the far side.
-    attack: { length: 440, hitAt: 220, keys: [
+    ...common({ idleMs: 1100, walkMs: 320, sway: 3, armSwing: 5, cheer: -10 }),
+    // One short, fast stab (the hit) and straight back to guard.
+    attack: { length: 400, hitAt: 220, keys: [
       [0, 'ease', REST],
-      [110, 'linear', { C: 1, h: [-3, 0, 0], w: [-14, 0, -2.5], o: [8, 0, -1] }],
-      [220, 'ease', { Y: -1.2, h: [4, 0, 0], w: [74, 1.5, -1], o: [12, 0, -2] }],
-      [310, 'ease', { C: 0.6, h: [-3, 0, 0], w: [50, 1, 0], o: [-72, -1.5, -1] }],
-      [440, 'ease', REST],
+      [120, 'linear', { C: 1, h: [-3, 0, 0], w: [-8, -0.8, -2], o: [4, 0.3, -0.5] }],
+      [220, 'ease', { Y: -1, h: [4, 0, 0], w: [64, 2, -1], o: [5, 0.5, -0.8] }],
+      [290, 'ease', { C: 0.5, h: [2, 0, 0], w: [58, 1.8, -0.8], o: [4, 0.3, -0.5] }],
+      [400, 'ease', REST],
     ] },
-    // He drops low, both daggers crossed in front of him.
-    windup: { length: 500, keys: [[0, 'ease', REST], ...tremble(260, 500, crossed, 2)] },
-    // MULTISTRIKE: five cuts, right and left by turns, faster than he can stand back up.
-    skillAttack: { length: 580, keys: [
-      [0, 'linear', crossed],
-      [70, 'linear', { C: 1, h: [4, 0, 0], w: [78, 1.5, -1], o: [10, 0, -2] }],
-      [150, 'linear', { C: 1.4, h: [-4, 0, 0], w: [-10, 0, -2.5], o: [-76, -1.5, -1] }],
-      [230, 'linear', { C: 0.8, h: [4, 0, 0], w: [82, 1.5, -1.5], o: [8, 0, -2] }],
-      [310, 'linear', { C: 1.4, h: [-4, 0, 0], w: [-10, 0, -2.5], o: [-80, -1.5, -1] }],
-      [400, 'ease', { Y: -1.5, h: [5, 0, 0], w: [90, 2, -1], o: [-30, -1, -1] }],
-      [580, 'ease', REST],
+    // He drops low, the dagger held close.
+    windup: { length: 500, keys: [[0, 'ease', REST], ...tremble(260, 500, low, 2)] },
+    // MULTISTRIKE: five stabs with the same hand, in and out, too fast to stand back up between them.
+    skillAttack: { length: 600, keys: [
+      [0, 'linear', low],
+      [60, 'linear', stab(1.2, 58)], [105, 'linear', back],
+      [160, 'linear', stab(1, 66)], [205, 'linear', back],
+      [260, 'linear', stab(1.2, 56)], [305, 'linear', back],
+      [360, 'linear', stab(1, 68)], [405, 'linear', back],
+      [460, 'ease', { Y: -1.5, h: [5, 0, 0], w: [78, 2.5, -1.5], o: [5, 0.5, -0.8] }],
+      [600, 'ease', REST],
     ] },
-    // SMOKE BOMB: a hop, one hand high, and he throws it at his own feet.
+    // SMOKE BOMB: a hop, his right hand high, and he throws it at his own feet.
     skillSupport: { length: 520, keys: [
-      [0, 'ease', crossed],
-      [140, 'ease', { Y: -4, h: [-7, 0, -0.5], w: [-8, 0.5, -6.5], o: [10, 0, -2] }],
-      [250, 'ease', { C: 2, h: [6, 0, 0], w: [80, 1, 1], o: [-20, 0, 0] }],
-      [350, 'ease', { C: 1.4, h: [3, 0, 0], w: [60, 1, 0.5], o: [-14, 0, 0] }],
+      [0, 'ease', low],
+      [140, 'ease', { Y: -4, h: [-7, 0, -0.5], w: [-8, 0.5, -6.5], o: [4, 0.3, -1] }],
+      [250, 'ease', { C: 2, h: [6, 0, 0], w: [70, 1, 1], o: [5, 0.5, 0] }],
+      [350, 'ease', { C: 1.4, h: [3, 0, 0], w: [54, 1, 0.5], o: [4, 0.3, 0] }],
       [520, 'ease', REST],
     ] },
   };

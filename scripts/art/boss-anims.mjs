@@ -67,106 +67,130 @@ function tremble(from, to, pose, name, amount, steps = 6) {
 }
 
 // ---- GRUKK, the Goblin King -----------------------------------------------------------------------------------------
-// Parts: body (mantle, arms, legs), head (horned skull helm + face), jaw (it drops open: the mouth behind it is dark,
-// with fangs), weapon (the cleaver). Head pictures: 0 normal, 1 eyes shut, 2 RAGE (big burning eyes, heavy brow).
+// Parts: body (mantle, belly, legs), head (horned skull helm + face), armL, armR (they hang from under the mantle and
+// turn at the shoulder), weapon (the cleaver, held in the right hand: it follows that hand, see right()).
+// The MOUTH and EYES are pixel pictures of the head, not parts (user: a separate jaw was 'a bit jarring'):
+// 0 normal, 1 eyes shut, 2 RAGE (big burning eyes, heavy brow), 3 rage + snarl (mouth open), 4 rage + ROAR (mouth wide,
+// tongue), 5 eyes shut + mouth open (hurt, stunned), 6 normal eyes + mouth open (a breath out).
 function grukk(art) {
   const B = art.body, pal = B.art.palette;
   const ox = B.x - B.w / 2, oy = B.y - B.h / 2;
   const g = grid(B.art.rows);
-  const jawG = cut(g, (y, x) => y >= 18 && y <= 19 && x >= 14 && x <= 27);
-  const headG = cut(g, (y, x) => y <= 15 || (y === 16 && x >= 12 && x <= 28) || (y === 17 && x >= 14 && x <= 27));
-  // Behind the jaw: the inside of the mouth (hidden until the jaw drops), with two lower fangs showing.
-  paint(headG, 18, 15, '333333333333');
-  paint(headG, 19, 15, '332333333233');
-  // Behind the head and jaw the fur mantle goes on (seen when they move).
+  const arm = (y, x, x0, x1) => y >= 24 && y <= 34 && x >= x0 && x <= x1 && '459'.includes(g[y][x]);
+  const armLG = cut(g, (y, x) => arm(y, x, 3, 8));
+  const armRG = cut(g, (y, x) => arm(y, x, 32, 38));
+  const headG = cut(g, (y, x) => y <= 15 || (y === 16 && x >= 12 && x <= 28) || (y >= 17 && y <= 19 && x >= 14 && x <= 27));
+  // What was hidden: the fur mantle behind the head, his dark sides behind the arms.
   paint(g, 16, 12, '77777777777777777');
   for (const y of [17, 18, 19]) paint(g, y, 14, '88888888888888');
-  const shut = paint(copy(headG), 14, 16, '44      44'); // (a space = leave that pixel)
-  const rage = copy(headG);
-  paint(rage, 13, 15, '3333    3333'); // the brow comes down
-  paint(rage, 14, 15, '6226    6226'); // eyes wide, burning
-  paint(rage, 15, 16, '66      66');
+  for (let y = 24; y <= 33; y++) { paint(g, y, 6, '444'); paint(g, y, 32, '444'); }
+  const eyesShut = (h) => paint(h, 14, 16, '44      44'); // (a space = leave that pixel)
+  const eyesRage = (h) => { paint(h, 13, 15, '3333    3333'); paint(h, 14, 15, '6226    6226'); return paint(h, 15, 16, '66      66'); };
+  const snarl = (h) => { paint(h, 18, 14, '55333333333354'); paint(h, 19, 14, '55323333332354'); return paint(h, 20, 14, '44444444444444'); };
+  const roar = (h) => { paint(h, 18, 14, '55333333333354'); paint(h, 19, 14, '55333666633354'); paint(h, 20, 14, '55323366332354'); return paint(h, 21, 14, '44444444444444'); };
+  const SHUT = 1, RAGE = 2, SNARL = 3, ROAR = 4, OUCH = 5, BREATH = 6;
+  const faces = [eyesShut(copy(headG)), eyesRage(copy(headG)), snarl(eyesRage(copy(headG))), roar(eyesRage(copy(headG))), snarl(eyesShut(copy(headG))), snarl(copy(headG))];
   const W = art.weapon;
+  const HAND = [15, -11.5], ARM = 10.5; // his right hand, and how far it hangs under the shoulder
   const parts = {
     body: part(g, pal, ox, oy, [0, 0]),
-    head: part(headG, pal, ox, oy, [0, oy + 17], [shut, rage]),
-    jaw: part(jawG, pal, ox, oy, [0, oy + 18]),
-    weapon: { ...W },
+    head: part(headG, pal, ox, oy, [0, oy + 17], faces),
+    armL: part(armLG, pal, ox, oy, [ox + 6, oy + 24]),
+    armR: part(armRG, pal, ox, oy, [ox + 36, oy + 24]),
+    weapon: { ...W, anchor: [HAND[0] - (W.x - W.w / 2), HAND[1] - (W.y - W.h / 2)] }, // it turns in his hand
   };
-  const SHUT = 1, RAGE = 2;
+  // The right arm turned `a` degrees (minus = lifted out and up) with the cleaver in its hand turned `w`.
+  const right = (a, w = 0, lift = 0) => {
+    const r = (a * Math.PI) / 180;
+    return { armR: [a, 0, lift], weapon: [w, -ARM * Math.sin(r), ARM * Math.cos(r) - ARM + lift] };
+  };
+  const up = { head: [-6, 0, -2.5, ROAR], armL: [38, 0, -1], ...right(-150, 4, -1) }; // the cleaver high over his head
+  const both = { head: [0, 0, 2, ROAR], armL: [142, 0, -1], ...right(-150, 4, -1) }; // both arms thrown up
   const anims = {
-    // Slow, heavy breathing: the jaw hangs a little on every breath out, the cleaver taps, and he blinks.
+    // Slow, heavy breathing: his arms rise and sink with it, he breathes out through his teeth, and he blinks.
     idle: { length: 3200, keys: [
       [0, 'ease', REST],
-      [800, 'ease', { head: [-1.5, 0, -1], jaw: [0, 0, -1], weapon: [4, 0, -0.6] }],
-      [1600, 'ease', { head: [0, 0, 0], jaw: [0, 0, 0.8], weapon: [0, 0, 0] }],
-      [2400, 'ease', { head: [1.5, 0, -1], jaw: [0, 0, -1], weapon: [5, 0, -0.6] }],
-      [2600, 'ease', { head: [1.2, 0, -0.9, SHUT], jaw: [0, 0, -0.9], weapon: [4, 0, -0.5] }],
-      [2740, 'ease', { head: [0.9, 0, -0.7], jaw: [0, 0, -0.7], weapon: [3, 0, -0.4] }],
+      [800, 'ease', { head: [-1.5, 0, -1], armL: [4, 0, -0.8], ...right(-4, 3, -0.8) }],
+      [1500, 'ease', { head: [0, 0, 0, BREATH], armL: [0, 0, 0], ...right(0, 0, 0) }],
+      [1900, 'ease', { head: [0.5, 0, -0.3], armL: [1, 0, -0.2], ...right(-1, 1, -0.2) }],
+      [2400, 'ease', { head: [1.5, 0, -1], armL: [4, 0, -0.8], ...right(-4, 4, -0.8) }],
+      [2600, 'ease', { head: [1.2, 0, -0.9, SHUT], armL: [3.5, 0, -0.7], ...right(-3.5, 3.5, -0.7) }],
+      [2740, 'ease', { head: [0.9, 0, -0.7], armL: [3, 0, -0.6], ...right(-3, 3, -0.6) }],
       [3200, 'ease', REST],
     ] },
-    // A stomping walk: the head rocks, the cleaver swings with each step.
+    // A stomping walk: the head rocks and the arms swing against each other.
     walk: { length: 560, keys: [
-      [0, 'ease', { head: [3, 0, 0], jaw: [0, 0, 0.5], weapon: [-8, 0, 0] }],
-      [140, 'ease', { Y: -1.5, head: [0, 0, -0.8], jaw: [0, 0, -0.8], weapon: [0, 0, -1] }],
-      [280, 'ease', { head: [-3, 0, 0], jaw: [0, 0, 0.5], weapon: [8, 0, 0] }],
-      [420, 'ease', { Y: -1.5, head: [0, 0, -0.8], jaw: [0, 0, -0.8], weapon: [0, 0, -1] }],
-      [560, 'ease', { head: [3, 0, 0], jaw: [0, 0, 0.5], weapon: [-8, 0, 0] }],
+      [0, 'ease', { head: [3, 0, 0], armL: [14, 0, 0], ...right(10, -6) }],
+      [140, 'ease', { Y: -1.5, head: [0, 0, -0.8], armL: [0, 0, 0], ...right(0, 0) }],
+      [280, 'ease', { head: [-3, 0, 0], armL: [-10, 0, 0], ...right(-14, 8) }],
+      [420, 'ease', { Y: -1.5, head: [0, 0, -0.8], armL: [0, 0, 0], ...right(0, 0) }],
+      [560, 'ease', { head: [3, 0, 0], armL: [14, 0, 0], ...right(10, -6) }],
     ] },
-    // The cleaver goes up, his eyes flare, and it comes down with a snarl (the hit); it hangs low after.
+    // The arm whips the cleaver up, his eyes flare, and it comes down with a snarl (the hit); it hangs low after.
     attack: { length: 620, hitAt: 220, keys: [
       [0, 'ease', REST],
-      [110, 'linear', { head: [-3, 0, -1.5, RAGE], jaw: [0, 0, -1, 0], weapon: [-6, 1, -6] }],
-      [220, 'ease', { Y: -1.5, head: [4, 0, 1, RAGE], jaw: [0, 0, 3.5], weapon: [98, 1.5, 1] }],
-      [340, 'ease', { head: [3, 0, 1, RAGE], jaw: [0, 0, 3], weapon: [106, 1.5, 1.5] }],
+      [110, 'linear', { head: [-3, 0, -1.5, RAGE], armL: [22, 0, 0], ...right(-125, -4, -1) }],
+      [220, 'ease', { Y: -1.5, head: [4, 0, 1, SNARL], armL: [-12, 0, 0.5], ...right(18, 96, 0.5) }],
+      [340, 'ease', { head: [3, 0, 1, SNARL], armL: [-10, 0, 0.5], ...right(20, 104, 1) }],
       [620, 'back', REST],
     ] },
-    // Hit: the head snaps back with the eyes shut, the jaw rattles.
+    // Hit: the head snaps back with the eyes shut, the arms jolt out.
     hurt: { length: 280, keys: [
       [0, 'ease', REST],
-      [60, 'ease', { head: [-7, -0.8, -1.5, SHUT], jaw: [-4, -0.6, 0.5], weapon: [-6, 0.5, 0] }],
-      [170, 'ease', { head: [3, 0.3, 0.5, SHUT], jaw: [2, 0.3, 1.5], weapon: [4, 0, 0] }],
+      [60, 'ease', { head: [-7, -0.8, -1.5, OUCH], armL: [20, 0, -1], ...right(-18, 6, -1) }],
+      [170, 'ease', { head: [3, 0.3, 0.5, OUCH], armL: [-4, 0, 0], ...right(4, -2) }],
       [280, 'ease', REST],
     ] },
-    // Stunned: the head lolls with the eyes shut, the jaw hangs open, the cleaver droops.
+    // Stunned: the head lolls, eyes shut and mouth open, the arms hang and swing, the cleaver droops.
     stunned: { length: 1200, keys: [
-      [0, 'ease', { head: [-8, -0.5, 1, SHUT], jaw: [-6, -0.5, 3], weapon: [30, 0, 1.5] }],
-      [600, 'ease', { head: [8, 0.5, 1, SHUT], jaw: [6, 0.5, 3.5], weapon: [36, 0, 2] }],
-      [1200, 'ease', { head: [-8, -0.5, 1, SHUT], jaw: [-6, -0.5, 3], weapon: [30, 0, 1.5] }],
+      [0, 'ease', { head: [-8, -0.5, 1, OUCH], armL: [-6, 0, 1], ...right(-6, 30, 1) }],
+      [600, 'ease', { head: [8, 0.5, 1, OUCH], armL: [8, 0, 1], ...right(8, 38, 1) }],
+      [1200, 'ease', { head: [-8, -0.5, 1, OUCH], armL: [-6, 0, 1], ...right(-6, 30, 1) }],
     ] },
-    // Dying: one last roar, then the head drops and the cleaver falls out of his hand.
-    death: { length: 420, keys: [
-      [0, 'ease', { head: [-6, 0, -2, RAGE], jaw: [0, 0, 3] }],
-      [160, 'ease', { head: [-9, 0, -2.5, RAGE], jaw: [0, 0, 4.5], weapon: [20, 1, 0] }],
-      [420, 'ease', { head: [10, 0, 4, SHUT], jaw: [4, 0, 6], weapon: [95, 4, 3] }],
+    // DEATH (user: 'should be longer'): the killing blow rocks him back; he sways; one last roar with both arms up,
+    // shaking; then the arms fall, the cleaver drops out of his hand and his head sinks on his chest.
+    // (The scene's own white flash, squash and smoke come over the last 0.3 s.)
+    death: { length: 1700, keys: [
+      [0, 'ease', REST],
+      [110, 'ease', { head: [-9, -0.8, -2, OUCH], armL: [26, 0, -1], ...right(-28, 10, -1) }],
+      [380, 'ease', { head: [7, 0.5, 1.5, OUCH], armL: [-6, 0, 1], ...right(6, 24, 1) }],
+      [560, 'ease', { head: [2, 0, 0.5, RAGE], armL: [10, 0, 0], ...right(-20, 10) }],
+      [760, 'ease', { head: [-7, 0, -2.5, ROAR], armL: [130, 0, -1], ...right(-145, 2, -1) }],
+      [860, 'ease', { head: [-5, 0.4, -2.2, ROAR], armL: [136, 0, -1], ...right(-150, 6, -1) }],
+      [960, 'ease', { head: [-8, -0.4, -2.6, ROAR], armL: [128, 0, -1], ...right(-143, -2, -1) }],
+      [1060, 'ease', { head: [-5, 0.4, -2.2, ROAR], armL: [136, 0, -1], ...right(-150, 6, -1) }],
+      [1160, 'ease', { head: [-7, 0, -2.5, ROAR], armL: [124, 0, -1], ...right(-140, 4, -1) }],
+      [1400, 'bounce', { head: [11, 0, 5, OUCH], armL: [-6, 0, 2.5], armR: [8, 0, 2.5], weapon: [96, 6, 5] }],
+      [1700, 'ease', { head: [12, 0, 5.5, SHUT], armL: [-6, 0, 2.5], armR: [8, 0, 2.5], weapon: [96, 6, 5] }],
     ] },
-    // CLEAVER CHARGE (1.2 s warning): he rears up, eyes burning, the cleaver lifted higher and higher, shaking;
-    // the jaw opens wider as it builds.
+    // CLEAVER CHARGE (1.2 s warning; user: 'his wind-up is bringing his axe up'): he hauls the cleaver up, slowly,
+    // all the way over his head, eyes burning, and it shakes there as he roars.
     windup_cleaver_charge: { length: 1200, keys: [
       [0, 'ease', REST],
-      [250, 'ease', { head: [-4, 0, -1.5, RAGE], jaw: [0, 0, 0.5], weapon: [0, 1, -5] }],
-      ...tremble(500, 1200, { head: [-7, 0, -2.5, RAGE], jaw: [0, 0, 3.5], weapon: [-4, 2, -10] }, 'weapon', 5),
+      [350, 'ease', { head: [-2, 0, -1, RAGE], armL: [14, 0, 0], ...right(-60, -10) }],
+      [700, 'ease', { head: [-5, 0, -2, SNARL], armL: [30, 0, -0.5], ...right(-125, -2, -0.5) }],
+      ...tremble(850, 1200, up, 'weapon', 5, 4),
     ] },
-    // ...and the chop: everything comes down at once, held in a long roar, then he hauls the cleaver back.
+    // ...and the chop: arm and cleaver come down at once, held in a long snarl, then he hauls it back.
     release_cleaver_charge: { length: 900, keys: [
-      [0, 'linear', { head: [-7, 0, -2.5, RAGE], jaw: [0, 0, 3.5], weapon: [-4, 2, -10] }],
-      [90, 'ease', { Y: -2, head: [6, 0, 2, RAGE], jaw: [0, 0, 5.5], weapon: [112, 2, 2] }],
-      [450, 'ease', { head: [5, 0, 2, RAGE], jaw: [0, 0, 5], weapon: [116, 2, 2.5] }],
+      [0, 'linear', up],
+      [90, 'ease', { Y: -2, head: [6, 0, 2, ROAR], armL: [-16, 0, 1], ...right(24, 108, 1) }],
+      [450, 'ease', { head: [5, 0, 2, SNARL], armL: [-14, 0, 1], ...right(24, 112, 1.5) }],
       [900, 'ease', REST],
     ] },
-    // QUAKE JUMP (0.8 s, the scene lifts him into the air): cleaver over his head, roaring down at them.
+    // QUAKE JUMP (0.8 s, the scene lifts him into the air): both arms thrown up, the cleaver over his head, roaring.
     windup_quake_jump: { length: 800, keys: [
       [0, 'ease', REST],
-      [200, 'ease', { head: [0, 0, 1.5, RAGE], jaw: [0, 0, 2], weapon: [0, 1, -4] }],
-      ...tremble(450, 800, { head: [0, 0, 2.5, RAGE], jaw: [0, 0, 5], weapon: [-4, 2, -11] }, 'weapon', 4, 4),
+      [260, 'ease', { head: [0, 0, 1, RAGE], armL: [70, 0, 0], ...right(-80, -6) }],
+      ...tremble(480, 800, both, 'weapon', 4, 4),
     ] },
-    // ...he lands at 120 ms: the head and cleaver slam down with him, bounce, and he rises slowly out of the crouch.
+    // ...he lands at 120 ms: both arms and the cleaver slam down with him, bounce, and he rises out of the crouch.
     release_quake_jump: { length: 1000, keys: [
-      [0, 'linear', { head: [0, 0, 2.5, RAGE], jaw: [0, 0, 5], weapon: [-4, 2, -11] }],
-      [120, 'ease', { head: [0, 0, 5, SHUT], jaw: [0, 0, 6], weapon: [104, 2, 3] }],
-      [240, 'ease', { head: [0, 0, 1, RAGE], jaw: [0, 0, 4.5], weapon: [92, 2, 1] }],
-      [360, 'ease', { head: [0, 0, 3, RAGE], jaw: [0, 0, 5], weapon: [100, 2, 2.5] }],
-      [640, 'ease', { head: [-3, 0, 0, RAGE], jaw: [0, 0, 3], weapon: [60, 1, 1] }],
+      [0, 'linear', both],
+      [120, 'ease', { head: [0, 0, 5, ROAR], armL: [-14, 0, 3], ...right(22, 104, 3) }],
+      [240, 'ease', { head: [0, 0, 1, ROAR], armL: [10, 0, 0], ...right(-10, 90, 0) }],
+      [360, 'ease', { head: [0, 0, 3, SNARL], armL: [-10, 0, 2], ...right(18, 100, 2) }],
+      [640, 'ease', { head: [-3, 0, 0, RAGE], armL: [0, 0, 0.5], ...right(8, 60, 0.5) }],
       [1000, 'ease', REST],
     ] },
   };

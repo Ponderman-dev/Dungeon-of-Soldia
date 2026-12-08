@@ -406,10 +406,14 @@ export const eventsMethods = {
         v.ch.die(); // death clip (if it has one)
         this.drawChips(v);
         // A last white flash, it squashes flat into the floor, then a grey puff of smoke and it is gone.
+        // A LONG death clip (a boss, session 66) plays out first: the squash comes over its last part, and a won
+        // floor waits for it (dyingUntil, onWin).
+        const hold = Math.max(0, (v.ch.anims.death ? v.ch.anims.death.length : 0) - 420);
+        this.dyingUntil = Math.max(this.dyingUntil || 0, this.time.now + 380 + hold);
         v.ch.flash(0xffffff, 120);
         this.tweens.add({ targets: [v.bg, v.fill, v.shieldFill, v.chipBox], alpha: 0, duration: 250 });
-        this.tweens.add({ targets: v.ch, scaleY: v.ch.scaleY * 0.1, alpha: 0.6, delay: 120, duration: 300, ease: 'Quad.easeIn' });
-        this.time.delayedCall(380, () => {
+        this.tweens.add({ targets: v.ch, scaleY: v.ch.scaleY * 0.1, alpha: 0.6, delay: 120 + hold, duration: 300, ease: 'Quad.easeIn' });
+        this.time.delayedCall(380 + hold, () => {
           if (v.ch.active) (this.impacts = this.impacts || []).push({ kind: 'puff', start: this.time.now, ms: TUNE.ms('hit', 'puff', MOMENT_MS.puff), x: v.ch.x / CHAR_SCALE, y: v.ch.y / CHAR_SCALE });
           this.removeView(e.unit.uid);
         });

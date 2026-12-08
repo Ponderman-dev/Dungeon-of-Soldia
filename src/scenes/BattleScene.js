@@ -60,6 +60,7 @@ export default class BattleScene extends Phaser.Scene {
     // with the last run (bug: on a second run status effects, hits, elites, bombs... were drawn on dead layers).
     for (const k of ['arrowG', 'bombG', 'bombTopG', 'castBars', 'crownG', 'eliteG', 'heroHud', 'hitG', 'orderG', 'statusG', 'tauntLines']) this[k] = null;
     this.orderDrag = null;
+    this.dyingUntil = 0; // a long death clip still playing (events.js death)
     this.orderInput = false; // the scene's input listeners are gone too
     this.fxList = [];
     this.iceBreaks = [];

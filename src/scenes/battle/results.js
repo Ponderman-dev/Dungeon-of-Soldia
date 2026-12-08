@@ -68,7 +68,9 @@ export const resultsMethods = {
       if (Math.round(amount) > 0) this.popText(v, `+${Math.round(amount)}`, '#6dff8f');
     }
 
-    this.time.delayedCall(T.clearPauseMs, () => {
+    const dying = Math.max(0, (this.dyingUntil || 0) - this.time.now); // a boss's long death plays out first
+    this.dyingUntil = 0;
+    this.time.delayedCall(Math.max(T.clearPauseMs, dying + 300), () => {
       this.banner.setText('').setY(BANNER_Y);
       // The simulator page: no reward, on to the same floor again; after a few floors (or a fallen hero) the next squad.
       if (SIM) return simWon(this.state.heroes.every((h) => h.alive)) ? this.goToNextFloor() : this.scene.restart();

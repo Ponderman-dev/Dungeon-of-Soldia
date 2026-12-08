@@ -79,6 +79,11 @@ function grukk(art) {
   const arm = (y, x, x0, x1) => y >= 24 && y <= 34 && x >= x0 && x <= x1 && '459'.includes(g[y][x]);
   const armLG = cut(g, (y, x) => arm(y, x, 3, 8));
   const armRG = cut(g, (y, x) => arm(y, x, 32, 38));
+  // LONGER ARMS WITH FISTS (user): each arm now ends in a leather wrist band and a big fist that hangs down to his
+  // knees, so a lifted arm reads as an arm with a hand (it was a short plain block).
+  [[33, '788880'], [34, '700000']].forEach(([y, t]) => paint(armLG, y, 3, t));
+  [[35, '4599554'], [36, '4595954'], [37, '4555554'], [38, '.44444.']].forEach(([y, t]) => paint(armLG, y, 2, t));
+  [[33, '8800777'], [34, '0007777'], [35, '4555444'], [36, '4595444'], [37, '4554444'], [38, '.44444.']].forEach(([y, t]) => paint(armRG, y, 32, t));
   const headG = cut(g, (y, x) => y <= 15 || (y === 16 && x >= 12 && x <= 28) || (y >= 17 && y <= 19 && x >= 14 && x <= 27));
   // What was hidden: the fur mantle behind the head, the red cape behind the arms.
   paint(g, 16, 12, '77777777777777777');
@@ -97,7 +102,7 @@ function grukk(art) {
   const SHUT = 1, RAGE = 2, SNARL = 3, ROAR = 4, OUCH = 5, BREATH = 6;
   const faces = [eyesShut(copy(headG)), eyesRage(copy(headG)), snarl(eyesRage(copy(headG))), roar(eyesRage(copy(headG))), snarl(eyesShut(copy(headG))), snarl(copy(headG))];
   const W = art.weapon;
-  const HAND = [15, -11.5], ARM = 10.5; // his right hand, and how far it hangs under the shoulder
+  const HAND = [15, -8.5], ARM = 12.5; // his right hand, and how far it hangs under the shoulder
   const parts = {
     body: part(g, pal, ox, oy, [0, 0]),
     head: part(headG, pal, ox, oy, [0, oy + 17], faces),

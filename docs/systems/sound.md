@@ -305,3 +305,9 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   after a +6 dB tilt above 1.2 kHz), and the new 8 bars written the same way. Board: new:rb10_cover (real 4 bars,
   then the replay at 0:07) + new:rb10_part try 2. LESSON: always do the cover test first, then write in that idiom.
   USER ASKED about AI music services (Suno / Udio: upload a song and 'extend' it): answered, undecided.
+  TRY 3 (user: 'copy test is good, but yours is way MUTER'). Cause: the backing was the drum + bass STEMS, and Demucs
+  leaves the drums' top end (8-20 dB of everything above 1.2 kHz) in what no stem took; the melody stems also hold
+  leaked bass under 150 Hz. Fix: backing = original MINUS the melody stems high-passed at 150 Hz (never stems alone),
+  my layer +1.5 dB (+1.5 more above 600 Hz), the octave-below doubling dropped (it was the leaked bass). Full-mix
+  cover now: same loudness (-10.1 vs -10.2 dB), every band within 1.7 dB of the real bars. Caveat: the backing
+  keeps a faint ghost (about -10 dB) of the old tune under new notes.

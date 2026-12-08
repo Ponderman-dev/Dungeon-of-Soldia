@@ -45,3 +45,4 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   About 1 crowd fight in 10 still ends with ~15px of push per fighter (old way ~88px). Tests: `movement.test.mjs` (last
   two blocks; the crowd test uses fixed seeds 1, 8, 12, 23, 31, where 8 and 23 are such busier fights, and also
   seeds Math.random). NOT yet looked at by eye in a real fight on screen.
+- `bodyWidth` (enemies.json, sprite pixels; session 66, user: the new Brood Mother's 'hit is too far'): a fighter whose sprite is much wider than its solid body (her spread legs: 65 px wide, body ~42) sets this, and `bodySize()` uses it instead of the full sprite width, so reach and push-apart are measured from her body, not from her leg tips.

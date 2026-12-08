@@ -155,6 +155,8 @@ export const movementMethods = {
   bodySize(def) {
     const M = this.rules.movement;
     if (!M || !M.normalBodyPx || !def.parts) return 1;
+    // `bodyWidth` (enemies.json, sprite pixels) = the solid body when the sprite is much wider than it (a spider's legs).
+    if (def.bodyWidth) return Math.max(1, (def.bodyWidth * (def.drawScale ?? 3)) / M.normalBodyPx);
     let x0 = Infinity, x1 = -Infinity;
     for (const [name, p] of Object.entries(def.parts)) {
       if (name === 'weapon') continue;

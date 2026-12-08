@@ -13917,7 +13917,8 @@
           }
         }
       }
-    }
+    },
+    "bodyWidth": 42
   },
   "frost_warden": {
     "name": "The Frost Warden",

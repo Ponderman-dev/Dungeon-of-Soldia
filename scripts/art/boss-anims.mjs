@@ -377,7 +377,7 @@ function broodMother(art) {
   return { parts, anims };
 }
 
-const BOSSES = { grukk: ['GRUKK', grukk], brood_mother: ['BROOD MOTHER', broodMother, (def) => { delete def.drawScale; }] };
+const BOSSES = { grukk: ['GRUKK', grukk], brood_mother: ['BROOD MOTHER', broodMother, (def) => { delete def.drawScale; def.bodyWidth = 42; }] };
 
 const art = JSON.parse(fs.readFileSync(ART, 'utf8'));
 const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));

@@ -311,3 +311,11 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   my layer +1.5 dB (+1.5 more above 600 Hz), the octave-below doubling dropped (it was the leaked bass). Full-mix
   cover now: same loudness (-10.1 vs -10.2 dB), every band within 1.7 dB of the real bars. Caveat: the backing
   keeps a faint ghost (about -10 dB) of the old tune under new notes.
+  TRY 4 (user: 'ours sounds 90% the same; the new part is horrendous, out of key; in the copy test one note is janky').
+  JANKY NOTE: measured every 13 ms, the answer phrase is off the 16th grid: E4 8-9.6, A4 enters at 9.5, G#4 11-12.3,
+  E4 12.1-13.9, D4 EARLY at 14.75 ringing over the bar line (`PHR`); the A-bar phrase also has a strong octave above
+  (A5 >= A4), not copied yet. OUT OF KEY: (1) new G#4 on the last beat of the A bars, where the tenor plays D3 =
+  a tritone; (2) the old tune's ghost left in the backing under different new notes. Fix: new parts use `clean`
+  backing (drum + bass stems + only the > 1.5 kHz top of the unassigned rest + leaked bass), the song's own phrase
+  rhythm, long notes = chord notes, no G# over D3 / C#3. Board: new:rb10_partA (the song's tune with the answers one
+  octave up), new:rb10_part (B, new notes), new:rb10_ext (song + A at 1:02 + B at 1:15).

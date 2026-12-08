@@ -19,22 +19,25 @@ def add(oid, title, desc, tag):
     opts.append({'id': oid.replace('_', ':', 1), 'file': 'm/' + oid + '.mp3', 'screen': 'battle', 'tag': tag, 'title': title,
                  'desc': desc, 'by': 'Pixel-boy' + (' + new part' if tag == 'new' else ''), 'lic': 'CC0', 'licText': 'free, no credit needed'})
 enc('new_rb10_cover', [EXT + '/rb10_cover.wav'])
-add('new_rb10_cover', 'COPY TEST: same bars, my instruments', 'The SAME 4 bars twice. 0:00 the real song. 0:07 my replay: real drums and '
-    'bass, but the tune is played by my copied instruments. If you can hardly tell them apart, the copy works.', 'new')
+add('new_rb10_cover', 'COPY TEST (try 4)', 'The SAME 4 bars twice. 0:00 the real song. 0:07 my replay with copied instruments. '
+    'Fixed: the janky note (the notes of the fast phrase now start and end exactly when the real ones do).', 'new')
+enc('new_rb10_partA', [EXT + '/rb10_newpartA.wav'])
+add('new_rb10_partA', 'NEW part A: the tune one octave up', '0:00 the real song, 0:07 the new part, 0:21 the real song. The song\'s own tune, '
+    'but the answers jump one octave higher. Same notes as the song, so it cannot be out of key.', 'new')
 enc('new_rb10_part', [EXT + '/rb10_newpart.wav'])
-add('new_rb10_part', 'RPG 10: the NEW part (try 2)', '0:00 the real song, 0:07 the NEW part (8 bars, new notes, written the way the song '
-    'itself is written: one lead that answers a low note, one soft voice under it), 0:21 the real song again.', 'new')
+add('new_rb10_part', 'NEW part B: new notes (try 4)', '0:00 the real song, 0:07 the new part, 0:21 the real song. New notes on the song\'s '
+    'own rhythm. Fixed: the sour notes of the last try are gone, and the old tune no longer leaks underneath.', 'new')
 enc('new_rb10_ext', [EXT + '/rb10_ext.wav', RB10], '[1]atrim=0:13.714[b];[0][b]concat=n=2:v=0:a=1')
-add('new_rb10_ext', 'RPG 10 + the new part', 'The whole song as it would play in the game: the real song, then the new part at 1:02, '
-    'then the song starts again at 1:15.', 'new')
+add('new_rb10_ext', 'RPG 10 + both new parts', 'As it would play in the game: the real song, part A at 1:02, part B at 1:15, '
+    'then the song starts again at 1:29.', 'new')
 enc('free_rb10', [RB10])
 add('free_rb10', 'RPG Battle: Theme 10 (original)', 'The untouched song, to compare.', 'pick')
 src9 = open(os.path.join(HERE, 'make-board9.py')).read()
 page = src9[src9.index('# ---------- page ----------'):src9.index('# ARRANGER')]
 ns = {'os': os, 're': re, 'json': json, 'HERE': HERE}; exec(page, ns); T = ns['T']
-INTRO = ('<p class="lede">Round 11: <b>copying the sound of RPG 10</b>. I split the song into its layers and measured its '
-         'instruments. Try 2. Card 1 plays <b>the same 4 bars twice</b>: the real song, then my copy of it. Card 2 has '
-         '<b>8 brand new bars</b> between real bars. Tell me: does the copy sound the same, and does the new part belong? Mark <b>LOVE / MAYBE / NO</b> and leave a note (too thin, too bright, tune is boring...).</p>')
+INTRO = ('<p class="lede">Round 11, try 4: <b>copying the sound of RPG 10</b>. Card 1 plays <b>the same 4 bars twice</b>: the real '
+         'song, then my copy. Cards 2 and 3 are <b>two new parts</b> between real bars. Mark each <b>LOVE / MAYBE / NO</b> and '
+         'leave a note (which second sounds wrong, too high, boring...).</p>')
 T = re.sub(r'<p class="lede">.*?</p>', lambda m: INTRO, T, count=1, flags=re.S)
 T = T.replace('Soldia Music Board · Round 9', 'Soldia Music Board · Round 11').replace('Soldia Music Board · Round 2', 'Soldia Music Board · Round 11')
 T = re.sub(r'const SCREENS = \[.*?\n\];', lambda m: "const SCREENS = [\n  ['battle', 'Battle floors', 'Sound test: a new part for RPG 10, made with copied instruments.'],\n];", T, count=1, flags=re.S)

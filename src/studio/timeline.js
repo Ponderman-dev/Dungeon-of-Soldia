@@ -78,9 +78,18 @@ export default class Timeline {
     this.drafts = new WeakMap();
   }
 
+  // A BOSS MOVE clip (`windup_<ability id>` / `release_<ability id>`): not in the fixed list, so its tab is made from
+  // the character's own clips. It can be watched and its part motion edited (its pixel pictures cannot, here).
+  info(id = this.clipId) {
+    if (CLIP_INFO[id]) return CLIP_INFO[id];
+    const m = id.match(/^(windup|release)_(.+)$/) || [0, 'windup', id];
+    const c = (this.h.look().anims || {})[id];
+    return { id, move: true, label: `${m[1] === 'windup' ? 'Wind-up' : 'Release'}: ${m[2].replace(/_/g, ' ')}`, length: c ? c.length : 500 };
+  }
+
   length() {
     const c = this.clip();
-    return c ? c.length : CLIP_INFO[this.clipId].length;
+    return c ? c.length : this.info().length;
   }
 
   keys(part, prop, make = false) {
@@ -106,7 +115,7 @@ export default class Timeline {
   // Tell the preview what to show.
   show() {
     const len = this.length();
-    const loop = CLIP_INFO[this.clipId].loop;
+    const loop = this.info().loop;
     const at = (t) => (loop ? ((t % len) + len) % len : Math.max(0, Math.min(len, t)));
     const ghosts = this.onion ? [at(this.t - this.onionGap), at(this.t + this.onionGap)] : null;
     this.h.show(this.clip() || null, this.t, ghosts);
@@ -410,9 +419,11 @@ export default class Timeline {
     const look = this.h.look();
     const clip = this.clip();
     const len = this.length();
-    const info = CLIP_INFO[this.clipId];
+    if (!CLIP_INFO[this.clipId] && !(look.anims && look.anims[this.clipId])) this.clipId = 'idle'; // another character
+    const info = this.info();
     const has = (id) => look.anims && look.anims[id];
-    const tabs = CLIPS.map(
+    const moves = Object.keys(look.anims || {}).filter((id) => !CLIP_INFO[id]).map((id) => this.info(id));
+    const tabs = [...CLIPS, ...moves].map(
       (c) =>
         `<button class="tab${c.id === this.clipId ? ' on' : ''}${has(c.id) ? ' has' : ''}" data-clip="${c.id}">${c.label}</button>`,
     ).join('');
@@ -517,7 +528,7 @@ export default class Timeline {
         ${keyInfo}
         ${tools}`;
     }
-    this.root.innerHTML = `<div class="head"><h2>Timeline</h2><span class="hint">${notes[this.clipId]}${info.loop ? ' Loops.' : ''}</span></div>
+    this.root.innerHTML = `<div class="head"><h2>Timeline</h2><span class="hint">${notes[this.clipId] || 'A boss move. The wind-up is stretched to the warning time and holds its last frame; the release plays as the move lands.'}${info.loop ? ' Loops.' : ''}</span></div>
       <div class="tabs" role="tablist">${tabs}</div>${body}`;
   }
 }

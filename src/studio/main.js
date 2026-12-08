@@ -229,6 +229,20 @@ class StudioScene extends Phaser.Scene {
       leg(1);
     } else if (name === 'skill') {
       // Wind-up (crouch, weapon cocked back), then the release; attack and support skills alternate.
+      // A boss with its own move clips: play each move in turn (wind-up, held, then its release), like the fight.
+      const moves = Object.keys(ch.anims || {}).filter((id) => id.startsWith('windup_')).map((id) => id.slice(7));
+      if (moves.length) {
+        let i = 0;
+        const move = () => {
+          if (!ch.active || anim !== 'skill') return;
+          const id = moves[i++ % moves.length];
+          const ms = ch.anims[`windup_${id}`].length;
+          ch.moveWindUp(id, ms);
+          this.time.delayedCall(ms + 150, () => ch.active && anim === 'skill' && ch.moveRelease(id));
+          this.loop = this.time.delayedCall(ms + 150 + ((ch.anims[`release_${id}`] || {}).length || 400) + 600, move);
+        };
+        return move();
+      }
       let kind = 'attack';
       const go = () => {
         if (!ch.active || anim !== 'skill') return;

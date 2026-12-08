@@ -98,3 +98,17 @@ for k, t in TUNES.items():
     y = layer(t, TEN0 * 2); part = back + np.stack([y, y], 1)[:len(back)]
     print('tune', k, 'loudness dB', round(db(part), 1), 'peak', round(float(abs(part).max()), 2))
     sf.write(f'{OUT}/rb10_tune_{k}.wav', xf(xf(orig[nb(16):nb(20)], part), orig[nb(4):nb(8)]), SR, subtype='FLOAT')
+
+# ROUND 13: COMPLEMENT, DON'T REPLACE (user on round 12: 'wtf, kills the mood and the music ... new tunes must COMPLEMENT
+# the song, not random tunes brute-forced in; and follow the song's tuning'). The song's own tune now keeps playing
+# UNTOUCHED (backing = the original audio itself, no stems); only ONE quiet extra voice is added on the copied lead,
+# tuned to the song (15 cents flat), built FROM the song's tune:
+#   harmony = a shadow a third below the song's answers, on exactly their timing;
+#   pickup  = two short lead-in notes in the gaps (under the low B3 call) that walk up INTO the song's next note.
+HARM = ['4:D4/4 12:D4/4', '4:F#4/4 ' + PHR('C#4', 'F#4', 'E4', 'C#4', 'B3')] * 4
+PICK = ['2:D4/1 3:E4/1 10:D4/1 11:E4/1', '2:F#4/1 3:G#4/1'] * 2 + ['1:B3/1 2:D4/1 3:E4/1 9:B3/1 10:D4/1 11:E4/1', '1:E4/1 2:F#4/1 3:G#4/1'] * 2
+real = np.concatenate([orig[nb(4):nb(8)]] * 2)                 # the song's own bars 4-7, twice, tune and all
+for k, lines, vel in (('harmony', [HARM], 0.6), ('pickup', [PICK], 0.7), ('both', [HARM, PICK], 0.55)):
+    y = sum(render(lead, l, BPM, 8, vel=vel) for l in lines); part = real + np.stack([y, y], 1)[:len(real)]
+    print('complement', k, 'loudness dB', round(db(part), 1), '(song alone', round(db(real), 1), ')')
+    sf.write(f'{OUT}/rb10_with_{k}.wav', xf(xf(orig[nb(4):nb(8)], part), orig[nb(8):nb(12)]), SR, subtype='FLOAT')

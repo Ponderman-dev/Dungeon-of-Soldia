@@ -326,3 +326,11 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   all B3-D5, no reuse of the song's tune or its B3 call, the song's tenor under them, `clean` backing. Ids
   new:rb10_tune_<k> (real 4 bars, new 8 at 0:07, real 4 at 0:21). NEXT: read the verdicts (db `music`), build the
   liked ones into the song, then RPG 8 (full synthesis), then new songs. Originals sent to the user for a Suno try.
+- ROUND 13 (same board): round 12's five tunes = ALL NO ('wtf is all this, kills the mood and the music'). USER RULE:
+  'new tunes must COMPLEMENT the song, not random tunes brute-forced into it; and follow the tuning of the song'.
+  So: NEVER replace the song's melody layer with a new tune. The song plays on untouched (backing = the original
+  audio, no stems) and ONE quiet voice is added on the copied lead (15 cents flat like the song), built from the
+  song's own tune: `HARM` (a third below the answers, on their exact timing), `PICK` (2-3 lead-in notes in the gaps
+  walking up into the song's next note), both. Ids new:rb10_with_harmony / _pickup / _both (song alone, + voice at
+  0:07, song alone at 0:21). Claude cannot hear: tunes written blind failed 3 rounds; Suno 'Extend' was suggested
+  for real new music (originals sent as mp3), user wants to keep trying here.

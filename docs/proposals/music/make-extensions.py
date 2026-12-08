@@ -155,3 +155,37 @@ a3 = clean[nb(4):nb(12)] + st(layer(SOLO, TEN0 * 2))[:n8]
 for k, pre, mid, post in (('theme', orig[nb(16):nb(20)], a1, orig[nb(28):nb(32)]), ('harmB', orig[nb(8):nb(12)], a2, orig[nb(20):nb(24)]),
                           ('solo', orig[nb(16):nb(20)], a3, orig[nb(4):nb(8)])):
     print('more', k, 'loudness dB', round(db(mid), 1)); sf.write(f'{OUT}/rb10_more_{k}.wav', xf(xf(pre, mid), post), SR, subtype='FLOAT')
+
+# ROUND 16: user: 'solo is still not, try make several solos'. FOUR solos, each a different way of soloing ON THE SONG'S
+# MATERIAL (clean backing + the song's tenor; range B3-D5; G natural in the G bars, G# elsewhere; nothing sour on the
+# tenor's last beat). L1 = default length 1 for 'step:NOTE' tokens.
+L1 = lambda rows: [' '.join(t if '/' in t else t + '/1' for t in r.split()) for r in rows]
+PH = lambda o, a, b, c, d, e: f'{o}:{a}/1.5 {o + 1.5}:{b}/1.4 {o + 3}:{c}/1.2 {o + 4.1}:{d}/1.8 {o + 6}:{e}/1.8'      # the song's 5-note answer figure, anywhere
+AR = lambda o, top, lo, mid: ' '.join(f'{o + i}:{n}/1' for i, n in enumerate([top, lo, mid, top, lo, mid, top, mid]))     # 3+3+2 arpeggio, tune note on top
+END = '8:A4/3 11:B4/1 12:A4/2 14.75:D4/1.6'
+SOLOS = {
+ # 1 MOTIF: the song's own 5-note answer figure, passed around from note to note (twice per bar)
+ 'motif': [PH(0, 'F#4', 'B4', 'A4', 'F#4', 'E4') + ' ' + PH(8, 'D4', 'F#4', 'E4', 'D4', 'B3'), PH(0, 'E4', 'A4', 'G#4', 'E4', 'C#4') + ' ' + P0,
+           PH(0, 'D4', 'G4', 'F#4', 'D4', 'B3') + ' ' + PH(8, 'G4', 'B4', 'A4', 'G4', 'D4'), PH(0, 'E4', 'A4', 'G#4', 'E4', 'C#4') + ' ' + PH(8, 'A4', 'C#5', 'B4', 'A4', 'F#4'),
+           PH(0, 'B4', 'D5', 'C#5', 'B4', 'F#4') + ' ' + PH(8, 'F#4', 'B4', 'A4', 'F#4', 'D4'), PH(0, 'A4', 'C#5', 'B4', 'A4', 'E4') + ' ' + P0,
+           PH(0, 'G4', 'B4', 'A4', 'G4', 'D4') + ' ' + PH(8, 'B4', 'D5', 'B4', 'G4', 'D4'), PH(0, 'E4', 'A4', 'G#4', 'E4', 'C#4') + ' ' + END],
+ # 2 RUNS: quick scale runs that land on the tune's notes exactly where the song plays them
+ 'runs': L1(['0:B3 1:C#4 2:D4 3:E4 4:F#4/2 6:E4 7:D4 8:B3 9:C#4 10:D4 11:E4 12:F#4/2 14:A4 15:G#4', '0:A4 1:G#4 2:F#4 3:G#4 4:A4/2 6:B4 7:A4 ' + P0,
+             '0:B3 1:D4 2:E4 3:D4 4:F#4/2 6:G4 7:A4 8:B4 9:A4 10:G4 11:E4 12:F#4/2 14:E4 15:D4', '0:E4 1:F#4 2:G#4 3:B4 4:A4/2 6:G#4 7:F#4 ' + P0,
+             '0:F#4 1:E4 2:D4 3:E4 4:F#4 5:A4 6:B4 7:A4 8:F#4 9:E4 10:D4 11:E4 12:F#4 13:A4 14:B4 15:C#5', '0:C#5 1:B4 2:A4 3:G#4 4:A4/2 6:B4 7:A4 ' + P0,
+             '0:B4 1:A4 2:G4 3:F#4 4:G4 5:A4 6:B4 7:D5 8:B4 9:A4 10:G4 11:F#4 12:E4 13:D4 14:E4 15:F#4', '0:A4/2 2:G#4 3:F#4 4:E4/2 6:F#4 7:G#4 ' + END]),
+ # 3 ARPEGGIO: broken chords in the bass's 3+3+2 rhythm with the tune's note on top; the song's answer phrase stays
+ 'arp': [AR(0, 'F#4', 'B3', 'D4') + ' ' + AR(8, 'F#4', 'B3', 'D4'), AR(0, 'A4', 'C#4', 'E4') + ' ' + P0,
+         AR(0, 'G4', 'B3', 'D4') + ' ' + AR(8, 'F#4', 'B3', 'D4'), AR(0, 'A4', 'C#4', 'E4') + ' ' + P0,
+         AR(0, 'B4', 'D4', 'F#4') + ' ' + AR(8, 'A4', 'D4', 'F#4'), AR(0, 'C#5', 'E4', 'A4') + ' ' + P0,
+         AR(0, 'B4', 'D4', 'G4') + ' ' + AR(8, 'D5', 'G4', 'B4'), AR(0, 'C#5', 'E4', 'A4') + ' ' + END],
+ # 4 ORNAMENT: the tune itself with quick flicks to the note above and octave pops on the low call
+ 'ornament': ['0:B3/4 4:F#4/0.5 4.5:G#4/0.5 5:F#4/3 8:B3/4 12:F#4/0.5 12.5:A4/0.5 13:F#4/3', '0:B3/4 4:A4/0.5 4.5:B4/0.5 5:A4/3 ' + P0,
+              '0:B3/4 4:F#4/0.5 4.5:G4/0.5 5:F#4/3 8:B3/4 12:F#4/0.5 12.5:G4/0.5 13:F#4/3', '0:B3/4 4:A4/0.5 4.5:B4/0.5 5:A4/3 ' + P0,
+              '0:B3/2 2:B4/2 4:F#4/0.5 4.5:G#4/0.5 5:F#4/1 6:A4/2 8:B3/2 10:B4/2 12:F#4/0.5 12.5:A4/0.5 13:F#4/1 14:E4/2', '0:B3/2 2:B4/2 4:A4/0.5 4.5:B4/0.5 5:A4/1 6:C#5/2 ' + P0,
+              '0:B3/2 2:B4/2 4:F#4/0.5 4.5:G4/0.5 5:F#4/1 6:D4/2 8:B3/2 10:B4/2 12:F#4/0.5 12.5:G4/0.5 13:F#4/1 14:A4/2',
+              '0:B3/2 2:B4/2 4:A4/0.5 4.5:B4/0.5 5:A4/3 8.2:E4/1.5 10:D4/0.9 11.3:E4/0.7 12.7:D4/2.1 15:D4/1.6'],
+}
+for k, t in SOLOS.items():
+    mid = clean[nb(4):nb(12)] + st(layer(t, TEN0 * 2))[:n8]
+    print('solo', k, 'loudness dB', round(db(mid), 1)); sf.write(f'{OUT}/rb10_solo_{k}.wav', xf(xf(orig[nb(16):nb(20)], mid), orig[nb(4):nb(8)]), SR, subtype='FLOAT')

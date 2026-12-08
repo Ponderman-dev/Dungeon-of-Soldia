@@ -349,3 +349,8 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   G bars E takes B, not C#, to avoid the tritone), new:rb10_more_solo (the main tune decorated with chord notes,
   REPLACES the melody on the `clean` backing + tenor). Needs `rb10_lead_track.json` (imitate-track.py) in the notes
   dir. NEXT: the loved ones go into the long version (pass 2 / a pass 3), then into the game on the user's OK.
+- ROUND 16 (same board): user: round 15's solo 'is still not, try make several solos' (theme return + harmony on the
+  second tune NOT judged yet, kept on the board). make-extensions.py `SOLOS` = 4 solos on the clean backing + tenor:
+  motif (the song's 5-note answer figure `PH` passed around), runs (scale runs landing on the tune's notes at their
+  own beats), arp (3+3+2 broken chords, tune note on top, the answer phrase kept), ornament (the tune with quick
+  upper-note flicks + octave pops). Ids new:rb10_solo_<k> (solo at 0:07).

@@ -1769,3 +1769,31 @@ Done this session (all in CLAUDE.md too):
 - Python replace scripts: assert the old text exists and re-run tests after every edit; avoid nested quotes in one-line Python (write a .py file).
 - Effects/art: aim at anchors computed from the sprite (body without weapon), never hand-picked offsets.
 - Studio: saved designs (db `designs`) override the game look; the db was empty at hand-off.
+
+## Archived from the handoff at the session 63 handoff
+### START HERE (session 62): ENEMY DESIGN in STYLE C (art redraw goes on; heroes are PICKED, not in the game yet)
+- BRANCH: `main` has EVERYTHING (session 61 pushed to main). Start the next branch from `main`. `npm test` passes.
+  A PARALLEL session did item work on main meanwhile (version 0.2.3: Whistle, Spiked Aegis, Flag, Magma Core; see git log). src/data is UNTOUCHED by the art work: all art so far is proposal files.
+- THE 10 HEROES ARE PICKED (user, session 61). Truth = `docs/proposals/art-redraw/cohesion-parts.json` (game part
+  format; built by `cohesion.py` from `final.py` + tweaks). Pictures: `cohesion.png` (sheet), `in-game.png` (4 real
+  battle screens). Each hero's taste notes are comments in `final.py`. Knight has a `shield` part, rogue an `offhand`.
+- NEXT (user: 'handoff for enemy design now'): design the ENEMIES in style C: 46 in enemies.json (incl. 9 bosses and
+  objects like war_drum / egg_sac / phylactery), then 9 minions (minions.json). Ask first: which enemy / group to
+  start with, and whether enemies stay the SAME creatures (slime stays a slime) or get new designs like the heroes did.
+- HOW IT WORKED FOR HEROES (do the same): ONE character at a time; a sheet of ~8 options that differ in KIND (not
+  costumes of one idea, not near-copies), sent with SendUserFile; user picks / mixes ('b', '4 but ...'); 1-2 variation
+  rounds; save; next. At the end one COHESION pass + an IN-GAME mock. Short replies, no question tool needed.
+- TOOLS (all in `docs/proposals/art-redraw/`, python + PIL): `pilot.py` (palette `PAL`, `styled('C', rows)` = adds the
+  coloured outline, `part`, `render`, `floor`), `heroes.py` `hero(head, body, wpn, grip_px, hand)`, `knights2.py`
+  `recolour(parts, {letter: hex})` + `sheet(out, {name: (note, parts)}, title, json_name)` (4 per row + phone-size
+  strip). Rows in one part must be the same width. Enemies have other part sets: read enemies.json parts first.
+- IN-GAME MOCK (worked first try): copy index.html / package.json / src / public to the scratchpad, symlink
+  node_modules, merge the new parts over heroes.json parts (`old.update(new)`: keeps idle / anims), vite on its own
+  port, Playwright: `__game.scene.start('Battle')` with `?floor=N`, screenshot after ~2.6 s. Extra parts drew fine.
+- USER TASTE (session 61): no cross emblems; flat colour, 'chainmail is unnecessary detail'; a held thing must read
+  apart from the body (own part, own outline, other colour); every weapon shows a FIST on the handle; heroes must not
+  share a main colour; hard dark shadow edges are liked (softer necromage rejected); all faces = eyes 2 px tall, black.
+- STILL TO DO after the designs: APPLY to the game (replace part x/y/w/h/anchor/art, keep idle / anims; check EVERY
+  animation clip in the Studio; hero `height`; update docs/systems/art.md, which settles its outline KIV). Old enemies
+  look thin next to the new heroes until they are redrawn. Style B 'moody crawler' is KIV (ask before using).
+

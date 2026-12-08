@@ -65,9 +65,36 @@ new = back + np.stack([add, add], 1)[:len(back)]; newA = back + np.stack([addA, 
 cov = backing[nb(4):nb(8)] + np.stack([cover, cover], 1)[:nb(4)]
 ref = orig[nb(4):nb(12)]
 print('loudness dB: song bars 4-11', round(db(ref), 1), ' new part', round(db(new), 1), ' peak', round(float(abs(new).max()), 2))
+# ROUND 12: FIVE DIFFERENT TUNES (user on A / B: 'same melody with a high annoying tune, boring, too shrill, wrong mood').
+# All stay in the song's own range (B3-D5, mostly under C#5), none reuses the song's tune or its B3 call; the song's
+# soft tenor (TEN0) stays under them. Checked against the tenor's last beat (C#3 / D3): no G#, no C# on D3.
+def run(*rows): return [' '.join(f'{i}:{n}/1' for i, n in enumerate(r.split())) for r in rows]
+G_ = lambda a, b, c, d, e, f: f'0:{a}/2 2:{a}/1 3:{a}/1 4:{b}/2 6:{a}/1 7:{a}/1 8:{c}/2 10:{d}/1 11:{d}/1 12:{e}/2 14:{f}/2'      # gallop
+TUNES = {
+ 'run': run('B4 F#4 D4 F#4 B4 F#4 D4 F#4 C#5 B4 F#4 D4 E4 F#4 A4 B4', 'A4 E4 C#4 E4 A4 E4 C#4 E4 B4 A4 E4 C#4 E4 F#4 A4 E4',
+            'B4 G4 D4 G4 B4 G4 D4 G4 D5 B4 G4 D4 E4 G4 B4 D5', 'C#5 A4 E4 A4 C#5 A4 E4 A4 B4 A4 F#4 E4 D4 E4 F#4 A4') * 2,
+ 'heavy': ['0:B3/3 3:D4/3 6:F#4/2 8:E4/3 11:D4/3 14:B3/2', '0:C#4/3 3:E4/3 6:A3/2 8:C#4/3 11:B3/3 14:A3/2',
+           '0:B3/3 3:D4/3 6:G4/2 8:F#4/3 11:D4/3 14:B3/2', '0:C#4/3 3:E4/3 6:A4/2 8:E4/3 11:D4/3 14:A3/2',
+           '0:F#4/3 3:E4/3 6:D4/2 8:B3/3 11:D4/3 14:F#4/2', '0:E4/3 3:C#4/3 6:A3/2 8:E4/3 11:A4/3 14:E4/2',
+           '0:D4/3 3:G4/3 6:B4/2 8:A4/3 11:G4/3 14:D4/2', '0:E4/6 6:A4/2 8:F#4/3 11:E4/3 14:D4/2'],
+ 'answer': ['0:F#4/1 1:F#4/1 2:B4/2 8:A4/2 10:F#4/2 12:E4/3', '0:E4/1 1:E4/1 2:A4/2 8:C#5/2 10:A4/2 12:E4/3',
+            '0:D4/1 1:D4/1 2:G4/2 8:B4/2 10:G4/2 12:D4/3', '0:E4/1 1:E4/1 2:A4/2 6:B4/2 8:C#5/3 11:B4/3 14:A4/2',
+            '0:F#4/1 1:F#4/1 2:B4/2 8:D5/2 10:B4/2 12:F#4/3', '0:E4/1 1:E4/1 2:A4/2 8:C#5/2 10:A4/2 12:E4/3',
+            '0:D4/1 1:D4/1 2:G4/2 8:B4/2 10:D5/2 12:B4/3', '0:C#5/3 3:B4/3 6:A4/2 8:F#4/3 11:E4/3 14:D4/2'],
+ 'climb': ['0:B3/6 6:D4/2 8:F#4/8', '0:E4/6 6:F#4/2 8:A4/8', '0:G4/6 6:A4/2 8:B4/8', '0:C#5/8 8:B4/4 12:A4/4',
+           '0:D5/6 6:C#5/2 8:B4/8', '0:A4/6 6:B4/2 8:C#5/4 12:A4/4', '0:B4/6 6:A4/2 8:G4/8', '0:E4/6 6:F#4/2 8:A4/4 12:F#4/4'],
+ 'gallop': [G_('F#4', 'B4', 'D5', 'F#4', 'B4', 'A4'), G_('E4', 'A4', 'C#5', 'E4', 'A4', 'F#4'), G_('D4', 'G4', 'B4', 'D4', 'G4', 'B4'),
+            '0:E4/2 2:E4/1 3:E4/1 4:A4/2 6:E4/1 7:E4/1 8:B4/2 10:A4/1 11:A4/1 12:F#4/2 14:E4/2',
+            G_('F#4', 'B4', 'D5', 'F#4', 'B4', 'A4'), G_('E4', 'A4', 'C#5', 'E4', 'A4', 'F#4'), G_('D4', 'G4', 'B4', 'D4', 'G4', 'B4'),
+            '0:E4/2 2:E4/1 3:E4/1 4:A4/2 6:E4/1 7:E4/1 8:C#5/2 10:B4/1 11:B4/1 12:A4/2 14:F#4/2'],
+}
 def xf(a, b, n=132):                                       # join on the bar line: 3 ms fade out / in, the length never changes
     w = np.linspace(0, 1, n)[:, None]; a = a.copy(); b = b.copy(); a[-n:] *= 1 - w; b[:n] *= w; return np.concatenate([a, b])
 sf.write(f'{OUT}/rb10_newpart.wav', xf(xf(orig[nb(16):nb(20)], new), orig[nb(4):nb(8)]), SR, subtype='FLOAT')     # 4 bars song, 8 new, 4 song
 sf.write(f'{OUT}/rb10_newpartA.wav', xf(xf(orig[nb(16):nb(20)], newA), orig[nb(4):nb(8)]), SR, subtype='FLOAT')
 sf.write(f'{OUT}/rb10_cover.wav', xf(orig[nb(4):nb(8)], cov), SR, subtype='FLOAT')                   # the real 4 bars, then my replay of them
 sf.write(f'{OUT}/rb10_ext.wav', xf(xf(orig, newA), new), SR, subtype='FLOAT')                                               # whole song + the new part (loops)
+for k, t in TUNES.items():
+    y = layer(t, TEN0 * 2); part = back + np.stack([y, y], 1)[:len(back)]
+    print('tune', k, 'loudness dB', round(db(part), 1), 'peak', round(float(abs(part).max()), 2))
+    sf.write(f'{OUT}/rb10_tune_{k}.wav', xf(xf(orig[nb(16):nb(20)], part), orig[nb(4):nb(8)]), SR, subtype='FLOAT')

@@ -319,3 +319,10 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   backing (drum + bass stems + only the > 1.5 kHz top of the unassigned rest + leaked bass), the song's own phrase
   rhythm, long notes = chord notes, no G# over D3 / C#3. Board: new:rb10_partA (the song's tune with the answers one
   octave up), new:rb10_part (B, new notes), new:rb10_ext (song + A at 1:02 + B at 1:15).
+- ROUND 12 (same board, `make-board11.py`): user on try 4: 'the sound doesn't sound wrong now' (THE COPIED RPG 10
+  SOUND IS APPROVED), but tunes A / B = NO ('same melody with a high annoying tune, boring, too shrill, wrong mood').
+  Asked for 5 different tunes: make-extensions.py `TUNES` = run (non-stop 16ths on the chords), heavy (low 3+3+2
+  tune, B3-A4), answer (three punches, gap, answer), climb (long rising notes), gallop (da-dada on chord notes);
+  all B3-D5, no reuse of the song's tune or its B3 call, the song's tenor under them, `clean` backing. Ids
+  new:rb10_tune_<k> (real 4 bars, new 8 at 0:07, real 4 at 0:21). NEXT: read the verdicts (db `music`), build the
+  liked ones into the song, then RPG 8 (full synthesis), then new songs. Originals sent to the user for a Suno try.

@@ -189,3 +189,18 @@ SOLOS = {
 for k, t in SOLOS.items():
     mid = clean[nb(4):nb(12)] + st(layer(t, TEN0 * 2))[:n8]
     print('solo', k, 'loudness dB', round(db(mid), 1)); sf.write(f'{OUT}/rb10_solo_{k}.wav', xf(xf(orig[nb(16):nb(20)], mid), orig[nb(4):nb(8)]), SR, subtype='FLOAT')
+
+# ROUND 17: user on the 4 solos: 'D (ornament) is the only one that is okay, but a bit out of tune, too fast and doesn't
+# follow'. Causes on paper: the flicks were 53 ms (too short to hear a pitch = sounds out of tune), the Bm flick went to
+# G# (the song plays G# only in the A bars), and the octave pops on the low call were not the song's. D2: flicks are
+# full 16ths to a note the song itself uses in that bar (Bm: A, A bars: B, G bars: G), the B3 call is left alone,
+# second half moves the flick to the END of the note instead of getting busier. D2H = D2 + the loved third-below harmony.
+E11 = '8.2:E4/1.5 10:D4/0.9 11.3:E4/0.7 12.7:D4/2.1 15:D4/1.6'
+D2 = ['0:B3/4 4:F#4/1 5:A4/1 6:F#4/2 8:B3/4 12:F#4/1 13:A4/1 14:F#4/2', '0:B3/4 4:A4/1 5:B4/1 6:A4/2 ' + P0,
+      '0:B3/4 4:F#4/1 5:G4/1 6:F#4/2 8:B3/4 12:F#4/1 13:G4/1 14:F#4/2', '0:B3/4 4:A4/1 5:B4/1 6:A4/2 ' + P0,
+      '0:B3/4 4:F#4/2 6:A4/1 7:F#4/1 8:B3/4 12:F#4/2 14:E4/1 15:F#4/1', '0:B3/4 4:A4/2 6:B4/1 7:A4/1 ' + P0,
+      '0:B3/4 4:F#4/2 6:G4/1 7:F#4/1 8:B3/4 12:F#4/2 14:D4/1 15:F#4/1', '0:B3/4 4:A4/4 ' + E11]
+for k, extra in (('d2', None), ('d2h', HARM8)):
+    y = layer(D2, TEN0 * 2) + (render(lead, extra, BPM, 8, vel=0.5) if extra else 0)
+    mid = clean[nb(4):nb(12)] + st(y)[:n8]
+    print('solo', k, 'loudness dB', round(db(mid), 1)); sf.write(f'{OUT}/rb10_solo_{k}.wav', xf(xf(orig[nb(16):nb(20)], mid), orig[nb(4):nb(8)]), SR, subtype='FLOAT')

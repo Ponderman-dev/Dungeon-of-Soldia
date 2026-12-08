@@ -354,3 +354,9 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   motif (the song's 5-note answer figure `PH` passed around), runs (scale runs landing on the tune's notes at their
   own beats), arp (3+3+2 broken chords, tune note on top, the answer phrase kept), ornament (the tune with quick
   upper-note flicks + octave pops). Ids new:rb10_solo_<k> (solo at 0:07).
+- ROUND 17 (same board): user on the 4 solos: only D (ornament) 'is okay, but a bit out of tune, too fast and doesn't
+  follow'; A-C = NO. Asked 'is there a skill that lets you hear the song?': NO (Claude only measures: pitch, timing,
+  loudness, spectrum). D reworked = `D2`: flicks are full 16ths (53 ms flicks have no hearable pitch), only to a note
+  the song uses in that bar (Bm: A, A bars: B, G bars: G; no G# in Bm), the low B3 call untouched, no octave pops;
+  `d2h` = D2 + the loved harmony (`HARM8`, vel 0.5). Ids new:rb10_solo_d2 / _d2h (+ the old ornament to compare).
+  Still unjudged: rb10_more_theme, rb10_more_harmB.

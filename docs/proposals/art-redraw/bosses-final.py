@@ -1,5 +1,8 @@
 # ALL 9 BOSSES as picked by the user, on one sheet (and in one file: bosses-final-parts.json).
 # python3 bosses-final.py <out.png>
+# ON APPLY (seen in the in-game mock): the game draws the Frost Warden's 3 plates itself (bossFx.js platesFx, old plate
+# art), so this body with the plates baked in shows TWO armours. Apply body = frost5.warden() (bare) and put the new
+# SHOULDER / CHEST drawings from frost5.py into bossFx.js (PAULDRON / BREASTPLATE + plateSpots), so they still break off.
 import sys
 from bosses1 import big_sheet
 import importlib

@@ -19,18 +19,15 @@ def shaded():
         for x, y in cells:
             if g[y][x] == frm: g[y][x] = to
     span = lambda y, x0, x1: [(x, y) for x in range(x0, x1 + 1)]
-    put(span(6, 24, 25) + span(7, 24, 25) + span(8, 23, 25) + span(9, 22, 25), 'C', 'c')            # its shaded side
-    put([(7, 0), (6, 1), (5, 2), (5, 3), (31, 0), (32, 1), (33, 2), (33, 3)], 'c', 'C')             # horn tips catch light
-    put(span(13, 13, 14), 'g', 'h')                                                                 # brow
-    put(span(14, 23, 25) + span(15, 23, 25), 'g', 'G')                                              # far cheek in shadow
-    put([(x, 19) for x in range(6, 34, 4)] + [(x, 20) for x in range(8, 34, 4)], 't', 'u')          # fur ticks on the hide
-    put(span(17, 27, 34) + span(18, 27, 35), 't', 'u')                                              # hide: shaded side
-    put([(4, y) for y in range(23, 32)], 'g', 'h')                                                  # left arm
-    put([(34, y) for y in range(27, 32)] + [(35, y) for y in range(27, 32)], 'g', 'G')              # right arm in shadow
-    put(span(25, 10, 12), 'g', 'h')                                                                 # belly light
-    put(span(25, 26, 29) + span(26, 25, 29) + span(23, 27, 30), 'g', 'G')                           # belly shadow
-    put([(5, y) for y in range(34, 39)] + [(6, y) for y in range(36, 38)], 'M', 'R')                # cloak fold
-    put(span(41, 11, 13) + span(41, 23, 25), 'U', 'u')                                              # boots
+    block = lambda x0, x1, y0, y1: [(x, y) for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)]
+    # clean shading (user: the first try was messy): light from the top left, so the RIGHT side of every mass is one
+    # solid block of shadow. No ticks, no dots, no lone highlight dashes.
+    put(block(23, 25, 5, 9), 'C', 'c')                      # skull
+    put(block(22, 24, 13, 15), 'g', 'G')                    # face
+    put(block(28, 35, 17, 21), 't', 'u')                    # hide
+    put(block(26, 35, 23, 23) + block(24, 29, 24, 26), 'g', 'G')   # belly
+    put(block(34, 36, 25, 32), 'g', 'G')                    # right arm
+    put(block(4, 4, 25, 31), 'g', 'h')                      # one light edge on the near arm
     body = part(outline(g, coloured=True), left=p['x'] - w / 2 - 1, top=p['y'] - h / 2 - 1)
     return dict(body=body, weapon=grukk2.NEW['weapon'])
 

@@ -1,5 +1,5 @@
 # MINION REDRAW, ICE SPIRIT KNIGHT round 2 (user: 'needs to look a bit bigger, with legs'; then 'eyes not visible':
-# the visor is now a big dark block with 2x2 white eyes). Three knights on legs,
+# then 'I don't want eyes': a dark, empty visor, no eyes at all). Three knights on legs,
 # about as tall as a hero. Pale ice-teal. Pixel by pixel, left half mirrored. Parts: body + head + weapon.
 # python3 minions7b.py <out.png>
 import sys
@@ -37,10 +37,10 @@ D_HEAD = '''
 .zzzzz
 zzzzzz
 zzzzzz
+zzzzzz
 zNNNNN
-zNwwNN
-zNwwNN
 zNNNNN
+zzzzzn
 zzzzzn
 .zzzzn
 ..zzzn
@@ -65,10 +65,10 @@ w....z
 zw..zz
 zz.zzz
 .zzzzz
+.zzzzz
 .zNNNN
-.zNwwN
-.zNwwN
-.zNNNN
+.zzzzN
+.zzzzN
 ..zzzn
 ...zzn
 '''
@@ -91,10 +91,10 @@ F_HEAD = '''
 ....zw
 ...zzw
 ..zzzz
+.zzzzz
+.zzNNN
 .zNNNN
-.zNwww
-.zNwww
-.zNNNN
+.zzNNN
 .zzzzz
 ..zzzz
 '''
@@ -116,7 +116,7 @@ F_BODY = '''
 _old = pilot.EDGE[1]; pilot.EDGE[1] = 'm'    # white ice gets the teal outline too, not the dark one
 S = {'D  great helm': ('flat helm, wide shoulders', knight(D_HEAD, D_BODY, (5, -6))),
      'E  horned': ('ice horns, spiked shoulders', knight(E_HEAD, E_BODY, (5, -5))),
-     'F  crest and cape': ('ice crest, glowing slit, dark cape', knight(F_HEAD, F_BODY, (5, -5)))}
+     'F  crest and cape': ('ice crest, dark cape', knight(F_HEAD, F_BODY, (5, -5)))}
 pilot.EDGE[1] = _old
 
 if __name__ == '__main__':

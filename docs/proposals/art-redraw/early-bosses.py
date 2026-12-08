@@ -140,6 +140,13 @@ def brood():
     for sh, kn, ft in (((25, 22), (7, 7), (0, 39)), ((25, 25), (13, 14), (8, 39)), ((25, 28), (18, 21), (15, 39)), ((26, 30), (22, 28), (22, 39))):
         sh, kn, ft = [(x, y + O) for x, y in (sh, kn, ft)]
         limb(lg, sh, kn, 6, 5, 'L'); limb(lg, kn, ft, 5, 3, 'L'); lg.rect(kn[0], kn[1], kn[0] + 4, kn[1] + 1, 'Y')
+    lit = [(x, y) for y in range(1, H) for x in range(W) if lg.g[y][x] == 'L' and lg.g[y - 1][x] == '.']
+    for x, y in lit:                              # leg shading (user asked): the top edge of every leg catches the light
+        lg.g[y][x] = 'Y'
+        if y + 1 < H and lg.g[y + 1][x] == 'L': lg.g[y + 1][x] = 'V'                  # a softer step under it
+    for y in range(H):                            # the long lower legs: a lit OUTER edge all the way down to the foot
+        for x in range(1, W // 2):
+            if lg.g[y][x] == 'L' and lg.g[y][x - 1] == '.': lg.g[y][x] = 'V'
     for y in range(H):
         for x in range(W // 2): lg.g[y][W - 1 - x] = lg.g[y][x]
     g = [[bb if bb != '.' else (lg.g[y - 1][x - 1] if 0 < y <= H and 0 < x <= W else '.') for x, bb in enumerate(br)] for y, br in enumerate(g)]

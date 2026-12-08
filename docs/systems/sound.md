@@ -296,3 +296,12 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   melody layer. BOARD ROUND 11 (`make-board11.py`, same board url / db `music`): ids new:rb10_part (song, new part
   at 0:07, song at 0:21), new:rb10_ext (song + new part at 1:02), free:rb10. NOT in the game. NEXT: read the verdict;
   if the sound passes: more RPG 10 parts (breakdown, key-up), then RPG 8 by full synthesis, then new songs.
+  TRY 2 (user on try 1: 'still not the same as the original'). Cause found by reading the melody layer's spectrum per
+  16th step: the song's melody layer is only TWO voices: (1) ONE pulse lead that answers itself (low B3 for a beat,
+  the high note for a beat), (2) a soft NEAR-SINE tenor (harmonics 0 / -15 / -24 dB, the bass's patch) in long notes
+  (three dotted hits on F#3 | E3 | D3 | E3, then a walk-down), doubled an octave lower on steps 0, 3, 8, 11. Try 1's
+  pulse chords + 8th arps + busy tune are NOT in the song. make-extensions.py now: LEAD0 / TEN0 = the song's own bars
+  4-7, a COVER TEST (those bars replayed by the copied lead + soft voice: band levels within ~2 dB of the real layer
+  after a +6 dB tilt above 1.2 kHz), and the new 8 bars written the same way. Board: new:rb10_cover (real 4 bars,
+  then the replay at 0:07) + new:rb10_part try 2. LESSON: always do the cover test first, then write in that idiom.
+  USER ASKED about AI music services (Suno / Udio: upload a song and 'extend' it): answered, undecided.

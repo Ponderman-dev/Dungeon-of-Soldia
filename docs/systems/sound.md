@@ -279,3 +279,20 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   to the door and the NEXT floor is a boss floor (roomMethods.goToNextFloor) and by buildFloor on a boss floor (it
   used to play 'battle' there: the battle song ran on through the boss roar). The boss song still starts after the roar.
 - ITEM SOUNDS (session 59): an item can have its own proc sound: itemFx.json `sound` = a sounds.json cue (else the shared `itemProc`; effects.js itemProc). Overseer's Whistle = cue `whistle` = `picked/whistle.mp3`, MADE with ffmpeg (two pea-whistle blasts at 2.75 kHz + 38 Hz trill + breath noise, 0.6 s; aevalsrc command in the session 59 commit message).
+- SESSION 66: IMITATING THE LOVED BATTLE SONGS (user: 'previous attempts lackluster, we need to actually imitate the
+  sounds'; answers: imitate RPG 8 + RPG 10; extend the two songs AND then new songs in the same sound). METHOD:
+  split each song into layers with DEMUCS (`pip install demucs`; weights = safetensors `htdemucs_6s` from Hugging Face
+  `AEmotionStudio/htdemucs-models`, hosts huggingface.co + us.aws.cdn.hf.co; load into `demucs.htdemucs.HTDemucs(**config
+  kwargs)`, strip the `state.` key prefix, `apply_model(segment=7.8, shifts=2)`), notes with `basic-pitch` (onnx model
+  inside the pip package), then MEASURE each instrument (`docs/proposals/music/imitate.py`).
+  FOUND (this corrects round 8's 'SNES, not chiptune'): the LEAD of both songs is a 25% PULSE wave (harmonics 4, 8, 12
+  missing), ideal up to ~2 kHz then rolling off (-9 dB @3 k, -20 @5 k, -30 @8 k), DRY (no reverb), flat sustain, no
+  vibrato, ~15 ms attack; the songs sit 15 CENTS UNDER concert pitch (new notes must too). RPG 10 = 140 bpm, 36 bars,
+  Bm | A | G | A all the way; bass = near sine, loud (-14 dB), clean stem; drums clean stem; bars 1-2 are drums + bass
+  only. Lead range D4-C#5, enters off the beat (steps 4 / 12), G# colour over the A bar. RPG 8 = all synth (A drone,
+  pulse chords, sweep kicks, noise snares): Demucs splits it BADLY, it needs full synthesis (not done yet).
+  `make-extensions.py <stems> <notes> <out>`: 8 NEW bars for RPG 10 = new tune + 8th-note chord tones + held chords
+  on the copied lead, over the song's OWN drum + bass stems (bars 4-11), level / band balance matched to the song's
+  melody layer. BOARD ROUND 11 (`make-board11.py`, same board url / db `music`): ids new:rb10_part (song, new part
+  at 0:07, song at 0:21), new:rb10_ext (song + new part at 1:02), free:rb10. NOT in the game. NEXT: read the verdict;
+  if the sound passes: more RPG 10 parts (breakdown, key-up), then RPG 8 by full synthesis, then new songs.

@@ -137,6 +137,10 @@ export default class Character extends Phaser.GameObjects.Container {
     };
     if (this.deathAt !== null && A.death) return shot('death', this.deathAt, A.death.length, true);
     if (this.heldPose) return this.heldPose; // stuck inside an icicle (encase)
+    // FROZEN (user, session 66: a frozen knight 'plays the stunned animation, he should not be moving'): it holds
+    // the standing pose it froze in, dead still: no dizzy loop, no breathing, no flinch.
+    if (this.frozen) return (this.frozenPose = this.frozenPose || (A.idle ? samplePose(A.idle, (((now - this.idleStart) % A.idle.length) + A.idle.length) % A.idle.length) : {}));
+    this.frozenPose = null;
     // The flinch is ADDED to whatever it is doing (a tank hit all the time still shows its swings).
     const hurt = A.hurt && shot('hurt', this.hurtAt, A.hurt.length, false);
     return hurt ? addPose(this.basePose(now, shot), hurt) : this.basePose(now, shot);
@@ -209,9 +213,10 @@ export default class Character extends Phaser.GameObjects.Container {
     this.walking = on;
   }
 
-  // Stunned or frozen (the battle tells it each frame): plays the stunned clip (dizzy loop).
-  setStunned(on) {
-    this.stunned = on;
+  // Stunned (the battle tells it each frame): plays the stunned clip (dizzy loop). FROZEN = held dead still instead.
+  setStunned(on, frozen = false) {
+    this.stunned = on && !frozen;
+    this.frozen = frozen;
   }
 
   // Frozen Demon Head: stuck inside an icicle, the character holds its current pose (no idle, no dizzy loop).

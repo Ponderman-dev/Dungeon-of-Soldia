@@ -137,6 +137,16 @@ export const movementMethods = {
     return foe;
   },
 
+  // UP / DOWN ROOM between two fighters (x separateY; user, session 66: a boss 'hits the mage but he is so far'):
+  // positions are FEET, and a body only sticks UP from its feet. So the gap between two fighters, one above the other
+  // on the screen, depends on how big the LOWER one is (its body fills the gap); a boss's size counts only when the
+  // boss is the lower one. A hero under a boss stands as close to its feet as it would to a goblin's. (Before, the gap
+  // grew with both sizes, so heroes were kept ~130 px under the Frost Warden and he swung at them from there.)
+  tallY(a, b) {
+    const low = a.y >= b.y ? a : b;
+    return 1 + ((low.size || 1) - 1) * 0.25;
+  },
+
   // A melee unit is close enough to hit: inside an oval around the target (`reachX` sideways, `reachY`
   // up/down, a little more up/down because the fighters are tall). Without positions: always.
   inReach(unit, target) {
@@ -146,7 +156,7 @@ export const movementMethods = {
     // the hero's middle, got pushed out, walked back in: overlapping and jittering).
     const big = (target.size || 1) + (unit.size || 1) - 2;
     const dx = (target.x - unit.x) / (M.reachX * (1 + big * 0.5));
-    const dy = (target.y - unit.y) / (M.reachY * (1 + big * 0.3));
+    const dy = (target.y - unit.y) / (M.reachY * (1 + (this.tallY(unit, target) - 1) * 1.2));
     return dx * dx + dy * dy <= 1;
   },
 
@@ -269,7 +279,7 @@ export const movementMethods = {
         const ghost = (m, o) => m.minion && !walking.has(m) && walking.has(o); // a minion standing still lets walkers pass through it
         if (ghost(a, b) || ghost(b, a)) continue;
         const k = ((a.size || 1) + (b.size || 1)) / 2; // big bodies (bosses) keep others further away
-        const d = Math.hypot((b.x - a.x) / (M.separateX * k), (b.y - a.y) / (M.separateY * (1 + (k - 1) * 0.5))); // < 1 = too close
+        const d = Math.hypot((b.x - a.x) / (M.separateX * k), (b.y - a.y) / (M.separateY * this.tallY(a, b))); // < 1 = too close
         if (d >= 1) continue;
         let nx = b.x - a.x;
         let ny = b.y - a.y;
@@ -360,7 +370,7 @@ export const movementMethods = {
     // no share): never into its body, else he is slowly shoved back out (= looks like going back). The scene lunges the
     // last bit into contact for the hit (BattleScene contactReach).
     const ux = dx / len, uy = dy / len, k = ((hero.size || 1) + (target.size || 1)) / 2;
-    const edge = 1 / Math.hypot(ux / (M.separateX * k), uy / (M.separateY * (1 + (k - 1) * 0.5)));
+    const edge = 1 / Math.hypot(ux / (M.separateX * k), uy / (M.separateY * this.tallY(hero, target)));
     // Savage Leap (user, session 54: 'reach more toward the destination and push the enemies around just a bit'): he
     // lands deep (leap.landGapPx from the target) and the enemies he lands among are PUSHED out of his way instead.
     const deep = leap && leap.landGapPx != null;
@@ -378,7 +388,7 @@ export const movementMethods = {
     const M = this.rules.movement, L = M.layout, out = [];
     for (const e of this.enemies) {
       if (!e.alive || !this.hasPositions(e)) continue;
-      const k = ((hero.size || 1) + (e.size || 1)) / 2, sx = M.separateX * k, sy = M.separateY * (1 + (k - 1) * 0.5);
+      const k = ((hero.size || 1) + (e.size || 1)) / 2, sx = M.separateX * k, sy = M.separateY * this.tallY(hero, e);
       let dx = e.x - hero.x, dy = e.y - hero.y;
       if (Math.hypot(dx / sx, dy / sy) >= 1) continue;
       let d = Math.hypot(dx, dy);

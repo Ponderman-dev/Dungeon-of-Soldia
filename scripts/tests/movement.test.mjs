@@ -121,7 +121,7 @@ for (const bossId of ['grukk', 'frost_warden', 'ignatius']) {
   const pin = () => { knight.x = 60; knight.y = M.layout.heroY; knight.knock = null; }; // he stays put (Cleaver Charge knocks him back)
   run(s, 6000, pin); run(s, 2000, () => { pin(); if (boss.speed > 0) moves++; }); // its own steps
   const k = ((boss.size || 1) + 1) / 2;
-  const d = Math.hypot((boss.x - knight.x) / (M.separateX * k), (boss.y - knight.y) / (M.separateY * (1 + (k - 1) * 0.5)));
+  const d = Math.hypot((boss.x - knight.x) / (M.separateX * k), (boss.y - knight.y) / (M.separateY * s.tallY(boss, knight)));
   ok(`${bossId} stops at the hero's edge, not inside him`, s.inReach(boss, knight) && d >= 0.95, d.toFixed(2));
   ok(`...and stands still there (no walk-in / push-out jitter)`, moves < 5, String(moves)); }
 

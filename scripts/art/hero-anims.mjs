@@ -203,7 +203,254 @@ function mage() {
   };
 }
 
-const HEROES = { knight, archer, mage };
+// ---- BERSERKER: a heavy mace. Wild and loose; everything is bigger than it needs to be. ----------------------------
+function berserker() {
+  const coiled = { C: 2.2, h: [5, 0, 0], w: [-14, 0, -5] };
+  return {
+    ...common({ idleMs: 1200, walkMs: 380, sway: 8, armSwing: 14, cheer: -14 }),
+    // A big wind back and a wild swing that drags him up off his heels, the mace hanging low after.
+    attack: { length: 560, hitAt: 220, keys: [
+      [0, 'ease', REST],
+      [100, 'linear', { C: 1.4, h: [-5, 0, 0], w: [-30, 0, -5] }],
+      [220, 'ease', { Y: -2.5, h: [6, 0, 0], w: [108, 1.5, 0.5] }],
+      [320, 'ease', { C: 1.2, h: [5, 0, 0.3], w: [122, 1.5, 1.5] }],
+      [560, 'back', REST],
+    ] },
+    // He coils right down, the mace shaking over his head.
+    windup: { length: 500, keys: [[0, 'ease', REST], ...tremble(240, 500, coiled, 7)] },
+    // SAVAGE LEAP (the scene throws him up and at the enemy; it lands at 260 ms): mace high through the air, smashed
+    // down on landing, held in the crater, then he straightens.
+    skillAttack: { length: 760, keys: [
+      [0, 'ease', coiled],
+      [110, 'ease', { h: [-9, 0, -0.5], w: [-32, 0, -7.5] }],
+      [200, 'linear', { h: [-9, 0, -0.5], w: [-36, 0, -7.5] }],
+      [265, 'ease', { C: 2.2, h: [7, 0, 0], w: [118, 2, 1.5] }],
+      [520, 'ease', { C: 1.8, h: [6, 0, 0], w: [114, 2, 1.5] }],
+      [760, 'back', REST],
+    ] },
+    // BLOOD FEAST: a roar. Head thrown back, the mace pumped in the air twice.
+    skillSupport: { length: 640, keys: [
+      [0, 'ease', coiled],
+      [140, 'ease', { Y: -2.5, h: [-14, 0, -1], w: [-10, 0.5, -7.5] }],
+      [260, 'ease', { h: [-12, 0, -0.5], w: [-2, 0.5, -4.5] }],
+      [370, 'ease', { Y: -1.5, h: [-14, 0, -1], w: [-12, 0.5, -7.5] }],
+      [480, 'ease', { C: 0.8, h: [-6, 0, 0], w: [-4, 0.3, -3] }],
+      [640, 'ease', REST],
+    ] },
+  };
+}
+
+// ---- ROGUE: two daggers. Quick and low; the second blade always follows the first. --------------------------------
+function rogue() {
+  const crossed = { C: 2, h: [3, 0, 0], w: [-16, -1.5, -1], o: [16, 1.5, -1] };
+  return {
+    ...common({ idleMs: 1100, walkMs: 320, sway: 6, armSwing: 12, cheer: -12 }),
+    // A short stab (the hit), then the other dagger slashes out the far side.
+    attack: { length: 440, hitAt: 220, keys: [
+      [0, 'ease', REST],
+      [110, 'linear', { C: 1, h: [-3, 0, 0], w: [-14, 0, -2.5], o: [8, 0, -1] }],
+      [220, 'ease', { Y: -1.2, h: [4, 0, 0], w: [74, 1.5, -1], o: [12, 0, -2] }],
+      [310, 'ease', { C: 0.6, h: [-3, 0, 0], w: [50, 1, 0], o: [-72, -1.5, -1] }],
+      [440, 'ease', REST],
+    ] },
+    // He drops low, both daggers crossed in front of him.
+    windup: { length: 500, keys: [[0, 'ease', REST], ...tremble(260, 500, crossed, 2)] },
+    // MULTISTRIKE: five cuts, right and left by turns, faster than he can stand back up.
+    skillAttack: { length: 580, keys: [
+      [0, 'linear', crossed],
+      [70, 'linear', { C: 1, h: [4, 0, 0], w: [78, 1.5, -1], o: [10, 0, -2] }],
+      [150, 'linear', { C: 1.4, h: [-4, 0, 0], w: [-10, 0, -2.5], o: [-76, -1.5, -1] }],
+      [230, 'linear', { C: 0.8, h: [4, 0, 0], w: [82, 1.5, -1.5], o: [8, 0, -2] }],
+      [310, 'linear', { C: 1.4, h: [-4, 0, 0], w: [-10, 0, -2.5], o: [-80, -1.5, -1] }],
+      [400, 'ease', { Y: -1.5, h: [5, 0, 0], w: [90, 2, -1], o: [-30, -1, -1] }],
+      [580, 'ease', REST],
+    ] },
+    // SMOKE BOMB: a hop, one hand high, and he throws it at his own feet.
+    skillSupport: { length: 520, keys: [
+      [0, 'ease', crossed],
+      [140, 'ease', { Y: -4, h: [-7, 0, -0.5], w: [-8, 0.5, -6.5], o: [10, 0, -2] }],
+      [250, 'ease', { C: 2, h: [6, 0, 0], w: [80, 1, 1], o: [-20, 0, 0] }],
+      [350, 'ease', { C: 1.4, h: [3, 0, 0], w: [60, 1, 0.5], o: [-14, 0, 0] }],
+      [520, 'ease', REST],
+    ] },
+  };
+}
+
+// ---- SAMURAI: a long katana. Still, then sudden: he waits, cuts in one frame, and holds the finish. ------------------
+function samurai() {
+  const poised = { C: 1.6, h: [3, 0, 0], w: [-8, -0.5, 1] };
+  return {
+    ...common({ idleMs: 2100, walkMs: 420, sway: 2, armSwing: 5, cheer: -8 }),
+    // IAIDO: almost nothing, then the cut is simply there (the hit); he holds the blade out before bringing it back.
+    attack: { length: 560, hitAt: 220, keys: [
+      [0, 'ease', REST],
+      [150, 'linear', { C: 1, h: [-2, 0, 0], w: [-12, 0, -1.5] }],
+      [220, 'ease', { C: 0.6, h: [3, 0, 0], w: [112, 2, 0] }],
+      [360, 'ease', { C: 0.6, h: [3, 0, 0], w: [116, 2, 0.3] }],
+      [560, 'ease', REST],
+    ] },
+    // He sinks, perfectly still, hand on the blade.
+    windup: { length: 500, keys: [[0, 'ease', REST], ...tremble(300, 500, poised, 0.6)] },
+    // WIND CUTTER: one wide sweep across the whole row, from far back to far forward, held long.
+    skillAttack: { length: 600, keys: [
+      [0, 'linear', poised],
+      [50, 'linear', { C: 1.6, h: [-4, 0, 0], w: [-34, -0.5, -3] }],
+      [120, 'ease', { C: 0.8, h: [5, 0, 0], w: [128, 2.5, 0.5] }],
+      [380, 'ease', { C: 0.8, h: [4, 0, 0], w: [132, 2.5, 0.8] }],
+      [600, 'ease', REST],
+    ] },
+    // COUNTER STANCE: the blade comes up on guard in front of him and stays there.
+    skillSupport: { length: 620, keys: [
+      [0, 'ease', poised],
+      [130, 'ease', { C: 1.2, h: [-2, 0, 0], w: [14, -1.5, -3.5] }],
+      [420, 'ease', { C: 1, h: [-2, 0, 0], w: [12, -1.5, -3.2] }],
+      [620, 'ease', REST],
+    ] },
+  };
+}
+
+// ---- CLERIC: a holy staff. Gentle and upright; she lifts things rather than swinging them. -------------------------
+function cleric() {
+  const praying = { Y: -0.8, h: [6, 0, 0.6], w: [-3, -0.5, -3.5] };
+  return {
+    ...common({ idleMs: 1900, walkMs: 440, sway: 3, armSwing: 5, cheer: -6 }),
+    // The light is away: the staff has dipped toward the enemy and lifts back.
+    attack: { length: 460, keys: [
+      [0, 'ease', { w: [-5, 0, -3], h: [-2, 0, 0] }],
+      [80, 'ease', { C: 0.6, h: [3, 0, 0], w: [16, 0.5, -1] }],
+      [220, 'ease', { h: [-1, 0, 0], w: [-3, 0, -1.2] }],
+      [460, 'ease', REST],
+    ] },
+    // On her toes, head bowed, the staff lifted in both hands.
+    windup: { length: 500, keys: [[0, 'ease', REST], ...tremble(280, 500, praying, 1.5)] },
+    // HOLY NOVA: head up, the staff thrust straight to the sky, then lowered.
+    skillAttack: { length: 560, keys: [
+      [0, 'ease', praying],
+      [120, 'ease', { Y: -3, h: [-9, 0, -0.5], w: [-2, 0.5, -7.5] }],
+      [300, 'ease', { Y: -2, h: [-7, 0, -0.3], w: [-2, 0.5, -7] }],
+      [560, 'ease', REST],
+    ] },
+    // SANCTUARY: she lifts the staff and plants it firmly on the floor.
+    skillSupport: { length: 600, keys: [
+      [0, 'ease', praying],
+      [150, 'ease', { Y: -1.5, h: [-5, 0, -0.3], w: [0, 0, -5.5] }],
+      [260, 'ease', { C: 1.3, h: [4, 0, 0], w: [0, 0, 1.5] }],
+      [400, 'ease', { C: 0.8, h: [2, 0, 0], w: [0, 0, 1.2] }],
+      [600, 'ease', REST],
+    ] },
+  };
+}
+
+// ---- NECROMANCER: a skull staff. Hunched and twitchy; he never leaves the floor. -----------------------------------
+function necromancer() {
+  const hunched = { C: 2, h: [8, 0, 0.5], w: [-8, 0, -4] };
+  return {
+    ...common({ idleMs: 2200, walkMs: 480, sway: 6, armSwing: 6, cheer: -8 }),
+    // The bolt is away: the skull has jabbed at the enemy, his head following it, and draws back.
+    attack: { length: 480, keys: [
+      [0, 'ease', { w: [-6, 0, -2.5] }],
+      [70, 'ease', { C: 0.8, h: [6, 0.3, 0], w: [30, 1.5, -1] }],
+      [220, 'ease', { h: [-3, 0, 0], w: [-6, 0, -1] }],
+      [480, 'ease', REST],
+    ] },
+    // He folds over the staff, the skull rattling.
+    windup: { length: 500, keys: [[0, 'ease', REST], ...tremble(240, 500, hunched, 6)] },
+    // DEATH COIL: the staff snaps up and is whipped down at the enemy.
+    skillAttack: { length: 520, keys: [
+      [0, 'ease', hunched],
+      [90, 'linear', { C: 0.5, h: [-8, 0, -0.3], w: [-16, 0.5, -6.5] }],
+      [180, 'ease', { C: 1.8, h: [7, 0.3, 0], w: [54, 2, 0] }],
+      [320, 'ease', { C: 1.4, h: [5, 0, 0], w: [46, 2, 0] }],
+      [520, 'ease', REST],
+    ] },
+    // BONE SACRIFICE: head thrown back, the staff held up to call them in, then struck on the floor.
+    skillSupport: { length: 640, keys: [
+      [0, 'ease', hunched],
+      [150, 'ease', { h: [-13, 0, -0.8], w: [-3, 0.5, -7] }],
+      [330, 'ease', { h: [-11, 0, -0.5], w: [-3, 0.5, -6.5] }],
+      [420, 'ease', { C: 1.6, h: [5, 0, 0], w: [0, 0, 1.5] }],
+      [640, 'ease', REST],
+    ] },
+  };
+}
+
+// ---- BARD (the warden with the hook and chain): solid and patient; the hook swings, catches and YANKS. ---------------
+function bard() {
+  const swung = { C: 1.4, h: [-3, 0, 0], w: [95, 1, -1] }; // the hook out at his side, away from his face
+  return {
+    ...common({ idleMs: 1700, walkMs: 440, sway: 5, armSwing: 9, cheer: -10 }),
+    // The hook comes over (the hit) and is yanked straight back.
+    attack: { length: 540, hitAt: 220, keys: [
+      [0, 'ease', REST],
+      [100, 'linear', { C: 0.8, h: [-3, 0, 0], w: [-22, 0, -3.5] }],
+      [220, 'ease', { Y: -1.2, h: [4, 0, 0], w: [84, 1.5, 0] }],
+      [330, 'ease', { C: 1.2, h: [-4, 0, 0], w: [48, -1, 1] }],
+      [540, 'ease', REST],
+    ] },
+    // He swings the hook at his side like a pendulum, wider each time.
+    windup: { length: 500, keys: [
+      [0, 'ease', REST],
+      [130, 'ease', { C: 1, h: [-2, 0, 0], w: [70, 1, -1] }],
+      [230, 'ease', { C: 1.2, h: [-3, 0, 0], w: [30, 0.5, -1] }],
+      [330, 'ease', { C: 1.4, h: [-3, 0, 0], w: [105, 1, -1] }],
+      [420, 'ease', { C: 1.4, h: [-3, 0, 0], w: [40, 0.5, -1] }],
+      [500, 'ease', swung],
+    ] },
+    // CHAIN HOOK: the throw, then he hauls back on the chain with his whole body.
+    skillAttack: { length: 620, keys: [
+      [0, 'linear', swung],
+      [80, 'ease', { Y: -1.5, h: [5, 0, 0], w: [78, 2, -2] }],
+      [230, 'ease', { h: [4, 0, 0], w: [82, 2, -1.5] }],
+      [340, 'ease', { C: 2, h: [-7, 0, 0], w: [24, -1.5, 1] }],
+      [450, 'ease', { C: 1.4, h: [-4, 0, 0], w: [16, -1, 0.5] }],
+      [620, 'ease', REST],
+    ] },
+    // LOCKDOWN: the hook goes up and is driven into the floor.
+    skillSupport: { length: 600, keys: [
+      [0, 'ease', swung],
+      [130, 'ease', { Y: -3, h: [-7, 0, -0.5], w: [-10, 0.5, -7] }],
+      [230, 'ease', { C: 2, h: [6, 0, 0], w: [96, 1.5, 1.5] }],
+      [400, 'ease', { C: 1.5, h: [4, 0, 0], w: [92, 1.5, 1.5] }],
+      [600, 'ease', REST],
+    ] },
+  };
+}
+
+// ---- ALCHEMIST: a flask. Fidgety; he tosses underarm and shakes whatever he is about to throw. ----------------------
+function alchemist() {
+  const shaking = { C: 1, h: [4, 0, 0], w: [0, 0, -4] };
+  return {
+    ...common({ idleMs: 1400, walkMs: 380, sway: 7, armSwing: 10, cheer: -14 }),
+    // The flask is in the air: his arm has flicked up, and drops to fetch the next.
+    attack: { length: 440, keys: [
+      [0, 'ease', { Y: -0.8, w: [-26, 0.5, -6], h: [-4, 0, 0] }],
+      [80, 'ease', { Y: -1.5, h: [-6, 0, -0.3], w: [-38, 1, -7.5] }],
+      [220, 'ease', { C: 0.8, h: [3, 0, 0], w: [8, 0, 0.5] }],
+      [440, 'ease', REST],
+    ] },
+    // He shakes the flask hard, bouncing on his feet.
+    windup: { length: 500, keys: [[0, 'ease', REST], ...tremble(200, 500, shaking, 14)] },
+    // FLASK BARRAGE: five quick tosses, one after another.
+    skillAttack: { length: 680, keys: [
+      [0, 'linear', shaking],
+      ...[0, 1, 2, 3, 4].flatMap((i) => [
+        [60 + i * 110, 'linear', { Y: -1.5, h: [-5, 0, -0.3], w: [-36, 1, -7.5] }],
+        [115 + i * 110, 'linear', { C: 0.8, h: [2, 0, 0], w: [6, 0, -1] }],
+      ]),
+      [680, 'ease', REST],
+    ] },
+    // MYSTERY BREW: a hop, the flask held high and tipped out over the squad.
+    skillSupport: { length: 600, keys: [
+      [0, 'ease', shaking],
+      [150, 'ease', { Y: -4, h: [-8, 0, -0.5], w: [-20, 0.5, -8] }],
+      [280, 'ease', { Y: -1, h: [-6, 0, -0.3], w: [-72, 1, -8.5] }],
+      [420, 'ease', { C: 0.8, h: [2, 0, 0], w: [-60, 1, -7] }],
+      [600, 'ease', REST],
+    ] },
+  };
+}
+
+const HEROES = { knight, berserker, rogue, archer, samurai, mage, cleric, necromancer, bard, alchemist };
 
 const list = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 for (const def of list) {

@@ -96,7 +96,7 @@ and suggest a fresh session per task.
 - Monster House demo: copy `house-demo-page.html` as `monster-house-demo.html`, https://claude.ai/artifact/4vMvwYLs9sUHr5KcxZ75aH
 - Brood Mother demo (floor 40 on repeat): `npm run build:brood-demo`, copy `brood-demo-page.html` as `brood-mother-demo.html`, https://claude.ai/artifact/3ZPdABV5GtWPAFnMU5bAkz
 - Squad screen demo (session 47, starts like a new player): `npm run build:squad-demo`, copy `squad-demo-page.html` as `squad-screen-demo.html`, https://claude.ai/artifact/91YYyyPt6hFqW5TwJewZQ2
-- Animation simulator (session 66: the squad in `src/data/demoSquadSim.json` fights one floor on repeat, no rewards / menus): `npm run build:sim-demo`, copy `sim-demo-page.html` as `soldia-animation-simulator.html`, https://claude.ai/artifact/KEKqqs4wz1as6dXkF7yPZx
+- Animation simulator (session 66: the squads in `src/data/demoSquadSim.json` take turns fighting one floor on repeat, no rewards / menus): `npm run build:sim-demo`, copy `sim-demo-page.html` as `soldia-animation-simulator.html`, https://claude.ai/artifact/KEKqqs4wz1as6dXkF7yPZx
 - Item review page (user notes in db `notes4` this round; rebuild: `node docs/proposals/item-review/make-item-review.mjs <out>`): https://claude.ai/artifact/S7cbuLJoStsdi5hpg2SBef
 - Old proposal pages (kept, not updated any more): `docs/proposals/README.md`.
 

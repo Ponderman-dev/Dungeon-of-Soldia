@@ -1,9 +1,12 @@
 {
- "_about": "The ANIMATION SIMULATOR page (npm run build:sim-demo): this squad fights this floor again and again, no rewards, no menus. Change the heroes / level / floor here.",
+ "_about": "The ANIMATION SIMULATOR page (npm run build:sim-demo): a squad fights this floor again and again, no rewards, no menus. After winsPerSquad cleared floors (or a fallen hero / a loss) the next squad in `squads` takes over, round and round. Change the squads / level / floor here.",
  "floor": 11,
- "heroes": [
-  { "id": "knight", "level": 5, "items": [], "pages": [[], []] },
-  { "id": "archer", "level": 5, "items": [], "pages": [[], []] },
-  { "id": "mage", "level": 5, "items": [], "pages": [[], []] }
+ "level": 5,
+ "winsPerSquad": 2,
+ "squads": [
+  ["knight", "archer", "mage"],
+  ["berserker", "rogue", "cleric"],
+  ["samurai", "bard", "necromancer"],
+  ["berserker", "alchemist", "samurai"]
  ]
 }

@@ -122,7 +122,7 @@ export const bossViewMethods = {
           for (const t of e.targets) { const tv = this.views.get(t.uid); if (tv && v) this.showProjectile(v, tv, 'lightning'); }
           return true;
         }
-        if (v) v.ch.flash(0xff4a3a, 160);
+        if (v && !(v.ch.def.anims && v.ch.def.anims[`release_${e.ability.id}`])) v.ch.flash(0xff4a3a, 160); // (a move with its own clip is not flashed)
         if (v) v.ch.moveRelease(e.ability.id); // its release clip (if it has one)
         const slam = e.ability.slam;
         if (v && slam) {

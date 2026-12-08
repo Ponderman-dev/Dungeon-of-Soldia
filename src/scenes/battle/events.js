@@ -11,6 +11,9 @@ import { countEvents } from '../../systems/runStats.js';
 import { noteEvents } from '../../systems/glossary.js';
 import { SLOT_Y, FX, itemDefs, TUNE, DASH_BY_NAME, LOOK_BY_NAME, waveLook, charScale, DEPTH, SLOT_HUD } from './shared.js';
 
+// A boss that has its own animation clips: its wind-ups and flinch are animated, so it is not flashed for them.
+const ownMoves = (view) => !!(view.ch.def && view.ch.def.boss && view.ch.def.anims && view.ch.def.anims.hurt);
+
 export const eventsMethods = {
   // A held event can still be drawn: its fighters still have their views.
   lateOk(e) {
@@ -133,12 +136,16 @@ export const eventsMethods = {
       }
       if (e.skill) {
         // A skill hit: flashes in the skill colour and shows a big coloured number that pops.
-        t.ch.flash(Phaser.Display.Color.HexStringToColor(FX.attackColor).color, FX.flashMs);
+        if (!ownMoves(t)) t.ch.flash(Phaser.Display.Color.HexStringToColor(FX.attackColor).color, FX.flashMs);
+        else if (crit) t.ch.flash(0xff4a3a, FX.flashMs);
         t.ch.hurt();
         this.popText(t, `${amount}${mark}`, crit ? UI.fightGold : FX.attackColor, true, FX.numberSizePx);
         return;
       }
-      t.ch.flash();
+      // A boss with its own animation (flinch clip, move clips) does not blink white on every hit (user: 'she didn't
+      // need to flash white, only crit the red flash'): its flinch shows the hit, and only a CRIT flashes it, red.
+      if (!ownMoves(t)) t.ch.flash();
+      else if (crit) t.ch.flash(0xff4a3a, FX.flashMs);
       t.ch.hurt();
       const color = e.attacker.side === 'hero' ? damageTypes[e.damageType || e.attacker.damageType].color : '#ff6b6b';
       this.popText(t, `${amount}${mark}`, crit ? UI.fightGold : color, crit);
@@ -149,7 +156,7 @@ export const eventsMethods = {
       // A boss winds up a move: its name in red over it, and a red bar fills (drawCastBars).
       sfx.play('bossWarn');
       const bv = this.views.get(e.unit.uid);
-      if (bv) { this.popText(bv, e.skill.name, '#ff7a6a', true); bv.ch.flash(0xff4a3a, 140); }
+      if (bv) { this.popText(bv, e.skill.name, '#ff7a6a', true); if (!ownMoves(bv)) bv.ch.flash(0xff4a3a, 140); }
       if (bv && e.ability) bv.ch.moveWindUp(e.ability.id, e.castMs); // its wind-up clip (if it has one)
       // A slam move (Grukk's Quake Jump): it rises into the air during the wind-up (it crashes down in 'bossAbility').
       if (bv && e.ability && e.ability.slam) this.tweens.add({ targets: Object.assign(bv, { leapLift: bv.leapLift || 0 }), leapLift: e.ability.slam.liftPx, duration: e.castMs, ease: 'Quad.easeOut' });

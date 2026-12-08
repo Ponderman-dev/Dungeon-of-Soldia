@@ -4,6 +4,9 @@
 // Each track moves one part's x, y (pixels, added to where the part is drawn) or angle (degrees, turns
 // around the part's anchor). `ease` is how the value travels to the NEXT keyframe:
 // "linear", "ease" (slow-fast-slow), "back" (overshoots, settles), "bounce" or "hold" (stays, then jumps).
+// PIXEL ANIMATION (session 66, bosses): a part can have extra pictures (`frames`: a list of `rows` in the part's own
+// palette and size; picture 0 is its normal art) and a clip can have a `frame` track per part (which picture shows;
+// use ease "hold"). Extra clips `windup_<ability id>` / `release_<ability id>` play for that boss move.
 // The game stretches attack to the swing time (or, with `hitAt`, so that moment lands as the hit lands)
 // and wind-up to the skill's charge time.
 
@@ -64,6 +67,8 @@ export function samplePose(clip, t) {
   if (!clip || !clip.tracks) return pose;
   for (const [part, tracks] of Object.entries(clip.tracks)) {
     pose[part] = { x: sampleTrack(tracks.x, t), y: sampleTrack(tracks.y, t), angle: sampleTrack(tracks.angle, t) };
+    if (tracks.frame) pose[part].frame = Math.round(sampleTrack(tracks.frame, t)); // PIXEL animation: which picture of the part
+
   }
   return pose;
 }
@@ -73,7 +78,7 @@ export function addPose(a, b) {
   const out = { ...a };
   for (const [part, o] of Object.entries(b)) {
     const p = out[part];
-    out[part] = p ? { x: p.x + o.x, y: p.y + o.y, angle: p.angle + o.angle } : o;
+    out[part] = p ? { x: p.x + o.x, y: p.y + o.y, angle: p.angle + o.angle, frame: o.frame || p.frame } : o;
   }
   return out;
 }

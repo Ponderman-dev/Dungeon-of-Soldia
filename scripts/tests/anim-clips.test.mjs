@@ -65,3 +65,26 @@ for (const h of heroDefs) for (const [id, clip] of Object.entries(h.anims)) {
 }
 ok('hero clips: real parts, ordered keys, loops close', !bad.length, bad.slice(0, 5).join('; '));
 ok('hero clips pass the Studio check', heroDefs.every((h) => validLook({ height: h.height, parts: h.parts, anims: h.anims })));
+
+// PIXEL ANIMATION: a `frame` track picks which picture of a part shows (rounded, so "hold" keys step cleanly).
+const fr = samplePose({ length: 100, tracks: { head: { frame: [{ t: 0, v: 0, ease: 'hold' }, { t: 50, v: 2, ease: 'hold' }] } } }, 60);
+ok('a frame track gives the part its picture number', fr.head.frame === 2 && samplePose({ length: 100, tracks: { head: { y: [{ t: 0, v: 1 }] } } }, 10).head.frame === undefined);
+const still = { x: 0, y: 0, angle: 0 };
+ok('the flinch keeps the running clip picture unless it sets its own', addPose({ head: { ...still, frame: 2 } }, { head: still }).head.frame === 2 && addPose({ head: { ...still, frame: 2 } }, { head: { ...still, frame: 1 } }).head.frame === 1);
+// Bosses built by scripts/art/boss-anims.mjs: every extra picture has the part's size, and every move clip belongs to a real ability.
+const enemyDefs = JSON.parse(fs.readFileSync(new URL('../../src/data/enemies.json', import.meta.url), 'utf8'));
+const bossBad = [];
+for (const [id, e] of Object.entries(enemyDefs)) {
+  if (!e.anims) continue;
+  if (!validLook({ height: e.height, parts: e.parts, anims: e.anims })) bossBad.push(`${id}: not a valid look`);
+  for (const [n, p] of Object.entries(e.parts)) for (const rows of p.frames || []) if (rows.length !== p.h || rows.some((r) => r.length !== p.w)) bossBad.push(`${id}.${n}: picture size`);
+  for (const [clipId, clip] of Object.entries(e.anims)) {
+    const move = clipId.match(/^(?:windup|release)_(.+)$/);
+    if (move ? !(e.abilities || []).some((a) => a.id === move[1]) : !CLIP_INFO[clipId]) bossBad.push(`${id}.${clipId}: unknown clip`);
+    for (const [part, tracks] of Object.entries(clip.tracks)) {
+      if (!e.parts[part]) bossBad.push(`${id}.${clipId}: no part ${part}`);
+      for (const k of tracks.frame || []) if (k.v > ((e.parts[part] || {}).frames || []).length) bossBad.push(`${id}.${clipId}.${part}: no picture ${k.v}`);
+    }
+  }
+}
+ok('enemy / boss clips: real parts, real pictures, real moves', !bossBad.length, bossBad.slice(0, 5).join('; '));

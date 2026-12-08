@@ -49,6 +49,8 @@ export default class Character extends Phaser.GameObjects.Container {
         name, x, y, angle: 0, restX: x, restY: y, restAngle: 0,
         width: w, height: h, originX: ax / w, originY: ay / h,
         pixels: artPixels(art), anchor: [ax, ay], key: artKey(art), image,
+        // PIXEL ANIMATION: the part's other pictures (same palette and size), picked by a clip's `frame` track.
+        pictures: [art, ...(p.frames || []).map((rows) => ({ palette: art.palette, rows }))].map((a) => ({ pixels: artPixels(a), key: artKey(a) })), frame: 0,
         wash: null, look: null, shown: null, top0: p.y - h / 2, left0: p.x - w / 2,
       };
       this.parts[name] = part;
@@ -67,7 +69,12 @@ export default class Character extends Phaser.GameObjects.Container {
   // Puts each part's image on its pose (position and turn), with the right picture.
   syncParts() {
     if (!this.scene) return; // destroyed
+    const pose = this.clipPose();
     for (const part of Object.values(this.parts)) {
+      const o = pose[part.name];
+      const pic = part.pictures[(o && o.frame) || 0] || part.pictures[0]; // the clip's picture of this part (pixel animation)
+      part.pixels = pic.pixels;
+      part.key = pic.key;
       const key = this.texture(part);
       if (part.shown !== key) {
         part.image.setTexture(key);
@@ -75,7 +82,6 @@ export default class Character extends Phaser.GameObjects.Container {
         part.shown = key;
       }
     }
-    const pose = this.clipPose();
     const ready = this.readyOffset();
     for (const part of Object.values(this.parts)) {
       const o = pose[part.name];
@@ -161,6 +167,18 @@ export default class Character extends Phaser.GameObjects.Container {
     if (!clip) return false;
     this.action = { id, start: this.now(), dur: dur ?? clip.length, hold };
     return true;
+  }
+
+  // A BOSS MOVE (bosses.js abilities): its own clips `windup_<id>` (stretched to the cast time, held) and `release_<id>`,
+  // else the plain windup / skillAttack clips. A character without those clips does nothing here.
+  moveWindUp(id, ms) {
+    return this.playClip(`windup_${id}`, ms, true) || this.playClip('windup', ms, true);
+  }
+
+  moveRelease(id) {
+    if (this.playClip(`release_${id}`) || this.playClip('skillAttack')) return true;
+    if (this.action && this.action.id.startsWith('windup')) this.action = null;
+    return false;
   }
 
   // Studio: show `clip` frozen at time t (null = back to normal).
@@ -302,7 +320,7 @@ export default class Character extends Phaser.GameObjects.Container {
   // Wind-up interrupted (stun...) or over: back to the normal pose.
   castCancel() {
     this.castReset(true);
-    if (this.action && this.action.id === 'windup') this.action = null;
+    if (this.action && this.action.id.startsWith('windup')) this.action = null;
     const w = this.parts.weapon;
     if (w) this.scene.tweens.add({ targets: w, angle: w.restAngle, duration: 150 });
     this.scene.tweens.add({ targets: this, castLift: 0, duration: 150 });

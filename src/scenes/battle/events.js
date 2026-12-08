@@ -150,6 +150,7 @@ export const eventsMethods = {
       sfx.play('bossWarn');
       const bv = this.views.get(e.unit.uid);
       if (bv) { this.popText(bv, e.skill.name, '#ff7a6a', true); bv.ch.flash(0xff4a3a, 140); }
+      if (bv && e.ability) bv.ch.moveWindUp(e.ability.id, e.castMs); // its wind-up clip (if it has one)
       // A slam move (Grukk's Quake Jump): it rises into the air during the wind-up (it crashes down in 'bossAbility').
       if (bv && e.ability && e.ability.slam) this.tweens.add({ targets: Object.assign(bv, { leapLift: bv.leapLift || 0 }), leapLift: e.ability.slam.liftPx, duration: e.castMs, ease: 'Quad.easeOut' });
     } else if (e.type === 'castStart') {

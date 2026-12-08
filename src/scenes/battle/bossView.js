@@ -123,6 +123,7 @@ export const bossViewMethods = {
           return true;
         }
         if (v) v.ch.flash(0xff4a3a, 160);
+        if (v) v.ch.moveRelease(e.ability.id); // its release clip (if it has one)
         const slam = e.ability.slam;
         if (v && slam) {
           // Quake Jump: it crashes down from the air, the ground shakes hard and dust bursts out round its feet.

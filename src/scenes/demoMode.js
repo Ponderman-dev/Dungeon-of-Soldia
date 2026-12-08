@@ -10,16 +10,16 @@ import simSquad from '../data/demoSquadSim.json';
 export const DEMO = import.meta.env.VITE_DEMO || null;
 export const SIM = DEMO === 'sim';
 // The simulator's squads take turns: nextSimSquad() moves on to the next one (the scene restarts after calling it).
-const simState = { floor: simSquad.floor, heroes: [], at: -1, wins: 0 };
+const simState = { floor: 0, heroes: [], at: -1, wins: 0, need: 1 };
 export function nextSimSquad() {
   simState.at = (simState.at + 1) % simSquad.squads.length;
-  simState.wins = 0;
-  simState.heroes = simSquad.squads[simState.at].map((id) => ({ id, level: simSquad.level, items: [], pages: [[], []] }));
+  const q = simSquad.squads[simState.at];
+  Object.assign(simState, { wins: 0, need: q.wins, floor: q.floor, heroes: q.heroes.map((id) => ({ id, level: q.level, items: [], pages: [[], []] })) });
 }
 // A floor was cleared on the simulator page: true = this squad goes on, false = the next squad's turn (already picked).
 export function simWon(allAlive) {
   simState.wins += 1;
-  if (allAlive && simState.wins < simSquad.winsPerSquad) return true;
+  if (allAlive && simState.wins < simState.need) return true;
   nextSimSquad();
   return false;
 }

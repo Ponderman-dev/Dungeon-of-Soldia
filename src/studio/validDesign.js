@@ -14,6 +14,7 @@ function validPart(p) {
   if (!isObj(p) || !num(p.x) || !num(p.y)) return false;
   if (p.anchor !== undefined && !(Array.isArray(p.anchor) && p.anchor.length === 2 && p.anchor.every((v) => num(v)))) return false;
   if (p.idle !== undefined && !isObj(p.idle)) return false;
+  if (p.frames !== undefined && !(Array.isArray(p.frames) && p.frames.length <= 16 && p.frames.every((rows) => Array.isArray(rows) && rows.length <= 128 && rows.every((r) => typeof r === 'string' && r.length <= 128)))) return false;
   if (p.art !== undefined) {
     const a = p.art;
     return isObj(a) && Array.isArray(a.palette) && a.palette.length <= 36 && a.palette.every(colour)

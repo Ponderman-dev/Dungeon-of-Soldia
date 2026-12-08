@@ -72,7 +72,7 @@ export default class Character extends Phaser.GameObjects.Container {
     const pose = this.clipPose();
     for (const part of Object.values(this.parts)) {
       const o = pose[part.name];
-      const pic = part.pictures[(o && o.frame) || 0] || part.pictures[0]; // the clip's picture of this part (pixel animation)
+      const pic = part.pictures[(o && o.frame) || part.base || 0] || part.pictures[0]; // the clip's picture of this part (pixel animation)
       part.pixels = pic.pixels;
       part.key = pic.key;
       const key = this.texture(part);
@@ -167,6 +167,11 @@ export default class Character extends Phaser.GameObjects.Container {
     if (!clip) return false;
     this.action = { id, start: this.now(), dur: dur ?? clip.length, hold };
     return true;
+  }
+
+  // The picture a part shows while no clip picks one (Frost Warden: an arm / the body without its broken plate).
+  setPicture(name, n) {
+    if (this.parts[name]) this.parts[name].base = n;
   }
 
   // A BOSS MOVE (bosses.js abilities): its own clips `windup_<id>` (stretched to the cast time, held) and `release_<id>`,

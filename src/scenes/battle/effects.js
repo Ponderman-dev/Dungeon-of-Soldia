@@ -70,7 +70,9 @@ export const effectsMethods = {
       if (v.ch.parentContainer) continue;
       this.nudge(v, look.dx * Math.abs(v.ch.scaleY));
       this.paintFx(g, v, look.draws);
-      if (u.def.plates && u.plates > 0 && u.alive) { // Frost Warden: his ice armor plates, one per plate left
+      // Frost Warden's plates as PART PICTURES (`plates.parts`, in break order; picture 1 = that part without its plate).
+      if (u.def.plates && u.def.plates.parts) u.def.plates.parts.forEach((name, k) => v.ch.setPicture(name, k < u.plates ? 0 : 1));
+      else if (u.def.plates && u.plates > 0 && u.alive) { // (the old way: ice armor plates drawn on top, one per plate left)
         const S = CHAR_SCALE;
         for (const [x, y, w, h, col, a] of bossFx.platesFx(this.fxBody(v), u.plates, now)) { g.fillStyle(col, a); g.fillRect(x * S - S / 2, y * S, w * S, h * S); }
       }

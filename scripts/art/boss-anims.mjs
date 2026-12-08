@@ -377,7 +377,144 @@ function broodMother(art) {
   return { parts, anims };
 }
 
-const BOSSES = { grukk: ['GRUKK', grukk], brood_mother: ['BROOD MOTHER', broodMother, (def) => { delete def.drawScale; def.bodyWidth = 42; }] };
+// ---- THE FROST WARDEN ----------------------------------------------------------------------------------------------
+// Parts: body (chest, belt, legs), head (crowned helm; its EYES are pixel pictures: 1 dark, 2 flare, 3 blazing), armL /
+// armR (spiked shoulder + arm + fist, turning at the shoulder). No weapon: he hits with his fists.
+// HIS 3 ARMOUR PLATES ARE PART PICTURES (not drawn on top by the scene any more, so they move with him): picture 0 of
+// each arm = with its blue ice shoulder plate, picture 1 = bare; body picture 0 = with the chest plate, 1 = bare.
+// `plates.parts` in enemies.json lists them in break order (the scene shows picture 1 once that plate is gone).
+// Arm poses: [out, x, y] with out + = the fist swings away from his body (written per arm, see arms()).
+function frostWarden() {
+  const src = JSON.parse(fs.readFileSync(new URL('../../docs/proposals/art-redraw/frost5-parts.json', import.meta.url), 'utf8'));
+  const A = src['3 PLATES'].body, N = src['NO PLATES'].body, pal = A.art.palette, W = A.w - 1;
+  const ox = A.x - A.w / 2, oy = A.y - A.h / 2;
+  const split = (rows) => {
+    const g = grid(rows);
+    const armL = cut(g, (y, x) => x <= 14 && y >= 7 && y <= 36);
+    const armR = cut(g, (y, x) => x >= W - 14 && y >= 7 && y <= 36);
+    const head = cut(g, (y, x) => y <= 13 && x >= 19 && x <= W - 19);
+    paint(g, 12, 21, '222222222222'); paint(g, 13, 21, '222222222222'); // his neck, behind the head
+    return { g, armL, armR, head };
+  };
+  const on = split(A.art.rows), off = split(N.art.rows);
+  const SHUT = 1, FLARE = 2, BLAZE = 3;
+  const eyes = (r9, r10, r11) => { const h = copy(off.head); if (r9) paint(h, 9, 19, r9); paint(h, 10, 19, r10); if (r11) paint(h, 11, 19, r11); return h; };
+  const faces = [eyes(null, '2266666666666622'), eyes(null, '2231136666311322'), eyes('2263366666633622', '2231116666111322', '2526336226336252')];
+  const parts = {
+    body: part(on.g, pal, ox, oy, [0, 0], [off.g]),
+    head: part(off.head, pal, ox, oy, [0, oy + 14], faces),
+    armL: part(on.armL, pal, ox, oy, [ox + 8.5, oy + 19], [off.armL]),
+    armR: part(on.armR, pal, ox, oy, [ox + W - 7.5, oy + 19], [off.armR]),
+  };
+  const arms = (out, lift = 0, outR = out, liftR = lift) => ({ armL: [out, 0, lift], armR: [-outR, 0, liftR] });
+  // He sinks `n` pixels (head and arms; the feet stay on the floor).
+  const low = (n, p) => ({ ...p, head: [p.head[0], p.head[1], p.head[2] + n, p.head[3]], armL: [p.armL[0], p.armL[1], p.armL[2] + n], armR: [p.armR[0], p.armR[1], p.armR[2] + n] });
+  const storm = { head: [0, 0, -2, BLAZE], ...arms(70, -2) };
+  const slamUp = low(1, { head: [3, 0, 1, BLAZE], armL: [18, 0, 0], armR: [-125, 0, -3] });
+  const crouch = low(3, { head: [0, 0, 0, BLAZE], ...arms(-12) });
+  const bowed = low(3, { head: [0, 0, 1, SHUT], ...arms(-22, -1) });
+  const dying = (face, d = 0) => low(2, { head: [8 + d, 0, 1, face], ...arms(-4 + d) });
+  const anims = {
+    // A slow, heavy breath; his eyes flare now and then, and he blinks.
+    idle: { length: 3600, keys: [
+      [0, 'ease', REST],
+      [900, 'ease', { head: [0, 0, -1], ...arms(2, -0.8) }],
+      [1700, 'ease', { head: [0, 0, 0, FLARE], ...arms(0) }],
+      [2000, 'ease', { head: [0, 0, -0.3], ...arms(0.5, -0.2) }],
+      [2600, 'ease', { head: [0, 0, -1], ...arms(2.5, -0.8) }],
+      [2800, 'ease', { head: [0, 0, -0.9, SHUT], ...arms(2.2, -0.7) }],
+      [2940, 'ease', { head: [0, 0, -0.7], ...arms(2, -0.6) }],
+      [3600, 'ease', REST],
+    ] },
+    // A stomping walk: the arms swing against each other, the head rocks.
+    walk: { length: 640, keys: [
+      [0, 'ease', { head: [2, 0, 0], armL: [8, 0, 0], armR: [6, 0, 0] }],
+      [160, 'ease', { Y: -1.5, head: [0, 0, -0.8], ...arms(0) }],
+      [320, 'ease', { head: [-2, 0, 0], armL: [-6, 0, 0], armR: [-8, 0, 0] }],
+      [480, 'ease', { Y: -1.5, head: [0, 0, -0.8], ...arms(0) }],
+      [640, 'ease', { head: [2, 0, 0], armL: [8, 0, 0], armR: [6, 0, 0] }],
+    ] },
+    // The thump: the right fist cocks back high, the eyes flare, and it hammers down in front of him.
+    attack: { length: 640, hitAt: 220, keys: [
+      [0, 'ease', REST],
+      [110, 'linear', { head: [-2, 0, -1, FLARE], armL: [8, 0, 0], armR: [-115, 0, -2] }],
+      [220, 'ease', low(2, { head: [3, 0, 0, BLAZE], armL: [14, 0, -1], armR: [28, 0, 2] })],
+      [360, 'ease', low(2, { head: [3, 0, 0, FLARE], armL: [12, 0, -1], armR: [26, 0, 2] })],
+      [640, 'back', REST],
+    ] },
+    hurt: { length: 280, keys: [
+      [0, 'ease', REST],
+      [60, 'ease', { head: [-5, -0.5, -1.5, SHUT], ...arms(9, -1) }],
+      [170, 'ease', { head: [2, 0, 0.5, SHUT], ...arms(-2) }],
+      [280, 'ease', REST],
+    ] },
+    // Stunned: sagged, eyes dark, the head lolls and the arms hang and sway.
+    stunned: { length: 1200, keys: [
+      [0, 'ease', low(1, { head: [-7, 0, 1, SHUT], armL: [-4, 0, 0], armR: [-4, 0, 0] })],
+      [600, 'ease', low(1, { head: [7, 0, 1, SHUT], armL: [5, 0, 0], armR: [5, 0, 0] })],
+      [1200, 'ease', low(1, { head: [-7, 0, 1, SHUT], armL: [-4, 0, 0], armR: [-4, 0, 0] })],
+    ] },
+    // DEATH: he staggers, his eyes flicker and go dark, he sags... and then he BREAKS APART: the arms crack off
+    // and drop, and his head falls and rolls away. (The scene's flash, squash and smoke come over the last 0.3 s.)
+    death: { length: 2300, keys: [
+      [0, 'ease', REST],
+      [120, 'ease', { head: [-6, 0, -2, SHUT], ...arms(12, -1) }],
+      [400, 'ease', { head: [4, 0, 1, FLARE], ...arms(-3, 1) }],
+      [600, 'ease', dying(BLAZE)],
+      [700, 'ease', dying(SHUT, 1.5)],
+      [800, 'ease', dying(BLAZE, -1.5)],
+      [900, 'ease', dying(SHUT, 1.5)],
+      [1000, 'ease', dying(FLARE, -1.5)],
+      [1150, 'ease', dying(SHUT)],
+      [1250, 'bounce', dying(SHUT)],
+      [1550, 'ease', { head: [10, 0, 4, SHUT], armL: [48, -5, 13], armR: [-58, 6, 13] }],
+      [1650, 'bounce', { head: [10, 0, 4, SHUT], armL: [48, -5, 13], armR: [-58, 6, 13] }],
+      [2000, 'ease', { head: [115, 15, 25, SHUT], armL: [52, -6, 13], armR: [-62, 7, 13] }],
+      [2300, 'ease', { head: [150, 20, 26, SHUT], armL: [52, -6, 13], armR: [-62, 7, 13] }],
+    ] },
+    // HAILSTORM (0.6 s): both arms thrown wide to his sides, head back, eyes blazing, shaking...
+    windup_hailstorm: { length: 600, keys: [[0, 'ease', REST], ...tremble(220, 600, storm, 'head', 2.5, 6)] },
+    // ...then he sweeps them shut in front of him and the wind goes.
+    release_hailstorm: { length: 700, keys: [
+      [0, 'linear', storm],
+      [120, 'ease', low(1, { head: [0, 0, 1, BLAZE], ...arms(-18, 1) })],
+      [400, 'ease', { head: [0, 0, 1, FLARE], ...arms(-10, 1) }],
+      [700, 'ease', REST],
+    ] },
+    // ICE SLAM (0.6 s, the scene lifts him): the right fist hauled back high over his shoulder, shaking...
+    windup_ice_slam: { length: 600, keys: [
+      [0, 'ease', REST],
+      [180, 'ease', { head: [2, 0, 1, FLARE], armL: [12, 0, 0], armR: [-60, 0, -1] }],
+      ...tremble(340, 600, slamUp, 'armR', 5, 4),
+    ] },
+    // ...and hammered into the floor as he lands.
+    release_ice_slam: { length: 800, keys: [
+      [0, 'linear', slamUp],
+      [110, 'ease', low(3, { head: [3, 0, 0, BLAZE], armL: [14, 0, -1], armR: [30, 0, 2] })],
+      [400, 'ease', low(2, { head: [3, 0, 0, FLARE], armL: [12, 0, -1], armR: [26, 0, 2] })],
+      [800, 'ease', REST],
+    ] },
+    // ICE SPIKES (0.9 s): he hunches right down with both fists pressed to the floor, eyes blazing, shaking...
+    windup_ice_spikes: { length: 900, keys: [[0, 'ease', REST], ...tremble(300, 900, crouch, 'head', 2.5, 8)] },
+    // ...and bursts up, arms flung out low, as the spikes start.
+    release_ice_spikes: { length: 700, keys: [
+      [0, 'linear', crouch],
+      [120, 'ease', { Y: -1, head: [0, 0, -2, BLAZE], ...arms(45, -1) }],
+      [400, 'ease', { head: [0, 0, -1, FLARE], ...arms(20) }],
+      [700, 'ease', REST],
+    ] },
+    // FROZEN REST (0.6 s, then he channels inside the ice): he bows his head, eyes dark, arms drawn in.
+    windup_ice_knights: { length: 600, keys: [[0, 'ease', REST], [350, 'ease', bowed], [600, 'ease', bowed]] },
+    release_ice_knights: { length: 900, keys: [[0, 'ease', bowed], [600, 'ease', bowed], [900, 'ease', REST]] },
+  };
+  return { parts, anims };
+}
+
+const BOSSES = {
+  grukk: ['GRUKK', grukk],
+  brood_mother: ['BROOD MOTHER', broodMother, (def) => { delete def.drawScale; def.bodyWidth = 42; }],
+  frost_warden: ['FROST WARDEN', frostWarden, (def) => { def.plates.parts = ['armL', 'armR', 'body']; }],
+};
 
 const art = JSON.parse(fs.readFileSync(ART, 'utf8'));
 const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));

@@ -12,6 +12,7 @@ export default class BootScene extends Phaser.Scene {
     // The interface font must be ready before any text is drawn (else the first screen shows the fallback font).
     loadUiFont().then(() => {
       if (import.meta.env.VITE_SQUAD_DEMO === '1') return this.scene.start('Squad'); // the squad screen demo page: straight to it, no test buttons
+      if (import.meta.env.VITE_DEMO === 'sim') return this.scene.start('Battle'); // the animation simulator page: straight into the fight
       this.scene.start('Title', { intro: true });
       if (import.meta.env.VITE_TESTER !== '1') this.scene.launch('Debug'); // test buttons, always on top (not in the playtest build, npm run build:itch)
     });

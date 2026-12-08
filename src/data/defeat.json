@@ -1,5 +1,6 @@
 {
-  "_about": "The defeat screen (BattleScene.onLoss): the screen dims to black (dimAlpha, over dimMs), then SQUAD DEFEATED pops in big (titleDelayMs after the dim starts, titlePx), then the story line (storyDelayMs): '<story>' with {floor}, then ' before ' + a random line. withKiller lines name the enemy that landed the last blow ({enemy}); noKiller lines are used when nobody did (a poison tick, a trap...). Then the CONTINUE button (buttonDelayMs) opens the game-over summary (GameOverScene).",
+  "_about": "The defeat screen (BattleScene.onLoss): the screen dims to black (dimAlpha, over dimMs), then SQUAD DEFEATED pops in big (titleDelayMs after the dim starts, titlePx), then the story line (storyDelayMs): '<story>' with {floor}, then ' before ' + a random line. withKiller lines name the enemy that landed the last blow ({enemy}); noKiller lines are used when nobody did (a poison tick, a trap...). Then the CONTINUE button (buttonDelayMs) opens the game-over summary (GameOverScene). simRestartMs: the simulator page (build:sim-demo) starts over this long after a loss, no screen.",
+  "simRestartMs": 2600,
   "dimMs": 700,
   "dimAlpha": 0.8,
   "titleDelayMs": 800,

@@ -1,0 +1,9 @@
+{
+ "_about": "The ANIMATION SIMULATOR page (npm run build:sim-demo): this squad fights this floor again and again, no rewards, no menus. Change the heroes / level / floor here.",
+ "floor": 11,
+ "heroes": [
+  { "id": "knight", "level": 5, "items": [], "pages": [[], []] },
+  { "id": "archer", "level": 5, "items": [], "pages": [[], []] },
+  { "id": "mage", "level": 5, "items": [], "pages": [[], []] }
+ ]
+}

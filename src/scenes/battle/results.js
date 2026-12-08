@@ -21,6 +21,7 @@ import { mergeSeen } from '../../systems/glossary.js';
 import unlocks from '../../data/unlocks.json';
 import defeatData from '../../data/defeat.json';
 import { T, itemDefs, BANNER_Y, charScale, DEPTH } from './shared.js';
+import { SIM } from '../demoMode.js';
 
 export const resultsMethods = {
   onWin() {
@@ -69,6 +70,8 @@ export const resultsMethods = {
 
     this.time.delayedCall(T.clearPauseMs, () => {
       this.banner.setText('').setY(BANNER_Y);
+      // The simulator page: no reward, on to the same floor again (a fresh squad if somebody fell).
+      if (SIM) return this.state.heroes.every((h) => h.alive) ? this.goToNextFloor() : this.scene.restart();
       this.showReward(() => this.goToNextFloor());
     });
   },
@@ -196,6 +199,7 @@ export const resultsMethods = {
     sfx.play('defeat');
     this.drawBossHud();
     this.banner.setText('');
+    if (SIM) return void this.time.delayedCall(defeatData.simRestartMs, () => this.scene.restart()); // the simulator page: it just starts over
     // Save the run (floor reached, enemies defeated) and see which heroes it unlocked.
     const progress = loadProgress();
     const bestBefore = progress.stats.bestFloor;

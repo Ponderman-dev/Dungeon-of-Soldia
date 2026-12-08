@@ -132,7 +132,7 @@ export const walkMethods = {
   // The camera slides up: the old floor drops away and the new floor comes in from above.
   slideToNextFloor(done) {
     const old = this.layer;
-    if (DEMO !== 'brood') this.floor += 1; // the Brood Mother demo page: floor 40 again and again
+    if (DEMO !== 'brood' && DEMO !== 'sim') this.floor += 1; // the Brood Mother demo and the simulator pages: the same floor again and again
     const next = this.buildFloor(this.floor, -GAME_HEIGHT);
     this.tweens.add({ targets: [old.container, old.front], y: GAME_HEIGHT, duration: T.slideMs, ease: 'Sine.easeInOut' });
     this.tweens.add({

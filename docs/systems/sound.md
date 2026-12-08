@@ -334,3 +334,11 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   walking up into the song's next note), both. Ids new:rb10_with_harmony / _pickup / _both (song alone, + voice at
   0:07, song alone at 0:21). Claude cannot hear: tunes written blind failed 3 rounds; Suno 'Extend' was suggested
   for real new music (originals sent as mp3), user wants to keep trying here.
+- ROUND 14 (same board): USER: 'A (HARMONY) is perfect, I love it'; lead-in notes = NO; 'harmony doesn't need to be on
+  every bar'; idea floated, not decided: a SOLO that replaces the melody in a new part. Built: `rb10_harm_full` = the
+  song TWICE as one 123.4 s loop (72 bars): pass 1 untouched, pass 2 + the third-below harmony on the main theme only
+  (bars 4-11 = 1:09-1:22; `HARM8`, bar 11's own tune shadowed too). Lead of every bar tracked at 13 ms by
+  `imitate-track.py` (needs BOTH fundamental and octave = the pulse lead; output per bar in 16th steps), Demucs recipe
+  = `imitate-sep.py` (scratch paths inside). NEXT if approved: into the game as track `rb10` (make-game-music.py from
+  rb10_harm_full.wav, seconds 123.429), then the same for RPG 8 (its stems are bad: harmony over the untouched song
+  needs only its lead transcription, no stems).

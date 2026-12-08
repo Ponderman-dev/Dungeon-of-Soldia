@@ -112,3 +112,11 @@ for k, lines, vel in (('harmony', [HARM], 0.6), ('pickup', [PICK], 0.7), ('both'
     y = sum(render(lead, l, BPM, 8, vel=vel) for l in lines); part = real + np.stack([y, y], 1)[:len(real)]
     print('complement', k, 'loudness dB', round(db(part), 1), '(song alone', round(db(real), 1), ')')
     sf.write(f'{OUT}/rb10_with_{k}.wav', xf(xf(orig[nb(4):nb(8)], part), orig[nb(8):nb(12)]), SR, subtype='FLOAT')
+
+# ROUND 14: user: 'A (harmony) is perfect, I love it; lead-in notes not good; harmony does not need to be on every bar'.
+# THE EXTENDED SONG = the song twice: pass 1 untouched, pass 2 with the harmony ONLY on the main theme (bars 4-11).
+# Bar 11 has its own tune (E4 D4 E4 D4 E4 D4 D4, timing from an/track.py's 13 ms lead tracker): its third-below shadow.
+HARM8 = HARM[:7] + ['0.1:C#4/3.9 4.1:B3/4 8.2:C#4/1.5 10:B3/0.9 11.3:C#4/0.7 12.7:B3/2.1 15:B3/1.6']
+y = render(lead, HARM8, BPM, 8, vel=0.6); pass2 = orig.copy(); pass2[nb(4):nb(12)] += np.stack([y, y], 1)[:nb(12) - nb(4)]
+print('pass 2 bars 4-11 loudness dB', round(db(pass2[nb(4):nb(12)]), 1), 'peak', round(float(abs(pass2).max()), 2))
+sf.write(f'{OUT}/rb10_harm_full.wav', np.concatenate([orig, pass2]), SR, subtype='FLOAT')      # 72 bars, 123.4 s, loops

@@ -240,6 +240,8 @@
     "separateY": 82,
     "separatePushPerSec": 140,
     "normalBodyPx": 48,
+    "_bossFrontPx": "Heroes cannot stand behind a boss: a hero above the boss's feet line minus this many px is walked back down to it (remove the number to switch the rule off).",
+    "bossFrontPx": 0,
     "bigHoldRatio": 1.5,
     "_walkersYield": "NO SHOVING: a fighter standing still is not pushed by one that walks; the walker stops at it and steps sideways around it, keeping its side for sidestepKeepMs. false = the old way (walkers shove).",
   "walkersYield": true,

@@ -321,6 +321,18 @@ export const movementMethods = {
         b.y += (ny / len) * fb;
       }
     }
+    // NOBODY BEHIND A BOSS (user, session 66: 'I managed to walk behind her, it looks awkward'): bosses are drawn facing
+    // down the screen, so a hero (or its minion) that ends up above a boss's feet line is walked back down to it, at
+    // walking pace (no teleport). It may still go up there for a target that stands well behind the boss.
+    const bossLine = M.bossFrontPx === undefined ? null : units.filter((b) => b.side === 'enemy' && b.alive && b.def.boss && !b.def.object && !b.dust).reduce((y, b) => Math.max(y, b.y - M.bossFrontPx), -Infinity);
+    if (bossLine !== null && isFinite(bossLine)) {
+      for (const u of units) {
+        if (u.side !== 'hero' || !u.alive || u.y >= bossLine || u.knock) continue;
+        const foe = u.foe && units.find((o) => o.uid === u.foe);
+        if (foe && foe.alive && !foe.def.boss && foe.y < bossLine - M.reachY * 0.7) continue;
+        u.y = Math.min(bossLine, u.y + (M.walkSpeedPxPerSec * 1.5 * dt) / 1000);
+      }
+    }
     for (const u of units) {
       u.x = Math.min(L.width - L.marginX, Math.max(L.marginX, u.x));
       u.y = Math.min(L.heroY, Math.max(L.enemyY + L.topMarginY, u.y));

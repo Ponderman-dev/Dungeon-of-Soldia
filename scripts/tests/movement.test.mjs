@@ -190,3 +190,14 @@ for (const bossId of ['grukk', 'frost_warden', 'ignatius']) {
   ok('enemies with no way through stop and wait for a gap', now.waited && now.inReach < now.n, `${now.inReach} of ${now.n} in reach`);
   ok('...so the crowd is hardly pushed around', now.shoved < M.separateX / 4 && now.shoved < old.shoved / 3, `${now.shoved.toFixed(1)}px each vs old ${old.shoved.toFixed(1)}px`);
   ok('...even in the busiest of these fights', now.worst < M.separateX / 3 && now.worst < old.shoved / 4, `${now.worst.toFixed(1)}px each`); }
+
+// NOBODY BEHIND A BOSS: a hero that ends up above a boss's feet line is walked back down to it (bosses face down).
+{ const s = new BattleState({ heroDefs: [all.find((h) => h.id === 'knight')], enemyDefs: r('enemies.json'), itemDefs: {}, skillDefs: r('skills.json'), statusDefs: r('statuses.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json') });
+  const [boss] = s.spawnEnemies(['brood_mother'], 1);
+  for (const u of [...s.heroes, boss]) { u.hp = u.maxHp = 1e9; }
+  s.placeLines();
+  const hero = s.heroes[0];
+  hero.x = boss.x - 90; hero.y = boss.y - 90; // put behind her
+  run(s, 2500);
+  ok('a hero behind a boss is walked back to her front line', hero.y >= boss.y - M.bossFrontPx - 1, `hero ${Math.round(hero.y)} boss ${Math.round(boss.y)}`); }
+

@@ -1,33 +1,41 @@
 # Handoff (phase H). Short on purpose: only the current state. Old sessions: `docs/handoff-archive.md` (search it).
 
-## START HERE (session 63): MINION DESIGN in STYLE C (enemies + bosses are PICKED, nothing is in the game yet)
+## START HERE (session 64): COHESION SHEET (heroes + enemies + bosses + minions are ALL PICKED, nothing is in the game yet)
 - BRANCH: `main` has EVERYTHING. Start the next branch from `main`. src/data is UNTOUCHED by the art work: all art
   so far is proposal files in `docs/proposals/art-redraw/` (python + PIL; `X.py` writes `X.png` + `X-parts.json`).
-- PICKED SO FAR: 10 HEROES = `cohesion-parts.json` (`cohesion.py`). REGULAR ENEMIES = `enemies1..5*.py` (the `b` / `c`
-  files are later rounds of the same batch: the newest file of a batch wins). 9 BOSSES = `bosses-final.py` ->
-  `bosses-final.png` + `bosses-final-parts.json` (it names the function that builds each boss; Frost Warden has his
-  3 shield plates; Vesh / Rask come out small: even out with `drawScale` when applying).
-- NEXT (user: 'handoff for minion'): the 9 MINIONS in `src/data/minions.json`: skeleton, gargoyle, rat, wisp, imp,
-  mimic, spirit_knight (Ice Spirit Knight), phoenix, shield_totem. Read their parts + sizes first (they are small).
-  Then: one COHESION pass (heroes + enemies + bosses + minions together) + an IN-GAME mock, then APPLY to the game.
-- THE METHOD THE USER WANTS (bosses took many rejected rounds to learn): draw PIXEL BY PIXEL = a hand-written text
-  grid, one palette letter per pixel, usually the LEFT half mirrored. NEVER build a design from simple shapes
-  (ellipses / rects / polys): 'u keep doing multiple simple shapes instead of properly redesigning it'. Helpers:
-  `twins.rows_of(text)`, `twins.mirror(text)`, `twins.finish(g)` (strips own edge pixels, adds the coloured outline,
-  returns `dict(body=...)`); one-sided things (weapon, tail) = a small grid laid over after mirroring.
-  Sheets: `bosses1.big_sheet(out, S, title, json_name, Z, per, CW, RH)` (S = {name: (note, parts)}; shows a hero).
+- THE PICKS (each file = parts in the GAME format, keyed by id / name):
+  10 HEROES = `cohesion-parts.json` (`cohesion.py`). REGULAR ENEMIES = `enemies1..5*.py` (the `b` / `c` files are
+  later rounds of the same batch: the newest file of a batch wins). 9 BOSSES = `bosses-final-parts.json`
+  (`bosses-final.py`; Vesh / Rask come out small: even out with `drawScale` when applying).
+  9 MINIONS = `minions-final-parts.json` (`minions-final.py`, keys = the ids in `src/data/minions.json`):
+  skeleton C, gargoyle C1, rat B, wisp D (ghost flame), imp C, mimic A, spirit_knight E (horned, NO eyes),
+  phoenix J2, shield_totem C3 (ribbons).
+- NEXT (user: 'handoff for cohesion sheet'): ONE COHESION SHEET with heroes + enemies + bosses + minions side by
+  side at GAME SIZE (same zoom, on the floor tiles), to check they match: sizes, outline colours, palette, shading.
+  List what looks off and ask; fix per the user's answer. Then an IN-GAME mock, then APPLY to the game.
+- OPEN POINTS to raise on the cohesion sheet: wisp pick was said as 'A' on a sheet with D / E / F (D assumed);
+  the knight's reshading got no comment; rat's tail / ear is a strong salmon-red (enemy rat is softer); minion
+  skeleton vs enemy skeletonArcher (same grey outline, green eyes mark the friendly one); imp red vs blink imp pink.
+- PARTS TO SPLIT ON APPLY: the game needs phoenix `body` + `wingL` (done), mimic `body` + `head` (done), skeleton /
+  imp / spirit_knight `weapon` (done). Minions are bigger than before: set `height` (spirit_knight is hero height).
+- THE METHOD THE USER WANTS: draw PIXEL BY PIXEL = a hand-written text grid, one palette letter per pixel, usually
+  the LEFT half mirrored. NEVER build a design from simple shapes (ellipses / rects / polys). Helpers:
+  `twins.rows_of(text)`, `twins.mirror(text)`, `twins.finish(g)`; one-sided things (weapon, tail, head in profile)
+  = a small grid laid over after mirroring. Sheets: `bosses1.big_sheet(out, S, title, json_name, Z, per, CW, RH)`.
 - HOW A ROUND GOES: one creature at a time; a sheet of 3-4 options sent with SendUserFile; the user answers with a
   letter + one fix; 1-3 fix rounds; 'good, next'. Commit + push every round. Short replies.
-- USER TASTE (bosses, session 62): 'different designs' = genuinely different DRAWINGS of the same creature, not
-  gimmick concepts ('trying to be more than a dragon') and not added details. No black outlines (outline = darker
-  shade of the own colour). No cross / plus shapes (a lone pixel + outline becomes a plus). Not cute, not wacky.
-  Nothing between the legs that reads as a 'peepee'. A mask must not read as lips. SHADING must be CLEAN: one solid
-  shadow block on the far side of each mass + one light edge; dots / ticks / lone dashes = 'messy'. Few accessories.
+- USER TASTE: 'different designs' = genuinely different DRAWINGS of the same creature, not gimmick concepts and not
+  added details. No black outlines (outline = darker shade of the own colour; white ice = teal edge, see
+  `minions7b.py` EDGE swap). No cross / plus shapes. Not cute, not wacky. Nothing between the legs. A mask must not
+  read as lips. SHADING CLEAN: one solid shadow block on the far side of each mass + one light edge. Few accessories.
+  LEARNED IN SESSION 64 (minions): when 3 rounds miss, LOOK AT THE CURRENT IN-GAME SPRITE and redraw THAT (phoenix:
+  'looks like a flying snail' / 'a totem or a small bird, see how the current phoenix is'); plain blobs are rejected
+  (wisp round 1); the spirit knight must be hero-sized, on legs, with NO eyes (a dark empty visor).
 - IN-GAME MOCK (worked for heroes): copy index.html / package.json / src / public to the scratchpad, symlink
   node_modules, merge the new parts over the JSON parts (`old.update(new)`: keeps idle / anims), vite on its own
   port, Playwright: `__game.scene.start('Battle')` with `?floor=N`, screenshot after ~2.6 s.
-- STILL TO DO after the designs: APPLY (replace part x/y/w/h/anchor/art, keep idle / anims; check EVERY animation
-  clip in the Studio; `height` / `drawScale`; update docs/systems/art.md, which settles its outline KIV).
+- STILL TO DO after the cohesion pass: APPLY (replace part x/y/w/h/anchor/art, keep idle / anims; check EVERY
+  animation clip in the Studio; `height` / `drawScale`; update docs/systems/art.md, which settles its outline KIV).
   Style B 'moody crawler' is KIV (ask before using).
 
 ## PREVIOUS, STILL OPEN (session 60): ITEM / HEALING TUNING (continue), game page NOT republished yet

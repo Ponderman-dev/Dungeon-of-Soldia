@@ -2,11 +2,13 @@
 # python3 bosses-final.py <out.png>
 import sys
 from bosses1 import big_sheet
-import grukk2, brood9, frost5, twins, vesh2, morthul4, ignatius6, sela5, vharox10
+import importlib
+import grukk4, frost5, twins, vesh2, morthul4, ignatius6, sela5, vharox10
+eb = importlib.import_module('early-bosses')
 
 S = {
-    'GRUKK': ('floor 20', grukk2.NEW),
-    'BROOD MOTHER': ('floor 40', brood9.S['b  DIMMER'][1]),
+    'GRUKK': ('floor 20', grukk4.shaded()),
+    'BROOD MOTHER': ('floor 40', eb.brood()),
     'FROST WARDEN': ('floor 60, with his 3 shield plates', frost5.warden(True, True, True)),
     'RASK': ('floor 80', twins.rask()),
     'VESH': ('floor 80', vesh2.vesh()),

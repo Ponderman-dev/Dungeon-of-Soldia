@@ -120,3 +120,38 @@ HARM8 = HARM[:7] + ['0.1:C#4/3.9 4.1:B3/4 8.2:C#4/1.5 10:B3/0.9 11.3:C#4/0.7 12.
 y = render(lead, HARM8, BPM, 8, vel=0.6); pass2 = orig.copy(); pass2[nb(4):nb(12)] += np.stack([y, y], 1)[:nb(12) - nb(4)]
 print('pass 2 bars 4-11 loudness dB', round(db(pass2[nb(4):nb(12)]), 1), 'peak', round(float(abs(pass2).max()), 2))
 sf.write(f'{OUT}/rb10_harm_full.wav', np.concatenate([orig, pass2]), SR, subtype='FLOAT')      # 72 bars, 123.4 s, loops
+
+# ROUND 15: user: 'we can still do more, like a solo, lead and more melody'. Lesson so far: what is DERIVED FROM THE SONG
+# works (harmony = LOVE), free tunes fail (3 rounds NO). So all three ideas are made of the song's own material:
+#  theme  = the MAIN TUNE (bars 4-11) comes back quietly over the long-note part (bars 20-27; same Bm A G A chords);
+#  harmB  = the third-below harmony on the SECOND tune (bars 12-19; notes from imitate-track.py). In the G bars the
+#           third below E is C#, a tritone on G: there E takes B instead. Low B3 calls get no harmony;
+#  solo   = the main tune DECORATED (its notes stay on their beats, chord notes fill the held notes), replacing the
+#           melody over the clean backing + the song's tenor.
+LEAD8 = LEAD0 + LEAD0[:3] + ['0.1:E4/3.9 4.1:D4/4 8.2:E4/1.5 10:D4/0.9 11.3:E4/0.7 12.7:D4/2.1 15:D4/1.6']
+THIRD = {'F#4': 'D4', 'E4': 'C#4', 'A4': 'F#4', 'D4': 'B3', 'G#4': 'E4'}
+track = json.load(open(f'{NOTES}/rb10_lead_track.json'))            # [start step, end step, midi, level] over the whole song
+NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+HARMB = []
+for b in range(12, 20):
+    row = []
+    for a, e, m, v in track:
+        nm = NAMES[m % 12] + str(m // 12 - 1)
+        if not (b * 16 <= a < (b + 1) * 16) or nm not in THIRD: continue
+        h = 'B3' if (b % 4 == 2 and nm == 'E4') else THIRD[nm]
+        row.append(f'{a - b * 16:.2f}:{h}/{e - a + 0.125:.2f}')
+    HARMB.append(' '.join(row))
+print('harmony for the second tune:', HARMB)
+P0 = PHR('E4', 'A4', 'G#4', 'E4', 'D4')
+SOLO = ['0:B3/4 4:F#4/2 6:A4/2 8:B3/4 12:F#4/2 14:E4/2', '0:B3/4 4:A4/2 6:B4/2 ' + P0,
+        '0:B3/4 4:F#4/2 6:D4/2 8:B3/4 12:F#4/2 14:A4/2', '0:B3/4 4:A4/2 6:E4/2 ' + P0,
+        '0:B3/2 2:D4/2 4:F#4/2 6:A4/2 8:B3/2 10:D4/2 12:F#4/2 14:B4/2', '0:B3/2 2:E4/2 4:A4/2 6:B4/2 ' + P0,
+        '0:B3/2 2:D4/2 4:F#4/2 6:B4/2 8:B3/2 10:D4/2 12:F#4/2 14:A4/2', '0:B3/2 2:E4/2 4:A4/4 8.2:E4/1.5 10:D4/0.9 11.3:E4/0.7 12.7:D4/2.1 15:D4/1.6']
+def st(y): return np.stack([y, y], 1)
+n8 = nb(12) - nb(4)
+a1 = orig[nb(20):nb(28)] + st(render(lead, LEAD8, BPM, 8, vel=0.6))[:n8]
+a2 = orig[nb(12):nb(20)] + st(render(lead, HARMB, BPM, 8, vel=0.6))[:n8]
+a3 = clean[nb(4):nb(12)] + st(layer(SOLO, TEN0 * 2))[:n8]
+for k, pre, mid, post in (('theme', orig[nb(16):nb(20)], a1, orig[nb(28):nb(32)]), ('harmB', orig[nb(8):nb(12)], a2, orig[nb(20):nb(24)]),
+                          ('solo', orig[nb(16):nb(20)], a3, orig[nb(4):nb(8)])):
+    print('more', k, 'loudness dB', round(db(mid), 1)); sf.write(f'{OUT}/rb10_more_{k}.wav', xf(xf(pre, mid), post), SR, subtype='FLOAT')

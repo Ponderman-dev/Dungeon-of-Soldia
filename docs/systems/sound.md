@@ -342,3 +342,10 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   = `imitate-sep.py` (scratch paths inside). NEXT if approved: into the game as track `rb10` (make-game-music.py from
   rb10_harm_full.wav, seconds 123.429), then the same for RPG 8 (its stems are bad: harmony over the untouched song
   needs only its lead transcription, no stems).
+- ROUND 15 (same board): user: 'we can still do more, like a solo, lead and more melody'. RULE THAT WORKS: build
+  from the SONG'S OWN material (harmony = LOVE; free tunes = NO three times). Three ideas (make-extensions.py ROUND
+  15): new:rb10_more_theme (the main tune, `LEAD8`, returns quietly over the long-note part, bars 20-27; song
+  untouched), new:rb10_more_harmB (third-below harmony on the second tune, bars 12-19, from the lead tracker; in the
+  G bars E takes B, not C#, to avoid the tritone), new:rb10_more_solo (the main tune decorated with chord notes,
+  REPLACES the melody on the `clean` backing + tenor). Needs `rb10_lead_track.json` (imitate-track.py) in the notes
+  dir. NEXT: the loved ones go into the long version (pass 2 / a pass 3), then into the game on the user's OK.

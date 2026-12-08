@@ -1,42 +1,37 @@
 # Handoff (phase H). Short on purpose: only the current state. Old sessions: `docs/handoff-archive.md` (search it).
 
-## START HERE (session 64): COHESION SHEET (heroes + enemies + bosses + minions are ALL PICKED, nothing is in the game yet)
+## START HERE (session 65): APPLY THE NEW ART + ANIMATION (all designs + cohesion are SETTLED, nothing is in the game yet)
 - BRANCH: `main` has EVERYTHING. Start the next branch from `main`. src/data is UNTOUCHED by the art work: all art
-  so far is proposal files in `docs/proposals/art-redraw/` (python + PIL; `X.py` writes `X.png` + `X-parts.json`).
-- THE PICKS (each file = parts in the GAME format, keyed by id / name):
-  10 HEROES = `cohesion-parts.json` (`cohesion.py`). REGULAR ENEMIES = `enemies1..5*.py` (the `b` / `c` files are
-  later rounds of the same batch: the newest file of a batch wins). 9 BOSSES = `bosses-final-parts.json`
-  (`bosses-final.py`; Vesh / Rask come out small: even out with `drawScale` when applying).
-  9 MINIONS = `minions-final-parts.json` (`minions-final.py`, keys = the ids in `src/data/minions.json`):
-  skeleton C, gargoyle C1, rat B, wisp D (ghost flame), imp C, mimic A, spirit_knight E (horned, NO eyes),
-  phoenix J2, shield_totem C3 (ribbons).
-- NEXT (user: 'handoff for cohesion sheet'): ONE COHESION SHEET with heroes + enemies + bosses + minions side by
-  side at GAME SIZE (same zoom, on the floor tiles), to check they match: sizes, outline colours, palette, shading.
-  List what looks off and ask; fix per the user's answer. Then an IN-GAME mock, then APPLY to the game.
-- OPEN POINTS to raise on the cohesion sheet: wisp pick was said as 'A' on a sheet with D / E / F (D assumed);
-  the knight's reshading got no comment; rat's tail / ear is a strong salmon-red (enemy rat is softer); minion
-  skeleton vs enemy skeletonArcher (same grey outline, green eyes mark the friendly one); imp red vs blink imp pink.
-- PARTS TO SPLIT ON APPLY: the game needs phoenix `body` + `wingL` (done), mimic `body` + `head` (done), skeleton /
-  imp / spirit_knight `weapon` (done). Minions are bigger than before: set `height` (spirit_knight is hero height).
-- THE METHOD THE USER WANTS: draw PIXEL BY PIXEL = a hand-written text grid, one palette letter per pixel, usually
-  the LEFT half mirrored. NEVER build a design from simple shapes (ellipses / rects / polys). Helpers:
-  `twins.rows_of(text)`, `twins.mirror(text)`, `twins.finish(g)`; one-sided things (weapon, tail, head in profile)
-  = a small grid laid over after mirroring. Sheets: `bosses1.big_sheet(out, S, title, json_name, Z, per, CW, RH)`.
-- HOW A ROUND GOES: one creature at a time; a sheet of 3-4 options sent with SendUserFile; the user answers with a
-  letter + one fix; 1-3 fix rounds; 'good, next'. Commit + push every round. Short replies.
-- USER TASTE: 'different designs' = genuinely different DRAWINGS of the same creature, not gimmick concepts and not
-  added details. No black outlines (outline = darker shade of the own colour; white ice = teal edge, see
-  `minions7b.py` EDGE swap). No cross / plus shapes. Not cute, not wacky. Nothing between the legs. A mask must not
-  read as lips. SHADING CLEAN: one solid shadow block on the far side of each mass + one light edge. Few accessories.
-  LEARNED IN SESSION 64 (minions): when 3 rounds miss, LOOK AT THE CURRENT IN-GAME SPRITE and redraw THAT (phoenix:
-  'looks like a flying snail' / 'a totem or a small bird, see how the current phoenix is'); plain blobs are rejected
-  (wisp round 1); the spirit knight must be hero-sized, on legs, with NO eyes (a dark empty visor).
-- IN-GAME MOCK (worked for heroes): copy index.html / package.json / src / public to the scratchpad, symlink
-  node_modules, merge the new parts over the JSON parts (`old.update(new)`: keeps idle / anims), vite on its own
-  port, Playwright: `__game.scene.start('Battle')` with `?floor=N`, screenshot after ~2.6 s.
-- STILL TO DO after the cohesion pass: APPLY (replace part x/y/w/h/anchor/art, keep idle / anims; check EVERY
-  animation clip in the Studio; `height` / `drawScale`; update docs/systems/art.md, which settles its outline KIV).
-  Style B 'moody crawler' is KIV (ask before using).
+  is proposal files in `docs/proposals/art-redraw/` (python + PIL; `X.py` writes `X.png` + `X-parts.json`).
+- THE FINAL ART (parts in the GAME format, keyed by id / name):
+  10 HEROES = `cohesion-parts.json`. 37 REGULAR ENEMIES = `enemies-shaded-parts.json` (`enemies-shading.py`: the
+  picked enemies + the minions' shading, shapes unchanged; per-enemy clean-up in its `OPT`). 9 BOSSES =
+  `bosses-final-parts.json` (keys are NAMES: map in `mock-apply.py` `BOSS`). 9 MINIONS = `minions-final-parts.json`
+  (skeleton = the enemy RISEN SKELETON design, user: 'one design only, use the enemy design').
+  Everything side by side: `cohesion-all.png` (`cohesion-all.py`). In the game: `in-game-all-*.png` (user: 'looks okay').
+- NEXT (user: 'handoff for animation'): APPLY the art to the game and make every ANIMATION work with the new parts.
+  ASK FIRST how they want to go (all at once or group by group; what 'animation' should cover: only fixing the
+  existing clips, or new / better ones). Small steps: heroes, then minions, enemies, bosses; show each in the game.
+- HOW TO APPLY: `mock-apply.py <repo> <game dir>` already does the merge (old part `.update(new)`: keeps idle / anims;
+  drops old parts the new art lacks (acolyte `weapon`); sets `height`; removes Brood Mother's `drawScale`). It was
+  only run on a scratch copy. New parts with no idle / anims yet: knight `shield`, rogue `offhand`, minion skeleton
+  `head`. Then check EVERY clip in the Studio (weapon grips / anchors moved), `height` / `drawScale` (spirit_knight is
+  hero height, ice_knight keeps 3.45?), effect anchors, update docs/systems/art.md (settles its outline KIV), tests.
+- FROST WARDEN (user saw it in the mock: 'two armor overlapping'): the game draws his 3 plates itself (`bossFx.js`
+  `platesFx`, old plate art) over the new body that has the plates painted in. Apply body = `frost5.warden()` (bare)
+  and put the new SHOULDER / CHEST drawings from `frost5.py` into `bossFx.js` (they must still break off).
+- SETTLED ON THE COHESION SHEET (session 65): Vesh / Rask sizes are OK as they are. Minions keep their picks; the
+  ENEMIES took the minions' shading (not the other way, and no shape changes). NOT ANSWERED (raise only if it comes
+  up): minion imp vs enemy fire imp are both red; friendly and enemy skeleton are now identical (only the bar colour
+  differs); wisp pick 'A' was taken as D; knight reshading; spider flat vs Brood Mother shaded.
+- IN-GAME MOCK RECIPE: copy index.html / package.json / src / public to the scratchpad, symlink node_modules
+  (`npm install` first), run `mock-apply.py`, vite on its own port, Playwright: set registry `squadIds` + `testJump`
+  ({floor, room: null, heroes: [{level, items, pages: [[], []]}]}), stop scenes, `scene.start('Battle')`,
+  `?lineup=a,b,c` for chosen enemies. Minion items: rat_cage, wisp_lantern, fire_imp_brazier, mimic_chest,
+  gargoyle_idol, spirit_knight_banner, phoenix_hatchling, shield_totem. Stills catch hit flashes: take a burst.
+- DRAWING RULES if anything is redrawn: PIXEL BY PIXEL text grids (`twins.rows_of / mirror / finish`), never simple
+  shapes; no black outlines; no cross shapes; not cute; SHADING CLEAN (one shadow block on the far side + one light
+  edge). Full taste notes: archive, 'session 64 handoff'. Style B 'moody crawler' is KIV (ask before using).
 
 ## PREVIOUS, STILL OPEN (session 60): ITEM / HEALING TUNING (continue), game page NOT republished yet
 - Version 0.2.2
@@ -71,6 +66,9 @@
   `music`).
 
 ## How we work with this user
+- SESSION 65 lessons (cohesion): a short answer can flip the direction ('make minions follow enemies' -> 'how bout the
+  other way around' -> 'dont change too drastically' -> 'just change shading?'): show a SMALL trial (3 sprites) first,
+  never redo a whole group on one sentence. They spot real bugs in mocks (Warden's double armour): look at stills hard.
 - SESSION 61 lessons (art): they dropped 'same characters, new style' for 'entirely different designs', one hero at
   a time. Round 1 too wild ('too different'), round 2 too close ('too samey'): aim between. They answer with a letter
   or number plus one fix; 'before is still better' = revert at once. A mock in the real battle screen settled colours.

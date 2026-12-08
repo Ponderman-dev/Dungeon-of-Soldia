@@ -19,6 +19,13 @@ D = '0123456789abcdefghijklmnopqrstuvwxyz'
 HEX = {'0x%06x' % v: k for k, v in pilot.PAL.items()}
 KEEP = {'0x%06x' % pilot.PAL[c] for c in 'kwe'}
 SHADOW_FROM = 0.64; LIGHT_TO = 0.45
+# HAND CLEAN-UP (user: 'clean the rough ones by hand'), per enemy:
+#   block=False  side-view creatures whose HEAD is on the right: no shadow block (it hid the face); the light runs along the back
+#   top=0        goblins: no light on top of the ears (it made bright stair steps); light on the left edge only
+#   light=False  tiny sprites: a light column + a shadow block was too busy on ~10 px
+OPT = dict(rat=dict(block=False, top=0.8), hound=dict(block=False, top=0.8), worm=dict(block=False, top=0.8),
+           boneRat=dict(block=False, light=False), goblin=dict(top=0), goblinArcher=dict(top=0), shaman=dict(top=0),
+           swarmling=dict(light=False), mushling=dict(light=False), spiderling=dict(light=False))
 
 
 def _mix(h, to, t):
@@ -36,7 +43,7 @@ def lighter(h):
     return '0x%06x' % pilot.PAL[l] if l and l != 'w' else _mix(h, (255, 250, 235), 0.3)
 
 
-def shade_part(p, light=True):
+def shade_part(p, light=True, block=True, top=0.3):
     a = p['art']; pal = list(a['palette']); g = [[None if c == '.' else pal[D.index(c)] for c in r] for r in a['rows']]
     H = len(g); W = len(g[0])
     xs = [x for r in g for x, c in enumerate(r) if c]; x0, x1 = min(xs), max(xs) + 1
@@ -49,8 +56,9 @@ def shade_part(p, light=True):
             c = g[y][x]
             if not c or c in KEEP or ring(x, y) or c in shadows: continue
             f = (x - x0 + 0.5) / (x1 - x0)
-            if f >= SHADOW_FROM: new[y][x] = darker(c)
-            elif light and f <= LIGHT_TO and (ring(x - 1, y) or (ring(x, y - 1) and ring(x - 1, y - 1) is not None and f <= 0.3)):
+            if f >= SHADOW_FROM:
+                if block: new[y][x] = darker(c)
+            elif light and ((f <= LIGHT_TO and ring(x - 1, y)) or (f <= top and ring(x, y - 1))):
                 new[y][x] = lighter(c)
     pal2 = []
     for r in new:
@@ -59,10 +67,10 @@ def shade_part(p, light=True):
     return dict(p, art=dict(a, palette=pal2, rows=[''.join('.' if c is None else D[pal2.index(c)] for c in r) for r in new]))
 
 
-def shade(parts): return {k: (shade_part(p) if k in ('body', 'head') else copy.deepcopy(p)) for k, p in parts.items()}
+def shade(parts, **o): return {k: (shade_part(p, **o) if k in ('body', 'head') else copy.deepcopy(p)) for k, p in parts.items()}
 
 
-NEW = {k: shade(v) for k, v in OLD.items()}
+NEW = {k: shade(v, **OPT.get(k, {})) for k, v in OLD.items()}
 
 
 def sheet(out, ids):

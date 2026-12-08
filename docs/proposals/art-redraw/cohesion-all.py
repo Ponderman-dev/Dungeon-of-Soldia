@@ -14,9 +14,7 @@ BOSS_IDS.update({'BROOD MOTHER': 'brood_mother', 'FROST WARDEN': 'frost_warden'}
 heroes = J('cohesion-parts.json')
 minions = J('minions-final-parts.json')
 bosses = J('bosses-final-parts.json')
-enemies = {}
-for n in '12345':
-    enemies.update(J('enemies%s-parts.json' % n))
+enemies = J('enemies-shaded-parts.json')   # the picked enemies with the minions' shading (enemies-shading.py)
 enemies = {k: enemies[k] for k in ENEMY_IDS if k in enemies}          # the game's own order
 MISSING = [k for k in ENEMY_IDS if k not in enemies and k not in BOSS_IDS.values()]
 HERO_NAMES = dict(bard='warden', necromancer='necromage')

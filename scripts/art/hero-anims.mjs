@@ -48,17 +48,17 @@ function common(o) {
     ] },
     // Two steps per loop: leaning in, the head nods, the arms swing against each other.
     walk: { length: W, keys: [
-      [0, 'ease', { L: o.walkLean, h: [3, 0, 0], w: [-o.armSwing, -0.5, 0], s: [0, 0.8, 0], o: [o.armSwing, 0.6, 0] }],
-      [W * 0.25, 'ease', { L: o.walkLean, b: [0, 0, -1], h: [-2, 0, -1.4], w: [0, 0, -1], s: [0, 0, -1], o: [0, 0, -1] }],
-      [W * 0.5, 'ease', { L: o.walkLean, h: [3, 0, 0], w: [o.armSwing, 0.5, 0], s: [0, -0.8, 0], o: [-o.armSwing, -0.6, 0] }],
-      [W * 0.75, 'ease', { L: o.walkLean, b: [0, 0, -1], h: [-2, 0, -1.4], w: [0, 0, -1], s: [0, 0, -1], o: [0, 0, -1] }],
-      [W, 'ease', { L: o.walkLean, h: [3, 0, 0], w: [-o.armSwing, -0.5, 0], s: [0, 0.8, 0], o: [o.armSwing, 0.6, 0] }],
+      [0, 'ease', { h: [3, 0, 0], w: [-o.armSwing, -0.5, 0], s: [0, 0.8, 0], o: [o.armSwing, 0.6, 0] }],
+      [W * 0.25, 'ease', { b: [0, 0, -1], h: [-2, 0, -1.4], w: [0, 0, -1], s: [0, 0, -1], o: [0, 0, -1] }],
+      [W * 0.5, 'ease', { h: [3, 0, 0], w: [o.armSwing, 0.5, 0], s: [0, -0.8, 0], o: [-o.armSwing, -0.6, 0] }],
+      [W * 0.75, 'ease', { b: [0, 0, -1], h: [-2, 0, -1.4], w: [0, 0, -1], s: [0, 0, -1], o: [0, 0, -1] }],
+      [W, 'ease', { h: [3, 0, 0], w: [-o.armSwing, -0.5, 0], s: [0, 0.8, 0], o: [o.armSwing, 0.6, 0] }],
     ] },
-    // A flinch: knocked back fast, the head whips, then it rocks forward and settles. Added on top of what it is doing.
+    // A flinch: knocked down into itself, the head jolts, then it springs back up. Added on top of what it is doing.
     hurt: { length: 260, keys: [
       [0, 'ease', REST],
-      [55, 'ease', { L: -8, X: -0.8, h: [-12, -0.5, 0], w: [-3, 0.5, -1], s: [10, 0, 0], o: [16, 0, 0] }],
-      [150, 'ease', { L: 3, h: [5, 0, 0], w: [6, 0, 0] }],
+      [55, 'ease', { C: 1.6, h: [-9, -0.6, 0], w: [-6, 0.6, 0], s: [8, -0.6, 0], o: [8, -0.6, 0] }],
+      [150, 'ease', { Y: -0.8, h: [4, 0.3, -0.3], w: [4, 0, -0.5] }],
       [260, 'ease', REST],
     ] },
     // Dizzy: swaying on its feet, the head lolls a beat behind, the weapon hangs low.
@@ -100,28 +100,32 @@ function tremble(from, to, pose, amount) {
   return keys;
 }
 
+// TOP-DOWN RULE (user, session 66: the first try 'fits a sidescroller'): the enemy is usually ABOVE or below the hero,
+// so attacks and skills never lean or lunge sideways (no L, no X). The hero stays upright: crouch, hop, weapon arc.
+// The scene itself moves the hero toward its target (melee step-in, skill jab / recoil / leap).
+
 // ---- KNIGHT: sword and shield. Heavy, planted; the shield leads his skill (Defense Bash). -------------------------
 function knight() {
-  const cocked = { C: 1.3, L: -6, h: [-4, 0, 0], w: [-20, -0.5, -5.5], s: [-6, 1.5, -2.5] };
+  const cocked = { C: 1.5, h: [-3, 0, 0], w: [-18, 0, -5.5], s: [0, 1, -2.5] };
   return {
-    ...common({ idleMs: 1800, walkMs: 440, sway: 5, walkLean: 4, armSwing: 9, cheer: -10 }),
-    // Sword back over the shoulder, a chop down through the target (the hit), the blade hangs low, back on guard.
-    attack: { length: 540, hitAt: 220, keys: [
+    ...common({ idleMs: 1800, walkMs: 440, sway: 5, armSwing: 9, cheer: -10 }),
+    // He dips with the sword lifted, chops it down as he rises (the hit), the blade hangs low, back on guard.
+    attack: { length: 520, hitAt: 220, keys: [
       [0, 'ease', REST],
-      [100, 'linear', { L: -5, C: 0.6, h: [-4, 0, 0], w: [-26, -0.5, -4], s: [-8, 0.5, 0] }],
-      [220, 'ease', { L: 9, X: 1.5, h: [6, 0, 0], w: [104, 2, 1], s: [8, -1, 0.5] }],
-      [320, 'ease', { L: 7, X: 1.2, h: [5, 0, 0], w: [114, 2, 1.2], s: [8, -1, 0.5] }],
-      [540, 'back', REST],
+      [100, 'linear', { C: 1, h: [-3, 0, 0], w: [-24, 0, -4], s: [0, 0, -0.5] }],
+      [220, 'ease', { Y: -1.5, h: [3, 0, 0], w: [88, 1, 0], s: [0, 0, -1] }],
+      [310, 'ease', { C: 0.8, h: [2, 0, 0], w: [96, 1, 0.5], s: [0, 0, 0.3] }],
+      [520, 'back', REST],
     ] },
-    // He sets his feet behind the raised shield, the sword drawn far back.
+    // He sinks low behind the raised shield, the sword held high.
     windup: { length: 500, keys: [[0, 'ease', REST], ...tremble(260, 500, cocked, 3)] },
-    // The shield punches forward with his whole weight, the sword follows through.
-    skillAttack: { length: 460, keys: [
-      [0, 'linear', cocked],
-      [90, 'ease', { Y: -2.5, L: 12, X: 2.5, h: [7, 0, 0], w: [95, 1, 0], s: [18, 5, -3] }],
-      [200, 'ease', { L: 13, X: 2.5, h: [7, 0, 0], w: [118, 2, 1], s: [20, 5.5, -2.5] }],
-      [300, 'ease', { L: 10, X: 2, h: [5, 0, 0], w: [118, 2, 1], s: [16, 4.5, -2] }],
-      [460, 'back', REST],
+    // He springs up, shield thrown high, and slams shield and sword down together.
+    skillAttack: { length: 480, keys: [
+      [0, 'ease', cocked],
+      [100, 'linear', { Y: -5, h: [-5, 0, -0.5], w: [-28, 0, -6], s: [-8, 1.5, -6] }],
+      [200, 'ease', { C: 1.8, h: [4, 0, 0], w: [100, 1.5, 0.5], s: [6, 2, 0.5] }],
+      [300, 'ease', { C: 1.2, h: [3, 0, 0], w: [104, 1.5, 0.8], s: [6, 2, 0.5] }],
+      [480, 'back', REST],
     ] },
     // Sword straight up like a banner, shield to his chest, then he stamps down.
     skillSupport: { length: 560, keys: [
@@ -134,26 +138,26 @@ function knight() {
   };
 }
 
-// ---- ARCHER: a bow. Light on her feet; every shot rocks her back. --------------------------------------------------
+// ---- ARCHER: a bow. Light on her feet; every shot bounces her. ------------------------------------------------------
 function archer() {
-  const drawn = { C: 1, L: -8, h: [-5, 0, 0], w: [2, -2.5, -1.5] };
+  const drawn = { C: 1.4, h: [-4, 0, 0], w: [-8, -1, -2.5] };
   return {
-    ...common({ idleMs: 1500, walkMs: 380, sway: 3, walkLean: 6, armSwing: 6, cheer: -8 }),
-    // The arrow is already loose: the bow snaps forward, she rocks back, then swings the bow down to nock the next.
-    attack: { length: 440, keys: [
-      [0, 'ease', { L: -5, h: [-4, 0, 0], w: [0, -2, -0.5] }],
-      [60, 'ease', { L: -7, X: -1, h: [-7, -0.3, 0], w: [12, 1.5, -0.5] }],
-      [190, 'ease', { L: -2, X: -0.5, h: [2, 0, 0], w: [18, 0.5, 0.8] }],
-      [440, 'ease', REST],
+    ...common({ idleMs: 1500, walkMs: 380, sway: 3, armSwing: 6, cheer: -8 }),
+    // The arrow is already loose: the bow kicks up, she drops with the recoil, then settles to nock the next.
+    attack: { length: 420, keys: [
+      [0, 'ease', { w: [-6, 0, -1.5] }],
+      [60, 'ease', { C: 1.2, h: [-4, 0, 0], w: [10, 0.5, -3] }],
+      [190, 'ease', { Y: -0.8, h: [2, 0, 0], w: [14, 0, 0.5] }],
+      [420, 'ease', REST],
     ] },
-    // She sinks low and draws the bow far back, aiming up.
+    // She sinks low, the bow lifted and drawn.
     windup: { length: 500, keys: [[0, 'ease', REST], ...tremble(280, 500, drawn, 2)] },
-    // The big shot kicks her a step back.
+    // The big shot throws her off her feet for a moment.
     skillAttack: { length: 460, keys: [
       [0, 'linear', drawn],
-      [60, 'ease', { L: 5, X: 1, h: [4, 0, 0], w: [14, 2.5, -1] }],
-      [170, 'ease', { L: -11, X: -2.5, Y: -1.5, h: [-9, -0.5, 0], w: [4, 0, -1] }],
-      [300, 'ease', { L: -4, X: -1, h: [2, 0, 0], w: [10, 0, 0.5] }],
+      [60, 'ease', { C: 2, h: [5, 0, 0], w: [16, 1, -4] }],
+      [170, 'ease', { Y: -3.5, h: [-7, 0, -0.5], w: [-6, 0, -3] }],
+      [300, 'ease', { C: 1, h: [3, 0, 0], w: [8, 0, 0.5] }],
       [460, 'ease', REST],
     ] },
     // A hop, the bow held high over her head.
@@ -168,24 +172,24 @@ function archer() {
 
 // ---- MAGE: a staff with an orb. He barely moves his feet: the staff does the work, and he floats when he casts. ----
 function mage() {
-  const gathering = { Y: -2, L: -4, h: [-6, 0, -0.3], w: [-6, 0.5, -5] };
+  const gathering = { Y: -2, h: [-5, 0, -0.3], w: [-8, 0.5, -5] };
   return {
-    ...common({ idleMs: 1900, walkMs: 460, sway: 4, walkLean: 3, armSwing: 5, cheer: -8 }),
-    // The bolt is away: the staff has jabbed forward, kicks back up, and comes to rest.
+    ...common({ idleMs: 1900, walkMs: 460, sway: 4, armSwing: 5, cheer: -8 }),
+    // The bolt is away: the staff has flicked up, snaps down, and comes to rest.
     attack: { length: 460, keys: [
-      [0, 'ease', { L: 3, w: [14, 1, 0] }],
-      [70, 'ease', { L: 6, X: 0.5, h: [4, 0, 0], w: [40, 3, -1] }],
-      [200, 'ease', { L: -3, h: [-3, 0, 0], w: [-4, 0, -2] }],
+      [0, 'ease', { w: [-8, 0, -3.5], h: [-3, 0, 0] }],
+      [70, 'ease', { C: 0.8, h: [3, 0, 0], w: [24, 1, -1] }],
+      [200, 'ease', { h: [-2, 0, 0], w: [-5, 0, -1.5] }],
       [460, 'ease', REST],
     ] },
-    // He lifts off the floor, the staff rising behind him as the spell gathers.
+    // He lifts off the floor, the staff rising as the spell gathers.
     windup: { length: 500, keys: [[0, 'ease', REST], ...tremble(260, 500, gathering, 4)] },
-    // He drops and whips the staff down at the enemy.
+    // He rises a little more, then drops and brings the staff down hard.
     skillAttack: { length: 480, keys: [
-      [0, 'linear', gathering],
-      [90, 'ease', { L: 11, X: 1.5, h: [7, 0, 0], w: [62, 3.5, 0] }],
-      [210, 'ease', { L: 9, X: 1.2, h: [5, 0, 0], w: [70, 3.5, 0.5] }],
-      [300, 'ease', { L: -3, h: [-3, 0, 0], w: [20, 1, 0] }],
+      [0, 'ease', gathering],
+      [90, 'linear', { Y: -3.5, h: [-7, 0, -0.5], w: [-14, 0.5, -6.5] }],
+      [190, 'ease', { C: 1.5, h: [5, 0, 0], w: [48, 1.5, 0] }],
+      [300, 'ease', { C: 0.8, h: [3, 0, 0], w: [40, 1.5, 0] }],
       [480, 'ease', REST],
     ] },
     // He rises higher, the staff straight up, and sinks back down slowly.

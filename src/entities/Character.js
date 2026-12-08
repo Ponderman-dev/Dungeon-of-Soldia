@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { CHAR_SCALE, SHOOT_MOTION, BLESS_MOTION } from '../config.js';
 import { partArt, artSize, partAnchor, artPixels, mixColor, artKey } from '../systems/pixelArt.js';
-import { samplePose } from '../systems/animClips.js';
+import { samplePose, addPose } from '../systems/animClips.js';
 import { iceColor, snapIce } from '../systems/statusFx.js';
 
 // A character built from separate parts (body, head, weapon...), described by JSON data.
@@ -14,7 +14,8 @@ import { iceColor, snapIce } from '../systems/statusFx.js';
 // KEYFRAME CLIPS (`def.anims`, made on the studio timeline) are added on top of that pose. Each action
 // uses its clip when the character has one, else the built-in motion: idle, attack (swing), windup /
 // skillAttack / skillSupport (skills), walk (while moving), hurt (when hit), death. Only the most
-// important clip running plays: death > hurt > action (attack, skill, victory) > stunned > walk > idle.
+// important clip running plays: death > action (attack, skill, victory) > stunned > walk > idle; the hurt
+// flinch is added on top of it.
 export default class Character extends Phaser.GameObjects.Container {
   constructor(scene, x, y, def) {
     super(scene, x, y);
@@ -130,8 +131,13 @@ export default class Character extends Phaser.GameObjects.Container {
     };
     if (this.deathAt !== null && A.death) return shot('death', this.deathAt, A.death.length, true);
     if (this.heldPose) return this.heldPose; // stuck inside an icicle (encase)
+    // The flinch is ADDED to whatever it is doing (a tank hit all the time still shows its swings).
     const hurt = A.hurt && shot('hurt', this.hurtAt, A.hurt.length, false);
-    if (hurt) return hurt;
+    return hurt ? addPose(this.basePose(now, shot), hurt) : this.basePose(now, shot);
+  }
+
+  basePose(now, shot) {
+    const A = this.anims;
     if (this.action) {
       const pose = shot(this.action.id, this.action.start, this.action.dur, this.action.hold);
       if (pose) return pose;
@@ -503,7 +509,7 @@ export default class Character extends Phaser.GameObjects.Container {
   // wherever the character stands (the old jab only played from its home spot).
   shoot() {
     const M = SHOOT_MOTION;
-    if (this.playClip('attack', M.up + M.back)) return;
+    if (this.playClip('attack', this.anims.attack ? this.anims.attack.length : 0)) return; // its own clip starts as the shot leaves
     this.stopAttack();
     const weapon = this.parts.weapon;
     const w = this.def.parts.weapon;

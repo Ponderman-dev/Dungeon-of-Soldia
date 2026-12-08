@@ -214,7 +214,8 @@ class StudioScene extends Phaser.Scene {
     if (tlShow) return; // the timeline decides what is shown
     if (name === 'arena') return this.arena();
     if (name === 'swing') {
-      const go = () => ch.active && anim === 'swing' && ch.swing(combat.attackTiming.hero.swingMs);
+      const shooter = ch.def.damageType && ch.def.damageType !== 'melee'; // shooters play their shot like the game does
+      const go = () => ch.active && anim === 'swing' && (shooter ? ch.shoot() : ch.swing(combat.attackTiming.hero.swingMs));
       go();
       this.loop = this.time.addEvent({ delay: 900, loop: true, callback: go });
     } else if (name === 'walk') {

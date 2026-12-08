@@ -1,5 +1,7 @@
 // Keyframe clips from the studio timeline: sampling, easing, hold, keys in order.
-import { sampleTrack, samplePose, setKey, tidyClip, easeValue } from '../../src/systems/animClips.js';
+import fs from 'node:fs';
+import { sampleTrack, samplePose, setKey, tidyClip, easeValue, addPose, CLIP_INFO, PROPS, EASES } from '../../src/systems/animClips.js';
+import { validLook } from '../../src/studio/validDesign.js';
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 
 const keys = [{ t: 0, v: 0, ease: 'linear' }, { t: 100, v: 10, ease: 'hold' }, { t: 200, v: 50 }];
@@ -41,3 +43,25 @@ ok('no weapon: no weapon tracks', !defaultClip('attack', { body: {} }).tracks.we
 
 ok('back overshoots then lands', easeValue('back', 0.8) > 1 && Math.abs(easeValue('back', 1) - 1) < 1e-9);
 ok('bounce lands on the next key', Math.abs(easeValue('bounce', 1) - 1) < 1e-9 && easeValue('bounce', 0) === 0);
+
+// The hurt flinch is added on top of the clip that is playing.
+const sum = addPose({ weapon: { x: 1, y: 2, angle: 30 } }, { weapon: { x: 1, y: 0, angle: -10 }, head: { x: 0, y: 0, angle: 5 } });
+ok('addPose adds part by part', sum.weapon.x === 2 && sum.weapon.y === 2 && sum.weapon.angle === 20 && sum.head.angle === 5);
+
+// The heroes' own clips (scripts/art/hero-anims.mjs): every track moves a part that exists, loops start where they
+// end, and the Studio accepts them.
+const heroDefs = JSON.parse(fs.readFileSync(new URL('../../src/data/heroes.json', import.meta.url), 'utf8')).filter((h) => h.anims);
+const bad = [];
+for (const h of heroDefs) for (const [id, clip] of Object.entries(h.anims)) {
+  if (!CLIP_INFO[id]) bad.push(`${h.id}.${id}: unknown clip`);
+  for (const [part, tracks] of Object.entries(clip.tracks)) {
+    if (!h.parts[part]) bad.push(`${h.id}.${id}: no part ${part}`);
+    for (const [prop, ks] of Object.entries(tracks)) {
+      if (!PROPS.includes(prop) || ks.some((k, i) => !EASES.includes(k.ease) || k.t > clip.length || (i && k.t <= ks[i - 1].t))) bad.push(`${h.id}.${id}.${part}.${prop}: bad keys`);
+      if (CLIP_INFO[id] && CLIP_INFO[id].loop && Math.abs(ks[0].v - ks[ks.length - 1].v) > 1e-9) bad.push(`${h.id}.${id}.${part}.${prop}: loop jumps`);
+    }
+  }
+  if (clip.hitAt && !(clip.hitAt > 0 && clip.hitAt < clip.length)) bad.push(`${h.id}.${id}: hitAt outside the clip`);
+}
+ok('hero clips: real parts, ordered keys, loops close', !bad.length, bad.slice(0, 5).join('; '));
+ok('hero clips pass the Studio check', heroDefs.every((h) => validLook({ height: h.height, parts: h.parts, anims: h.anims })));

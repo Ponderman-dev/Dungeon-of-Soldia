@@ -68,6 +68,16 @@ export function samplePose(clip, t) {
   return pose;
 }
 
+// Two poses added together (the hurt flinch on top of the clip that is playing).
+export function addPose(a, b) {
+  const out = { ...a };
+  for (const [part, o] of Object.entries(b)) {
+    const p = out[part];
+    out[part] = p ? { x: p.x + o.x, y: p.y + o.y, angle: p.angle + o.angle } : o;
+  }
+  return out;
+}
+
 // Puts a key at time t (replacing one already there) and keeps the keys in time order.
 export function setKey(keys, t, v, ease) {
   const i = keys.findIndex((k) => k.t === t);

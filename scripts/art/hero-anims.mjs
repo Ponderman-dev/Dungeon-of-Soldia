@@ -106,7 +106,7 @@ function tremble(from, to, pose, amount) {
 
 // ---- KNIGHT: sword and shield. Heavy, planted; the shield leads his skill (Defense Bash). -------------------------
 function knight() {
-  const cocked = { C: 1.5, h: [-3, 0, 0], w: [-18, 0, -5.5], s: [0, 1, -2.5] };
+  const braced = { C: 1.8, h: [-2, 0, 0], w: [16, 1, 1], s: [0, 4, -1.5] };
   return {
     ...common({ idleMs: 1800, walkMs: 440, sway: 5, armSwing: 9, cheer: -10 }),
     // He dips with the sword lifted, chops it down as he rises (the hit), the blade hangs low, back on guard.
@@ -117,19 +117,20 @@ function knight() {
       [310, 'ease', { C: 0.8, h: [2, 0, 0], w: [96, 1, 0.5], s: [0, 0, 0.3] }],
       [520, 'back', REST],
     ] },
-    // He sinks low behind the raised shield, the sword held high.
-    windup: { length: 500, keys: [[0, 'ease', REST], ...tremble(260, 500, cocked, 3)] },
-    // He springs up, shield thrown high, and slams shield and sword down together.
-    skillAttack: { length: 480, keys: [
-      [0, 'ease', cocked],
-      [100, 'linear', { Y: -5, h: [-5, 0, -0.5], w: [-28, 0, -6], s: [-8, 1.5, -6] }],
-      [200, 'ease', { C: 1.8, h: [4, 0, 0], w: [100, 1.5, 0.5], s: [6, 2, 0.5] }],
-      [300, 'ease', { C: 1.2, h: [3, 0, 0], w: [104, 1.5, 0.8], s: [6, 2, 0.5] }],
-      [480, 'back', REST],
+    // DEFENSE BASH (user: 'Knight skill is the shield bash'): the SHIELD does it, the sword stays out of the way.
+    // He sinks low and pulls the shield in front of his chest, sword lowered behind it.
+    windup: { length: 500, keys: [[0, 'ease', REST], ...tremble(260, 500, braced, 2)] },
+    // He drives up off his feet and punches the shield out, holds it there, then brings it back to his side.
+    skillAttack: { length: 500, keys: [
+      [0, 'linear', braced],
+      [90, 'ease', { Y: -3.5, h: [3, 0, 0], w: [22, 1, 1], s: [0, 5, -6.5] }],
+      [170, 'ease', { Y: -1, h: [2, 0, 0], w: [22, 1, 1], s: [0, 5, -5] }],
+      [300, 'ease', { C: 0.8, h: [1, 0, 0], w: [18, 1, 1], s: [0, 4.5, -3.5] }],
+      [500, 'back', REST],
     ] },
     // Sword straight up like a banner, shield to his chest, then he stamps down.
     skillSupport: { length: 560, keys: [
-      [0, 'ease', cocked],
+      [0, 'ease', braced],
       [150, 'ease', { Y: -3, h: [-7, 0, -0.5], w: [-4, 0.5, -6.5], s: [0, 2, -3] }],
       [330, 'ease', { C: 1, h: [2, 0, 0], w: [-4, 0.5, -6], s: [0, 2, -2.5] }],
       [420, 'ease', { h: [-3, 0, 0], w: [-4, 0.5, -5], s: [0, 1.5, -2] }],

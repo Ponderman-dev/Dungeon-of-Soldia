@@ -76,6 +76,12 @@ function grukk(art) {
   const B = art.body, pal = B.art.palette;
   const ox = B.x - B.w / 2, oy = B.y - B.h / 2;
   const g = grid(B.art.rows);
+  // THE CAPE (user: 'if you cut his hands you need to redo the cape: make it full to his chest'): the fur now runs
+  // down over his whole chest between the arms (it was only a collar), so the arms hang out from under it at the sides.
+  paint(g, 24, 9, '88888888888888888888000');
+  paint(g, 25, 9, '88808888888888088888000');
+  paint(g, 26, 9, '08888888088888888808000');
+  paint(g, 27, 9, '87888788878887888780707');
   const arm = (y, x, x0, x1) => y >= 24 && y <= 34 && x >= x0 && x <= x1 && '459'.includes(g[y][x]);
   const armLG = cut(g, (y, x) => arm(y, x, 3, 8));
   const armRG = cut(g, (y, x) => arm(y, x, 32, 38));
@@ -86,8 +92,11 @@ function grukk(art) {
   for (let y = 24; y <= 33; y++) { paint(g, y, 6, '444'); paint(g, y, 32, '444'); }
   const eyesShut = (h) => paint(h, 14, 16, '44      44'); // (a space = leave that pixel)
   const eyesRage = (h) => { paint(h, 13, 15, '3333    3333'); paint(h, 14, 15, '6226    6226'); return paint(h, 15, 16, '66      66'); };
-  const snarl = (h) => { paint(h, 18, 14, '55333333333354'); paint(h, 19, 14, '55323333332354'); return paint(h, 20, 14, '44444444444444'); };
-  const roar = (h) => { paint(h, 18, 14, '55333333333354'); paint(h, 19, 14, '55333666633354'); paint(h, 20, 14, '55323366332354'); return paint(h, 21, 14, '44444444444444'); };
+  // ONE mouth (user: 'it opens his mouth and then there is a second open mouth with black insides, super confusing'):
+  // the resting mouth is already top teeth over a dark line, so opening it = that SAME dark just gets taller and the
+  // bottom teeth show (roar: taller still, with the tongue). Same colours as the resting mouth, no black hole below it.
+  const snarl = (h) => { paint(h, 18, 14, '55777777777754'); paint(h, 19, 14, '55727277272754'); return paint(h, 20, 14, '44444444444444'); };
+  const roar = (h) => { paint(h, 18, 14, '55777777777754'); paint(h, 19, 14, '55777666677754'); paint(h, 20, 14, '55727277272754'); return paint(h, 21, 14, '44444444444444'); };
   const SHUT = 1, RAGE = 2, SNARL = 3, ROAR = 4, OUCH = 5, BREATH = 6;
   const faces = [eyesShut(copy(headG)), eyesRage(copy(headG)), snarl(eyesRage(copy(headG))), roar(eyesRage(copy(headG))), snarl(eyesShut(copy(headG))), snarl(copy(headG))];
   const W = art.weapon;
@@ -104,7 +113,10 @@ function grukk(art) {
     const r = (a * Math.PI) / 180;
     return { armR: [a, 0, lift], weapon: [w, -ARM * Math.sin(r), ARM * Math.cos(r) - ARM + lift] };
   };
-  const up = { head: [-6, 0, -2.5, ROAR], armL: [38, 0, -1], ...right(-150, 4, -1) }; // the cleaver high over his head
+  // BOTH hands bring the cleaver up over the middle of his head (user: 'bringing his hands up with the axe, so we
+  // have a clear view of when he is going for the skill'). `rise` 0..1 = how far up it is.
+  const overhead = (rise, face) => ({ head: [0, 0, 1.5 * rise, face], armL: [165 * rise, 5 * rise, -6 * rise], armR: [-165 * rise, -5 * rise, -6 * rise], weapon: [0, -15 * rise, -26.5 * rise] });
+  const up = overhead(1, ROAR);
   const both = { head: [0, 0, 2, ROAR], armL: [142, 0, -1], ...right(-150, 4, -1) }; // both arms thrown up
   const anims = {
     // Slow, heavy breathing: his arms rise and sink with it, he breathes out through his teeth, and he blinks.
@@ -163,19 +175,19 @@ function grukk(art) {
       [1400, 'bounce', { head: [11, 0, 5, OUCH], armL: [-6, 0, 2.5], armR: [8, 0, 2.5], weapon: [96, 6, 5] }],
       [1700, 'ease', { head: [12, 0, 5.5, SHUT], armL: [-6, 0, 2.5], armR: [8, 0, 2.5], weapon: [96, 6, 5] }],
     ] },
-    // CLEAVER CHARGE (1.2 s warning; user: 'his wind-up is bringing his axe up'): he hauls the cleaver up, slowly,
-    // all the way over his head, eyes burning, and it shakes there as he roars.
+    // CLEAVER CHARGE (1.2 s warning): both hands haul the cleaver up, slowly, until it stands straight over his
+    // head, eyes burning; it shakes there as he roars.
     windup_cleaver_charge: { length: 1200, keys: [
       [0, 'ease', REST],
-      [350, 'ease', { head: [-2, 0, -1, RAGE], armL: [14, 0, 0], ...right(-60, -10) }],
-      [700, 'ease', { head: [-5, 0, -2, SNARL], armL: [30, 0, -0.5], ...right(-125, -2, -0.5) }],
+      [300, 'ease', overhead(0.3, RAGE)],
+      [700, 'ease', overhead(0.85, SNARL)],
       ...tremble(850, 1200, up, 'weapon', 5, 4),
     ] },
-    // ...and the chop: arm and cleaver come down at once, held in a long snarl, then he hauls it back.
+    // ...and the chop: straight down the middle, blade first, with both arms; held in a long snarl, then hauled back.
     release_cleaver_charge: { length: 900, keys: [
       [0, 'linear', up],
-      [90, 'ease', { Y: -2, head: [6, 0, 2, ROAR], armL: [-16, 0, 1], ...right(24, 108, 1) }],
-      [450, 'ease', { head: [5, 0, 2, SNARL], armL: [-14, 0, 1], ...right(24, 112, 1.5) }],
+      [100, 'ease', { Y: -2, head: [0, 0, 3, ROAR], armL: [-24, 5, 2], armR: [24, -5, 2], weapon: [180, -15, 2] }],
+      [450, 'ease', { head: [0, 0, 2.5, SNARL], armL: [-22, 5, 2], armR: [22, -5, 2], weapon: [176, -15, 3] }],
       [900, 'ease', REST],
     ] },
     // QUAKE JUMP (0.8 s, the scene lifts him into the air): both arms thrown up, the cleaver over his head, roaring.

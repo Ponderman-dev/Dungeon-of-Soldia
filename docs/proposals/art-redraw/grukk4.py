@@ -4,7 +4,9 @@
 import sys
 from pilot import part, outline
 from bosses1 import big_sheet
-import grukk2, grukk3
+import pilot, grukk2, grukk3
+pilot.PAL['J'] = 0x9c2c38; pilot.FAM['J'] = pilot.FAM['M']          # soft lit red
+pilot.PAL['T'] = 0x4e1628; pilot.FAM['T'] = pilot.FAM['M']          # dark red (same as Morthul's lining)
 
 
 def shaded():
@@ -28,6 +30,9 @@ def shaded():
     put(block(26, 35, 23, 23) + block(24, 29, 24, 26), 'g', 'G')   # belly
     put(block(34, 36, 25, 32), 'g', 'G')                    # right arm
     put(block(4, 4, 25, 31), 'g', 'h')                      # one light edge on the near arm
+    put(block(32, 34, 33, 39), 'M', 'T')                    # red cloth: its right end in shadow
+    put(block(4, 7, 34, 34) + block(4, 4, 35, 38), 'M', 'J')                     # ... and a lit top corner on the near end
+    put(block(10, 14, 40, 41) + block(22, 26, 40, 41), 'U', 'u')   # boots: lit near half, dark sole and far half
     body = part(outline(g, coloured=True), left=p['x'] - w / 2 - 1, top=p['y'] - h / 2 - 1)
     return dict(body=body, weapon=grukk2.NEW['weapon'])
 

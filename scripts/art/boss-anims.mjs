@@ -100,12 +100,14 @@ function grukk(art) {
   const roar = (h) => { paint(h, 18, 14, '55777777777754'); paint(h, 19, 14, '55777666677754'); paint(h, 20, 14, '55727277272754'); return paint(h, 21, 14, '44444444444444'); };
   const SHUT = 1, RAGE = 2, SNARL = 3, ROAR = 4, OUCH = 5, BREATH = 6;
   const faces = [eyesShut(copy(headG)), eyesRage(copy(headG)), snarl(eyesRage(copy(headG))), roar(eyesRage(copy(headG))), snarl(eyesShut(copy(headG))), snarl(copy(headG))];
-  const W = art.weapon;
+  // A SHORT HANDLE (user: 'make the handle short'): the picked cleaver with the middle of its handle taken out.
+  const W0 = art.weapon, shortRows = [...W0.art.rows.slice(0, 18), W0.art.rows[24]];
+  const W = { ...W0, h: shortRows.length, art: { ...W0.art, rows: shortRows } };
   const HAND = [15, -8], ARM = 13; // his right hand, and how far it hangs under the shoulder
   // THE CLEAVER LIES SIDEWAYS in his fist at rest (user: 'put the axe sideways instead of standing up'): the picked
   // picture is turned a quarter (blade pointing out to his side) and the end of the handle sits in the fist.
   const side = Array.from({ length: W.w }, (_, y) => Array.from({ length: W.h }, (_, x) => W.art.rows[W.h - 1 - x][y]).join(''));
-  const SIDE = { ...W, w: W.h, h: W.w, art: { ...W.art, rows: side }, x: HAND[0] - 1.5 + W.h / 2, y: HAND[1] - 7 + W.w / 2, anchor: [1.5, 7] };
+  const SIDE = { ...W, w: W.h, h: W.w, art: { ...W.art, rows: side }, x: HAND[0] - 1 + W.h / 2, y: HAND[1] - 7 + W.w / 2, anchor: [1, 7] };
   const parts = {
     body: part(g, pal, ox, oy, [0, 0]),
     head: part(headG, pal, ox, oy, [0, oy + 17], faces),
@@ -125,6 +127,18 @@ function grukk(art) {
   // fist: right()), the other fist clenched low and held out from his body. Heavy, like a brute about to chop.
   const up = { Y: 1, head: [4, 0, 2.5, ROAR], armL: [30, 0, 0], ...high(-150, 24, -1) };
   const both = { Y: 1, head: [0, 0, 2, ROAR], armL: [34, 0, 0], ...high(-155, 12, -1) }; // the same, for the jump
+  // HE FALLS OVER: the whole of him (not the dropped cleaver) tipped `deg` degrees around his feet, on top of `pose`.
+  const fall = (deg, pose) => {
+    const r = (deg * Math.PI) / 180, out = { ...pose };
+    for (const [name, p] of Object.entries(parts)) {
+      if (name === 'weapon') continue;
+      const e = pose[name] || [0, 0, 0, 0];
+      const ax = p.x - p.w / 2 + p.anchor[0], ay = p.y - p.h / 2 + p.anchor[1];
+      const px = ax + (e[1] || 0), py = ay + (e[2] || 0);
+      out[name] = [(e[0] || 0) + deg, px * Math.cos(r) - py * Math.sin(r) - ax, px * Math.sin(r) + py * Math.cos(r) - ay, e[3] || 0];
+    }
+    return out;
+  };
   const anims = {
     // Slow, heavy breathing: his arms rise and sink with it, he breathes out through his teeth, and he blinks.
     idle: { length: 3200, keys: [
@@ -167,9 +181,9 @@ function grukk(art) {
       [1200, 'ease', { head: [-8, -0.5, 1, OUCH], armL: [-6, 0, 1], ...right(-6, 30, 1) }],
     ] },
     // DEATH (user: 'should be longer'): the killing blow rocks him back; he sways; one last roar with both arms up,
-    // shaking; then the arms fall, the cleaver drops out of his hand and his head sinks on his chest.
+    // shaking; then the arms fall, the cleaver drops out of his hand, his head sinks, and he FALLS OVER flat on his side (user).
     // (The scene's own white flash, squash and smoke come over the last 0.3 s.)
-    death: { length: 1700, keys: [
+    death: { length: 2200, keys: [
       [0, 'ease', REST],
       [110, 'ease', { head: [-9, -0.8, -2, OUCH], armL: [12, 0, -1], ...right(-14, 10, -1) }],
       [380, 'ease', { head: [7, 0.5, 1.5, OUCH], armL: [-6, 0, 1], ...right(6, 24, 1) }],
@@ -179,8 +193,14 @@ function grukk(art) {
       [960, 'ease', { head: [-8, -0.4, -2.6, ROAR], armL: [26, 0, -1], ...high(-143, -2, -1) }],
       [1060, 'ease', { head: [-5, 0.4, -2.2, ROAR], armL: [32, 0, -1], ...high(-150, 6, -1) }],
       [1160, 'ease', { head: [-7, 0, -2.5, ROAR], armL: [26, 0, -1], ...high(-140, 4, -1) }],
-      [1400, 'bounce', { head: [11, 0, 5, OUCH], armL: [-6, 0, 2.5], armR: [8, 0, 2.5], weapon: [6, 6, 5] }],
-      [1700, 'ease', { head: [12, 0, 5.5, SHUT], armL: [-6, 0, 2.5], armR: [8, 0, 2.5], weapon: [6, 6, 5] }],
+      [1380, 'bounce', { head: [11, 0, 5, OUCH], armL: [-6, 0, 2.5], armR: [8, 0, 2.5], weapon: [6, 6, 5] }],
+      [1500, 'linear', fall(-12, { Y: 0, head: [14, 0, 3, OUCH], armL: [20, 0, 0], armR: [-30, 0, 0], weapon: [6, 6, 5] })],
+      [1600, 'linear', fall(-40, { Y: -5, head: [14, 0, 3, OUCH], armL: [20, 0, 0], armR: [-30, 0, 0], weapon: [6, 6, 5] })],
+      [1700, 'linear', fall(-70, { Y: -11, head: [14, 0, 3, OUCH], armL: [20, 0, 0], armR: [-30, 0, 0], weapon: [6, 6, 5] })],
+      [1780, 'ease', fall(-90, { Y: -16, head: [14, 0, 3, OUCH], armL: [20, 0, 0], armR: [-30, 0, 0], weapon: [6, 6, 5] })],
+      [1860, 'ease', fall(-83, { Y: -17, head: [14, 0, 3, OUCH], armL: [20, 0, 0], armR: [-30, 0, 0], weapon: [6, 6, 5] })],
+      [1950, 'ease', fall(-90, { Y: -16, head: [14, 0, 3, OUCH], armL: [20, 0, 0], armR: [-30, 0, 0], weapon: [6, 6, 5] })],
+      [2200, 'ease', fall(-90, { Y: -16, head: [14, 0, 3, SHUT], armL: [20, 0, 0], armR: [-30, 0, 0], weapon: [6, 6, 5] })],
     ] },
     // CLEAVER CHARGE (1.2 s warning): both arms go up, the cleaver high in his right hand, eyes burning; it is up
     // early and shakes there for the rest of the warning, so the tell is easy to see.

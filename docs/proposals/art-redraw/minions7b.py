@@ -1,4 +1,5 @@
-# MINION REDRAW, ICE SPIRIT KNIGHT round 2 (user: 'needs to look a bit bigger, with legs'). Three knights on legs,
+# MINION REDRAW, ICE SPIRIT KNIGHT round 2 (user: 'needs to look a bit bigger, with legs'; then 'eyes not visible':
+# the visor is now a big dark block with 2x2 white eyes). Three knights on legs,
 # about as tall as a hero. Pale ice-teal. Pixel by pixel, left half mirrored. Parts: body + head + weapon.
 # python3 minions7b.py <out.png>
 import sys
@@ -36,10 +37,10 @@ D_HEAD = '''
 .zzzzz
 zzzzzz
 zzzzzz
-zzzzzz
 zNNNNN
-zNNwwN
-zzzzzn
+zNwwNN
+zNwwNN
+zNNNNN
 zzzzzn
 .zzzzn
 ..zzzn
@@ -64,10 +65,10 @@ w....z
 zw..zz
 zz.zzz
 .zzzzz
-.zzzzz
 .zNNNN
 .zNwwN
-.zzzzz
+.zNwwN
+.zNNNN
 ..zzzn
 ...zzn
 '''
@@ -90,10 +91,10 @@ F_HEAD = '''
 ....zw
 ...zzw
 ..zzzz
-.zzzzz
-.zzNNN
-.zNNww
-.zzNNN
+.zNNNN
+.zNwww
+.zNwww
+.zNNNN
 .zzzzz
 ..zzzz
 '''

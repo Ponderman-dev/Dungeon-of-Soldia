@@ -204,3 +204,19 @@ for k, extra in (('d2', None), ('d2h', HARM8)):
     y = layer(D2, TEN0 * 2) + (render(lead, extra, BPM, 8, vel=0.5) if extra else 0)
     mid = clean[nb(4):nb(12)] + st(y)[:n8]
     print('solo', k, 'loudness dB', round(db(mid), 1)); sf.write(f'{OUT}/rb10_solo_{k}.wav', xf(xf(orig[nb(16):nb(20)], mid), orig[nb(4):nb(8)]), SR, subtype='FLOAT')
+
+# ROUND 18: MIX-UP. The board letters its cards itself, 'pick' cards FIRST: in round 16 the user's 'D' was the MOTIF solo
+# (the answer figure), not the 4th solo (ornament) that round 17 reworked. (make-board11.py now tags every card 'new' so
+# the letters follow the order added, and titles carry no numbers of their own.)
+# MOTIF solo reworked for 'a bit out of tune, too fast, doesn't follow': ONE figure per bar instead of two, and the first
+# half of every bar is the song's own call + answer note (so it follows the tune); the figure sits where the song has
+# its own figure (second half), in the A bars it IS the song's phrase; second pass a third higher on Bm / G.
+M2 = ['0:B3/4 4:F#4/4 ' + PH(8, 'D4', 'F#4', 'E4', 'D4', 'B3'), '0:B3/4 4:A4/4 ' + P0,
+      '0:B3/4 4:F#4/4 ' + PH(8, 'D4', 'G4', 'F#4', 'D4', 'B3'), '0:B3/4 4:A4/4 ' + P0,
+      '0:B3/4 4:F#4/4 ' + PH(8, 'F#4', 'B4', 'A4', 'F#4', 'D4'), '0:B3/4 4:A4/4 ' + P0,
+      '0:B3/4 4:F#4/4 ' + PH(8, 'G4', 'B4', 'A4', 'G4', 'D4'), '0:B3/4 4:A4/4 ' + E11]
+H2 = ['4:D4/4', HARM[1]] * 3 + ['4:D4/4', '4:F#4/4 ' + HARM8[7].split(' ', 2)[2]]     # harmony under the song's own notes only
+for k, extra in (('motif2', None), ('motif2h', H2)):
+    y = layer(M2, TEN0 * 2) + (render(lead, extra, BPM, 8, vel=0.5) if extra else 0)
+    mid = clean[nb(4):nb(12)] + st(y)[:n8]
+    print('solo', k, 'loudness dB', round(db(mid), 1)); sf.write(f'{OUT}/rb10_solo_{k}.wav', xf(xf(orig[nb(16):nb(20)], mid), orig[nb(4):nb(8)]), SR, subtype='FLOAT')

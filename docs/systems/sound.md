@@ -360,3 +360,11 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   the song uses in that bar (Bm: A, A bars: B, G bars: G; no G# in Bm), the low B3 call untouched, no octave pops;
   `d2h` = D2 + the loved harmony (`HARM8`, vel 0.5). Ids new:rb10_solo_d2 / _d2h (+ the old ornament to compare).
   Still unjudged: rb10_more_theme, rb10_more_harmB.
+- ROUND 18 (same board): LETTER MIX-UP (user: 'I don't think I picked the flick one'). The board template letters the
+  cards itself and sorts 'pick' cards FIRST, so round 16's 'D' = the MOTIF solo, not the 4th solo; round 17 reworked
+  the wrong one (D2 kept in the script, unused). RULE: tag every card 'new' (letters = the order added), no numbers
+  or letters in titles, and name cards by the page's letters in chat. Also: round 13's 'A' was confirmed by the user
+  in words ('a:harmony'), so the harmony LOVE stands. Reworked motif solo `M2` (one figure per bar, first half of
+  each bar = the song's own call + answer, second pass a third higher on Bm / G) + `motif2h` with harmony under the
+  song's own notes. Page order: A motif2, B motif2h, C old motif, D main tune returns, E harmony on the second tune,
+  F original.

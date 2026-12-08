@@ -16,3 +16,4 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   A boss's own statuses on itself (Vharox grounded) are never blocked. Test: `boss-breakfree.test.mjs`.
   Bot (bosscheck 2 40): Brood Mother squad wins 53% -> 45%.
 - BOSS ANIMATION (session 66): bosses are being rebuilt as moving parts + pixel pictures with a clip per move (`windup_<id>` / `release_<id>`); Grukk is done as the trial. Details: docs/systems/art.md 'BOSSES: PARTS + PIXEL ANIMATION'.
+- Brood Mother (session 66): new art in parts + move clips, no `drawScale` any more (art.md 'BROOD MOTHER built').

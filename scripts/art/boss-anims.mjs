@@ -235,15 +235,158 @@ function grukk(art) {
   return { parts, anims };
 }
 
-const BOSSES = { grukk: ['GRUKK', grukk] };
+// ---- THE BROOD MOTHER -----------------------------------------------------------------------------------------------
+// Parts: abdomen (the big back, its markings can GLOW = picture 1), head (eyes + fangs are pixel pictures), three
+// walking legs a side (legAL..legCR, hinged where they meet the body) and the two short front legs (pedL / pedR).
+// Head pictures: 1 eyes shut, 2 red eyes, 3 red eyes + fangs spread open, 4 eyes shut + fangs open (hurt, dying).
+// Leg poses are written once for both sides as [splay, x, y]: splay + = the foot swings OUT from her, - = curls IN.
+function broodMother(art) {
+  const B = art.body, pal = B.art.palette, W = B.w - 1;
+  const ox = B.x - B.w / 2, oy = B.y - B.h / 2;
+  const g = grid(B.art.rows);
+  const edge = (y) => (y <= 18 ? 18 : y <= 21 ? 19 : y <= 23 ? 20 : y === 24 ? 21 : y === 25 ? 20 : y === 26 ? 22 : 23);
+  const isBody = (y, m) => y <= 27 && m >= edge(y);
+  const isPed = (y, m) => y >= 33 && ((m >= 22 && m <= 24 && !(y === 33 && m === 24)) || (m === 25 && (y === 40 || y === 41)));
+  const isHead = (y, m) => y >= 28 && m >= 23 && !isPed(y, m);
+  const isA = (y, m) => y >= 12 && ((y <= 18 && m <= 17) || (y >= 19 && m < 11 - (y - 19) * 0.2));
+  const isB = (y, m) => y >= 19 && !isA(y, m) && (y <= 25 ? !isBody(y, m) : m < 16.5 - (y - 27) * 0.15);
+  const isC = (y, m) => y >= 26 && !isA(y, m) && !isB(y, m) && !isBody(y, m) && !isHead(y, m) && !isPed(y, m);
+  const side = (test, left) => cut(g, (y, x) => (left ? x <= 32 : x > 32) && test(y, left ? x : W - x));
+  const G = {};
+  for (const [n, test] of [['ped', isPed], ['legA', isA], ['legB', isB], ['legC', isC]]) { G[n + 'L'] = side(test, true); G[n + 'R'] = side(test, false); }
+  const headG = cut(g, (y, x) => isHead(y, Math.min(x, W - x)));
+  // What was hidden: her back carries on a little behind the head (seen when the head dips).
+  paint(g, 28, 27, '77222222277'); paint(g, 29, 28, '772222277'); paint(g, 30, 29, '7777777');
+  const swap = (h, map) => h.map((r) => r.map((c) => map[c] || c));
+  const open = (h) => {
+    for (let y = 41; y <= 45; y++) paint(h, y, 26, '.............');
+    paint(h, 41, 26, '09a0555550a90'); paint(h, 42, 26, 'a99a.444.a99a'); paint(h, 43, 26, '.a99a...a99a.'); paint(h, 44, 26, '..a9a...a9a..');
+    return paint(h, 45, 26, '...a.....a...');
+  };
+  const SHUT = 1, RAGE = 2, OPEN = 3, OUCH = 4, GLOW = 1;
+  const faces = [swap(copy(headG), { 8: '7' }), swap(copy(headG), { 8: '6' }), open(swap(copy(headG), { 8: '6' })), open(swap(copy(headG), { 8: '7' }))];
+  const glow = copy(g);
+  for (let y = 8; y <= 17; y++) glow[y] = glow[y].map((c) => ({ 4: '5', 5: '6', 6: '8' }[c] || c));
+  const hip = { legA: [17, 17], legB: [19, 21], legC: [22, 28], ped: [23, 34] };
+  const parts = {};
+  for (const n of ['legA', 'legB', 'legC']) {
+    parts[n + 'L'] = part(G[n + 'L'], pal, ox, oy, [ox + hip[n][0] + 0.5, oy + hip[n][1] + 0.5]);
+    parts[n + 'R'] = part(G[n + 'R'], pal, ox, oy, [ox + W - hip[n][0] + 0.5, oy + hip[n][1] + 0.5]);
+  }
+  parts.abdomen = part(g, pal, ox, oy, [0, oy + 28], [glow]);
+  parts.head = part(headG, pal, ox, oy, [0, oy + 28], faces);
+  parts.pedL = part(G.pedL, pal, ox, oy, [ox + hip.ped[0] + 0.5, oy + hip.ped[1] + 0.5]);
+  parts.pedR = part(G.pedR, pal, ox, oy, [ox + W - hip.ped[0] + 0.5, oy + hip.ped[1] + 0.5]);
+  // A pose for both sides at once: { ab, head, A, B, C, ped } (+ AL / AR ... for one side only), Y = all of her.
+  const P = (p) => {
+    const out = { Y: p.Y || 0, abdomen: p.ab, head: p.head };
+    for (const [k, n] of [['A', 'legA'], ['B', 'legB'], ['C', 'legC'], ['ped', 'ped']]) {
+      const l = p[k + 'L'] || p[k] || [0, 0, 0], r = p[k + 'R'] || p[k] || [0, 0, 0];
+      out[n + 'L'] = [l[0], l[1] || 0, l[2] || 0];
+      out[n + 'R'] = [-r[0], -(r[1] || 0), r[2] || 0];
+    }
+    for (const k of Object.keys(out)) if (out[k] === undefined) delete out[k];
+    return out;
+  };
+  const step = (a, b) => P({ ab: [a ? 1.5 : -1.5, 0, 0], AL: a, BL: b, CL: a, AR: b, BR: a, CR: b, pedL: [a[0] / 2, 0, a[2] / 2], pedR: [b[0] / 2, 0, b[2] / 2] });
+  const UPLEG = [6, 0, -2.5], DOWNLEG = [-5, 0, 0];
+  const eggs = P({ ab: [0, 0, -4, GLOW], head: [0, 0, 1, RAGE], A: [7], B: [6], C: [5], ped: [4] });
+  const spit = P({ ab: [0, 0, -2, GLOW], head: [0, 0, -4, OPEN], A: [3], B: [3], C: [9, 0, -2], ped: [36, 0, -3] });
+  const webs = P({ ab: [0, 0, -5, GLOW], head: [0, 0, 1, RAGE], A: [16, 0, -4], B: [12, 0, -2], C: [6], ped: [10] });
+  const curled = (face) => P({ Y: 1, ab: [0, 0, 3], head: [0, 0, 3, face], A: [-30, 3, 1], B: [-34, 3, 1], C: [-36, 2, 1], ped: [-45, 1, 1] });
+  const anims = {
+    // She breathes: the back rises and sinks, the legs flex in turn, the front legs feel about, and she blinks.
+    idle: { length: 2400, keys: [
+      [0, 'ease', REST],
+      [600, 'ease', P({ ab: [0, 0, -1.2], head: [0, 0, 0.5], A: [2, 0, -0.5], B: [-1.5], C: [1.5], ped: [4, 0, -0.5] })],
+      [1200, 'ease', P({ ab: [0, 0, 0], head: [0, 0, 0], ped: [-3] })],
+      [1500, 'ease', P({ ab: [0, 0, -0.6], head: [0, 0, 0.3, SHUT], A: [-1], B: [1.5], C: [-1], ped: [-1] })],
+      [1620, 'ease', P({ ab: [0, 0, -0.8], head: [0, 0, 0.4], A: [-1.5], B: [2], C: [-1.5], ped: [2] })],
+      [1800, 'ease', P({ ab: [0, 0, -1.2], head: [0, 0, 0.5], A: [-2], B: [2.5, 0, -0.5], C: [-1.5], ped: [5, 0, -0.5] })],
+      [2400, 'ease', REST],
+    ] },
+    // A fast scuttle: the legs lift and swing in two alternating sets, the back waddles.
+    walk: { length: 320, keys: [
+      [0, 'ease', step(UPLEG, DOWNLEG)],
+      [160, 'ease', step(DOWNLEG, UPLEG)],
+      [320, 'ease', step(UPLEG, DOWNLEG)],
+    ] },
+    // The bite: she rears (head up, fangs wide, front legs spread) and drives the fangs down.
+    attack: { length: 560, hitAt: 220, keys: [
+      [0, 'ease', REST],
+      [120, 'linear', P({ ab: [0, 0, 2], head: [0, 0, -3, OPEN], A: [4], B: [4], C: [10, 0, -2], ped: [32, 0, -3] })],
+      [220, 'ease', P({ Y: 1, ab: [0, 0, -2], head: [0, 0, 3.5, RAGE], A: [-2], B: [-3], C: [-8, 0, 1], ped: [-18, 0, 3] })],
+      [340, 'ease', P({ Y: 1, ab: [0, 0, -1.5], head: [0, 0, 3, RAGE], A: [-2], B: [-3], C: [-7, 0, 1], ped: [-16, 0, 3] })],
+      [560, 'back', REST],
+    ] },
+    // Hit: every leg flinches in, the back jolts up, eyes shut.
+    hurt: { length: 260, keys: [
+      [0, 'ease', REST],
+      [60, 'ease', P({ ab: [0, 0, -2.5], head: [0, 0, 1.5, SHUT], A: [-7], B: [-8], C: [-7], ped: [-12] })],
+      [160, 'ease', P({ ab: [0, 0, 0.5], head: [0, 0, 0, SHUT], A: [3], B: [3], C: [2], ped: [4] })],
+      [260, 'ease', REST],
+    ] },
+    // Stunned: sagged low, legs splayed and wobbling, eyes shut.
+    stunned: { length: 1200, keys: [
+      [0, 'ease', P({ Y: 2, ab: [-2, 0, 1], head: [4, 0, 1, SHUT], A: [9], B: [7], C: [9], ped: [12] })],
+      [600, 'ease', P({ Y: 2, ab: [2, 0, 1], head: [-4, 0, 1, SHUT], A: [6], B: [10], C: [6], ped: [-4] })],
+      [1200, 'ease', P({ Y: 2, ab: [-2, 0, 1], head: [4, 0, 1, SHUT], A: [9], B: [7], C: [9], ped: [12] })],
+    ] },
+    // DEATH: she recoils, rears up in a last shriek with her legs thrashing, then the legs CURL in under her like a
+    // dead spider and she drops. (The scene's flash, squash and smoke come over the last 0.3 s.)
+    death: { length: 2200, keys: [
+      [0, 'ease', REST],
+      [120, 'ease', P({ ab: [0, 0, -3], head: [0, 0, -2, OUCH], A: [10], B: [9], C: [10], ped: [20, 0, -2] })],
+      [380, 'ease', P({ ab: [0, 0, 1], head: [0, 0, 1, OUCH], A: [-4], B: [-4], C: [-4], ped: [-8] })],
+      [600, 'ease', P({ ab: [0, 0, 2], head: [0, 0, -4, OPEN], AL: [14, 0, -3], AR: [4], BL: [3], BR: [13, 0, -3], C: [14, 0, -3], ped: [40, 0, -4] })],
+      [760, 'ease', P({ ab: [2, 0, 2], head: [0, 0, -4, OPEN], AL: [3], AR: [15, 0, -3], BL: [13, 0, -3], BR: [3], C: [9, 0, -2], ped: [30, 0, -3] })],
+      [920, 'ease', P({ ab: [-2, 0, 2], head: [0, 0, -4, OPEN], AL: [14, 0, -3], AR: [4], BL: [3], BR: [13, 0, -3], C: [14, 0, -3], ped: [40, 0, -4] })],
+      [1080, 'ease', P({ ab: [2, 0, 2], head: [0, 0, -4, OPEN], AL: [3], AR: [15, 0, -3], BL: [13, 0, -3], BR: [3], C: [9, 0, -2], ped: [30, 0, -3] })],
+      [1300, 'ease', P({ Y: 1, ab: [0, 0, 1], head: [0, 0, 1, OUCH], A: [-10], B: [-12], C: [-14], ped: [-20] })],
+      [1700, 'bounce', curled(OUCH)],
+      [2200, 'ease', curled(SHUT)],
+    ] },
+    // LAY EGGS (0.6 s): her back swells up and shakes, markings glowing, legs braced wide...
+    windup_lay_eggs: { length: 600, keys: [[0, 'ease', REST], ...tremble(250, 600, eggs, 'abdomen', 2.5, 6)] },
+    // ...and it drops with a squelch as the egg sacs appear.
+    release_lay_eggs: { length: 500, keys: [
+      [0, 'linear', eggs],
+      [100, 'ease', P({ Y: 1, ab: [0, 0, 3, GLOW], head: [0, 0, 1, RAGE], A: [-4], B: [-4], C: [-3] })],
+      [260, 'ease', P({ ab: [0, 0, -1], head: [0, 0, 0] })],
+      [500, 'ease', REST],
+    ] },
+    // WEB SPIT (0.8 s): she rears her head right back, fangs wide, front legs spread, and it shakes...
+    windup_web_spit: { length: 800, keys: [[0, 'ease', REST], ...tremble(260, 800, spit, 'head', 3, 6)] },
+    // ...then the head snaps forward as the web flies.
+    release_web_spit: { length: 500, keys: [
+      [0, 'linear', spit],
+      [90, 'ease', P({ ab: [0, 0, -3], head: [0, 0, 4, OPEN], C: [-4], ped: [-10, 0, 2] })],
+      [300, 'ease', P({ ab: [0, 0, -1], head: [0, 0, 2, RAGE], ped: [-4, 0, 1] })],
+      [500, 'ease', REST],
+    ] },
+    // STICKY WEBS (0.8 s): she lifts her big outer legs high and wide, her back up and shaking...
+    windup_sticky_webs: { length: 800, keys: [[0, 'ease', REST], ...tremble(280, 800, webs, 'abdomen', 2.5, 6)] },
+    // ...and stamps them down, fangs open.
+    release_sticky_webs: { length: 600, keys: [
+      [0, 'linear', webs],
+      [100, 'ease', P({ Y: 2, ab: [0, 0, 2, GLOW], head: [0, 0, 3, OPEN], A: [-6, 0, 2], B: [-5, 0, 2], C: [-4, 0, 1], ped: [-6] })],
+      [300, 'ease', P({ Y: 1, ab: [0, 0, 1], head: [0, 0, 2, RAGE], A: [-3, 0, 1], B: [-3, 0, 1], C: [-2] })],
+      [600, 'ease', REST],
+    ] },
+  };
+  return { parts, anims };
+}
+
+const BOSSES = { grukk: ['GRUKK', grukk], brood_mother: ['BROOD MOTHER', broodMother, (def) => { delete def.drawScale; }] };
 
 const art = JSON.parse(fs.readFileSync(ART, 'utf8'));
 const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(BOSSES);
 for (const id of ids) {
-  const [name, make] = BOSSES[id];
+  const [name, make, after] = BOSSES[id];
   const { parts, anims } = make(art[name]);
   const def = data[id];
+  if (after) after(def); // (the new picture is bigger: no `drawScale` any more)
   def.parts = parts;
   def.height = Math.round(-Math.min(...Object.values(parts).map((p) => p.y - p.h / 2)));
   def.anims = Object.fromEntries(Object.entries(anims).map(([clip, c]) => [clip, build(parts, c)]));

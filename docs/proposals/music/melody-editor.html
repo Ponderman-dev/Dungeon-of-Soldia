@@ -28,7 +28,8 @@
   button.big.stop { background: var(--hot); border-color: var(--hot); }
   #how { color: var(--dim); margin: 0 0 8px; font-size: 12px; }
   #how b { color: var(--ink); font-weight: 600; }
-  #wrap { overflow-x: auto; margin: 0 0 8px; }
+  #wrap { overflow-x: auto; margin: 0 0 8px; position: relative; }
+  #wrap select { position: absolute; font-size: 11px; padding: 0 2px; min-height: 0; height: 18px; background: #14121a; }
   canvas { display: block; touch-action: none; user-select: none; }
   #status { font-size: 12px; color: var(--dim); }
   #status.ok { color: var(--ok); } #status.bad { color: var(--hot); }
@@ -50,19 +51,19 @@
     <button data-pre="tune">song's tune</button><button data-pre="harmony">harmony</button><button data-pre="solo">solo</button><button data-pre="empty">empty</button><button data-pre="saved" id="presaved" hidden>my saved one</button></div>
   <div class="grp"><span class="lbl">Length</span>
     <button data-bars="4">4 bars</button><button data-bars="8" class="on">8 bars</button><button data-bars="16">16 bars</button></div>
-  <div class="grp"><span class="lbl">Tuning guide</span>
+  <div class="grp"><span class="lbl">Guide for all bars</span>
     <select id="guidesel">
-      <option value="chord">Chord notes (safest, changes each bar)</option>
-      <option value="penta">Easy solo notes (B D E F# A, fit every bar)</option>
-      <option value="scale">All notes of the key (B minor)</option>
-      <option value="tune">Notes the song's own tune uses</option>
-      <option value="off">Off</option>
+      <option value="song">The song's chord</option>
+      <option value="penta">Easy solo notes</option>
+      <option value="scale">All notes of the key</option>
+      <option value="tune">The song's tune notes</option>
+      <option value="off">No guide</option>
     </select></div>
   <span id="status">Loading…</span>
 </div>
 <p id="how"><b>Click</b> an empty square = new note (keep holding and pull right to make it longer) · <b>Drag</b> a note = move it · <b>Drag its right end</b> = longer / shorter · <b>Double-click</b> a note = delete · <b>Click a bar number</b> = play from there · <b>Space</b> = play / stop · <b>⌘Z</b> = undo</p>
 <div id="wrap"><canvas id="grid"></canvas></div>
-<p class="legend" id="legend"></p>
+<p class="legend">Each bar has its own guide: pick it in the small box on top of the bar.<span class="sw" style="background:#2c4a3c"></span><b>green</b> = notes that fit the guide you picked<span class="sw" style="background:#4a2830"></span><b>red</b> = sounds wrong against the song in that bar (G in the A bars, G# in the G bars)</p>
 <details>
   <summary>Tuning guide</summary>
   <ul>
@@ -79,22 +80,17 @@
 const DATA = /*DATA*/;
 const ROWS = [76, 74, 73, 71, 69, 68, 67, 66, 64, 62, 61, 59];           // E5 .. B3: the song's scale (G and G# both, as the song uses both)
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-const CHORD = { Bm: [11, 2, 6], A: [9, 1, 4], G: [7, 11, 2] }, CLASH = { Bm: [], A: [7], G: [8] };   // tuning guide: safe notes (green) / wrong notes (red) per bar
+const CHORD = { Bm: [11, 2, 6], D: [2, 6, 9], Em: [4, 7, 11], 'F#m': [6, 9, 1], G: [7, 11, 2], A: [9, 1, 4] }, CLASH = { Bm: [], A: [7], G: [8] };   // tuning guide: safe notes (green) / wrong notes (red) per bar
 const PENTA = [11, 2, 4, 6, 9];                                           // B minor pentatonic: fits every bar
 const TUNEPC = Array.from({ length: DATA.bars }, (_, b) => new Set(DATA.presets.tune.filter((n) => Math.floor(n[0] / 16) === b).map((n) => n[2] % 12)));   // what the song's own tune plays in each bar
-const LEGEND = {
-  chord: '<b>green</b> = the notes of that bar\'s chord: safest, best for long notes and notes on the beat. Plain = passing notes, keep them short.',
-  penta: '<b>green</b> = the five easy solo notes (B, D, E, F#, A). They fit every bar, so you can play them anywhere.',
-  scale: '<b>green</b> = every note of the key (B minor) that fits that bar.',
-  tune: '<b>green</b> = the notes the song\'s own tune plays in that bar. Stay on these to sound like the song.',
-  off: 'Guide colours are off.',
-};
 const name = (m) => NAMES[m % 12] + (Math.floor(m / 12) - 1);
 const S16 = 60 / DATA.bpm / 4, BACK = DATA.bars * 16;                  // BACK = the backing's own length (8 bars); a longer timeline plays it again
-let bars = DATA.bars, STEPS = bars * 16, LOOP = STEPS * S16, SYS = bars / 4, guide = 'chord';   // timeline length (4 / 8 / 16 bars) + guide colours on / off
+let bars = DATA.bars, STEPS = bars * 16, LOOP = STEPS * S16, SYS = bars / 4;
+const barGuide = Array(16).fill('song');                                  // the tuning guide of EACH bar (the dropdown on top of the bar)   // timeline length (4 / 8 / 16 bars) + guide colours on / off
 // the grid: SYS rows of BPS bars each, filling the width (NO sideways scroll); every row has its own bar ruler + note names
 const NEWLEN = 2;                                                         // a new note is ALWAYS 2 squares (user: no hover shadow, no 'last length')
-const BPS = 4, SPS = BPS * 16, KW = 40, RUL = 20, RH = 24, GAP = 12, SYSH = RUL + ROWS.length * RH;
+let BPS = 4, SPS = BPS * 16;                                              // bars per row: 4 in a wide window, 2 in a narrow one (set in layout)
+const KW = 40, RUL = 22, RH = 24, GAP = 12, SYSH = RUL + ROWS.length * RH;
 let CW = 18, W = 0;
 function preset(k) {                                                      // a preset fills the whole timeline (the 8-bar line again for bars 9-16)
   const out = [];
@@ -108,13 +104,26 @@ let ctx = null, buffers = {}, src = null, gains = {}, master = null, t0 = 0, pla
 // ---------- drawing ----------
 const cv = document.getElementById('grid'), g = cv.getContext('2d'), wrap = document.getElementById('wrap');
 const dpr = Math.min(2, window.devicePixelRatio || 1);
+function placeSelects() {                                                 // one small dropdown on top of every bar: that bar's tuning guide
+  wrap.querySelectorAll('select').forEach((x) => x.remove());
+  for (let bar = 0; bar < bars; bar++) {
+    const ch = DATA.chords[bar % DATA.chords.length], el = document.createElement('select'), i = Math.floor(bar / BPS), b = bar % BPS;
+    const opts = [['song', `${ch} chord (the song's)`]].concat(Object.keys(CHORD).filter((k) => k !== ch).map((k) => [k, `${k} chord`]),
+      [['penta', 'Easy solo notes'], ['scale', 'All notes of the key'], ['tune', "The song's tune notes"], ['off', 'No guide']]);
+    el.innerHTML = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); el.value = barGuide[bar]; el.title = `Tuning guide for bar ${bar + 1}`;
+    el.style.left = KW + b * 16 * CW + 68 + 'px'; el.style.top = sysY(i) + 2 + 'px'; el.style.width = Math.max(60, Math.min(170, 16 * CW - 76)) + 'px';
+    el.onchange = () => { barGuide[bar] = el.value; el.blur(); draw(); };
+    wrap.appendChild(el);
+  }
+}
 function layout() {
-  W = Math.max(700, wrap.clientWidth); CW = (W - KW) / SPS; const H = SYS * SYSH + (SYS - 1) * GAP;
+  W = Math.max(420, wrap.clientWidth); BPS = W < 1000 ? 2 : 4; SPS = BPS * 16; SYS = Math.ceil(bars / BPS); CW = (W - KW) / SPS; const H = SYS * SYSH + (SYS - 1) * GAP;
+  placeSelects();
   cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); draw();
 }
 const sysY = (i) => i * (SYSH + GAP);
 function draw() {
-  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, SYS * SYSH + SYS * GAP); g.textBaseline = 'middle';
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, SYS * (SYSH + GAP)); g.textBaseline = 'middle';
   for (let i = 0; i < SYS; i++) {
     const y0 = sysY(i), gy = y0 + RUL, gh = ROWS.length * RH;
     g.fillStyle = '#1e1b27'; g.fillRect(0, y0, W, SYSH);
@@ -122,15 +131,15 @@ function draw() {
       const bar = i * BPS + b, ch = DATA.chords[bar % DATA.chords.length], x = KW + b * 16 * CW;
       ROWS.forEach((m, r) => {
         const pc = m % 12, bad = (CLASH[ch] || []).includes(pc);
-        const good = guide === 'chord' ? (CHORD[ch] || []).includes(pc) : guide === 'penta' ? PENTA.includes(pc)
-          : guide === 'scale' ? !bad : guide === 'tune' ? TUNEPC[bar % DATA.bars].has(pc) : false;
-        const c = guide === 'off' ? null : bad ? '#4a2830' : good ? '#2c4a3c' : null;
+        const gd = barGuide[bar];
+        const good = gd === 'song' ? CHORD[ch].includes(pc) : gd === 'penta' ? PENTA.includes(pc)
+          : gd === 'scale' ? !bad : gd === 'tune' ? TUNEPC[bar % DATA.bars].has(pc) : CHORD[gd] ? CHORD[gd].includes(pc) : false;
+        const c = gd === 'off' ? null : bad ? '#4a2830' : good ? '#2c4a3c' : null;
         if (c) { g.fillStyle = c; g.fillRect(x, gy + r * RH, 16 * CW, RH); }
       });
       const here = startStep === bar * 16;
       g.fillStyle = here ? '#7fd1a0' : '#2a2634'; g.fillRect(x + 1, y0 + 2, 16 * CW - 2, RUL - 4);
       g.fillStyle = here ? '#0f1a14' : '#c9c1d6'; g.font = '600 12px system-ui'; g.textAlign = 'left'; g.fillText(`${here ? '▶ ' : ''}Bar ${bar + 1}`, x + 7, y0 + RUL / 2);
-      g.fillStyle = here ? '#0f1a14' : '#9a92a8'; g.font = '12px system-ui'; g.fillText(`chord ${ch}`, x + (here ? 70 : 54), y0 + RUL / 2);
     }
     for (let s = 0; s <= SPS; s++) { g.fillStyle = s % 16 === 0 ? '#6a6282' : s % 4 === 0 ? '#3d3850' : '#2a2634'; g.fillRect(KW + s * CW - (s % 16 === 0 ? 1 : 0), gy, s % 16 === 0 ? 2 : 1, gh); }
     for (let r = 0; r <= ROWS.length; r++) { g.fillStyle = '#2e2a3a'; g.fillRect(0, gy + r * RH, W, 1); }
@@ -299,18 +308,13 @@ function setBars(n, quiet) {                                             // time
     for (let o = old; o < n * 16; o += old) for (const x of notes) if (x[0] < old && x[0] + o < n * 16) more.push([x[0] + o, x[1], x[2]]);
     notes = notes.concat(more);
   }
-  bars = n; STEPS = n * 16; LOOP = STEPS * S16; SYS = n / 4; if (startStep >= STEPS) startStep = 0; sel = null;
+  bars = n; STEPS = n * 16; LOOP = STEPS * S16; if (startStep >= STEPS) startStep = 0; sel = null;
   for (const b of document.querySelectorAll('[data-bars]')) b.classList.toggle('on', +b.dataset.bars === n);
   layout(); restart();
   if (!quiet) say(n > 8 ? 'Bars 9-16: the same drums and bass again, your melody can differ' : 'Not saved yet');
 }
 for (const b of document.querySelectorAll('[data-bars]')) b.onclick = () => setBars(+b.dataset.bars);
-function showGuide() {
-  document.getElementById('legend').innerHTML = (guide === 'off' ? '' : '<span class="sw" style="background:#2c4a3c;margin-left:0"></span>') + LEGEND[guide]
-    + (guide === 'off' ? '' : '<span class="sw" style="background:#4a2830"></span><b>red</b> = sounds wrong in that bar (G in the A bars, G# in the G bars).');
-  draw();
-}
-document.getElementById('guidesel').onchange = (e) => { guide = e.target.value; e.target.blur(); showGuide(); };
+document.getElementById('guidesel').onchange = (e) => { barGuide.fill(e.target.value); e.target.blur(); layout(); };
 let saved = null;
 for (const b of document.querySelectorAll('[data-pre]')) b.onclick = () => {
   const k = b.dataset.pre; push(); sel = null;
@@ -330,7 +334,7 @@ document.getElementById('save').onclick = async () => {
   catch (e) { say('Could not save online: ' + e.message, 'bad'); }
 };
 (async () => {
-  layout(); showGuide();
+  layout();
   try { gotSaved(JSON.parse(localStorage.getItem('soldia_melody_rb10') || 'null')); } catch (e) {}
   try {
     db = window.claude ? await window.claude.use('db') : null;

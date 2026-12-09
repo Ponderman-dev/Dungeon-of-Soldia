@@ -382,3 +382,7 @@ To build a saved melody into the song: read that doc, turn the notes into a `ren
 STOP bug fixed: a second tap on PLAY while the sounds loaded started a second player (now one load, one player, taps ignored while loading).
 Tuning guide on the page (user: 'put the tuning guide'): a text box (B minor, Bm A G A, 15 cents flat, range B3-D5) + grid colours per bar:
 green = the bar's chord notes, red = G# in G bars / G in A bars (`CHORD`, `CLASH` in melody-editor.html).
+Editor v2 (user on a MacBook: 'timeline is so hard to interact with', 'everything a bit smaller and more intuitive'): NO sideways scroll,
+two rows of 4 bars filling the width; mouse: click = add (pull right = length), drag = move, drag the right end = length, double-click /
+right-click / Backspace = delete, click a bar number = play from there, Space = play / stop, Cmd+Z = undo; new notes take the last length used;
+compact one-line toolbar, tuning guide folded under the grid.

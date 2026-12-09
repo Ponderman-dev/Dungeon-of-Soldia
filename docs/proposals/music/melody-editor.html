@@ -8,72 +8,61 @@
 <!-- MELODY EDITOR (session 66, round 19; user: 'make it on the music editor, I'll try edit the melody').
      Built by make-editor.py from this file: /*DATA*/ = make-extensions.py's editor.json (bpm, bars, gain, lead = the
      measured RPG 10 lead, chords, presets), files m/ed_drums.wav, ed_bass.wav, ed_soft.wav (the soft low voice), ed_tune.wav
-     (the song's own tune): four layers with on / off switches, all looping together (tune on = soft off, the tune layer holds it). ONE job: tap the grid to put / remove notes, PLAY, SAVE. Only the song's own notes are offered
+     (the song's own tune): four layers with on / off switches, all looping together (tune on = soft off, the tune layer holds it). ONE job: edit notes with the mouse, PLAY, SAVE (v2, user on a MacBook: 'timeline is so hard to interact with', 'smaller and more intuitive':
+     no sideways scroll = two rows of 4 bars that fill the width; click = add, drag = move, drag the end = length, double-click = delete). Only the song's own notes are offered
      (rows = its scale, B3-E5), every note is played with the copied lead, 15 cents flat like the song.
      Saved to the board's db: collection 'music', doc 'melody_rb10' {key: 'melody:rb10', notes: [[step, len, midi]], layers}. -->
 <style>
-  :root { --bg: #14121a; --panel: #1e1b27; --line: #2e2a3a; --ink: #ece6f2; --dim: #9a92a8; --hot: #e8846e; --ok: #7fd1a0; --note: #f0c36a; }
+  :root { --bg: #14121a; --panel: #1e1b27; --line: #2e2a3a; --ink: #ece6f2; --dim: #9a92a8; --hot: #e8846e; --ok: #7fd1a0; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, sans-serif; padding: 14px 12px 40px; }
-  h1 { font-size: 19px; margin: 0 0 6px; }
-  p { margin: 0 0 10px; color: var(--dim); }
-  p b { color: var(--ink); }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
-  .lbl { color: var(--dim); font-size: 13px; min-width: 76px; }
-  button { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); padding: 9px 12px; min-height: 42px; cursor: pointer; }
+  body { margin: 0 auto; max-width: 1500px; background: var(--bg); color: var(--ink); font: 13px/1.45 system-ui, sans-serif; padding: 10px 14px 30px; }
+  h1 { font-size: 16px; margin: 0 0 8px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 0 0 8px; }
+  .grp { display: flex; gap: 4px; align-items: center; }
+  .lbl { color: var(--dim); font-size: 12px; margin-right: 2px; }
+  button { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); padding: 4px 9px; min-height: 28px; cursor: pointer; }
+  button:hover { border-color: #5a5270; }
   button.on { background: var(--hot); border-color: var(--hot); color: #1a1014; font-weight: 600; }
-  button.big { padding: 11px 22px; font-weight: 700; font-size: 16px; background: var(--ok); border-color: var(--ok); color: #0f1a14; }
+  button.big { padding: 4px 18px; font-weight: 700; background: var(--ok); border-color: var(--ok); color: #0f1a14; min-width: 78px; }
   button.big.stop { background: var(--hot); border-color: var(--hot); }
-  #wrap { display: flex; border: 1px solid var(--line); background: var(--panel); margin: 4px 0 10px; }
-  #keys { flex: none; width: 46px; border-right: 1px solid var(--line); }
-  #keys div { height: 30px; font-size: 12px; display: flex; align-items: center; justify-content: center; color: var(--dim); border-bottom: 1px solid var(--line); }
-  #keys div.top { height: 22px; }
-  #scroll { overflow-x: auto; flex: 1; min-width: 0; -webkit-overflow-scrolling: touch; }
-  canvas { display: block; touch-action: pan-x; }
-  #status { font-size: 13px; color: var(--dim); }
+  #how { color: var(--dim); margin: 0 0 8px; font-size: 12px; }
+  #how b { color: var(--ink); font-weight: 600; }
+  #wrap { overflow-x: auto; margin: 0 0 8px; }
+  canvas { display: block; touch-action: none; user-select: none; }
+  #status { font-size: 12px; color: var(--dim); }
   #status.ok { color: var(--ok); } #status.bad { color: var(--hot); }
-  .tip { font-size: 13px; }
-  #guide { border: 1px solid var(--line); background: var(--panel); padding: 10px 12px; margin: 0 0 10px; font-size: 13px; }
-  #guide h2 { font-size: 14px; margin: 0 0 6px; }
-  #guide ul { margin: 0; padding-left: 18px; color: var(--dim); }
-  #guide li b { color: var(--ink); }
-  .sw { display: inline-block; width: 12px; height: 12px; vertical-align: -1px; margin-right: 4px; border: 1px solid var(--line); }
+  details { border: 1px solid var(--line); background: var(--panel); padding: 6px 10px; font-size: 12px; }
+  summary { cursor: pointer; }
+  details ul { margin: 6px 0 2px; padding-left: 18px; color: var(--dim); }
+  details li b, .legend b { color: var(--ink); }
+  .legend { color: var(--dim); font-size: 12px; margin: 0 0 8px; }
+  .sw { display: inline-block; width: 11px; height: 11px; vertical-align: -1px; margin: 0 4px 0 10px; border: 1px solid var(--line); }
 </style>
 </head>
 <body>
 <h1>Melody editor: RPG 10</h1>
-<p>The grid is 8 bars of the song. <b>Tap an empty square</b> to put a note there, <b>tap a note</b> to remove it. Press <b>PLAY</b> to hear it over the song's real drums and bass. <b>Song parts</b> switches each part on or off. Higher rows are higher notes. Only notes that fit the song are offered.</p>
-
-<div class="row">
-  <button id="play" class="big">PLAY</button>
-  <button id="undo">UNDO</button>
-  <button id="save">SAVE</button>
-  <span id="status">Loading sounds…</span>
+<div class="bar">
+  <div class="grp"><button id="play" class="big">PLAY</button><button id="undo">Undo</button><button id="save">Save</button></div>
+  <div class="grp"><span class="lbl">Hear</span>
+    <button data-layer="drums" class="on">drums</button><button data-layer="bass" class="on">bass</button><button data-layer="soft" class="on">soft low voice</button><button data-layer="tune">song's own tune</button><button data-layer="mine" class="on">my melody</button></div>
+  <div class="grp"><span class="lbl">Start from</span>
+    <button data-pre="tune">song's tune</button><button data-pre="harmony">harmony</button><button data-pre="solo">solo</button><button data-pre="empty">empty</button><button data-pre="saved" id="presaved" hidden>my saved one</button></div>
+  <span id="status">Loading…</span>
 </div>
-<div class="row"><span class="lbl">Note length</span>
-  <button data-len="1">short</button><button data-len="2" class="on">medium</button><button data-len="4">long</button><button data-len="8">very long</button>
-</div>
-<div class="row"><span class="lbl">Song parts</span>
-  <button data-layer="drums" class="on">drums</button><button data-layer="bass" class="on">bass</button><button data-layer="soft" class="on">soft low voice</button><button data-layer="tune">the song's own tune</button><button data-layer="mine" class="on">my melody</button>
-</div>
-<div class="row"><span class="lbl">Start from</span>
-  <button data-pre="tune">the song's tune</button><button data-pre="harmony">the harmony</button><button data-pre="solo">the solo</button><button data-pre="empty">empty</button><button data-pre="saved" id="presaved" hidden>my saved one</button>
-</div>
-
-<div id="wrap"><div id="keys"></div><div id="scroll"><canvas id="grid"></canvas></div></div>
-<div id="guide">
-  <h2>Tuning guide</h2>
+<p id="how"><b>Click</b> an empty square = new note (keep holding and pull right to make it longer) · <b>Drag</b> a note = move it · <b>Drag its right end</b> = longer / shorter · <b>Double-click</b> a note = delete · <b>Click a bar number</b> = play from there · <b>Space</b> = play / stop · <b>⌘Z</b> = undo</p>
+<div id="wrap"><canvas id="grid"></canvas></div>
+<p class="legend">Bars 1-4 on top, bars 5-8 below, then it loops.<span class="sw" style="background:#2c4a3c"></span><b>green</b> = safe notes for that bar<span class="sw" style="background:#1e1b27"></span>plain = passing notes (keep them short)<span class="sw" style="background:#4a2830"></span><b>red</b> = sounds wrong</p>
+<details>
+  <summary>Tuning guide</summary>
   <ul>
-    <li><b>Key: B minor.</b> Speed: 140 beats a minute. The chords repeat <b>Bm, A, G, A</b>, one per bar (named above each bar).</li>
-    <li><span class="sw" style="background:#2c4a3c"></span><b>Green squares = safe notes</b> for that bar (the notes of its chord). Long notes and notes on the beat sound best here.
-      Bm: B, D, F#. &nbsp;A: A, C#, E. &nbsp;G: G, B, D.</li>
-    <li><b>Plain squares = passing notes.</b> Fine for short notes between two green ones.</li>
-    <li><span class="sw" style="background:#4a2830"></span><b>Red squares = sounds wrong.</b> Use <b>G</b> in the G bars and <b>G#</b> in the A bars, never the other way round.</li>
-    <li><b>Pitch:</b> the song is tuned a little low (15 cents flat). This page already plays your notes that way. A normal keyboard or guitar will sound slightly sour against it.</li>
+    <li><b>Key: B minor.</b> Speed: 140 beats a minute. The chords repeat <b>Bm, A, G, A</b>, one per bar.</li>
+    <li><b>Safe notes</b> (green): Bm = B, D, F#. &nbsp;A = A, C#, E. &nbsp;G = G, B, D. Long notes and notes on the beat sound best on these.</li>
+    <li>Use <b>G</b> in the G bars and <b>G#</b> in the A bars, never the other way round (red).</li>
+    <li><b>Pitch:</b> the song is tuned a little low (15 cents flat). This page already plays your notes that way; a normal keyboard or guitar will sound slightly sour against it.</li>
     <li>The song's own tune stays between <b>B3 and D5</b>. Higher notes get shrill.</li>
+    <li>When you like it, press <b>Save</b> and tell Claude: it can read your notes and build them into the song.</li>
   </ul>
-</div>
-<p class="tip">Tip: to change the song's tune, start from <b>the song's tune</b> and move notes around. To add a second voice on top of the song, pick <b>empty</b> and switch on <b>the song's own tune</b>. When you like it, press <b>SAVE</b> and tell Claude: it can read your notes and build them into the song.</p>
+</details>
 
 <script>
 const DATA = /*DATA*/;
@@ -81,36 +70,62 @@ const ROWS = [76, 74, 73, 71, 69, 68, 67, 66, 64, 62, 61, 59];           // E5 .
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const CHORD = { Bm: [11, 2, 6], A: [9, 1, 4], G: [7, 11, 2] }, CLASH = { Bm: [], A: [7], G: [8] };   // tuning guide: safe notes (green) / wrong notes (red) per bar
 const name = (m) => NAMES[m % 12] + (Math.floor(m / 12) - 1);
-const STEPS = DATA.bars * 16, CW = 22, RH = 30, TOP = 22, S16 = 60 / DATA.bpm / 4, LOOP = STEPS * S16;
-let notes = DATA.presets.tune.map((n) => n.slice()), history = [], len = 2, layers = { drums: true, bass: true, soft: true, tune: false, mine: true };
+const STEPS = DATA.bars * 16, S16 = 60 / DATA.bpm / 4, LOOP = STEPS * S16;
+// the grid: SYS rows of BPS bars each, filling the width (NO sideways scroll); every row has its own bar ruler + note names
+const SYS = 2, BPS = DATA.bars / SYS, SPS = BPS * 16, KW = 40, RUL = 20, RH = 24, GAP = 12, SYSH = RUL + ROWS.length * RH;
+let CW = 18, W = 0;
+let notes = DATA.presets.tune.map((n) => n.slice()), history = [], lastLen = 2, startStep = 0, sel = null, hover = null, drag = null;
+let layers = { drums: true, bass: true, soft: true, tune: false, mine: true };
 let ctx = null, buffers = {}, src = null, gains = {}, master = null, t0 = 0, playing = false, timer = null, scheduledTo = 0, raf = 0;
 
 // ---------- drawing ----------
-const cv = document.getElementById('grid'), g = cv.getContext('2d'), keys = document.getElementById('keys');
+const cv = document.getElementById('grid'), g = cv.getContext('2d'), wrap = document.getElementById('wrap');
 const dpr = Math.min(2, window.devicePixelRatio || 1);
-cv.style.width = STEPS * CW + 'px'; cv.style.height = TOP + ROWS.length * RH + 'px'; cv.width = STEPS * CW * dpr; cv.height = (TOP + ROWS.length * RH) * dpr;
-keys.innerHTML = '<div class="top"></div>' + ROWS.map((m) => `<div>${name(m)}</div>`).join('');
+function layout() {
+  W = Math.max(700, wrap.clientWidth); CW = (W - KW) / SPS; const H = SYS * SYSH + (SYS - 1) * GAP;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); draw();
+}
+const sysY = (i) => i * (SYSH + GAP);
 function draw() {
-  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#1e1b27'; g.fillRect(0, 0, STEPS * CW, TOP + ROWS.length * RH);
-  for (let b = 0; b < DATA.bars; b++) {                                   // bar shading + chord name
-    if (b % 2) { g.fillStyle = '#231f2e'; g.fillRect(b * 16 * CW, TOP, 16 * CW, ROWS.length * RH); }
-    const ch = DATA.chords[b];
-    ROWS.forEach((m, r) => {
-      const c = (CHORD[ch] || []).includes(m % 12) ? '#2c4a3c' : (CLASH[ch] || []).includes(m % 12) ? '#4a2830' : null;
-      if (c) { g.fillStyle = c; g.fillRect(b * 16 * CW, TOP + r * RH, 16 * CW, RH); }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, SYS * SYSH + SYS * GAP); g.textBaseline = 'middle';
+  for (let i = 0; i < SYS; i++) {
+    const y0 = sysY(i), gy = y0 + RUL, gh = ROWS.length * RH;
+    g.fillStyle = '#1e1b27'; g.fillRect(0, y0, W, SYSH);
+    for (let b = 0; b < BPS; b++) {                                       // per bar: the chord's safe / wrong rows, then the ruler label
+      const bar = i * BPS + b, ch = DATA.chords[bar], x = KW + b * 16 * CW;
+      ROWS.forEach((m, r) => {
+        const c = (CHORD[ch] || []).includes(m % 12) ? '#2c4a3c' : (CLASH[ch] || []).includes(m % 12) ? '#4a2830' : null;
+        if (c) { g.fillStyle = c; g.fillRect(x, gy + r * RH, 16 * CW, RH); }
+      });
+      const here = startStep === bar * 16;
+      g.fillStyle = here ? '#7fd1a0' : '#2a2634'; g.fillRect(x + 1, y0 + 2, 16 * CW - 2, RUL - 4);
+      g.fillStyle = here ? '#0f1a14' : '#c9c1d6'; g.font = '600 12px system-ui'; g.textAlign = 'left'; g.fillText(`${here ? '▶ ' : ''}Bar ${bar + 1}`, x + 7, y0 + RUL / 2);
+      g.fillStyle = here ? '#0f1a14' : '#9a92a8'; g.font = '12px system-ui'; g.fillText(`chord ${ch}`, x + (here ? 70 : 54), y0 + RUL / 2);
+    }
+    for (let s = 0; s <= SPS; s++) { g.fillStyle = s % 16 === 0 ? '#6a6282' : s % 4 === 0 ? '#3d3850' : '#2a2634'; g.fillRect(KW + s * CW - (s % 16 === 0 ? 1 : 0), gy, s % 16 === 0 ? 2 : 1, gh); }
+    for (let r = 0; r <= ROWS.length; r++) { g.fillStyle = '#2e2a3a'; g.fillRect(0, gy + r * RH, W, 1); }
+    g.font = '11px system-ui'; g.textAlign = 'center';
+    ROWS.forEach((m, r) => { g.fillStyle = hover && hover.row === r ? '#ece6f2' : '#9a92a8'; g.fillText(name(m), KW / 2, gy + r * RH + RH / 2 + 1); });
+    g.fillStyle = '#5a5270'; g.fillRect(KW - 1, gy, 1, gh);
+    if (hover && hover.sys === i && hover.kind === 'cell' && !drag) {      // the square under the mouse
+      g.fillStyle = 'rgba(240,195,106,0.28)'; g.fillRect(KW + (Math.floor(hover.step) - i * SPS) * CW + 1, gy + hover.row * RH + 1, lastLen * CW - 1, RH - 1);
+    }
+    notes.forEach((n, k) => {                                              // a note that crosses to the next row is drawn in both
+      const r = ROWS.indexOf(n[2]), a = Math.max(n[0], i * SPS), b = Math.min(n[0] + n[1], (i + 1) * SPS); if (r < 0 || b <= a) return;
+      const x = KW + (a - i * SPS) * CW, w = Math.max(5, (b - a) * CW - 2), y = gy + r * RH + 3, h = RH - 5;
+      g.fillStyle = '#f0c36a'; g.fillRect(x + 1, y, w, h);
+      if (a === n[0]) { g.fillStyle = '#b8862e'; g.fillRect(x + 1, y, 3, h); }
+      if (b === n[0] + n[1] && w > 14) { g.fillStyle = '#d9a94a'; g.fillRect(x + w - 3, y + 3, 2, h - 6); }   // the grip: drag it for length
+      if (k === sel) { g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.strokeRect(x + 1, y, w, h); }
     });
-    g.fillStyle = '#9a92a8'; g.font = '12px system-ui'; g.textBaseline = 'middle'; g.fillText(`bar ${b + 1}  ·  ${DATA.chords[b]}`, b * 16 * CW + 6, TOP / 2);
+    if (playing) {
+      const st = ((ctx.currentTime - t0) % LOOP + LOOP) % LOOP / S16;
+      if (st >= i * SPS && st < (i + 1) * SPS) { g.fillStyle = '#7fd1a0'; g.fillRect(KW + (st - i * SPS) * CW - 1, y0, 2, SYSH); }
+    }
   }
-  for (let s = 0; s <= STEPS; s++) { g.fillStyle = s % 16 === 0 ? '#5a5270' : s % 4 === 0 ? '#3a3548' : '#2a2634'; g.fillRect(s * CW, TOP, 1, ROWS.length * RH); }
-  for (let r = 0; r <= ROWS.length; r++) { g.fillStyle = '#2e2a3a'; g.fillRect(0, TOP + r * RH, STEPS * CW, 1); }
-  for (const [st, ln, m] of notes) {
-    const r = ROWS.indexOf(m); if (r < 0) continue;
-    g.fillStyle = '#f0c36a'; g.fillRect(st * CW + 1, TOP + r * RH + 3, Math.max(6, ln * CW - 2), RH - 5);
-    g.fillStyle = '#b8862e'; g.fillRect(st * CW + 1, TOP + r * RH + 3, 3, RH - 5);
-  }
-  if (playing) { const x = ((ctx.currentTime - t0) % LOOP + LOOP) % LOOP / S16 * CW; g.fillStyle = '#7fd1a0'; g.fillRect(x, 0, 2, TOP + ROWS.length * RH); }
 }
 function frame() { draw(); if (playing) raf = requestAnimationFrame(frame); }
+window.addEventListener('resize', layout);
 
 // ---------- sound: the copied lead (25% pulse through the measured filter), tuned to the song ----------
 const waves = {};
@@ -151,10 +166,10 @@ function silence() {                                                      // STO
   if (bus) { bus.disconnect(); bus = null; }
 }
 function startBacking() {                                                 // the four layers start on the SAME sample; the switches only move their volume
-  const when = ctx.currentTime + 0.05;
+  const when = t0 + startStep * S16;
   src = LAYERS.map((k) => {
     const x = ctx.createBufferSource(), v = ctx.createGain(); x.buffer = buffers[k]; x.loop = true; v.gain.value = level(k); gains[k] = v;
-    x.connect(v); v.connect(bus); x.start(when, 0); return x;
+    x.connect(v); v.connect(bus); x.start(when, startStep * S16); return x;
   });
 }
 function applyLayers() {
@@ -178,30 +193,79 @@ async function play() {
   busy = true; btn.textContent = 'Loading…';
   try { await audio(); } catch (e) { busy = false; btn.textContent = 'PLAY'; say('Sound could not start: ' + e.message, 'bad'); return; }
   busy = false; silence(); bus = ctx.createGain(); bus.connect(master);
-  t0 = ctx.currentTime + 0.05; scheduledTo = t0; playing = true; startBacking(); schedule(); timer = setInterval(schedule, 100);
+  t0 = ctx.currentTime + 0.05 - startStep * S16; scheduledTo = ctx.currentTime + 0.05; playing = true; startBacking(); schedule(); timer = setInterval(schedule, 100);
   btn.textContent = 'STOP'; btn.classList.add('stop'); frame();
 }
+function restart() { if (playing) { play(); play(); }                    // STOP then PLAY again (the sounds are loaded, so this is instant)
+}
 
-// ---------- editing ----------
+// ---------- editing (mouse): click = add, drag = move, drag the end = length, double-click = delete ----------
 function say(t, cls) { const el = document.getElementById('status'); el.textContent = t; el.className = cls || ''; }
-function push() { history.push(JSON.stringify(notes)); if (history.length > 100) history.shift(); }
-cv.addEventListener('click', async (e) => {
-  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top - TOP; if (y < 0) return;
-  const row = Math.floor(y / RH), step = x / CW, m = ROWS[row]; if (m == null) return;
-  const hit = notes.findIndex((n) => n[2] === m && step >= n[0] && step < n[0] + Math.max(n[1], 0.3));
-  push();
-  if (hit >= 0) notes.splice(hit, 1);
-  else { const st = Math.floor(step); notes.push([st, Math.min(len, STEPS - st), m]); try { await audio(); beep(m, ctx.currentTime + 0.01, 0.18); } catch (err) {} }
-  say('Not saved yet'); draw();
+function push() { history.push(JSON.stringify(notes)); if (history.length > 200) history.shift(); }
+function undo() { if (history.length) { notes = JSON.parse(history.pop()); sel = null; say('Not saved yet'); draw(); } }
+function changed() { say('Not saved yet'); draw(); }
+async function tick(m) { try { await audio(); beep(m, ctx.currentTime + 0.01, 0.16); } catch (e) {} }
+function at(e) {                                                          // where is the mouse: a bar ruler, a note name, a square (maybe on a note)
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, sys = Math.floor(y / (SYSH + GAP)), ly = y - sysY(sys);
+  if (sys < 0 || sys >= SYS || ly < 0 || ly >= SYSH) return null;
+  const sx = Math.max(0, Math.min(SPS - 0.001, (x - KW) / CW)), step = sys * SPS + sx;
+  if (ly < RUL) return x < KW ? null : { kind: 'ruler', sys, step };
+  const row = Math.min(ROWS.length - 1, Math.floor((ly - RUL) / RH)), m = ROWS[row];
+  if (x < KW) return { kind: 'key', sys, row, m };
+  const k = notes.findIndex((n) => n[2] === m && step >= n[0] && step < n[0] + Math.max(n[1], 0.4));
+  const edge = k >= 0 && notes[k][1] * CW > 14 && (notes[k][0] + notes[k][1] - step) * CW < 7;
+  return { kind: 'cell', sys, row, m, step, note: k, edge };
+}
+cv.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  const p = at(e); if (!p) return;
+  if (p.kind === 'ruler') { startStep = Math.floor(p.step / 16) * 16; draw(); restart(); return; }
+  if (p.kind === 'key') { tick(p.m); return; }
+  cv.setPointerCapture(e.pointerId); push();
+  if (p.note < 0) {                                                       // empty square: a new note; pulling right while holding sets its length
+    const st = Math.floor(p.step); notes.push([st, Math.min(lastLen, STEPS - st), p.m]); sel = notes.length - 1;
+    drag = { mode: 'new', k: sel, moved: true, pulled: false }; tick(p.m); changed();
+  } else {
+    sel = p.note; const n = notes[sel];
+    drag = { mode: p.edge ? 'len' : 'move', k: sel, s0: Math.floor(p.step), st0: n[0], moved: false }; tick(n[2]); draw();
+  }
 });
-document.getElementById('undo').onclick = () => { if (history.length) { notes = JSON.parse(history.pop()); say('Not saved yet'); draw(); } };
+cv.addEventListener('pointermove', (e) => {
+  const p = at(e);
+  if (!drag) {
+    hover = p; cv.style.cursor = !p ? 'default' : p.kind === 'ruler' || p.kind === 'key' ? 'pointer' : p.note < 0 ? 'crosshair' : p.edge ? 'ew-resize' : 'grab';
+    if (!playing) draw(); return;
+  }
+  if (!p || p.kind !== 'cell') return;
+  const n = notes[drag.k];
+  if (drag.mode === 'move') {
+    const st = Math.max(0, Math.min(STEPS - n[1], drag.st0 + Math.floor(p.step) - drag.s0));
+    if (st !== n[0] || p.m !== n[2]) { if (p.m !== n[2]) tick(p.m); n[0] = st; n[2] = p.m; drag.moved = true; changed(); }
+    cv.style.cursor = 'grabbing';
+  } else {
+    const ln = Math.max(1, Math.min(STEPS - n[0], Math.floor(p.step) + 1 - Math.floor(n[0])));
+    if (drag.mode === 'new' && !drag.pulled && Math.floor(p.step) < n[0] + n[1]) return;   // a small wobble on the click is not a length change
+    if (ln !== n[1]) { n[1] = ln; lastLen = ln; drag.moved = true; drag.pulled = true; changed(); }
+  }
+});
+function drop() { if (drag && !drag.moved) history.pop(); drag = null; }
+cv.addEventListener('pointerup', drop); cv.addEventListener('pointercancel', drop);
+cv.addEventListener('pointerleave', () => { if (!drag) { hover = null; if (!playing) draw(); } });
+function removeNote(k) { if (k == null || k < 0 || !notes[k]) return; push(); notes.splice(k, 1); sel = null; changed(); }
+cv.addEventListener('dblclick', (e) => { const p = at(e); if (p && p.kind === 'cell' && p.note >= 0) removeNote(p.note); });
+cv.addEventListener('contextmenu', (e) => { const p = at(e); if (p && p.kind === 'cell' && p.note >= 0) { e.preventDefault(); removeNote(p.note); } });
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') { e.preventDefault(); if (document.activeElement) document.activeElement.blur(); play(); }
+  else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && sel != null) { e.preventDefault(); removeNote(sel); }
+});
+document.getElementById('undo').onclick = undo;
 document.getElementById('play').onclick = play;
-for (const b of document.querySelectorAll('[data-len]')) b.onclick = () => { len = +b.dataset.len; document.querySelectorAll('[data-len]').forEach((x) => x.classList.toggle('on', x === b)); };
 function showLayers() { for (const b of document.querySelectorAll('[data-layer]')) b.classList.toggle('on', !!layers[b.dataset.layer]); }
 for (const b of document.querySelectorAll('[data-layer]')) b.onclick = () => { const k = b.dataset.layer; layers[k] = !layers[k]; showLayers(); applyLayers(); };
 let saved = null;
 for (const b of document.querySelectorAll('[data-pre]')) b.onclick = () => {
-  const k = b.dataset.pre; push();
+  const k = b.dataset.pre; push(); sel = null;
   notes = k === 'empty' ? [] : k === 'saved' ? (saved || []).map((n) => n.slice()) : DATA.presets[k].map((n) => n.slice());
   say(k === 'saved' ? 'Loaded your saved melody' : 'Not saved yet'); draw();
 };
@@ -213,18 +277,18 @@ document.getElementById('save').onclick = async () => {
   const val = { key: 'melody:rb10', notes, layers, updatedAt: new Date().toISOString() };
   try { localStorage.setItem('soldia_melody_rb10', JSON.stringify(val)); } catch (e) {}
   gotSaved(val);
-  if (!db) { say('Saved in this browser only (sign in to claude.ai to save it online)', 'bad'); return; }
-  try { await db.collection('music').doc('melody_rb10').set(val); say(`Saved: ${notes.length} notes. Tell Claude it is saved.`, 'ok'); }
+  if (!db) { say('Saved in this browser only', 'bad'); return; }
+  try { await db.collection('music').doc('melody_rb10').set(val); say(`Saved (${notes.length} notes). Tell Claude.`, 'ok'); }
   catch (e) { say('Could not save online: ' + e.message, 'bad'); }
 };
 (async () => {
-  draw();
+  layout();
   try { gotSaved(JSON.parse(localStorage.getItem('soldia_melody_rb10') || 'null')); } catch (e) {}
   try {
     db = window.claude ? await window.claude.use('db') : null;
     if (db) { const d = await db.collection('music').doc('melody_rb10').get(); gotSaved(d && (d.data ? d.data() : d)); }
   } catch (e) { db = null; }
-  say('Ready. Showing the song\'s own tune.');
+  say('Ready: this is the song\'s own tune.');
 })();
 </script>
 </body>

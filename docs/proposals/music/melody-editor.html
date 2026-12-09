@@ -11,7 +11,7 @@
      (the song's own tune): four layers with on / off switches, all looping together (tune on = soft off, the tune layer holds it). ONE job: edit notes with the mouse, PLAY, SAVE (v2, user on a MacBook: 'timeline is so hard to interact with', 'smaller and more intuitive':
      no sideways scroll = two rows of 4 bars that fill the width; click = add, drag = move, drag the end = length, double-click = delete). Only the song's own notes are offered
      (rows = its scale, B3-E5), every note is played with the copied lead, 15 cents flat like the song.
-     Saved to the board's db: collection 'music', doc 'melody_rb10' {key: 'melody:rb10', notes: [[step, len, midi]], layers}. -->
+     Saved to the board's db: collection 'music', doc 'melody_rb10' {key: 'melody:rb10', bars, notes: [[step, len, midi]], layers}. -->
 <style>
   :root { --bg: #14121a; --panel: #1e1b27; --line: #2e2a3a; --ink: #ece6f2; --dim: #9a92a8; --hot: #e8846e; --ok: #7fd1a0; }
   * { box-sizing: border-box; }
@@ -47,11 +47,14 @@
     <button data-layer="drums" class="on">drums</button><button data-layer="bass" class="on">bass</button><button data-layer="soft" class="on">soft low voice</button><button data-layer="tune">song's own tune</button><button data-layer="mine" class="on">my melody</button></div>
   <div class="grp"><span class="lbl">Start from</span>
     <button data-pre="tune">song's tune</button><button data-pre="harmony">harmony</button><button data-pre="solo">solo</button><button data-pre="empty">empty</button><button data-pre="saved" id="presaved" hidden>my saved one</button></div>
+  <div class="grp"><span class="lbl">Length</span>
+    <button data-bars="4">4 bars</button><button data-bars="8" class="on">8 bars</button><button data-bars="16">16 bars</button></div>
+  <div class="grp"><button id="guidebtn" class="on">guide colours</button></div>
   <span id="status">Loading…</span>
 </div>
 <p id="how"><b>Click</b> an empty square = new note (keep holding and pull right to make it longer) · <b>Drag</b> a note = move it · <b>Drag its right end</b> = longer / shorter · <b>Double-click</b> a note = delete · <b>Click a bar number</b> = play from there · <b>Space</b> = play / stop · <b>⌘Z</b> = undo</p>
 <div id="wrap"><canvas id="grid"></canvas></div>
-<p class="legend">Bars 1-4 on top, bars 5-8 below, then it loops.<span class="sw" style="background:#2c4a3c"></span><b>green</b> = safe notes for that bar<span class="sw" style="background:#1e1b27"></span>plain = passing notes (keep them short)<span class="sw" style="background:#4a2830"></span><b>red</b> = sounds wrong</p>
+<p class="legend">Four bars per row, then it loops.<span class="sw" style="background:#2c4a3c"></span><b>green</b> = safe notes for that bar<span class="sw" style="background:#1e1b27"></span>plain = passing notes (keep them short)<span class="sw" style="background:#4a2830"></span><b>red</b> = sounds wrong</p>
 <details>
   <summary>Tuning guide</summary>
   <ul>
@@ -70,11 +73,17 @@ const ROWS = [76, 74, 73, 71, 69, 68, 67, 66, 64, 62, 61, 59];           // E5 .
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const CHORD = { Bm: [11, 2, 6], A: [9, 1, 4], G: [7, 11, 2] }, CLASH = { Bm: [], A: [7], G: [8] };   // tuning guide: safe notes (green) / wrong notes (red) per bar
 const name = (m) => NAMES[m % 12] + (Math.floor(m / 12) - 1);
-const STEPS = DATA.bars * 16, S16 = 60 / DATA.bpm / 4, LOOP = STEPS * S16;
+const S16 = 60 / DATA.bpm / 4, BACK = DATA.bars * 16;                  // BACK = the backing's own length (8 bars); a longer timeline plays it again
+let bars = DATA.bars, STEPS = bars * 16, LOOP = STEPS * S16, SYS = bars / 4, guide = true;   // timeline length (4 / 8 / 16 bars) + guide colours on / off
 // the grid: SYS rows of BPS bars each, filling the width (NO sideways scroll); every row has its own bar ruler + note names
-const SYS = 2, BPS = DATA.bars / SYS, SPS = BPS * 16, KW = 40, RUL = 20, RH = 24, GAP = 12, SYSH = RUL + ROWS.length * RH;
+const BPS = 4, SPS = BPS * 16, KW = 40, RUL = 20, RH = 24, GAP = 12, SYSH = RUL + ROWS.length * RH;
 let CW = 18, W = 0;
-let notes = DATA.presets.tune.map((n) => n.slice()), history = [], lastLen = 2, startStep = 0, sel = null, hover = null, drag = null;
+function preset(k) {                                                      // a preset fills the whole timeline (the 8-bar line again for bars 9-16)
+  const out = [];
+  for (let o = 0; o < STEPS; o += BACK) for (const n of DATA.presets[k]) if (n[0] + o < STEPS) out.push([n[0] + o, Math.min(n[1], STEPS - n[0] - o), n[2]]);
+  return out;
+}
+let notes = preset('tune'), history = [], lastLen = 2, startStep = 0, sel = null, hover = null, drag = null;
 let layers = { drums: true, bass: true, soft: true, tune: false, mine: true };
 let ctx = null, buffers = {}, src = null, gains = {}, master = null, t0 = 0, playing = false, timer = null, scheduledTo = 0, raf = 0;
 
@@ -92,10 +101,10 @@ function draw() {
     const y0 = sysY(i), gy = y0 + RUL, gh = ROWS.length * RH;
     g.fillStyle = '#1e1b27'; g.fillRect(0, y0, W, SYSH);
     for (let b = 0; b < BPS; b++) {                                       // per bar: the chord's safe / wrong rows, then the ruler label
-      const bar = i * BPS + b, ch = DATA.chords[bar], x = KW + b * 16 * CW;
+      const bar = i * BPS + b, ch = DATA.chords[bar % DATA.chords.length], x = KW + b * 16 * CW;
       ROWS.forEach((m, r) => {
         const c = (CHORD[ch] || []).includes(m % 12) ? '#2c4a3c' : (CLASH[ch] || []).includes(m % 12) ? '#4a2830' : null;
-        if (c) { g.fillStyle = c; g.fillRect(x, gy + r * RH, 16 * CW, RH); }
+        if (c && guide) { g.fillStyle = c; g.fillRect(x, gy + r * RH, 16 * CW, RH); }
       });
       const here = startStep === bar * 16;
       g.fillStyle = here ? '#7fd1a0' : '#2a2634'; g.fillRect(x + 1, y0 + 2, 16 * CW - 2, RUL - 4);
@@ -168,8 +177,8 @@ function silence() {                                                      // STO
 function startBacking() {                                                 // the four layers start on the SAME sample; the switches only move their volume
   const when = t0 + startStep * S16;
   src = LAYERS.map((k) => {
-    const x = ctx.createBufferSource(), v = ctx.createGain(); x.buffer = buffers[k]; x.loop = true; v.gain.value = level(k); gains[k] = v;
-    x.connect(v); v.connect(bus); x.start(when, startStep * S16); return x;
+    const x = ctx.createBufferSource(), v = ctx.createGain(); x.buffer = buffers[k]; x.loop = true; x.loopEnd = Math.min(STEPS, BACK) * S16; v.gain.value = level(k); gains[k] = v;
+    x.connect(v); v.connect(bus); x.start(when, (startStep % BACK) * S16); return x;
   });
 }
 function applyLayers() {
@@ -181,6 +190,7 @@ function schedule() {                                                     // que
   while (scheduledTo < until) {
     const a = scheduledTo, b = Math.min(until, a + 0.4), loopN = Math.floor((a - t0) / LOOP);
     for (let n = loopN; n <= loopN + 1; n++) for (const [st, ln, m] of notes) {
+      if (st >= STEPS) continue;                                          // notes beyond a shortened timeline are kept, just not played
       const w = t0 + n * LOOP + st * S16; if (layers.mine && w >= a && w < b) beep(m, w, Math.max(0.03, ln * S16 - 0.012));
     }
     scheduledTo = b;
@@ -263,22 +273,37 @@ document.getElementById('undo').onclick = undo;
 document.getElementById('play').onclick = play;
 function showLayers() { for (const b of document.querySelectorAll('[data-layer]')) b.classList.toggle('on', !!layers[b.dataset.layer]); }
 for (const b of document.querySelectorAll('[data-layer]')) b.onclick = () => { const k = b.dataset.layer; layers[k] = !layers[k]; showLayers(); applyLayers(); };
+function setBars(n, quiet) {                                             // timeline length: the 8-bar backing loops under it (4 bars = its first half)
+  if (n === bars) return;
+  if (!quiet) push();
+  if (!quiet && n > bars && !notes.some((x) => x[0] >= STEPS)) {          // growing into empty bars: they start as a copy of what is there
+    const old = STEPS, more = [];
+    for (let o = old; o < n * 16; o += old) for (const x of notes) if (x[0] < old && x[0] + o < n * 16) more.push([x[0] + o, x[1], x[2]]);
+    notes = notes.concat(more);
+  }
+  bars = n; STEPS = n * 16; LOOP = STEPS * S16; SYS = n / 4; if (startStep >= STEPS) startStep = 0; sel = null;
+  for (const b of document.querySelectorAll('[data-bars]')) b.classList.toggle('on', +b.dataset.bars === n);
+  layout(); restart();
+  if (!quiet) say(n > 8 ? 'Bars 9-16: the same drums and bass again, your melody can differ' : 'Not saved yet');
+}
+for (const b of document.querySelectorAll('[data-bars]')) b.onclick = () => setBars(+b.dataset.bars);
+document.getElementById('guidebtn').onclick = (e) => { guide = !guide; e.currentTarget.classList.toggle('on', guide); draw(); };
 let saved = null;
 for (const b of document.querySelectorAll('[data-pre]')) b.onclick = () => {
   const k = b.dataset.pre; push(); sel = null;
-  notes = k === 'empty' ? [] : k === 'saved' ? (saved || []).map((n) => n.slice()) : DATA.presets[k].map((n) => n.slice());
+  if (k === 'saved' && saved) { setBars(saved.bars || 8, true); notes = saved.notes.map((n) => n.slice()); } else notes = k === 'empty' ? [] : preset(k);
   say(k === 'saved' ? 'Loaded your saved melody' : 'Not saved yet'); draw();
 };
 
 // ---------- saving (the page's database; this browser as a fallback) ----------
 let db = null;
-function gotSaved(v) { if (v && Array.isArray(v.notes)) { saved = v.notes; document.getElementById('presaved').hidden = false; } }
+function gotSaved(v) { if (v && Array.isArray(v.notes)) { saved = { notes: v.notes, bars: v.bars }; document.getElementById('presaved').hidden = false; } }
 document.getElementById('save').onclick = async () => {
-  const val = { key: 'melody:rb10', notes, layers, updatedAt: new Date().toISOString() };
+  const val = { key: 'melody:rb10', bars, notes: notes.filter((n) => n[0] < STEPS), layers, updatedAt: new Date().toISOString() };
   try { localStorage.setItem('soldia_melody_rb10', JSON.stringify(val)); } catch (e) {}
   gotSaved(val);
   if (!db) { say('Saved in this browser only', 'bad'); return; }
-  try { await db.collection('music').doc('melody_rb10').set(val); say(`Saved (${notes.length} notes). Tell Claude.`, 'ok'); }
+  try { await db.collection('music').doc('melody_rb10').set(val); say(`Saved (${val.notes.length} notes, ${bars} bars). Tell Claude.`, 'ok'); }
   catch (e) { say('Could not save online: ' + e.message, 'bad'); }
 };
 (async () => {

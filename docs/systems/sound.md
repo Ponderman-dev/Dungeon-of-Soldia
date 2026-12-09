@@ -372,9 +372,11 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 ### Round 19 (session 66): MELODY EDITOR on the music board page
 User: "make it on the music editor, I'll try edit the melody". The board page now IS the editor (the round-18 cards can
 be rebuilt with `make-board11.py`). `docs/proposals/music/melody-editor.html` + `make-editor.py <ext out> <page out>`;
-`make-extensions.py` exports `ed_back.wav` (bars 4-11: drums + bass + soft voice, no tune), `ed_song.wav` (the real bars)
-and `editor.json` (the measured lead + presets: song's tune, harmony, solo). Grid = 8 bars x 16 steps, rows = the song's
+`make-extensions.py` exports four layers of bars 4-11 (`ed_drums.wav`, `ed_bass.wav`, `ed_soft.wav` = the soft low voice,
+`ed_tune.wav` = the song's own tune; drums + bass + tune = the real song exactly) with ON / OFF switches on the page (user:
+'make a separate section for drum and bass too' = switches only, not editable), and `editor.json` (the measured lead + presets: song's tune, harmony, solo). Grid = 8 bars x 16 steps, rows = the song's
 scale B3-E5; tap = add / remove; notes play with the copied lead (25% pulse, measured filter, 15 cents flat).
-SAVE writes db collection `music`, doc `melody_rb10`: `{notes: [[step, lengthSteps, midi]], backing: 'back' | 'song'}`.
+SAVE writes db collection `music`, doc `melody_rb10`: `{notes: [[step, lengthSteps, midi]], layers: {drums, bass, soft, tune, mine}}`.
 To build a saved melody into the song: read that doc, turn the notes into a `render(lead, ...)` line in make-extensions.py
-(backing 'back' = replace the tune over `clean`; 'song' = add on top of `orig`).
+(layers.tune off = replace the tune over `clean`; on = add on top of `orig`).
+STOP bug fixed: a second tap on PLAY while the sounds loaded started a second player (now one load, one player, taps ignored while loading).

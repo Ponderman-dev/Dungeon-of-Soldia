@@ -7,10 +7,10 @@
 <meta name="claude:search" content="A melody editor for a game battle song. Tap a grid to add or remove notes over the song's own drums and bass, press play to hear the loop, and save the melody. Dark page with a piano-roll note grid, also known as a simple music sequencer.">
 <!-- MELODY EDITOR (session 66, round 19; user: 'make it on the music editor, I'll try edit the melody').
      Built by make-editor.py from this file: /*DATA*/ = make-extensions.py's editor.json (bpm, bars, gain, lead = the
-     measured RPG 10 lead, chords, presets), files m/ed_back.wav (drums + bass + soft voice, no tune) and m/ed_song.wav
-     (the real bars). ONE job: tap the grid to put / remove notes, PLAY, SAVE. Only the song's own notes are offered
+     measured RPG 10 lead, chords, presets), files m/ed_drums.wav, ed_bass.wav, ed_soft.wav (the soft low voice), ed_tune.wav
+     (the song's own tune): four layers with on / off switches, all looping together (tune on = soft off, the tune layer holds it). ONE job: tap the grid to put / remove notes, PLAY, SAVE. Only the song's own notes are offered
      (rows = its scale, B3-E5), every note is played with the copied lead, 15 cents flat like the song.
-     Saved to the board's db: collection 'music', doc 'melody_rb10' {key: 'melody:rb10', notes: [[step, len, midi]], backing}. -->
+     Saved to the board's db: collection 'music', doc 'melody_rb10' {key: 'melody:rb10', notes: [[step, len, midi]], layers}. -->
 <style>
   :root { --bg: #14121a; --panel: #1e1b27; --line: #2e2a3a; --ink: #ece6f2; --dim: #9a92a8; --hot: #e8846e; --ok: #7fd1a0; --note: #f0c36a; }
   * { box-sizing: border-box; }
@@ -37,7 +37,7 @@
 </head>
 <body>
 <h1>Melody editor: RPG 10</h1>
-<p>The grid is 8 bars of the song. <b>Tap an empty square</b> to put a note there, <b>tap a note</b> to remove it. Press <b>PLAY</b> to hear it over the song's real drums and bass. Higher rows are higher notes. Only notes that fit the song are offered.</p>
+<p>The grid is 8 bars of the song. <b>Tap an empty square</b> to put a note there, <b>tap a note</b> to remove it. Press <b>PLAY</b> to hear it over the song's real drums and bass. <b>Song parts</b> switches each part on or off. Higher rows are higher notes. Only notes that fit the song are offered.</p>
 
 <div class="row">
   <button id="play" class="big">PLAY</button>
@@ -48,15 +48,15 @@
 <div class="row"><span class="lbl">Note length</span>
   <button data-len="1">short</button><button data-len="2" class="on">medium</button><button data-len="4">long</button><button data-len="8">very long</button>
 </div>
-<div class="row"><span class="lbl">Play with</span>
-  <button data-back="back" class="on">drums + bass only</button><button data-back="song">the song's own tune too</button>
+<div class="row"><span class="lbl">Song parts</span>
+  <button data-layer="drums" class="on">drums</button><button data-layer="bass" class="on">bass</button><button data-layer="soft" class="on">soft low voice</button><button data-layer="tune">the song's own tune</button><button data-layer="mine" class="on">my melody</button>
 </div>
 <div class="row"><span class="lbl">Start from</span>
   <button data-pre="tune">the song's tune</button><button data-pre="harmony">the harmony</button><button data-pre="solo">the solo</button><button data-pre="empty">empty</button><button data-pre="saved" id="presaved" hidden>my saved one</button>
 </div>
 
 <div id="wrap"><div id="keys"></div><div id="scroll"><canvas id="grid"></canvas></div></div>
-<p class="tip">Tip: to change the song's tune, start from <b>the song's tune</b> with <b>drums + bass only</b> and move notes around. To add a second voice on top of the song, pick <b>empty</b> and <b>the song's own tune too</b>. When you like it, press <b>SAVE</b> and tell Claude: it can read your notes and build them into the song.</p>
+<p class="tip">Tip: to change the song's tune, start from <b>the song's tune</b> and move notes around. To add a second voice on top of the song, pick <b>empty</b> and switch on <b>the song's own tune</b>. When you like it, press <b>SAVE</b> and tell Claude: it can read your notes and build them into the song.</p>
 
 <script>
 const DATA = /*DATA*/;
@@ -64,8 +64,8 @@ const ROWS = [76, 74, 73, 71, 69, 68, 67, 66, 64, 62, 61, 59];           // E5 .
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const name = (m) => NAMES[m % 12] + (Math.floor(m / 12) - 1);
 const STEPS = DATA.bars * 16, CW = 22, RH = 30, TOP = 22, S16 = 60 / DATA.bpm / 4, LOOP = STEPS * S16;
-let notes = DATA.presets.tune.map((n) => n.slice()), history = [], len = 2, backing = 'back';
-let ctx = null, buffers = {}, src = null, master = null, t0 = 0, playing = false, timer = null, scheduledTo = 0, raf = 0;
+let notes = DATA.presets.tune.map((n) => n.slice()), history = [], len = 2, layers = { drums: true, bass: true, soft: true, tune: false, mine: true };
+let ctx = null, buffers = {}, src = null, gains = {}, master = null, t0 = 0, playing = false, timer = null, scheduledTo = 0, raf = 0;
 
 // ---------- drawing ----------
 const cv = document.getElementById('grid'), g = cv.getContext('2d'), keys = document.getElementById('keys');
@@ -113,28 +113,37 @@ function beep(m, when, dur) {
   o.connect(v); v.connect(bus || master); o.start(when); o.stop(when + dur + L.release + 0.02);
 }
 let loading = null, bus = null, busy = false;
+const LAYERS = ['drums', 'bass', 'soft', 'tune'];
+const level = (k) => (k === 'soft' ? (layers.soft && !layers.tune ? 1 : 0) : layers[k] ? 1 : 0);   // the tune layer already holds the real soft voice
 function audio() {                                                        // ONE load, however many taps (a second tap waits for the same one)
   if (!loading) loading = (async () => {
     ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.connect(ctx.destination);
-    for (const k of ['back', 'song']) { const r = await fetch(`m/ed_${k}.wav`); buffers[k] = await ctx.decodeAudioData(await r.arrayBuffer()); }
+    await Promise.all(LAYERS.map(async (k) => { const r = await fetch(`m/ed_${k}.wav`); buffers[k] = await ctx.decodeAudioData(await r.arrayBuffer()); }));
   })();
   return loading.then(() => (ctx.state !== 'running' ? ctx.resume() : null));
 }
 function silence() {                                                      // STOP = everything quiet NOW: the loop, the timer and every note already queued
   clearInterval(timer); timer = null; cancelAnimationFrame(raf);
-  if (src) { try { src.stop(); } catch (e) {} src = null; }
+  if (src) { for (const x of src) { try { x.stop(); } catch (e) {} } src = null; }
   if (bus) { bus.disconnect(); bus = null; }
 }
-function startBacking(offset) {
-  if (src) { try { src.stop(); } catch (e) {} }
-  src = ctx.createBufferSource(); src.buffer = buffers[backing]; src.loop = true; src.connect(master); src.start(ctx.currentTime + 0.05, offset);
+function startBacking() {                                                 // the four layers start on the SAME sample; the switches only move their volume
+  const when = ctx.currentTime + 0.05;
+  src = LAYERS.map((k) => {
+    const x = ctx.createBufferSource(), v = ctx.createGain(); x.buffer = buffers[k]; x.loop = true; v.gain.value = level(k); gains[k] = v;
+    x.connect(v); v.connect(bus); x.start(when, 0); return x;
+  });
+}
+function applyLayers() {
+  if (!ctx) return;
+  for (const k of LAYERS) if (gains[k]) gains[k].gain.setTargetAtTime(level(k), ctx.currentTime, 0.01);
 }
 function schedule() {                                                     // queue every note that starts in the next 0.4 s
   const until = ctx.currentTime + 0.4;
   while (scheduledTo < until) {
     const a = scheduledTo, b = Math.min(until, a + 0.4), loopN = Math.floor((a - t0) / LOOP);
     for (let n = loopN; n <= loopN + 1; n++) for (const [st, ln, m] of notes) {
-      const w = t0 + n * LOOP + st * S16; if (w >= a && w < b) beep(m, w, Math.max(0.03, ln * S16 - 0.012));
+      const w = t0 + n * LOOP + st * S16; if (layers.mine && w >= a && w < b) beep(m, w, Math.max(0.03, ln * S16 - 0.012));
     }
     scheduledTo = b;
   }
@@ -146,7 +155,7 @@ async function play() {
   busy = true; btn.textContent = 'Loading…';
   try { await audio(); } catch (e) { busy = false; btn.textContent = 'PLAY'; say('Sound could not start: ' + e.message, 'bad'); return; }
   busy = false; silence(); bus = ctx.createGain(); bus.connect(master);
-  t0 = ctx.currentTime + 0.05; scheduledTo = t0; playing = true; startBacking(0); schedule(); timer = setInterval(schedule, 100);
+  t0 = ctx.currentTime + 0.05; scheduledTo = t0; playing = true; startBacking(); schedule(); timer = setInterval(schedule, 100);
   btn.textContent = 'STOP'; btn.classList.add('stop'); frame();
 }
 
@@ -165,10 +174,8 @@ cv.addEventListener('click', async (e) => {
 document.getElementById('undo').onclick = () => { if (history.length) { notes = JSON.parse(history.pop()); say('Not saved yet'); draw(); } };
 document.getElementById('play').onclick = play;
 for (const b of document.querySelectorAll('[data-len]')) b.onclick = () => { len = +b.dataset.len; document.querySelectorAll('[data-len]').forEach((x) => x.classList.toggle('on', x === b)); };
-for (const b of document.querySelectorAll('[data-back]')) b.onclick = () => {
-  backing = b.dataset.back; document.querySelectorAll('[data-back]').forEach((x) => x.classList.toggle('on', x === b));
-  if (playing) startBacking(((ctx.currentTime + 0.05 - t0) % LOOP + LOOP) % LOOP);
-};
+function showLayers() { for (const b of document.querySelectorAll('[data-layer]')) b.classList.toggle('on', !!layers[b.dataset.layer]); }
+for (const b of document.querySelectorAll('[data-layer]')) b.onclick = () => { const k = b.dataset.layer; layers[k] = !layers[k]; showLayers(); applyLayers(); };
 let saved = null;
 for (const b of document.querySelectorAll('[data-pre]')) b.onclick = () => {
   const k = b.dataset.pre; push();
@@ -180,7 +187,7 @@ for (const b of document.querySelectorAll('[data-pre]')) b.onclick = () => {
 let db = null;
 function gotSaved(v) { if (v && Array.isArray(v.notes)) { saved = v.notes; document.getElementById('presaved').hidden = false; } }
 document.getElementById('save').onclick = async () => {
-  const val = { key: 'melody:rb10', notes, backing, updatedAt: new Date().toISOString() };
+  const val = { key: 'melody:rb10', notes, layers, updatedAt: new Date().toISOString() };
   try { localStorage.setItem('soldia_melody_rb10', JSON.stringify(val)); } catch (e) {}
   gotSaved(val);
   if (!db) { say('Saved in this browser only (sign in to claude.ai to save it online)', 'bad'); return; }

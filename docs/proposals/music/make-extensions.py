@@ -224,8 +224,13 @@ for k, extra in (('motif2', None), ('motif2h', H2)):
 # MELODY EDITOR FILES (round 19, user: 'make it on the music editor, I'll try edit the melody'): the 8-bar loop (bars 4-11)
 # as exact-length mono WAVs at 0.7 gain (mp3 padding would shift the loop), + the presets and the lead for melody-editor.html.
 ED = 0.7
-sf.write(f'{OUT}/ed_back.wav', (clean[nb(4):nb(12)].mean(1) + render(soft, TEN0 * 2, BPM, 8)[:n8]) * ED, SR, subtype='PCM_16')   # drums + bass + the soft voice, NO tune
-sf.write(f'{OUT}/ed_song.wav', orig[nb(4):nb(12)].mean(1) * ED, SR, subtype='PCM_16')                                             # the real bars, tune and all
+# FOUR LAYERS the page switches on / off (user: 'make a separate section for drum and bass too' = on / off switches):
+# drums + bass + soft = the no-tune backing; drums + bass + tune = the real song exactly (tune holds the real soft voice).
+hp15 = ss.sosfiltfilt(ss.butter(4, 1500, 'highpass', fs=SR, output='sos'), rest, axis=0)      # the drums' top end the stems lost
+lp15 = ss.sosfiltfilt(ss.butter(4, 150, 'lowpass', fs=SR, output='sos'), mel, axis=0)        # bass leaked into the melody stems
+for k, y in {'drums': drums + hp15, 'bass': bass + lp15, 'tune': orig - clean}.items():
+    sf.write(f'{OUT}/ed_{k}.wav', y[nb(4):nb(12)].mean(1) * ED, SR, subtype='PCM_16')
+sf.write(f'{OUT}/ed_soft.wav', render(soft, TEN0 * 2, BPM, 8)[:n8] * ED, SR, subtype='PCM_16')
 def as_notes(line): s16 = 60 / BPM / 4; return [[round(a / s16, 3), round((b - a) / s16, 3), m] for a, b, m in steps(line, BPM)]
 json.dump({'bpm': BPM, 'bars': 8, 'gain': ED, 'lead': lead.save(), 'chords': ['Bm', 'A', 'G', 'A'] * 2,
            'presets': {'tune': as_notes(LEAD8), 'harmony': as_notes(HARM8), 'solo': as_notes(M2)}}, open(f'{OUT}/editor.json', 'w'))

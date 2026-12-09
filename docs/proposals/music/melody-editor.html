@@ -110,12 +110,20 @@ function beep(m, when, dur) {
   o.setPeriodicWave(wave(m)); o.frequency.value = hz(m);
   v.gain.setValueAtTime(0, when); v.gain.linearRampToValueAtTime(peak, when + L.attack);
   v.gain.setValueAtTime(peak, when + Math.max(L.attack, dur)); v.gain.linearRampToValueAtTime(0, when + Math.max(L.attack, dur) + L.release);
-  o.connect(v); v.connect(master); o.start(when); o.stop(when + dur + L.release + 0.02);
+  o.connect(v); v.connect(bus || master); o.start(when); o.stop(when + dur + L.release + 0.02);
 }
-async function audio() {
-  if (ctx) { if (ctx.state !== 'running') await ctx.resume(); return; }
-  ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.connect(ctx.destination);
-  for (const k of ['back', 'song']) { const r = await fetch(`m/ed_${k}.wav`); buffers[k] = await ctx.decodeAudioData(await r.arrayBuffer()); }
+let loading = null, bus = null, busy = false;
+function audio() {                                                        // ONE load, however many taps (a second tap waits for the same one)
+  if (!loading) loading = (async () => {
+    ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.connect(ctx.destination);
+    for (const k of ['back', 'song']) { const r = await fetch(`m/ed_${k}.wav`); buffers[k] = await ctx.decodeAudioData(await r.arrayBuffer()); }
+  })();
+  return loading.then(() => (ctx.state !== 'running' ? ctx.resume() : null));
+}
+function silence() {                                                      // STOP = everything quiet NOW: the loop, the timer and every note already queued
+  clearInterval(timer); timer = null; cancelAnimationFrame(raf);
+  if (src) { try { src.stop(); } catch (e) {} src = null; }
+  if (bus) { bus.disconnect(); bus = null; }
 }
 function startBacking(offset) {
   if (src) { try { src.stop(); } catch (e) {} }
@@ -133,8 +141,11 @@ function schedule() {                                                     // que
 }
 async function play() {
   const btn = document.getElementById('play');
-  if (playing) { playing = false; clearInterval(timer); cancelAnimationFrame(raf); try { src.stop(); } catch (e) {} src = null; btn.textContent = 'PLAY'; btn.classList.remove('stop'); draw(); return; }
-  try { await audio(); } catch (e) { say('Sound could not start: ' + e.message, 'bad'); return; }
+  if (busy) return;                                                       // a tap while the sounds load: ignored (it used to start a 2nd player STOP could not reach)
+  if (playing) { playing = false; silence(); btn.textContent = 'PLAY'; btn.classList.remove('stop'); draw(); return; }
+  busy = true; btn.textContent = 'Loading…';
+  try { await audio(); } catch (e) { busy = false; btn.textContent = 'PLAY'; say('Sound could not start: ' + e.message, 'bad'); return; }
+  busy = false; silence(); bus = ctx.createGain(); bus.connect(master);
   t0 = ctx.currentTime + 0.05; scheduledTo = t0; playing = true; startBacking(0); schedule(); timer = setInterval(schedule, 100);
   btn.textContent = 'STOP'; btn.classList.add('stop'); frame();
 }

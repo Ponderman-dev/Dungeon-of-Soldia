@@ -220,3 +220,12 @@ for k, extra in (('motif2', None), ('motif2h', H2)):
     y = layer(M2, TEN0 * 2) + (render(lead, extra, BPM, 8, vel=0.5) if extra else 0)
     mid = clean[nb(4):nb(12)] + st(y)[:n8]
     print('solo', k, 'loudness dB', round(db(mid), 1)); sf.write(f'{OUT}/rb10_solo_{k}.wav', xf(xf(orig[nb(16):nb(20)], mid), orig[nb(4):nb(8)]), SR, subtype='FLOAT')
+
+# MELODY EDITOR FILES (round 19, user: 'make it on the music editor, I'll try edit the melody'): the 8-bar loop (bars 4-11)
+# as exact-length mono WAVs at 0.7 gain (mp3 padding would shift the loop), + the presets and the lead for melody-editor.html.
+ED = 0.7
+sf.write(f'{OUT}/ed_back.wav', (clean[nb(4):nb(12)].mean(1) + render(soft, TEN0 * 2, BPM, 8)[:n8]) * ED, SR, subtype='PCM_16')   # drums + bass + the soft voice, NO tune
+sf.write(f'{OUT}/ed_song.wav', orig[nb(4):nb(12)].mean(1) * ED, SR, subtype='PCM_16')                                             # the real bars, tune and all
+def as_notes(line): s16 = 60 / BPM / 4; return [[round(a / s16, 3), round((b - a) / s16, 3), m] for a, b, m in steps(line, BPM)]
+json.dump({'bpm': BPM, 'bars': 8, 'gain': ED, 'lead': lead.save(), 'chords': ['Bm', 'A', 'G', 'A'] * 2,
+           'presets': {'tune': as_notes(LEAD8), 'harmony': as_notes(HARM8), 'solo': as_notes(M2)}}, open(f'{OUT}/editor.json', 'w'))

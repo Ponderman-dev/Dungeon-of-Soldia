@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soldia Music Board</title>
+<meta name="claude:search" content="A melody editor for a game battle song. Tap a grid to add or remove notes over the song's own drums and bass, press play to hear the loop, and save the melody. Dark page with a piano-roll note grid, also known as a simple music sequencer.">
+<!-- MELODY EDITOR (session 66, round 19; user: 'make it on the music editor, I'll try edit the melody').
+     Built by make-editor.py from this file: /*DATA*/ = make-extensions.py's editor.json (bpm, bars, gain, lead = the
+     measured RPG 10 lead, chords, presets), files m/ed_back.wav (drums + bass + soft voice, no tune) and m/ed_song.wav
+     (the real bars). ONE job: tap the grid to put / remove notes, PLAY, SAVE. Only the song's own notes are offered
+     (rows = its scale, B3-E5), every note is played with the copied lead, 15 cents flat like the song.
+     Saved to the board's db: collection 'music', doc 'melody_rb10' {key: 'melody:rb10', notes: [[step, len, midi]], backing}. -->
+<style>
+  :root { --bg: #14121a; --panel: #1e1b27; --line: #2e2a3a; --ink: #ece6f2; --dim: #9a92a8; --hot: #e8846e; --ok: #7fd1a0; --note: #f0c36a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, sans-serif; padding: 14px 12px 40px; }
+  h1 { font-size: 19px; margin: 0 0 6px; }
+  p { margin: 0 0 10px; color: var(--dim); }
+  p b { color: var(--ink); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
+  .lbl { color: var(--dim); font-size: 13px; min-width: 76px; }
+  button { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); padding: 9px 12px; min-height: 42px; cursor: pointer; }
+  button.on { background: var(--hot); border-color: var(--hot); color: #1a1014; font-weight: 600; }
+  button.big { padding: 11px 22px; font-weight: 700; font-size: 16px; background: var(--ok); border-color: var(--ok); color: #0f1a14; }
+  button.big.stop { background: var(--hot); border-color: var(--hot); }
+  #wrap { display: flex; border: 1px solid var(--line); background: var(--panel); margin: 4px 0 10px; }
+  #keys { flex: none; width: 46px; border-right: 1px solid var(--line); }
+  #keys div { height: 30px; font-size: 12px; display: flex; align-items: center; justify-content: center; color: var(--dim); border-bottom: 1px solid var(--line); }
+  #keys div.top { height: 22px; }
+  #scroll { overflow-x: auto; flex: 1; min-width: 0; -webkit-overflow-scrolling: touch; }
+  canvas { display: block; touch-action: pan-x; }
+  #status { font-size: 13px; color: var(--dim); }
+  #status.ok { color: var(--ok); } #status.bad { color: var(--hot); }
+  .tip { font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Melody editor: RPG 10</h1>
+<p>The grid is 8 bars of the song. <b>Tap an empty square</b> to put a note there, <b>tap a note</b> to remove it. Press <b>PLAY</b> to hear it over the song's real drums and bass. Higher rows are higher notes. Only notes that fit the song are offered.</p>
+
+<div class="row">
+  <button id="play" class="big">PLAY</button>
+  <button id="undo">UNDO</button>
+  <button id="save">SAVE</button>
+  <span id="status">Loading sounds…</span>
+</div>
+<div class="row"><span class="lbl">Note length</span>
+  <button data-len="1">short</button><button data-len="2" class="on">medium</button><button data-len="4">long</button><button data-len="8">very long</button>
+</div>
+<div class="row"><span class="lbl">Play with</span>
+  <button data-back="back" class="on">drums + bass only</button><button data-back="song">the song's own tune too</button>
+</div>
+<div class="row"><span class="lbl">Start from</span>
+  <button data-pre="tune">the song's tune</button><button data-pre="harmony">the harmony</button><button data-pre="solo">the solo</button><button data-pre="empty">empty</button><button data-pre="saved" id="presaved" hidden>my saved one</button>
+</div>
+
+<div id="wrap"><div id="keys"></div><div id="scroll"><canvas id="grid"></canvas></div></div>
+<p class="tip">Tip: to change the song's tune, start from <b>the song's tune</b> with <b>drums + bass only</b> and move notes around. To add a second voice on top of the song, pick <b>empty</b> and <b>the song's own tune too</b>. When you like it, press <b>SAVE</b> and tell Claude: it can read your notes and build them into the song.</p>
+
+<script>
+const DATA = /*DATA*/;
+const ROWS = [76, 74, 73, 71, 69, 68, 67, 66, 64, 62, 61, 59];           // E5 .. B3: the song's scale (G and G# both, as the song uses both)
+const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const name = (m) => NAMES[m % 12] + (Math.floor(m / 12) - 1);
+const STEPS = DATA.bars * 16, CW = 22, RH = 30, TOP = 22, S16 = 60 / DATA.bpm / 4, LOOP = STEPS * S16;
+let notes = DATA.presets.tune.map((n) => n.slice()), history = [], len = 2, backing = 'back';
+let ctx = null, buffers = {}, src = null, master = null, t0 = 0, playing = false, timer = null, scheduledTo = 0, raf = 0;
+
+// ---------- drawing ----------
+const cv = document.getElementById('grid'), g = cv.getContext('2d'), keys = document.getElementById('keys');
+const dpr = Math.min(2, window.devicePixelRatio || 1);
+cv.style.width = STEPS * CW + 'px'; cv.style.height = TOP + ROWS.length * RH + 'px'; cv.width = STEPS * CW * dpr; cv.height = (TOP + ROWS.length * RH) * dpr;
+keys.innerHTML = '<div class="top"></div>' + ROWS.map((m) => `<div>${name(m)}</div>`).join('');
+function draw() {
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#1e1b27'; g.fillRect(0, 0, STEPS * CW, TOP + ROWS.length * RH);
+  for (let b = 0; b < DATA.bars; b++) {                                   // bar shading + chord name
+    if (b % 2) { g.fillStyle = '#231f2e'; g.fillRect(b * 16 * CW, TOP, 16 * CW, ROWS.length * RH); }
+    g.fillStyle = '#9a92a8'; g.font = '12px system-ui'; g.textBaseline = 'middle'; g.fillText(`bar ${b + 1}  ·  ${DATA.chords[b]}`, b * 16 * CW + 6, TOP / 2);
+  }
+  for (let s = 0; s <= STEPS; s++) { g.fillStyle = s % 16 === 0 ? '#5a5270' : s % 4 === 0 ? '#3a3548' : '#2a2634'; g.fillRect(s * CW, TOP, 1, ROWS.length * RH); }
+  for (let r = 0; r <= ROWS.length; r++) { g.fillStyle = '#2e2a3a'; g.fillRect(0, TOP + r * RH, STEPS * CW, 1); }
+  for (const [st, ln, m] of notes) {
+    const r = ROWS.indexOf(m); if (r < 0) continue;
+    g.fillStyle = '#f0c36a'; g.fillRect(st * CW + 1, TOP + r * RH + 3, Math.max(6, ln * CW - 2), RH - 5);
+    g.fillStyle = '#b8862e'; g.fillRect(st * CW + 1, TOP + r * RH + 3, 3, RH - 5);
+  }
+  if (playing) { const x = ((ctx.currentTime - t0) % LOOP + LOOP) % LOOP / S16 * CW; g.fillStyle = '#7fd1a0'; g.fillRect(x, 0, 2, TOP + ROWS.length * RH); }
+}
+function frame() { draw(); if (playing) raf = requestAnimationFrame(frame); }
+
+// ---------- sound: the copied lead (25% pulse through the measured filter), tuned to the song ----------
+const waves = {};
+function hz(m) { return 440 * Math.pow(2, (m - 69) / 12) * Math.pow(2, DATA.lead.cents / 1200); }
+function wave(m) {
+  if (waves[m]) return waves[m];
+  const L = DATA.lead, f0 = hz(m), n = Math.floor(10000 / f0), re = new Float32Array(n + 1), im = new Float32Array(n + 1);
+  const lf = L.fr.map(Math.log);
+  for (let k = 1; k <= n; k++) {
+    const a = Math.abs(Math.sin(Math.PI * k * L.duty)) / k; if (a < 1e-4) continue;
+    const x = Math.log(k * f0); let d;
+    if (x <= lf[0]) d = L.gdb[0]; else if (x >= lf[lf.length - 1]) d = L.gdb[lf.length - 1];
+    else { let i = 0; while (lf[i + 1] < x) i++; d = L.gdb[i] + (L.gdb[i + 1] - L.gdb[i]) * (x - lf[i]) / (lf[i + 1] - lf[i]); }
+    re[k] = a * Math.pow(10, (d + (k === 1 ? L.h1 : 0)) / 20);
+  }
+  return (waves[m] = ctx.createPeriodicWave(re, im, { disableNormalization: true }));
+}
+function beep(m, when, dur) {
+  const L = DATA.lead, o = ctx.createOscillator(), v = ctx.createGain(), peak = L.level * DATA.gain;
+  o.setPeriodicWave(wave(m)); o.frequency.value = hz(m);
+  v.gain.setValueAtTime(0, when); v.gain.linearRampToValueAtTime(peak, when + L.attack);
+  v.gain.setValueAtTime(peak, when + Math.max(L.attack, dur)); v.gain.linearRampToValueAtTime(0, when + Math.max(L.attack, dur) + L.release);
+  o.connect(v); v.connect(master); o.start(when); o.stop(when + dur + L.release + 0.02);
+}
+async function audio() {
+  if (ctx) { if (ctx.state !== 'running') await ctx.resume(); return; }
+  ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.connect(ctx.destination);
+  for (const k of ['back', 'song']) { const r = await fetch(`m/ed_${k}.wav`); buffers[k] = await ctx.decodeAudioData(await r.arrayBuffer()); }
+}
+function startBacking(offset) {
+  if (src) { try { src.stop(); } catch (e) {} }
+  src = ctx.createBufferSource(); src.buffer = buffers[backing]; src.loop = true; src.connect(master); src.start(ctx.currentTime + 0.05, offset);
+}
+function schedule() {                                                     // queue every note that starts in the next 0.4 s
+  const until = ctx.currentTime + 0.4;
+  while (scheduledTo < until) {
+    const a = scheduledTo, b = Math.min(until, a + 0.4), loopN = Math.floor((a - t0) / LOOP);
+    for (let n = loopN; n <= loopN + 1; n++) for (const [st, ln, m] of notes) {
+      const w = t0 + n * LOOP + st * S16; if (w >= a && w < b) beep(m, w, Math.max(0.03, ln * S16 - 0.012));
+    }
+    scheduledTo = b;
+  }
+}
+async function play() {
+  const btn = document.getElementById('play');
+  if (playing) { playing = false; clearInterval(timer); cancelAnimationFrame(raf); try { src.stop(); } catch (e) {} src = null; btn.textContent = 'PLAY'; btn.classList.remove('stop'); draw(); return; }
+  try { await audio(); } catch (e) { say('Sound could not start: ' + e.message, 'bad'); return; }
+  t0 = ctx.currentTime + 0.05; scheduledTo = t0; playing = true; startBacking(0); schedule(); timer = setInterval(schedule, 100);
+  btn.textContent = 'STOP'; btn.classList.add('stop'); frame();
+}
+
+// ---------- editing ----------
+function say(t, cls) { const el = document.getElementById('status'); el.textContent = t; el.className = cls || ''; }
+function push() { history.push(JSON.stringify(notes)); if (history.length > 100) history.shift(); }
+cv.addEventListener('click', async (e) => {
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top - TOP; if (y < 0) return;
+  const row = Math.floor(y / RH), step = x / CW, m = ROWS[row]; if (m == null) return;
+  const hit = notes.findIndex((n) => n[2] === m && step >= n[0] && step < n[0] + Math.max(n[1], 0.3));
+  push();
+  if (hit >= 0) notes.splice(hit, 1);
+  else { const st = Math.floor(step); notes.push([st, Math.min(len, STEPS - st), m]); try { await audio(); beep(m, ctx.currentTime + 0.01, 0.18); } catch (err) {} }
+  say('Not saved yet'); draw();
+});
+document.getElementById('undo').onclick = () => { if (history.length) { notes = JSON.parse(history.pop()); say('Not saved yet'); draw(); } };
+document.getElementById('play').onclick = play;
+for (const b of document.querySelectorAll('[data-len]')) b.onclick = () => { len = +b.dataset.len; document.querySelectorAll('[data-len]').forEach((x) => x.classList.toggle('on', x === b)); };
+for (const b of document.querySelectorAll('[data-back]')) b.onclick = () => {
+  backing = b.dataset.back; document.querySelectorAll('[data-back]').forEach((x) => x.classList.toggle('on', x === b));
+  if (playing) startBacking(((ctx.currentTime + 0.05 - t0) % LOOP + LOOP) % LOOP);
+};
+let saved = null;
+for (const b of document.querySelectorAll('[data-pre]')) b.onclick = () => {
+  const k = b.dataset.pre; push();
+  notes = k === 'empty' ? [] : k === 'saved' ? (saved || []).map((n) => n.slice()) : DATA.presets[k].map((n) => n.slice());
+  say(k === 'saved' ? 'Loaded your saved melody' : 'Not saved yet'); draw();
+};
+
+// ---------- saving (the page's database; this browser as a fallback) ----------
+let db = null;
+function gotSaved(v) { if (v && Array.isArray(v.notes)) { saved = v.notes; document.getElementById('presaved').hidden = false; } }
+document.getElementById('save').onclick = async () => {
+  const val = { key: 'melody:rb10', notes, backing, updatedAt: new Date().toISOString() };
+  try { localStorage.setItem('soldia_melody_rb10', JSON.stringify(val)); } catch (e) {}
+  gotSaved(val);
+  if (!db) { say('Saved in this browser only (sign in to claude.ai to save it online)', 'bad'); return; }
+  try { await db.collection('music').doc('melody_rb10').set(val); say(`Saved: ${notes.length} notes. Tell Claude it is saved.`, 'ok'); }
+  catch (e) { say('Could not save online: ' + e.message, 'bad'); }
+};
+(async () => {
+  draw();
+  try { gotSaved(JSON.parse(localStorage.getItem('soldia_melody_rb10') || 'null')); } catch (e) {}
+  try {
+    db = window.claude ? await window.claude.use('db') : null;
+    if (db) { const d = await db.collection('music').doc('melody_rb10').get(); gotSaved(d && (d.data ? d.data() : d)); }
+  } catch (e) { db = null; }
+  say('Ready. Showing the song\'s own tune.');
+})();
+</script>
+</body>
+</html>

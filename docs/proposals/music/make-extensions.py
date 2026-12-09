@@ -240,5 +240,6 @@ def as_notes(line):
     for a, b, m in steps(line, BPM):
         st = int(round(a / E8 - 0.01)); out[(st, m)] = [st, max(1, int(round(b / E8)) - st), m]
     return sorted(out.values())
-json.dump({'step': E8, 'perBar': 6, 'bars': 16, 'tempo': 210, 'gain': ED, 'lead': lead.save(), 'chords': ['Bm', 'Bm', 'A', 'A', 'G', 'G', 'A', 'A'] * 2,
+# BAR = 3 squares (user's count: each long tune note is one '1-2-3' bar): the loop = 32 bars, a chord lasts 4 bars.
+json.dump({'step': E8, 'perBar': 3, 'bars': 32, 'gain': ED, 'lead': lead.save(), 'chords': (['Bm'] * 4 + ['A'] * 4 + ['G'] * 4 + ['A'] * 4) * 2,
            'presets': {'tune': as_notes(LEAD8), 'harmony': as_notes(HARM8)}}, open(f'{OUT}/editor.json', 'w'))

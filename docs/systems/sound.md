@@ -403,3 +403,7 @@ was off the song's rhythm: a likely reason they 'did not follow'. NEW NOTES FOR 
 (in `render` lines: 16th-step positions that are multiples of 4/3).
 Editor: one square = an eighth, 6 squares a bar, beat lines every 2; Length 8 / 16 / 32 bars (backing = 16 bars); `editor.json` has
 `step`, `perBar`, `tempo`; presets = tune + harmony (the 4/4 solo preset is dropped); the saved doc says `meter: '3/4', unit: 'eighth'`.
+BAR SIZE (user's count, asked): each long tune note is ONE bar of "1-2-3" = 3 eighth squares. So the editor draws 3 squares a bar, the loop
+is 32 bars, a chord lasts 4 bars, Length = 16 / 32 / 64 bars, 16 bars a row (8 in a narrow window); each bar's guide box shows just the
+chord name (or Solo notes / Key / Tune / None). The bass's even hits every 2 squares run ACROSS these bar lines; that is how the song is.
+The saved doc has `perBar: 3`.

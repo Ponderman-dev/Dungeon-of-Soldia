@@ -388,3 +388,5 @@ right-click / Backspace = delete, click a bar number = play from there, Space = 
 compact one-line toolbar, tuning guide folded under the grid.
 Options (user: 'option to switch tuning guide as well, and the length of the timeline'): 'guide colours' on / off; Length 4 / 8 / 16 bars.
 The backing is always the same 8 bars: 4 = its first half looping, 16 = it plays twice (bars 9-16 start as a copy of the melody); the saved doc has `bars`.
+Tuning guide = a DROPDOWN on the toolbar (user: 'a dropdown option to choose what tuning guide I want'): chord notes (default) / easy solo notes
+(B minor pentatonic) / all notes of the key / notes the song's own tune uses per bar / off; red = G-G# clash in every mode but off.

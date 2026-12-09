@@ -76,6 +76,7 @@ const name = (m) => NAMES[m % 12] + (Math.floor(m / 12) - 1);
 const S16 = 60 / DATA.bpm / 4, BACK = DATA.bars * 16;                  // BACK = the backing's own length (8 bars); a longer timeline plays it again
 let bars = DATA.bars, STEPS = bars * 16, LOOP = STEPS * S16, SYS = bars / 4, guide = true;   // timeline length (4 / 8 / 16 bars) + guide colours on / off
 // the grid: SYS rows of BPS bars each, filling the width (NO sideways scroll); every row has its own bar ruler + note names
+const NEWLEN = 2;                                                         // a new note is ALWAYS 2 squares (user: no hover shadow, no 'last length')
 const BPS = 4, SPS = BPS * 16, KW = 40, RUL = 20, RH = 24, GAP = 12, SYSH = RUL + ROWS.length * RH;
 let CW = 18, W = 0;
 function preset(k) {                                                      // a preset fills the whole timeline (the 8-bar line again for bars 9-16)
@@ -83,7 +84,7 @@ function preset(k) {                                                      // a p
   for (let o = 0; o < STEPS; o += BACK) for (const n of DATA.presets[k]) if (n[0] + o < STEPS) out.push([n[0] + o, Math.min(n[1], STEPS - n[0] - o), n[2]]);
   return out;
 }
-let notes = preset('tune'), history = [], lastLen = 2, startStep = 0, sel = null, hover = null, drag = null;
+let notes = preset('tune'), history = [], startStep = 0, sel = null, hover = null, drag = null;
 let layers = { drums: true, bass: true, soft: true, tune: false, mine: true };
 let ctx = null, buffers = {}, src = null, gains = {}, master = null, t0 = 0, playing = false, timer = null, scheduledTo = 0, raf = 0;
 
@@ -116,9 +117,6 @@ function draw() {
     g.font = '11px system-ui'; g.textAlign = 'center';
     ROWS.forEach((m, r) => { g.fillStyle = hover && hover.row === r ? '#ece6f2' : '#9a92a8'; g.fillText(name(m), KW / 2, gy + r * RH + RH / 2 + 1); });
     g.fillStyle = '#5a5270'; g.fillRect(KW - 1, gy, 1, gh);
-    if (hover && hover.sys === i && hover.kind === 'cell' && !drag) {      // the square under the mouse
-      g.fillStyle = 'rgba(240,195,106,0.28)'; g.fillRect(KW + (Math.floor(hover.step) - i * SPS) * CW + 1, gy + hover.row * RH + 1, lastLen * CW - 1, RH - 1);
-    }
     notes.forEach((n, k) => {                                              // a note that crosses to the next row is drawn in both
       const r = ROWS.indexOf(n[2]), a = Math.max(n[0], i * SPS), b = Math.min(n[0] + n[1], (i + 1) * SPS); if (r < 0 || b <= a) return;
       const x = KW + (a - i * SPS) * CW, w = Math.max(5, (b - a) * CW - 2), y = gy + r * RH + 3, h = RH - 5;
@@ -233,7 +231,7 @@ cv.addEventListener('pointerdown', (e) => {
   if (p.kind === 'key') { tick(p.m); return; }
   cv.setPointerCapture(e.pointerId); push();
   if (p.note < 0) {                                                       // empty square: a new note; pulling right while holding sets its length
-    const st = Math.floor(p.step); notes.push([st, Math.min(lastLen, STEPS - st), p.m]); sel = notes.length - 1;
+    const st = Math.floor(p.step); notes.push([st, Math.min(NEWLEN, STEPS - st), p.m]); sel = notes.length - 1;
     drag = { mode: 'new', k: sel, moved: true, pulled: false }; tick(p.m); changed();
   } else {
     sel = p.note; const n = notes[sel];
@@ -255,7 +253,7 @@ cv.addEventListener('pointermove', (e) => {
   } else {
     const ln = Math.max(1, Math.min(STEPS - n[0], Math.floor(p.step) + 1 - Math.floor(n[0])));
     if (drag.mode === 'new' && !drag.pulled && Math.floor(p.step) < n[0] + n[1]) return;   // a small wobble on the click is not a length change
-    if (ln !== n[1]) { n[1] = ln; lastLen = ln; drag.moved = true; drag.pulled = true; changed(); }
+    if (ln !== n[1]) { n[1] = ln; drag.moved = true; drag.pulled = true; changed(); }
   }
 });
 function drop() { if (drag && !drag.moved) history.pop(); drag = null; }

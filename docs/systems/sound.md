@@ -384,7 +384,7 @@ Tuning guide on the page (user: 'put the tuning guide'): a text box (B minor, Bm
 green = the bar's chord notes, red = G# in G bars / G in A bars (`CHORD`, `CLASH` in melody-editor.html).
 Editor v2 (user on a MacBook: 'timeline is so hard to interact with', 'everything a bit smaller and more intuitive'): NO sideways scroll,
 two rows of 4 bars filling the width; mouse: click = add (pull right = length), drag = move, drag the right end = length, double-click /
-right-click / Backspace = delete, click a bar number = play from there, Space = play / stop, Cmd+Z = undo; new notes take the last length used;
+right-click / Backspace = delete, click a bar number = play from there, Space = play / stop, Cmd+Z = undo; a new note is ALWAYS 2 squares and there is NO hover shadow (user disliked both the shadow and 'last length');
 compact one-line toolbar, tuning guide folded under the grid.
 Options (user: 'option to switch tuning guide as well, and the length of the timeline'): 'guide colours' on / off; Length 4 / 8 / 16 bars.
 The backing is always the same 8 bars: 4 = its first half looping, 16 = it plays twice (bars 9-16 start as a copy of the melody); the saved doc has `bars`.

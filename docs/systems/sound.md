@@ -393,3 +393,13 @@ Tuning guide = a DROPDOWN on the toolbar (user: 'a dropdown option to choose wha
 CORRECTED (user: 'no, for every bar'): EVERY bar has its own guide dropdown on top of the bar (`barGuide`, `placeSelects()`): the song's chord,
 any other chord of the key (Bm D Em F#m G A), easy solo notes, key, song's tune notes, no guide; the toolbar dropdown sets ALL bars at once.
 Narrow window (< 1000 px): 2 bars per row instead of 4, so nothing is cut off.
+
+**RPG 10 IS IN 3/4 (user caught it, round 19; measured and confirmed).** Every onset sits on a THIRD of the '140 bpm' beat, never on
+a 16th; the bass plays 3 even quarters per half 'bar'. Real reading: quarter = 210 bpm, 3/4, 72 bars, chords Bm Bm | A A | G G | A A
+(2 bars each); the tune's notes are mostly dotted quarters (3 eighths), two per bar, across the bass's three beats.
+The old '140 bpm, 4/4, 36 bars' maths still lines up on the bar lines (one old bar = two 3/4 bars), so the copy, the harmony and
+`rb10_harm_full` are fine (their notes sat on thirds already: `PHR`). But every FREE tune / solo I wrote on the 16th grid (rounds 12-18)
+was off the song's rhythm: a likely reason they 'did not follow'. NEW NOTES FOR THIS SONG GO ON THE EIGHTH GRID: 6 per 3/4 bar
+(in `render` lines: 16th-step positions that are multiples of 4/3).
+Editor: one square = an eighth, 6 squares a bar, beat lines every 2; Length 8 / 16 / 32 bars (backing = 16 bars); `editor.json` has
+`step`, `perBar`, `tempo`; presets = tune + harmony (the 4/4 solo preset is dropped); the saved doc says `meter: '3/4', unit: 'eighth'`.

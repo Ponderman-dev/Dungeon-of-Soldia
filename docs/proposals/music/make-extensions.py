@@ -231,6 +231,14 @@ lp15 = ss.sosfiltfilt(ss.butter(4, 150, 'lowpass', fs=SR, output='sos'), mel, ax
 for k, y in {'drums': drums + hp15, 'bass': bass + lp15, 'tune': orig - clean}.items():
     sf.write(f'{OUT}/ed_{k}.wav', y[nb(4):nb(12)].mean(1) * ED, SR, subtype='PCM_16')
 sf.write(f'{OUT}/ed_soft.wav', render(soft, TEN0 * 2, BPM, 8)[:n8] * ED, SR, subtype='PCM_16')
-def as_notes(line): s16 = 60 / BPM / 4; return [[round(a / s16, 3), round((b - a) / s16, 3), m] for a, b, m in steps(line, BPM)]
-json.dump({'bpm': BPM, 'bars': 8, 'gain': ED, 'lead': lead.save(), 'chords': ['Bm', 'A', 'G', 'A'] * 2,
-           'presets': {'tune': as_notes(LEAD8), 'harmony': as_notes(HARM8), 'solo': as_notes(M2)}}, open(f'{OUT}/editor.json', 'w'))
+# THE SONG IS IN 3/4 (user, round 19; measured: every onset sits on a third of the 140 beat, the bass plays 3 even quarters per
+# half 'bar'): quarter = 210 bpm, one 3/4 bar = 6 eighths, the 8-bar loop here = 16 bars of 3/4, chords change every 2 bars.
+# The editor's grid unit = one eighth (a third of the old beat); the old 16th-step lines land on it almost exactly.
+E8 = 60 / BPM / 3
+def as_notes(line):
+    out = {}
+    for a, b, m in steps(line, BPM):
+        st = int(round(a / E8 - 0.01)); out[(st, m)] = [st, max(1, int(round(b / E8)) - st), m]
+    return sorted(out.values())
+json.dump({'step': E8, 'perBar': 6, 'bars': 16, 'tempo': 210, 'gain': ED, 'lead': lead.save(), 'chords': ['Bm', 'Bm', 'A', 'A', 'G', 'G', 'A', 'A'] * 2,
+           'presets': {'tune': as_notes(LEAD8), 'harmony': as_notes(HARM8)}}, open(f'{OUT}/editor.json', 'w'))

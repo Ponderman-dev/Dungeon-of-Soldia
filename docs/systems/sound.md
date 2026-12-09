@@ -407,3 +407,6 @@ BAR SIZE (user's count, asked): each long tune note is ONE bar of "1-2-3" = 3 ei
 is 32 bars, a chord lasts 4 bars, Length = 16 / 32 / 64 bars, 16 bars a row (8 in a narrow window); each bar's guide box shows just the
 chord name (or Solo notes / Key / Tune / None). The bass's even hits every 2 squares run ACROSS these bar lines; that is how the song is.
 The saved doc has `perBar: 3`.
+SAVE BUG fixed: the page looked for its saved doc with `doc().get()`, which fails on this page db and silently switched online saving off
+('Saved in this browser only'). Now `onSnapshot` (as the old board), a browser-only save is pushed online on the next load, and every
+change is kept as a draft in the browser (`soldia_melody_rb10_draft`) so a reload never loses work.

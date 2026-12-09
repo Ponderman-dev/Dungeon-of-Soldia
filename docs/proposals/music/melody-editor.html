@@ -241,8 +241,8 @@ function restart() { if (playing) { play(); play(); }                    // STOP
 // ---------- editing (mouse): click = add, drag = move, drag the end = length, double-click = delete ----------
 function say(t, cls) { const el = document.getElementById('status'); el.textContent = t; el.className = cls || ''; }
 function push() { history.push(JSON.stringify(notes)); if (history.length > 200) history.shift(); }
-function undo() { if (history.length) { notes = JSON.parse(history.pop()); sel = null; say('Not saved yet'); draw(); } }
-function changed() { say('Not saved yet'); draw(); }
+function undo() { if (history.length) { notes = JSON.parse(history.pop()); sel = null; say('Not saved yet'); draft(); draw(); } }
+function changed() { say('Not saved yet'); draft(); draw(); }
 async function tick(m) { try { await audio(); beep(m, ctx.currentTime + 0.01, 0.16); } catch (e) {} }
 function at(e) {                                                          // where is the mouse: a bar ruler, a note name, a square (maybe on a note)
   const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, sys = Math.floor(y / (SYSH + GAP)), ly = y - sysY(sys);
@@ -321,7 +321,7 @@ let saved = null;
 for (const b of document.querySelectorAll('[data-pre]')) b.onclick = () => {
   const k = b.dataset.pre; push(); sel = null;
   if (k === 'saved' && saved) { setBars(saved.bars || 32, true); notes = saved.notes.map((n) => n.slice()); } else notes = k === 'empty' ? [] : preset(k);
-  say(k === 'saved' ? 'Loaded your saved melody' : 'Not saved yet'); draw();
+  say(k === 'saved' ? 'Loaded your saved melody' : 'Not saved yet'); draft(); draw();
 };
 
 // ---------- saving (the page's database; this browser as a fallback) ----------
@@ -331,19 +331,36 @@ function gotSaved(v) { if (v && Array.isArray(v.notes)) {
 document.getElementById('save').onclick = async () => {
   const val = { key: 'melody:rb10', meter: '3/4', unit: 'eighth', perBar: 3, bars, notes: notes.filter((n) => n[0] < STEPS), layers, updatedAt: new Date().toISOString() };
   try { localStorage.setItem('soldia_melody_rb10', JSON.stringify(val)); } catch (e) {}
-  gotSaved(val);
+  gotSaved(val); draft();
   if (!db) { say('Saved in this browser only', 'bad'); return; }
   try { await db.collection('music').doc('melody_rb10').set(val); say(`Saved (${val.notes.length} notes, ${bars} bars). Tell Claude.`, 'ok'); }
   catch (e) { say('Could not save online: ' + e.message, 'bad'); }
 };
+// Every change is also kept as a DRAFT in this browser, so a reload never loses work; the online copy is found with onSnapshot
+// (the same call the old board used: doc().get() failed here and silently turned online saving off).
+function draft() { try { localStorage.setItem('soldia_melody_rb10_draft', JSON.stringify({ unit: 'eighth', perBar: 3, bars, notes })); } catch (e) {} }
+let pushedLocal = false;
 (async () => {
   layout();
-  try { gotSaved(JSON.parse(localStorage.getItem('soldia_melody_rb10') || 'null')); } catch (e) {}
+  let local = null;
+  try { local = JSON.parse(localStorage.getItem('soldia_melody_rb10') || 'null'); gotSaved(local); } catch (e) {}
+  let restored = false;
   try {
-    db = window.claude ? await window.claude.use('db') : null;
-    if (db) { const d = await db.collection('music').doc('melody_rb10').get(); gotSaved(d && (d.data ? d.data() : d)); }
-  } catch (e) { db = null; }
-  say('Ready: this is the song\'s own tune.');
+    const d = JSON.parse(localStorage.getItem('soldia_melody_rb10_draft') || 'null');
+    if (d && d.unit === 'eighth' && d.perBar === 3 && Array.isArray(d.notes)) { setBars(d.bars || 32, true); notes = d.notes; restored = true; draw(); }
+  } catch (e) {}
+  say(restored ? 'Your last work is back (not saved online yet)' : 'Ready: this is the song\'s own tune.');
+  try { db = window.claude ? await window.claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) return;
+  db.collection('music').onSnapshot(async (snap) => {
+    let online = null;
+    for (const d of snap.docs) { const v = d.data() || {}; if (v.key === 'melody:rb10') online = v; }
+    const newerLocal = local && Array.isArray(local.notes) && (!online || String(local.updatedAt) > String(online.updatedAt));
+    if (newerLocal && !pushedLocal) {                                     // a melody saved while online saving was broken: send it up now
+      pushedLocal = true;
+      try { await db.collection('music').doc('melody_rb10').set(local); say(`Your saved melody is now online (${local.notes.length} notes). Tell Claude.`, 'ok'); } catch (e) {}
+    } else if (online && !newerLocal) gotSaved(online);
+  });
 })();
 </script>
 </body>

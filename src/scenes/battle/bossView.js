@@ -202,12 +202,14 @@ export const bossViewMethods = {
         if (!v) return true;
         v.ch.flash(0xff2a2a, 300);
         this.popText(v, 'ENRAGED!', '#ff4a3a', true);
+        for (const [name, n] of Object.entries(v.ch.def.enragedPictures || {})) v.ch.setPicture(name, n); // its furious face stays
         this.drawChips(v);
         return true;
       case 'swap': {
         const w = this.views.get(e.with.uid);
         for (const x of [v, w]) if (x) this.puff(x.ch.x, x.ch.y, 0x4a3a6a, 6);
         if (v) this.popText(v, 'Swap!', '#c8a0ff');
+        if (w) w.ch.moveRelease('switch'); // the twin plays its own 'switch' clip too
         return true;
       }
       case 'skyPhase':

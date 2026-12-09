@@ -510,10 +510,269 @@ function frostWarden() {
   return { parts, anims };
 }
 
+// ---- shared: falling over ---------------------------------------------------------------------------------------------
+// The whole boss tipped `deg` degrees around the feet, on top of `pose` (parts named in `skip` stay as posed).
+const fallOver = (parts, skip = []) => (deg, pose) => {
+  const r = (deg * Math.PI) / 180, out = { ...pose };
+  for (const [name, p] of Object.entries(parts)) {
+    if (skip.includes(name)) continue;
+    const e = pose[name] || [0, 0, 0, 0];
+    const ax = p.x - p.w / 2 + p.anchor[0], ay = p.y - p.h / 2 + p.anchor[1];
+    const px = ax + (e[1] || 0), py = ay + (e[2] || 0);
+    out[name] = [(e[0] || 0) + deg, px * Math.cos(r) - py * Math.sin(r) - ax, px * Math.sin(r) + py * Math.cos(r) - ay, e[3] || 0];
+  }
+  return out;
+};
+
+// ---- RASK, the Bandit King --------------------------------------------------------------------------------------------
+// Parts: body (vest, belt, legs), weapon (the POLEAXE: it stands upright in his right fist, and is drawn BEHIND that
+// arm so the fist closes over the shaft), head (crown, face, beard), armL, armR (steel shoulder, arm, fist; they turn
+// at the shoulder). The right arm is the left arm mirrored (in the picked picture the shaft is drawn over it).
+// Head pictures: 0 normal, 1 eyes shut, 2 RAGE (red eyes, heavy brow), 3 rage + snarl (mouth open), 4 rage + ROAR
+// (mouth wide, tongue), 5 eyes shut + mouth open (hurt, stunned). ONE mouth: the same dark line just gets taller.
+function rask(art) {
+  const B = art.body, pal = B.art.palette, W = B.w;
+  const ox = B.x - B.w / 2, oy = B.y - B.h / 2;
+  const g = grid(B.art.rows.map((r) => r.padEnd(W, '.')));
+  // the poleaxe: the blade (top right) and the whole shaft, top to floor
+  const weaponG = cut(g, (y, x) => (y <= 9 && x >= 26) || (y === 10 && x >= 32));
+  for (let y = 10; y <= 37; y++) paint(weaponG, y, 27, '252');
+  paint(weaponG, 38, 28, '2');
+  const armLG = cut(g, (y, x) => y >= 9 && y <= 28 && (x <= 7 || (x === 8 && y >= 12 && y <= 14)));
+  cut(g, (y, x) => x >= 26 || (x === 25 && y >= 12 && y <= 14)); // the drawn right arm and shaft go: rebuilt below
+  const armRG = armLG.map((r) => r.map((_, x) => (33 - x >= 0 && 33 - x < W ? r[33 - x] : '.')));
+  for (const y of [12, 13, 14]) { g[y][8] = '2'; g[y][25] = '2'; } // his sides, behind the shoulders
+  // the head: crown, face and beard (the beard hangs over his chest)
+  const edge = { 10: 9, 11: 9, 12: 10, 13: 11, 14: 11 };
+  const headG = cut(g, (y, x) => x >= 8 && x <= 25 && (y <= 9 || (edge[y] && x >= edge[y] && x <= 33 - edge[y])));
+  for (let y = 10; y <= 14; y++) paint(g, y, 9, 'ggg22gccccg22ggg'); // his vest and chest, behind the beard
+  paint(g, 10, 13, 'cccccccc'); paint(g, 11, 13, 'cccccccc'); // neck
+  const SHUT = 1, RAGE = 2, SNARL = 3, ROAR = 4, OUCH = 5;
+  const shut = (h) => { paint(h, 8, 12, 'cc'); return paint(h, 8, 20, 'cc'); };
+  const rage = (h) => { paint(h, 7, 11, 'd222'); paint(h, 7, 19, '222d'); paint(h, 8, 11, '277222'); return paint(h, 8, 17, '222772'); };
+  const snarl = (h) => paint(h, 12, 13, 'eeeeeeee');
+  const roar = (h) => { snarl(h); return paint(h, 13, 14, 'e9999e'); };
+  const faces = [shut(copy(headG)), rage(copy(headG)), snarl(rage(copy(headG))), roar(rage(copy(headG))), snarl(shut(copy(headG)))];
+  const SHX = ox + 29.5, SHY = oy + 12.5, ARM = 14; // his right shoulder, and how far the fist hangs under it
+  const parts = {
+    body: part(g, pal, ox, oy, [0, 0]),
+    weapon: part(weaponG, pal, ox, oy, [SHX - 1, SHY + ARM]), // it turns in his fist
+    head: part(headG, pal, ox, oy, [ox + 17, oy + 10], faces),
+    armL: part(armLG, pal, ox, oy, [ox + 4.5, SHY]),
+    armR: part(armRG, pal, ox, oy, [SHX, SHY]),
+  };
+  // The right arm turned `a` degrees (minus = lifted out) with the poleaxe in its fist turned `w` (0 = upright,
+  // plus = the blade swings out to his side and on down to the floor in front of him).
+  const right = (a, w = 0, lift = 0) => {
+    const r = (a * Math.PI) / 180;
+    return { armR: [a, 0, lift], weapon: [w, -ARM * Math.sin(r), ARM * Math.cos(r) - ARM + lift] };
+  };
+  // SHOULDER BASH pose: he drops low behind his LEFT steel shoulder, which comes in front of his chest.
+  const bash = { Y: 2, head: [0, 0, 2.5, RAGE], armL: [-24, 5, 2], ...right(-10, 8, 1) };
+  const fall = fallOver(parts, ['weapon']);
+  const down = { head: [10, 0, 3, OUCH], armL: [18, 0, 0], armR: [-24, 0, 0] }; // limp, as he goes over
+  const dropped = [96, 5, 11]; // the poleaxe, fallen flat on the floor
+  const anims = {
+    // Heavy breathing: shoulders and poleaxe rise and sink, a slow look left and right, a blink.
+    idle: { length: 3200, keys: [
+      [0, 'ease', REST],
+      [800, 'ease', { head: [-1.5, 0, -0.8], armL: [4, 0, -0.8], ...right(-4, 2, -0.8) }],
+      [1600, 'ease', { head: [0, 0, 0], armL: [0, 0, 0], ...right(0, 0, 0) }],
+      [2400, 'ease', { head: [1.5, 0, -0.8], armL: [4, 0, -0.8], ...right(-4, 3, -0.8) }],
+      [2560, 'ease', { head: [1.3, 0, -0.7, SHUT], armL: [3.5, 0, -0.7], ...right(-3.5, 2.6, -0.7) }],
+      [2700, 'ease', { head: [1, 0, -0.6], armL: [3, 0, -0.6], ...right(-3, 2.2, -0.6) }],
+      [3200, 'ease', REST],
+    ] },
+    // A stomping walk: the head rocks, the free arm swings, the poleaxe is planted like a staff.
+    walk: { length: 560, keys: [
+      [0, 'ease', { head: [2.5, 0, 0], armL: [14, 0, 0], ...right(6, -3) }],
+      [140, 'ease', { Y: -1.5, head: [0, 0, -0.8], armL: [0, 0, 0], ...right(0, 0, -1) }],
+      [280, 'ease', { head: [-2.5, 0, 0], armL: [-12, 0, 0], ...right(-8, 4) }],
+      [420, 'ease', { Y: -1.5, head: [0, 0, -0.8], armL: [0, 0, 0], ...right(0, 0, -1) }],
+      [560, 'ease', { head: [2.5, 0, 0], armL: [14, 0, 0], ...right(6, -3) }],
+    ] },
+    // He hauls the poleaxe up, eyes red, and chops it down in front of him with a snarl (the hit).
+    attack: { length: 660, hitAt: 220, keys: [
+      [0, 'ease', REST],
+      [110, 'linear', { head: [0, 0, -1.5, RAGE], armL: [12, 0, 0], ...right(-24, 8, -5) }],
+      [220, 'ease', { Y: 1.5, head: [0, 0, 1.5, SNARL], armL: [-10, 0, 0.5], ...right(-16, 150, 1) }],
+      [340, 'ease', { Y: 1, head: [0, 0, 1.5, SNARL], armL: [-8, 0, 0.5], ...right(-14, 156, 1.5) }],
+      [660, 'back', REST],
+    ] },
+    hurt: { length: 280, keys: [
+      [0, 'ease', REST],
+      [60, 'ease', { head: [-6, -0.6, -1.5, OUCH], armL: [9, 0, -1], ...right(-9, 6, -1) }],
+      [170, 'ease', { head: [3, 0.3, 0.5, OUCH], armL: [-4, 0, 0], ...right(4, -2) }],
+      [280, 'ease', REST],
+    ] },
+    // Stunned: the head lolls, eyes shut and mouth open, he props himself on the swaying poleaxe.
+    stunned: { length: 1200, keys: [
+      [0, 'ease', { head: [-8, -0.5, 1, OUCH], armL: [-6, 0, 1], ...right(-4, 8, 1) }],
+      [600, 'ease', { head: [8, 0.5, 1, OUCH], armL: [8, 0, 1], ...right(4, 16, 1) }],
+      [1200, 'ease', { head: [-8, -0.5, 1, OUCH], armL: [-6, 0, 1], ...right(-4, 8, 1) }],
+    ] },
+    // DEATH: the blow rocks him back; one last roar, the poleaxe shaking in his fist; then it slips out and falls
+    // flat, his head sinks, and he goes over on his side.
+    death: { length: 2200, keys: [
+      [0, 'ease', REST],
+      [110, 'ease', { head: [-8, -0.6, -2, OUCH], armL: [12, 0, -1], ...right(-12, 8, -1) }],
+      [380, 'ease', { head: [6, 0.4, 1.5, OUCH], armL: [-6, 0, 1], ...right(4, 14, 1) }],
+      [600, 'ease', { head: [0, 0, -1, RAGE], armL: [10, 0, 0], ...right(-14, 6, -2) }],
+      ...tremble(760, 1200, { head: [0, 0, -2.5, ROAR], armL: [24, 0, -1], ...right(-26, 10, -5) }, 'weapon', 4, 6),
+      [1400, 'bounce', { head: [9, 0, 4, OUCH], armL: [-6, 0, 2.5], armR: [6, 0, 2.5], weapon: [40, 3, 6] }],
+      [1520, 'linear', fall(-12, { ...down, weapon: [70, 4, 9] })],
+      [1620, 'linear', fall(-40, { Y: -4, ...down, weapon: dropped })],
+      [1720, 'linear', fall(-70, { Y: -9, ...down, weapon: dropped })],
+      [1800, 'ease', fall(-90, { Y: -13, ...down, weapon: dropped })],
+      [1880, 'ease', fall(-84, { Y: -14, ...down, weapon: dropped })],
+      [1960, 'ease', fall(-90, { Y: -13, ...down, weapon: dropped })],
+      [2200, 'ease', fall(-90, { Y: -13, ...down, head: [10, 0, 3, SHUT], weapon: dropped })],
+    ] },
+    // SHOULDER BASH (0.6 s warning): he drops low behind his steel shoulder, eyes red, and shakes with it...
+    windup_shoulder_bash: { length: 600, keys: [
+      [0, 'ease', REST],
+      ...tremble(200, 600, bash, 'armL', 3, 6),
+    ] },
+    // ...and rams it forward (down the screen, at the heroes) with a roar, then steps back.
+    release_shoulder_bash: { length: 620, keys: [
+      [0, 'linear', bash],
+      [90, 'ease', { Y: 8, head: [0, 0, 3, ROAR], armL: [-30, 6, 3], ...right(-20, 16, 2) }],
+      [240, 'ease', { Y: 7, head: [0, 0, 3, ROAR], armL: [-28, 6, 3], ...right(-18, 14, 2) }],
+      [620, 'back', REST],
+    ] },
+    // SWITCH! (no warning): he ducks and springs up as the smoke takes him.
+    release_switch: { length: 420, keys: [
+      [0, 'ease', REST],
+      [90, 'ease', { Y: 3, head: [0, 0, 2, SHUT], armL: [-10, 1, 1], ...right(-6, 6, 1) }],
+      [220, 'ease', { Y: -2, head: [0, 0, -1.5, RAGE], armL: [12, 0, -1], ...right(-12, 4, -2) }],
+      [420, 'ease', REST],
+    ] },
+  };
+  return { parts, anims };
+}
+
+// ---- VESH, the Bandit Queen -------------------------------------------------------------------------------------------
+// Parts: body (the cloak, her dark clothes, boots; picture 1 = the cloak's hem blown longer), head (the hood with her
+// eyes), clawL, clawR (a hand with its three long blades; they turn at the wrist, under the cloak's edge).
+// Eye pictures of the head: 0 normal, 1 shut, 2 NARROW (a sly look), 3 FLARE (big slanted eyes), 4 BLAZE (the same in red).
+// Claw poses: [out, x, y] with out + = the blades swing away from her body (written per hand, see claws()).
+function vesh(art) {
+  const B = art.body, pal = B.art.palette, W = B.w;
+  const ox = B.x - B.w / 2, oy = B.y - B.h / 2;
+  const g = grid(B.art.rows.map((r) => r.padEnd(W, '.')));
+  const blade = (y, x) => y >= 18 && y <= 30 && !'01'.includes(g[y][x]);
+  const clawL = cut(g, (y, x) => x <= 8 && blade(y, x));
+  const clawR = cut(g, (y, x) => x >= 23 && blade(y, x));
+  for (const y of [18, 19]) { paint(g, y, 7, '11'); paint(g, y, 23, '11'); } // her cloak, behind the hands
+  paint(g, 20, 5, '0111'); paint(g, 20, 23, '1110');
+  paint(g, 21, 7, '01'); paint(g, 21, 23, '10');
+  const headG = cut(g, (y, x) => y <= 8 && x >= 9 && x <= 22);
+  paint(g, 7, 10, '111111111111'); paint(g, 8, 10, '155555555551'); // the back of the hood / her collar, behind the head
+  const long = copy(g); // the hem blown out: one pixel longer on both sides
+  paint(long, 27, 8, '01'); paint(long, 28, 9, '0'); paint(long, 27, 22, '10'); paint(long, 28, 22, '0');
+  const SHUT = 1, NARROW = 2, FLARE = 3, BLAZE = 4;
+  const eyes = (r6, r7) => { const h = copy(headG); if (r6) paint(h, 6, 12, r6); return paint(h, 7, 12, r7); };
+  const faces = [eyes(null, '00055000'), eyes(null, '56655665'), eyes('66555566', '66655666'), eyes('44555544', '46455464')];
+  const parts = {
+    body: part(g, pal, ox, oy, [0, 0], [long]),
+    head: part(headG, pal, ox, oy, [0, oy + 9], faces),
+    clawL: part(clawL, pal, ox, oy, [ox + 8, oy + 20]),
+    clawR: part(clawR, pal, ox, oy, [ox + 24, oy + 20]),
+  };
+  const HEM = 1;
+  const claws = (out, lift = 0, outR = out, liftR = lift, inX = 0) => ({ clawL: [out, inX, lift], clawR: [-outR, -inX, liftR] });
+  // SMOKE & DAGGERS pose: she sinks into her cloak, the blades crossed in front of her, eyes burning red.
+  const crossed = { Y: 1.5, body: [0, 0, 0, HEM], head: [0, 0, 1.5, BLAZE], ...claws(-58, -3, -58, -3, 3) };
+  const fall = fallOver(parts);
+  const limp = { head: [9, 0, 2, SHUT], ...claws(30, 1) };
+  const anims = {
+    // She barely moves: a slow breath, the blades flexing, the hem stirring, a blink, a sly narrow look.
+    idle: { length: 3000, keys: [
+      [0, 'ease', REST],
+      [700, 'ease', { head: [0, 0, -0.7], ...claws(6, -0.5) }],
+      [1100, 'ease', { body: [0, 0, 0, HEM], head: [0, 0, -0.5, NARROW], ...claws(8, -0.6, 2, -0.3) }],
+      [1700, 'ease', { body: [0, 0, 0, HEM], head: [0, 0, 0, NARROW], ...claws(-3, 0, 5, 0) }],
+      [1900, 'ease', { head: [0, 0, 0], ...claws(-4, 0) }],
+      [2400, 'ease', { head: [0, 0, -0.7], ...claws(5, -0.5) }],
+      [2540, 'ease', { head: [0, 0, -0.6, SHUT], ...claws(4, -0.4) }],
+      [2680, 'ease', { head: [0, 0, -0.5], ...claws(3, -0.3) }],
+      [3000, 'ease', REST],
+    ] },
+    // A quick gliding step: the cloak flaps, the blades trail behind her hands.
+    walk: { length: 400, keys: [
+      [0, 'ease', { head: [0, 0, 0], ...claws(10, 0, -4, 0) }],
+      [100, 'ease', { Y: -1, body: [0, 0, 0, HEM], head: [0, 0, -0.5], ...claws(3, -0.5) }],
+      [200, 'ease', { head: [0, 0, 0], ...claws(-4, 0, 10, 0) }],
+      [300, 'ease', { Y: -1, body: [0, 0, 0, HEM], head: [0, 0, -0.5], ...claws(3, -0.5) }],
+      [400, 'ease', { head: [0, 0, 0], ...claws(10, 0, -4, 0) }],
+    ] },
+    // A thrown blade (the shot leaves as this starts): one hand snaps out and down, eyes flaring; it draws back slowly.
+    attack: { length: 460, keys: [
+      [0, 'linear', { head: [0, 0, -1, FLARE], ...claws(70, -4, 4, 0) }],
+      [80, 'ease', { Y: 1, head: [0, 0, 1, FLARE], ...claws(-35, 2, 10, 0, 0) }],
+      [200, 'ease', { Y: 0.5, head: [0, 0, 0.5, NARROW], ...claws(-28, 1.5, 8, 0) }],
+      [460, 'ease', REST],
+    ] },
+    hurt: { length: 280, keys: [
+      [0, 'ease', REST],
+      [60, 'ease', { head: [-5, 0, -1.5, SHUT], ...claws(28, -1.5) }],
+      [170, 'ease', { head: [2, 0, 0.5, SHUT], ...claws(-6, 0) }],
+      [280, 'ease', REST],
+    ] },
+    // Stunned: the hood lolls, eyes shut, the blades hang and swing.
+    stunned: { length: 1200, keys: [
+      [0, 'ease', { head: [-7, -0.4, 1, SHUT], ...claws(-8, 1, 12, 1) }],
+      [600, 'ease', { head: [7, 0.4, 1, SHUT], ...claws(12, 1, -8, 1) }],
+      [1200, 'ease', { head: [-7, -0.4, 1, SHUT], ...claws(-8, 1, 12, 1) }],
+    ] },
+    // DEATH: she jerks back, clutches herself with both claws, her eyes flare one last time and go out; the blades
+    // drop open and she folds over on her side.
+    death: { length: 2000, keys: [
+      [0, 'ease', REST],
+      [100, 'ease', { head: [-6, 0, -2, SHUT], ...claws(40, -2) }],
+      [360, 'ease', { Y: 1, head: [4, 0, 1.5, SHUT], ...claws(-40, -2, -40, -2, 2) }],
+      ...tremble(520, 1000, { Y: 1.5, body: [0, 0, 0, HEM], head: [0, 0, 1, BLAZE], ...claws(-52, -3, -52, -3, 3) }, 'head', 2.5, 6),
+      [1150, 'ease', { Y: 2, head: [5, 0, 2.5, NARROW], ...claws(-20, 0, -20, 0, 1) }],
+      [1320, 'bounce', { Y: 2.5, head: [9, 0, 4, SHUT], ...claws(30, 1.5) }],
+      [1440, 'linear', fall(14, limp)],
+      [1540, 'linear', fall(42, { Y: -4, ...limp })],
+      [1640, 'linear', fall(72, { Y: -8, ...limp })],
+      [1720, 'ease', fall(90, { Y: -11, ...limp })],
+      [1800, 'ease', fall(85, { Y: -12, ...limp })],
+      [1880, 'ease', fall(90, { Y: -11, ...limp })],
+      [2000, 'ease', fall(90, { Y: -11, ...limp })],
+    ] },
+    // SMOKE & DAGGERS (0.7 s warning): the blades cross in front of her and shake, her eyes burn red...
+    windup_smoke_daggers: { length: 700, keys: [
+      [0, 'ease', REST],
+      ...tremble(220, 700, crossed, 'clawL', 4, 6),
+    ] },
+    // ...and she flings both arms wide: the daggers fly.
+    release_smoke_daggers: { length: 640, keys: [
+      [0, 'linear', crossed],
+      [80, 'ease', { Y: -1.5, body: [0, 0, 0, HEM], head: [0, 0, -1.5, BLAZE], ...claws(105, -3) }],
+      [240, 'ease', { Y: -1, body: [0, 0, 0, HEM], head: [0, 0, -1, FLARE], ...claws(96, -2.5) }],
+      [640, 'ease', REST],
+    ] },
+    // SWITCH! (Rask's call): she vanishes into her cloak and springs out again.
+    release_switch: { length: 420, keys: [
+      [0, 'ease', REST],
+      [90, 'ease', { Y: 2.5, head: [0, 0, 2.5, SHUT], ...claws(-40, -1, -40, -1, 2) }],
+      [220, 'ease', { Y: -1.5, body: [0, 0, 0, HEM], head: [0, 0, -1, FLARE], ...claws(40, -1) }],
+      [420, 'ease', REST],
+    ] },
+  };
+  return { parts, anims };
+}
+
 const BOSSES = {
   grukk: ['GRUKK', grukk],
   brood_mother: ['BROOD MOTHER', broodMother, (def) => { delete def.drawScale; def.bodyWidth = 42; }],
   frost_warden: ['FROST WARDEN', frostWarden, (def) => { def.plates.parts = ['armL', 'armR', 'body']; }],
+  // `bodyWidth`: how wide they count for standing room (the poleaxe and the claws do not count).
+  // `enragedPictures`: the face each twin wears from the moment the other one falls (scene: the 'enrage' event)
+  rask: ['RASK', rask, (def) => { def.enragedPictures = { head: 2 }; def.bodyWidth = 30; }],
+  vesh: ['VESH', vesh, (def) => { def.enragedPictures = { head: 4 }; def.bodyWidth = 26; }],
 };
 
 const art = JSON.parse(fs.readFileSync(ART, 'utf8'));

@@ -18,3 +18,4 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - BOSS ANIMATION (session 66): bosses are being rebuilt as moving parts + pixel pictures with a clip per move (`windup_<id>` / `release_<id>`); Grukk is done as the trial. Details: docs/systems/art.md 'BOSSES: PARTS + PIXEL ANIMATION'.
 - Brood Mother (session 66): new art in parts + move clips, no `drawScale` any more (art.md 'BROOD MOTHER built').
 - Frost Warden (session 66): new art in parts + move clips; his armor plates are part pictures now (`plates.parts`), not the `platesFx` overlay (art.md 'FROST WARDEN built').
+- Rask & Vesh (session 66): new art in parts + move clips; a swap plays `release_switch` on BOTH twins; the survivor wears its `enragedPictures` face while enraged; `bodyWidth` set (art.md 'RASK & VESH built').

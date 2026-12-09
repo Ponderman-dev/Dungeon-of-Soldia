@@ -80,7 +80,8 @@ for (const [id, e] of Object.entries(enemyDefs)) {
   for (const [n, p] of Object.entries(e.parts)) for (const rows of p.frames || []) if (rows.length !== p.h || rows.some((r) => r.length !== p.w)) bossBad.push(`${id}.${n}: picture size`);
   for (const [clipId, clip] of Object.entries(e.anims)) {
     const move = clipId.match(/^(?:windup|release)_(.+)$/);
-    if (move ? !(e.abilities || []).some((a) => a.id === move[1]) : !CLIP_INFO[clipId]) bossBad.push(`${id}.${clipId}: unknown clip`);
+    const moves = [...(e.abilities || []), ...((e.link && enemyDefs[e.link.partner].abilities) || []).filter((a) => a.swap === id)]; // (a twin also plays the other's 'switch')
+    if (move ? !moves.some((a) => a.id === move[1]) : !CLIP_INFO[clipId]) bossBad.push(`${id}.${clipId}: unknown clip`);
     for (const [part, tracks] of Object.entries(clip.tracks)) {
       if (!e.parts[part]) bossBad.push(`${id}.${clipId}: no part ${part}`);
       for (const k of tracks.frame || []) if (k.v > ((e.parts[part] || {}).frames || []).length) bossBad.push(`${id}.${clipId}.${part}: no picture ${k.v}`);

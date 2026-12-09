@@ -33,6 +33,11 @@
   #status { font-size: 13px; color: var(--dim); }
   #status.ok { color: var(--ok); } #status.bad { color: var(--hot); }
   .tip { font-size: 13px; }
+  #guide { border: 1px solid var(--line); background: var(--panel); padding: 10px 12px; margin: 0 0 10px; font-size: 13px; }
+  #guide h2 { font-size: 14px; margin: 0 0 6px; }
+  #guide ul { margin: 0; padding-left: 18px; color: var(--dim); }
+  #guide li b { color: var(--ink); }
+  .sw { display: inline-block; width: 12px; height: 12px; vertical-align: -1px; margin-right: 4px; border: 1px solid var(--line); }
 </style>
 </head>
 <body>
@@ -56,12 +61,25 @@
 </div>
 
 <div id="wrap"><div id="keys"></div><div id="scroll"><canvas id="grid"></canvas></div></div>
+<div id="guide">
+  <h2>Tuning guide</h2>
+  <ul>
+    <li><b>Key: B minor.</b> Speed: 140 beats a minute. The chords repeat <b>Bm, A, G, A</b>, one per bar (named above each bar).</li>
+    <li><span class="sw" style="background:#2c4a3c"></span><b>Green squares = safe notes</b> for that bar (the notes of its chord). Long notes and notes on the beat sound best here.
+      Bm: B, D, F#. &nbsp;A: A, C#, E. &nbsp;G: G, B, D.</li>
+    <li><b>Plain squares = passing notes.</b> Fine for short notes between two green ones.</li>
+    <li><span class="sw" style="background:#4a2830"></span><b>Red squares = sounds wrong.</b> Use <b>G</b> in the G bars and <b>G#</b> in the A bars, never the other way round.</li>
+    <li><b>Pitch:</b> the song is tuned a little low (15 cents flat). This page already plays your notes that way. A normal keyboard or guitar will sound slightly sour against it.</li>
+    <li>The song's own tune stays between <b>B3 and D5</b>. Higher notes get shrill.</li>
+  </ul>
+</div>
 <p class="tip">Tip: to change the song's tune, start from <b>the song's tune</b> and move notes around. To add a second voice on top of the song, pick <b>empty</b> and switch on <b>the song's own tune</b>. When you like it, press <b>SAVE</b> and tell Claude: it can read your notes and build them into the song.</p>
 
 <script>
 const DATA = /*DATA*/;
 const ROWS = [76, 74, 73, 71, 69, 68, 67, 66, 64, 62, 61, 59];           // E5 .. B3: the song's scale (G and G# both, as the song uses both)
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const CHORD = { Bm: [11, 2, 6], A: [9, 1, 4], G: [7, 11, 2] }, CLASH = { Bm: [], A: [7], G: [8] };   // tuning guide: safe notes (green) / wrong notes (red) per bar
 const name = (m) => NAMES[m % 12] + (Math.floor(m / 12) - 1);
 const STEPS = DATA.bars * 16, CW = 22, RH = 30, TOP = 22, S16 = 60 / DATA.bpm / 4, LOOP = STEPS * S16;
 let notes = DATA.presets.tune.map((n) => n.slice()), history = [], len = 2, layers = { drums: true, bass: true, soft: true, tune: false, mine: true };
@@ -76,6 +94,11 @@ function draw() {
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#1e1b27'; g.fillRect(0, 0, STEPS * CW, TOP + ROWS.length * RH);
   for (let b = 0; b < DATA.bars; b++) {                                   // bar shading + chord name
     if (b % 2) { g.fillStyle = '#231f2e'; g.fillRect(b * 16 * CW, TOP, 16 * CW, ROWS.length * RH); }
+    const ch = DATA.chords[b];
+    ROWS.forEach((m, r) => {
+      const c = (CHORD[ch] || []).includes(m % 12) ? '#2c4a3c' : (CLASH[ch] || []).includes(m % 12) ? '#4a2830' : null;
+      if (c) { g.fillStyle = c; g.fillRect(b * 16 * CW, TOP + r * RH, 16 * CW, RH); }
+    });
     g.fillStyle = '#9a92a8'; g.font = '12px system-ui'; g.textBaseline = 'middle'; g.fillText(`bar ${b + 1}  ·  ${DATA.chords[b]}`, b * 16 * CW + 6, TOP / 2);
   }
   for (let s = 0; s <= STEPS; s++) { g.fillStyle = s % 16 === 0 ? '#5a5270' : s % 4 === 0 ? '#3a3548' : '#2a2634'; g.fillRect(s * CW, TOP, 1, ROWS.length * RH); }

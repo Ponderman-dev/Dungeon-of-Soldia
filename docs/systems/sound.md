@@ -380,3 +380,5 @@ SAVE writes db collection `music`, doc `melody_rb10`: `{notes: [[step, lengthSte
 To build a saved melody into the song: read that doc, turn the notes into a `render(lead, ...)` line in make-extensions.py
 (layers.tune off = replace the tune over `clean`; on = add on top of `orig`).
 STOP bug fixed: a second tap on PLAY while the sounds loaded started a second player (now one load, one player, taps ignored while loading).
+Tuning guide on the page (user: 'put the tuning guide'): a text box (B minor, Bm A G A, 15 cents flat, range B3-D5) + grid colours per bar:
+green = the bar's chord notes, red = G# in G bars / G in A bars (`CHORD`, `CLASH` in melody-editor.html).

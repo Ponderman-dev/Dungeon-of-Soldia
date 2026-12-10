@@ -120,6 +120,44 @@ function rat(art) {
   return { parts, anims, height: H };
 }
 
+// ---- LEGS THAT STAY ON (spiders) ------------------------------------------------------------------------------------
+// Cuts the legs of a symmetric crawler out of its grid `g` and returns { parts, s }. `legOf(y, x)` = which leg (0..)
+// a pixel belongs to, or -1; `roots` per leg, written for the LEFT side (the right is its mirror): `under` = hidden
+// root pixels [row, first col, last col] drawn on under the body, `hinge` [x, y] = where it turns.
+// s(l, r, by) is the pose: l / r = degrees the left / right leg tips go UP (one number, or one per leg top to
+// bottom); by = the body's shift, which EVERY leg follows (user: legs must never come off).
+function legged(g, pal, ox, oy, roots, legOf) {
+  const W = g[0].length, parts = {};
+  for (const side of ['L', 'R']) {
+    const mx = (x) => (side === 'L' ? x : W - 1 - x);
+    roots.forEach((root, i) => {
+      const leg = cut(g, (y, x) => (side === 'L') === (x < W / 2) && legOf(y, x) === i);
+      for (const [y, x0, x1] of root.under) for (let x = x0; x <= x1; x++) leg[y][mx(x)] = '0';
+      parts[`leg${side}${i + 1}`] = part(leg, pal, ox, oy, [ox + (side === 'L' ? root.hinge[0] : W - root.hinge[0]), oy + root.hinge[1]]);
+    });
+  }
+  parts.body = part(g, pal, ox, oy, [0, 0]);
+  const all = (v) => (Array.isArray(v) ? v : roots.map(() => v));
+  const s = (l, r, by = 0) => {
+    const pose = { body: [0, 0, by] };
+    all(l).forEach((a, i) => { pose[`legL${i + 1}`] = [a, 0, by]; });
+    all(r).forEach((a, i) => { pose[`legR${i + 1}`] = [-a, 0, by]; });
+    return pose;
+  };
+  return { parts, s };
+}
+// Tips the WHOLE enemy `deg` degrees around its feet (falling over), on top of `pose`.
+const tip = (parts) => (deg, pose = {}) => {
+  const r = (deg * Math.PI) / 180, out = { ...pose };
+  for (const [name, p] of Object.entries(parts)) {
+    const ax = p.x - p.w / 2 + p.anchor[0], ay = p.y - p.h / 2 + p.anchor[1], e = pose[name] || [0, 0, 0, 0];
+    out[name] = [(e[0] || 0) + deg, (e[1] || 0) + ax * Math.cos(r) - ay * Math.sin(r) - ax, (e[2] || 0) + ax * Math.sin(r) + ay * Math.cos(r) - ay, e[3] || 0];
+  }
+  return out;
+};
+// A clip whose picture flickers all the time: a key every `ms`, pose(q 0..1, 0 / 1 in turn).
+const flicker = (length, ms, pose) => Array.from({ length: Math.round(length / ms) + 1 }, (_, i) => [i * ms, 'ease', pose((i * ms) / length, i % 2)]);
+
 // ---- GIANT SPIDER ---------------------------------------------------------------------------------------------------
 // Parts: EIGHT legs (legL1..4, legR1..4, top to bottom), each hinged at its own root, then the body on top.
 // User (the first build had each side's four legs as ONE piece on one hip): 'how the spider detach his legs seems
@@ -138,25 +176,7 @@ function spider(art) {
     { under: [[10, 9, 11], [11, 10, 12]], hinge: [10.5, 11.5] },
     { under: [[14, 10, 12], [15, 11, 12]], hinge: [11.5, 15] },
   ];
-  const parts = {};
-  for (const side of ['L', 'R']) {
-    const mx = (x) => (side === 'L' ? x : W - 1 - x);
-    ROOTS.forEach((root, i) => {
-      const leg = cut(g, (y, x) => isLeg(y, x) && (side === 'L') === (x < W / 2) && which(y, x) === i);
-      for (const [y, x0, x1] of root.under) for (let x = x0; x <= x1; x++) leg[y][mx(x)] = '0';
-      parts[`leg${side}${i + 1}`] = part(leg, pal, ox, oy, [ox + (side === 'L' ? root.hinge[0] : W - root.hinge[0]), oy + root.hinge[1]]);
-    });
-  }
-  parts.body = part(g, pal, ox, oy, [0, 0]);
-  // l / r = how many degrees the left / right leg tips go UP (one number, or one per leg top to bottom);
-  // by = the body's shift, which every leg follows.
-  const four = (v) => (Array.isArray(v) ? v : [v, v, v, v]);
-  const s = (l, r, by = 0) => {
-    const pose = { body: [0, 0, by] };
-    four(l).forEach((a, i) => { pose[`legL${i + 1}`] = [a, 0, by]; });
-    four(r).forEach((a, i) => { pose[`legR${i + 1}`] = [-a, 0, by]; });
-    return pose;
-  };
+  const { parts, s } = legged(g, pal, ox, oy, ROOTS, (y, x) => (isLeg(y, x) ? which(y, x) : -1));
   const stepA = [7, -5, 7, -5], stepB = [-5, 7, -5, 7];
   const anims = {
     // It flexes on its legs; a leg twitches now and then.
@@ -225,7 +245,141 @@ function puffshroom(art) {
   return { parts, anims, height: H };
 }
 
-const ENEMIES = { slime, bat, rat, spider, frostWisp, puffshroom };
+// ---- SPIDERLING -----------------------------------------------------------------------------------------------------
+// The Giant Spider's recipe, small: SIX legs (legL1..3, legR1..3) rooted under the body.
+function spiderling(art) {
+  const { g, pal, ox, oy, H } = open(art);
+  const W = g[0].length;
+  const legOf = (y, x) => { const m = Math.min(x, W - 1 - x); return m <= 3 && y >= 5 && y <= 8 ? 0 : m <= 3 && y >= 9 && y <= 11 ? 1 : y >= 11 && m <= 5 ? 2 : -1; };
+  const { parts, s } = legged(g, pal, ox, oy, [
+    { under: [[4, 4, 5]], hinge: [4.5, 4.5] },
+    { under: [[8, 4, 5]], hinge: [4.5, 8.5] },
+    { under: [[10, 6, 7]], hinge: [6.5, 10.5] },
+  ], legOf);
+  const stepA = [9, -7, 9], stepB = [-7, 9, -7];
+  const anims = {
+    idle: { length: 1000, keys: [[0, 'ease', s(0, 0)], [200, 'ease', s([7, 0, 0], 0)], [300, 'ease', s(0, 0, 0.3)], [600, 'ease', s(-3, -3, 0.5)], [1000, 'ease', s(0, 0)]] },
+    walk: { length: 160, keys: [[0, 'ease', s(stepA, stepB)], [80, 'ease', s(stepB, stepA, -0.5)], [160, 'ease', s(stepA, stepB)]] },
+    // A little hop onto its target.
+    attack: { length: 320, hitAt: 200, keys: [[0, 'ease', s(0, 0)], [100, 'easeOut', s([-8, 10, 18], [-8, 10, 18], -3)], [200, 'easeIn', s(4, 4, 1)], [320, 'ease', s(0, 0)]] },
+    hurt: { length: 200, keys: [[0, 'ease', REST], [50, 'ease', s(10, 10, 1)], [200, 'ease', REST]] },
+    stunned: { length: 800, keys: [[0, 'ease', s(-8, -8, 0.5)], [400, 'ease', s([-14, -8, -14], [-8, -14, -8], 1)], [800, 'ease', s(-8, -8, 0.5)]] },
+    death: { length: 480, keys: [[0, 'ease', s(12, 12, -2)], [160, 'ease', s(-10, -10, 0.5)], [340, 'ease', s([-38, -26, -10], [-38, -26, -10], 1.5)], [480, 'ease', s([-38, -26, -10], [-38, -26, -10], 1.5)]] },
+  };
+  return { parts, anims, height: H };
+}
+
+// ---- FIRE IMP -------------------------------------------------------------------------------------------------------
+// Parts: body, head (horns + face, hinged at the neck; the body is drawn on up under it), flame (the fire in its
+// hand: picture 1 = flickered, 2 = gone out). It is a SHOOTER: the attack clip starts as the fire leaves.
+function fireImp(art) {
+  const { g, pal, ox, oy, H } = open(art);
+  const flameG = cut(g, (y, x) => x >= 11 && y >= 8 && ('456'.includes(g[y][x]) || (x === 13 && y === 11)));
+  const headG = cut(g, (y) => y <= 8);
+  for (const y of [7, 8]) paint(g, y, 2, '01111110');
+  const flick = copy(flameG); flick[8][13] = '.'; flick[8][12] = '4'; flick[7][14] = '4'; flick[9][12] = '5'; flick[9][13] = '6';
+  const out = flameG.map((r) => r.map(() => '.')); out[9][13] = '4'; out[11][13] = '1';
+  const parts = {
+    body: part(g, pal, ox, oy, [0, 0]),
+    head: part(headG, pal, ox, oy, [ox + 5.5, oy + 9]),
+    flame: part(flameG, pal, ox, oy, [ox + 13.5, oy + 12], [flick, out]),
+  };
+  // head [turn, lift], flame [turn, lift, picture]
+  const m = (Y, ht, hy, ft, fy, f = 0) => ({ Y, head: [ht, 0, hy], flame: [ft, 0, fy, f] });
+  const fall = tip(parts);
+  const anims = {
+    // It bounces on the spot, the fire dancing in its hand.
+    idle: { length: 880, keys: flicker(880, 110, (q, f) => { const b = Math.sin(q * Math.PI * 2); return m(-0.5 + 0.5 * b, 0, -0.4 * b, 5 * b, -0.6 * b, f); }) },
+    walk: { length: 320, keys: flicker(320, 80, (q, f) => { const b = Math.sin(q * Math.PI * 2); return m(-1.5 * Math.abs(b), 3 * b, 0, -8 * b, -1 - Math.abs(b), f); }) },
+    // The hand is already thrown up as the fireball leaves; it comes back down.
+    attack: { length: 400, keys: [[0, 'ease', m(-1, -7, -1, -15, -4, 1)], [110, 'ease', m(0, 3, 0.5, 6, 0, 0)], [220, 'ease', m(0, 0, 0, 0, 0, 1)], [400, 'ease', m(0, 0, 0, 0, 0, 0)]] },
+    hurt: { length: 240, keys: [[0, 'ease', REST], [60, 'ease', m(0, -9, -1, 14, -1, 1)], [240, 'ease', REST]] },
+    stunned: { length: 900, keys: [[0, 'ease', m(0, 7, 0.5, 6, 1, 0)], [450, 'ease', m(0, -7, 0.5, 6, 1.5, 1)], [900, 'ease', m(0, 7, 0.5, 6, 1, 0)]] },
+    // Its fire goes out, and it falls over on its back (lifted a little: it turns around its feet, so half of it
+    // would sink into the floor).
+    death: { length: 640, keys: [[0, 'ease', m(0, -10, -1, 10, -2, 1)], [160, 'ease', m(-1, -12, -1, 0, 0, 2)], [460, 'easeIn', fall(-80, m(-6, -6, 0, 0, 0, 2))], [530, 'ease', fall(-84, m(-7, 0, 0, 0, 0, 2))], [640, 'ease', fall(-88, m(-6, 0, 0, 0, 0, 2))]] },
+  };
+  return { parts, anims, height: H };
+}
+
+// ---- ARMORED BEETLE -------------------------------------------------------------------------------------------------
+// Parts: head (the horned head on the right, hinged at the neck, drawn BEHIND the shell and on under it), body (shell
+// + legs; picture 1 = the feet a step on, 2 = no legs: lying flat). A MINUS head angle lifts the horn.
+function beetle(art) {
+  const { g, pal, ox, oy, H } = open(art);
+  const headG = cut(g, (y, x) => (y <= 4 ? x >= 15 : x >= 17) && !(y === 12 && x === 16));
+  for (const y of [6, 7, 8, 9]) for (const x of [14, 15, 16]) headG[y][x] = '3'; // the hidden neck
+  const step = copy(g); step[13] = [...'....88...88...88..........'];
+  const flat = copy(g).map((r, y) => (y >= 12 ? r.map(() => '.') : r));
+  const parts = { head: part(headG, pal, ox, oy, [ox + 17, oy + 8]), body: part(g, pal, ox, oy, [0, 0], [step, flat]) };
+  // head turn, body shift (the head follows it), body picture
+  const m = (turn, by = 0, picture = 0) => ({ head: [turn, 0, by], body: [0, 0, by, picture] });
+  const anims = {
+    // Heavy and slow: the horn nods.
+    idle: { length: 1800, keys: [[0, 'ease', m(0)], [600, 'ease', m(-4)], [1200, 'ease', m(3)], [1800, 'ease', m(0)]] },
+    walk: { length: 360, keys: [[0, 'ease', m(2, 0, 0)], [90, 'ease', m(-2, -0.5, 1)], [180, 'ease', m(2, 0, 1)], [270, 'ease', m(-2, -0.5, 0)], [360, 'ease', m(2, 0, 0)]] },
+    // The horn swings up high and chops down.
+    attack: { length: 520, hitAt: 330, keys: [[0, 'ease', m(0)], [190, 'easeOut', m(-24, -1)], [330, 'easeIn', m(16, 0.5)], [520, 'ease', m(0)]] },
+    // It ducks into its shell.
+    hurt: { length: 240, keys: [[0, 'ease', REST], [60, 'ease', m(10, 1)], [240, 'ease', REST]] },
+    stunned: { length: 1000, keys: [[0, 'ease', m(12)], [500, 'ease', m(7, 0.5)], [1000, 'ease', m(12)]] },
+    // The horn is thrown up, then its legs give way and it drops flat, the horn sinking.
+    death: { length: 680, keys: [[0, 'ease', m(-18, -1)], [220, 'ease', m(-22, -1.5)], [400, 'easeIn', m(8, 2, 2)], [470, 'ease', m(14, 1.5, 2)], [560, 'ease', m(18, 2, 2)], [680, 'ease', m(18, 2, 2)]] },
+  };
+  return { parts, anims, height: H };
+}
+
+// ---- STORM SPRITE ---------------------------------------------------------------------------------------------------
+// ONE part like the wisp: pictures 0 rest, 1 its sparks flash white, 2 extra sparks jump round it, 3 both (ZAP),
+// 4 a small puff, 5 a spark. A SHOOTER: the attack clip starts with the zap.
+function stormSprite(art) {
+  const R = art.body.art.rows;
+  const white = (rows) => rows.map((r) => r.replaceAll('5', '4'));
+  const more = grid(R);
+  for (const [y, x, c] of [[0, 3, '5'], [1, 2, '4'], [1, 4, '5'], [7, 0, '5'], [8, 1, '4'], [6, 17, '5'], [13, 15, '5'], [14, 14, '4'], [14, 16, '5'], [0, 10, '5']]) more[y][x] = c;
+  const extra = more.map((r) => r.join(''));
+  const puff = ['..0000..', '.023310.', '02344110', '.013110.', '..0000..'];
+  const spark = ['.00.', '0450', '.00.'];
+  const parts = { body: blobPart(art.body.art.palette, [R, white(R), extra, white(extra), puff, spark]) };
+  const b = (picture, Y = 0, x = 0, turn = 0) => ({ Y, body: [turn, x, 0, picture] });
+  const anims = {
+    // It bobs and crackles.
+    idle: { length: 800, keys: flicker(800, 100, (q, f) => b([0, 1, 0, 2][Math.round(q * 8) % 4], -Math.sin(q * Math.PI * 2))) },
+    walk: { length: 400, keys: flicker(400, 80, (q, f) => b(f ? 2 : 0, -Math.sin(q * Math.PI * 2))) },
+    attack: { length: 400, keys: [[0, 'ease', b(3, -1.5)], [70, 'ease', b(2, -1, 1)], [140, 'ease', b(3, -0.5, -1)], [220, 'ease', b(1)], [400, 'ease', b(0)]] },
+    hurt: { length: 220, keys: [[0, 'ease', REST], [50, 'ease', b(1, 0, 1.5)], [110, 'ease', b(0, 0, -1.5)], [220, 'ease', REST]] },
+    // Its charge is gone: it hangs low and sways.
+    stunned: { length: 900, keys: [[0, 'ease', b(0, 2, 0, 8)], [450, 'ease', b(0, 2.5, 0, -8)], [900, 'ease', b(0, 2, 0, 8)]] },
+    // One last crackle, then it pops into a puff and a spark.
+    death: { length: 480, keys: [[0, 'ease', b(3, -1)], [90, 'ease', b(2, 0, 1)], [180, 'ease', b(3, 0, -1)], [270, 'ease', b(4)], [380, 'ease', b(5)], [480, 'ease', b(5)]] },
+  };
+  return { parts, anims, height: R.length };
+}
+
+// ---- GHOST ----------------------------------------------------------------------------------------------------------
+// ONE part: pictures 0 rest, 1 / 2 the hem waved left / right, 3 mouth wide (its attack), 4 a last wisp.
+function ghost(art) {
+  const R = art.body.art.rows;
+  const wave = (d) => R.map((r, y) => (y < 13 ? r : d < 0 ? r.slice(1) + '.' : '.' + r.slice(0, -1)));
+  const howl = grid(R); for (const y of [8, 9, 10, 11]) for (const x of [7, 8, 9, 10]) howl[y][x] = '3';
+  const wisp = ['..00..', '.0110.', '011110', '013310', '011110', '.0110.', '..010.', '...0..'];
+  const parts = { body: blobPart(art.body.art.palette, [R, wave(-1), wave(1), howl.map((r) => r.join('')), wisp]) };
+  const b = (picture, Y = 0, x = 0, turn = 0) => ({ Y, body: [turn, x, 0, picture] });
+  const anims = {
+    // It drifts up and down, its hem rippling.
+    idle: { length: 1200, keys: flicker(1200, 150, (q) => b([0, 1, 0, 2][Math.round(q * 8) % 4], -1.5 * Math.sin(q * Math.PI * 2))) },
+    walk: { length: 600, keys: flicker(600, 100, (q) => b([1, 0, 2, 0][Math.round(q * 6) % 4], -Math.sin(q * Math.PI * 2))) },
+    // It rises, then swoops down on its target with its mouth wide.
+    attack: { length: 460, hitAt: 280, keys: [[0, 'ease', b(0)], [140, 'easeOut', b(0, -3)], [200, 'easeIn', b(3, -2)], [280, 'ease', b(3, 2)], [380, 'ease', b(3, 0)], [460, 'ease', b(0)]] },
+    hurt: { length: 240, keys: [[0, 'ease', REST], [50, 'ease', b(1, -1, 1.5)], [120, 'ease', b(2, -1, -1.5)], [240, 'ease', REST]] },
+    stunned: { length: 1000, keys: [[0, 'ease', b(1, 1, 0, 6)], [500, 'ease', b(2, 1.5, 0, -6)], [1000, 'ease', b(1, 1, 0, 6)]] },
+    // A last howl, then it rises and thins away to a wisp.
+    death: { length: 640, keys: [[0, 'ease', b(3, 0)], [200, 'ease', b(3, -3)], [380, 'ease', b(1, -7)], [470, 'ease', b(4, -10)], [640, 'ease', b(4, -14)]] },
+  };
+  return { parts, anims, height: R.length };
+}
+
+const ENEMIES = { slime, bat, rat, spider, frostWisp, puffshroom, fireImp, beetle, stormSprite, ghost, spiderling };
 
 const art = JSON.parse(fs.readFileSync(ART, 'utf8'));
 const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));

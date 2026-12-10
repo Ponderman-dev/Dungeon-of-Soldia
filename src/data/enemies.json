@@ -18194,7 +18194,7 @@
     "xp": 120,
     "stats": {
       "health": 1500,
-      "attack": 14,
+      "attack": 11,
       "defense": 10,
       "attackEfficiency": 65
     },
@@ -18218,16 +18218,16 @@
         "id": "gang_charge",
         "name": "Gang Charge",
         "everyMs": 10000,
-        "firstMs": 5000,
+        "firstMs": 9000,
         "castMs": 2000,
-        "damageMultiplier": 1.5,
+        "damageMultiplier": 1.2,
         "apply": [
           {
             "status": "knockback"
           },
           {
             "status": "stun",
-            "durationMs": 3500
+            "durationMs": 2000
           }
         ],
         "charge": {
@@ -18256,7 +18256,7 @@
           "enragedCount": 2,
           "max": 2
         },
-        "firstMs": 7000
+        "firstMs": 18000
       }
     ],
     "statusImmune": [
@@ -23579,7 +23579,7 @@
     "onHit": [
       {
         "status": "armorBreak",
-        "chance": 100,
+        "chance": 30,
         "durationMs": 4000
       }
     ]
@@ -23857,10 +23857,10 @@
     "xp": 120,
     "stats": {
       "health": 1100,
-      "attack": 6,
+      "attack": 5,
       "defense": 5,
       "evasion": 10,
-      "attackEfficiency": 190
+      "attackEfficiency": 110
     },
     "link": {
       "partner": "rask",
@@ -23898,7 +23898,7 @@
             {
               "status": "bleed",
               "durationMs": 4000,
-              "damageMultiplier": 0.2
+              "damageMultiplier": 0.1
             },
             {
               "status": "noHeal",
@@ -23911,7 +23911,7 @@
         "id": "shadow_kunai",
         "name": "Shadow Kunai",
         "everyMs": 14000,
-        "firstMs": 8000,
+        "firstMs": 14000,
         "castMs": 0,
         "fan": {
           "clones": 3,
@@ -23928,13 +23928,13 @@
             "y0": 380,
             "y1": 620
           },
-          "damageMultiplier": 0.6,
-          "stacks": 3,
+          "damageMultiplier": 0.4,
+          "stacks": 1,
           "apply": [
             {
               "status": "bleed",
               "durationMs": 4000,
-              "damageMultiplier": 0.25
+              "damageMultiplier": 0.15
             }
           ]
         }
@@ -23950,7 +23950,7 @@
           "enragedCount": 2,
           "max": 2
         },
-        "firstMs": 14000
+        "firstMs": 25000
       }
     ],
     "statusImmune": [
@@ -28015,9 +28015,9 @@
     "onHit": [
       {
         "status": "bleed",
-        "chance": 100,
+        "chance": 30,
         "durationMs": 4000,
-        "damageMultiplier": 0.2
+        "damageMultiplier": 0.1
       }
     ]
   },
@@ -30097,7 +30097,7 @@
       "attackEfficiency": 100
     },
     "bomber": {
-      "damageMultiplier": 2,
+      "damageMultiplier": 1.5,
       "stunMs": 2000
     },
     "xp": 6,

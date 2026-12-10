@@ -525,9 +525,11 @@ const fallOver = (parts, skip = []) => (deg, pose) => {
 };
 
 // ---- RASK, the Bandit King --------------------------------------------------------------------------------------------
-// Parts: body (vest, belt, legs), weapon (the POLEAXE: it stands upright in his right fist, and is drawn BEHIND that
-// arm so the fist closes over the shaft), head (crown, face, beard), armL, armR (steel shoulder, arm, fist; they turn
-// at the shoulder). The right arm is the left arm mirrored (in the picked picture the shaft is drawn over it).
+// TWO-HANDED POLEAXE (user: with free arms he 'feels like a puppet', and the upright one-hand poleaxe was 'not great'):
+// he holds it ACROSS his body in both fists, blade up beside his head. The arms do not swing on their own: every pose
+// is written as where the poleaxe is (grip(): its angle and where its middle is), and both forearms are placed so their
+// fists sit on the shaft. The steel shoulders stay on his body and hide where the forearms start.
+// Parts (back to front): body (vest, belt, legs), weapon, armL, armR (forearm + gauntlet + fist), shoulders, head.
 // Head pictures: 0 normal, 1 eyes shut, 2 RAGE (red eyes, heavy brow), 3 rage + snarl (mouth open), 4 rage + ROAR
 // (mouth wide, tongue), 5 eyes shut + mouth open (hurt, stunned). ONE mouth: the same dark line just gets taller.
 function rask(art) {
@@ -538,9 +540,13 @@ function rask(art) {
   const weaponG = cut(g, (y, x) => (y <= 9 && x >= 26) || (y === 10 && x >= 32));
   for (let y = 10; y <= 37; y++) paint(weaponG, y, 27, '252');
   paint(weaponG, 38, 28, '2');
-  const armLG = cut(g, (y, x) => y >= 9 && y <= 28 && (x <= 7 || (x === 8 && y >= 12 && y <= 14)));
+  const sideL = cut(g, (y, x) => y >= 9 && y <= 28 && (x <= 7 || (x === 8 && y >= 12 && y <= 14)));
   cut(g, (y, x) => x >= 26 || (x === 25 && y >= 12 && y <= 14)); // the drawn right arm and shaft go: rebuilt below
-  const armRG = armLG.map((r) => r.map((_, x) => (33 - x >= 0 && 33 - x < W ? r[33 - x] : '.')));
+  const mirror = (gg) => gg.map((r) => r.map((_, x) => (33 - x >= 0 && 33 - x < W ? r[33 - x] : '.')));
+  const armLG = cut(sideL, (y) => y >= 18); // forearm, gauntlet, fist
+  cut(sideL, (y) => y >= 16); // (the two rows of upper arm go: left hanging they looked like a third pair of hands)
+  const shouldersG = sideL.map((r, y) => r.map((c, x) => (c !== '.' ? c : mirror(sideL)[y][x])));
+  const armRG = mirror(armLG);
   for (const y of [12, 13, 14]) { g[y][8] = '2'; g[y][25] = '2'; } // his sides, behind the shoulders
   // the head: crown, face and beard (the beard hangs over his chest)
   const edge = { 10: 9, 11: 9, 12: 10, 13: 11, 14: 11 };
@@ -553,73 +559,82 @@ function rask(art) {
   const snarl = (h) => paint(h, 12, 13, 'eeeeeeee');
   const roar = (h) => { snarl(h); return paint(h, 13, 14, 'e9999e'); };
   const faces = [shut(copy(headG)), rage(copy(headG)), snarl(rage(copy(headG))), roar(rage(copy(headG))), snarl(shut(copy(headG)))];
-  const SHX = ox + 29.5, SHY = oy + 12.5, ARM = 14; // his right shoulder, and how far the fist hangs under it
+  // Grid points: the shoulder joints (S), where each forearm part turns (A, 2 px under its joint), the fist (ARM under A),
+  // and the poleaxe's own turning point: the middle of the stretch of shaft between his fists.
+  const SL = [4.5, 13], SR = [28.5, 13], AY = 15, ARM = 11.5, WX = 28.5, WY = 29.5, HALF = 6.5; // (gripped low on the shaft, so the blade stands clear of his shoulder)
   const parts = {
     body: part(g, pal, ox, oy, [0, 0]),
-    weapon: part(weaponG, pal, ox, oy, [SHX - 1, SHY + ARM]), // it turns in his fist
+    weapon: part(weaponG, pal, ox, oy, [ox + WX, oy + WY]),
+    armL: part(armLG, pal, ox, oy, [ox + SL[0], oy + AY]),
+    armR: part(armRG, pal, ox, oy, [ox + SR[0], oy + AY]),
+    shoulders: part(shouldersG, pal, ox, oy, [0, 0]),
     head: part(headG, pal, ox, oy, [ox + 17, oy + 10], faces),
-    armL: part(armLG, pal, ox, oy, [ox + 4.5, SHY]),
-    armR: part(armRG, pal, ox, oy, [SHX, SHY]),
   };
-  // The right arm turned `a` degrees (minus = lifted out) with the poleaxe in its fist turned `w` (0 = upright,
-  // plus = the blade swings out to his side and on down to the floor in front of him).
-  const right = (a, w = 0, lift = 0) => {
-    const r = (a * Math.PI) / 180;
-    return { armR: [a, 0, lift], weapon: [w, -ARM * Math.sin(r), ARM * Math.cos(r) - ARM + lift] };
+  // THE GRIP: the poleaxe turned `w` degrees (0 = upright, 90 = level, blade to his right) with its middle moved
+  // (dx, dy) from where he normally holds it; both forearms follow, fists on the shaft.
+  const M0 = [16.3, 19.75], W0 = 55;
+  const grip = (w = W0, dx = 0, dy = 0) => {
+    const r = (w * Math.PI) / 180, u = [Math.sin(r), -Math.cos(r)], m = [M0[0] + dx, M0[1] + dy];
+    const arm = (S, k, name) => {
+      const h = [m[0] + k * HALF * u[0], m[1] + k * HALF * u[1]], d = [h[0] - S[0], h[1] - S[1]], dist = Math.hypot(d[0], d[1]);
+      if (dist > ARM + 4.5 || dist < 5) console.warn(`rask grip(${w},${dx},${dy}): ${name} reach ${dist.toFixed(1)}`);
+      return [(Math.atan2(-d[0], d[1]) * 180) / Math.PI, h[0] - (ARM * d[0]) / dist - S[0], h[1] - (ARM * d[1]) / dist - AY];
+    };
+    return { weapon: [w, m[0] - WX, m[1] - WY], armL: arm(SL, -1, 'left'), armR: arm(SR, 1, 'right') };
   };
-  // GANG CHARGE pose: he drops low behind his LEFT steel shoulder, the poleaxe levelled like a lance, blade first.
-  const lance = { Y: 2, head: [0, 0, 2.5, ROAR], armL: [-24, 5, 2], ...right(-12, 172, 2) };
-  const call = { Y: -1, head: [0, 0, -1.5, RAGE], armL: [16, 0, -1], ...right(-16, 0, -8) }; // the poleaxe lifted, about to stamp
+  const R = grip(); // how he stands
+  const bar = { Y: 2, head: [0, 0, 2.5, ROAR], ...grip(90, 0.5, 3) }; // GANG CHARGE: the poleaxe held level like a ram, head down
+  const lifted = { Y: -1, head: [0, 0, -1.5, RAGE], ...grip(42, 0.5, -3.5) }; // hauled up, about to stamp / chop
   const fall = fallOver(parts, ['weapon']);
   const down = { head: [10, 0, 3, OUCH], armL: [18, 0, 0], armR: [-24, 0, 0] }; // limp, as he goes over
   const dropped = [96, 5, 11]; // the poleaxe, fallen flat on the floor
   const anims = {
-    // Heavy breathing: shoulders and poleaxe rise and sink, a slow look left and right, a blink.
+    // Heavy breathing: the poleaxe rises and sinks in his fists, a slow look left and right, a blink.
     idle: { length: 3200, keys: [
-      [0, 'ease', REST],
-      [800, 'ease', { head: [-1.5, 0, -0.8], armL: [4, 0, -0.8], ...right(-4, 2, -0.8) }],
-      [1600, 'ease', { head: [0, 0, 0], armL: [0, 0, 0], ...right(0, 0, 0) }],
-      [2400, 'ease', { head: [1.5, 0, -0.8], armL: [4, 0, -0.8], ...right(-4, 3, -0.8) }],
-      [2560, 'ease', { head: [1.3, 0, -0.7, SHUT], armL: [3.5, 0, -0.7], ...right(-3.5, 2.6, -0.7) }],
-      [2700, 'ease', { head: [1, 0, -0.6], armL: [3, 0, -0.6], ...right(-3, 2.2, -0.6) }],
-      [3200, 'ease', REST],
+      [0, 'ease', R],
+      [800, 'ease', { head: [-1.5, 0, -0.8], ...grip(W0 - 2, 0, -0.9) }],
+      [1600, 'ease', { head: [0, 0, 0], ...grip(W0, 0, 0) }],
+      [2400, 'ease', { head: [1.5, 0, -0.8], ...grip(W0 - 2.5, 0, -0.9) }],
+      [2560, 'ease', { head: [1.3, 0, -0.7, SHUT], ...grip(W0 - 2.2, 0, -0.8) }],
+      [2700, 'ease', { head: [1, 0, -0.6], ...grip(W0 - 2, 0, -0.7) }],
+      [3200, 'ease', R],
     ] },
-    // A stomping walk: the head rocks, the free arm swings, the poleaxe is planted like a staff.
+    // A stomping walk: the head rocks and the poleaxe rocks across him with each step.
     walk: { length: 560, keys: [
-      [0, 'ease', { head: [2.5, 0, 0], armL: [14, 0, 0], ...right(6, -3) }],
-      [140, 'ease', { Y: -1.5, head: [0, 0, -0.8], armL: [0, 0, 0], ...right(0, 0, -1) }],
-      [280, 'ease', { head: [-2.5, 0, 0], armL: [-12, 0, 0], ...right(-8, 4) }],
-      [420, 'ease', { Y: -1.5, head: [0, 0, -0.8], armL: [0, 0, 0], ...right(0, 0, -1) }],
-      [560, 'ease', { head: [2.5, 0, 0], armL: [14, 0, 0], ...right(6, -3) }],
+      [0, 'ease', { head: [2.5, 0, 0], ...grip(W0 + 5, 0.8, 0.5) }],
+      [140, 'ease', { Y: -1.5, head: [0, 0, -0.8], ...grip(W0, 0, -0.5) }],
+      [280, 'ease', { head: [-2.5, 0, 0], ...grip(W0 - 5, -0.8, 0.5) }],
+      [420, 'ease', { Y: -1.5, head: [0, 0, -0.8], ...grip(W0, 0, -0.5) }],
+      [560, 'ease', { head: [2.5, 0, 0], ...grip(W0 + 5, 0.8, 0.5) }],
     ] },
-    // He hauls the poleaxe up, eyes red, and chops it down in front of him with a snarl (the hit).
-    attack: { length: 660, hitAt: 220, keys: [
-      [0, 'ease', REST],
-      [110, 'linear', { head: [0, 0, -1.5, RAGE], armL: [12, 0, 0], ...right(-24, 8, -5) }],
-      [220, 'ease', { Y: 1.5, head: [0, 0, 1.5, SNARL], armL: [-10, 0, 0.5], ...right(-16, 150, 1) }],
-      [340, 'ease', { Y: 1, head: [0, 0, 1.5, SNARL], armL: [-8, 0, 0.5], ...right(-14, 156, 1.5) }],
-      [660, 'back', REST],
+    // He hauls the poleaxe up in both fists, eyes red, and hews it down across in front of him with a snarl (the hit).
+    attack: { length: 680, hitAt: 220, keys: [
+      [0, 'ease', R],
+      [110, 'linear', { Y: -1, head: [0, 0, -1.5, RAGE], ...grip(34, 1, -3.5) }],
+      [220, 'ease', { Y: 2, head: [0, 0, 2, SNARL], ...grip(112, 2.5, 2.5) }],
+      [340, 'ease', { Y: 1.5, head: [0, 0, 1.5, SNARL], ...grip(116, 2.5, 3) }],
+      [680, 'back', R],
     ] },
     hurt: { length: 280, keys: [
-      [0, 'ease', REST],
-      [60, 'ease', { head: [-6, -0.6, -1.5, OUCH], armL: [9, 0, -1], ...right(-9, 6, -1) }],
-      [170, 'ease', { head: [3, 0.3, 0.5, OUCH], armL: [-4, 0, 0], ...right(4, -2) }],
-      [280, 'ease', REST],
+      [0, 'ease', R],
+      [60, 'ease', { head: [-6, -0.6, -1.5, OUCH], ...grip(W0 - 8, 0, -1.8) }],
+      [170, 'ease', { head: [3, 0.3, 0.5, OUCH], ...grip(W0 + 3, 0, 0.5) }],
+      [280, 'ease', R],
     ] },
-    // Stunned: the head lolls, eyes shut and mouth open, he props himself on the swaying poleaxe.
+    // Stunned: the head lolls, eyes shut and mouth open, the poleaxe sags in his fists and sways.
     stunned: { length: 1200, keys: [
-      [0, 'ease', { head: [-8, -0.5, 1, OUCH], armL: [-6, 0, 1], ...right(-4, 8, 1) }],
-      [600, 'ease', { head: [8, 0.5, 1, OUCH], armL: [8, 0, 1], ...right(4, 16, 1) }],
-      [1200, 'ease', { head: [-8, -0.5, 1, OUCH], armL: [-6, 0, 1], ...right(-4, 8, 1) }],
+      [0, 'ease', { head: [-8, -0.5, 1, OUCH], ...grip(64, -0.5, 2.5) }],
+      [600, 'ease', { head: [8, 0.5, 1, OUCH], ...grip(72, 0.5, 3) }],
+      [1200, 'ease', { head: [-8, -0.5, 1, OUCH], ...grip(64, -0.5, 2.5) }],
     ] },
-    // DEATH: the blow rocks him back; one last roar, the poleaxe shaking in his fist; then it slips out and falls
-    // flat, his head sinks, and he goes over on his side.
+    // DEATH: the blow rocks him back; one last roar, the poleaxe shaking in both fists; then it slips out and falls
+    // flat, his arms drop, his head sinks, and he goes over on his side.
     death: { length: 2200, keys: [
-      [0, 'ease', REST],
-      [110, 'ease', { head: [-8, -0.6, -2, OUCH], armL: [12, 0, -1], ...right(-12, 8, -1) }],
-      [380, 'ease', { head: [6, 0.4, 1.5, OUCH], armL: [-6, 0, 1], ...right(4, 14, 1) }],
-      [600, 'ease', { head: [0, 0, -1, RAGE], armL: [10, 0, 0], ...right(-14, 6, -2) }],
-      ...tremble(760, 1200, { head: [0, 0, -2.5, ROAR], armL: [24, 0, -1], ...right(-26, 10, -5) }, 'weapon', 4, 6),
+      [0, 'ease', R],
+      [110, 'ease', { head: [-8, -0.6, -2, OUCH], ...grip(W0 - 9, 0, -2) }],
+      [380, 'ease', { head: [6, 0.4, 1.5, OUCH], ...grip(W0 + 8, 0, 1.5) }],
+      [600, 'ease', { head: [0, 0, -1, RAGE], ...grip(W0, 0, -1) }],
+      ...tremble(760, 1200, { head: [0, 0, -2.5, ROAR], ...grip(70, 0, -3) }, 'head', 2, 6),
       [1400, 'bounce', { head: [9, 0, 4, OUCH], armL: [-6, 0, 2.5], armR: [6, 0, 2.5], weapon: [40, 3, 6] }],
       [1520, 'linear', fall(-12, { ...down, weapon: [70, 4, 9] })],
       [1620, 'linear', fall(-40, { Y: -4, ...down, weapon: dropped })],
@@ -629,35 +644,36 @@ function rask(art) {
       [1960, 'ease', fall(-90, { Y: -13, ...down, weapon: dropped })],
       [2200, 'ease', fall(-90, { Y: -13, ...down, head: [10, 0, 3, SHUT], weapon: dropped })],
     ] },
-    // GANG CHARGE (2 s warning; the scene makes him LEAP to the top of the lane in the first 0.5 s): he tucks for
-    // the jump, lands low, then levels the poleaxe down the lane and shakes with it, roaring.
+    // GANG CHARGE (2 s warning; the scene makes him LEAP to the top of the lane in the first 0.5 s): he hugs the
+    // poleaxe for the jump, lands low, then levels it across him like a ram and shakes with it, roaring.
     windup_gang_charge: { length: 2000, keys: [
-      [0, 'ease', REST],
-      [200, 'ease', { Y: -1, head: [0, 0, -1.5, RAGE], armL: [16, 0, -1], ...right(-20, 6, -4) }],
-      [500, 'ease', { Y: -1, head: [0, 0, -1, RAGE], armL: [14, 0, -1], ...right(-18, 6, -3) }],
-      [620, 'ease', { Y: 4, head: [0, 0, 3, SNARL], armL: [-10, 2, 2], ...right(-6, 60, 2) }],
-      ...tremble(900, 2000, lance, 'weapon', 3, 10),
+      [0, 'ease', R],
+      [200, 'ease', { Y: -1, head: [0, 0, -1.5, RAGE], ...grip(44, 0, -3) }],
+      [500, 'ease', { Y: -1, head: [0, 0, -1, RAGE], ...grip(46, 0, -2.5) }],
+      [620, 'ease', { Y: 4, head: [0, 0, 3, SNARL], ...grip(70, 0, 3) }],
+      ...tremble(900, 2000, bar, 'head', 1.5, 10),
     ] },
     // ...the dash (the scene runs him down the lane and off the screen in ~0.4 s, then he leaps back in ~0.7 s later):
-    // lance held, then the poleaxe hauled up for the leap, a hard landing, and up again.
+    // the ram shoved forward, then the poleaxe hugged in for the leap, a hard landing, and up again.
     release_gang_charge: { length: 1500, keys: [
-      [0, 'linear', lance],
-      [380, 'ease', { Y: 2, head: [0, 0, 2.5, ROAR], armL: [-26, 5, 2], ...right(-14, 176, 2) }],
-      [700, 'ease', { Y: -1, head: [0, 0, -1.5, RAGE], armL: [18, 0, -1], ...right(-24, 10, -5) }],
-      [1080, 'ease', { Y: 4, head: [0, 0, 3.5, SNARL], armL: [-12, 2, 2], ...right(-6, 20, 3) }],
-      [1500, 'back', REST],
+      [0, 'linear', bar],
+      [120, 'ease', { Y: 3, head: [0, 0, 3, ROAR], ...grip(92, 0.5, 5) }],
+      [380, 'ease', { Y: 3, head: [0, 0, 3, ROAR], ...grip(90, 0.5, 4.5) }],
+      [700, 'ease', { Y: -1, head: [0, 0, -1.5, RAGE], ...grip(44, 0, -3) }],
+      [1080, 'ease', { Y: 4, head: [0, 0, 3.5, SNARL], ...grip(72, 0, 3.5) }],
+      [1500, 'back', R],
     ] },
-    // POWDER BANDIT! (0.4 s warning): he lifts the poleaxe...
+    // POWDER BANDIT! (0.4 s warning): he lifts the poleaxe in both fists...
     windup_powder_bandit: { length: 400, keys: [
-      [0, 'ease', REST],
-      ...tremble(180, 400, call, 'weapon', 3, 4),
+      [0, 'ease', R],
+      ...tremble(180, 400, lifted, 'head', 1.5, 4),
     ] },
-    // ...and stamps its butt on the floor with a roar: the call.
+    // ...and slams it down across him with a roar: the call.
     release_powder_bandit: { length: 620, keys: [
-      [0, 'linear', call],
-      [80, 'ease', { Y: 2, head: [0, 0, 2, ROAR], armL: [-8, 0, 1], ...right(4, 0, 2) }],
-      [300, 'ease', { Y: 1, head: [0, 0, 1, ROAR], armL: [-6, 0, 1], ...right(2, 2, 1) }],
-      [620, 'back', REST],
+      [0, 'linear', lifted],
+      [80, 'ease', { Y: 2, head: [0, 0, 2, ROAR], ...grip(62, 0, 3.5) }],
+      [300, 'ease', { Y: 1, head: [0, 0, 1, ROAR], ...grip(60, 0, 2.5) }],
+      [620, 'back', R],
     ] },
   };
   return { parts, anims };

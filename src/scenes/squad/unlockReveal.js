@@ -1,8 +1,10 @@
-// SQUAD SCREEN: THE 'NEW HERO' REVEAL (user's pick: a full-screen reveal, played on the squad screen). The first time
-// the squad screen opens after a hero was unlocked: the screen dims, the hero stands big in the middle as a dark shape
-// under a gold '?', trembles, then a white flash turns it into colour with a burst of gold sparks, its name and role;
-// a tap goes on (to the next new hero, or back to the screen). Which heroes: progress.js unlockReveals (each hero once,
-// saved in `revealed`; never for the test 'unlock every hero' toggle). TEST menu 'hero unlock' plays it for a random hero.
+// SQUAD SCREEN: THE 'NEW HERO' REVEAL (user's pick: a full-screen reveal, played on the squad screen; second round = the
+// user's own order of events). The first time the squad screen opens after a hero was unlocked: the screen dims, 'NEW
+// HERO UNLOCKED!' pops up big in the middle, then moves up and shrinks; the hero's dark shape walks in from the side
+// under a gold '?', trembles, then a white flash turns it into colour: confetti flies up and rains down, a huge
+// sunburst (wider than the screen) turns slowly behind it, its name and role show; a tap goes on (to the next new hero,
+// or back to the screen). Which heroes: progress.js unlockReveals (each hero once, saved in `revealed`; never for the
+// test 'unlock every hero' toggle). TEST menu 'hero unlock' plays it for a random hero.
 // Mixed into SquadScene.prototype (like squadGrid.js).
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../../config.js';
 import { uiText } from '../../entities/uiKit.js';
@@ -12,11 +14,18 @@ import * as sfx from '../../audio/sfx.js';
 import { saveProgress } from '../../systems/progress.js';
 import { SQUAD_VIEW, SQUAD_DEPTH, squadLabel } from './squadGrid.js';
 
-// feetY / scale = where and how big the hero stands; dim = how dark the screen goes; the times (ms): the dim fading in,
-// the dark shape waiting, its tremble (px), the flash, the pop (the hero lands from popScale), when a tap starts to
-// count; sparks = how many gold squares fly out, how far, how long; rays = the slow gold beams behind the hero.
-export const REVEAL = { feetY: 440, scale: 8, dim: 0.86, dimMs: 220, waitMs: 500, shakeMs: 700, shakePx: 3, flashMs: 380, popScale: 1.3, popMs: 320,
-  tapAfterMs: 500, outMs: 180, sparks: 18, sparkPx: 150, sparkMs: 650, rays: 8, rayLen: 190, rayTurnMs: 9000, gold: 0xffd35a, startDelayMs: 350 };
+// feetY / scale = where and how big the hero stands; dim = how dark the screen goes. title: the opening words (two
+// lines) pop in at the screen's middle (popMs), wait (holdMs), then move up to topY and shrink to smallScale (moveMs).
+// enterMs = the dark shape's walk in from the side; then it waits, trembles (px), the flash, the pop (the hero lands
+// from popScale); tapAfterMs = when a tap starts to count. confetti: how many pieces, their colours, how fast they fly
+// (px/s, up and sideways), gravity (px/s2), how long they live. rays = the gold sunburst behind the hero (rayLen is
+// longer than the screen's diagonal, so the beams run off the screen).
+export const REVEAL = { feetY: 440, scale: 8, dim: 0.86, dimMs: 220,
+  title: { text: 'NEW HERO\nUNLOCKED!', popMs: 260, holdMs: 900, moveMs: 380, topY: 130, smallScale: 0.5 },
+  enterMs: 650, waitMs: 250, shakeMs: 700, shakePx: 3, flashMs: 380, popScale: 1.3, popMs: 320,
+  tapAfterMs: 700, outMs: 180,
+  confetti: { count: 70, colors: [0xffd35a, 0xff5a6e, 0x5ad1ff, 0x7be36a, 0xffffff, 0xc98bff], up: [380, 760], side: 300, gravity: 900, ms: 2600 },
+  rays: 12, rayLen: 1000, rayAlpha: 0.14, rayTurnMs: 16000, gold: 0xffd35a, startDelayMs: 350 };
 const R = REVEAL, D = SQUAD_DEPTH.panel + 20;
 
 export const unlockReveal = {
@@ -41,19 +50,20 @@ export const unlockReveal = {
     this.tweens.add({ targets: dim, fillAlpha: R.dim, duration: R.dimMs });
     const rays = put(this.add.graphics({ x: cx, y: midY }).setAlpha(0), D + 1); // gold beams, shown after the flash
     for (let i = 0; i < R.rays; i++) {
-      const a = (i / R.rays) * Math.PI * 2, w = 0.16;
-      rays.fillStyle(R.gold, 0.16).fillTriangle(0, 0, Math.cos(a - w) * R.rayLen, Math.sin(a - w) * R.rayLen, Math.cos(a + w) * R.rayLen, Math.sin(a + w) * R.rayLen);
+      const a = (i / R.rays) * Math.PI * 2, w = Math.PI / R.rays / 2;
+      rays.fillStyle(R.gold, R.rayAlpha).fillTriangle(0, 0, Math.cos(a - w) * R.rayLen, Math.sin(a - w) * R.rayLen, Math.cos(a + w) * R.rayLen, Math.sin(a + w) * R.rayLen);
     }
     this.tweens.add({ targets: rays, angle: 360, duration: R.rayTurnMs, repeat: -1 });
-    const shadow = put(this.add.ellipse(cx, R.feetY, 130, 28, 0x000000, 0.5).setAlpha(0), D + 1);
-    const hero = put(new Character(this, cx, R.feetY, def).setScale(R.scale).setAlpha(0));
+    const T = R.title, side = Math.random() < 0.5 ? -1 : 1, offX = cx + side * (GAME_WIDTH / 2 + 80);
+    const shadow = put(this.add.ellipse(offX, R.feetY, 130, 28, 0x000000, 0.5), D + 1);
+    const hero = put(new Character(this, offX, R.feetY, def).setScale(R.scale));
     hero.setWash(SQUAD_VIEW.lockedWash, 1);
-    const top = put(uiText(this, cx, 150, 'NEW HERO', 'big', '#ffd35a').setOrigin(0.5).setAlpha(0));
+    hero.face(-side); // looks where it walks
+    const top = put(uiText(this, cx, GAME_HEIGHT / 2 - 40, T.text, 'huge', '#ffd35a', { align: 'center', stroke: '#000000', strokeThickness: 6 }).setOrigin(0.5).setAlpha(0).setScale(0.4), D + 6);
     const mark = put(uiText(this, cx, midY, '?', 'huge', '#ffd35a', { stroke: '#000000', strokeThickness: 6 }).setOrigin(0.5).setAlpha(0), D + 3);
     const name = put(uiText(this, cx, R.feetY + 44, def.name.toUpperCase(), 'huge', UI.text).setOrigin(0.5).setAlpha(0));
     const role = put(squadLabel(this, cx, R.feetY + 84, def.role || '', '#ffd35a').setOrigin(0.5).setAlpha(0));
     const hint = put(this.add.text(cx, GAME_HEIGHT - 120, 'TAP TO CONTINUE', { fontFamily: UI.font, fontSize: '8px', color: '#a8a8b8' }).setOrigin(0.5).setAlpha(0));
-    this.tweens.add({ targets: [hero, shadow, top, mark], alpha: 1, duration: R.dimMs });
 
     let canTap = false, closed = false;
     const close = () => {
@@ -69,17 +79,29 @@ export const unlockReveal = {
       sfx.play('heroPick');
       hero.setWash(SQUAD_VIEW.lockedWash, 0);
       hero.x = cx;
+      hero.face(1);
       mark.setVisible(false);
       const white = put(this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0xffffff, 0.95).setOrigin(0), D + 5);
       this.tweens.add({ targets: white, fillAlpha: 0, duration: R.flashMs, ease: UI.motion.easeOut });
       hero.setScale(R.scale * R.popScale);
       this.tweens.add({ targets: hero, scaleX: R.scale, scaleY: R.scale, duration: R.popMs, ease: UI.motion.easeDrop });
       this.tweens.add({ targets: [rays, name, role], alpha: 1, duration: R.popMs });
-      for (let i = 0; i < R.sparks; i++) { // gold squares fly out from the hero and fade
-        const a = (i / R.sparks) * Math.PI * 2 + (i % 2) * 0.2, far = R.sparkPx * (0.6 + 0.4 * ((i * 7) % 5) / 4), size = i % 3 === 0 ? 8 : 4;
-        const s = put(this.add.rectangle(cx, midY, size, size, i % 4 === 0 ? 0xffffff : R.gold), D + 4);
-        this.tweens.add({ targets: s, x: cx + Math.cos(a) * far, y: midY + Math.sin(a) * far, alpha: 0, duration: R.sparkMs, ease: UI.motion.easeOut });
+      // Confetti: coloured paper bits fly up from behind the hero, flutter and rain down (one counter moves them all).
+      const C = R.confetti, bits = [];
+      for (let i = 0; i < C.count; i++) {
+        const o = put(this.add.rectangle(cx, midY, i % 3 ? 6 : 8, i % 3 ? 4 : 8, C.colors[i % C.colors.length]), D + 4);
+        bits.push({ o, vx: (Math.random() * 2 - 1) * C.side, vy: -(C.up[0] + Math.random() * (C.up[1] - C.up[0])), spin: 4 + Math.random() * 8, at: Math.random() * 6 });
       }
+      this.tweens.addCounter({ from: 0, to: C.ms / 1000, duration: C.ms, onUpdate: (tw) => {
+        if (this.panel !== objs) return;
+        const t = tw.getValue();
+        for (const c of bits) {
+          const drag = 1 - Math.exp(-2 * t); // they slow down sideways and float
+          c.o.setPosition(Math.round(cx + c.vx * drag / 2 * 1.6), Math.round(midY + c.vy * drag / 2 + C.gravity * 0.18 * t * t));
+          c.o.scaleX = Math.cos(c.at + t * c.spin); // flutter
+          c.o.alpha = Math.min(1, (C.ms / 1000 - t) * 3);
+        }
+      } });
       if (hero.cheer) hero.cheer();
       this.time.delayedCall(R.tapAfterMs, () => {
         if (this.panel !== objs) return;
@@ -88,12 +110,21 @@ export const unlockReveal = {
         this.tweens.add({ targets: hint, alpha: 0.35, duration: 600, yoyo: true, repeat: -1 });
       });
     };
-    // The dark shape waits, trembles harder and harder, then the flash.
-    this.time.delayedCall(R.waitMs, () => {
-      if (this.panel !== objs) return;
-      this.tweens.addCounter({ from: 0, to: 1, duration: R.shakeMs, ease: 'Quad.easeIn',
-        onUpdate: (tw) => { if (this.panel === objs) hero.x = cx + Math.round(Math.sin(tw.getValue() * 40) * R.shakePx * tw.getValue()); },
-        onComplete: flash });
+    // 1) the words pop in at the middle; 2) they move up and shrink; 3) the dark shape walks in from the side;
+    // 4) it waits, trembles harder and harder, then the flash.
+    const later = (ms, fn) => this.time.delayedCall(ms, () => { if (this.panel === objs) fn(); });
+    this.tweens.add({ targets: top, alpha: 1, scale: 1, duration: T.popMs, ease: UI.motion.easeDrop });
+    later(T.popMs + T.holdMs, () => this.tweens.add({ targets: top, y: T.topY, scale: T.smallScale, duration: T.moveMs, ease: UI.motion.easeMove }));
+    later(T.popMs + T.holdMs + T.moveMs, () => {
+      hero.setWalking(true);
+      this.tweens.add({ targets: [hero, shadow], x: cx, duration: R.enterMs, ease: UI.motion.easeOut, onComplete: () => {
+        if (this.panel !== objs) return;
+        hero.setWalking(false);
+        this.tweens.add({ targets: mark, alpha: 1, duration: R.waitMs });
+        later(R.waitMs, () => this.tweens.addCounter({ from: 0, to: 1, duration: R.shakeMs, ease: 'Quad.easeIn',
+          onUpdate: (tw) => { if (this.panel === objs) hero.x = cx + Math.round(Math.sin(tw.getValue() * 40) * R.shakePx * tw.getValue()); },
+          onComplete: flash }));
+      } });
     });
   },
 };

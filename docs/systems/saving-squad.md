@@ -114,8 +114,9 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - HERO CARD BUTTON (user, 2026-12-06): CHOOSE / SEND BACK is 76px tall like the reward screen's confirm button (was 48); the X stays 32px.
 
 - **'NEW HERO' REVEAL (user's pick: full-screen, on the squad screen):** `src/scenes/squad/unlockReveal.js` (mixed into SquadScene; numbers = its `REVEAL`).
-  When the squad screen opens with a hero EARNED since the last visit: screen dims, the hero stands big as a dark shape under a gold '?',
-  trembles, white flash into colour + gold sparks and slow beams, name + role, TAP TO CONTINUE (several new heroes play one after another;
+  When the squad screen opens with a hero EARNED since the last visit (round 2 = the user's order): screen dims, 'NEW HERO UNLOCKED!' pops up
+  big in the MIDDLE, then moves up and shrinks; the hero's dark shape WALKS IN from a side under a gold '?', trembles, white flash into colour +
+  CONFETTI (coloured bits fly up and rain down) and a huge slow SUNBURST that runs off the screen, name + role, TAP TO CONTINUE (several new heroes play one after another;
   from the camp it waits for the walk-in). Which heroes: `progress.js unlockReveals` (requirement really met, still NEW, not in the saved
   `revealed` list; the test 'unlock every hero' toggle never plays it). The NEW tag on the tile is unchanged. While it shows it is `this.panel`
   (every button waits). TEST menu 'hero unlock' (DebugScene) plays it for a random hero on the squad screen, nothing saved. Tests: `progress.test.mjs`.

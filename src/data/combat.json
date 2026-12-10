@@ -488,7 +488,7 @@
             "chance": 35,
             "durationMs": 4000,
             "damageMultiplier": 0.25,
-            "damageType": "dark"
+            "damageType": "poison"
           }
         ],
         "onDeath": {
@@ -499,7 +499,7 @@
               "status": "poison",
               "durationMs": 5000,
               "damageMultiplier": 0.3,
-              "damageType": "dark"
+              "damageType": "poison"
             }
           ]
         }

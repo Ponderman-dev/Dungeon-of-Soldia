@@ -3,7 +3,7 @@ import fs from 'fs';
 import { projectileFx, impactFx, critFx, IMPACT_MS, HIT_TYPES } from '../../src/systems/hitFx.js';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
-const types = Object.keys(r('damageTypes.json'));
+const types = Object.entries(r('damageTypes.json')).filter(([, t]) => t.element !== false).map(([k]) => k); // not Poison's own type: it only ever ticks, never hits
 ok('every damage type has its own impact', types.every((k) => IMPACT_MS[k] > 0), types.filter((k) => !IMPACT_MS[k]).join());
 const clean = (d) => Array.isArray(d) && d.every((p) => p.length === 6 && p.every((v) => typeof v === 'number' && !Number.isNaN(v)));
 const u = { x: 60, y: 50, top: 28, mid: 39, hw: 6, side: -1 };

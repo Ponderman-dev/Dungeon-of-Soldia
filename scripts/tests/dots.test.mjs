@@ -16,14 +16,18 @@ const mk = () => {
   return { s, g, src: s.heroes[0] };
 };
 const run = (s, ms) => { const ev = []; for (let t = 0; t < ms; t += 50) ev.push(...s.update(50)); return ev; };
+// Bleed and poison tick fast (statuses.json tickMs / perMs): the per-second damage is the sum of the small ticks.
+const dots = (ev) => ev.filter((e) => e.type === 'dot'), sum = (ev) => dots(ev).reduce((n, e) => n + e.amount, 0);
+const ticksIn = (status, ms) => ms / statusDefs[status].tickMs;
 const spec = (status, durationMs, damageMultiplier = 0.5) => ({ status, durationMs, damageMultiplier });
 
 { const { s, g, src } = mk();
   for (let i = 0; i < 5; i++) s.applyStatus(g, spec('poison', 6000), src, 'same_skill', []);
   ok('the same skill 5 times = 5 poison stacks (no limit, no refresh)', s.stacks(g, 'poison') === 5);
-  const ev = run(s, 1000).filter((e) => e.type === 'dot');
-  ok('all stacks tick together as ONE number', ev.length === 1 && ev[0].stacks === 5, `${ev.length} events`);
-  ok('one tick = 5 x the single damage', ev[0].amount === 5 * Math.round(src.stats.attack * 0.5), `${ev[0].amount}`); }
+  const ev = dots(run(s, 1000));
+  ok('all stacks tick together as ONE number per tick', ev.length === ticksIn('poison', 1000) && ev.every((e) => e.stacks === 5), `${ev.length} events`);
+  ok('a second of ticks = 5 x the single damage', sum(ev) === 5 * Math.round(src.stats.attack * 0.5), `${sum(ev)}`);
+  ok('poison is its own type, not an element', ev[0].damageType === 'poison' && r('damageTypes.json').poison.category === 'magical' && !r('combat.json').elementMix.elements.includes('poison')); }
 
 { const { s, g, src } = mk();
   s.applyStatus(g, spec('burn', 1000), src, 'a', []);
@@ -42,14 +46,14 @@ const spec = (status, durationMs, damageMultiplier = 0.5) => ({ status, duration
 
 { const { s, g, src } = mk(); g.stats.defense = 50;
   s.applyStatus(g, spec('bleed', 1000), src, 'a', []);
-  const [tick] = run(s, 1000).filter((e) => e.type === 'dot');
-  ok('bleed ignores 50 defense', tick.amount === Math.round(src.stats.attack * 0.5), `${tick.amount}`);
+  const ev = run(s, 1000), [tick] = dots(ev);
+  ok('bleed ignores 50 defense', sum(ev) === Math.round(src.stats.attack * 0.5), `${sum(ev)}`);
   ok('bleed is physical (melee)', tick.damageType === 'melee'); }
 
 { const { s, g, src } = mk(); g.stats.resist = 50;
   s.applyStatus(g, spec('poison', 1000), src, 'a', []);
-  const [tick] = run(s, 1000).filter((e) => e.type === 'dot');
-  ok('poison is still cut by resist', tick.amount === Math.round(Math.round(src.stats.attack * 0.5) * 0.5), `${tick.amount}`); }
+  const total = sum(run(s, 1000));
+  ok('poison is still cut by resist', Math.abs(total - Math.round(src.stats.attack * 0.5) * 0.5) <= 1, `${total}`); }
 
 { const { s, g, src } = mk(); g.def = { ...g.def, statusDurationScale: 0.5 };
   s.applyStatus(g, spec('poison', 4000), src, 'a', []);

@@ -361,7 +361,7 @@
         "chance": 30,
         "durationMs": 4000,
         "damageMultiplier": 0.25,
-        "damageType": "dark"
+        "damageType": "poison"
       }
     ],
     "xp": 14,
@@ -749,7 +749,7 @@
           "status": "poison",
           "durationMs": 5000,
           "damageMultiplier": 0.3,
-          "damageType": "dark"
+          "damageType": "poison"
         }
       ]
     },
@@ -1228,7 +1228,7 @@
         "chance": 100,
         "durationMs": 4000,
         "damageMultiplier": 0.1,
-        "damageType": "dark"
+        "damageType": "poison"
       }
     ],
     "xp": 3,
@@ -6874,7 +6874,7 @@
         "chance": 100,
         "durationMs": 5000,
         "damageMultiplier": 0.2,
-        "damageType": "dark",
+        "damageType": "poison",
         "stacks": 1
       }
     ],
@@ -28913,7 +28913,7 @@
           "status": "poison",
           "durationMs": 3000,
           "damageMultiplier": 0.15,
-          "damageType": "dark"
+          "damageType": "poison"
         }
       ]
     },
@@ -29908,7 +29908,7 @@
         "chance": 100,
         "durationMs": 4000,
         "damageMultiplier": 0.25,
-        "damageType": "dark"
+        "damageType": "poison"
       }
     ],
     "xp": 14,

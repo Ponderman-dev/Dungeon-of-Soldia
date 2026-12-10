@@ -207,7 +207,7 @@ export const bossMethods = {
     if (u.adapt && u.adapt.type === type) { u.adapt.remaining = ms; return; }
     u.adapt = { type, remaining: ms };
     u.resists = [type];
-    u.weak = Object.keys(this.damageTypes).filter((t) => t !== type && !t.startsWith('_'));
+    u.weak = Object.keys(this.damageTypes).filter((t) => t !== type && !t.startsWith('_') && this.damageTypes[t].element !== false); // not Poison's own type
     events.push({ type: 'adapt', unit: u, damageType: type });
   },
 

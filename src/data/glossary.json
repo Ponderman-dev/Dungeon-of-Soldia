@@ -18,9 +18,9 @@
     { "title": "MIXING ELEMENTS", "visual": "mixing", "text": "Each extra element among a hero's items cuts their elemental damage a little. Items marked 'one element' count as one." }
   ],
   "statuses": {
-    "bleed": { "tab": "bad", "text": "Physical damage every second. Defense does not help. Stacks." },
+    "bleed": { "tab": "bad", "text": "Physical damage in fast ticks. Defense does not help. Stacks." },
     "burn": { "tab": "bad", "text": "Fire damage every 0.5s. Stacks." },
-    "poison": { "tab": "bad", "text": "Dark damage every second. Stacks." },
+    "poison": { "tab": "bad", "text": "Poison damage in fast ticks (Resist cuts it; not an element). Stacks." },
     "doom": { "tab": "bad", "text": "Dark damage over time, slower attacks, less resist." },
     "weaken": { "tab": "bad", "text": "Hits deal less damage." },
     "armorBreak": { "tab": "bad", "text": "Less defense: takes more physical damage." },

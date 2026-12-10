@@ -113,5 +113,6 @@ export function computeDamage(attacker, defender, rules, damageTypes, rng, opts 
 export function computeDotDamage(defender, amount, type, rules, damageTypes, opts = {}) {
   const mult = weakResistMultiplier(defender, type, rules, damageTypes);
   const cut = opts.ignoresArmor ? 0 : armourCut(defender, type, rules, damageTypes);
-  return Math.max(1, Math.round(amount * mult * (1 - cut / 100) * markMultiplier(defender)));
+  const exact = amount * mult * (1 - cut / 100) * markMultiplier(defender);
+  return opts.exact ? exact : Math.max(1, Math.round(exact)); // exact: fast-ticking DoTs add up the fractions themselves
 }

@@ -41,9 +41,9 @@ const doomed = (es) => es.filter((e) => e.statuses.some((x) => x.type === 'doom'
   const t = d[0]; t.stats.resist = 40; const doomedHit = s.strike(s.heroes[1], t, [], { damageType: 'fire' }).amount;
   t.statuses = t.statuses.filter((x) => x.type !== 'doom'); t.stats.resist = 40 * (1 - fx.eclipseResistCut / 100); const cutHit = s.strike(s.heroes[1], t, [], { damageType: 'fire' }).amount;
   ok('...a Doomed enemy has ' + fx.eclipseResistCut + '% less resist', doomedHit === cutHit && doomedHit > 0, `${doomedHit} ${cutHit}`); }
-// Poison (dark) ticks fill it too
+// Poison is its own type now (not dark, user): its ticks do NOT fill it
 { const { s, es, k } = mk(['goblin']); give(s, k, 'eclipse_idol');
   s.applyStatus(es[0], { status: 'poison', durationMs: 5000, damageMultiplier: 0.5 }, k, 'p', []); s.tickDots(es[0], 1000, []);
-  ok('...Poison ticks from the holder are stored', k.voidStore > 0, `${k.voidStore}`); }
+  ok('...Poison ticks are not dark: nothing stored', !k.voidStore, `${k.voidStore}`); }
 // Without the idol nothing is stored
 { const { s, es, k } = mk(['goblin']); s.strike(k, es[0], [], { damageType: 'dark', multiplier: 50 }); ok('...no idol: nothing happens', !k.voidStore && doomed(es).length === 0); }

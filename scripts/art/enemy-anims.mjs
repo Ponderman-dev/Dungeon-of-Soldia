@@ -121,25 +121,54 @@ function rat(art) {
 }
 
 // ---- GIANT SPIDER ---------------------------------------------------------------------------------------------------
-// Parts: legsL, legsR (the four legs of a side as one piece, hinged at the hip, drawn behind), body.
+// Parts: EIGHT legs (legL1..4, legR1..4, top to bottom), each hinged at its own root, then the body on top.
+// User (the first build had each side's four legs as ONE piece on one hip): 'how the spider detach his legs seems
+// janky and puppety, extend its leg so it stay connected all the time'. So every leg is drawn on INTO the body
+// (3 pixels hidden under it), turns around that hidden root, and always shifts with the body.
 function spider(art) {
   const { g, pal, ox, oy, H } = open(art);
-  const ll = cut(g, (y, x) => y >= 4 && x <= (y <= 10 ? 6 : y <= 14 ? 9 : 10));
-  const lr = cut(g, (y, x) => y >= 4 && x >= (y <= 10 ? 20 : y <= 14 ? 17 : 16));
-  const parts = { legsL: part(ll, pal, ox, oy, [ox + 8, oy + 8]), legsR: part(lr, pal, ox, oy, [ox + 19, oy + 8]), body: part(g, pal, ox, oy, [0, 0]) };
-  // legs: l / r = degrees the left / right leg tips go UP; by = the body's own shift (the feet stay planted)
-  const s = (l, r, by = 0, inX = 0) => ({ legsL: [l, inX, 0], legsR: [-r, -inX, 0], body: [0, 0, by] });
+  const W = g[0].length;
+  const isLeg = (y, x) => y >= 4 && (x <= (y <= 10 ? 6 : y <= 14 ? 9 : 10) || x >= (y <= 10 ? 20 : y <= 14 ? 17 : 16));
+  // the legs run down and out on a slant, so x + y (mirrored on the right) says which leg a pixel belongs to
+  const which = (y, x) => { const d = Math.min(x, W - 1 - x) + y; return d <= 12 ? 0 : d <= 17 ? 1 : d <= 22 ? 2 : 3; };
+  // per leg (left side; the right is its mirror): the hidden root pixels [row, first col, last col] and the hinge [x, y]
+  const ROOTS = [
+    { under: [[4, 7, 9], [5, 7, 9]], hinge: [8, 5] },
+    { under: [[7, 7, 9], [8, 7, 9]], hinge: [8, 8.5] },
+    { under: [[10, 9, 11], [11, 10, 12]], hinge: [10.5, 11.5] },
+    { under: [[14, 10, 12], [15, 11, 12]], hinge: [11.5, 15] },
+  ];
+  const parts = {};
+  for (const side of ['L', 'R']) {
+    const mx = (x) => (side === 'L' ? x : W - 1 - x);
+    ROOTS.forEach((root, i) => {
+      const leg = cut(g, (y, x) => isLeg(y, x) && (side === 'L') === (x < W / 2) && which(y, x) === i);
+      for (const [y, x0, x1] of root.under) for (let x = x0; x <= x1; x++) leg[y][mx(x)] = '0';
+      parts[`leg${side}${i + 1}`] = part(leg, pal, ox, oy, [ox + (side === 'L' ? root.hinge[0] : W - root.hinge[0]), oy + root.hinge[1]]);
+    });
+  }
+  parts.body = part(g, pal, ox, oy, [0, 0]);
+  // l / r = how many degrees the left / right leg tips go UP (one number, or one per leg top to bottom);
+  // by = the body's shift, which every leg follows.
+  const four = (v) => (Array.isArray(v) ? v : [v, v, v, v]);
+  const s = (l, r, by = 0) => {
+    const pose = { body: [0, 0, by] };
+    four(l).forEach((a, i) => { pose[`legL${i + 1}`] = [a, 0, by]; });
+    four(r).forEach((a, i) => { pose[`legR${i + 1}`] = [-a, 0, by]; });
+    return pose;
+  };
+  const stepA = [7, -5, 7, -5], stepB = [-5, 7, -5, 7];
   const anims = {
-    // The body breathes between its planted legs; a leg twitches now and then.
-    idle: { length: 1400, keys: [[0, 'ease', s(0, 0)], [250, 'ease', s(5, 0, 0.2)], [350, 'ease', s(0, 0, 0.3)], [700, 'ease', s(0, 0, 0.7)], [1050, 'ease', s(0, 5, 0.4)], [1150, 'ease', s(0, 0, 0.3)], [1400, 'ease', s(0, 0)]] },
-    // A fast scuttle: the two sides rock against each other.
-    walk: { length: 200, keys: [[0, 'ease', s(6, -6)], [100, 'ease', s(-6, 6, -0.5)], [200, 'ease', s(6, -6)]] },
+    // It flexes on its legs; a leg twitches now and then.
+    idle: { length: 1400, keys: [[0, 'ease', s(0, 0)], [250, 'ease', s([6, 0, 0, 0], 0, 0.2)], [350, 'ease', s(-1, -1, 0.3)], [700, 'ease', s(-3, -3, 0.7)], [1050, 'ease', s(-1, [0, 6, 0, 0], 0.4)], [1150, 'ease', s(-1, -1, 0.3)], [1400, 'ease', s(0, 0)]] },
+    // A fast scuttle: every other leg steps, the two sides out of step.
+    walk: { length: 200, keys: [[0, 'ease', s(stepA, stepB)], [100, 'ease', s(stepB, stepA, -0.5)], [200, 'ease', s(stepA, stepB)]] },
     // It rears up, front legs high, and comes down with a bite.
-    attack: { length: 400, hitAt: 250, keys: [[0, 'ease', s(0, 0)], [130, 'easeOut', s(14, 14, -3)], [250, 'easeIn', s(-6, -6, 1.5)], [400, 'ease', s(0, 0)]] },
-    hurt: { length: 230, keys: [[0, 'ease', REST], [60, 'ease', s(10, 10, 1.5)], [230, 'ease', REST]] },
-    stunned: { length: 900, keys: [[0, 'ease', s(-10, -10, 1)], [450, 'ease', s(-16, -16, 1.5)], [900, 'ease', s(-10, -10, 1)]] },
+    attack: { length: 400, hitAt: 250, keys: [[0, 'ease', s(0, 0)], [130, 'easeOut', s([-10, -8, 16, 22], [-10, -8, 16, 22], -3)], [250, 'easeIn', s([4, 4, -6, -8], [4, 4, -6, -8], 1.5)], [400, 'ease', s(0, 0)]] },
+    hurt: { length: 230, keys: [[0, 'ease', REST], [60, 'ease', s(9, 9, 1.5)], [230, 'ease', REST]] },
+    stunned: { length: 900, keys: [[0, 'ease', s(-8, -8, 1)], [450, 'ease', s([-14, -8, -14, -8], [-8, -14, -8, -14], 1.5)], [900, 'ease', s(-8, -8, 1)]] },
     // It jerks up, drops, and its legs curl in under it.
-    death: { length: 650, keys: [[0, 'ease', s(15, 15, -2)], [200, 'ease', s(-10, -10, 1)], [450, 'ease', s(-40, -40, 3, 3)], [650, 'ease', s(-40, -40, 3, 3)]] },
+    death: { length: 650, keys: [[0, 'ease', s(12, 12, -2)], [200, 'ease', s(-10, -10, 1)], [450, 'ease', s([-40, -30, -18, -6], [-40, -30, -18, -6], 3)], [650, 'ease', s([-40, -30, -18, -6], [-40, -30, -18, -6], 3)]] },
   };
   return { parts, anims, height: H };
 }

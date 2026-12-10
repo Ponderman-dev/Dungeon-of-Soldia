@@ -3,23 +3,30 @@
 ## START HERE (session 66 done): NEXT = REGULAR ENEMIES (apply the new art + new animations)
 - BRANCH: `main` has EVERYTHING (brought up at this handoff). Start the next branch from `main`.
 - NEXT (user: 'handoff enemy animation, since we haven't tweaked the other boss designs'): the 37 REGULAR ENEMIES
-  (`enemies-shaded-parts.json`) + `powder_bandit` (still its OLD small picture, no redraw picked), then the 9 MINIONS
+  (`enemies-shaded-parts.json`; the POWDER BANDIT is already done: new bandit art + dark hood + lit bomb + idle / walk /
+  hurt clips, a ready example of a small enemy with clips), then the 9 MINIONS
   (`minions-final-parts.json`). ASK FIRST how to go (which enemies first, how rich: bosses got parts + pixel pictures +
   move clips; 37 enemies probably need a lighter recipe) and do ONE enemy as a trial before the rest.
 - BOSSES LEFT, ON HOLD until the user tweaks their DESIGNS: Morthul, Ignatius, Sela, Vharox (still old art, no clips).
 - DONE THIS SESSION (art.md has every round; all in `scripts/art/boss-anims.mjs`, `node scripts/art/boss-anims.mjs [id]`
   rewrites that boss in enemies.json): all 10 HEROES (approved earlier), GRUKK (8 rounds, approved), BROOD MOTHER
-  (approved), FROST WARDEN (built, spacing + frozen fixes; no final 'good' said), RASK & VESH (built; Rask 3 rounds:
-  now a ONE-HANDED SPIKED MACE drawn in the script; the user has NOT yet said the last version is good).
+  (approved), FROST WARDEN (approved: 'frost warden good'), RASK & VESH (Rask 3 rounds: now a ONE-HANDED SPIKED MACE drawn in
+  the script, approved: 'rask mace is good'; Vesh got no complaint).
 - RASK & VESH REWORK BROUGHT BACK: the session-43 rework (Gang Charge, Shadow Kunai, Powder Bandit, No Heal, on-hit
   armor break / bleed) sat on branch `claude/confident-johnson-e757cf` and never reached main; re-applied by hand
   (bosses.md). It was untuned (bosscheck 0%, 14 s wipes: everything stacks, no single cause); tuned to 15% (35/240,
   40 s; before the rework 17-20%). Numbers in bosses.md. Deep run after (curve 3 smart, 360 runs): median floor 40,
   5% pass floor 80; bosses 20: 88%, 40: 76%, 60: 50%, 80: 95% of only 20 squads, 100+: 100%.
-- NOT DONE / OPEN: preview pages (Studio, Simulator) show Rask's mace but the UNTUNED twin numbers (rebuild on 'show
-  me'); the hurt flinch fix was not seen live; bosses look pale for a moment in some live frames (cause not found);
+- NOT DONE / OPEN: the hurt flinch fix was not seen live; bosses look pale for a moment in some live frames (cause not found);
   the Warden's old plate glint is gone; a Cleaver Charge right after Quake Jump cuts Grukk's landing clip short; other
-  old branches may hide more unmerged work (only the twins were checked: `git branch -r`, compare enemies.json).
+  ALL 59 BRANCHES CHECKED against main (full history): only these hold work main lacks, NOT merged (ask the user):
+  `ccr-bac99e0c-rbyf1c` TITLE LOGO (17 commits, 7 Dec; merges cleanly), `claude/zen-ptolemy-4icpj9` MUSIC melody editor
+  (24 commits, 9 Dec, looks like a live parallel session: leave it), `claude/clever-keller-6blkid` STUDIO Sheet tab +
+  simpler Draw screen (2 commits, 28 Oct; merges cleanly but the Studio changed a lot since), `ccr-2c2454b1-imi4w6`
+  Flask Barrage glass sound per flask + less stutter after the reward screen (2 commits, 22 Nov; conflicts),
+  `claude/complex-skill-book-ideas-jxcqi0` PLANS only: Spell Pages, cursed items room (3 commits, 5 Dec; conflicts,
+  docs only), `ccr-9fb77f01-9hinpt` old session-21 handoff + screenshot clean-up (stale, skip). The twins' branch
+  `claude/confident-johnson-e757cf` is now re-applied.
 - BOSS ANIMATION RULES (learned from the user, keep for enemies): TOP-DOWN (no sideways lean / lunge; a raised weapon
   goes up beside the head, never across the face); faces = pixel pictures of the head, ONE mouth that gets taller;
   paint what is really behind a lifted limb; a weapon never leaves the hand; BRUTES hunch, no arms thrown up; a

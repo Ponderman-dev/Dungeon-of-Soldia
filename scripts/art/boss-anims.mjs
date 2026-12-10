@@ -810,6 +810,37 @@ function vesh(art) {
   return { parts, anims };
 }
 
+// ---- POWDER BANDIT (the twins' bomb runner; not a boss, built here because it belongs to their fight) -------------------
+// The redrawn BANDIT (docs/proposals/art-redraw/enemies-shaded-parts.json) with a soot-dark hood instead of the red
+// one, and a lit BOMB in its hand instead of the dagger. The bomb's picture 1 = the fuse spark flickered.
+function powderBandit() {
+  const src = JSON.parse(fs.readFileSync(new URL('../../docs/proposals/art-redraw/enemies-shaded-parts.json', import.meta.url), 'utf8')).bandit;
+  const head = JSON.parse(JSON.stringify(src.head)), body = JSON.parse(JSON.stringify(src.body));
+  head.art.palette = ['0x2a2630', '0x6a6878', '0x4a4854', ...head.art.palette.slice(3)]; // the hood: charcoal, powder-stained
+  const bombPal = ['0x1a1020', '0x3a2e4a', '0x8e96ac', '0x7a4e2e', '0xffe880', '0xf07850'];
+  const bomb = ['....4..', '...3...', '..000..', '.01110.', '0121110', '0111110', '.01110.', '..000..'];
+  const bomb2 = ['..5..4.', '...35..', '..000..', '.01110.', '0121110', '0111110', '.01110.', '..000..'];
+  const parts = {
+    body, head,
+    weapon: { x: 8, y: -11, w: 7, h: 8, art: { palette: bombPal, rows: bomb }, frames: [bomb2], anchor: [3.5, 8] },
+  };
+  for (const p of Object.values(parts)) delete p.idle;
+  // the fuse flickers all the time: the bomb's picture swaps every `ms`
+  const fuse = (length, ms, pose) => Array.from({ length: Math.round(length / ms) + 1 }, (_, i) => [i * ms, 'ease', pose(i * ms / length, i % 2)]);
+  const anims = {
+    // It bounces on the spot, the bomb held up and fizzing.
+    idle: { length: 720, keys: fuse(720, 90, (q, f) => { const b = Math.sin(q * Math.PI * 2); return { Y: -0.6 + 0.6 * b, head: [0, 0, -0.4 * b], weapon: [4 * b, 0, -0.8 * b, f] }; }) },
+    // A scurrying run: quick hops, the bomb swinging over its shoulder.
+    walk: { length: 320, keys: fuse(320, 80, (q, f) => { const b = Math.sin(q * Math.PI * 2); return { Y: -1.5 * Math.abs(b), head: [3 * b, 0, 0], weapon: [-10 * b, 0, -1 - Math.abs(b), f] }; }) },
+    hurt: { length: 240, keys: [
+      [0, 'ease', REST],
+      [60, 'ease', { head: [-8, -0.5, -1], weapon: [14, 0.5, -1, 1] }],
+      [240, 'ease', REST],
+    ] },
+  };
+  return { parts, anims };
+}
+
 const BOSSES = {
   grukk: ['GRUKK', grukk],
   brood_mother: ['BROOD MOTHER', broodMother, (def) => { delete def.drawScale; def.bodyWidth = 42; }],
@@ -818,6 +849,7 @@ const BOSSES = {
   // `enragedPictures`: the face each twin wears from the moment the other one falls (scene: the 'enrage' event)
   rask: ['RASK', rask, (def) => { def.enragedPictures = { head: 2 }; def.bodyWidth = 30; }],
   vesh: ['VESH', vesh, (def) => { def.enragedPictures = { head: 4 }; def.bodyWidth = 26; }],
+  powder_bandit: ['BANDIT', powderBandit],
 };
 
 const art = JSON.parse(fs.readFileSync(ART, 'utf8'));
@@ -825,7 +857,7 @@ const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(BOSSES);
 for (const id of ids) {
   const [name, make, after] = BOSSES[id];
-  const { parts, anims } = make(art[name]);
+  const { parts, anims } = make(art[name]); // (art[name] is undefined for the Powder Bandit: it reads its own file)
   const def = data[id];
   if (after) after(def); // (the new picture is bigger: no `drawScale` any more)
   def.parts = parts;

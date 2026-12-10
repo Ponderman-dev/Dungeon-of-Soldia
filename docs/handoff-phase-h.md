@@ -1,7 +1,9 @@
 # Handoff (phase H). Short on purpose: only the current state. Old sessions: `docs/handoff-archive.md` (search it).
 
-## START HERE (session 66 done): NEXT = REGULAR ENEMIES (apply the new art + new animations)
-- BRANCH: `main` has EVERYTHING (brought up at this handoff). Start the next branch from `main`.
+## START HERE (session 66 done): NEXT = CONTINUE ANIMATION: REGULAR ENEMIES (apply the new art + new animations)
+- BRANCH: `main` has EVERYTHING (checked again 10 Dec: nothing newer on any branch). Start the next branch from `main`.
+- READ FIRST for this task: `docs/systems/art.md` (the boss rounds) + `scripts/art/boss-anims.mjs` (the Powder Bandit
+  part is the pattern for a small enemy).
 - NEXT (user: 'handoff enemy animation, since we haven't tweaked the other boss designs'): the 37 REGULAR ENEMIES
   (`enemies-shaded-parts.json`; the POWDER BANDIT is already done: new bandit art + dark hood + lit bomb + idle / walk /
   hurt clips, a ready example of a small enemy with clips), then the 9 MINIONS
@@ -18,16 +20,11 @@
   40 s; before the rework 17-20%). Numbers in bosses.md. Deep run after (curve 3 smart, 360 runs): median floor 40,
   5% pass floor 80; bosses 20: 88%, 40: 76%, 60: 50%, 80: 95% of only 20 squads, 100+: 100%.
 - NOT DONE / OPEN: the hurt flinch fix was not seen live; bosses look pale for a moment in some live frames (cause not found);
-  the Warden's old plate glint is gone; a Cleaver Charge right after Quake Jump cuts Grukk's landing clip short; other
-  ALL 59 BRANCHES CHECKED against main (full history): only these hold work main lacks, NOT merged (ask the user):
-  `ccr-bac99e0c-rbyf1c` TITLE LOGO (17 commits, 7 Dec; merges cleanly), `claude/zen-ptolemy-4icpj9` MUSIC melody editor
-  (24 commits, 9 Dec, looks like a live parallel session: leave it), `claude/clever-keller-6blkid` STUDIO Sheet tab +
-  simpler Draw screen (2 commits, 28 Oct; merges cleanly but the Studio changed a lot since), `ccr-2c2454b1-imi4w6`
-  Flask Barrage glass sound per flask + less stutter after the reward screen (2 commits, 22 Nov; conflicts),
-  `claude/complex-skill-book-ideas-jxcqi0` PLANS only: Spell Pages, cursed items room (3 commits, 5 Dec; conflicts,
-  docs only), `ccr-9fb77f01-9hinpt` old session-21 handoff + screenshot clean-up (stale, skip). The twins' branch
-  `claude/confident-johnson-e757cf` is now re-applied.
-  DONE since (same session): TITLE LOGO + STUDIO Sheet tab merged into main (checked in a browser, no errors); the cursed items plan note copied into `docs/systems/items.md` (Spell Pages plan was already in main). STILL OUT: Flask Barrage sound / reward stutter (conflicts), music editor (parallel session).
+  the Warden's old plate glint is gone; a Cleaver Charge right after Quake Jump cuts Grukk's landing clip short.
+- BRANCHES (all 59 checked against main at the end of session 66): TITLE LOGO + STUDIO Sheet tab are MERGED into main
+  (checked in a browser, no errors); the cursed items plan note is in `docs/systems/items.md`. STILL OUT, not merged
+  (ask the user): `ccr-2c2454b1-imi4w6` Flask Barrage glass sound per flask + less stutter after the reward screen
+  (conflicts), `claude/zen-ptolemy-4icpj9` MUSIC melody editor (a parallel session: leave it).
 - BOSS ANIMATION RULES (learned from the user, keep for enemies): TOP-DOWN (no sideways lean / lunge; a raised weapon
   goes up beside the head, never across the face); faces = pixel pictures of the head, ONE mouth that gets taller;
   paint what is really behind a lifted limb; a weapon never leaves the hand; BRUTES hunch, no arms thrown up; a

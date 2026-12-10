@@ -1,5 +1,5 @@
 {
-  "_about": "The title screen (scenes/TitleScene.js, art: systems/titleArt.js), user's pick F (session 21): a thick moonlit forest seen from above, a lone dungeon tower far away on the left, the logo in the middle over the trees. pixel = screen px per art px; sizes in ART px. sky = colour bands down to `horizon`; stars = dim fixed dots; twinkle = brighter stars that softly blink. moon = full moon (craters, solid rings of glow). clouds drift slowly (speed screen px/s) and wrap. canopy = the forest: rows of round tree tops from the horizon (rMin) to the bottom (rMax, growth), spacing/rowGap between them, each a few domed lumps lit by `light` (x, y, z; bands = brightness steps), a drop shadow (shadowDrop, shadowAlpha), tinted (tints, tintShare) and hazier far away (haze, hazeFar); mountains + mist on the horizon; tower = the dungeon (behind = how far into the trees it stands). logo = stand-in text until the user's drawn logo. start = the TAP TO START window. zoom = the tap: the camera flies to the tower, then fades into the camp.",
+  "_about": "The title screen (scenes/TitleScene.js, art: systems/titleArt.js), user's pick F (session 21): a thick moonlit forest seen from above, a lone dungeon tower far away on the left, the logo in the middle over the trees. pixel = screen px per art px; sizes in ART px. sky = colour bands down to `horizon`; stars = dim fixed dots; twinkle = brighter stars that softly blink. moon = full moon (craters, solid rings of glow). clouds drift slowly (speed screen px/s) and wrap. canopy = the forest: rows of round tree tops from the horizon (rMin) to the bottom (rMax, growth), spacing/rowGap between them, each a few domed lumps lit by `light` (x, y, z; bands = brightness steps), a drop shadow (shadowDrop, shadowAlpha), tinted (tints, tintShare) and hazier far away (haze, hazeFar); mountains + mist on the horizon; tower = the dungeon (behind = how far into the trees it stands). logo = the user's drawn logo (data/logo.json). start = the TAP TO START window. zoom = the tap: the camera flies to the tower, then fades into the camp.",
   "pixel": 3,
   "seed": 23,
   "sky": {
@@ -123,11 +123,15 @@
     "bands": [0.15, 0.5, 0.82]
   },
   "logo": {
-    "small": "Dungeon of",
-    "big": "SOLDIA",
-    "smallY": 420,
-    "bigY": 468,
-    "bigScale": 2
+    "_about": "The user's drawn logo (data/logo.json rows, systems/titleArt.js logoLayer). pixel = screen px per logo px (2 so it fits the 390 px screen; the forest uses 3); y = its middle (screen px); drop = extra flat drop px under it (0: the rows have their own 3D side now); colors: ink lines, drop, map = the colour of each letter in logo.json (written by scripts/art/logo-finish.py).",
+    "pixel": 2,
+    "y": 440,
+    "drop": 0,
+    "colors": {
+      "ink": "0x1c1226",
+      "drop": "0x4a2014",
+      "map": {"A": "0xffffff", "B": "0xe4e0f4", "C": "0xffd24e", "D": "0x6a5f9a", "E": "0x3a3064", "F": "0xb4acd8", "G": "0x1e1836", "H": "0xfff4c8", "I": "0xb85a1c", "J": "0x8a3420", "M": "0x5e1e26", "N": "0xf0a22a"}
+    }
   },
   "start": {
     "y": 720,

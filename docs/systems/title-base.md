@@ -20,13 +20,24 @@ User's sketch + picks (2026-10-21). Flow: Title -> walk into the dungeon -> one 
   FROM ABOVE, round tree tops, not uniform/pointy; the tower far away; logo not at the top; Slay the Spire feel).
 - Code: `scenes/TitleScene.js`, `systems/titleArt.js` (skyLayer, twinkleSpots, moonLayers, cloudLayer, canopyLayer),
   `data/title.json`, test `title-art.test.mjs`. Canopy = rows of domed tree tops (round shading, drop shadows, hazier
-  far away), mountains + mist on the horizon, a lone tower on the left. Logo = stand-in text in the middle.
+  far away), mountains + mist on the horizon, a lone tower on the left.
+- LOGO (2026-12-07, after the user's sketch and many rounds of notes). SHAPES: `scripts/art/logo-design.py`
+  (serif chiselled letters, big S drop cap with spikes, short o with OF on top, DUNGEON from just right of the S).
+  FINISH: `scripts/art/logo-finish.py`, made with the Pixel Art Studio method (github.com/Gamezxz/pixel-art-studio, MIT;
+  user: the generated looks were 'too AI'): v2 (user: smaller + simpler shine): design at about 3/4 size
+  (138x58 art px = 280 screen px), each face just two flat tones (light top half, mid bottom half) + bright top line +
+  shade bottom line, hue-shifted ramps, night-purple outline, 3D side 3 px (deep shadow inside enclosed gaps), 2
+  hand-placed glints. Colour versions = `STYLES` in logo-finish.py. v3 (user picked idea I of the ideas round, `make-logo-ideas.py`):
+  lowercase o l d i a after the capital S (bowls built like the o; d / a end flush with DUNGEON), DUNGEON on a red cloth
+  banner (full logo width, notched both ends: hanging tails were lopsided) = style `A+` (+ `banner_ramp`;
+  red rejected, OUT of the game for now). v4: two-storey a; DUNGEON on a strict grid (3 px strokes, 4 px counters, no serifs) (in the game: `logo-finish.py shapes.npz out A+`, needs the npz `lid` letter ids). Rows -> `data/logo.json`, colours -> title.json `logo.colors.map`; `titleArt.logoLayer` adds the outer
+  outline. 2 screen px per px. Style review page (12 looks, rejected as 'too AI'): `docs/proposals/skill-fx/make-logo-review.py`.
 - Tap anywhere: UI fades, camera pans + zooms to the tower, fades out, starts 'Base' with { walkIn: true }.
 - Settings (gear, top left) and the camp's NPCs/profile use `comingSoonWindow()` (entities/uiKit.js).
 - Old plan notes for the title (kept for history):
 - Night scene, far view from outside: night sky, full moon, clouds drifting slowly, stars twinkling softly,
   forest all around, the dungeon entrance small in the middle. Pixel art made in code (layers), user tweaks.
-- Logo up in the sky near the moon. Stand-in = Ironslab text; the user will draw the real logo in the Studio later.
+- Logo up in the sky near the moon. (Now the user's drawn logo, see LOGO above.)
 - Blinking 'Tap to start' (sketch: a 'Press start' button near the bottom), best floor reached (progress.js),
   settings button (empty, sound on hold), tiny version number.
 
@@ -61,7 +72,7 @@ User's sketch + picks (2026-10-21). Flow: Title -> walk into the dungeon -> one 
 ## Build order (show screenshots before each goes into the game)
 1. Camp (Base) visual DONE  2. Base NPCs + 'coming soon' windows + profile + 'To dungeon' DONE  3. Hero walk-in DONE
 4. Title night scene DONE  5. Title -> camp transition + Boot wiring DONE.
-Next ideas: the user's drawn logo (Studio), real screens behind the NPCs, settings.
+Next ideas: real screens behind the NPCs, settings.
 
 ## 4. HUB REWORK (2026-10-21, user's sketch: 'more of a mobile game menu') — BUILT
 - No more walk-in from the bottom: from the title the camp just fades in (`hero.fadeMs`; Title starts Base with `fromTitle`).

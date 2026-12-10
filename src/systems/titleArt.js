@@ -188,3 +188,28 @@ export function canopyLayer(T, { width, height }) {
   }
   return { layer: { w: width, h: height, ax: 0, ay: 0, pixels }, tower: { x: tw.x, y: tw.base - tw.windows[0] } };
 }
+
+// The game logo (data/logo.json rows: one letter per px, its colour in title.json logo.colors.map; the bevels are
+// already in the rows), one more dark outline round it all and a dark 3D drop under it.
+export function logoLayer(T, rows) {
+  const C = T.logo.colors, drop = T.logo.drop, pad = 1;
+  const rw = rows[0].length, rh = rows.length, w = rw + pad * 2, h = rh + pad * 2 + drop;
+  const at = (x, y) => (x < 0 || y < 0 || x >= rw || y >= rh ? '.' : rows[y][x]);
+  const pixels = new Int32Array(w * h).fill(-1);
+  const put = (x, y, c) => { pixels[(y + pad) * w + x + pad] = num(c); };
+  // the drop: the logo's shape pushed down `drop` px, under everything
+  for (let d = drop; d >= 1; d--) for (let y = 0; y < rh; y++) for (let x = 0; x < rw; x++) if (at(x, y) !== '.') put(x, y + d, C.drop);
+  // the outer outline (every empty px next to the logo)
+  for (let y = -pad; y < rh + pad; y++) for (let x = -pad; x < rw + pad; x++) {
+    if (at(x, y) !== '.') continue;
+    let near = false;
+    for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) if (at(x + dx, y + dy) !== '.') { near = true; break; }
+    if (near) put(x, y, C.ink);
+  }
+  for (let y = 0; y < rh; y++) for (let x = 0; x < rw; x++) {
+    const ch = at(x, y);
+    if (ch === 'k') put(x, y, C.ink);
+    else if (ch !== '.') put(x, y, C.map[ch]);
+  }
+  return { w, h, ax: Math.floor(w / 2), ay: Math.floor(h / 2), pixels };
+}

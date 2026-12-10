@@ -3,7 +3,7 @@
 import combatRules from '../../data/combat.json';
 import * as sfx from '../../audio/sfx.js';
 import { bodyBox } from '../../systems/statusFx.js';
-import { charScale, DEPTH } from './shared.js';
+import { charScale, DEPTH, SKILL_Y, SKILL_H } from './shared.js';
 
 export const ordersMethods = {
   // DRAG ORDERS (user's sketch): press a living hero during a fight and drag: a red arrow follows the finger and the
@@ -84,6 +84,9 @@ export const ordersMethods = {
     // also above the top row (off the walkable floor).
     if (this.tapEnemy(p.worldX, p.worldY)) return;
     if (!this.onFloor(p.worldX, p.worldY)) return;
+    // DEAD AREA just above the skill squares (user: missed skill presses kept moving the whole squad): no squad move
+    // from a tap there. Dragging one hero down there still works (a drag is never an accident).
+    if (Math.max(p.worldY, press.y) >= SKILL_Y - SKILL_H / 2 - combatRules.moveOrders.skillBarDeadPx) return;
     this.orderMove(null, p.worldX, p.worldY);
   },
 

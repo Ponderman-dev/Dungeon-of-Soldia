@@ -1,6 +1,6 @@
 // Phase F: saved progress and hero unlocks (src/systems/progress.js, src/data/unlocks.json).
 import fs from 'fs';
-import { emptyProgress, loadProgress, saveProgress, recordRun, requirementProgress, isUnlocked, unlockedIds, newHeroes, describeRequirement, describeProgress, randomSquad, shortGoal, nextUnlock, SAVE_KEY } from '../../src/systems/progress.js';
+import { emptyProgress, loadProgress, saveProgress, recordRun, requirementProgress, isUnlocked, unlockedIds, newHeroes, unlockReveals, describeRequirement, describeProgress, randomSquad, shortGoal, nextUnlock, SAVE_KEY } from '../../src/systems/progress.js';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const unlocks = r('unlocks.json'), heroDefs = r('heroes.json');
@@ -32,7 +32,11 @@ ok('the heroes do NOT all use the same requirement type', new Set(Object.values(
 
 { const p = emptyProgress(); recordRun(p, { floor: 6, kills: 120 });
   ok('newly unlocked heroes are listed as NEW', newHeroes(heroDefs, p, unlocks).sort().join() === 'berserker,mage');
-  p.seenUnlocked.push('berserker'); ok('...until they are seen', newHeroes(heroDefs, p, unlocks).join() === 'mage'); }
+  ok("each gets its 'NEW HERO' reveal", unlockReveals(heroDefs, p, unlocks).sort().join() === 'berserker,mage');
+  p.revealed = ['mage']; ok('...once only', unlockReveals(heroDefs, p, unlocks).join() === 'berserker');
+  p.seenUnlocked.push('berserker'); ok('...until they are seen', newHeroes(heroDefs, p, unlocks).join() === 'mage');
+  ok('...a hero seen unlocked gets no reveal', unlockReveals(heroDefs, p, unlocks).length === 0); }
+{ const p = emptyProgress(); p.unlockAll = true; ok('the test toggle plays no reveal', unlockReveals(heroDefs, p, unlocks).length === 0); }
 
 { const p = emptyProgress(); recordRun(p, { floor: 9, kills: 0 }); const req = unlocks.requirements.cleric;
   ok('requirement text and progress', describeRequirement(req, unlocks) === 'Reach floor 15' && describeProgress(req, p, unlocks) === '9 / 15 best floor' && !requirementProgress(req, p).done); }

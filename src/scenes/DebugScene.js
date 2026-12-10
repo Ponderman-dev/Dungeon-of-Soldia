@@ -36,6 +36,10 @@ export default class DebugScene extends Phaser.Scene {
     });
     item(y + h + 4, 'TEST: tools', () => toggleTestPanel(this.game)); // any floor, any item (testPanel.js)
     item(y + (h + 4) * 2, 'TEST: speed (fps)', () => toggleFps(this.game)); // frames per second readout (testPanel.js)
+    item(y + (h + 4) * 3, 'TEST: hero unlock', () => { // the 'NEW HERO' reveal for a random hero (squad screen only; nothing saved)
+      const squad = this.scene.get('Squad');
+      if (squad && this.scene.isActive('Squad') && squad.playUnlockReveals) squad.playUnlockReveals([Phaser.Utils.Array.GetRandom(squad.figures ? [...squad.figures.keys()] : [])], { save: false });
+    });
     this.add.zone(tx + tw / 2, ty + th / 2, tw + 8, th + 6).setInteractive().on('pointerdown', () => {
       const open = !menu.visible;
       menu.setVisible(open);

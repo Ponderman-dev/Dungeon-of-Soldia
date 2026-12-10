@@ -21,11 +21,12 @@ const DEMO = !!DEMO_KIND;
 // opens every hero); BEGIN DESCENT walks into the gate and comes back here (no fight).
 const SQUAD_DEMO = import.meta.env.VITE_SQUAD_DEMO === '1';
 const TESTER = import.meta.env.VITE_TESTER === '1'; // the playtest build for itch.io: no test buttons
-import { loadProgress, saveProgress, isUnlocked, unlockedIds, newHeroes, describeRequirement, describeProgress, randomSquad, requirementProgress } from '../systems/progress.js';
+import { loadProgress, saveProgress, isUnlocked, unlockedIds, newHeroes, unlockReveals, describeRequirement, describeProgress, randomSquad, requirementProgress } from '../systems/progress.js';
 import * as sfx from '../audio/sfx.js';
 import * as music from '../audio/music.js';
 import { slotsFrom, addToSlots, removeFromSlots, isFull, squadOrder } from '../systems/squadSlots.js';
 import { squadGrid, squadLabel, SQUAD_VIEW, SQUAD_DEPTH } from './squad/squadGrid.js';
+import { unlockReveal, REVEAL } from './squad/unlockReveal.js';
 import { drawBeginButton, beginTextColor } from './squad/beginButton.js';
 
 // The interface look (config.js UI, entities/uiKit.js): black windows, white lines, Ironslab text (sizes 8 / 16 / 24 = 10 / 20 / 30px, see config.js fontGrid).
@@ -94,6 +95,9 @@ export default class SquadScene extends Phaser.Scene {
     } // (from the camp the squad waits off the sides and walks in after the slide: arrive)
     this.refresh();
     this.setupInput();
+    // A hero unlocked since the last visit: its 'NEW HERO' reveal (squad/unlockReveal.js); from the camp after the walk-in.
+    this.pendingReveals = DEMO ? [] : unlockReveals(heroDefs, this.progress, unlocks);
+    if (!this.fromCamp) this.time.delayedCall(REVEAL.startDelayMs, () => this.startReveals());
     this.events.once('shutdown', () => {
       this.input.off('pointerdown');
       this.input.off('pointermove');
@@ -499,7 +503,13 @@ export default class SquadScene extends Phaser.Scene {
   // The slide from the camp has ended (uiKit slideToScreen): the squad walks in from the left and right (user, session
   // 55), then the buttons come in.
   arrive() {
-    this.squadWalk(false, () => uiShift(this, this.uiParts, true, { onDone: () => { this.leaving = this.shifting = false; this.refresh(); } }));
+    this.squadWalk(false, () => uiShift(this, this.uiParts, true, { onDone: () => { this.leaving = this.shifting = false; this.refresh(); this.startReveals(); } }));
+  }
+
+  startReveals() {
+    const ids = this.pendingReveals || [];
+    this.pendingReveals = [];
+    if (ids.length) this.playUnlockReveals(ids);
   }
 
   // The picked heroes walk in from the screen sides to their slots (out = false), or off to the sides (out = true), one
@@ -591,4 +601,4 @@ export default class SquadScene extends Phaser.Scene {
 // A tap on the dark shade around a locked hero's card closes it.
 function add_shade_close(shade, scene) { shade.on('pointerdown', () => { if (scene.panel) { sfx.play('cardClose'); scene.closePanel(); } }); }
 
-Object.assign(SquadScene.prototype, squadGrid);
+Object.assign(SquadScene.prototype, squadGrid, unlockReveal);

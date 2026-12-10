@@ -83,7 +83,7 @@
         "damageType": "dark"
       }
     ],
-    "description": "Hit one enemy for 80% damage and poison it (dark damage every second for 6s)."
+    "description": "Hit one enemy for 80% damage and poison it (poison damage for 6s)."
   },
   "smoke": {
     "name": "Smoke",

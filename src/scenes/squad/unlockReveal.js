@@ -18,14 +18,16 @@ import { SQUAD_VIEW, SQUAD_DEPTH, squadLabel } from './squadGrid.js';
 // lines) pop in at the screen's middle (popMs), wait (holdMs), then move up to topY and shrink to smallScale (moveMs).
 // enterMs = the dark shape's walk in from the side; then it waits, trembles (px), the flash, the pop (the hero lands
 // from popScale); tapAfterMs = when a tap starts to count. confetti: how many pieces, their colours, how fast they fly
-// (px/s, up and sideways), gravity (px/s2), how long they live. rays = the gold sunburst behind the hero (rayLen is
-// longer than the screen's diagonal, so the beams run off the screen).
+// (px/s, up and sideways), gravity (px/s2), how long they live. burst = the gold sunburst behind the hero, drawn in big
+// square pixels (px) on a small canvas and redrawn every stepMs (so it turns in chunky steps, never a smooth diagonal):
+// rays = how many beams, thin = how much of each slice is beam, alpha = brightness next to the hero, fading in `bands`
+// steps to nothing at fadePx (reaches past the screen edges but stays dim behind the words), hole = dark middle (px).
 export const REVEAL = { feetY: 440, scale: 8, dim: 0.86, dimMs: 220,
   title: { text: 'NEW HERO\nUNLOCKED!', popMs: 260, holdMs: 900, moveMs: 380, topY: 130, smallScale: 0.5 },
   enterMs: 650, waitMs: 250, shakeMs: 700, shakePx: 3, flashMs: 380, popScale: 1.3, popMs: 320,
   tapAfterMs: 700, outMs: 180,
   confetti: { count: 70, colors: [0xffd35a, 0xff5a6e, 0x5ad1ff, 0x7be36a, 0xffffff, 0xc98bff], up: [380, 760], side: 300, gravity: 900, ms: 2600 },
-  rays: 12, rayLen: 1000, rayAlpha: 0.14, rayTurnMs: 16000, gold: 0xffd35a, startDelayMs: 350 };
+  burst: { px: 4, rays: 24, thin: 0.36, alpha: 0.5, bands: 6, fadePx: 520, hole: 0, turnMs: 24000, stepMs: 70, color: [255, 211, 90] }, startDelayMs: 350 };
 const R = REVEAL, D = SQUAD_DEPTH.panel + 20;
 
 export const unlockReveal = {
@@ -48,12 +50,31 @@ export const unlockReveal = {
     this.panel = objs; // every other button on the screen waits (they all check this.panel)
     const dim = put(this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0).setOrigin(0).setInteractive(), D);
     this.tweens.add({ targets: dim, fillAlpha: R.dim, duration: R.dimMs });
-    const rays = put(this.add.graphics({ x: cx, y: midY }).setAlpha(0), D + 1); // gold beams, shown after the flash
-    for (let i = 0; i < R.rays; i++) {
-      const a = (i / R.rays) * Math.PI * 2, w = Math.PI / R.rays / 2;
-      rays.fillStyle(R.gold, R.rayAlpha).fillTriangle(0, 0, Math.cos(a - w) * R.rayLen, Math.sin(a - w) * R.rayLen, Math.cos(a + w) * R.rayLen, Math.sin(a + w) * R.rayLen);
-    }
-    this.tweens.add({ targets: rays, angle: 360, duration: R.rayTurnMs, repeat: -1 });
+    // The sunburst: a small canvas (1 canvas pixel = B.px screen pixels), repainted every B.stepMs at a new angle.
+    const B = R.burst, bw = Math.ceil(GAME_WIDTH / B.px), bh = Math.ceil(GAME_HEIGHT / B.px), bcx = cx / B.px, bcy = midY / B.px;
+    if (this.textures.exists('unlockBurst')) this.textures.remove('unlockBurst');
+    const btex = this.textures.createCanvas('unlockBurst', bw, bh), bimg = btex.context.createImageData(bw, bh);
+    const slice = (Math.PI * 2) / B.rays;
+    const paintBurst = (turn) => {
+      const d = bimg.data;
+      for (let y = 0, i = 0; y < bh; y++) for (let x = 0; x < bw; x++, i += 4) {
+        const dx = x + 0.5 - bcx, dy = y + 0.5 - bcy, dist = Math.hypot(dx, dy) * B.px;
+        const inRay = ((((Math.atan2(dy, dx) + turn) / slice) % 1) + 1) % 1 < B.thin;
+        const band = Math.ceil(Math.max(0, 1 - dist / B.fadePx) * B.bands) / B.bands; // steps, not a smooth fade
+        d[i] = B.color[0]; d[i + 1] = B.color[1]; d[i + 2] = B.color[2];
+        d[i + 3] = inRay && dist >= B.hole ? Math.round(255 * B.alpha * band) : 0;
+      }
+      btex.context.putImageData(bimg, 0, 0);
+      btex.refresh();
+    };
+    paintBurst(0);
+    const rays = put(this.add.image(0, 0, 'unlockBurst').setOrigin(0).setScale(B.px).setAlpha(0), D + 1); // shown after the flash
+    let lastStep = -1;
+    this.tweens.addCounter({ from: 0, to: 1, duration: B.turnMs, repeat: -1, onUpdate: (tw) => {
+      if (this.panel !== objs) { tw.remove(); return; }
+      const step = Math.floor((tw.getValue() * B.turnMs) / B.stepMs);
+      if (step !== lastStep && rays.alpha > 0) { lastStep = step; paintBurst(tw.getValue() * Math.PI * 2); }
+    } });
     const T = R.title, side = Math.random() < 0.5 ? -1 : 1, offX = cx + side * (GAME_WIDTH / 2 + 80);
     const shadow = put(this.add.ellipse(offX, R.feetY, 130, 28, 0x000000, 0.5), D + 1);
     const hero = put(new Character(this, offX, R.feetY, def).setScale(R.scale));

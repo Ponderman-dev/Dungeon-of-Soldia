@@ -431,9 +431,11 @@ export const skillsMethods = {
         const amount = Math.round(((result.amount - (result.absorbed || 0)) * skill.healShare) / 100);
         if (ally && amount > 0) this.healUnit(ally, amount, events, { by: hero });
       }
-      // Death Coil: a kill raises a skeleton.
-      if (!target.alive && skill.onKill && skill.onKill.raise) for (let i = 0; i < (skill.onKill.count || 1); i++) { // count: Bone Harvest page
-        this.spawnMinion(hero, { kind: 'weak', key: 'hero', spec: { minion: skill.onKill.raise, cap: (hero.def.spawner && hero.def.spawner.cap) || 4 } }, events);
+      // Death Coil: a kill raises a skeleton, also when the enemy dies within `withinMs` of the hit (user): the hit
+      // leaves a mark on a survivor (killUnit raises it then). atVictim: the skeleton rises where the enemy died.
+      if (skill.onKill && skill.onKill.raise && !result.dodged) {
+        if (!target.alive) { if (!target.raised) this.raiseOnKill(hero, target, skill.onKill, events); }
+        else if (skill.onKill.withinMs) target.raiseMark = { heroUid: hero.uid, remaining: skill.onKill.withinMs, onKill: skill.onKill };
       }
       this.bookOnHit(hero, target, result, events); // Inks, Siphon
       if (result.dodged || !target.alive) return result;

@@ -218,6 +218,7 @@ export const statusesMethods = {
         unit.regenAcc += gain;
       }
       this.tickDots(unit, dt, events);
+      if (unit.raiseMark && (unit.raiseMark.remaining -= dt) <= 0) unit.raiseMark = null; // Death Coil's mark ran out
       if (!unit.alive) continue;
       const burnsEnded = [];
       for (const status of [...unit.statuses]) {

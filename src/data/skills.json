@@ -761,10 +761,12 @@
     "damageMultiplier": 2.5,
     "debuffedMultiplier": 1.5,
     "onKill": {
-      "raise": "skeleton"
+      "raise": "skeleton",
+      "withinMs": 2500,
+      "atVictim": true
     },
     "projectile": "darkbolt",
-    "description": "Dark bolt: 250% (+50% vs debuffed), +20% per SOUL (spends all). A kill raises a skeleton.",
+    "description": "Dark bolt: 250% (+50% vs debuffed), +20% per SOUL (spends all). If the enemy dies within 2.5s of the hit, a skeleton rises where it fell.",
     "soulBonusPercent": 20
   },
   "bone_sacrifice": {

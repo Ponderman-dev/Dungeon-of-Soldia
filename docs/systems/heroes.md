@@ -121,7 +121,8 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
       (Bone Charm, Whistle, Grave Dust, Necro Crown cap) count x`minionItemMultiplier` 2 (`minionBoost`); every minion that
       dies gives each living Necromancer a Soul up to `maxSouls` 10 (`gainSoul()` in `minionDied`; purple bar under his
       health bar). DEATH COIL v3 (`death_coil3`): 250%, `soulBonusPercent` 20 = +20% per Soul, spends all; a kill still
-      raises a skeleton. BONE SACRIFICE (`bone_sacrifice`, replaces Bone Ward; cast effect = boneWard): all his skeletons
+      raises a skeleton. (User, later: `onKill.withinMs` 2500 = the hit MARKS a survivor (`unit.raiseMark`) and it also raises a skeleton if it dies
+      within 2.5s, whoever kills it; `atVictim` = the skeleton rises WHERE THE ENEMY DIED, not next to him; `raiseOnKill()` in minions.js, once per enemy.) BONE SACRIFICE (`bone_sacrifice`, replaces Bone Ward; cast effect = boneWard): all his skeletons
       die (killUnit: Grave Dust explodes them, each is a Soul), every living hero gets a shield of 5% + 6% per skeleton
       for 6s. review.mjs 3 all (x2): avg floor ~28 -> 27.3 / 27.0 (mid-pack).
     - ALL 10 v3 KITS BUILT (session 6). Last review (x2): rogue ~31.4, samurai ~28.4, cleric ~28.4, knight ~27.7,

@@ -50,5 +50,6 @@ export const SLOT_HUD = { barY: 788, barW: 114, barH: 5, labelY: 806, itemsY: 83
 // How big one character pixel is on screen (bosses use finer pixels: `drawScale` in enemies.json).
 export const BANNER_Y = 520; // the big banner text (rooms); 'Floor N cleared!' goes higher (combat.json transition.clearBannerY)
 export const charScale = (def) => def.drawScale ?? CHAR_SCALE;
+export const KNIFE_MAX_Y = (SKILL_Y - 34) / CHAR_SCALE; // Shadow Kunai lines and knives stop above the skill bar (char px)
 
 export const DEPTH = { floor: 0, slot: 1, marker: 2, hero: 5, heroBar: 6, doorFront: 7, popup: 10, hud: 20 };

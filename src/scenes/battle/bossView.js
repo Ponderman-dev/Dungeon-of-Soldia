@@ -7,7 +7,7 @@ import * as sfx from '../../audio/sfx.js';
 import * as itemFx from '../../systems/itemFx.js';
 import * as bossFx from '../../systems/bossFx.js';
 import { IMPACT_MS } from '../../systems/hitFx.js';
-import { ENEMY_Y, T, FX, DEPTH } from './shared.js';
+import { ENEMY_Y, T, FX, DEPTH, KNIFE_MAX_Y } from './shared.js';
 
 export const bossViewMethods = {
   // The boss's roar before a boss fight: a hard shake, a white flash, manga action lines bursting from the
@@ -205,11 +205,89 @@ export const bossViewMethods = {
         for (const [name, n] of Object.entries(v.ch.def.enragedPictures || {})) v.ch.setPicture(name, n); // its furious face stays
         this.drawChips(v);
         return true;
+      case 'charge': { // Gang Charge: he DASHES down the lane and off the screen (red afterimages + a bright streak),
+        // then LEAPS back in from below to his new spot in the middle (the rules already put him there).
+        if (!v) return true;
+        if (v.laneFx) { this.dropFx(v.laneFx); v.laneFx = null; }
+        const S = CHAR_SCALE, l = e.lane, sp = e.spot;
+        if (l.x1 === undefined || !sp) return true;
+        const lane = { x1: l.x1 / S, y1: l.y1 / S, x2: l.x2 / S, y2: l.y2 / S, w: l.widthPx / S };
+        this.addFx(bossFx.CHARGE_TRAIL_MS, (q) => bossFx.chargeTrailFx(q, lane, e.ms / bossFx.CHARGE_TRAIL_MS), ['boss', 'chargeTrail']);
+        this.cameras.main.shake(e.ms, 0.006);
+        v.ch.flash(0xffffff, e.ms);
+        const dash = { p: 0 };
+        let ghostAt = 0;
+        let at = (x, y) => { v.leapX = x - sp.x; v.leapY = y - sp.y; };
+        at(l.x1, l.y1);
+        this.tweens.add({ targets: dash, p: 1, duration: e.ms, ease: 'Quad.easeIn',
+          onUpdate: () => {
+            at(l.x1, l.y1 + (l.y2 - l.y1) * dash.p);
+            if (this.time.now - ghostAt > 35) { ghostAt = this.time.now; this.followPositions(); this.afterimage(v, 0xff3a2a); }
+          },
+          onComplete: () => { // off the bottom of the screen; now he leaps back in to his spot
+            v.laneNudge = false;
+            const back = { p: 0 };
+            this.tweens.add({ targets: back, p: 1, duration: e.returnMs || 1, ease: 'Sine.easeOut',
+              onUpdate: () => { at(sp.x, l.y2 + (sp.y - l.y2) * back.p); v.leapLift = Math.sin(back.p * Math.PI) * 90; },
+              onComplete: () => { v.leapX = v.leapY = v.leapLift = 0; this.puff(v.ch.x, v.ch.y, 0x8a7a6a, 12); this.cameras.main.shake(120, 0.005); } });
+          } });
+        return true;
+      }
+      case 'fanWarn': { // Shadow Kunai: shadow Vesh clones appear at random spots; a thin red line shows each knife's path
+        const S = CHAR_SCALE, fan = e.fan;
+        if (!v) return true;
+        fan.views = fan.clones.filter((c) => c.knives.length).map((c, i) => {
+          const delay = i * 90;
+          const sh = this.shadowClone(v, c.x, c.y, c.aim.x < c.x ? -1 : 1, delay);
+          const knives = c.knives.map((k) => ({ x1: k.x1 / S, y1: (k.y1 - 30) / S, x2: k.x2 / S, y2: (k.y2 - 30) / S })); // at body height
+          this.time.delayedCall(delay + 120, () => this.addFx(Math.max(1, fan.total - delay - 120), (q, now) => bossFx.knifeLinesFx(q, knives, now, KNIFE_MAX_Y), ['boss', 'knifeLines']));
+          return { sh, knives };
+        });
+        this.time.delayedCall(fan.total + (fan.a.fan.flyMs || 0) + 1500, () => { for (const c of fan.views) if (c.sh.active) c.sh.destroy(); }); // never left behind
+        return true;
+      }
+      case 'fanLand': { // ...each clone throws its fan of knives, then vanishes in smoke
+        const fan = e.fan;
+        const ms = Math.max(bossFx.KUNAI_MS, (e.flyMs || 0) / 0.6);
+        for (const c of fan.views || []) {
+          this.addFx(ms, (q) => bossFx.kunaiFanFx(q, c.knives, Math.min(0.8, (e.flyMs || 300) / ms), KNIFE_MAX_Y), ['boss', 'kunaiFan']);
+          if (!c.sh.active) continue;
+          const k = c.knives[(c.knives.length - 1) >> 1], dx = Math.sign(k.x2 - k.x1);
+          this.tweens.add({ targets: c.sh, x: c.sh.x + dx * 6, duration: 90, yoyo: true }); // a throwing jerk
+          this.time.delayedCall(e.flyMs || 300, () => { if (!c.sh.active) return; this.puff(c.sh.x, c.sh.y, 0x2a1040, 6); this.tweens.add({ targets: c.sh, alpha: 0, duration: 220, onComplete: () => c.sh.destroy() }); });
+        }
+        return true;
+      }
+      case 'kunaiHit': { // a hero caught by the kunai: a flash and a short shake
+        if (!v) return true;
+        v.ch.flash(0xff6a5a, 100);
+        const k = { p: 0 };
+        this.tweens.add({ targets: k, p: 1, duration: 200, onUpdate: () => { v.shakeX = (Math.random() * 2 - 1) * 3 * (1 - k.p); }, onComplete: () => { v.shakeX = 0; } });
+        return true;
+      }
+      case 'chargeHit': { // Gang Charge hit: the hero shakes violently for a moment
+        if (!v) return true;
+        const k = { p: 0 };
+        this.tweens.add({ targets: k, p: 1, duration: 420,
+          onUpdate: () => { const a = 7 * (1 - k.p); v.shakeX = (Math.random() * 2 - 1) * a; v.shakeY = (Math.random() * 2 - 1) * a * 0.6; },
+          onComplete: () => { v.shakeX = v.shakeY = 0; } });
+        v.ch.flash(0xffffff, 120);
+        return true;
+      }
+      case 'bomberBlast': { // Powder Bandit: it blows itself up on its hero (fire and smoke, a short hard shake)
+        const at = v || this.views.get(e.target.uid);
+        if (!at) return true;
+        this.puff(at.ch.x, at.ch.y - 14, 0xffb040, 12);
+        this.puff(at.ch.x, at.ch.y - 14, 0xe04a2a, 9);
+        this.time.delayedCall(90, () => this.puff(at.ch.x, at.ch.y - 20, 0x3a3038, 10));
+        this.popText(at, 'BOOM!', '#ffb040', true);
+        this.cameras.main.shake(180, 0.008);
+        return true;
+      }
       case 'swap': {
         const w = this.views.get(e.with.uid);
         for (const x of [v, w]) if (x) this.puff(x.ch.x, x.ch.y, 0x4a3a6a, 6);
         if (v) this.popText(v, 'Swap!', '#c8a0ff');
-        if (w) w.ch.moveRelease('switch'); // the twin plays its own 'switch' clip too
         return true;
       }
       case 'skyPhase':

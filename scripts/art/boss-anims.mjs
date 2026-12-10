@@ -567,8 +567,9 @@ function rask(art) {
     const r = (a * Math.PI) / 180;
     return { armR: [a, 0, lift], weapon: [w, -ARM * Math.sin(r), ARM * Math.cos(r) - ARM + lift] };
   };
-  // SHOULDER BASH pose: he drops low behind his LEFT steel shoulder, which comes in front of his chest.
-  const bash = { Y: 2, head: [0, 0, 2.5, RAGE], armL: [-24, 5, 2], ...right(-10, 8, 1) };
+  // GANG CHARGE pose: he drops low behind his LEFT steel shoulder, the poleaxe levelled like a lance, blade first.
+  const lance = { Y: 2, head: [0, 0, 2.5, ROAR], armL: [-24, 5, 2], ...right(-12, 172, 2) };
+  const call = { Y: -1, head: [0, 0, -1.5, RAGE], armL: [16, 0, -1], ...right(-16, 0, -8) }; // the poleaxe lifted, about to stamp
   const fall = fallOver(parts, ['weapon']);
   const down = { head: [10, 0, 3, OUCH], armL: [18, 0, 0], armR: [-24, 0, 0] }; // limp, as he goes over
   const dropped = [96, 5, 11]; // the poleaxe, fallen flat on the floor
@@ -628,24 +629,35 @@ function rask(art) {
       [1960, 'ease', fall(-90, { Y: -13, ...down, weapon: dropped })],
       [2200, 'ease', fall(-90, { Y: -13, ...down, head: [10, 0, 3, SHUT], weapon: dropped })],
     ] },
-    // SHOULDER BASH (0.6 s warning): he drops low behind his steel shoulder, eyes red, and shakes with it...
-    windup_shoulder_bash: { length: 600, keys: [
+    // GANG CHARGE (2 s warning; the scene makes him LEAP to the top of the lane in the first 0.5 s): he tucks for
+    // the jump, lands low, then levels the poleaxe down the lane and shakes with it, roaring.
+    windup_gang_charge: { length: 2000, keys: [
       [0, 'ease', REST],
-      ...tremble(200, 600, bash, 'armL', 3, 6),
+      [200, 'ease', { Y: -1, head: [0, 0, -1.5, RAGE], armL: [16, 0, -1], ...right(-20, 6, -4) }],
+      [500, 'ease', { Y: -1, head: [0, 0, -1, RAGE], armL: [14, 0, -1], ...right(-18, 6, -3) }],
+      [620, 'ease', { Y: 4, head: [0, 0, 3, SNARL], armL: [-10, 2, 2], ...right(-6, 60, 2) }],
+      ...tremble(900, 2000, lance, 'weapon', 3, 10),
     ] },
-    // ...and rams it forward (down the screen, at the heroes) with a roar, then steps back.
-    release_shoulder_bash: { length: 620, keys: [
-      [0, 'linear', bash],
-      [90, 'ease', { Y: 8, head: [0, 0, 3, ROAR], armL: [-30, 6, 3], ...right(-20, 16, 2) }],
-      [240, 'ease', { Y: 7, head: [0, 0, 3, ROAR], armL: [-28, 6, 3], ...right(-18, 14, 2) }],
+    // ...the dash (the scene runs him down the lane and off the screen in ~0.4 s, then he leaps back in ~0.7 s later):
+    // lance held, then the poleaxe hauled up for the leap, a hard landing, and up again.
+    release_gang_charge: { length: 1500, keys: [
+      [0, 'linear', lance],
+      [380, 'ease', { Y: 2, head: [0, 0, 2.5, ROAR], armL: [-26, 5, 2], ...right(-14, 176, 2) }],
+      [700, 'ease', { Y: -1, head: [0, 0, -1.5, RAGE], armL: [18, 0, -1], ...right(-24, 10, -5) }],
+      [1080, 'ease', { Y: 4, head: [0, 0, 3.5, SNARL], armL: [-12, 2, 2], ...right(-6, 20, 3) }],
+      [1500, 'back', REST],
+    ] },
+    // POWDER BANDIT! (0.4 s warning): he lifts the poleaxe...
+    windup_powder_bandit: { length: 400, keys: [
+      [0, 'ease', REST],
+      ...tremble(180, 400, call, 'weapon', 3, 4),
+    ] },
+    // ...and stamps its butt on the floor with a roar: the call.
+    release_powder_bandit: { length: 620, keys: [
+      [0, 'linear', call],
+      [80, 'ease', { Y: 2, head: [0, 0, 2, ROAR], armL: [-8, 0, 1], ...right(4, 0, 2) }],
+      [300, 'ease', { Y: 1, head: [0, 0, 1, ROAR], armL: [-6, 0, 1], ...right(2, 2, 1) }],
       [620, 'back', REST],
-    ] },
-    // SWITCH! (no warning): he ducks and springs up as the smoke takes him.
-    release_switch: { length: 420, keys: [
-      [0, 'ease', REST],
-      [90, 'ease', { Y: 3, head: [0, 0, 2, SHUT], armL: [-10, 1, 1], ...right(-6, 6, 1) }],
-      [220, 'ease', { Y: -2, head: [0, 0, -1.5, RAGE], armL: [12, 0, -1], ...right(-12, 4, -2) }],
-      [420, 'ease', REST],
     ] },
   };
   return { parts, anims };
@@ -683,6 +695,7 @@ function vesh(art) {
   const claws = (out, lift = 0, outR = out, liftR = lift, inX = 0) => ({ clawL: [out, inX, lift], clawR: [-outR, -inX, liftR] });
   // SMOKE & DAGGERS pose: she sinks into her cloak, the blades crossed in front of her, eyes burning red.
   const crossed = { Y: 1.5, body: [0, 0, 0, HEM], head: [0, 0, 1.5, BLAZE], ...claws(-58, -3, -58, -3, 3) };
+  const beckon = { head: [0, 0, -1, FLARE], clawL: [138, -3, -3], clawR: [-4, 0, 0] }; // one claw raised beside her hood
   const fall = fallOver(parts);
   const limp = { head: [9, 0, 2, SHUT], ...claws(30, 1) };
   const anims = {
@@ -754,12 +767,25 @@ function vesh(art) {
       [240, 'ease', { Y: -1, body: [0, 0, 0, HEM], head: [0, 0, -1, FLARE], ...claws(96, -2.5) }],
       [640, 'ease', REST],
     ] },
-    // SWITCH! (Rask's call): she vanishes into her cloak and springs out again.
-    release_switch: { length: 420, keys: [
+    // SHADOW KUNAI (no warning of her own: her shadow clones show it): she sinks into her cloak, blades crossed and
+    // eyes red, holds it while the shadows aim, then snaps open as they throw.
+    release_shadow_kunai: { length: 1500, keys: [
       [0, 'ease', REST],
-      [90, 'ease', { Y: 2.5, head: [0, 0, 2.5, SHUT], ...claws(-40, -1, -40, -1, 2) }],
-      [220, 'ease', { Y: -1.5, body: [0, 0, 0, HEM], head: [0, 0, -1, FLARE], ...claws(40, -1) }],
-      [420, 'ease', REST],
+      ...tremble(160, 1150, crossed, 'head', 1.5, 8),
+      [1240, 'ease', { Y: -1.5, body: [0, 0, 0, HEM], head: [0, 0, -1.5, BLAZE], ...claws(80, -3) }],
+      [1500, 'ease', REST],
+    ] },
+    // POWDER BANDIT! (0.4 s warning): one claw goes up beside her hood...
+    windup_powder_bandit: { length: 400, keys: [
+      [0, 'ease', REST],
+      ...tremble(160, 400, beckon, 'clawL', 4, 4),
+    ] },
+    // ...and snaps down and forward: 'go'.
+    release_powder_bandit: { length: 520, keys: [
+      [0, 'linear', beckon],
+      [80, 'ease', { Y: 1, head: [0, 0, 1, FLARE], ...claws(-30, 2, 8, 0) }],
+      [260, 'ease', { Y: 0.5, head: [0, 0, 0.5, NARROW], ...claws(-24, 1.5, 6, 0) }],
+      [520, 'ease', REST],
     ] },
   };
   return { parts, anims };

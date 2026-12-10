@@ -435,7 +435,7 @@ export default class BattleState {
       const sp = hero.specials || {};
       const desperate = sp.desperate && hero.hp < (hero.maxHp * (sp.desperateBelow ?? 30)) / 100 ? sp.desperate : 1; // Heart of the Beast: x2 regen when low
       const regen = (sp.regen || 0) * desperate * aura.factor + aura.base + this.songRegen(); // % of max health per second
-      if (regen > 0) {
+      if (regen > 0 && !this.blocksHeal(hero)) {
         const gain = Math.min(hero.maxHp - hero.hp, (hero.maxHp * regen * dt) / 100000);
         hero.hp += gain;
         hero.regenAcc += gain;
@@ -513,6 +513,7 @@ export default class BattleState {
         continue;
       }
       unit.timer -= interval;
+      if (unit.def.bomber) continue; // Powder Bandit: never swings, it blows up (bosses.js tickBomber)
       if (unit.def.bait) { this.baitTaunt(unit, events); continue; } // Mimic: never attacks, taunts the enemies around it
 
       // The attack starts now and lands after `hitDelay` (melee: the swing, ranged: the shot's

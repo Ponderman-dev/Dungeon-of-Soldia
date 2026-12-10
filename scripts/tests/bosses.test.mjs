@@ -173,6 +173,78 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   const ev2 = run(s, 8200);
   ok('...and raises him again after 8s at 30% health', rask.alive && ev2.some((e) => e.type === 'revive') && Math.abs(rask.hp / rask.maxHp - 0.3) < 0.05); }
 
+// Rask & Vesh v2 (session 43): Gang Charge lane, Shadow Kunai row, Powder Bandit, No Heal, debuff hits.
+{ const ra = enemies.rask, ve = enemies.vesh;
+  ok('Rask hits HARDER and slower than Vesh, Vesh hits FASTER', ra.stats.attack > ve.stats.attack && ve.stats.attackEfficiency > ra.stats.attackEfficiency);
+  ok('...Rask\'s hits break armor, Vesh\'s hits bleed', ra.onHit.some((x) => x.status === 'armorBreak') && ve.onHit.some((x) => x.status === 'bleed'));
+  ok('...Switch! and Shoulder Bash are gone', ![...ra.abilities, ...ve.abilities].some((a) => a.swap || a.id === 'shoulder_bash'));
+  ok('...Smoke & Daggers blocks healing', ve.abilities.find((a) => a.id === 'smoke_daggers').daggers.apply.some((x) => x.status === 'noHeal')); }
+{ const { s, h } = mk(['rask', 'vesh']); const k = h[0]; k.hp = 50;
+  s.applyStatus(k, { status: 'noHeal', durationMs: 4000 }, k, 'test', []);
+  const got = s.healUnit(k, 30, []);
+  ok('No Heal: a heal does nothing', got === 0 && k.hp === 50);
+  k.specials = { ...(k.specials || {}), regen: 50 }; run(s, 1000);
+  ok('...regen does nothing either', k.hp <= 50, k.hp);
+  run(s, 3200); k.hp = 50;
+  ok('...and when it wears off healing works again', s.healUnit(k, 30, []) === 30); }
+// Gang Charge: the floor = 3 big lanes; he jumps to the top of the lane with the most heroes and dashes down it.
+{ const { s, es, h } = mk(['rask'], 80); s.placeLines(); const [rask] = es;
+  const a = rask.def.abilities.find((x) => x.charge), W = rules.movement.layout.width, w = W / a.charge.lanes;
+  const [t, other, far] = h; t.x = w * 0.3; t.y = 720; other.x = w * 0.7; other.y = 600; far.x = W - w * 0.5; far.y = 720; // 2 left, 1 right
+  for (const x of h) s.applyStatus(x, { status: 'stun', durationMs: 5000 }, x, 'hold', []); // they stay where they are
+  s.startAbility(rask, a, []);
+  const lane = rask.bossCast.lane;
+  ok('Gang Charge: he picks the lane with the MOST heroes and jumps to its top', lane && lane.lane === 0 && Math.abs(rask.x - w / 2) < 1 && rask.y === lane.y1 && lane.y2 > t.y);
+  const hp = h.map((x) => x.hp); const evEarly = run(s, a.castMs + 50);
+  ok('...the hit lands when he reaches a hero, not at once', evEarly.some((e) => e.type === 'charge') && t.hp === hp[0]);
+  const ev = run(s, a.charge.ms + 100);
+  ok('...he dashes straight down it (off the screen), hitting everyone IN the lane', t.hp < hp[0] && other.hp < hp[1] && lane.y2 > 844);
+  ok('...a hero in another lane is not hit', far.hp === hp[2]);
+  const stun = a.apply.find((x) => x.status === 'stun');
+  ok('...the heroes it hits are STUNNED (3.5s), the one in another lane is not', !!stun && [t, other].every((x) => x.statuses.some((st) => st.type === 'stun' && st.key.endsWith('boss_gang_charge') && st.remaining > stun.durationMs - 1000)) && !far.statuses.some((x) => x.type === 'stun' && x.key.endsWith('boss_gang_charge')));
+  const box = a.charge.returnBox;
+  ok('...off screen he cannot be hit; he comes back to a random spot in the middle', s.untargetable(rask) && rask.x >= box.x0 && rask.x <= box.x1 && rask.y >= box.y0 && rask.y <= box.y1);
+  run(s, a.charge.returnMs + 100);
+  ok('...and once he lands he can be hit again', !s.untargetable(rask) && s.targetableEnemies().includes(rask)); }
+{ const { s, es, h } = mk(['rask'], 80); s.placeLines(); const [rask] = es; const a = rask.def.abilities.find((x) => x.charge);
+  s.startAbility(rask, a, []); s.applyStatus(rask, { status: 'stun', durationMs: 2000 }, h[0], 'test', []);
+  const ev = run(s, a.castMs + 100);
+  ok('...a stun during the wind-up interrupts it', !ev.some((e) => e.type === 'charge') && ev.some((e) => e.type === 'castCancel')); }
+// Shadow Kunai: shadow clones at random spots each throw a fan of knives at a hero; each path is warned first.
+{ const { s, es, h } = mk(['vesh'], 80); s.placeLines(); const [vesh] = es; const a = vesh.def.abilities.find((x) => x.fan), f = a.fan;
+  for (const x of h) s.applyStatus(x, { status: 'stun', durationMs: 5000 }, x, 'hold', []); // they stay where they are
+  const ev0 = []; s.releaseAbility(vesh, a, ev0);
+  const fan = vesh.fans[0], box = f.spawnBox;
+  ok('Shadow Kunai: clones appear at random spots in the floor box, each with a fan of knives', fan.clones.length === f.clones && fan.clones.every((c) => c.x >= box.x0 && c.x <= box.x1 && c.y >= box.y0 && c.y <= box.y1 && c.knives.length === f.knives));
+  const c0 = fan.clones[0], mid = c0.knives[(f.knives - 1) / 2];
+  ok('...the middle knife of each fan points at a hero', fan.clones.every((c) => { const m = c.knives[(f.knives - 1) / 2]; return s.segmentDistance(c.aim, m) < 2; }));
+  ok('...nothing is hit during the warning', ev0.some((e) => e.type === 'fanWarn') && h.every((x) => !x.statuses.some((st) => st.type === 'bleed')));
+  // a fixed fan: one knife straight across y 500; hero 0 on it, hero 1 between knives (safe)
+  fan.clones = [{ x: 30, y: 500, aim: h[0], knives: [{ x1: 30, y1: 500, x2: 400, y2: 500 }, { x1: 30, y1: 500, x2: 400, y2: 620 }] }];
+  h[0].x = 200; h[0].y = 500; h[1].x = 100; h[1].y = 580; h[2].x = 380; h[2].y = 300; // far apart (no pushing)
+  const hp0 = h[0].hp; const ev = run(s, f.warnMs + 50);
+  const bleeds = (x) => x.statuses.filter((st) => st.type === 'bleed' && st.key.endsWith(`boss_${a.id}`)).length;
+  ok('...the knives fly: a hero far along the path is not hit yet', ev.some((e) => e.type === 'fanLand') && !h[0].statuses.some((st) => st.key.endsWith(`boss_${a.id}`)));
+  run(s, f.flyMs + 100);
+  ok('...then a hero ON a knife\'s path takes the hit + bleed stacks', h[0].hp < hp0 && bleeds(h[0]) === f.stacks, bleeds(h[0]));
+  ok('...a hero in the gap between knives is safe, so is one out of range', bleeds(h[1]) === 0 && bleeds(h[2]) === 0); }
+// Powder Bandit: runs at ONE hero, blows up (damage + stun), never swings; an enraged twin calls 2.
+{ const { s, es, h } = mk(['rask', 'vesh'], 80); s.placeLines(); const [rask, vesh] = es;
+  rask.hp = rask.maxHp = vesh.hp = vesh.maxHp = 1e7;
+  const call = rask.def.abilities.find((x) => x.summon && x.summon.id === 'powder_bandit');
+  const ev = []; s.releaseAbility(rask, call, ev);
+  const pb = s.enemies.find((e) => e.def.id === 'powder_bandit');
+  ok('Powder Bandit: a twin calls one', pb && pb.alive);
+  run(s, 50); const t = h.find((x) => x.uid === pb.foe);
+  ok('...it picks one hero to run at', !!t);
+  const hp0 = t.hp; let blast = null;
+  for (let i = 0; i < 200 && !blast; i++) blast = s.update(50).find((e) => e.type === 'bomberBlast');
+  ok('...reaching it, it blows up: that hero is hurt and stunned, the bandit is gone', blast && blast.target === t && t.hp < hp0 && s.isStunned(t) && !pb.alive);
+  const ev2 = []; for (const e of s.enemies.filter((x) => x.def.id === 'powder_bandit')) { e.hp = 0; s.killUnit(e, ev2, h[0]); }
+  vesh.hp = 0; s.killUnit(vesh, ev2, h[0]);
+  s.releaseAbility(rask, call, ev2);
+  ok('...an enraged twin calls 2 at once', s.enemies.filter((e) => e.alive && e.def.id === 'powder_bandit').length === 2); }
+
 // ---- Morthul
 { const { s, es, h } = mk(['morthul']); const m = es[0];
   const ev = []; m.hp = 0; s.killUnit(m, ev, h[0]);

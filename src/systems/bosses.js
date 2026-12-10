@@ -18,7 +18,17 @@
 //       spikes: { count, aimEvery, aimTurns, aimSkipFrozen, spacing: { px, ms }, radius, warnMs, gapMs, percentMaxHp, freezeMs }   Ice Spikes: a barrage, one spot every
 //         `gapMs` (every `aimEvery`th where a hero stands then), each warned for `warnMs` then it lands:
 //         every hero within `radius` loses `percentMaxHp`% health and freezes for `freezeMs`,
-//       clones: { statPercent }, shatterClones: { multiplier } }
+//       clones: { statPercent }, shatterClones: { multiplier },
+//       charge: { lanes, jumpMs, topY, ms, exitY, returnMs, returnBox: { x0, x1, y0, y1 } }   Gang Charge (Rask): the
+//         floor is `lanes` big columns; at the wind-up start he JUMPS to the top (topY) of the column with the most
+//         heroes (jumpMs = looks), the column is warned for the rest of the wind-up, then he dashes straight down it
+//         and OFF the bottom of the screen (exitY) in `ms`: every defender in that column is hit as he passes it
+//         (damageMultiplier + apply). Off screen he can't be hit (`chargeAway`) until he leaps back in to a random
+//         spot in returnBox (`returnMs` after the dash). Events 'castStart' (+ lane), 'charge' (+ spot).
+//       fan: { clones, knives, spreadDeg, rangePx, widthPx, warnMs, flyMs, minGapPx, spawnBox: { x0, x1, y0, y1 },
+//         damageMultiplier, stacks, apply }   Shadow Kunai (Vesh): shadow clones at random spots each throw a fan of
+//         knives at a hero; each knife's path is warned first (startFan/tickFans). Events 'fanWarn', 'fanLand', 'kunaiHit'.
+//       summon.enragedCount: an enraged twin calls that many instead of `count` }
 //     slam: { liftPx, dropMs, shakeMs, shakeIntensity } = looks only: it rises during the wind-up and crashes down (Grukk's Quake Jump)
 //     minor: true = a normal enemy's small move (a popup, no red banner); needsHurt: waits until an enemy is hurt;
 //     target also 'lowestAlly' (most hurt enemy) / 'lowestOtherAlly' (not itself) / 'otherAllies'; shield: { percentOwnHp, durationMs } on the target
@@ -31,10 +41,18 @@
 //   weakMultiplier / resistMultiplier        its own weak / resist numbers (default combat.json)
 //   statusImmune: [status ids]
 //   link: { partner, enrage: [mods], reviveMs, revivePercent }        twin bosses (Rask & Vesh)
+//   bomber: { damageMultiplier, stunMs }     Powder Bandit: runs at ONE random hero (keeps it) and blows itself up when in
+//                                            reach: that hero is hit and stunned; it never attacks normally
 //   phylactery: { id, hpPercent, reformMs, reformPercent, toughen, maxReforms }   a second life (Morthul; back at most maxReforms times)
 //   heat: { max, perSec, perFireHit, perIceHit, freezeDrop, chillDrop, eruption: { damageMultiplier, damageType, apply } }
 //   mirror: { atStart, atHp: [..], statPercent }                       glass clones of the heroes (Sela)
 //   sky: { atHp: [..], durationMs, strikeEveryMs, strike, summon, groundedMs, vulnerable }   flies out of reach (Vharox)
+
+// How far along a lane (0 = its start, 1 = its end) a point is.
+function laneProgress(lane) {
+  const vx = lane.x2 - lane.x1, vy = lane.y2 - lane.y1, l2 = vx * vx + vy * vy || 1;
+  return (p) => Math.max(0, Math.min(1, ((p.x - lane.x1) * vx + (p.y - lane.y1) * vy) / l2));
+}
 
 export const bossMethods = {
   // Called for every new enemy (makeUnit): the boss's own state.
@@ -56,7 +74,7 @@ export const bossMethods = {
 
   // Can heroes aim at it? (Morthul's dust and Vharox in the sky cannot be hit.)
   untargetable(u) {
-    return !!(u.dust || u.burrowed || (u.statuses && u.statuses.some((s) => s.type === 'airborne'))); // Cave Worm underground
+    return !!(u.dust || u.burrowed || u.chargeAway > 0 || (u.statuses && u.statuses.some((s) => s.type === 'airborne'))); // Cave Worm underground
   },
 
   // Enemies that heroes can hit right now.
@@ -107,7 +125,11 @@ export const bossMethods = {
           continue;
         }
       }
+      if (d.bomber) { this.tickBomber(u, events); continue; }
       if (u.spikes && u.spikes.length) this.tickSpikes(u, dt, events);
+      if (u.fans && u.fans.length) this.tickFans(u, dt, events);
+      if (u.chargeHits && u.chargeHits.length) this.tickChargeHits(u, dt, events);
+      if (u.chargeAway > 0) u.chargeAway -= dt; // Gang Charge: off the screen / leaping back in
       if (u.sweeps && u.sweeps.length) this.tickSweeps(u, dt, events);
       if (d.reformFor) this.tickPhylactery(u, dt, events);
       if (d.heat) this.tickHeat(u, dt, events);
@@ -225,7 +247,7 @@ export const bossMethods = {
       }
       if (c.remaining > 0) return;
       u.bossCast = null;
-      this.releaseAbility(u, c.def, events);
+      this.releaseAbility(u, c.def, events, c);
       return;
     }
     if (this.isStunned(u) || this.has(u, 'fear')) return;
@@ -277,9 +299,11 @@ export const bossMethods = {
     // Giantslayer's Brand: while a holder lives, boss wind-ups take `bossWindup`% longer (20 per copy).
     const slow = this.heroes.filter((h) => h.alive && h.specials).reduce((n, h) => n + (h.specials.bossWindup || 0), 0);
     const castMs = (a.castMs || 0) * (1 + slow / 100);
-    if (castMs <= 0 && !a.channel) return this.releaseAbility(u, a, events);
-    u.bossCast = { def: a, remaining: castMs, total: castMs, channel: null };
-    events.push({ type: 'castStart', unit: u, skill: { name: a.name, kind: 'attack' }, castMs, boss: true, ability: a });
+    const lane = a.charge ? this.chargeLane(u, a) : null; // Gang Charge: the lane is fixed when the wind-up starts
+    if (lane && lane.x1 !== undefined) { u.x = lane.x1; u.y = lane.y1; } // ...and he jumps to its top (the scene shows the leap)
+    if (castMs <= 0 && !a.channel) return this.releaseAbility(u, a, events, { lane });
+    u.bossCast = { def: a, remaining: castMs, total: castMs, channel: null, lane };
+    events.push({ type: 'castStart', unit: u, skill: { name: a.name, kind: 'attack' }, castMs, boss: true, ability: a, lane });
   },
 
   // The heroes a move goes for.
@@ -313,7 +337,9 @@ export const bossMethods = {
   },
 
   // A boss move goes off.
-  releaseAbility(u, a, events) {
+  releaseAbility(u, a, events, cast = null) {
+    if (a.charge) return this.releaseCharge(u, a, cast && cast.lane, events);
+    if (a.fan) return this.startFan(u, a, events);
     if (a.channel) {
       u.bossCast = { def: a, remaining: a.channel.ticks * a.channel.intervalMs, total: a.channel.ticks * a.channel.intervalMs, channel: { spec: a.channel, timer: 0, tick: 0 } };
       events.push({ type: 'bossAbility', unit: u, ability: a, targets: [] });
@@ -376,7 +402,8 @@ export const bossMethods = {
     for (const sm of a.summon ? [].concat(a.summon) : []) {
       const have = this.enemies.filter((e) => e.alive && e.def.id === sm.id).length;
       const first = this.rng() < 0.5 ? -1 : 1; // `beside` (px): to its sides, every other one on the other side
-      for (let i = 0; i < sm.count && have + i < (sm.max ?? Infinity); i++) {
+      const count = u.enraged && sm.enragedCount ? sm.enragedCount : sm.count; // an enraged twin calls more
+      for (let i = 0; i < count && have + i < (sm.max ?? Infinity); i++) {
         const sp = this.spawnEnemyUnit(sm.id, u, events, sm.near ? 90 : 60, sm.beside ? { px: sm.beside, side: i % 2 ? -first : first } : null);
         if (sp && sm.hpPercent) sp.hp = sp.maxHp = Math.max(1, Math.round((sp.maxHp * sm.hpPercent) / 100)); // War Drum: weaker summoned goblins
       }
@@ -547,6 +574,7 @@ export const bossMethods = {
     if (!partner) return;
     this.applyStatus(partner, { status: 'buff', durationMs: 600000, mods: l.enrage }, partner, 'enrage', events);
     partner.reviveTimer = l.reviveMs;
+    partner.enraged = true;
     partner.reviveUid = dead.uid;
     events.push({ type: 'enrage', unit: partner, partner: dead });
   },
@@ -564,6 +592,159 @@ export const bossMethods = {
     dead.bossCast = null;
     if (this.hasPositions(dead)) { dead.x = dead.homeX; dead.y = dead.homeY; }
     events.push({ type: 'revive', unit: dead, by: u });
+  },
+
+  // ---- Rask: Gang Charge ------------------------------------------------------------------------
+  // The floor is split into `lanes` big columns (user, session 43). He picks the column with the MOST heroes (a tie:
+  // one of them at random), jumps to its top and charges straight down it to just behind the heroes.
+  // Without positions (tests): a random hero is the one hit.
+  chargeLane(u, a) {
+    const heroes = this.heroes.filter((h) => h.alive);
+    if (!heroes.length) return null;
+    if (!this.hasPositions(u) || !heroes.every((h) => this.hasPositions(h))) return { target: heroes[Math.floor(this.rng() * heroes.length)] };
+    const L = this.rules.movement.layout, n = a.charge.lanes || 3, w = L.width / n;
+    const counts = Array(n).fill(0);
+    for (const h of heroes) counts[Math.min(n - 1, Math.max(0, Math.floor(h.x / w)))]++;
+    const best = Math.max(...counts), tied = counts.map((c, i) => (c === best ? i : -1)).filter((i) => i >= 0);
+    const lane = tied[Math.floor(this.rng() * tied.length)], cx = (lane + 0.5) * w;
+    return { lane, fromX: u.x, fromY: u.y, x1: cx, y1: a.charge.topY ?? L.enemyY + L.topMarginY, x2: cx, y2: a.charge.exitY ?? L.heroY + 20, widthPx: w, jumpMs: a.charge.jumpMs || 0 };
+  },
+
+  // How far point p is from the segment (x1,y1)-(x2,y2).
+  segmentDistance(p, s) {
+    const vx = s.x2 - s.x1, vy = s.y2 - s.y1, l2 = vx * vx + vy * vy || 1;
+    const k = Math.max(0, Math.min(1, ((p.x - s.x1) * vx + (p.y - s.y1) * vy) / l2));
+    return Math.hypot(p.x - (s.x1 + k * vx), p.y - (s.y1 + k * vy));
+  },
+
+  // He dashes down the lane; everyone standing in it NOW is hit (dodge it with a move order).
+  releaseCharge(u, a, lane, events) {
+    if (!lane) lane = this.chargeLane(u, a);
+    if (!lane) return;
+    let hit;
+    if (lane.x1 === undefined) hit = lane.target.alive ? [lane.target] : [];
+    else {
+      hit = this.defenders().filter((h) => h.alive && this.hasPositions(h) && this.segmentDistance(h, lane) <= lane.widthPx / 2);
+    }
+    const c = a.charge, ms = c.ms || 300;
+    let spot = null;
+    if (lane.x1 !== undefined) {
+      // Off the screen, then back in with a leap to a random spot in the middle (the rules put him there at once;
+      // until he lands he can't be hit and does nothing).
+      const box = c.returnBox;
+      spot = box ? { x: box.x0 + this.rng() * (box.x1 - box.x0), y: box.y0 + this.rng() * (box.y1 - box.y0) } : { x: lane.x2, y: lane.y2 };
+      u.x = spot.x; u.y = spot.y;
+      u.chargeAway = ms + (c.returnMs || 0);
+      u.pending = null;
+      for (const x of this.allUnits()) if (x.foe === u.uid) x.foe = null;
+      this.retargetAttacksOn(u, events);
+      if (this.focusUid === u.uid) this.focusUid = null;
+    }
+    events.push({ type: 'bossAbility', unit: u, ability: a, targets: hit });
+    events.push({ type: 'charge', unit: u, lane, ms, returnMs: c.returnMs || 0, spot, targets: hit });
+    // Each one caught is hit when he gets to it on his dash (who is caught was decided now: the wind-up was the dodge).
+    const f = lane.x1 === undefined ? null : laneProgress(lane);
+    const hitOne = (t, ev) => {
+      ev.push({ type: 'chargeHit', unit: t, from: u }); // the scene shakes the hero hard
+      if (a.damageMultiplier) this.strike(u, t, ev, { multiplier: a.damageMultiplier, damageType: a.damageType, ability: true });
+      if (t.alive) for (const spec of a.apply || []) this.applyStatus(t, spec, u, `boss_${a.id}`, ev);
+    };
+    u.chargeHits = [...(u.chargeHits || []), ...hit.map((t) => ({ t, remaining: f ? ms * f(t) : 0, fn: hitOne }))];
+    this.tickChargeHits(u, 0, events);
+  },
+
+  // Hits on their way (Gang Charge as he passes, Shadow Kunai as the blades fly): each lands after its own delay.
+  // `events` is the list of THIS update (the closures were made with an older one, so they get it passed in).
+  tickChargeHits(u, dt, events) {
+    for (const ch of [...u.chargeHits]) {
+      ch.remaining -= dt;
+      if (ch.remaining > 0) continue;
+      u.chargeHits.splice(u.chargeHits.indexOf(ch), 1);
+      if (!ch.t.alive || !u.alive) continue;
+      ch.fn(ch.t, events);
+    }
+  },
+
+  // ---- Vesh: Shadow Kunai (shadow clones throw fans of knives) ------------------------------------
+  // `clones` shadow copies appear at random spots on the floor (not too close to a hero); each aims a fan of `knives`
+  // knives (spread over `spreadDeg`, the middle one at a random hero, `rangePx` long). Every knife's path is warned
+  // for `warnMs` (a red line), then they fly (`flyMs` over the whole range): a defender within `widthPx`/2 of a
+  // knife's path is hit when it gets there (each knife hits it once; 2 knives = 2 hits).
+  startFan(u, a, events) {
+    const heroes = this.heroes.filter((h) => h.alive);
+    if (!heroes.length) return;
+    const f = a.fan, box = f.spawnBox, rad = (d) => (d * Math.PI) / 180;
+    const placed = heroes.every((h) => this.hasPositions(h));
+    const clones = [];
+    for (let i = 0; i < (f.clones || 1); i++) {
+      const aim = heroes[Math.floor(this.rng() * heroes.length)];
+      if (!placed) { clones.push({ aim, knives: [] }); continue; }
+      let x = 0, y = 0;
+      for (let tries = 0; tries < 12; tries++) { // a free spot: away from the heroes and the other clones
+        x = box.x0 + this.rng() * (box.x1 - box.x0); y = box.y0 + this.rng() * (box.y1 - box.y0);
+        const near = (p) => Math.hypot(p.x - x, p.y - y) < (f.minGapPx || 0);
+        if (!heroes.some(near) && !clones.some(near) && !this.enemies.some((e) => e.alive && this.hasPositions(e) && near(e))) break; // not on a hero, clone or boss
+      }
+      const mid = Math.atan2(aim.y - y, aim.x - x), n = f.knives || 1;
+      const knives = [];
+      for (let k = 0; k < n; k++) {
+        const ang = mid + (n === 1 ? 0 : rad(f.spreadDeg) * (k / (n - 1) - 0.5));
+        knives.push({ x1: x, y1: y, x2: x + Math.cos(ang) * f.rangePx, y2: y + Math.sin(ang) * f.rangePx });
+      }
+      clones.push({ x, y, aim, knives });
+    }
+    const fan = { a, clones, remaining: f.warnMs, total: f.warnMs };
+    u.fans = u.fans || [];
+    u.fans.push(fan);
+    events.push({ type: 'bossAbility', unit: u, ability: a, targets: [] });
+    events.push({ type: 'fanWarn', unit: u, fan });
+  },
+
+  tickFans(u, dt, events) {
+    for (const fan of [...u.fans]) {
+      fan.remaining -= dt;
+      if (fan.remaining > 0) continue;
+      u.fans.splice(u.fans.indexOf(fan), 1);
+      const f = fan.a.fan;
+      const hitOne = (t, ev) => {
+        ev.push({ type: 'kunaiHit', unit: t, from: u });
+        if (f.damageMultiplier) this.strike(u, t, ev, { multiplier: f.damageMultiplier, ability: true });
+        for (let i = 0; i < (f.stacks || 1) && t.alive; i++) for (const spec of f.apply || []) this.applyStatus(t, spec, u, `boss_${fan.a.id}`, ev);
+      };
+      const hits = [];
+      for (const c of fan.clones) {
+        if (!c.knives.length) { if (c.aim.alive) hits.push({ t: c.aim, remaining: 0, fn: hitOne }); continue; } // no positions (tests)
+        for (const kn of c.knives) {
+          const along = laneProgress(kn);
+          for (const h of this.defenders()) {
+            if (!h.alive || !this.hasPositions(h) || this.segmentDistance(h, kn) > f.widthPx / 2) continue;
+            hits.push({ t: h, remaining: (f.flyMs || 0) * along(h), fn: hitOne });
+          }
+        }
+      }
+      events.push({ type: 'fanLand', unit: u, fan, flyMs: f.flyMs || 0, targets: [...new Set(hits.map((x) => x.t))] });
+      u.chargeHits = [...(u.chargeHits || []), ...hits];
+      this.tickChargeHits(u, 0, events);
+    }
+  },
+
+  // ---- Powder Bandit: runs at one hero and blows up -----------------------------------------------
+  tickBomber(u, events) {
+    const heroes = this.heroes.filter((h) => h.alive);
+    let t = heroes.find((h) => h.uid === u.foe);
+    if (!t && !this.tauntedBy(u)) { // picks ONE random hero and keeps it (a new one if that hero falls)
+      t = heroes.length ? heroes[Math.floor(this.rng() * heroes.length)] : null;
+      this.setFoe(u, t);
+    }
+    if (this.tauntedBy(u)) t = this.tauntedBy(u);
+    if (!t || this.isStunned(u) || this.has(u, 'fear') || !this.inReach(u, t)) return;
+    const b = u.def.bomber;
+    events.push({ type: 'bomberBlast', unit: u, target: t });
+    this.strike(u, t, events, { multiplier: b.damageMultiplier, ability: true });
+    if (t.alive && b.stunMs) this.applyStatus(t, { status: 'stun', durationMs: b.stunMs }, u, 'powder_blast', events);
+    u.xpless = true;
+    u.hp = 0;
+    this.killUnit(u, events);
   },
 
   // ---- Morthul: phylactery (a second life) --------------------------------------------------------

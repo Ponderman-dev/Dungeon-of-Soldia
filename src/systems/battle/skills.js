@@ -551,10 +551,16 @@ export const skillsMethods = {
     return Math.max(1, Math.round(((spec.percentMaxHp || 0) * target.maxHp) / 100 + (spec.attackMultiplier || 0) * healer.stats.attack));
   },
 
+  // No Heal status: the unit cannot be healed at all (heals, lifesteal, regen).
+  blocksHeal(unit) {
+    return !!(unit.statuses && unit.statuses.some((s) => s.type === 'noHeal'));
+  },
+
   // Heals a unit. `amount` is made stronger by the Cleric's aura (unless opts.aura is false: the caller already did it).
   // A heal that really restored health is a "heal received": the Lost Cleric's Grimoire reacts to it.
   // Returns the health restored.
   healUnit(unit, amount, events, opts = {}) {
+    if (this.blocksHeal(unit)) return 0; // No Heal (Vesh's daggers)
     if (unit.def.hitsToKill) return 0; // Shield Totem: counts hits, healing does not give them back
     const raw = Math.round(amount * (opts.aura === false ? 1 : this.regenAura().factor));
     const room = unit.maxHp - unit.hp;

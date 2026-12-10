@@ -301,8 +301,51 @@ export const effectsMethods = {
         return { ...out, draws: TUNE.paint(group, name, out.draws || []), tints: (out.tints || []).map(([v, t]) => [v, t && [TUNE.color(group, name, t[0]), t[1]]]) };
       };
     }
-    (this.fxList = this.fxList || []).push({ start: this.time.now, ms, fn: run });
+    const fx = { start: this.time.now, ms, fn: run };
+    (this.fxList = this.fxList || []).push(fx);
+    return fx; // a caller may end it early (dropFx)
   },
+
+  dropFx(fx) {
+    if (fx && this.fxList) this.fxList = this.fxList.filter((x) => x !== fx);
+  },
+
+  // Where the middle of a fighter's drawn pixels is, left/right of its feet point, in its own pixels (facing right;
+  // weapon part left out). Rask's art has his axe on one side, so his feet point is not his middle.
+  bodyMiddle(v) {
+    if (v.bodyMid !== undefined) return v.bodyMid;
+    let sum = 0, n = 0;
+    for (const [name, p] of Object.entries(v.ch.parts)) {
+      if (name === 'weapon') continue;
+      p.pixels.forEach((row) => row.forEach((c, x) => { if (c !== null) { sum += p.x - p.anchor[0] + x + 0.5; n++; } }));
+    }
+    return (v.bodyMid = n ? sum / n : 0);
+  },
+
+  // A dark see-through copy of a fighter standing at (x, y) facing `dir`, fading in after `delay` (Vesh's shadow clones).
+  shadowClone(v, x, y, dir, delay = 0) {
+    const ch = v.ch;
+    const c = this.add.container(x, y).setScale(Math.abs(ch.scaleX) * dir, ch.scaleY).setDepth(DEPTH.hero + y / 10000).setAlpha(0); // sorted like everyone
+    for (const img of ch.list) {
+      if (!img.visible || !img.texture) continue;
+      c.add(this.add.image(img.x, img.y, img.texture.key).setOrigin(img.originX, img.originY).setAngle(img.angle).setTint(0x6a4aa8)); // her own shading, gone dark and purple
+    }
+    this.tweens.add({ targets: c, alpha: 0.8, duration: 220, delay, onStart: () => this.puff(x, y, 0x2a1040, 5) });
+    return c;
+  },
+
+  // A copy of the fighter's body as it is right now, filled with one colour, that fades away (Gang Charge's afterimages).
+  afterimage(v, color, ms = 260) {
+    const ch = v.ch;
+    const ghost = this.add.container(ch.x, ch.y).setScale(ch.scaleX, ch.scaleY).setDepth(ch.depth - 0.001);
+    for (const img of ch.list) {
+      if (!img.visible || !img.texture) continue;
+      ghost.add(this.add.image(img.x, img.y, img.texture.key).setOrigin(img.originX, img.originY).setAngle(img.angle).setFlipX(img.flipX).setTint(color).setTintMode(Phaser.TintModes.FILL));
+    }
+    ghost.setAlpha(0.55);
+    this.tweens.add({ targets: ghost, alpha: 0, duration: ms, onComplete: () => ghost.destroy() });
+  },
+
 
   // Where a fighter is, in character pixels: its middle (pt) and its body (body, as the fx recipes want it).
   fxPoint(v) {

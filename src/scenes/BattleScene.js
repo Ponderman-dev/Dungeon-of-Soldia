@@ -280,7 +280,8 @@ export default class BattleScene extends Phaser.Scene {
       const was = v.hopAmt || 0;
       v.hopAmt = was + (want - was) * Math.min(1, this.game.loop.delta / (want > was ? M.hopStartMs : M.hopEaseMs)); // starts slowly: a one-frame step doesn't lift it
       v.ch.hopOffset = Math.abs(Math.sin((u.walked / M.hopLengthPx) * Math.PI)) * M.hopHeight * v.hopAmt;
-      v.ch.setPosition(u.x + (v.leapX || 0) + (v.stepX || 0), u.y + (v.leapY || 0) + (v.stepY || 0) - hover - v.ch.hopOffset - v.ch.castLift - (v.leapLift || 0));
+      const nudge = v.laneNudge ? Math.round(-this.bodyMiddle(v) * v.ch.scaleX) : 0; // Gang Charge: his BODY sits in the lane's middle
+      v.ch.setPosition(u.x + nudge + (v.leapX || 0) + (v.stepX || 0) + (v.shakeX || 0), u.y + (v.leapY || 0) + (v.stepY || 0) + (v.shakeY || 0) - hover - v.ch.hopOffset - v.ch.castLift - (v.leapLift || 0));
       // Look at whoever it is fighting (so the weapon swings towards it).
       const foe = (u.pending && u.pending.target) || (this.views.get(u.foe) || {}).unit || v.lookAt;
       if (foe && foe.alive && foe.x !== undefined && Math.abs(foe.x - u.x) > 6) v.ch.face(foe.x < u.x ? -1 : 1);

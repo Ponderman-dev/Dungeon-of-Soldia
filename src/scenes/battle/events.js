@@ -6,6 +6,7 @@ import damageTypes from '../../data/damageTypes.json';
 import statusInfo from '../../data/statuses.json';
 import * as sfx from '../../audio/sfx.js';
 import * as itemFx from '../../systems/itemFx.js';
+import * as bossFx from '../../systems/bossFx.js';
 import { ELEMENT_SLASH, MOMENT_MS } from '../../systems/hitFx.js';
 import { countEvents } from '../../systems/runStats.js';
 import { noteEvents } from '../../systems/glossary.js';
@@ -159,6 +160,22 @@ export const eventsMethods = {
       if (bv) { this.popText(bv, e.skill.name, '#ff7a6a', true); if (!ownMoves(bv)) bv.ch.flash(0xff4a3a, 140); }
       if (bv && e.ability) bv.ch.moveWindUp(e.ability.id, e.castMs); // its wind-up clip (if it has one)
       // A slam move (Grukk's Quake Jump): it rises into the air during the wind-up (it crashes down in 'bossAbility').
+      // Gang Charge (Rask): he LEAPS to the top of the lane (the rules already put him there), lands in a puff of dust,
+      // then the whole lane blinks red for the rest of the wind-up.
+      if (bv && e.lane && e.lane.x1 !== undefined) {
+        const S = CHAR_SCALE, l = e.lane, lane = { x1: l.x1 / S, y1: l.y1 / S, x2: l.x2 / S, y2: l.y2 / S, w: l.widthPx / S };
+        const jump = Math.min(l.jumpMs || 0, e.castMs);
+        // His feet point is not his body's middle (the axe side): shift him so his BODY sits in the middle of the lane.
+        bv.laneNudge = true;
+        Object.assign(bv, { leapX: l.fromX - l.x1, leapY: l.fromY - l.y1, leapLift: 0 });
+        const arc = { p: jump > 0 ? 0 : 1 };
+        const place = () => { bv.leapX = (l.fromX - l.x1) * (1 - arc.p); bv.leapY = (l.fromY - l.y1) * (1 - arc.p); bv.leapLift = Math.sin(arc.p * Math.PI) * 60; };
+        place();
+        if (jump > 0) this.tweens.add({ targets: arc, p: 1, duration: jump, ease: 'Sine.easeInOut', onUpdate: place,
+          onComplete: () => { place(); this.puff(bv.ch.x, bv.ch.y, 0x8a7a6a, 10); this.cameras.main.shake(100, 0.004); } });
+        const up = Math.min((bv.unit.def.height || 30) * charScale(bv.unit.def) / S + 6, (l.y1 - 155) / S); // over his head, under the boss bars
+        bv.laneFx = this.addFx(e.castMs, (q, now) => bossFx.chargeLaneFx(q, lane, now, jump / e.castMs, up), ['boss', 'chargeLane']);
+      }
       if (bv && e.ability && e.ability.slam) this.tweens.add({ targets: Object.assign(bv, { leapLift: bv.leapLift || 0 }), leapLift: e.ability.slam.liftPx, duration: e.castMs, ease: 'Quad.easeOut' });
     } else if (e.type === 'castStart') {
       // The hero winds up and a charge bar fills (see drawCastBars); its name shows when it goes off (skillName).
@@ -169,6 +186,7 @@ export const eventsMethods = {
       const cv = this.views.get(e.unit.uid);
       if (!cv) return;
       cv.ch.castCancel();
+      if (cv.laneFx) { this.dropFx(cv.laneFx); cv.laneFx = null; cv.laneNudge = false; } // a stopped Gang Charge: its lane goes away
       if (cv.leapLift && e.unit.side === 'enemy' && !e.unit.statuses.some((st) => st.type === 'airborne')) this.tweens.add({ targets: cv, leapLift: 0, duration: 200, ease: 'Quad.easeIn' }); // a stopped slam drops
       if (e.reason === 'interrupted') { this.popText(this.views.get(e.unit.uid), 'Interrupted!', '#ff8a5c', true); sfx.play('interrupted'); }
     } else if (e.type === 'cast') {

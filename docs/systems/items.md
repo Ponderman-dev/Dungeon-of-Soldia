@@ -43,3 +43,8 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 
 - QUIVER OF PLENTY rework (session 40): double shot at the SAME enemy (`BattleState.extraArrows`, delayed with `later()`; projectile event carries `ms`); numbers + run check in docs/item-decisions.md.
 - **Session 59 (user):** Shared Potion = 4th extra card, 15%, heals 40%, green (`rarities.json potion`); Ember Charm = fire charm (Kindling removed, its old Ember Charm job is the NEW Cinder Cloak `cinder_cloak`); Gag Rune = Exposed (Mark +25% damage taken 3s, +1s per extra) when the holder's stun/freeze ends. Details + run numbers: docs/item-decisions.md.
+- **CURSED ITEMS (PLANNED, not built; user decisions; was 'cursed books', switched to items):** a new special room
+  (6th kind) with ONE cursed item on an altar: take it or walk away. The card text is '???' but the item's OWN ICON is
+  shown from the start (players learn icons, so every cursed item needs a clearly different icon). Taking it reveals
+  the boost + price right away, then the player picks the hero who holds it. A curse is NEVER removed for the run.
+  Huge advantage + a real price. The item list is still to be designed with the user.

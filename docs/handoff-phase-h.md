@@ -27,6 +27,7 @@
   `claude/complex-skill-book-ideas-jxcqi0` PLANS only: Spell Pages, cursed items room (3 commits, 5 Dec; conflicts,
   docs only), `ccr-9fb77f01-9hinpt` old session-21 handoff + screenshot clean-up (stale, skip). The twins' branch
   `claude/confident-johnson-e757cf` is now re-applied.
+  DONE since (same session): TITLE LOGO + STUDIO Sheet tab merged into main (checked in a browser, no errors); the cursed items plan note copied into `docs/systems/items.md` (Spell Pages plan was already in main). STILL OUT: Flask Barrage sound / reward stutter (conflicts), music editor (parallel session).
 - BOSS ANIMATION RULES (learned from the user, keep for enemies): TOP-DOWN (no sideways lean / lunge; a raised weapon
   goes up beside the head, never across the face); faces = pixel pictures of the head, ONE mouth that gets taller;
   paint what is really behind a lifted limb; a weapon never leaves the hand; BRUTES hunch, no arms thrown up; a

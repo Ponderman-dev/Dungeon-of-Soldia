@@ -364,7 +364,8 @@ export default class BattleScene extends Phaser.Scene {
       Object.assign(lineUp, { monsterHouse: true, elites: house.elites, shape: house.shape });
     }
     // Dev server only: `?lineup=risen_skeleton*12,goblin` replaces every directed fight's enemies (effect reviews).
-    const forcedLineUp = import.meta.env.DEV && !room && new URLSearchParams(location.search).get('lineup');
+    // The simulator page: a squad entry's `enemies` (same wording) does the same for its fights.
+    const forcedLineUp = !room && ((DEMO === 'sim' && demoSquad.lineup) || (import.meta.env.DEV && new URLSearchParams(location.search).get('lineup')));
     if (forcedLineUp) {
       const ids = forcedLineUp.split(',').flatMap((part) => { const [id, n] = part.split('*'); return enemyDefs[id] ? Array(Number(n) || 1).fill(id) : []; });
       if (ids.length) { lineUp.splice(0, lineUp.length, ...ids); lineUp.elites = []; lineUp.monsterHouse = false; }

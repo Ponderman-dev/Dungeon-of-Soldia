@@ -1,37 +1,36 @@
 # Handoff (phase H). Short on purpose: only the current state. Old sessions: `docs/handoff-archive.md` (search it).
 
-## START HERE (session 65): APPLY THE NEW ART + ANIMATION (all designs + cohesion are SETTLED, nothing is in the game yet)
-- BRANCH: `main` has EVERYTHING. Start the next branch from `main`. src/data is UNTOUCHED by the art work: all art
-  is proposal files in `docs/proposals/art-redraw/` (python + PIL; `X.py` writes `X.png` + `X-parts.json`).
-- THE FINAL ART (parts in the GAME format, keyed by id / name):
-  10 HEROES = `cohesion-parts.json`. 37 REGULAR ENEMIES = `enemies-shaded-parts.json` (`enemies-shading.py`: the
-  picked enemies + the minions' shading, shapes unchanged; per-enemy clean-up in its `OPT`). 9 BOSSES =
-  `bosses-final-parts.json` (keys are NAMES: map in `mock-apply.py` `BOSS`). 9 MINIONS = `minions-final-parts.json`
-  (skeleton = the enemy RISEN SKELETON design, user: 'one design only, use the enemy design').
-  Everything side by side: `cohesion-all.png` (`cohesion-all.py`). In the game: `in-game-all-*.png` (user: 'looks okay').
-- NEXT (user: 'handoff for animation'): APPLY the art to the game and make every ANIMATION work with the new parts.
-  ASK FIRST how they want to go (all at once or group by group; what 'animation' should cover: only fixing the
-  existing clips, or new / better ones). Small steps: heroes, then minions, enemies, bosses; show each in the game.
-- HOW TO APPLY: `mock-apply.py <repo> <game dir>` already does the merge (old part `.update(new)`: keeps idle / anims;
-  drops old parts the new art lacks (acolyte `weapon`); sets `height`; removes Brood Mother's `drawScale`). It was
-  only run on a scratch copy. New parts with no idle / anims yet: knight `shield`, rogue `offhand`, minion skeleton
-  `head`. Then check EVERY clip in the Studio (weapon grips / anchors moved), `height` / `drawScale` (spirit_knight is
-  hero height, ice_knight keeps 3.45?), effect anchors, update docs/systems/art.md (settles its outline KIV), tests.
-- FROST WARDEN (user saw it in the mock: 'two armor overlapping'): the game draws his 3 plates itself (`bossFx.js`
-  `platesFx`, old plate art) over the new body that has the plates painted in. Apply body = `frost5.warden()` (bare)
-  and put the new SHOULDER / CHEST drawings from `frost5.py` into `bossFx.js` (they must still break off).
-- SETTLED ON THE COHESION SHEET (session 65): Vesh / Rask sizes are OK as they are. Minions keep their picks; the
-  ENEMIES took the minions' shading (not the other way, and no shape changes). NOT ANSWERED (raise only if it comes
-  up): minion imp vs enemy fire imp are both red; friendly and enemy skeleton are now identical (only the bar colour
-  differs); wisp pick 'A' was taken as D; knight reshading; spider flat vs Brood Mother shaded.
-- IN-GAME MOCK RECIPE: copy index.html / package.json / src / public to the scratchpad, symlink node_modules
-  (`npm install` first), run `mock-apply.py`, vite on its own port, Playwright: set registry `squadIds` + `testJump`
-  ({floor, room: null, heroes: [{level, items, pages: [[], []]}]}), stop scenes, `scene.start('Battle')`,
-  `?lineup=a,b,c` for chosen enemies. Minion items: rat_cage, wisp_lantern, fire_imp_brazier, mimic_chest,
-  gargoyle_idol, spirit_knight_banner, phoenix_hatchling, shield_totem. Stills catch hit flashes: take a burst.
-- DRAWING RULES if anything is redrawn: PIXEL BY PIXEL text grids (`twins.rows_of / mirror / finish`), never simple
-  shapes; no black outlines; no cross shapes; not cute; SHADING CLEAN (one shadow block on the far side + one light
-  edge). Full taste notes: archive, 'session 64 handoff'. Style B 'moody crawler' is KIV (ask before using).
+## START HERE (session 66 done): NEXT = REGULAR ENEMIES (apply the new art + new animations)
+- BRANCH: `main` has EVERYTHING (brought up at this handoff). Start the next branch from `main`.
+- NEXT (user: 'handoff enemy animation, since we haven't tweaked the other boss designs'): the 37 REGULAR ENEMIES
+  (`enemies-shaded-parts.json`) + `powder_bandit` (still its OLD small picture, no redraw picked), then the 9 MINIONS
+  (`minions-final-parts.json`). ASK FIRST how to go (which enemies first, how rich: bosses got parts + pixel pictures +
+  move clips; 37 enemies probably need a lighter recipe) and do ONE enemy as a trial before the rest.
+- BOSSES LEFT, ON HOLD until the user tweaks their DESIGNS: Morthul, Ignatius, Sela, Vharox (still old art, no clips).
+- DONE THIS SESSION (art.md has every round; all in `scripts/art/boss-anims.mjs`, `node scripts/art/boss-anims.mjs [id]`
+  rewrites that boss in enemies.json): all 10 HEROES (approved earlier), GRUKK (8 rounds, approved), BROOD MOTHER
+  (approved), FROST WARDEN (built, spacing + frozen fixes; no final 'good' said), RASK & VESH (built; Rask 3 rounds:
+  now a ONE-HANDED SPIKED MACE drawn in the script; the user has NOT yet said the last version is good).
+- RASK & VESH REWORK BROUGHT BACK: the session-43 rework (Gang Charge, Shadow Kunai, Powder Bandit, No Heal, on-hit
+  armor break / bleed) sat on branch `claude/confident-johnson-e757cf` and never reached main; re-applied by hand
+  (bosses.md). It was untuned (bosscheck 0%, 14 s wipes: everything stacks, no single cause); tuned to 15% (35/240,
+  40 s; before the rework 17-20%). Numbers in bosses.md. Deep run after (curve 3 smart, 360 runs): median floor 40,
+  5% pass floor 80; bosses 20: 88%, 40: 76%, 60: 50%, 80: 95% of only 20 squads, 100+: 100%.
+- NOT DONE / OPEN: preview pages (Studio, Simulator) show Rask's mace but the UNTUNED twin numbers (rebuild on 'show
+  me'); the hurt flinch fix was not seen live; bosses look pale for a moment in some live frames (cause not found);
+  the Warden's old plate glint is gone; a Cleaver Charge right after Quake Jump cuts Grukk's landing clip short; other
+  old branches may hide more unmerged work (only the twins were checked: `git branch -r`, compare enemies.json).
+- BOSS ANIMATION RULES (learned from the user, keep for enemies): TOP-DOWN (no sideways lean / lunge; a raised weapon
+  goes up beside the head, never across the face); faces = pixel pictures of the head, ONE mouth that gets taller;
+  paint what is really behind a lifted limb; a weapon never leaves the hand; BRUTES hunch, no arms thrown up; a
+  one-handed weapon lies sideways in the fist; NO STICK ARMS: say where the FIST goes and lay the arm to it, shoulder
+  plates stay on the body and are cut right UNDER the plate; the REST pose must be all zeros (the hurt flinch is ADDED
+  on top of the running clip); wind-up pose reached early and held shaking; long death clips; only a crit flashes.
+- TOOLS: frame sheets + live fight screenshots were scratchpad scripts (gone with the session): a Playwright page that
+  draws `samplePose()` per clip, and one that watches the sim (`VITE_DEMO=sim`, squads in `demoSquadSim.json`: floor
+  80 is first now) and screenshots each boss action. Studio 'Skill' button plays a boss's moves in turn.
+- SIMULATOR https://claude.ai/artifact/KEKqqs4wz1as6dXkF7yPZx, STUDIO https://claude.ai/artifact/1azV1LBUimRkeavNpQBgc7.
+  GAME PAGE: still NOT republished (user rule below).
 
 ## PREVIOUS, STILL OPEN (session 60): ITEM / HEALING TUNING (continue), game page NOT republished yet
 - Version 0.2.2
@@ -66,6 +65,12 @@
   `music`).
 
 ## How we work with this user
+- SESSION 66 lessons (animation): they judge on the phone and answer in one line ('feels like puppet', 'weapon not
+  great', 'very girly', 'hit is too far'): fix that exact thing, one round each, republish Studio + Simulator. When a
+  word is vague ask with the question tool, but their next message may overrule the pick (two-hand poleaxe -> 'no,
+  one handed axe or mace'). They REMEMBER past work better than the docs ('we have worked on several skills together'):
+  when they say something exists, search ALL branches before answering. They want numbers before tuning ('let's
+  investigate'), then 'tune it' + 'deep run' (= `curve.mjs 3 smart`).
 - SESSION 65 lessons (cohesion): a short answer can flip the direction ('make minions follow enemies' -> 'how bout the
   other way around' -> 'dont change too drastically' -> 'just change shading?'): show a SMALL trial (3 sprites) first,
   never redo a whole group on one sentence. They spot real bugs in mocks (Warden's double armour): look at stills hard.

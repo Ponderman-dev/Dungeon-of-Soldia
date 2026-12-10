@@ -1873,3 +1873,38 @@ Done this session (all in CLAUDE.md too):
   animation clip in the Studio; `height` / `drawScale`; update docs/systems/art.md, which settles its outline KIV).
   Style B 'moody crawler' is KIV (ask before using).
 
+
+## Archived at the session 66 handoff: the session 65 START HERE (apply the new art + animation)
+### START HERE (session 65): APPLY THE NEW ART + ANIMATION (all designs + cohesion are SETTLED, nothing is in the game yet)
+- BRANCH: `main` has EVERYTHING. Start the next branch from `main`. src/data is UNTOUCHED by the art work: all art
+  is proposal files in `docs/proposals/art-redraw/` (python + PIL; `X.py` writes `X.png` + `X-parts.json`).
+- THE FINAL ART (parts in the GAME format, keyed by id / name):
+  10 HEROES = `cohesion-parts.json`. 37 REGULAR ENEMIES = `enemies-shaded-parts.json` (`enemies-shading.py`: the
+  picked enemies + the minions' shading, shapes unchanged; per-enemy clean-up in its `OPT`). 9 BOSSES =
+  `bosses-final-parts.json` (keys are NAMES: map in `mock-apply.py` `BOSS`). 9 MINIONS = `minions-final-parts.json`
+  (skeleton = the enemy RISEN SKELETON design, user: 'one design only, use the enemy design').
+  Everything side by side: `cohesion-all.png` (`cohesion-all.py`). In the game: `in-game-all-*.png` (user: 'looks okay').
+- NEXT (user: 'handoff for animation'): APPLY the art to the game and make every ANIMATION work with the new parts.
+  ASK FIRST how they want to go (all at once or group by group; what 'animation' should cover: only fixing the
+  existing clips, or new / better ones). Small steps: heroes, then minions, enemies, bosses; show each in the game.
+- HOW TO APPLY: `mock-apply.py <repo> <game dir>` already does the merge (old part `.update(new)`: keeps idle / anims;
+  drops old parts the new art lacks (acolyte `weapon`); sets `height`; removes Brood Mother's `drawScale`). It was
+  only run on a scratch copy. New parts with no idle / anims yet: knight `shield`, rogue `offhand`, minion skeleton
+  `head`. Then check EVERY clip in the Studio (weapon grips / anchors moved), `height` / `drawScale` (spirit_knight is
+  hero height, ice_knight keeps 3.45?), effect anchors, update docs/systems/art.md (settles its outline KIV), tests.
+- FROST WARDEN (user saw it in the mock: 'two armor overlapping'): the game draws his 3 plates itself (`bossFx.js`
+  `platesFx`, old plate art) over the new body that has the plates painted in. Apply body = `frost5.warden()` (bare)
+  and put the new SHOULDER / CHEST drawings from `frost5.py` into `bossFx.js` (they must still break off).
+- SETTLED ON THE COHESION SHEET (session 65): Vesh / Rask sizes are OK as they are. Minions keep their picks; the
+  ENEMIES took the minions' shading (not the other way, and no shape changes). NOT ANSWERED (raise only if it comes
+  up): minion imp vs enemy fire imp are both red; friendly and enemy skeleton are now identical (only the bar colour
+  differs); wisp pick 'A' was taken as D; knight reshading; spider flat vs Brood Mother shaded.
+- IN-GAME MOCK RECIPE: copy index.html / package.json / src / public to the scratchpad, symlink node_modules
+  (`npm install` first), run `mock-apply.py`, vite on its own port, Playwright: set registry `squadIds` + `testJump`
+  ({floor, room: null, heroes: [{level, items, pages: [[], []]}]}), stop scenes, `scene.start('Battle')`,
+  `?lineup=a,b,c` for chosen enemies. Minion items: rat_cage, wisp_lantern, fire_imp_brazier, mimic_chest,
+  gargoyle_idol, spirit_knight_banner, phoenix_hatchling, shield_totem. Stills catch hit flashes: take a burst.
+- DRAWING RULES if anything is redrawn: PIXEL BY PIXEL text grids (`twins.rows_of / mirror / finish`), never simple
+  shapes; no black outlines; no cross shapes; not cute; SHADING CLEAN (one shadow block on the far side + one light
+  edge). Full taste notes: archive, 'session 64 handoff'. Style B 'moody crawler' is KIV (ask before using).
+

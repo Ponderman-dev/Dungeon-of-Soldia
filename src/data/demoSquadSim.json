@@ -1,6 +1,7 @@
 {
  "_about": "The ANIMATION SIMULATOR page (npm run build:sim-demo): no rewards, no menus. Each entry of `squads` is a squad (hero ids, all at `level`, no items) that fights its `floor` again and again; after `wins` cleared floors (or a fallen hero / a loss) the next entry takes over, round and round. Change the entries here.",
  "squads": [
+  { "floor": 1, "level": 1, "wins": 4, "heroes": ["knight", "cleric", "bard"] },
   { "floor": 80, "level": 300, "wins": 2, "heroes": ["knight", "mage", "cleric"] },
   { "floor": 60, "level": 200, "wins": 2, "heroes": ["knight", "mage", "cleric"] },
   { "floor": 40, "level": 120, "wins": 3, "heroes": ["knight", "archer", "cleric"] },

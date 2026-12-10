@@ -21,13 +21,16 @@ import { SQUAD_VIEW, SQUAD_DEPTH, squadLabel } from './squadGrid.js';
 // (px/s, up and sideways), gravity (px/s2), how long they live. burst = the gold sunburst behind the hero, drawn in big
 // square pixels (px) on a small canvas and redrawn every stepMs (so it turns in chunky steps, never a smooth diagonal):
 // rays = how many beams, thin = how much of each slice is beam, alpha = brightness next to the hero, fading in `bands`
-// steps to nothing at fadePx (reaches past the screen edges but stays dim behind the words), hole = dark middle (px).
+// steps to nothing at fadePx (reaches past the screen edges but stays dim behind the words), hole = dark middle (px);
+// behindText = the beams are dimmer in the rows behind the words (user): `rows` [top, bottom] screen y, times `dim` there and
+// `edgeDim` within `edgePx` above / below (a stepped edge).
 export const REVEAL = { feetY: 440, scale: 8, dim: 0.86, dimMs: 220,
   title: { text: 'NEW HERO\nUNLOCKED!', popMs: 260, holdMs: 900, moveMs: 380, topY: 130, smallScale: 0.5 },
   enterMs: 650, waitMs: 250, shakeMs: 700, shakePx: 3, flashMs: 380, popScale: 1.3, popMs: 320,
   tapAfterMs: 700, outMs: 180,
   confetti: { count: 70, colors: [0xffd35a, 0xff5a6e, 0x5ad1ff, 0x7be36a, 0xffffff, 0xc98bff], up: [380, 760], side: 300, gravity: 900, ms: 2600 },
-  burst: { px: 4, rays: 24, thin: 0.36, alpha: 0.5, bands: 6, fadePx: 520, hole: 0, turnMs: 24000, stepMs: 70, color: [255, 211, 90] }, startDelayMs: 350 };
+  burst: { px: 4, rays: 24, thin: 0.36, alpha: 0.5, bands: 6, fadePx: 520, hole: 0, turnMs: 24000, stepMs: 70, color: [255, 211, 90],
+    behindText: { rows: [[92, 168], [456, 544]], dim: 0.3, edgeDim: 0.65, edgePx: 12 } }, startDelayMs: 350 };
 const R = REVEAL, D = SQUAD_DEPTH.panel + 20;
 
 export const unlockReveal = {
@@ -55,6 +58,11 @@ export const unlockReveal = {
     if (this.textures.exists('unlockBurst')) this.textures.remove('unlockBurst');
     const btex = this.textures.createCanvas('unlockBurst', bw, bh), bimg = btex.context.createImageData(bw, bh);
     const slice = (Math.PI * 2) / B.rays;
+    const BT = B.behindText, rowDim = []; // per canvas row: how much dimmer (behind the words)
+    for (let y = 0; y < bh; y++) {
+      const sy = (y + 0.5) * B.px, near = Math.min(...BT.rows.map(([a, b]) => (sy < a ? a - sy : sy > b ? sy - b : 0)));
+      rowDim.push(near === 0 ? BT.dim : near <= BT.edgePx ? BT.edgeDim : 1);
+    }
     const paintBurst = (turn) => {
       const d = bimg.data;
       for (let y = 0, i = 0; y < bh; y++) for (let x = 0; x < bw; x++, i += 4) {
@@ -62,7 +70,7 @@ export const unlockReveal = {
         const inRay = ((((Math.atan2(dy, dx) + turn) / slice) % 1) + 1) % 1 < B.thin;
         const band = Math.ceil(Math.max(0, 1 - dist / B.fadePx) * B.bands) / B.bands; // steps, not a smooth fade
         d[i] = B.color[0]; d[i + 1] = B.color[1]; d[i + 2] = B.color[2];
-        d[i + 3] = inRay && dist >= B.hole ? Math.round(255 * B.alpha * band) : 0;
+        d[i + 3] = inRay && dist >= B.hole ? Math.round(255 * B.alpha * band * rowDim[y]) : 0;
       }
       btex.context.putImageData(bimg, 0, 0);
       btex.refresh();

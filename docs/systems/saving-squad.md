@@ -116,7 +116,7 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - **'NEW HERO' REVEAL (user's pick: full-screen, on the squad screen):** `src/scenes/squad/unlockReveal.js` (mixed into SquadScene; numbers = its `REVEAL`).
   When the squad screen opens with a hero EARNED since the last visit (round 2 = the user's order): screen dims, 'NEW HERO UNLOCKED!' pops up
   big in the MIDDLE, then moves up and shrinks; the hero's dark shape WALKS IN from a side under a gold '?', trembles, white flash into colour +
-  CONFETTI (coloured bits fly up and rain down) and a PIXEL SUNBURST (round 3: 24 thin beams in 4px blocks on a small canvas, repainted in steps, fading in bands toward the screen edges; `REVEAL.burst`), name + role, TAP TO CONTINUE (several new heroes play one after another;
+  CONFETTI (coloured bits fly up and rain down) and a PIXEL SUNBURST (round 3: 24 thin beams in 4px blocks on a small canvas, repainted in steps, fading in bands toward the screen edges, dimmer in the rows behind the words: `behindText`; `REVEAL.burst`), name + role, TAP TO CONTINUE (several new heroes play one after another;
   from the camp it waits for the walk-in). Which heroes: `progress.js unlockReveals` (requirement really met, still NEW, not in the saved
   `revealed` list; the test 'unlock every hero' toggle never plays it). The NEW tag on the tile is unchanged. While it shows it is `this.panel`
   (every button waits). TEST menu 'hero unlock' (DebugScene) plays it for a random hero on the squad screen, nothing saved. Tests: `progress.test.mjs`.

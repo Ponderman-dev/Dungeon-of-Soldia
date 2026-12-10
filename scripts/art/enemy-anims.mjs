@@ -193,23 +193,24 @@ function spider(art) {
   return { parts, anims, height: H };
 }
 
-// ---- FROST WISP -----------------------------------------------------------------------------------------------------
-// A flame is ONE part like a blob: its flicker is pixel pictures. 0 rest, 1 / 2 the tip blown left / right, 3 flared
-// tall, 4 shrunk, 5 ember, 6 spark.
-function frostWisp(art) {
+// ---- WISPS (Frost Wisp, Shade Wisp) -----------------------------------------------------------------------------------
+// A flame is ONE part like a blob: its flicker is pixel pictures. 0 rest, 1 / 2 the tip blown left / right (and the
+// tail, if it has one, the other way), 3 flared tall, 4 shrunk, 5 ember, 6 spark. They are SHOOTERS: the attack clip
+// starts with the flare. opt: tip = how many top rows blow, tail = first row of the tail (or none), grow = the two
+// rows doubled when it flares, shrink = the two rows dropped when it shrinks, ember / spark = the last pictures.
+function wisp(art, opt) {
   const R = art.body.art.rows;
-  const blow = (d) => R.map((r, y) => (y > 3 ? r : d < 0 ? r.slice(1) + '.' : '.' + r.slice(0, -1)));
-  const tall = [...R.slice(0, 6), R[5], ...R.slice(6, 9), R[8], ...R.slice(9)];
-  const small = R.filter((r, y) => y !== 1 && y !== 6);
-  const ember = ['...00...', '..0230..', '.024410.', '.024110.', '..0110..', '...00...'];
-  const spark = ['.00.', '0230', '.00.'];
-  const parts = { body: blobPart(art.body.art.palette, [R, blow(-1), blow(1), tall, small, ember, spark]) };
+  const push = (r, d) => (d < 0 ? r.slice(1) + '.' : '.' + r.slice(0, -1));
+  const blow = (d) => R.map((r, y) => (y < opt.tip ? push(r, d) : opt.tail && y >= opt.tail ? push(r, -d) : r));
+  const tall = R.flatMap((r, y) => (opt.grow.includes(y) ? [r, r] : [r]));
+  const small = R.filter((r, y) => !opt.shrink.includes(y));
+  const parts = { body: blobPart(art.body.art.palette, [R, blow(-1), blow(1), tall, small, opt.ember, opt.spark]) };
   const b = (picture, Y = 0, x = 0) => ({ Y, body: [0, x, 0, picture] });
   const anims = {
     // It flickers and floats up and down.
     idle: { length: 840, keys: [[0, 'ease', b(0, 0)], [140, 'ease', b(1, -0.7)], [280, 'ease', b(0, -1)], [420, 'ease', b(2, -0.7)], [560, 'ease', b(0, 0)], [700, 'ease', b(1, 0.3)], [840, 'ease', b(0, 0)]] },
     walk: { length: 400, keys: [[0, 'ease', b(1, 0)], [100, 'ease', b(0, -1)], [200, 'ease', b(2, 0)], [300, 'ease', b(0, -1)], [400, 'ease', b(1, 0)]] },
-    // It flares up tall as the frost leaves it, then sinks small and burns back up.
+    // It flares up tall as the shot leaves it, then sinks small and burns back up.
     attack: { length: 420, keys: [[0, 'ease', b(3, -2)], [130, 'ease', b(3, -1)], [220, 'ease', b(4, 1)], [330, 'ease', b(0, 0)], [420, 'ease', b(0, 0)]] },
     // A hit nearly blows it out: small and shaking.
     hurt: { length: 220, keys: [[0, 'ease', REST], [50, 'ease', b(4, 0, 1.5)], [110, 'ease', b(4, 0, -1.5)], [220, 'ease', REST]] },
@@ -219,17 +220,23 @@ function frostWisp(art) {
   };
   return { parts, anims, height: R.length };
 }
+const frostWisp = (art) => wisp(art, { tip: 4, grow: [5, 8], shrink: [1, 6], ember: ['...00...', '..0230..', '.024410.', '.024110.', '..0110..', '...00...'], spark: ['.00.', '0230', '.00.'] });
+const shadeWisp = (art) => wisp(art, { tip: 4, tail: 14, grow: [6, 9], shrink: [1, 12], ember: ['...00...', '..0130..', '.011110.', '.011110.', '..0110..', '...00...'], spark: ['.00.', '0130', '.00.'] });
 
-// ---- PUFFSHROOM -----------------------------------------------------------------------------------------------------
-// Parts: body (the stem, drawn on up under the cap so a lifted cap shows stem, not a hole; picture 1 = its foot only), head (the CAP, hinged
-// where it sits on the stem).
-function puffshroom(art) {
+// ---- MUSHROOMS (Puffshroom, Mushling) -------------------------------------------------------------------------------
+// Parts: body (the stem, drawn on up under the cap so a lifted cap shows stem, not a hole; picture 1 = its foot only),
+// head (the CAP, hinged where it sits on the stem). opt: rim = the row where cap and stem meet (its outline pixels
+// are the cap's), stem = [first row, col, plain stem pixels] painted under the cap (PLAIN: the first try copied the
+// Puffshroom's eyes twice), foot = first row of the stump picture, k = how big its moves are.
+function shroom(art, opt) {
   const { g, pal, ox, oy, H } = open(art);
-  const cap = cut(g, (y, x) => y <= 8 || (y === 9 && g[y][x] === '0'));
-  for (const y of [6, 7, 8, 9]) paint(g, y, 6, '6744444456'); // (plain stem: no second pair of eyes)
-  const stump = copy(g).map((r, y) => (y < 12 ? r.map(() => '.') : r)); // picture 1: only the foot of the stem (dead)
-  const parts = { body: part(g, pal, ox, oy, [0, 0], [stump]), head: part(cap, pal, ox, oy, [0, oy + 10]) };
-  const m = (turn, capY, Y = 0, stem = 0) => ({ Y, head: [turn, 0, capY], body: [0, 0, 0, stem] });
+  const cap = cut(g, (y, x) => y < opt.rim || (y === opt.rim && g[y][x] === '0'));
+  for (let y = opt.stem[0]; y < opt.rim; y++) paint(g, y, opt.stem[1], opt.stem[2]);
+  [...opt.stem[2]].forEach((c, i) => { if (g[opt.rim][opt.stem[1] + i] === '.') g[opt.rim][opt.stem[1] + i] = c; }); // the rim row keeps its own pixels (the Mushling's eyes)
+  const stump = copy(g).map((r, y) => (y < opt.foot ? r.map(() => '.') : r));
+  const parts = { body: part(g, pal, ox, oy, [0, 0], [stump]), head: part(cap, pal, ox, oy, [0, oy + opt.rim + 1]) };
+  const k = opt.k;
+  const m = (turn, capY, Y = 0, stem = 0) => ({ Y: Y * k, head: [turn, 0, capY * k], body: [0, 0, 0, stem] });
   const anims = {
     // The cap sinks and rises as it breathes, rocking a little.
     idle: { length: 1400, keys: [[0, 'ease', m(0, 0)], [350, 'ease', m(2, 0.5)], [700, 'ease', m(0, 1)], [1050, 'ease', m(-2, 0.5)], [1400, 'ease', m(0, 0)]] },
@@ -244,6 +251,8 @@ function puffshroom(art) {
   };
   return { parts, anims, height: H };
 }
+const puffshroom = (art) => shroom(art, { rim: 9, stem: [6, 6, '6744444456'], foot: 12, k: 1 });
+const mushling = (art) => shroom(art, { rim: 6, stem: [4, 3, '544445'], foot: 9, k: 0.6 });
 
 // ---- SPIDERLING -----------------------------------------------------------------------------------------------------
 // The Giant Spider's recipe, small: SIX legs (legL1..3, legR1..3) rooted under the body.
@@ -379,7 +388,83 @@ function ghost(art) {
   return { parts, anims, height: R.length };
 }
 
-const ENEMIES = { slime, bat, rat, spider, frostWisp, puffshroom, fireImp, beetle, stormSprite, ghost, spiderling };
+// ---- IMP SWARMLING --------------------------------------------------------------------------------------------------
+// A tiny imp: body + head (hinged at the neck, body drawn on under it). It claws, so the attack is a little pounce.
+function swarmling(art) {
+  const { g, pal, ox, oy, H } = open(art);
+  const headG = cut(g, (y) => y <= 7);
+  for (const y of [6, 7]) paint(g, y, 2, '0111000');
+  const parts = { body: part(g, pal, ox, oy, [0, 0]), head: part(headG, pal, ox, oy, [ox + 5, oy + 8]) };
+  const m = (Y, turn, hy) => ({ Y, head: [turn, 0, hy] });
+  const fall = tip(parts);
+  const anims = {
+    idle: { length: 700, keys: [[0, 'ease', m(0, 0, 0)], [175, 'ease', m(-0.8, 3, -0.3)], [350, 'ease', m(0, 0, 0.3)], [525, 'ease', m(-0.8, -3, -0.3)], [700, 'ease', m(0, 0, 0)]] },
+    walk: { length: 260, keys: [[0, 'ease', m(0, 0, 0)], [65, 'ease', m(-1.5, 4, 0)], [130, 'ease', m(0, 0, 0.3)], [195, 'ease', m(-1.5, -4, 0)], [260, 'ease', m(0, 0, 0)]] },
+    attack: { length: 340, hitAt: 210, keys: [[0, 'ease', m(0, 0, 0)], [110, 'easeOut', m(-3, -8, -1)], [210, 'easeIn', m(0.5, 6, 1)], [340, 'ease', m(0, 0, 0)]] },
+    hurt: { length: 220, keys: [[0, 'ease', REST], [50, 'ease', m(-1, -10, -1)], [220, 'ease', REST]] },
+    stunned: { length: 800, keys: [[0, 'ease', m(0, 8, 0.5)], [400, 'ease', m(0, -8, 0.5)], [800, 'ease', m(0, 8, 0.5)]] },
+    death: { length: 520, keys: [[0, 'ease', m(0, -10, -1)], [130, 'easeOut', m(-3, -12, -1)], [380, 'easeIn', fall(-80, m(-4, -6, 0))], [440, 'ease', fall(-85, m(-5, 0, 0))], [520, 'ease', fall(-88, m(-4, 0, 0))]] },
+  };
+  return { parts, anims, height: H };
+}
+
+// ---- BONE RAT -------------------------------------------------------------------------------------------------------
+// Parts: tail (hangs from the hip, root hidden under the spine), body. Body pictures: 1 = the feet a step on,
+// 2 = a pile of bones (dead). The head is on the right: a MINUS body angle lifts its nose. It RATTLES: quick shakes.
+function boneRat(art) {
+  const { g, pal, ox, oy, H } = open(art);
+  const tail = cut(g, (y, x) => y >= 4 && x <= (y === 4 ? 4 : y === 5 ? 3 : y <= 7 ? 2 : 1));
+  tail[3][4] = '0'; tail[3][5] = '0';
+  const step = copy(g); step[9] = [...'.....0....0....0.......'];
+  const pile = copy(g).map((r) => r.map(() => '.'));
+  ['......00......000000...', '.00..0110.00.0112111100', '0110011001100111155040.'].forEach((t, i) => { pile[7 + i] = [...t]; });
+  const parts = { tail: part(tail, pal, ox, oy, [ox + 4.5, oy + 4]), body: part(g, pal, ox, oy, [0, 0], [step, pile]) };
+  const r = (turn, tailTurn, Y = 0, picture = 0, tx = 0, ty = 0) => ({ Y, body: [turn, 0, 0, picture], tail: [tailTurn, tx, ty] });
+  const anims = {
+    // It stands twitching; every so often its whole frame rattles.
+    idle: { length: 1500, keys: [[0, 'ease', r(0, 0)], [400, 'ease', r(0, 10)], [800, 'ease', r(0, -8)], [1000, 'linear', r(-2, 6)], [1060, 'linear', r(2, -6)], [1120, 'linear', r(-2, 6)], [1180, 'linear', r(2, -6)], [1240, 'ease', r(0, 0)], [1500, 'ease', r(0, 0)]] },
+    walk: { length: 180, keys: [[0, 'ease', r(0, 10)], [45, 'ease', r(-3, 14, -1, 1)], [90, 'ease', r(0, 10, 0, 1)], [135, 'ease', r(3, 6, -1)], [180, 'ease', r(0, 10)]] },
+    attack: { length: 340, hitAt: 200, keys: [[0, 'ease', r(0, 0)], [100, 'easeOut', r(-12, -12, -1)], [200, 'easeIn', r(8, 22, 0.5)], [340, 'ease', r(0, 0)]] },
+    hurt: { length: 220, keys: [[0, 'ease', REST], [40, 'linear', r(-5, 20, -1)], [90, 'linear', r(4, -10, 0)], [140, 'linear', r(-3, 10, 0)], [220, 'ease', REST]] },
+    stunned: { length: 900, keys: [[0, 'ease', r(4, -15)], [450, 'ease', r(-4, -20)], [900, 'ease', r(4, -15)]] },
+    // It jolts up and falls apart into a pile of bones.
+    death: { length: 480, keys: [[0, 'ease', r(-8, 25, -1)], [140, 'easeOut', r(-14, 30, -4)], [260, 'easeIn', r(0, -70, 0, 2, 3, 4)], [320, 'ease', r(0, -70, -1, 2, 3, 4)], [380, 'ease', r(0, -70, 0, 2, 3, 4)], [480, 'ease', r(0, -70, 0, 2, 3, 4)]] },
+  };
+  return { parts, anims, height: H };
+}
+
+// ---- LAVA HOUND -----------------------------------------------------------------------------------------------------
+// Parts: tail (the flame tail, root hidden), body (back + legs; pictures: 1 = the feet a step on, 2 = legs folded,
+// down on its belly), head (on the right, hinged at the neck; the body is drawn on under it). MINUS head angle =
+// nose up. `release_hound_howl` = its Howl!: head thrown back.
+function hound(art) {
+  const { g, pal, ox, oy, H } = open(art);
+  const tail = cut(g, (y, x) => (y <= 4 && x <= 3) || (y === 5 && x <= 2));
+  tail[5][3] = '3'; tail[4][4] = '3';
+  const headG = cut(g, (y, x) => (x >= 14 && y <= 7) || (y === 8 && x >= 16));
+  for (const y of [3, 4, 5, 6, 7]) paint(g, y, 14, '44');
+  paint(g, 8, 11, '2442442');
+  const step = copy(g); step[13] = [...'..22.22......22.22...'];
+  const down = [...Array(4).fill(0).map(() => [...'.'.repeat(21)]), ...copy(g).slice(0, 10)];
+  const parts = { tail: part(tail, pal, ox, oy, [ox + 3.5, oy + 5]), body: part(g, pal, ox, oy, [0, 0], [step, down]), head: part(headG, pal, ox, oy, [ox + 14, oy + 6]) };
+  // head turn, tail turn (plus = up), body shift (head and tail follow), body picture
+  const m = (ht, tt, by = 0, picture = 0) => ({ head: [ht, 0, by], tail: [tt, 0, by], body: [0, 0, by, picture] });
+  const anims = {
+    // The flame tail waves; its head dips and lifts as it pants.
+    idle: { length: 1200, keys: [[0, 'ease', m(0, 0)], [300, 'ease', m(3, 12)], [600, 'ease', m(0, -6)], [900, 'ease', m(-3, 12)], [1200, 'ease', m(0, 0)]] },
+    walk: { length: 300, keys: [[0, 'ease', m(2, 10, 0, 0)], [75, 'ease', m(-2, 16, -1, 1)], [150, 'ease', m(2, 10, 0, 1)], [225, 'ease', m(-2, 4, -1, 0)], [300, 'ease', m(2, 10, 0, 0)]] },
+    // Head reared back, then a snapping bite.
+    attack: { length: 420, hitAt: 260, keys: [[0, 'ease', m(0, 0)], [140, 'easeOut', m(-18, -12, -1)], [260, 'easeIn', m(14, 22, 0.5)], [420, 'ease', m(0, 0)]] },
+    hurt: { length: 240, keys: [[0, 'ease', REST], [60, 'ease', m(-10, 26, 1)], [240, 'ease', REST]] },
+    stunned: { length: 1000, keys: [[0, 'ease', m(12, -24)], [500, 'ease', m(8, -30, 0.5)], [1000, 'ease', m(12, -24)]] },
+    release_hound_howl: { length: 700, keys: [[0, 'ease', m(0, 0)], [140, 'easeOut', m(-30, 20, -1)], [250, 'linear', m(-27, 24, -1)], [360, 'linear', m(-30, 20, -1)], [470, 'linear', m(-27, 24, -1)], [700, 'ease', m(0, 0)]] },
+    // A last lift of the head, then its legs fold and it goes down on its belly, head and tail sinking.
+    death: { length: 680, keys: [[0, 'ease', m(-16, 20, -1)], [200, 'ease', m(-20, 10, -1)], [400, 'easeIn', m(10, -30, 4, 2)], [470, 'ease', m(16, -40, 3.5, 2)], [560, 'ease', m(20, -45, 4, 2)], [680, 'ease', m(20, -45, 4, 2)]] },
+  };
+  return { parts, anims, height: H };
+}
+
+const ENEMIES = { slime, bat, rat, spider, frostWisp, puffshroom, fireImp, beetle, stormSprite, ghost, spiderling, swarmling, boneRat, shadeWisp, mushling, hound };
 
 const art = JSON.parse(fs.readFileSync(ART, 'utf8'));
 const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));

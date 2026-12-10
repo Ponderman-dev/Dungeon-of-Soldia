@@ -410,3 +410,15 @@ The saved doc has `perBar: 3`.
 SAVE BUG fixed: the page looked for its saved doc with `doc().get()`, which fails on this page db and silently switched online saving off
 ('Saved in this browser only'). Now `onSnapshot` (as the old board), a browser-only save is pushed online on the next load, and every
 change is kept as a draft in the browser (`soldia_melody_rb10_draft`) so a reload never loses work.
+
+### Melody studio v3 (session 66; user: 'I need the studio to be more intuitive. More upgrade. And more smooth uiux')
+`melody-editor.html` rewritten as an app that fits the screen: toolbar / grid / hint bar (rows grow to the window height).
+- AUTOSAVE: every change goes to the browser at once and online 1.5 s later; a dot at the top right says where it is
+  (green = online, Claude can read it). On open: the newer of browser draft / online copy is loaded. 'Save now' forces it.
+- Undo + redo (also covers Length changes), multi-select (shift-click, shift-drag a box), group move / resize, arrows nudge,
+  Cmd+D repeat, Cmd+C / Cmd+V (pastes at the ▶ bar), Cmd+A, Esc.
+- LOOP: drag across bar numbers = loop only those bars (kept inside one pass of the backing); click a bar number = play from it.
+- Piano keys + notes light up while they sound; note names on notes; a bar-number strip and a guide strip (one box per bar);
+  thicker lines every 4 bars (a chord); the hint bar says what the mouse will do; '?' = help window.
+- User rules kept: NO hover ghost note, a new note is ALWAYS 2 squares, one guide box on every bar.
+To read the user's melody: `db_get music/melody_rb10` (notes = [step, len, midi], 3 steps a bar).

@@ -582,7 +582,96 @@ function mimic(art) {
   return { parts, anims, height: 17 };
 }
 
-const ENEMIES = { slime, bat, rat, spider, frostWisp, puffshroom, fireImp, beetle, stormSprite, ghost, spiderling, swarmling, boneRat, shadeWisp, mushling, hound, golem, worm, banshee, sentinel, mimic };
+// ---- HUMANOIDS ------------------------------------------------------------------------------------------------------
+// The redrawn humanoids come in the heroes' three parts already: body, head, weapon (anchor = the grip). One recipe,
+// like the Powder Bandit: the whole figure bounces, the head nods, the weapon turns around its grip (it never leaves
+// the hand). opt.kind = how it attacks:
+//   'blade'  lifted straight up BESIDE the head, tip turned outward (never across the face), chopped down (hit on the chop)
+//   'brute'  the same, slow and heavy, HUNCHED (the head sinks, nothing is thrown up high)
+//   'bow'    a shooter: the clip starts as the arrow leaves (the bow kicks back)
+//   'staff'  a shooter: the staff is already thrust up as the spell leaves
+//   'shield' the weapon part is a shield: lifted and slammed down, never turned
+//   'barrel' the weapon part is a keg carried on the head: a hop and a butt; on death the keg drops beside it
+// opt.k = how big the moves are, opt.slow = how much longer every clip takes, opt.cast = an ability id that gets a
+// `release_<id>` clip (weapon lifted, a hop).
+function humanoid(art, opt = {}) {
+  const parts = {};
+  for (const name of ['body', 'head', 'weapon']) if (art[name]) parts[name] = JSON.parse(JSON.stringify(art[name]));
+  const k = opt.k || 1, slow = opt.slow || 1, kind = opt.kind || 'blade', T = (ms) => Math.round(ms * slow);
+  // Y = the whole figure; head [turn, lift]; weapon [turn, x, lift]
+  const m = (Y, h = [0, 0], w = [0, 0, 0]) => ({ Y: Y * k, head: [h[0] * k, 0, (h[1] || 0) * k], weapon: [w[0], (w[1] || 0) * k, (w[2] || 0) * k] });
+  const still = kind === 'shield' || kind === 'barrel'; // a weapon part that never turns
+  const wave = (a) => (still ? 0 : a);
+  const loop = (length, n, pose) => Array.from({ length: n + 1 }, (_, i) => [Math.round((length * i) / n), 'ease', pose(Math.sin((i / n) * Math.PI * 2))]);
+  const fall = tip(parts);
+  const attacks = {
+    blade: { length: 420, hitAt: 260, keys: [[0, 'ease', m(0)], [140, 'easeOut', m(-1, [-4, -0.5], [14, 1, -3.5])], [260, 'easeIn', m(0.5, [4, 0.5], [75, 1, 1])], [420, 'ease', m(0)]] },
+    brute: { length: 620, hitAt: 400, keys: [[0, 'ease', m(0)], [240, 'easeOut', m(0.5, [0, 1], [10, 0.5, -2.5])], [400, 'easeIn', m(1, [5, 1.5], [85, 1, 2])], [480, 'ease', m(1, [5, 1.5], [80, 1, 2])], [620, 'ease', m(0)]] },
+    bow: { length: 380, keys: [[0, 'ease', m(0, [-4, 0], [-10, -1.5, 0])], [120, 'ease', m(0, [2, 0], [4, 0.5, 0])], [380, 'ease', m(0)]] },
+    staff: { length: 420, keys: [[0, 'ease', m(-1, [-5, -1], [-12, 0, -3])], [150, 'ease', m(0, [3, 0.5], [8, 0, 0])], [420, 'ease', m(0)]] },
+    shield: { length: 480, hitAt: 300, keys: [[0, 'ease', m(0)], [170, 'easeOut', m(-1, [0, -0.5], [0, -0.5, -2.5])], [300, 'easeIn', m(0.5, [3, 1], [0, 1.5, 2])], [480, 'ease', m(0)]] },
+    barrel: { length: 420, hitAt: 260, keys: [[0, 'ease', m(0)], [130, 'easeOut', m(-2.5, [0, -0.5], [0, 0, -1.5])], [260, 'easeIn', m(0.5, [4, 1], [0, 0, 1])], [420, 'ease', m(0)]] },
+  };
+  const atk = attacks[kind];
+  const anims = {
+    // It bounces on the spot, weapon ready.
+    idle: { length: T(900), keys: loop(T(900), 4, (b) => m(-0.4 + 0.4 * b, [0, -0.4 * b], [wave(3 * b), 0, -0.6 * b])) },
+    walk: { length: T(340), keys: loop(T(340), 4, (b) => m(-1.5 * Math.abs(b), [3 * b, 0], [wave(-8 * b), 0, -1 - Math.abs(b)])) },
+    attack: { ...atk, length: T(atk.length), ...(atk.hitAt ? { hitAt: T(atk.hitAt) } : {}), keys: atk.keys.map(([t, e, p]) => [T(t), e, p]) },
+    hurt: { length: 240, keys: [[0, 'ease', REST], [60, 'ease', m(0, [-8, -1], [wave(14), 0.5, -1])], [240, 'ease', REST]] },
+    stunned: { length: 900, keys: [[0, 'ease', m(0, [7, 0.5], [wave(20), 0, 1])], [450, 'ease', m(0, [-7, 0.5], [wave(26), 0, 1.5])], [900, 'ease', m(0, [7, 0.5], [wave(20), 0, 1])]] },
+  };
+  // DEATH: it staggers and falls over on its back, weapon still in its hand (lifted a little: it turns around its
+  // feet, so half of it would sink into the floor).
+  const lift = -Math.min(5, parts.body.w / 2) / k;
+  const down = (deg, Y) => {
+    const pose = fall(deg, m(Y));
+    if (kind === 'barrel') { const w = parts.weapon; pose.weapon = [0, 5, -(w.y + w.h / 2) * Math.min(1, Math.abs(deg) / 80) - pose.Y, 0]; } // the keg drops straight down beside it
+    return pose;
+  };
+  anims.death = { length: T(600), keys: [[0, 'ease', m(0, [-10, -1], [wave(15), 0.5, -1])], [T(150), 'easeOut', m(-1.5, [-12, -1], [wave(20), 0.5, -1])], [T(440), 'easeIn', down(-80, lift)], [T(510), 'ease', down(-85, lift - 1)], [T(600), 'ease', down(-88, lift)]] };
+  if (opt.cast) anims[`release_${opt.cast}`] = { length: 600, keys: [[0, 'ease', m(0)], [150, 'easeOut', m(-2, [-6, -1], [wave(-14), 0, -4])], [330, 'ease', m(-1.5, [-6, -1], [wave(-10), 0, -3.5])], [600, 'ease', m(0)]] };
+  return { parts, anims, height: Math.round(-Math.min(...Object.values(parts).map((p) => p.y - p.h / 2))) };
+}
+const goblin = (art) => humanoid(art);
+const bandit = (art) => humanoid(art);
+const risen_skeleton = (art) => humanoid(art);
+const blinkimp = (art) => humanoid(art); // (body + dagger: its head is part of the body)
+const ice_knight = (art) => humanoid(art, { slow: 1.2 });
+const orcBrute = (art) => humanoid(art, { kind: 'brute' });
+const goblinArcher = (art) => humanoid(art, { kind: 'bow' });
+const skeletonArcher = (art) => humanoid(art, { kind: 'bow' });
+const shaman = (art) => humanoid(art, { kind: 'staff', cast: 'shaman_mend' });
+const shieldbearer = (art) => humanoid(art, { kind: 'shield', slow: 1.15, cast: 'bearer_guard' });
+const sapper = (art) => humanoid(art, { kind: 'barrel' });
+
+// ---- ROBED CASTERS (Dark Cultist, Bone Acolyte) -----------------------------------------------------------------------
+// The redrawn robes are ONE picture with no clean cut (hood, face and sleeves run into each other), so they stay one
+// part: the figure sways, rises as it casts (shooters: the clip starts as the spell leaves), and falls over.
+function robed(art) {
+  const parts = { body: JSON.parse(JSON.stringify(art.body)) };
+  const b = (Y, turn = 0, x = 0) => ({ Y, body: [turn, x, 0] });
+  const fall = tip(parts);
+  const anims = {
+    idle: { length: 1600, keys: [[0, 'ease', b(0)], [400, 'ease', b(-0.5, 1.5)], [800, 'ease', b(-0.8)], [1200, 'ease', b(-0.5, -1.5)], [1600, 'ease', b(0)]] },
+    walk: { length: 480, keys: [[0, 'ease', b(0, 2)], [120, 'ease', b(-1)], [240, 'ease', b(0, -2)], [360, 'ease', b(-1)], [480, 'ease', b(0, 2)]] },
+    attack: { length: 440, keys: [[0, 'ease', b(-3)], [140, 'ease', b(-2.5, 0, 0.5)], [240, 'ease', b(-2, 0, -0.5)], [440, 'ease', b(0)]] },
+    hurt: { length: 240, keys: [[0, 'ease', REST], [60, 'ease', b(-1, -7)], [240, 'ease', REST]] },
+    stunned: { length: 1000, keys: [[0, 'ease', b(0, 6)], [500, 'ease', b(0, -6)], [1000, 'ease', b(0, 6)]] },
+    death: { length: 640, keys: [[0, 'ease', b(-1, -6)], [160, 'easeOut', b(-2, -10)], [460, 'easeIn', fall(-80, b(-5))], [540, 'ease', fall(-85, b(-6))], [640, 'ease', fall(-88, b(-5))]] },
+  };
+  return { parts, anims, height: art.body.h };
+}
+const cultist = robed, acolyte = robed;
+
+const ENEMIES = { slime, bat, rat, spider, frostWisp, puffshroom, fireImp, beetle, stormSprite, ghost, spiderling, swarmling, boneRat, shadeWisp, mushling, hound, golem, worm, banshee, sentinel, mimic,
+  goblin, goblinArcher, bandit, orcBrute, skeletonArcher, risen_skeleton, cultist, sapper, shaman, shieldbearer, acolyte, blinkimp, ice_knight };
+
+// RULES WIDTH: the fight rules measure a body from its picture (movement.js `bodySize()`: how far fighters push apart,
+// how far a swing reaches), so new art would quietly change fights (found when the wider goblins broke two Arrow
+// Rain tests). `bodyWidth` pins each enemy to the width its OLD picture had, wherever the new one would count
+// differently: the new art changes looks only. Change a number here on purpose, as a balance change.
+const OLD_WIDTH = { slime: 16, goblin: 13, bat: 17, rat: 19, spider: 24, orcBrute: 23, puffshroom: 20, beetle: 22, stormSprite: 19, ghost: 16, mimic: 28, boneRat: 16, shaman: 12, golem: 19, hound: 17, worm: 14, acolyte: 14, goblinArcher: 13, ice_knight: 18 };
 
 const art = JSON.parse(fs.readFileSync(ART, 'utf8'));
 const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
@@ -592,6 +681,7 @@ for (const id of ids) {
   const def = data[id];
   for (const p of Object.values(parts)) delete p.idle; // (the old built-in bob: the idle clip does it now)
   def.parts = parts;
+  if (OLD_WIDTH[id]) def.bodyWidth = OLD_WIDTH[id];
   def.height = height; // how tall it STANDS (the health bar sits on this), not how high its tallest picture goes
   def.anims = Object.fromEntries(Object.entries(anims).map(([clip, c]) => [clip, build(parts, c)]));
   console.log(id, Object.keys(parts).join(' '), '|', Object.keys(def.anims).join(' '));

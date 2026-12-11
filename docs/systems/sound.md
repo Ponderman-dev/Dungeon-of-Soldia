@@ -435,3 +435,6 @@ this song. Per 2 bars, bass + low voice + tune really play: Bm bars = B, F#, A (
 AND a strong C# in the bass; last A bars = A, E, D, B. So the user's by-ear C#5 / A4 / B4 fitted and my D5 'fixes' did not.
 The studio's default guide is now `heard` (editor.json, from `heard()` in make-extensions.py): greener = the song plays that note more
 there. The chord guides stay as options ('textbook'). DO NOT 'correct' the user's notes to chord tones again; ask which bars feel off.
+Round 21 (user: 'try do your version of something similar to this'): `DATA.presets.claude1` in the Load menu = the user's phrase
+rhythm and shape, every note one the song plays strongly there (`heard` >= 0.6); pass 1 ends open on E4, pass 2 lands on a long A4.
+Load now also keeps 'The grid before my last Load' (localStorage `soldia_melody_rb10_before`). Awaiting the verdict by ear.

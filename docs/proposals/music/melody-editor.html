@@ -76,7 +76,7 @@
     <button data-bars="16">16</button><button data-bars="32" class="on">32</button><button data-bars="64">64 bars</button></div>
   <div class="grp">
     <select id="load" title="Replace the notes on the grid (Undo brings yours back)">
-      <option value="">Load…</option><option value="tune">The song's own tune</option><option value="harmony">The harmony (a third below)</option><option value="empty">Empty grid</option><option value="mine1">Your own melody (saved 11 Dec)</option><option value="online" id="loadonline" hidden>My last online save</option>
+      <option value="">Load…</option><option value="tune">The song's own tune</option><option value="harmony">The harmony (a third below)</option><option value="empty">Empty grid</option><option value="claude1">Claude's version (similar to yours)</option><option value="mine1">Your own melody (saved 11 Dec)</option><option value="before" id="loadbefore" hidden>The grid before my last Load</option><option value="online" id="loadonline" hidden>My last online save</option>
     </select>
     <select id="guidesel" title="Set every tuning guide box at once">
       <option value="">All guides…</option><option value="heard">What the song plays (measured)</option><option value="song">The textbook chord</option><option value="penta">Easy solo notes</option><option value="scale">All notes of the key</option><option value="tune">The song's tune notes</option><option value="off">No guide</option>
@@ -147,6 +147,11 @@ function preset(k) {                                                      // a p
 // REJECTED ('it doesn't sound good') and removed: the song does not follow the textbook chords (see `heard` in make-extensions.py).
 const HALF = (a) => a.concat(a.map((n) => [n[0] + 48, n[1], n[2]]));
 DATA.presets.mine1 = HALF([[0,3,73],[3,2,69],[6,2,71],[8,2,69],[10,2,66],[12,3,71],[15,2,69],[18,2,66],[20,2,69],[22,2,71],[24,3,73],[27,2,69],[30,2,74],[32,2,73],[34,2,69],[36,3,76],[39,2,74],[42,2,74],[44,2,73],[46,2,69]]);
+// Claude's version 'similar to this' (user asked, round 21): the user's own phrase rhythm (long, short, breath, three 2-square notes)
+// and shape (low, dip and climb, climb, peak on E5, land on A4), but every note is one the song plays strongly in those bars (`heard`).
+// Pass 1 ends open (falls to E4), pass 2 lands on one long A4.
+{ const P = [[0,3,71],[3,2,66],[6,2,69],[8,2,71],[10,2,66], [12,3,69],[15,2,71],[18,2,64],[20,2,69],[22,2,73], [24,3,71],[27,2,67],[30,2,71],[32,2,74],[34,2,73]];
+  DATA.presets.claude1 = P.concat([[36,3,76],[39,2,71],[42,2,74],[44,2,69],[46,2,64]], P.map((n) => [n[0] + 48, n[1], n[2]]), [[84,3,76],[87,2,69],[90,2,74],[92,4,69]]); }
 let notes = preset('tune');
 const sel = new Set();                                                    // the selected notes (the note arrays themselves)
 let undoS = [], redoS = [], clip = null, edited = false;
@@ -484,9 +489,12 @@ for (const b of document.querySelectorAll('[data-bars]')) b.onclick = () => {
 let online = null;                                                        // the copy in the page's database, when there is one
 $('load').onchange = (e) => {
   const k = e.target.value; e.target.value = ''; e.target.blur(); if (!k) return;
+  let before = null; try { before = JSON.parse(localStorage.getItem('soldia_melody_rb10_before') || 'null'); } catch (err) {}
+  if (k !== 'before') { try { localStorage.setItem('soldia_melody_rb10_before', JSON.stringify({ bars, notes })); } catch (err) {} $('loadbefore').hidden = false; }   // a Load can always be taken back, also after a reload
   begin(); sel.clear();
-  if (k === 'online' && online) { if (online.bars !== bars) applyBars(online.bars); notes = online.notes.map((n) => n.slice()); } else notes = k === 'empty' ? [] : preset(k);
-  commit(); toast({ tune: "Loaded the song's own tune.", harmony: 'Loaded the harmony.', empty: 'Empty grid.', mine1: 'Loaded your own melody from 11 Dec.', online: 'Loaded your last online save.' }[k] + ' Undo brings your notes back.');
+  if (k === 'before') { if (before) { if (before.bars !== bars) applyBars(before.bars); notes = before.notes; } }
+  else if (k === 'online' && online) { if (online.bars !== bars) applyBars(online.bars); notes = online.notes.map((n) => n.slice()); } else notes = k === 'empty' ? [] : preset(k);
+  commit(); toast({ tune: "Loaded the song's own tune.", harmony: 'Loaded the harmony.', empty: 'Empty grid.', mine1: 'Loaded your own melody from 11 Dec.', claude1: "Loaded Claude's version.", before: 'Back to the grid before your last Load.', online: 'Loaded your last online save.' }[k] + ' Undo brings your notes back.');
 };
 $('guidesel').onchange = (e) => { const k = e.target.value; e.target.value = ''; e.target.blur(); if (!k) return; barGuide.fill(k); placeSelects(); draw(); };
 
@@ -513,7 +521,7 @@ function norm(v) {                                                        // a s
 }
 function adopt(v) { if (![16, 32, 64].includes(v.bars)) v.bars = 32; if (v.bars !== bars) applyBars(v.bars); notes = v.notes.map((n) => n.slice()); sel.clear(); buttons(); draw(); }
 (async () => {
-  hint('none'); buttons(); layout();
+  hint('none'); buttons(); layout(); $('loadbefore').hidden = !localStorage.getItem('soldia_melody_rb10_before');
   let mine = null;                                                        // what this browser holds: the running draft, else an old manual save
   try { mine = norm(JSON.parse(localStorage.getItem('soldia_melody_rb10_draft') || 'null')) || norm(JSON.parse(localStorage.getItem('soldia_melody_rb10') || 'null')); } catch (e) {}
   if (mine) { adopt(mine); toast('Your last work is back.'); }

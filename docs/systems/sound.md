@@ -438,3 +438,11 @@ there. The chord guides stay as options ('textbook'). DO NOT 'correct' the user'
 Round 21 (user: 'try do your version of something similar to this'): `DATA.presets.claude1` in the Load menu = the user's phrase
 rhythm and shape, every note one the song plays strongly there (`heard` >= 0.6); pass 1 ends open on E4, pass 2 lands on a long A4.
 Load now also keeps 'The grid before my last Load' (localStorage `soldia_melody_rb10_before`). Awaiting the verdict by ear.
+- ROUND 22 (user gave up on writing a melody in the studio: 'let's just find a new song'): board is back on the page
+  (`make-board12.py <superpowers dir> <Ninja Adventure Musics dir> <out dir>`), 15 battle candidates NEVER shown before,
+  all Pixel-boy CC0 (the composer of the loved RPG 8 / 10): full Ninja Adventure pack tracks 19-37 (the Superpowers copy
+  has only 1-18; the full pack's Musics folder is in many public game repos, e.g. lesampietro/ft_gamejam `Audio/Musics`;
+  series-ai/jam-ready-assets has it only as git-LFS pointers) + Superpowers top-down-shooter / western-fps-2d /
+  prehistoric-platformer themes. Picked by measuring (busy, no slow start, mostly minor). Ids `free:nj34` etc.
+  RPG 8 and 10 are the last two cards to compare. The melody studio page = rebuild with `make-editor.py`; the user's
+  melody stays in db `music/melody_rb10`. Before shipping a pick: confirm CC0 on the pack's itch page.

@@ -446,3 +446,9 @@ Load now also keeps 'The grid before my last Load' (localStorage `soldia_melody_
   prehistoric-platformer themes. Picked by measuring (busy, no slow start, mostly minor). Ids `free:nj34` etc.
   RPG 8 and 10 are the last two cards to compare. The melody studio page = rebuild with `make-editor.py`; the user's
   melody stays in db `music/melody_rb10`. Before shipping a pick: confirm CC0 on the pack's itch page.
+- ROUND 22 RESULT: all 15 NO ('all of them are not it'; not marked on the board). User: 'try find new artist'.
+- ROUND 23 BOARD (`make-board13.py <Three Red Hearts dir> <tuxemon music dir> <out dir>`): 18 battle candidates from FIVE
+  NEW ARTISTS: Abstraction / Tallbeard 'Three Red Hearts' (CC0, ids `free:ab_*`), AVGVSTA 'Generic 8-bit JRPG Soundtrack'
+  (CC BY 3.0, `free:av_*`), Yubatake 'JRPG Collection' (CC BY 3.0, `free:yu_*`), Ove Melaa (CC BY 3.0, `free:ov_*`),
+  HydroGene (CC0, `free:hy_jester`). Sources + licences in the script header. opengameart.org / freemusicarchive.org /
+  abstractionmusic.com are NOT reachable from the cloud session (only GitHub copies). CC BY pick = add a credit line.

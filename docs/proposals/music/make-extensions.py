@@ -241,5 +241,19 @@ def as_notes(line):
         st = int(round(a / E8 - 0.01)); out[(st, m)] = [st, max(1, int(round(b / E8)) - st), m]
     return sorted(out.values())
 # BAR = 3 squares (user's count: each long tune note is one '1-2-3' bar): the loop = 32 bars, a chord lasts 4 bars.
-json.dump({'step': E8, 'perBar': 3, 'bars': 32, 'gain': ED, 'lead': lead.save(), 'chords': (['Bm'] * 4 + ['A'] * 4 + ['G'] * 4 + ['A'] * 4) * 2,
+# HEARD (round 20): what the song REALLY plays, per 2 bars and per note name, 0..1 = the strongest of bass / low voice / tune there
+# (each layer's chroma, tuned 15 cents flat, scaled to its own loudest note). The studio's default guide draws this, because the
+# textbook chord rows were wrong for this song: the bass leans on C# in the G bars and the Bm bars hold no D at all, so the user's
+# own by-ear melody (C#5 over Bm and G) fitted the song and Claude's 'corrected' chord-tone copy did not.
+import librosa
+def heard():
+    win = []
+    for k in ('bass', 'soft', 'tune'):
+        y = sf.read(f'{OUT}/ed_{k}.wav')[0]; C = librosa.feature.chroma_cqt(y=y, sr=SR, hop_length=512, tuning=-0.15, bins_per_octave=36); t = np.arange(C.shape[1]) * 512 / SR
+        rows = []
+        for w in range(16):
+            v = C[:, (t >= w * 6 * E8) & (t < (w + 1) * 6 * E8)].mean(1); rows.append(v / v.max())
+        win.append(rows)
+    return [[round(float(max(win[l][w][pc] for l in range(3))), 2) for pc in range(12)] for w in range(16)]
+json.dump({'step': E8, 'perBar': 3, 'bars': 32, 'heard': heard(), 'gain': ED, 'lead': lead.save(), 'chords': (['Bm'] * 4 + ['A'] * 4 + ['G'] * 4 + ['A'] * 4) * 2,
            'presets': {'tune': as_notes(LEAD8), 'harmony': as_notes(HARM8)}}, open(f'{OUT}/editor.json', 'w'))

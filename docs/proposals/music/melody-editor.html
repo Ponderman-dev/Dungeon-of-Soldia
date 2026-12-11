@@ -76,16 +76,16 @@
     <button data-bars="16">16</button><button data-bars="32" class="on">32</button><button data-bars="64">64 bars</button></div>
   <div class="grp">
     <select id="load" title="Replace the notes on the grid (Undo brings yours back)">
-      <option value="">Load…</option><option value="tune">The song's own tune</option><option value="harmony">The harmony (a third below)</option><option value="empty">Empty grid</option><option value="fixed1">Claude's corrected version of your melody</option><option value="mine1">Your melody before the corrections (11 Dec)</option><option value="online" id="loadonline" hidden>My last online save</option>
+      <option value="">Load…</option><option value="tune">The song's own tune</option><option value="harmony">The harmony (a third below)</option><option value="empty">Empty grid</option><option value="mine1">Your own melody (saved 11 Dec)</option><option value="online" id="loadonline" hidden>My last online save</option>
     </select>
     <select id="guidesel" title="Set every tuning guide box at once">
-      <option value="">All guides…</option><option value="song">The song's chord</option><option value="penta">Easy solo notes</option><option value="scale">All notes of the key</option><option value="tune">The song's tune notes</option><option value="off">No guide</option>
+      <option value="">All guides…</option><option value="heard">What the song plays (measured)</option><option value="song">The textbook chord</option><option value="penta">Easy solo notes</option><option value="scale">All notes of the key</option><option value="tune">The song's tune notes</option><option value="off">No guide</option>
     </select></div>
   <div id="savechip"><i></i><span id="savetext">Loading…</span><button id="save" title="Save online right now">Save now</button><button id="help" title="How it works">?</button></div>
 </div>
 <div id="wrap"><div id="stage"><canvas id="grid"></canvas></div></div>
 <div id="hint"><span id="hinttext"></span>
-  <span id="legend"><span class="sw" style="background:#2c4a3c"></span>fits the guide<span class="sw" style="background:#4a2830"></span>clashes with the song</span>
+  <span id="legend"><span class="sw" style="background:#2c4a3c"></span>greener = the song plays that note more there<span class="sw" style="background:#4a2830"></span>red (chord guides only) = clash</span>
   <span id="hintsel"></span></div>
 <div id="toast"></div>
 <dialog id="helpdlg">
@@ -115,7 +115,7 @@
     <div><h3>The song</h3><ul>
       <li><b>3/4, fast:</b> one bar = 3 squares, count 1-2-3.</li>
       <li><b>Key: B minor.</b> The chords go <b>Bm, A, G, A</b>, four bars each. The box above each chord (4 bars) picks its guide.</li>
-      <li><b>Green rows</b> fit the guide picked for those bars. <b>Red rows</b> clash with the song there (G in the A bars, G# in the G bars).</li>
+      <li><b>Green rows</b> show what the song itself plays in those bars (measured from the bass, the low voice and the tune): the greener, the more. The box above each chord can switch to other guides.</li>
       <li>The song's own tune uses notes one bar long, between <b>B3 and D5</b>.</li>
       <li>Your notes play in the song's own lead sound and tuning.</li>
       <li><b>Saving is automatic.</b> When the dot at the top right is green, Claude can read your melody.</li>
@@ -137,18 +137,16 @@ const $ = (id) => document.getElementById(id);
 
 // ---------- state ----------
 let bars = DATA.bars, STEPS = bars * PB;
-const barGuide = Array(64).fill('song');                                  // the tuning guide of EACH bar
+const barGuide = Array(64).fill('heard');                                 // default: what the song really plays there (measured), not the textbook chord                                  // the tuning guide of EACH bar
 function preset(k) {                                                      // a preset fills the whole timeline (the 32-bar line again for bars 33-64)
   const out = [];
   for (let o = 0; o < STEPS; o += BACK) for (const n of DATA.presets[k]) if (n[0] + o < STEPS) out.push([n[0] + o, Math.min(n[1], STEPS - n[0] - o), n[2]]);
   return out;
 }
-// Round 20: the user's first own melody (16 bars, saved 11 Dec) and Claude's corrected copy: the same rhythm and shape, eight notes
-// moved ONE row so the long notes sit on the chord (bar 1 C#5>D5, 5 B4>C#5, 7 F#4>E4, 9 C#5>D5, 10 A4>B4, 12 C#5>B4, 14 D5>C#5, 15 D5>E5).
-// Both stay in the Load menu so loading one never loses the other.
+// Round 20: the user's first own melody (16 bars, saved 11 Dec), kept in the Load menu. Claude's 'corrected' chord-tone copy was
+// REJECTED ('it doesn't sound good') and removed: the song does not follow the textbook chords (see `heard` in make-extensions.py).
 const HALF = (a) => a.concat(a.map((n) => [n[0] + 48, n[1], n[2]]));
 DATA.presets.mine1 = HALF([[0,3,73],[3,2,69],[6,2,71],[8,2,69],[10,2,66],[12,3,71],[15,2,69],[18,2,66],[20,2,69],[22,2,71],[24,3,73],[27,2,69],[30,2,74],[32,2,73],[34,2,69],[36,3,76],[39,2,74],[42,2,74],[44,2,73],[46,2,69]]);
-DATA.presets.fixed1 = HALF([[0,3,74],[3,2,69],[6,2,71],[8,2,69],[10,2,66],[12,3,73],[15,2,69],[18,2,64],[20,2,69],[22,2,71],[24,3,74],[27,2,71],[30,2,74],[32,2,71],[34,2,69],[36,3,76],[39,2,73],[42,2,76],[44,2,73],[46,2,69]]);
 let notes = preset('tune');
 const sel = new Set();                                                    // the selected notes (the note arrays themselves)
 let undoS = [], redoS = [], clip = null, edited = false;
@@ -169,13 +167,13 @@ function placeSelects() {
   stage.querySelectorAll('select').forEach((x) => x.remove());
   for (let bar = 0; bar < bars; bar += GB) {
     const ch = DATA.chords[bar % DATA.chords.length], el = document.createElement('select'), i = Math.floor(bar / BPS), b = bar % BPS, n = Math.min(GB, bars - bar);
-    const opts = [['song', `${ch} chord (the song's)`]].concat(Object.keys(CHORD).filter((k) => k !== ch).map((k) => [k, `${k} chord`]),
+    const opts = [['heard', `${ch} bars: what the song plays here`], ['song', `${ch} chord (textbook)`]].concat(Object.keys(CHORD).filter((k) => k !== ch).map((k) => [k, `${k} chord`]),
       [['penta', 'Easy solo notes'], ['scale', 'All notes of the key'], ['tune', "The song's tune notes"], ['off', 'No guide']]);
     el.innerHTML = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); el.value = barGuide[bar];
     el.title = `Tuning guide for bars ${bar + 1}–${bar + n}`;
-    el.classList.toggle('own', barGuide[bar] !== 'song');
+    el.classList.toggle('own', barGuide[bar] !== 'heard');
     el.style.left = Math.round(KW + b * PB * CW + 2) + 'px'; el.style.top = sysY(i) + RUL + 1 + 'px'; el.style.width = Math.round(n * PB * CW - 3) + 'px'; el.style.height = GH - 2 + 'px';
-    el.onchange = () => { barGuide.fill(el.value, bar, bar + GB); el.classList.toggle('own', el.value !== 'song'); el.blur(); draw(); };
+    el.onchange = () => { barGuide.fill(el.value, bar, bar + GB); el.classList.toggle('own', el.value !== 'heard'); el.blur(); draw(); };
     stage.appendChild(el);
   }
 }
@@ -203,6 +201,11 @@ function draw() {
       ROWS.forEach((m, r) => {
         const pc = m % 12, bad = (CLASH[ch] || []).includes(pc);
         const good = gd === 'song' ? CHORD[ch].includes(pc) : gd === 'penta' ? PENTA.includes(pc) : gd === 'scale' ? !bad : gd === 'tune' ? TUNEPC[bar % DATA.bars].has(pc) : CHORD[gd] ? CHORD[gd].includes(pc) : false;
+        if (gd === 'heard') {                                              // measured: the stronger the song plays this note here, the greener the row
+          const v = DATA.heard[Math.floor(bar / 2) % DATA.heard.length][pc], al = Math.max(0, Math.min(1, (v - 0.3) / 0.6));
+          if (al > 0) { g.fillStyle = `rgba(58,122,92,${(al * 0.6).toFixed(3)})`; g.fillRect(x, gy + r * RH, PB * CW, RH); }
+          return;
+        }
         const c = gd === 'off' ? null : bad ? '#4a2830' : good ? '#2c4a3c' : null;
         if (c) { g.fillStyle = c; g.fillRect(x, gy + r * RH, PB * CW, RH); }
       });
@@ -483,7 +486,7 @@ $('load').onchange = (e) => {
   const k = e.target.value; e.target.value = ''; e.target.blur(); if (!k) return;
   begin(); sel.clear();
   if (k === 'online' && online) { if (online.bars !== bars) applyBars(online.bars); notes = online.notes.map((n) => n.slice()); } else notes = k === 'empty' ? [] : preset(k);
-  commit(); toast({ tune: "Loaded the song's own tune.", harmony: 'Loaded the harmony.', empty: 'Empty grid.', fixed1: "Loaded Claude's corrected version.", mine1: 'Loaded your melody as it was before the corrections.', online: 'Loaded your last online save.' }[k] + ' Undo brings your notes back.');
+  commit(); toast({ tune: "Loaded the song's own tune.", harmony: 'Loaded the harmony.', empty: 'Empty grid.', mine1: 'Loaded your own melody from 11 Dec.', online: 'Loaded your last online save.' }[k] + ' Undo brings your notes back.');
 };
 $('guidesel').onchange = (e) => { const k = e.target.value; e.target.value = ''; e.target.blur(); if (!k) return; barGuide.fill(k); placeSelects(); draw(); };
 

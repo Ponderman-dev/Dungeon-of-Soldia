@@ -430,3 +430,8 @@ The user wrote 16 bars in the studio (repeated to 32): each 4-bar phrase = a lon
 (they land with the bass); low, low, climbing, peak on E5, landing on A4. Problem found from the notes: 3 of the 4 long phrase-opening
 notes were off the chord (C#5 over Bm, B4 over A, C#5 over G). Corrected copy = same rhythm and shape, 8 notes moved ONE row.
 Both are in the studio's Load menu (`DATA.presets.mine1` / `fixed1` in melody-editor.html). Awaiting the user's verdict by ear.
+VERDICT on the corrected copy: "no it doesn't sound good". Removed. LESSON (measured after): the textbook chord rows are WRONG for
+this song. Per 2 bars, bass + low voice + tune really play: Bm bars = B, F#, A (NO D at all); A bars = A, E, C#, B; G bars = G, D, B
+AND a strong C# in the bass; last A bars = A, E, D, B. So the user's by-ear C#5 / A4 / B4 fitted and my D5 'fixes' did not.
+The studio's default guide is now `heard` (editor.json, from `heard()` in make-extensions.py): greener = the song plays that note more
+there. The chord guides stay as options ('textbook'). DO NOT 'correct' the user's notes to chord tones again; ask which bars feel off.

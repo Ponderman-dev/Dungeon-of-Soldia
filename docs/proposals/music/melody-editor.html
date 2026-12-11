@@ -98,7 +98,7 @@
       <tr><td>Double-click</td><td>delete (right-click too)</td></tr>
       <tr><td>Shift + click</td><td>add a note to the selection</td></tr>
       <tr><td>Shift + drag</td><td>select every note in a box</td></tr>
-      <tr><td>Click a bar number</td><td>play from that bar</td></tr>
+      <tr><td>Click a bar number</td><td>start playing from that bar</td></tr>
       <tr><td>Drag over bar numbers</td><td>loop only those bars</td></tr>
       <tr><td>Click a note name</td><td>hear that note</td></tr>
     </table></div>
@@ -330,7 +330,7 @@ const HINTS = {
   cell: '<b>Click</b> = new note · keep holding and pull right = longer · <b>Shift + drag</b> = select a box',
   note: '<b>Drag</b> = move · <b>Double-click</b> = delete · <b>Shift + click</b> = select more',
   edge: '<b>Drag</b> left or right = shorter or longer',
-  ruler: '<b>Click</b> = play from this bar · <b>Drag</b> across bars = loop only those bars',
+  ruler: '<b>Click</b> = start playing from this bar · <b>Drag</b> across bars = loop only those bars',
   key: '<b>Click</b> = hear this note',
   none: '<b>Space</b> = play / stop · <b>?</b> at the top right shows everything you can do',
 };
@@ -414,7 +414,7 @@ function drop() {
   if (d.mode === 'loop') {
     if (!d.moved) { playFrom = d.bar0 * PB; if (hasLoop && (playFrom < loopA || playFrom >= loopB)) setLoop(0, STEPS); }
     else { playFrom = loopA; toast(hasLoop ? `Looping bars ${loopA / PB + 1}–${loopB / PB}. Esc plays everything again.` : 'Playing the whole timeline'); }
-    buttons(); draw(); restart(); return;
+    buttons(); draw(); if (playing) restart(); else play(); return;   // pressing a bar number STARTS playing there (user), also when stopped
   }
   if (d.moved) commit(); else cancel();
   buttons();

@@ -365,28 +365,40 @@ function stormSprite(art) {
   return { parts, anims, height: R.length };
 }
 
-// ---- GHOST ----------------------------------------------------------------------------------------------------------
-// ONE part: pictures 0 rest, 1 / 2 the hem waved left / right, 3 mouth wide (its attack), 4 a last wisp.
-function ghost(art) {
+// ---- GHOSTS (Ghost, Banshee) ----------------------------------------------------------------------------------------
+// ONE part: pictures 0 rest, 1 / 2 the hem waved left / right, 3 mouth wide, 4 a last wisp.
+// opt: hem = first row of the hem, mouth = [rows, cols, colour] of the wide mouth, wisp = the last picture,
+// shooter = its attack clip starts as the shot leaves (the Banshee), wail = an ability id that gets a wind-up
+// (mouth wide, rising, shaking) and a release.
+function spook(art, opt) {
   const R = art.body.art.rows;
-  const wave = (d) => R.map((r, y) => (y < 13 ? r : d < 0 ? r.slice(1) + '.' : '.' + r.slice(0, -1)));
-  const howl = grid(R); for (const y of [8, 9, 10, 11]) for (const x of [7, 8, 9, 10]) howl[y][x] = '3';
-  const wisp = ['..00..', '.0110.', '011110', '013310', '011110', '.0110.', '..010.', '...0..'];
-  const parts = { body: blobPart(art.body.art.palette, [R, wave(-1), wave(1), howl.map((r) => r.join('')), wisp]) };
+  const wave = (d) => R.map((r, y) => (y < opt.hem ? r : d < 0 ? r.slice(1) + '.' : '.' + r.slice(0, -1)));
+  const howl = grid(R); for (const y of opt.mouth[0]) for (const x of opt.mouth[1]) howl[y][x] = opt.mouth[2];
+  const parts = { body: blobPart(art.body.art.palette, [R, wave(-1), wave(1), howl.map((r) => r.join('')), opt.wisp]) };
   const b = (picture, Y = 0, x = 0, turn = 0) => ({ Y, body: [turn, x, 0, picture] });
   const anims = {
     // It drifts up and down, its hem rippling.
     idle: { length: 1200, keys: flicker(1200, 150, (q) => b([0, 1, 0, 2][Math.round(q * 8) % 4], -1.5 * Math.sin(q * Math.PI * 2))) },
     walk: { length: 600, keys: flicker(600, 100, (q) => b([1, 0, 2, 0][Math.round(q * 6) % 4], -Math.sin(q * Math.PI * 2))) },
-    // It rises, then swoops down on its target with its mouth wide.
-    attack: { length: 460, hitAt: 280, keys: [[0, 'ease', b(0)], [140, 'easeOut', b(0, -3)], [200, 'easeIn', b(3, -2)], [280, 'ease', b(3, 2)], [380, 'ease', b(3, 0)], [460, 'ease', b(0)]] },
+    attack: opt.shooter
+      // A shriek: mouth wide as the shot leaves, then it settles.
+      ? { length: 420, keys: [[0, 'ease', b(3, -2)], [150, 'ease', b(3, -1, 0.5)], [260, 'ease', b(3, 0, -0.5)], [330, 'ease', b(0)], [420, 'ease', b(0)]] }
+      // It rises, then swoops down on its target with its mouth wide.
+      : { length: 460, hitAt: 280, keys: [[0, 'ease', b(0)], [140, 'easeOut', b(0, -3)], [200, 'easeIn', b(3, -2)], [280, 'ease', b(3, 2)], [380, 'ease', b(3, 0)], [460, 'ease', b(0)]] },
     hurt: { length: 240, keys: [[0, 'ease', REST], [50, 'ease', b(1, -1, 1.5)], [120, 'ease', b(2, -1, -1.5)], [240, 'ease', REST]] },
     stunned: { length: 1000, keys: [[0, 'ease', b(1, 1, 0, 6)], [500, 'ease', b(2, 1.5, 0, -6)], [1000, 'ease', b(1, 1, 0, 6)]] },
     // A last howl, then it rises and thins away to a wisp.
     death: { length: 640, keys: [[0, 'ease', b(3, 0)], [200, 'ease', b(3, -3)], [380, 'ease', b(1, -7)], [470, 'ease', b(4, -10)], [640, 'ease', b(4, -14)]] },
   };
+  if (opt.wail) {
+    // It rises with its mouth wide and holds there, shaking, until the wail goes off.
+    anims[`windup_${opt.wail}`] = { length: 1000, keys: [[0, 'ease', b(0)], [250, 'easeOut', b(3, -4)], ...Array.from({ length: 7 }, (_, i) => [400 + i * 100, 'linear', b(3, -4, i % 2 ? 0.8 : -0.8)])] };
+    anims[`release_${opt.wail}`] = { length: 500, keys: [[0, 'ease', b(3, -5)], [120, 'ease', b(3, -3, 1)], [240, 'ease', b(3, -2, -1)], [380, 'ease', b(0, -1)], [500, 'ease', b(0)]] };
+  }
   return { parts, anims, height: R.length };
 }
+const ghost = (art) => spook(art, { hem: 13, mouth: [[8, 9, 10, 11], [7, 8, 9, 10], '3'], wisp: ['..00..', '.0110.', '011110', '013310', '011110', '.0110.', '..010.', '...0..'] });
+const banshee = (art) => spook(art, { hem: 16, mouth: [[9, 10, 11, 12], [6, 7, 8, 9], '4'], shooter: true, wail: 'banshee_wail', wisp: ['..00..', '.0110.', '012210', '014410', '012210', '.0110.', '..010.', '...0..'] });
 
 // ---- IMP SWARMLING --------------------------------------------------------------------------------------------------
 // A tiny imp: body + head (hinged at the neck, body drawn on under it). It claws, so the attack is a little pounce.
@@ -464,7 +476,113 @@ function hound(art) {
   return { parts, anims, height: H };
 }
 
-const ENEMIES = { slime, bat, rat, spider, frostWisp, puffshroom, fireImp, beetle, stormSprite, ghost, spiderling, swarmling, boneRat, shadeWisp, mushling, hound };
+// ---- STONE GOLEM ----------------------------------------------------------------------------------------------------
+// Parts: body (head, chest, legs; the chest edge is drawn on under the arms; pictures: 1 = its core and eyes GLOW
+// white, 2 = sunk to its chest: a heap), armL, armR (hang from the shoulder). A BRUTE: heavy, no arms thrown up.
+// `release_golem_enrage` = its Enrage!: glowing, arms out, shaking.
+function golem(art) {
+  const { g, pal, ox, oy, H } = open(art);
+  const al = cut(g, (y, x) => x <= 4 && y >= 4 && y <= 15), ar = cut(g, (y, x) => x >= 15 && y >= 4 && y <= 15);
+  for (let y = 5; y <= 14; y++) { g[y][4] = '0'; g[y][15] = '0'; }
+  const glow = copy(g).map((r) => r.map((c) => (c === '4' ? 'a' : c)));
+  const heap = [...Array(8).fill(0).map(() => [...'.'.repeat(20)]), ...copy(g).slice(0, 11)];
+  const parts = { body: part(g, pal, ox, oy, [0, 0], [glow, heap]), armL: part(al, pal, ox, oy, [ox + 3, oy + 5.5]), armR: part(ar, pal, ox, oy, [ox + 17, oy + 5.5]) };
+  // arms: degrees each swings OUT from its side; by = the body's shift (the arms follow); picture of the body;
+  // drop = the arms alone fall this far (the heap picture is already drawn sunk, so the body itself does not shift)
+  const m = (l, r, by = 0, picture = 0, drop = 0) => ({ body: [0, 0, by, picture], armL: [l, 0, by + drop], armR: [-r, 0, by + drop] });
+  const anims = {
+    // It barely moves: a slow heave of the shoulders.
+    idle: { length: 2200, keys: [[0, 'ease', m(0, 0)], [1100, 'ease', m(3, 3, 0.6)], [2200, 'ease', m(0, 0)]] },
+    // A stomping walk: the arms swing a little, one then the other.
+    walk: { length: 560, keys: [[0, 'ease', m(5, -3)], [140, 'ease', m(1, 1, -1)], [280, 'ease', m(-3, 5)], [420, 'ease', m(1, 1, -1)], [560, 'ease', m(5, -3)]] },
+    // It heaves itself up, fists out, and drops its whole weight.
+    attack: { length: 600, hitAt: 390, keys: [[0, 'ease', m(0, 0)], [240, 'easeOut', m(18, 18, -2.5)], [390, 'easeIn', m(-4, -4, 1, 1)], [470, 'ease', m(2, 2, 0.5, 1)], [600, 'ease', m(0, 0)]] },
+    hurt: { length: 260, keys: [[0, 'ease', REST], [70, 'ease', m(7, 7, 1)], [260, 'ease', REST]] },
+    stunned: { length: 1200, keys: [[0, 'ease', m(-3, 6, 1)], [600, 'ease', m(6, -3, 1.5)], [1200, 'ease', m(-3, 6, 1)]] },
+    release_golem_enrage: { length: 800, keys: [[0, 'ease', m(0, 0, 0, 1)], [160, 'easeOut', m(24, 24, -1.5, 1)], ...Array.from({ length: 5 }, (_, i) => [260 + i * 80, 'linear', m(i % 2 ? 26 : 22, i % 2 ? 22 : 26, -1.5, 1)]), [800, 'ease', m(0, 0, 0, 0)]] },
+    // Its core flares, goes dark, and it comes apart: the body sinks into a heap and the arms drop beside it.
+    death: { length: 760, keys: [[0, 'ease', m(6, 6, -1, 1)], [220, 'ease', m(10, 10, -1, 1)], [300, 'ease', m(10, 10, 0, 0)], [520, 'easeIn', m(50, 50, 0, 2, 9)], [600, 'ease', m(64, 64, 0, 2, 11)], [760, 'ease', m(68, 68, 0, 2, 12)]] },
+  };
+  return { parts, anims, height: H };
+}
+
+// ---- CAVE WORM ------------------------------------------------------------------------------------------------------
+// Parts: head (the front end hanging down on the right, hinged at the top of the arch, root hidden under it), body
+// (the arch), mound (the dirt it comes out of: it stays put while the worm pushes out and pulls in).
+// A MINUS head angle swings the mouth OUT, plus tucks it in.
+function worm(art) {
+  const { g, pal, ox, oy, H } = open(art);
+  const mound = cut(g, (y, x) => y >= 9 && x <= 11 && '678'.includes(g[y][x]));
+  const headG = cut(g, (y, x) => x >= 13 && y >= 6);
+  for (const y of [4, 5]) for (let x = 15; x <= 19; x++) headG[y][x] = '3';
+  const parts = { head: part(headG, pal, ox, oy, [ox + 17.5, oy + 6]), body: part(g, pal, ox, oy, [0, 0]), mound: part(mound, pal, ox, oy, [0, 0]) };
+  const m = (turn, y = 0) => ({ head: [turn, 0, y], body: [0, 0, y] });
+  const anims = {
+    // It pushes out of its hole and sinks back, the head swaying.
+    idle: { length: 1600, keys: [[0, 'ease', m(0)], [400, 'ease', m(5, -0.6)], [800, 'ease', m(0, -1)], [1200, 'ease', m(-5, -0.6)], [1600, 'ease', m(0)]] },
+    walk: { length: 500, keys: [[0, 'ease', m(4, 0)], [125, 'ease', m(0, -1)], [250, 'ease', m(-4, 0)], [375, 'ease', m(0, -1)], [500, 'ease', m(4, 0)]] },
+    // It rears up, mouth tucked in, then strikes out and down.
+    attack: { length: 460, hitAt: 290, keys: [[0, 'ease', m(0)], [160, 'easeOut', m(14, -2.5)], [290, 'easeIn', m(-22, 1)], [460, 'ease', m(0)]] },
+    // It flinches back into its hole.
+    hurt: { length: 240, keys: [[0, 'ease', REST], [60, 'ease', m(12, 1.5)], [240, 'ease', REST]] },
+    stunned: { length: 1100, keys: [[0, 'ease', m(-10, 1)], [550, 'ease', m(-16, 1.5)], [1100, 'ease', m(-10, 1)]] },
+    // It rears up one last time and flops, the head hanging out limp.
+    death: { length: 640, keys: [[0, 'ease', m(10, -2)], [180, 'ease', m(16, -3)], [420, 'easeIn', m(-30, 1)], [500, 'ease', m(-24, 0.5)], [640, 'ease', m(-30, 1)]] },
+  };
+  return { parts, anims, height: H };
+}
+
+// ---- CRYSTAL SENTINEL -----------------------------------------------------------------------------------------------
+// Parts: shardL, shardR (the side crystals, roots hidden under the body), body (pictures: 1 = a glint runs over it,
+// 2 = broken off at the base: only its top stands in the rubble).
+function sentinel(art) {
+  const { g, pal, ox, oy, H } = open(art);
+  const sl = cut(g, (y, x) => x <= 3 && y >= 6 && y <= 13), sr = cut(g, (y, x) => x >= 12 && y >= 6 && y <= 13);
+  for (const y of [8, 9]) { sl[y][4] = '2'; sl[y][5] = '2'; sr[y][10] = '4'; sr[y][11] = '4'; }
+  const glint = copy(g); glint[3][7] = '3'; glint[10][6] = '3'; glint[11][6] = '3'; glint[13][7] = '3'; glint[14][6] = '3';
+  const broken = [...Array(8).fill(0).map(() => [...'.'.repeat(16)]), ...copy(g).slice(0, 10)];
+  const parts = { shardL: part(sl, pal, ox, oy, [ox + 3.5, oy + 9]), shardR: part(sr, pal, ox, oy, [ox + 12.5, oy + 9]), body: part(g, pal, ox, oy, [0, 0], [glint, broken]) };
+  // shards: [lift (minus = up), out (pixels away from the body), turn outward]; Y = the whole thing; picture of the body
+  const m = (l, r, Y = 0, picture = 0, by = 0) => ({ Y, body: [0, 0, by, picture], shardL: [-(l[2] || 0), -(l[1] || 0), l[0] + by], shardR: [r[2] || 0, r[1] || 0, r[0] + by] });
+  const anims = {
+    // The side crystals rise and sink in turn; now and then a glint runs over it.
+    idle: { length: 1800, keys: [[0, 'ease', m([0], [0])], [450, 'ease', m([-1], [1])], [800, 'ease', m([-0.3], [0.3], 0, 1)], [900, 'ease', m([0], [0])], [1350, 'ease', m([1], [-1])], [1800, 'ease', m([0], [0])]] },
+    walk: { length: 400, keys: [[0, 'ease', m([0.5], [0.5])], [100, 'ease', m([1], [1], -1.5)], [200, 'ease', m([-0.5], [-0.5])], [300, 'ease', m([1], [1], -1.5)], [400, 'ease', m([0.5], [0.5])]] },
+    // Both crystals lift, then it slams them down.
+    attack: { length: 500, hitAt: 320, keys: [[0, 'ease', m([0], [0])], [190, 'easeOut', m([-3.5, 0.5], [-3.5, 0.5], -1)], [320, 'easeIn', m([2], [2], 0.5, 1)], [500, 'ease', m([0], [0])]] },
+    hurt: { length: 240, keys: [[0, 'ease', REST], [60, 'ease', m([0, 1.5], [0, 1.5], 0, 1)], [240, 'ease', REST]] },
+    stunned: { length: 1100, keys: [[0, 'ease', m([1.5], [1])], [550, 'ease', m([1], [1.5])], [1100, 'ease', m([1.5], [1])]] },
+    // It flashes, then breaks off at the base: the top drops into the rubble, the side crystals fall away.
+    death: { length: 680, keys: [[0, 'ease', m([-1, 1], [-1, 1], 0, 1)], [200, 'ease', m([-2, 2], [-2, 2], -1, 1)], [440, 'easeIn', m([8, 4, 50], [8, 4, 50], 0, 2)], [520, 'ease', m([7.5, 4.5, 62], [7.5, 4.5, 62], 0, 2)], [680, 'ease', m([8, 5, 70], [8, 5, 70], 0, 2)]] },
+  };
+  return { parts, anims, height: H };
+}
+
+// ---- MIMIC ----------------------------------------------------------------------------------------------------------
+// The redrawn chest comes in two parts already: body (the box, lower teeth) and head (the LID, upper teeth). Added:
+// mouth = the dark inside with a tongue, fixed to the box and drawn first, so an open lid shows a mouth, not floor.
+function mimic(art) {
+  const body = JSON.parse(JSON.stringify(art.body)), head = JSON.parse(JSON.stringify(art.head));
+  const mouth = { x: 0, y: -10, w: 14, h: 6, anchor: [7, 6], art: { palette: ['0x1a1020', '0x7a2030', '0xc8403a'],
+    rows: ['00000000000000', '00000000000000', '00000111100000', '00001222210000', '00012222221000', '00012222221000'] } };
+  const parts = { mouth, body, head };
+  const m = (lidY, turn = 0, Y = 0) => ({ Y, head: [turn, 0, lidY] });
+  const anims = {
+    // It sits like a chest... and the lid peeks open now and then.
+    idle: { length: 2400, keys: [[0, 'ease', m(0)], [1500, 'ease', m(0)], [1600, 'ease', m(-2)], [1900, 'ease', m(-2)], [2000, 'ease', m(0)], [2400, 'ease', m(0)]] },
+    // It hops along, the lid flapping.
+    walk: { length: 360, keys: [[0, 'ease', m(0)], [90, 'easeOut', m(-1, 0, -2.5)], [180, 'easeIn', m(-3, 0, -1)], [270, 'ease', m(0.5)], [360, 'ease', m(0)]] },
+    // The lid flies wide open and CHOMPS shut.
+    attack: { length: 480, hitAt: 300, keys: [[0, 'ease', m(0)], [180, 'easeOut', m(-7, 0, -1)], [300, 'easeIn', m(1, 0, 0.5)], [380, 'ease', m(-1.5)], [480, 'ease', m(0)]] },
+    hurt: { length: 240, keys: [[0, 'ease', REST], [60, 'ease', m(-2.5, 7)], [240, 'ease', REST]] },
+    stunned: { length: 1000, keys: [[0, 'ease', m(-2, 8)], [500, 'ease', m(-2.5, -8)], [1000, 'ease', m(-2, 8)]] },
+    // The lid is thrown open, hangs, and drops back shut, crooked.
+    death: { length: 700, keys: [[0, 'ease', m(-3, -6)], [180, 'easeOut', m(-8, -14, -1)], [380, 'ease', m(-8, -12)], [520, 'easeIn', m(1, 9)], [580, 'ease', m(0, 6)], [700, 'ease', m(1, 9)]] },
+  };
+  return { parts, anims, height: 17 };
+}
+
+const ENEMIES = { slime, bat, rat, spider, frostWisp, puffshroom, fireImp, beetle, stormSprite, ghost, spiderling, swarmling, boneRat, shadeWisp, mushling, hound, golem, worm, banshee, sentinel, mimic };
 
 const art = JSON.parse(fs.readFileSync(ART, 'utf8'));
 const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));

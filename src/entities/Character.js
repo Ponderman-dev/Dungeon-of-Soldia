@@ -57,7 +57,7 @@ export default class Character extends Phaser.GameObjects.Container {
       this.add(image);
     }
 
-    this.setScale(def.drawScale ?? CHAR_SCALE); // bosses are drawn with finer pixels (drawScale 2)
+    this.setScale((def.drawScale ?? CHAR_SCALE) * (def.artScale ?? 1)); // bosses are drawn with finer pixels (drawScale 2); artScale: see battle/shared.js
     scene.add.existing(this);
     this.followPose = () => this.syncParts();
     this.homeScene = scene; // kept so destroy() can unhook even after Phaser clears this.scene

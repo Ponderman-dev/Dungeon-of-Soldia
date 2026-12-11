@@ -673,6 +673,11 @@ const ENEMIES = { slime, bat, rat, spider, frostWisp, puffshroom, fireImp, beetl
 // differently: the new art changes looks only. Change a number here on purpose, as a balance change.
 const OLD_WIDTH = { slime: 16, goblin: 13, bat: 17, rat: 19, spider: 24, orcBrute: 23, puffshroom: 20, beetle: 22, stormSprite: 19, ghost: 16, mimic: 28, boneRat: 16, shaman: 12, golem: 19, hound: 17, worm: 14, acolyte: 14, goblinArcher: 13, ice_knight: 18 };
 
+// OLD HEIGHT (user, session 67: 'now all the characters are bigger', then 'try no 1' = shrink all back): how tall
+// each enemy's OLD picture stood (sprite pixels, without the weapon). `artScale` = old / new is written from it, and
+// the scene draws the enemy that much smaller (or bigger), so everyone stands as tall as before the redraw.
+const OLD_HEIGHT = {slime: 9.0, goblin: 13.0, bat: 7.0, rat: 8.0, skeletonArcher: 17.0, spider: 10.0, bandit: 14.0, fireImp: 13.0, orcBrute: 23.0, frostWisp: 14.0, puffshroom: 13.0, beetle: 10.0, stormSprite: 10.0, cultist: 22.0, ghost: 14.0, war_drum: 20.0, egg_sac: 13.0, spiderling: 10.0, phylactery: 20.0, risen_skeleton: 14.0, mimic: 21.0, swarmling: 9.0, boneRat: 6.0, shadeWisp: 11.0, mushling: 9.0, sapper: 12.0, shaman: 14.0, shieldbearer: 18.0, golem: 20.0, hound: 11.0, worm: 16.0, acolyte: 19.0, blinkimp: 12.0, banshee: 19.0, sentinel: 19.0, goblinArcher: 13.0, ice_knight: 21.0, powder_bandit: 22.0};
+
 const art = JSON.parse(fs.readFileSync(ART, 'utf8'));
 const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(ENEMIES);
@@ -682,7 +687,11 @@ for (const id of ids) {
   for (const p of Object.values(parts)) delete p.idle; // (the old built-in bob: the idle clip does it now)
   def.parts = parts;
   if (OLD_WIDTH[id]) def.bodyWidth = OLD_WIDTH[id];
-  def.height = height; // how tall it STANDS (the health bar sits on this), not how high its tallest picture goes
+  def.height = height;
+  // (a one-part blob: its box holds its tallest picture, so its standing height is `height`)
+  const top = Object.keys(parts).length === 1 ? height : -Math.min(...Object.entries(parts).filter(([name]) => name !== 'weapon' && name !== 'mouth').map(([, q]) => q.y - q.h / 2));
+  const shrink = Math.round((OLD_HEIGHT[id] / top) * 1000) / 1000;
+  if (OLD_HEIGHT[id] && shrink !== 1) def.artScale = shrink; else delete def.artScale; // how tall it STANDS (the health bar sits on this), not how high its tallest picture goes
   def.anims = Object.fromEntries(Object.entries(anims).map(([clip, c]) => [clip, build(parts, c)]));
   console.log(id, Object.keys(parts).join(' '), '|', Object.keys(def.anims).join(' '));
 }

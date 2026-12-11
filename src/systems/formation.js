@@ -37,7 +37,7 @@ export function enemySpots(units, { width, y, perRow = 5, rowGap = 70, spread = 
 function rowGapFor(row, minGap, { rowRoom = 0, eliteRowRoom = rowRoom, maxGap = Infinity }) {
   const need = Math.max(0, ...row.map((u) => {
     const def = u.def || u;
-    return (def.height || 0) * (def.drawScale ?? 3) + (u.elite ? eliteRowRoom : rowRoom);
+    return (def.height || 0) * (def.drawScale ?? 3) * (def.artScale ?? 1) + (u.elite ? eliteRowRoom : rowRoom);
   }));
   return Math.min(maxGap, Math.max(minGap, need));
 }

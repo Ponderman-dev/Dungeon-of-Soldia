@@ -422,3 +422,4 @@ change is kept as a draft in the browser (`soldia_melody_rb10_draft`) so a reloa
   thicker lines every 4 bars (a chord); the hint bar says what the mouse will do; '?' = help window.
 - User rules kept: NO hover ghost note, a new note is ALWAYS 2 squares, one guide box on every bar.
 To read the user's melody: `db_get music/melody_rb10` (notes = [step, len, midi], 3 steps a bar).
+Guide boxes: ONE per chord = per 4 bars (user: 'make it one whole bar on tuning back', 'one tuning'); a box per 3 squares was too small.

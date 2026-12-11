@@ -424,3 +424,9 @@ change is kept as a draft in the browser (`soldia_melody_rb10_draft`) so a reloa
 To read the user's melody: `db_get music/melody_rb10` (notes = [step, len, midi], 3 steps a bar).
 Guide boxes: ONE per chord = per 4 bars (user: 'make it one whole bar on tuning back', 'one tuning'); a box per 3 squares was too small.
 Click a bar number = START playing from that bar, also when stopped (user).
+
+### Round 20: the user's first own melody (11 Dec) + Claude's corrected copy
+The user wrote 16 bars in the studio (repeated to 32): each 4-bar phrase = a long note, a short one, a breath, three 2-square notes
+(they land with the bass); low, low, climbing, peak on E5, landing on A4. Problem found from the notes: 3 of the 4 long phrase-opening
+notes were off the chord (C#5 over Bm, B4 over A, C#5 over G). Corrected copy = same rhythm and shape, 8 notes moved ONE row.
+Both are in the studio's Load menu (`DATA.presets.mine1` / `fixed1` in melody-editor.html). Awaiting the user's verdict by ear.

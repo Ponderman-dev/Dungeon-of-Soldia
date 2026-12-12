@@ -48,3 +48,8 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   enemy-anims.mjs swaps in new head / body rows (the proposal file is untouched): skeleton skull 14 -> 12 wide and ribs / legs
   10 -> 8; Goblin, Goblin Archer and Shaman head 18x11 -> 14x9 (same face) and one body row less; Orc Brute `artScale` 1.2
   (`SIZE` table). Rule sizes unchanged (all still under a hero's width, or pinned by `bodyWidth`).
+- **PIXEL PERFECT SIZES (session 67, user: 'will they be pixel perfect?' -> 'do the mix, start with the snap')**: a part-way
+  `artScale` drew uneven pixels (2 wide here, 3 wide there). Now `systems/drawZoom.js` (used by `charScale()`, `Character`,
+  `formation.js`) rounds drawScale x artScale to a whole number, at least 2, and enemy-anims.mjs only writes artScale 0.667
+  (2x), none (3x) or 1.333 (4x): the nearest to the old height for creatures, 3x for humanoids, 4x Orc Brute / Mimic / Cave
+  Worm. Fodder shrunk to drawScale 2 stay at 2x (never 1x). NEXT in the mix: redraw the in-between ones that look wrong.

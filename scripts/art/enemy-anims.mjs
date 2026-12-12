@@ -709,7 +709,7 @@ const OLD_HEIGHT = {slime: 9.0, goblin: 13.0, bat: 7.0, rat: 8.0, skeletonArcher
 const FULL_SIZE = ['goblin', 'goblinArcher', 'bandit', 'orcBrute', 'skeletonArcher', 'risen_skeleton', 'cultist', 'sapper', 'shaman', 'shieldbearer', 'acolyte', 'blinkimp', 'ice_knight'];
 
 // ...and the Orc Brute is drawn BIGGER than its picture (user: 'the goblin brute to make it look bigger').
-const SIZE = { orcBrute: 1.2 };
+const SIZE = { orcBrute: 1.333 };
 
 const art = JSON.parse(fs.readFileSync(ART, 'utf8'));
 const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
@@ -724,8 +724,11 @@ for (const id of ids) {
   // (a one-part blob: its box holds its tallest picture, so its standing height is `height`)
   const top = Object.keys(parts).length === 1 ? height : -Math.min(...Object.entries(parts).filter(([name]) => name !== 'weapon' && name !== 'mouth').map(([, q]) => q.y - q.h / 2));
   const shrink = Math.round((OLD_HEIGHT[id] / top) * 1000) / 1000;
-  const scale = SIZE[id] ? SIZE[id] : FULL_SIZE.includes(id) ? Math.min(1, Math.round(((1 + shrink) / 2) * 1000) / 1000) : shrink;
-  if (OLD_HEIGHT[id] && scale !== 1) def.artScale = scale; else delete def.artScale; // how tall it STANDS (the health bar sits on this), not how high its tallest picture goes
+  // PIXEL PERFECT (user: 'will they be pixel perfect?' -> snap): the wanted size is snapped to a whole zoom, 2x / 3x / 4x
+  // of the picture (artScale 0.667 / 1 / 1.333; `drawZoom()` rounds again for fodder and elites). Humanoids: 3x.
+  const want = SIZE[id] ? SIZE[id] : FULL_SIZE.includes(id) ? 1 : shrink;
+  const scale = OLD_HEIGHT[id] || SIZE[id] ? [0.667, 1, 1.333].reduce((best, z) => (Math.abs(z - want) < Math.abs(best - want) ? z : best)) : 1;
+  if (scale !== 1) def.artScale = scale; else delete def.artScale;
   def.anims = Object.fromEntries(Object.entries(anims).map(([clip, c]) => [clip, build(parts, c)]));
   console.log(id, Object.keys(parts).join(' '), '|', Object.keys(def.anims).join(' '));
 }

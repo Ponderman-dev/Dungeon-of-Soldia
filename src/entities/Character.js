@@ -1,3 +1,4 @@
+import { drawZoom } from '../systems/drawZoom.js';
 import Phaser from 'phaser';
 import { CHAR_SCALE, SHOOT_MOTION, BLESS_MOTION } from '../config.js';
 import { partArt, artSize, partAnchor, artPixels, mixColor, artKey } from '../systems/pixelArt.js';
@@ -38,7 +39,7 @@ export default class Character extends Phaser.GameObjects.Container {
 
     this.buildParts(def);
 
-    this.setScale((def.drawScale ?? CHAR_SCALE) * (def.artScale ?? 1)); // bosses are drawn with finer pixels (drawScale 2); artScale: see battle/shared.js
+    this.setScale(drawZoom(def, CHAR_SCALE)); // bosses are drawn with finer pixels (drawScale 2); artScale: see battle/shared.js
     scene.add.existing(this);
     this.followPose = () => this.syncParts();
     this.homeScene = scene; // kept so destroy() can unhook even after Phaser clears this.scene
@@ -82,7 +83,7 @@ export default class Character extends Phaser.GameObjects.Container {
     this.anims = def.anims || {};
     this.action = null;
     this.buildParts(def);
-    const size = (def.drawScale ?? CHAR_SCALE) * (def.artScale ?? 1);
+    const size = drawZoom(def, CHAR_SCALE);
     this.setScale(size * looks * weaponDir(def), size);
     this.syncParts();
   }

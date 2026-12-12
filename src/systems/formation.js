@@ -1,3 +1,4 @@
+import { drawZoom } from './drawZoom.js';
 // Where enemies stand at the start of a fight (no Phaser). Up to `perRow` enemies stand in one row at y, like
 // before. More enemies stand in several rows `rowGap` apart around y: melee fighters in the front rows
 // (closest to the heroes), ranged ones at the back. Returns one { x, y } per unit, in the units' order.
@@ -37,7 +38,7 @@ export function enemySpots(units, { width, y, perRow = 5, rowGap = 70, spread = 
 function rowGapFor(row, minGap, { rowRoom = 0, eliteRowRoom = rowRoom, maxGap = Infinity }) {
   const need = Math.max(0, ...row.map((u) => {
     const def = u.def || u;
-    return (def.height || 0) * (def.drawScale ?? 3) * (def.artScale ?? 1) + (u.elite ? eliteRowRoom : rowRoom);
+    return (def.height || 0) * drawZoom(def) + (u.elite ? eliteRowRoom : rowRoom);
   }));
   return Math.min(maxGap, Math.max(minGap, need));
 }

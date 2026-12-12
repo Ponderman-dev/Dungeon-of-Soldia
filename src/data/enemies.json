@@ -492,7 +492,7 @@
       }
     },
     "bodyWidth": 16,
-    "artScale": 0.692
+    "artScale": 0.667
   },
   "goblin": {
     "name": "Goblin",
@@ -1409,8 +1409,7 @@
         }
       }
     },
-    "bodyWidth": 13,
-    "artScale": 0.934
+    "bodyWidth": 13
   },
   "bat": {
     "name": "Bat",
@@ -2243,7 +2242,7 @@
       }
     },
     "bodyWidth": 17,
-    "artScale": 0.636
+    "artScale": 0.667
   },
   "rat": {
     "name": "Cave Rat",
@@ -2984,7 +2983,7 @@
       }
     },
     "bodyWidth": 19,
-    "artScale": 0.8
+    "artScale": 0.667
   },
   "skeletonArcher": {
     "name": "Skeleton Archer",
@@ -3830,8 +3829,7 @@
           }
         }
       }
-    },
-    "artScale": 0.905
+    }
   },
   "spider": {
     "name": "Giant Spider",
@@ -6525,7 +6523,7 @@
       }
     },
     "bodyWidth": 24,
-    "artScale": 0.588
+    "artScale": 0.667
   },
   "bandit": {
     "name": "Bandit",
@@ -7465,8 +7463,7 @@
           }
         }
       }
-    },
-    "artScale": 0.818
+    }
   },
   "fireImp": {
     "name": "Fire Imp",
@@ -8618,7 +8615,7 @@
         }
       }
     },
-    "artScale": 0.813
+    "artScale": 0.667
   },
   "orcBrute": {
     "name": "Orc Brute",
@@ -9589,7 +9586,7 @@
       }
     },
     "bodyWidth": 23,
-    "artScale": 1.2
+    "artScale": 1.333
   },
   "frostWisp": {
     "name": "Frost Wisp",
@@ -10165,7 +10162,7 @@
         }
       }
     },
-    "artScale": 0.824
+    "artScale": 0.667
   },
   "puffshroom": {
     "name": "Puffshroom",
@@ -10662,7 +10659,7 @@
       }
     },
     "bodyWidth": 20,
-    "artScale": 0.813
+    "artScale": 0.667
   },
   "beetle": {
     "name": "Armored Beetle",
@@ -11280,7 +11277,7 @@
       }
     },
     "bodyWidth": 22,
-    "artScale": 0.714
+    "artScale": 0.667
   },
   "stormSprite": {
     "name": "Storm Sprite",
@@ -12872,8 +12869,7 @@
         }
       }
     },
-    "bodyWidth": 16,
-    "artScale": 0.875
+    "bodyWidth": 16
   },
   "war_drum": {
     "name": "War Drum",
@@ -14938,7 +14934,7 @@
         }
       }
     },
-    "artScale": 0.769
+    "artScale": 0.667
   },
   "phylactery": {
     "name": "Phylactery",
@@ -15930,8 +15926,7 @@
           }
         }
       }
-    },
-    "artScale": 0.869
+    }
   },
   "grukk": {
     "name": "Grukk the War Drum",
@@ -43687,7 +43682,7 @@
       }
     },
     "bodyWidth": 28,
-    "artScale": 1.235
+    "artScale": 1.333
   },
   "swarmling": {
     "name": "Imp Swarmling",
@@ -44276,7 +44271,7 @@
         }
       }
     },
-    "artScale": 0.818
+    "artScale": 0.667
   },
   "boneRat": {
     "name": "Bone Rat",
@@ -45094,7 +45089,7 @@
       }
     },
     "bodyWidth": 16,
-    "artScale": 0.6
+    "artScale": 0.667
   },
   "shadeWisp": {
     "name": "Shade Wisp",
@@ -45670,7 +45665,7 @@
         }
       }
     },
-    "artScale": 0.611
+    "artScale": 0.667
   },
   "mushling": {
     "name": "Mushling",
@@ -46154,7 +46149,7 @@
         }
       }
     },
-    "artScale": 0.818
+    "artScale": 0.667
   },
   "sapper": {
     "name": "Kobold Sapper",
@@ -46931,8 +46926,7 @@
           }
         }
       }
-    },
-    "artScale": 0.9
+    }
   },
   "shaman": {
     "name": "Goblin Shaman",
@@ -47948,8 +47942,7 @@
         }
       }
     },
-    "bodyWidth": 12,
-    "artScale": 0.889
+    "bodyWidth": 12
   },
   "shieldbearer": {
     "name": "Shieldbearer",
@@ -48887,8 +48880,7 @@
           }
         }
       }
-    },
-    "artScale": 0.95
+    }
   },
   "golem": {
     "name": "Stone Golem",
@@ -50177,8 +50169,7 @@
         }
       }
     },
-    "bodyWidth": 19,
-    "artScale": 1.053
+    "bodyWidth": 19
   },
   "hound": {
     "name": "Lava Hound",
@@ -51291,7 +51282,7 @@
       }
     },
     "bodyWidth": 17,
-    "artScale": 0.786
+    "artScale": 0.667
   },
   "worm": {
     "name": "Cave Worm",
@@ -51897,7 +51888,7 @@
       }
     },
     "bodyWidth": 14,
-    "artScale": 1.231
+    "artScale": 1.333
   },
   "acolyte": {
     "name": "Bone Acolyte",
@@ -52272,8 +52263,7 @@
         }
       }
     },
-    "bodyWidth": 14,
-    "artScale": 0.975
+    "bodyWidth": 14
   },
   "blinkimp": {
     "name": "Blink Imp",
@@ -52898,8 +52888,7 @@
           }
         }
       }
-    },
-    "artScale": 0.9
+    }
   },
   "banshee": {
     "name": "Banshee",
@@ -53776,8 +53765,7 @@
           }
         }
       }
-    },
-    "artScale": 0.905
+    }
   },
   "sentinel": {
     "name": "Crystal Sentinel",
@@ -54618,8 +54606,7 @@
           }
         }
       }
-    },
-    "artScale": 1.056
+    }
   },
   "goblinArcher": {
     "name": "Goblin Archer",
@@ -55469,8 +55456,7 @@
         }
       }
     },
-    "bodyWidth": 13,
-    "artScale": 0.934
+    "bodyWidth": 13
   },
   "ice_knight": {
     "name": "Ice Spirit Knight",

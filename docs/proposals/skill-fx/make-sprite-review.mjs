@@ -14,8 +14,8 @@ const hero = (Array.isArray(heroes) ? heroes : Object.values(heroes.heroes || he
 const slim = (d) => ({ name: d.name, drawScale: d.drawScale, artScale: d.artScale, tier: d.tier,
   parts: Object.values(d.parts).map((p) => ({ x: p.x, y: p.y, w: p.w, h: p.h, art: p.art })) });
 const GROUPS = [
-  ['Human-shaped (half way between old and new size)', ['goblin', 'goblinArcher', 'bandit', 'orcBrute', 'skeletonArcher', 'risen_skeleton', 'cultist', 'sapper', 'shaman', 'shieldbearer', 'acolyte', 'blinkimp', 'ice_knight']],
-  ['Creatures (drawn at their old height)', ['slime', 'bat', 'rat', 'spider', 'spiderling', 'fireImp', 'swarmling', 'frostWisp', 'shadeWisp', 'stormSprite', 'ghost', 'banshee', 'puffshroom', 'mushling', 'beetle', 'boneRat', 'hound', 'golem', 'worm', 'sentinel', 'mimic']],
+  ['Human-shaped (3x, Orc Brute 4x)', ['goblin', 'goblinArcher', 'bandit', 'orcBrute', 'skeletonArcher', 'risen_skeleton', 'cultist', 'sapper', 'shaman', 'shieldbearer', 'acolyte', 'blinkimp', 'ice_knight']],
+  ['Creatures (snapped to 2x, 3x or 4x)', ['slime', 'bat', 'rat', 'spider', 'spiderling', 'fireImp', 'swarmling', 'frostWisp', 'shadeWisp', 'stormSprite', 'ghost', 'banshee', 'puffshroom', 'mushling', 'beetle', 'boneRat', 'hound', 'golem', 'worm', 'sentinel', 'mimic']],
 ];
 const data = { hero: slim(hero), groups: GROUPS.map(([title, ids]) => ({ title, rows: ids.map((id) => ({ id, old: slim(old[id]), now: slim(now[id]) })) })) };
 const html = `<!DOCTYPE html>
@@ -41,9 +41,10 @@ const html = `<!DOCTYPE html>
 </main>
 <script>
 const DATA = ${JSON.stringify(data)};
-const H = 84;
+const H = 100;
+const zoom = (def) => (def.artScale ? Math.max(2, Math.round((def.drawScale ?? 3) * def.artScale)) : def.drawScale ?? 3); // = systems/drawZoom.js
 function draw(def) {
-  const s = (def.drawScale ?? 3) * (def.artScale ?? 1);
+  const s = zoom(def);
   let x0 = 1e9, x1 = -1e9, y0 = 1e9;
   for (const p of def.parts) { x0 = Math.min(x0, p.x - p.w / 2); x1 = Math.max(x1, p.x + p.w / 2); y0 = Math.min(y0, p.y - p.h / 2); }
   x0 = Math.floor(x0); x1 = Math.ceil(x1); y0 = Math.floor(y0);
@@ -57,7 +58,7 @@ function draw(def) {
   return cv;
 }
 const cell = (def, label) => { const d = document.createElement('div'); d.className = 'cell'; d.appendChild(draw(def)); const t = document.createElement('small'); t.textContent = label; d.appendChild(t); return d; };
-const tall = (def) => Math.round(-Math.min(...def.parts.map((p) => p.y - p.h / 2)) * (def.drawScale ?? 3) * (def.artScale ?? 1));
+const tall = (def) => Math.round(-Math.min(...def.parts.map((p) => p.y - p.h / 2)) * zoom(def));
 const list = document.getElementById('list');
 for (const g of DATA.groups) {
   const h = document.createElement('h2'); h.textContent = g.title; list.appendChild(h);

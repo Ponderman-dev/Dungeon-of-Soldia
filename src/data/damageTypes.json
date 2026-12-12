@@ -26,5 +26,11 @@
   "holy": {
     "category": "magical",
     "color": "#fff2a0"
+  },
+  "poison": {
+    "_about": "Poison's own type (user): NOT an element. Magical (Resist cuts it) but never part of the element-mixing penalty, no enemy is weak / resistant to it by name, dark items do not count it. element: false = left out of element lists (Crystal Sentinel's adapt).",
+    "category": "magical",
+    "color": "#3fae6a",
+    "element": false
   }
 }

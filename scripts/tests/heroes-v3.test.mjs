@@ -269,7 +269,17 @@ const raise = (s, n, k = 1) => { for (let i = 0; i < k; i++) s.spawnMinion(n, { 
   const d1 = hits(cast(s, a, 'attack'), a).find((e) => e.skill).result.amount;
   ok(`...+${DC.soulBonusPercent}% per Soul, and spends them`, Math.abs(d1 / d0 - (1 + 5 * DC.soulBonusPercent / 100)) < 0.05 && a.souls === 0, `${d0} -> ${d1}`); }
 { const { s, es, a } = mk(['necromancer'], ['goblin']); s.minions = []; s.focusUid = es[0].uid; es[0].hp = 1; const n0 = s.minions.length; cast(s, a, 'attack');
-  ok('...a kill raises a skeleton', s.minions.length === n0 + 1); }
+  ok('...a kill raises a skeleton', s.minions.length === n0 + 1);
+  const sk = s.minions[s.minions.length - 1]; ok('...where the enemy died, not next to him', !DC.onKill.atVictim || (Math.abs(sk.x - es[0].x) < 2 && Math.abs(sk.y - es[0].y) < 2), `${sk.x},${sk.y} vs ${es[0].x},${es[0].y}`); }
+{ const { s, es, a } = mk(['necromancer'], ['goblin']); s.minions = []; s.focusUid = es[0].uid; es[0].hp = es[0].maxHp = 1e6; cast(s, a, 'attack'); const n0 = s.minions.filter((m) => m.holderUid === a.uid).length;
+  ok('...a survivor is marked', !!es[0].raiseMark && es[0].raiseMark.remaining === DC.onKill.withinMs);
+  es[0].hp = 0; s.killUnit(es[0], []);
+  ok(`...dying within ${DC.onKill.withinMs / 1000}s of the hit raises a skeleton too, once`, s.minions.filter((m) => m.holderUid === a.uid).length === n0 + 1); }
+{ const { s, es, a } = mk(['necromancer'], ['goblin']); s.minions = []; s.focusUid = es[0].uid; es[0].hp = es[0].maxHp = 1e6; cast(s, a, 'attack');
+  for (const u of [...s.heroes, ...es]) u.timer = -1e12; a.def = { ...a.def, spawner: null, passive: { ...a.def.passive, spawner: null } };
+  for (let t = 0; t < DC.onKill.withinMs + 100; t += 50) s.update(50);
+  const n0 = s.minions.length; es[0].hp = 0; s.killUnit(es[0], []);
+  ok('...not after the time has passed', !es[0].raiseMark && s.minions.length === n0, `${n0} -> ${s.minions.length}`); }
 { const { s, h, a } = mk(['necromancer', 'knight']); s.refreshStats(); s.minions = []; raise(s, a, 3);
   cast(s, a, 'support'); const sh = h[1].statuses.find((x) => x.type === 'shield');
   ok(`Bone Sacrifice: all his skeletons die, every hero gets ${BS.basePercent}% + ${BS.perMinionPercent}% per skeleton as a shield`, s.minions.filter((m) => m.holderUid === a.uid).length === 0 && sh && Math.abs(sh.amount - h[1].maxHp * (BS.basePercent + 3 * BS.perMinionPercent) / 100) <= 1, sh && sh.amount);

@@ -374,6 +374,10 @@ export default class BattleState {
       if (!target.xpless) this.awardXp(target, events);
       if (!target.def.object) this.soulLanternKill(events);
       this.onKill(killer, target, events, lastStatuses);
+      if (target.raiseMark && !target.raised) { // died soon after a Death Coil: its Necromancer raises a skeleton here
+        const by = this.heroes.find((h) => h.uid === target.raiseMark.heroUid);
+        if (by && by.alive) this.raiseOnKill(by, target, target.raiseMark.onKill, events);
+      }
       for (const spec of [].concat(target.def.onDeath || [])) this.deathBurst(target, spec, events); // a list: a Toxic elite Puffshroom has two
       if (target.elite) this.eliteDeath(target, events); // Explosive bursts, Splitting falls apart (elites.js)
       this.acolyteRaise(target, events); // a Bone Acolyte nearby raises it (bosses.js)

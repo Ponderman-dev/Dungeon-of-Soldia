@@ -218,6 +218,7 @@ export const statusesMethods = {
         unit.regenAcc += gain;
       }
       this.tickDots(unit, dt, events);
+      if (unit.raiseMark && (unit.raiseMark.remaining -= dt) <= 0) unit.raiseMark = null; // Death Coil's mark ran out
       if (!unit.alive) continue;
       const burnsEnded = [];
       for (const status of [...unit.statuses]) {
@@ -248,10 +249,14 @@ export const statusesMethods = {
     for (const type of Object.keys(unit.dotClocks)) {
       const stacks = unit.statuses.filter((s) => s.type === type);
       if (!stacks.length) {
+        if (unit.dotCarry) delete unit.dotCarry[type];
         delete unit.dotClocks[type]; // last stack gone: the next one starts a fresh clock
         continue;
       }
       const tickMs = (this.statusDefs[type] && this.statusDefs[type].tickMs) || 1000;
+      // FAST TICKS (bleed, poison: `perMs`): the stack damage is per perMs, dealt in small ticks; fractions carry over to
+      // the next tick so nothing is lost or gained (at least 1 damage per perMs, as before).
+      const perMs = this.statusDefs[type] && this.statusDefs[type].perMs, part = perMs ? tickMs / perMs : 1;
       unit.dotClocks[type] += dt;
       while (unit.dotClocks[type] >= tickMs && unit.alive) {
         unit.dotClocks[type] -= tickMs;
@@ -267,7 +272,14 @@ export const statusesMethods = {
         const mult = (s) => { if (!mults.has(s.sourceUid)) mults.set(s.sourceUid, unit.side === 'enemy' ? share(this.heroes.find((x) => x.uid === s.sourceUid)) : 1); return mults.get(s.sourceUid); };
         const total = stacks.reduce((sum, s) => sum + s.damage * mult(s), 0);
         const { damageType, ignoresArmor } = stacks[0];
-        const amount = computeDotDamage(unit, total, damageType, this.rules, this.damageTypes, { ignoresArmor });
+        let amount;
+        if (perMs) {
+          const carry = (unit.dotCarry ||= {});
+          carry[type] = (carry[type] || 0) + Math.max(1, computeDotDamage(unit, total, damageType, this.rules, this.damageTypes, { ignoresArmor, exact: true })) * part;
+          amount = Math.floor(carry[type] + 1e-9);
+          carry[type] -= amount;
+          if (amount < 1) continue; // too small to show yet: it is added to the next tick
+        } else amount = computeDotDamage(unit, total, damageType, this.rules, this.damageTypes, { ignoresArmor });
         const d = this.dealDamage(unit, amount, events);
         const shares = {}; // who put the stacks on, as parts of the tick (run stats)
         for (const st of stacks) if (st.sourceUid != null && total > 0) shares[st.sourceUid] = (shares[st.sourceUid] || 0) + (st.damage * mult(st)) / total;

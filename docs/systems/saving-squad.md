@@ -106,9 +106,17 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   nothing (the screen edge used to hide the overflow).
 - **HEAD TILES (session 54, user: 'Begin descent should match the camp / random buttons', 'for the slide just show the
   characters' heads'; picked B of a row / grid trial):** the hero picker is a GRID of small head tiles (`SQUAD_VIEW.grid`:
-  60 x 62, rows of `cols` 5, gap 10, `headScale` 5): each tile is a Character made of only the hero's `head` part, its
+  60 x 62, rows of `cols` 5, gap 10, `headScale` 4, was 5: user, the faces were "too full", spilling over the frame): each tile is a Character made of only the hero's `head` part, its
   middle on the tile's middle, STILL (user: 'don't make them bounce': no idle motion); check mark in the top right corner, NEW tag at the foot; the '?' tile = the grey head + a
   gold '?' (its goal is on the card a tap opens; the two goal lines are gone). All 10 heroes fit (2 rows), so nothing
   scrolls any more (the swipe / arrow tabs / scroll bar code stays for a row wider than the screen). A new player sees one
   centred row (3 + '?') and 'n more heroes to find'. BEGIN DESCENT is as wide as CAMP + RANDOM (`SIDE` margins).
 - HERO CARD BUTTON (user, 2026-12-06): CHOOSE / SEND BACK is 76px tall like the reward screen's confirm button (was 48); the X stays 32px.
+
+- **'NEW HERO' REVEAL (user's pick: full-screen, on the squad screen):** `src/scenes/squad/unlockReveal.js` (mixed into SquadScene; numbers = its `REVEAL`).
+  When the squad screen opens with a hero EARNED since the last visit (round 2 = the user's order): screen dims, 'NEW HERO UNLOCKED!' pops up
+  big in the MIDDLE, then moves up and shrinks; the hero's dark shape WALKS IN from a side under a gold '?', trembles, white flash into colour +
+  CONFETTI (coloured bits fly up and rain down) and a PIXEL SUNBURST (round 3: 24 thin beams in 4px blocks on a small canvas, repainted in steps, fading in bands toward the screen edges, dimmer in the rows behind the words: `behindText`; `REVEAL.burst`), name + role, TAP TO CONTINUE (several new heroes play one after another;
+  from the camp it waits for the walk-in). Which heroes: `progress.js unlockReveals` (requirement really met, still NEW, not in the saved
+  `revealed` list; the test 'unlock every hero' toggle never plays it). The NEW tag on the tile is unchanged. While it shows it is `this.panel`
+  (every button waits). TEST menu 'hero unlock' (DebugScene) plays it for a random hero on the squad screen, nothing saved. Tests: `progress.test.mjs`.

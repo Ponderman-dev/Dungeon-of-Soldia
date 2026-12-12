@@ -55,3 +55,4 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   Worm. Fodder shrunk to drawScale 2 stay at 2x (never 1x). NEXT in the mix: redraw the in-between ones that look wrong.
 - (session 67, after the snap) Orc Brute head 14x13 -> 12x11 ('head is too big now' at 4x, `ORC` in enemy-anims.mjs); Lava Hound
   back to 3x ('too small now', `SIZE`).
+- ONE HAND ON THE WEAPON (user: heroes 'seem to have multiple hands on their side'): a hero's weapon picture carries its own hand on the grip, so the BODY must have NO arm / hand on the weapon side (the hand travels with the swing). Erased from Knight, Berserker, Rogue, Archer and Warden (`bard`) bodies, in `heroes.json` AND the source `docs/proposals/art-redraw/cohesion-parts.json`; the other 5 already had none. The other-side arm stays. Keep this rule for new heroes / looks.

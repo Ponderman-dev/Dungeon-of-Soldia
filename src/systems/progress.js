@@ -13,6 +13,7 @@ export function emptyProgress() {
     gems: 0, // Shop currency (paid packs later)
     looks: [], // looks bought in the Shop (shop.json ids)
     seenUnlocked: [], // heroes the player has already seen unlocked on the squad screen (for the NEW badge)
+    revealed: [], // heroes whose 'NEW HERO' reveal has played on the squad screen (unlockReveals)
     unlockAll: false, // the "unlock every hero" toggle
     lastSquad: null,
     settings: { muted: false }, // player settings: sound on/off + the Settings screen's (systems/settings.js)
@@ -75,6 +76,7 @@ export function cleanProgress(data) {
     gems: count(data.gems),
     looks: strings(data.looks),
     seenUnlocked: strings(data.seenUnlocked),
+    revealed: strings(data.revealed),
     unlockAll: data.unlockAll === true,
     lastSquad: squad.length ? squad.slice(0, 3) : null,
     settings,
@@ -169,6 +171,16 @@ export function unlockedIds(heroDefs, progress, unlocks) {
 // Heroes that are unlocked but the player has not seen unlocked yet (for the NEW badge). Starting heroes never count.
 export function newHeroes(heroDefs, progress, unlocks) {
   return unlockedIds(heroDefs, progress, unlocks).filter((id) => !unlocks.start.includes(id) && !progress.seenUnlocked.includes(id));
+}
+
+// Heroes whose 'NEW HERO' reveal should play now (squad screen): really EARNED (its requirement is met; the test
+// 'unlock every hero' toggle does not count), still NEW (not seen unlocked yet) and not revealed before.
+export function unlockReveals(heroDefs, progress, unlocks) {
+  const revealed = progress.revealed || [];
+  return heroDefs.map((h) => h.id).filter((id) => {
+    const req = unlocks.requirements[id];
+    return req && !unlocks.start.includes(id) && requirementProgress(req, progress).done && !progress.seenUnlocked.includes(id) && !revealed.includes(id);
+  });
 }
 
 // "Reach floor 15" and "best floor 9 / 15".

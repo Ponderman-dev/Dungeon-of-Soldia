@@ -262,7 +262,7 @@
             "status": "poison",
             "durationMs": 4000,
             "damageMultiplier": 0.3,
-            "damageType": "dark"
+            "damageType": "poison"
           },
           {
             "status": "stun",
@@ -713,7 +713,7 @@
             "status": "poison",
             "durationMs": 5000,
             "damageMultiplier": 0.3,
-            "damageType": "dark",
+            "damageType": "poison",
             "damagePerExtraPercent": 10
           }
         ],

@@ -40,7 +40,7 @@ export const SQUAD_VIEW = {
   // small tile with only its HEAD picture (headScale), in rows of `cols` (5 x 2 = all 10 heroes, nothing hidden). Was a
   // swiping row of big standing tiles (session 48); the swipe, arrow tabs and scroll bar stay for a row wider than the
   // screen (not with 5 per row). rowGap = between the rows.
-    grid: { bottom: 638, w: 60, h: 62, gap: 10, rowGap: 10, cols: 5, headScale: 5, side: 24, dragPx: 8,
+    grid: { bottom: 638, w: 60, h: 62, gap: 10, rowGap: 10, cols: 5, headScale: 4, side: 24, dragPx: 8,
     bar: { w: 120, h: 4, gap: 12 }, // bar = the scroll bar under the row (gap = from the row)
     // SCROLL HINTS (user: 'not clear how people will know to scroll'): arrow tabs on the row's ends (only where more is
     // hidden; tap = one tile along), darker edges there, and a nudge when the screen opens (the row slides nudgePx

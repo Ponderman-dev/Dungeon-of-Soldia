@@ -164,6 +164,17 @@ export const minionsMethods = {
   },
 
   // A minion rises next to its holder. Weak, over the cap: the oldest one from the same source is pushed out.
+  // A skill's `onKill.raise` (Death Coil): its hero raises `count` minions; `atVictim` = on the spot the enemy died
+  // (a few px apart when there are several), else near the hero.
+  raiseOnKill(hero, victim, onKill, events) {
+    victim.raised = true; // once per enemy
+    const n = onKill.count || 1;
+    for (let i = 0; i < n; i++) {
+      const at = onKill.atVictim && victim.x !== undefined ? { x: victim.x + (i - (n - 1) / 2) * 22, y: victim.y } : undefined;
+      this.spawnMinion(hero, { kind: 'weak', key: 'hero', at, spec: { minion: onKill.raise, cap: (hero.def.spawner && hero.def.spawner.cap) || 4 } }, events);
+    }
+  },
+
   spawnMinion(holder, src, events) {
     const id = src.kind === 'weak' ? src.spec.minion : src.minion;
     const def = this.minionDefs[id];
@@ -201,6 +212,9 @@ export const minionsMethods = {
       // (combat.json totemSidePx; user, session 50: in the centre it stood on the middle hero).
       const L = this.rules.movement.layout;
       this.place(m, L.width / 2 + (this.rules.minions.totemSidePx || 0), L.heroY - (this.rules.minions.totemAheadPx || 50));
+    } else if (this.hasPositions(holder) && src.at) { // raised where an enemy died (Death Coil)
+      const L = this.rules.movement.layout;
+      this.place(m, Math.min(L.width - L.marginX, Math.max(L.marginX, src.at.x)), Math.min(L.heroY, src.at.y));
     } else if (this.hasPositions(holder)) {
       const M = this.rules.movement;
       this.place(m, holder.x + (this.rng() - 0.5) * 80, holder.y - 36 - this.rng() * 20);

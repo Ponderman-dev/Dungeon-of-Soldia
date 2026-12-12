@@ -31,7 +31,7 @@ const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name,
   ok('poison ticks', dots.length > 0 || !sl.alive, `ticks=${dots.length}`); }
 { const s = mk(); const [g] = s.spawnEnemies(['goblin'], 1); g.stats.evasion = 0; g.hp = 5000; g.maxHp = 5000;
   s.castSkill(s.heroes[2].uid, 0); const hp0 = g.hp; let ticks = 0; for (let t = 0; t < 6500; t += 50) ticks += s.update(50).filter((e) => e.type === 'dot').length;
-  ok('poison ticks ~6 times over 6s', ticks >= 5 && ticks <= 7, `ticks=${ticks}`);
+  { const per = 1000 / r('statuses.json').poison.tickMs; ok('poison ticks for ~6s', ticks >= 5 * per && ticks <= 7 * per, `ticks=${ticks}`); }
   ok('poison status expires', !g.statuses.some((x) => x.type === 'poison')); }
 
 // Buff: Guard adds +25 defense then expires

@@ -134,7 +134,7 @@
         "stacks": 2,
         "durationMs": 5000,
         "damageMultiplier": 0.2,
-        "damageType": "dark"
+        "damageType": "poison"
        }
       ]
      },

@@ -14,7 +14,7 @@ const hero = (Array.isArray(heroes) ? heroes : Object.values(heroes.heroes || he
 const slim = (d) => ({ name: d.name, drawScale: d.drawScale, artScale: d.artScale, tier: d.tier,
   parts: Object.values(d.parts).map((p) => ({ x: p.x, y: p.y, w: p.w, h: p.h, art: p.art })) });
 const GROUPS = [
-  ['Human-shaped (full new size)', ['goblin', 'goblinArcher', 'bandit', 'orcBrute', 'skeletonArcher', 'risen_skeleton', 'cultist', 'sapper', 'shaman', 'shieldbearer', 'acolyte', 'blinkimp', 'ice_knight']],
+  ['Human-shaped (half way between old and new size)', ['goblin', 'goblinArcher', 'bandit', 'orcBrute', 'skeletonArcher', 'risen_skeleton', 'cultist', 'sapper', 'shaman', 'shieldbearer', 'acolyte', 'blinkimp', 'ice_knight']],
   ['Creatures (drawn at their old height)', ['slime', 'bat', 'rat', 'spider', 'spiderling', 'fireImp', 'swarmling', 'frostWisp', 'shadeWisp', 'stormSprite', 'ghost', 'banshee', 'puffshroom', 'mushling', 'beetle', 'boneRat', 'hound', 'golem', 'worm', 'sentinel', 'mimic']],
 ];
 const data = { hero: slim(hero), groups: GROUPS.map(([title, ids]) => ({ title, rows: ids.map((id) => ({ id, old: slim(old[id]), now: slim(now[id]) })) })) };

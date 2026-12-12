@@ -36,6 +36,19 @@ export default class Character extends Phaser.GameObjects.Container {
     this.idleFrozenAt = null;
     this.override = null; // studio: { clip, t } shows one clip at one time
 
+    this.buildParts(def);
+
+    this.setScale((def.drawScale ?? CHAR_SCALE) * (def.artScale ?? 1)); // bosses are drawn with finer pixels (drawScale 2); artScale: see battle/shared.js
+    scene.add.existing(this);
+    this.followPose = () => this.syncParts();
+    this.homeScene = scene; // kept so destroy() can unhook even after Phaser clears this.scene
+    scene.events.on('prerender', this.followPose);
+    this.syncParts();
+    this.playIdle();
+  }
+
+  // Makes the part images from `def.parts` (the constructor, and relook()).
+  buildParts(def) {
     for (const [name, p] of Object.entries(def.parts)) {
       const art = partArt(p);
       const { w, h } = artSize(art);
@@ -43,7 +56,7 @@ export default class Character extends Phaser.GameObjects.Container {
       // The pose: x / y = the turning point (anchor), in character pixels.
       const x = p.x - w / 2 + ax;
       const y = p.y - h / 2 + ay;
-      const image = scene.add.image(x, y, '__DEFAULT');
+      const image = this.scene.add.image(x, y, '__DEFAULT');
       if (def.alpha) image.setAlpha(def.alpha); // see-through characters (Ghost)
       const part = {
         name, x, y, angle: 0, restX: x, restY: y, restAngle: 0,
@@ -56,14 +69,22 @@ export default class Character extends Phaser.GameObjects.Container {
       this.parts[name] = part;
       this.add(image);
     }
+  }
 
-    this.setScale((def.drawScale ?? CHAR_SCALE) * (def.artScale ?? 1)); // bosses are drawn with finer pixels (drawScale 2); artScale: see battle/shared.js
-    scene.add.existing(this);
-    this.followPose = () => this.syncParts();
-    this.homeScene = scene; // kept so destroy() can unhook even after Phaser clears this.scene
-    scene.events.on('prerender', this.followPose);
+  // Swaps the whole look for another def's (parts, clips, size) in place: the Animation Simulator's OLD / NEW button.
+  relook(def) {
+    const dir = Math.sign(this.scaleX) || 1;
+    const weaponDir = (d) => (d.parts.weapon && d.parts.weapon.x < 0 ? -1 : 1);
+    const looks = dir * weaponDir(this.def); // which way it looks on screen now
+    for (const part of Object.values(this.parts)) part.image.destroy();
+    this.parts = {};
+    this.def = def;
+    this.anims = def.anims || {};
+    this.action = null;
+    this.buildParts(def);
+    const size = (def.drawScale ?? CHAR_SCALE) * (def.artScale ?? 1);
+    this.setScale(size * looks * weaponDir(def), size);
     this.syncParts();
-    this.playIdle();
   }
 
   // Puts each part's image on its pose (position and turn), with the right picture.

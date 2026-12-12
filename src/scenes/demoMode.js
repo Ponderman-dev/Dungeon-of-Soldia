@@ -6,6 +6,7 @@
 import houseSquad from '../data/demoSquad.json';
 import broodSquad from '../data/demoSquadBrood.json';
 import simSquad from '../data/demoSquadSim.json';
+import oldLook from '../data/enemiesOldLook.json';
 
 export const DEMO = import.meta.env.VITE_DEMO || null;
 export const SIM = DEMO === 'sim';
@@ -25,3 +26,24 @@ export function simWon(allAlive) {
 }
 if (SIM) nextSimSquad();
 export const demoSquad = SIM ? simState : DEMO === 'brood' ? broodSquad : houseSquad;
+
+// The simulator's OLD / NEW button: swaps the redrawn enemies' pictures for the ones from before the redraw
+// (enemiesOldLook.json) and back. Look only: the rule sizes are the same either way (`bodyWidth`, see art.md).
+// `defs` = enemies.json (changed in place, so the next fights keep the choice); returns id -> the look now in use.
+const LOOK_KEYS = ['parts', 'anims', 'height', 'artScale'];
+const newLook = {};
+export const simLook = { old: false };
+export function swapSimLook(defs) {
+  simLook.old = !simLook.old;
+  const now = {};
+  for (const id of Object.keys(oldLook)) {
+    if (id[0] === '_' || !defs[id]) continue;
+    if (!newLook[id]) newLook[id] = Object.fromEntries(LOOK_KEYS.map((k) => [k, defs[id][k]]));
+    now[id] = { was: defs[id].parts, look: simLook.old ? oldLook[id] : newLook[id] };
+    applyLook(defs[id], now[id].look);
+  }
+  return now;
+}
+export function applyLook(def, look) {
+  for (const k of LOOK_KEYS) { if (look[k] === undefined) delete def[k]; else def[k] = look[k]; }
+}

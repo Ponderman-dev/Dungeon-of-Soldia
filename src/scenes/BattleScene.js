@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, UI } from '../config.js';
-import { drawWindow, uiText } from '../entities/uiKit.js';
+import { drawWindow, uiText, uiButton } from '../entities/uiKit.js';
 import allHeroDefs from '../data/heroes.json';
 import squadIds from '../data/squad.json';
-import { DEMO, demoSquad } from './demoMode.js';
+import { DEMO, demoSquad, simLook, swapSimLook, applyLook } from './demoMode.js';
 import enemyDefs from '../data/enemies.json';
 import minionDefs from '../data/minions.json';
 import dungeons from '../data/dungeons.json';
@@ -125,6 +125,22 @@ export default class BattleScene extends Phaser.Scene {
       .setOrigin(0, 0.5)
       .setDepth(DEPTH.hud);
     this.drawControls(); // pause + battle speed, top right
+    // The Animation Simulator's OLD / NEW button (under the floor counter): one tap swaps every redrawn enemy's picture
+    // for the one from before the redraw, and back (demoMode.js swapSimLook; look only).
+    if (DEMO === 'sim') {
+      const label = () => (simLook.old ? 'OLD art' : 'NEW art');
+      const b = uiButton(this, 8, 46, 112, 32, label(), { depth: DEPTH.hud, onTap: () => {
+        const now = swapSimLook(enemyDefs);
+        for (const v of this.views.values()) {
+          const def = v.unit.def;
+          const hit = v.unit.side === 'enemy' && Object.values(now).find((n) => n.was === def.parts || n.look.parts === def.parts);
+          if (!hit) continue;
+          applyLook(def, hit.look); // elites and scaled fodder carry their own copy of the def
+          v.ch.relook(def);
+        }
+        b.setLabel(label());
+      } });
+    }
     this.banner = this.add
       .text(GAME_WIDTH / 2, BANNER_Y, '', { fontFamily: UI.font, fontSize: '24px', color: '#ffffff', stroke: '#000000', strokeThickness: 4, align: 'center', wordWrap: { width: GAME_WIDTH - 32, useAdvancedWrap: true } }) // long lines wrap instead of running off the screen
       .setOrigin(0.5)

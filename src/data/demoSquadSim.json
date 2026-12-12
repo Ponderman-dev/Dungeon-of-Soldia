@@ -1,6 +1,7 @@
 {
- "_about": "The ANIMATION SIMULATOR page (npm run build:sim-demo): no rewards, no menus. Each entry of `squads` is a squad (hero ids, all at `level`, no items) that fights its `floor` again and again; an optional `enemies` (like \"slime*2,bat\") replaces the floor's own enemies; after `wins` cleared floors (or a fallen hero / a loss) the next entry takes over, round and round. Change the entries here.",
+ "_about": "The ANIMATION SIMULATOR page (npm run build:sim-demo): no rewards, no menus. Each entry of `squads` is a squad (hero ids, all at `level`, no items unless `items` lists them per hero) that fights its `floor` again and again; an optional `enemies` (like \"slime*2,bat\") replaces the floor's own enemies; after `wins` cleared floors (or a fallen hero / a loss) the next entry takes over, round and round. Change the entries here.",
  "squads": [
+  { "floor": 1, "level": 6, "wins": 2, "enemies": "war_drum,egg_sac*2,phylactery,orcBrute,slime*3", "heroes": ["knight", "necromancer", "cleric"], "items": [["shield_totem", "gargoyle_idol", "rat_cage"], ["spirit_knight_banner", "wisp_lantern", "fire_imp_brazier"], ["phoenix_hatchling", "mimic_chest"]] },
   { "floor": 1, "level": 10, "wins": 2, "enemies": "goblin,goblinArcher,bandit,orcBrute,skeletonArcher,risen_skeleton,shieldbearer", "heroes": ["knight", "cleric", "bard"] },
   { "floor": 1, "level": 10, "wins": 2, "enemies": "cultist,sapper,shaman,acolyte,blinkimp,ice_knight", "heroes": ["knight", "cleric", "bard"] },
   { "floor": 1, "level": 8, "wins": 2, "enemies": "golem,worm,banshee,sentinel,mimic", "heroes": ["knight", "cleric", "bard"] },

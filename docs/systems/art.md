@@ -56,3 +56,11 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - (session 67, after the snap) Orc Brute head 14x13 -> 12x11 ('head is too big now' at 4x, `ORC` in enemy-anims.mjs); Lava Hound
   back to 3x ('too small now', `SIZE`).
 - ONE HAND ON THE WEAPON (user: heroes 'seem to have multiple hands on their side'): a hero's weapon picture carries its own hand on the grip, so the BODY must have NO arm / hand on the weapon side (the hand travels with the swing). Erased from Knight, Berserker, Rogue, Archer and Warden (`bard`) bodies, in `heroes.json` AND the source `docs/proposals/art-redraw/cohesion-parts.json`; the other 5 already had none. The other-side arm stays. Keep this rule for new heroes / looks.
+- **MINIONS + THE 3 OBJECTS: NEW ART IN THE GAME, WITH CLIPS (session 67)**: `node scripts/art/enemy-anims.mjs` now also
+  writes `src/data/minions.json` from `docs/proposals/art-redraw/minions-final-parts.json` (`MINIONS` table) and builds
+  War Drum (+ `release_beat` thump), Egg Sac (twitch, bursts to a torn-shell picture) and Phylactery. New one-piece recipe
+  `lump(art, { k, slow, still })` (Gargoyle, Rat; `still` = objects: hurt + death only). Skeleton = `humanoid` with the
+  enemy skeleton's thinner retouch, Imp `humanoid` staff, Spirit Knight `humanoid`, Wisp `wisp()`, Mimic `mimic()`, Phoenix
+  own recipe (wing beats). Sizes snapped like the enemies (`MINION_OLD` = old width / height): 3x Gargoyle, Spirit Knight,
+  Shield Totem, War Drum, Phylactery; 2x the rest. Rule widths pinned (`bodyWidth`). Simulator: first squad shows them all
+  (`items` per hero in demoSquadSim.json). The OLD / NEW button does not cover minions or objects.

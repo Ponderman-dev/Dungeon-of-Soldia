@@ -20,3 +20,4 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   next fight; a dead one does NOT come back free at floor start. Stands higher: `totemAheadPx` 30 -> 48.
   Test: `totem-hits.test.mjs`. Full runs (12 per number, front hero 0/1/3/8 copies): old +5.0 / +9.8 / +14.8,
   new -2.4 / -0.2 / +5.7; with 15 s comeback (user) +2.9 / +4.8 / +10.5; 20 s (user, current) +3.8 / +4.4 / +10.8.
+- Art + clips (session 67): the 9 minions use the redrawn art with animation clips, built by `scripts/art/enemy-anims.mjs` (see art.md).

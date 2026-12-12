@@ -561,7 +561,7 @@ function sentinel(art) {
 // ---- MIMIC ----------------------------------------------------------------------------------------------------------
 // The redrawn chest comes in two parts already: body (the box, lower teeth) and head (the LID, upper teeth). Added:
 // mouth = the dark inside with a tongue, fixed to the box and drawn first, so an open lid shows a mouth, not floor.
-function mimic(art) {
+function mimic(art, def, height = 17) {
   const body = JSON.parse(JSON.stringify(art.body)), head = JSON.parse(JSON.stringify(art.head));
   const mouth = { x: 0, y: -10, w: 14, h: 6, anchor: [7, 6], art: { palette: ['0x1a1020', '0x7a2030', '0xc8403a'],
     rows: ['00000000000000', '00000000000000', '00000111100000', '00001222210000', '00012222221000', '00012222221000'] } };
@@ -579,7 +579,7 @@ function mimic(art) {
     // The lid is thrown open, hangs, and drops back shut, crooked.
     death: { length: 700, keys: [[0, 'ease', m(-3, -6)], [180, 'easeOut', m(-8, -14, -1)], [380, 'ease', m(-8, -12)], [520, 'easeIn', m(1, 9)], [580, 'ease', m(0, 6)], [700, 'ease', m(1, 9)]] },
   };
-  return { parts, anims, height: 17 };
+  return { parts, anims, height };
 }
 
 // ---- HUMANOIDS ------------------------------------------------------------------------------------------------------
@@ -690,14 +690,87 @@ function robed(art) {
 }
 const cultist = robed, acolyte = robed;
 
+// ---- ONE-PIECE FIGURES (minions: Gargoyle, Rat; objects: War Drum, Phylactery, Shield Totem) -----------------------------
+// One picture, moved as a whole: it bobs, hops along, rears back and comes down on its target, shakes when hit and
+// falls over. opt: k = how big the moves are, slow = slower clips, still = an OBJECT (only hurt + death).
+function lump(art, opt = {}) {
+  const parts = { body: JSON.parse(JSON.stringify(art.body)) };
+  const k = opt.k || 1, T = (ms) => Math.round(ms * (opt.slow || 1));
+  const b = (Y, turn = 0, x = 0) => ({ Y: Y * k, body: [turn, x * k, 0] });
+  const fall = tip(parts), lift = -Math.min(5, parts.body.w / 2) / k;
+  const anims = {};
+  if (!opt.still) {
+    anims.idle = { length: T(1000), keys: [[0, 'ease', b(0)], [T(500), 'ease', b(-0.7)], [T(1000), 'ease', b(0)]] };
+    anims.walk = { length: T(300), keys: [[0, 'ease', b(0)], [T(75), 'easeOut', b(-2, -3)], [T(150), 'easeIn', b(0)], [T(225), 'easeOut', b(-2, 3)], [T(300), 'easeIn', b(0)]] };
+    anims.attack = { length: T(440), hitAt: T(270), keys: [[0, 'ease', b(0)], [T(150), 'easeOut', b(-2.5, -6)], [T(270), 'easeIn', b(0.5, 6)], [T(440), 'ease', b(0)]] };
+    anims.stunned = { length: 900, keys: [[0, 'ease', b(0, 6)], [450, 'ease', b(0, -6)], [900, 'ease', b(0, 6)]] };
+  }
+  anims.hurt = { length: 220, keys: [[0, 'ease', REST], [50, 'ease', opt.still ? b(0, 0, 1.5) : b(-1, -6)], [110, 'ease', opt.still ? b(0, 0, -1.5) : b(0, -3)], [220, 'ease', REST]] };
+  anims.death = { length: T(560), keys: [[0, 'ease', b(0, -8)], [T(140), 'easeOut', b(opt.still ? 0 : -1.5, -12)], [T(420), 'easeIn', fall(-80, b(lift))], [T(490), 'ease', fall(-85, b(lift - 1 / k))], [T(560), 'ease', fall(-80, b(lift))]] };
+  return { parts, anims, height: parts.body.h };
+}
+// WAR DRUM: + every War Beat it thumps (two quick drops).
+function war_drum(art) {
+  const out = lump(art, { still: true });
+  const b = (Y) => ({ Y, body: [0, 0, 0] });
+  out.anims.release_beat = { length: 520, keys: [[0, 'ease', b(0)], [60, 'easeOut', b(-2)], [130, 'easeIn', b(1)], [200, 'ease', b(0)], [260, 'easeOut', b(-2)], [330, 'easeIn', b(1)], [400, 'ease', b(0)], [520, 'ease', b(0)]] };
+  return out;
+}
+const phylactery = (art) => lump(art, { still: true });
+// EGG SAC: it twitches now and then; killed (or hatched) it bursts: picture 1 = the torn bottom half.
+function egg_sac(art) {
+  const R = art.body.art.rows;
+  const burst = R.slice(11).map((r, i) => (i === 0 ? [...r].map((c, x) => (x % 2 ? '.' : c)).join('') : r));
+  const parts = { body: blobPart(art.body.art.palette, [R, burst]) };
+  const e = (Y, x = 0, picture = 0) => ({ Y, body: [0, x, 0, picture] });
+  const anims = {
+    idle: { length: 2200, keys: [[0, 'ease', e(0)], [1600, 'ease', e(0)], [1680, 'ease', e(-1, 0.5)], [1760, 'ease', e(0, -0.5)], [1840, 'ease', e(-1, 0.5)], [1920, 'ease', e(0)], [2200, 'ease', e(0)]] },
+    hurt: { length: 220, keys: [[0, 'ease', REST], [50, 'ease', e(0, 1.5)], [110, 'ease', e(0, -1.5)], [220, 'ease', REST]] },
+    death: { length: 360, keys: [[0, 'ease', e(0, 1)], [60, 'ease', e(-2, -1)], [120, 'ease', e(-2, 1)], [160, 'ease', e(0, 0, 1)], [360, 'ease', e(0, 0, 1)]] },
+  };
+  return { parts, anims, height: R.length };
+}
+
+// ---- MINIONS (the 9 redrawn ones, docs/proposals/art-redraw/minions-final-parts.json -> src/data/minions.json) --------
+// The same light recipes as the enemies. Skeleton = the enemy skeleton (same thinner retouch); Wisp, Imp and Phoenix
+// shoot (their attack clip starts as the shot leaves); the Shield Totem is an object.
+// PHOENIX: body + the near wing (hinged at the shoulder): it beats its wing all the time.
+function phoenix(art) {
+  const parts = { body: JSON.parse(JSON.stringify(art.body)), wingL: JSON.parse(JSON.stringify(art.wingL)) };
+  const p = (Y, wing, turn = 0) => ({ Y, body: [turn, 0, 0], wingL: [wing, 0, 0] });
+  const anims = {
+    idle: { length: 700, keys: [[0, 'ease', p(0, 0)], [175, 'ease', p(-1, 22)], [350, 'ease', p(-1.5, 0)], [525, 'ease', p(-0.5, -18)], [700, 'ease', p(0, 0)]] },
+    walk: { length: 400, keys: [[0, 'ease', p(0, 0)], [100, 'ease', p(-1.5, 28)], [200, 'ease', p(-2, 0)], [300, 'ease', p(-0.5, -22)], [400, 'ease', p(0, 0)]] },
+    attack: { length: 420, keys: [[0, 'ease', p(-2.5, 35, -5)], [140, 'ease', p(0.5, -25, 4)], [420, 'ease', p(0, 0)]] },
+    hurt: { length: 220, keys: [[0, 'ease', REST], [50, 'ease', p(-1, 30, -6)], [220, 'ease', REST]] },
+    stunned: { length: 900, keys: [[0, 'ease', p(1, -25, 5)], [450, 'ease', p(1.5, -30, -5)], [900, 'ease', p(1, -25, 5)]] },
+    // It folds its wing and drops.
+    death: { length: 560, keys: [[0, 'ease', p(-2, 35, -8)], [160, 'easeOut', p(-3, 40, -12)], [440, 'easeIn', p(5, -35, 10)], [500, 'ease', p(4, -38, 8)], [560, 'ease', p(5, -35, 10)]] },
+  };
+  return { parts, anims, height: Math.round(-Math.min(...Object.values(parts).map((q) => q.y - q.h / 2))) };
+}
+const MINIONS = {
+  skeleton: (art) => humanoid(retouch(art, RISEN)),
+  gargoyle: (art) => lump(art, { slow: 1.3 }),
+  rat: (art) => lump(art, { k: 0.6, slow: 0.75 }),
+  wisp: (art) => wisp(art, { tip: 4, grow: [6, 9], shrink: [1, 12], ember: ['..000..', '.01110.', '0112110', '0122210', '.01110.', '..000..'], spark: ['.0.', '010', '.0.'] }),
+  imp: (art) => humanoid(art, { kind: 'staff' }),
+  mimic: (art) => mimic(art, null, 13),
+  spirit_knight: (art) => humanoid(art, { slow: 1.2 }),
+  phoenix,
+  shield_totem: (art) => lump(art, { still: true }),
+};
+// [old body width, old height] in sprite pixels: the rule size stays (bodyWidth) and the zoom is snapped from the height.
+const MINION_OLD = { skeleton: [8, 15], gargoyle: [16, 18], rat: [12, 6], wisp: [8, 8], imp: [8, 12], mimic: [13, 10], spirit_knight: [10, 21], phoenix: [16, 11], shield_totem: [12, 18] };
+
 const ENEMIES = { slime, bat, rat, spider, frostWisp, puffshroom, fireImp, beetle, stormSprite, ghost, spiderling, swarmling, boneRat, shadeWisp, mushling, hound, golem, worm, banshee, sentinel, mimic,
-  goblin, goblinArcher, bandit, orcBrute, skeletonArcher, risen_skeleton, cultist, sapper, shaman, shieldbearer, acolyte, blinkimp, ice_knight };
+  goblin, goblinArcher, bandit, orcBrute, skeletonArcher, risen_skeleton, cultist, sapper, shaman, shieldbearer, acolyte, blinkimp, ice_knight, war_drum, egg_sac, phylactery };
 
 // RULES WIDTH: the fight rules measure a body from its picture (movement.js `bodySize()`: how far fighters push apart,
 // how far a swing reaches), so new art would quietly change fights (found when the wider goblins broke two Arrow
 // Rain tests). `bodyWidth` pins each enemy to the width its OLD picture had, wherever the new one would count
 // differently: the new art changes looks only. Change a number here on purpose, as a balance change.
-const OLD_WIDTH = { slime: 16, goblin: 13, bat: 17, rat: 19, spider: 24, orcBrute: 23, puffshroom: 20, beetle: 22, stormSprite: 19, ghost: 16, mimic: 28, boneRat: 16, shaman: 12, golem: 19, hound: 17, worm: 14, acolyte: 14, goblinArcher: 13, ice_knight: 18 };
+const OLD_WIDTH = { slime: 16, goblin: 13, bat: 17, rat: 19, spider: 24, orcBrute: 23, puffshroom: 20, beetle: 22, stormSprite: 19, ghost: 16, mimic: 28, war_drum: 17, egg_sac: 13, boneRat: 16, shaman: 12, golem: 19, hound: 17, worm: 14, acolyte: 14, goblinArcher: 13, ice_knight: 18 };
 
 // OLD HEIGHT (user, session 67: 'now all the characters are bigger', then 'try no 1' = shrink all back): how tall
 // each enemy's OLD picture stood (sprite pixels, without the weapon). `artScale` = old / new is written from it, and
@@ -713,25 +786,36 @@ const FULL_SIZE = ['goblin', 'goblinArcher', 'bandit', 'orcBrute', 'skeletonArch
 // ...and the Orc Brute is drawn BIGGER than its picture (user: 'the goblin brute to make it look bigger').
 const SIZE = { orcBrute: 1.333, hound: 1 }; // (Lava Hound: 'too small now' at 2x -> 3x)
 
-const art = JSON.parse(fs.readFileSync(ART, 'utf8'));
-const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
-const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(ENEMIES);
-for (const id of ids) {
-  const { parts, anims, height } = ENEMIES[id](art[id], data[id]);
-  const def = data[id];
+// Puts one built figure on its def: parts, clips, the pinned rule width and the snapped size.
+// PIXEL PERFECT (user: 'will they be pixel perfect?' -> snap): the wanted size is snapped to a whole zoom, 2x / 3x / 4x
+// of the picture (artScale 0.667 / 1 / 1.333; `drawZoom()` rounds again for fodder and elites). Humanoids: 3x.
+function put(def, { parts, anims, height }, oldWidth, oldHeight, forced) {
   for (const p of Object.values(parts)) delete p.idle; // (the old built-in bob: the idle clip does it now)
   def.parts = parts;
-  if (OLD_WIDTH[id]) def.bodyWidth = OLD_WIDTH[id];
+  if (oldWidth) def.bodyWidth = oldWidth;
   def.height = height;
   // (a one-part blob: its box holds its tallest picture, so its standing height is `height`)
   const top = Object.keys(parts).length === 1 ? height : -Math.min(...Object.entries(parts).filter(([name]) => name !== 'weapon' && name !== 'mouth').map(([, q]) => q.y - q.h / 2));
-  const shrink = Math.round((OLD_HEIGHT[id] / top) * 1000) / 1000;
-  // PIXEL PERFECT (user: 'will they be pixel perfect?' -> snap): the wanted size is snapped to a whole zoom, 2x / 3x / 4x
-  // of the picture (artScale 0.667 / 1 / 1.333; `drawZoom()` rounds again for fodder and elites). Humanoids: 3x.
-  const want = SIZE[id] ? SIZE[id] : FULL_SIZE.includes(id) ? 1 : shrink;
-  const scale = OLD_HEIGHT[id] || SIZE[id] ? [0.667, 1, 1.333].reduce((best, z) => (Math.abs(z - want) < Math.abs(best - want) ? z : best)) : 1;
+  const want = forced || (oldHeight ? oldHeight / top : 1);
+  const scale = [0.667, 1, 1.333].reduce((best, z) => (Math.abs(z - want) < Math.abs(best - want) ? z : best));
   if (scale !== 1) def.artScale = scale; else delete def.artScale;
   def.anims = Object.fromEntries(Object.entries(anims).map(([clip, c]) => [clip, build(parts, c)]));
-  console.log(id, Object.keys(parts).join(' '), '|', Object.keys(def.anims).join(' '));
+  return `${Object.keys(parts).join(' ')} | ${Object.keys(def.anims).join(' ')} | ${scale === 1 ? 3 : scale < 1 ? 2 : 4}x`;
+}
+const art = JSON.parse(fs.readFileSync(ART, 'utf8'));
+const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+const asked = process.argv.slice(2);
+for (const id of Object.keys(ENEMIES)) {
+  if (asked.length && !asked.includes(id)) continue;
+  console.log(id, put(data[id], ENEMIES[id](art[id], data[id]), OLD_WIDTH[id], OLD_HEIGHT[id], SIZE[id] || (FULL_SIZE.includes(id) ? 1 : 0)));
 }
 fs.writeFileSync(FILE, JSON.stringify(data, null, 2) + '\n');
+const MINION_ART = new URL('../../docs/proposals/art-redraw/minions-final-parts.json', import.meta.url);
+const MINION_FILE = new URL('../../src/data/minions.json', import.meta.url);
+const minionArt = JSON.parse(fs.readFileSync(MINION_ART, 'utf8'));
+const minions = JSON.parse(fs.readFileSync(MINION_FILE, 'utf8'));
+for (const id of Object.keys(MINIONS)) {
+  if (asked.length && !asked.includes(id)) continue;
+  console.log('minion', id, put(minions[id], MINIONS[id](minionArt[id], minions[id]), MINION_OLD[id][0], MINION_OLD[id][1], 0));
+}
+fs.writeFileSync(MINION_FILE, JSON.stringify(minions, null, 2) + '\n');

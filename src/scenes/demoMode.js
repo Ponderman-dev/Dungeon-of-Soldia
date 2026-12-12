@@ -15,7 +15,7 @@ const simState = { floor: 0, heroes: [], at: -1, wins: 0, need: 1 };
 export function nextSimSquad() {
   simState.at = (simState.at + 1) % simSquad.squads.length;
   const q = simSquad.squads[simState.at];
-  Object.assign(simState, { wins: 0, need: q.wins, floor: q.floor, lineup: q.enemies || null, heroes: q.heroes.map((id) => ({ id, level: q.level, items: [], pages: [[], []] })) });
+  Object.assign(simState, { wins: 0, need: q.wins, floor: q.floor, lineup: q.enemies || null, heroes: q.heroes.map((id, i) => ({ id, level: q.level, items: (q.items && q.items[i]) || [], pages: [[], []] })) });
 }
 // A floor was cleared on the simulator page: true = this squad goes on, false = the next squad's turn (already picked).
 export function simWon(allAlive) {

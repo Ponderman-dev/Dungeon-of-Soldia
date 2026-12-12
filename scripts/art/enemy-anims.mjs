@@ -633,15 +633,39 @@ function humanoid(art, opt = {}) {
   if (opt.cast) anims[`release_${opt.cast}`] = { length: 600, keys: [[0, 'ease', m(0)], [150, 'easeOut', m(-2, [-6, -1], [wave(-14), 0, -4])], [330, 'ease', m(-1.5, [-6, -1], [wave(-10), 0, -3.5])], [600, 'ease', m(0)]] };
   return { parts, anims, height: Math.round(-Math.min(...Object.values(parts).map((p) => p.y - p.h / 2))) };
 }
-const goblin = (art) => humanoid(art);
+// RETOUCH (user, session 67, after seeing old and new side by side: 'skeletons need to be thinner, goblins need their
+// heads shrunk tastefully with just a tad shorter bodies'): new rows for a head / body (same palette), put back on the
+// figure bottom-centred; the head sits one row into the body like before, the weapon moves by `weapon: [dx, dy]`.
+function retouch(art, fix) {
+  const a = JSON.parse(JSON.stringify(art));
+  const set = (p, rows, bottom) => { for (const r of rows) if (r.length !== rows[0].length) throw new Error('retouch: uneven row ' + r);
+    p.art.rows = rows; p.w = rows[0].length; p.h = rows.length; p.anchor = [p.w / 2, p.h]; p.x = 0; p.y = bottom - p.h / 2; };
+  if (fix.body) set(a.body, fix.body, 0);
+  if (fix.head) set(a.head, fix.head, -a.body.h + 1);
+  if (fix.weapon) { a.weapon.x += fix.weapon[0]; a.weapon.y += fix.weapon[1]; }
+  return a;
+}
+// Goblin head 18x11 -> 14x9 (same face: ears, two eyes, two tusks), one body row less.
+const GOBLIN_FACE = ['01022222220000', '.0123222320000', '..0232223200..', '...02222200...', '...04222400...', '....0000000...'];
+const dress = (rows, map) => rows.map((r) => [...r].map((c) => map[c] ?? c).join('')); // the same face in another palette
+const ARCHER_FACE = dress(GOBLIN_FACE, { 0: '4', 1: '5', 2: '6', 3: '7', 4: '8' });
+const GOBLIN = { head: ['....000000....', '...01222200...', '00012222220000', ...GOBLIN_FACE], body: ['.00000000.', '0122220000', '.03333340.', '.43353344.', '.01244000.', '.00000000.', '..00..00..'], weapon: [0, 1] };
+const GOBLIN_ARCHER = { head: ['....0000001...', '...02333311...', '44023333330444', ...ARCHER_FACE], body: ['.00000000.', '0111111010', '2311111022', '.01141100.', '.23500222.', '.22222222.', '..22..22..'], weapon: [0, 1] };
+const SHAMAN = { head: ['....0..0..0...', '...010020030..', '..0122222230..', '44456666664444', ...ARCHER_FACE], body: ['.00000000.', '0122220000', '0122220000', '3422220033', '.31252003.', '.01222000.', '0122220000', '0000000000', '.00000000.'], weapon: [0, 1] };
+// Skeletons: skull 14 -> 12 wide, ribs and legs 10 -> 8 wide (`eyes` = the two eye rows: the Risen one's glow green).
+const skull = (eyes) => ['..00000000..', '.0122222330.', '012222223330', '012222223330', ...eyes, '.0122422330.', '..01222330..', '..04242430..', '..03333330..', '...000000...'];
+const RISEN = { head: skull(['014522246330', '014422244330']), body: ['..0000..', '.012330.', '01244330', '01322330', '.052360.', '.012330.', '.010030.', '.030030.', '.00..00.'], weapon: [-1, 0] };
+const SKELETON_ARCHER = { head: skull(['014422244330', '014422244330']), body: ['..0000..', '.012330.', '01244330', '01322330', '.014430.', '..0130..', '.012330.', '.010030.', '.010030.', '.030030.', '.00..00.'], weapon: [-1, 0] };
+
+const goblin = (art) => humanoid(retouch(art, GOBLIN));
 const bandit = (art) => humanoid(art);
-const risen_skeleton = (art) => humanoid(art);
+const risen_skeleton = (art) => humanoid(retouch(art, RISEN));
 const blinkimp = (art) => humanoid(art); // (body + dagger: its head is part of the body)
 const ice_knight = (art) => humanoid(art, { slow: 1.2 });
 const orcBrute = (art) => humanoid(art, { kind: 'brute' });
-const goblinArcher = (art) => humanoid(art, { kind: 'bow' });
-const skeletonArcher = (art) => humanoid(art, { kind: 'bow' });
-const shaman = (art) => humanoid(art, { kind: 'staff', cast: 'shaman_mend' });
+const goblinArcher = (art) => humanoid(retouch(art, GOBLIN_ARCHER), { kind: 'bow' });
+const skeletonArcher = (art) => humanoid(retouch(art, SKELETON_ARCHER), { kind: 'bow' });
+const shaman = (art) => humanoid(retouch(art, SHAMAN), { kind: 'staff', cast: 'shaman_mend' });
 const shieldbearer = (art) => humanoid(art, { kind: 'shield', slow: 1.15, cast: 'bearer_guard' });
 const sapper = (art) => humanoid(art, { kind: 'barrel' });
 
@@ -684,6 +708,9 @@ const OLD_HEIGHT = {slime: 9.0, goblin: 13.0, bat: 7.0, rat: 8.0, skeletonArcher
 // so they sit HALF WAY between the old height and the full new size (never bigger than the new picture).
 const FULL_SIZE = ['goblin', 'goblinArcher', 'bandit', 'orcBrute', 'skeletonArcher', 'risen_skeleton', 'cultist', 'sapper', 'shaman', 'shieldbearer', 'acolyte', 'blinkimp', 'ice_knight'];
 
+// ...and the Orc Brute is drawn BIGGER than its picture (user: 'the goblin brute to make it look bigger').
+const SIZE = { orcBrute: 1.2 };
+
 const art = JSON.parse(fs.readFileSync(ART, 'utf8'));
 const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(ENEMIES);
@@ -697,7 +724,7 @@ for (const id of ids) {
   // (a one-part blob: its box holds its tallest picture, so its standing height is `height`)
   const top = Object.keys(parts).length === 1 ? height : -Math.min(...Object.entries(parts).filter(([name]) => name !== 'weapon' && name !== 'mouth').map(([, q]) => q.y - q.h / 2));
   const shrink = Math.round((OLD_HEIGHT[id] / top) * 1000) / 1000;
-  const scale = FULL_SIZE.includes(id) ? Math.min(1, Math.round(((1 + shrink) / 2) * 1000) / 1000) : shrink;
+  const scale = SIZE[id] ? SIZE[id] : FULL_SIZE.includes(id) ? Math.min(1, Math.round(((1 + shrink) / 2) * 1000) / 1000) : shrink;
   if (OLD_HEIGHT[id] && scale !== 1) def.artScale = scale; else delete def.artScale; // how tall it STANDS (the health bar sits on this), not how high its tallest picture goes
   def.anims = Object.fromEntries(Object.entries(anims).map(([clip, c]) => [clip, build(parts, c)]));
   console.log(id, Object.keys(parts).join(' '), '|', Object.keys(def.anims).join(' '));

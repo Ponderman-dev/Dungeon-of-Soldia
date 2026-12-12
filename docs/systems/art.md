@@ -41,3 +41,6 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   clips). Code: `swapSimLook()` / `applyLook()` in `scenes/demoMode.js` (changes parts / anims / height / artScale on the
   defs in place; rule sizes do not change, `bodyWidth`), `Character.relook(def)` rebuilds the part images in place.
   Side-by-side sheet of the same: `docs/proposals/skill-fx/make-sprite-review.mjs` (on the review page).
+- **HUMANOIDS HALF WAY (session 67, user: 'most of the humanoid is bigger, goblins and skeleton are the worst')**: old height was
+  too tiny, full new size too big, so the 13 human-shaped enemies get `artScale` = half way between the two, never above 1
+  (goblins 0.86, skeletons 0.85-0.89, bandit 0.82; Cultist and Ice Spirit Knight stay 1). `FULL_SIZE` list in enemy-anims.mjs.

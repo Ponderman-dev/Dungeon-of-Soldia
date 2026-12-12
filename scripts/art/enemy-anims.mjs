@@ -680,7 +680,8 @@ const OLD_HEIGHT = {slime: 9.0, goblin: 13.0, bat: 7.0, rat: 8.0, skeletonArcher
 
 // ...but NOT the human-shaped ones (user, next day: 'the goblins and bandit are so tiny, you made some mistake'): the
 // old goblins were 13 pixels tall but chunky; the redrawn ones are slim hero-shaped figures and looked tiny squeezed to
-// that height. They keep their full new size, like the Powder Bandit the user approved (about hero height).
+// that height. Full new size was then too big ('most of the humanoid is bigger, goblins and skeleton are the worst'),
+// so they sit HALF WAY between the old height and the full new size (never bigger than the new picture).
 const FULL_SIZE = ['goblin', 'goblinArcher', 'bandit', 'orcBrute', 'skeletonArcher', 'risen_skeleton', 'cultist', 'sapper', 'shaman', 'shieldbearer', 'acolyte', 'blinkimp', 'ice_knight'];
 
 const art = JSON.parse(fs.readFileSync(ART, 'utf8'));
@@ -696,7 +697,8 @@ for (const id of ids) {
   // (a one-part blob: its box holds its tallest picture, so its standing height is `height`)
   const top = Object.keys(parts).length === 1 ? height : -Math.min(...Object.entries(parts).filter(([name]) => name !== 'weapon' && name !== 'mouth').map(([, q]) => q.y - q.h / 2));
   const shrink = Math.round((OLD_HEIGHT[id] / top) * 1000) / 1000;
-  if (OLD_HEIGHT[id] && shrink !== 1 && !FULL_SIZE.includes(id)) def.artScale = shrink; else delete def.artScale; // how tall it STANDS (the health bar sits on this), not how high its tallest picture goes
+  const scale = FULL_SIZE.includes(id) ? Math.min(1, Math.round(((1 + shrink) / 2) * 1000) / 1000) : shrink;
+  if (OLD_HEIGHT[id] && scale !== 1) def.artScale = scale; else delete def.artScale; // how tall it STANDS (the health bar sits on this), not how high its tallest picture goes
   def.anims = Object.fromEntries(Object.entries(anims).map(([clip, c]) => [clip, build(parts, c)]));
   console.log(id, Object.keys(parts).join(' '), '|', Object.keys(def.anims).join(' '));
 }

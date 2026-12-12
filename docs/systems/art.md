@@ -53,3 +53,5 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   `formation.js`) rounds drawScale x artScale to a whole number, at least 2, and enemy-anims.mjs only writes artScale 0.667
   (2x), none (3x) or 1.333 (4x): the nearest to the old height for creatures, 3x for humanoids, 4x Orc Brute / Mimic / Cave
   Worm. Fodder shrunk to drawScale 2 stay at 2x (never 1x). NEXT in the mix: redraw the in-between ones that look wrong.
+- (session 67, after the snap) Orc Brute head 14x13 -> 12x11 ('head is too big now' at 4x, `ORC` in enemy-anims.mjs); Lava Hound
+  back to 3x ('too small now', `SIZE`).

@@ -279,3 +279,12 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   to the door and the NEXT floor is a boss floor (roomMethods.goToNextFloor) and by buildFloor on a boss floor (it
   used to play 'battle' there: the battle song ran on through the boss roar). The boss song still starts after the roar.
 - ITEM SOUNDS (session 59): an item can have its own proc sound: itemFx.json `sound` = a sounds.json cue (else the shared `itemProc`; effects.js itemProc). Overseer's Whistle = cue `whistle` = `picked/whistle.mp3`, MADE with ffmpeg (two pea-whistle blasts at 2.75 kHz + 38 Hz trill + breath noise, 0.6 s; aevalsrc command in the session 59 commit message).
+
+## SIZE (2026-12-13, user: 'shrink music, discard files we don't use')
+- Music re-encoded mono 32k / 24 kHz mp3 (was 56k / 44.1 kHz): 2.75 MB -> 1.57 MB; the user listened to samples and
+  picked the smallest ('still heard great'). make-game-music.py now writes that setting.
+- `picked/itemProc.mp3` carried a hidden 500px cover picture + tags (270 KB for 0.2 s): stripped to 2 KB, same sound
+  (`ffmpeg -map 0:a -c copy -map_metadata -1`). When adding a downloaded sound, strip it the same way.
+- No unused audio: all 5 songs are in music.json, sounds.test.mjs fails on an unused sound file.
+- OGG tested: Ogg Vorbis makes the short sounds BIGGER (630 KB vs 555 KB, each file carries a ~4 KB header); Ogg Opus
+  halves them (283 KB) and gets music to ~1.37 MB at 24k, but iPhones before iOS 18.4 cannot decode it in a browser.

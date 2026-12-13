@@ -32,7 +32,7 @@ for tid, (intro, loop) in TRACKS.items():
     run(['ffmpeg', '-v', 'error', '-y'] + ins + ['-filter_complex', fc, '-map', '[a]', tmp])
     gain = TARGET - lufs(tmp)
     mp3 = os.path.join(OUT, tid + '.mp3')
-    run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.89:level=false', '-ac', '1', '-b:a', '56k', mp3])
+    run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.89:level=false', '-ac', '1', '-ar', '24000', '-b:a', '32k', mp3])
     intro_s = 0.0
     if intro:
         p = json.loads(run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'json', intro]).stdout)

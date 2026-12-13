@@ -238,5 +238,12 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   bottom sheet on the squad screen), D MOONGLASS (no boxes, see-through bands, thin lines, mint accent, cursor).
 - Source: `docs/proposals/skill-fx/make-ui-looks.py` + `ui-looks.html` (usage in the script's header). Pick + note in
   the page's db, collection `uiLooks` (doc `look` {pick 'A'-'D', text}, doc `general` {text}): read with db_list.
-- NEXT: read the pick, then build it IN THE REAL GAME on camp + squad only (lesson of session 38: a look that is fine
+- ROUND 1 REJECTED (user: 'you already gave me these ideas weeks ago, just more beautiful': same families as the
+  session 43 concepts). User: 'find some reference yourself'. ROUND 2 = REFERENCE BOARD on the same page: store
+  screenshots of 13 pixel-art games with different UI styles (Shogun Showdown, Into the Breach, Slice and Dice,
+  Balatro, Peglin, Moonlighter, Backpack Hero, Wargroove, Dome Keeper, Loop Hero, Despots Game, Halls of Torment,
+  Dwarves); the user taps what they like. Source `make-ui-refs.py` + `ui-refs.html`; db collection `uiRefs` (doc per
+  game id {like}, doc `general` {text}). The environment now allows store.steampowered.com + steamstatic +
+  gameuidatabase.com (the user's Chrome is NOT reachable from a cloud session; use Playwright / curl here).
+- NEXT: read `uiRefs`, build 2-3 looks FROM THE LIKED GAMES (not invented), then the pick IN THE REAL GAME on camp + squad only (lesson of session 38: a look that is fine
   in a mock-up can fail in action) before the other screens. Keep the speed rules (no masks, texts made once).

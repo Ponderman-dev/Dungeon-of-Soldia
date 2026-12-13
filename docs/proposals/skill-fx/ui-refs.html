@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soldia UI References: which games look right?</title>
+<meta name="claude:search" content="A reference board for the game Dungeon of Soldia: store screenshots of thirteen pixel-art games with very different interface styles, each with a short note on what makes its menus special. The viewer taps the ones they like and leaves a note, to steer the game's new interface look.">
+<style>
+@font-face { font-family: "Ironslab"; src: url(/*IRONSLAB*/) format("truetype"); font-display: block; }
+:root { --bg: #0e0c18; --panel: #171528; --soft: #34324e; --fg: #dcd8ec; --muted: #9c98b8; --acc: #f08a6a; --ok: #7fe0a0; --warn: #ff8a6a; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; }
+.wrap { max-width: 1500px; margin: 0 auto; padding: 20px 14px 64px; display: flex; flex-direction: column; gap: 18px; }
+h1 { font: 30px/1.2 "Ironslab", monospace; margin: 0; color: var(--acc); } h2 { font: 20px/1.2 "Ironslab", monospace; margin: 0; color: var(--acc); }
+.lede { color: var(--muted); max-width: 70ch; margin: 8px 0 0; } .status { color: var(--muted); font-size: 13px; margin: 6px 0 0; } .status.bad { color: var(--warn); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+.opt, .win { background: var(--panel); border: 2px solid var(--soft); padding: 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.opt.sel { border-color: #ffd84a; }
+.nm { font: 20px/1.1 "Ironslab", monospace; } .opt p, .win p { margin: 0; font-size: 14px; color: var(--muted); }
+.pics { display: flex; flex-direction: column; gap: 6px; } .pics img { width: 100%; height: auto; display: block; border: 1px solid var(--soft); }
+.btn { font: 20px/1 "Ironslab", monospace; color: #fff0e8; background: #6a2236; border: 0; padding: 12px 16px; cursor: pointer; margin-top: auto; align-self: flex-start; }
+.btn[aria-pressed="true"] { background: #ffd84a; color: #000; } .btn:active { transform: translateY(2px); filter: brightness(.8); }
+.btn:focus-visible, textarea:focus-visible { outline: 2px solid #ffd84a; outline-offset: 2px; }
+textarea { width: 100%; min-height: 90px; resize: vertical; font: 15px/1.45 system-ui, sans-serif; color: var(--fg); background: #0e0c18; border: 1px solid var(--soft); padding: 8px 10px; }
+.saved { font-size: 12px; color: var(--muted); min-height: 1em; } .saved.ok { color: var(--ok); } .saved.bad { color: var(--warn); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>WHICH GAMES LOOK RIGHT?</h1>
+    <p class="lede">Real screenshots of 13 pixel-art games whose menus look very different from each other. Don't judge the game, only its <b>interface</b>: the frames, buttons, colours and text. Tap <b>I LIKE THIS</b> on every one that feels right for Soldia (as many as you want), and say in the note what you like about it. The next looks are built from your picks.</p>
+    <p class="status" id="status" aria-live="polite">Connecting…</p>
+  </header>
+  <div class="grid"><!--CARDS--></div>
+  <section class="win">
+    <h2>YOUR NOTE</h2>
+    <p>What you like in the ones you picked (colours? frames? how clean? how juicy?), and any other game I should look at.</p>
+    <textarea id="note" aria-label="Your note" placeholder="e.g. the buttons of Balatro, the calm of Shogun Showdown; also look at …"></textarea>
+    <div class="saved" id="saved"></div>
+  </section>
+</div>
+<script>
+const likes = {}; let note = '', db = null;
+const savedEl = document.getElementById('saved'), ta = document.getElementById('note');
+function local(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('soldia-ui-refs') || 'null'); localStorage.setItem('soldia-ui-refs', JSON.stringify(v)); } catch (e) { return null; } }
+function render() {
+  for (const o of document.querySelectorAll('.opt')) { const on = !!likes[o.dataset.id], b = o.querySelector('.btn'); o.classList.toggle('sel', on); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'LIKED' : 'I LIKE THIS'; }
+  if (document.activeElement !== ta) ta.value = note;
+}
+function done(ok, msg) { savedEl.textContent = msg; savedEl.className = 'saved ' + (ok ? 'ok' : 'bad'); }
+async function write(id, data) {
+  local({ likes, note }); render();
+  if (!db) return done(false, 'Kept in this browser only (not saved online)');
+  try { const ref = db.collection('uiRefs').doc(id); if (data) await ref.set({ ...data, updatedAt: new Date().toISOString() }); else await ref.delete(); done(true, 'Saved'); }
+  catch (e) { done(false, 'Could not save: ' + (e && e.message ? e.message : 'try again')); }
+}
+for (const o of document.querySelectorAll('.opt')) o.querySelector('.btn').addEventListener('click', () => { const id = o.dataset.id; if (likes[id]) delete likes[id]; else likes[id] = true; write(id, likes[id] ? { like: true } : null); });
+let t = null;
+const saveNote = () => { t = null; note = ta.value; write('general', note.trim() ? { text: note } : null); };
+ta.addEventListener('input', () => { savedEl.textContent = 'Typing…'; savedEl.className = 'saved'; clearTimeout(t); t = setTimeout(saveNote, 900); });
+ta.addEventListener('blur', () => { if (t) { clearTimeout(t); saveNote(); } });
+{ const l = local(); if (l) { Object.assign(likes, l.likes || {}); note = l.note || ''; } render(); }
+(async () => {
+  const st = document.getElementById('status');
+  db = window.claude ? await window.claude.use('db') : null;
+  if (!db) { st.textContent = 'Your picks stay in this browser (sign in to claude.ai to save them)'; st.classList.add('bad'); return; }
+  st.textContent = 'Your picks and note save automatically';
+  db.collection('uiRefs').onSnapshot((snap) => { for (const k of Object.keys(likes)) delete likes[k]; for (const d of snap.docs) { const v = d.data() || {}; if (d.id === 'general') note = v.text || ''; else if (v.like) likes[d.id] = true; } local({ likes, note }); render(); });
+})();
+</script>
+</body>
+</html>

@@ -285,5 +285,9 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   crest, 3 tall bar. BADGES: 1 bigger, 2 plates with the name inside, 3 shields. PANEL: 1 low panel (button on the
   line), 2 framed box, 3 no panel. Source `make-ui-camp.py` + `ui-camp.html` + `ui-camp.css`; db collection `uiCamp`
   (docs `top` / `badges` / `panel` {pick '1'-'3'}, `general` {text}).
-- NEXT: read `uiCamp`, show the three picks together on one camp mock-up, then build the camp IN THE REAL GAME on camp + squad only (lesson of session 38: a look that is fine
+- CAMP PICKS (db `uiCamp`): TOP 3 (tall bar: face badge, name in the big font, gems in a dark box, gear badge),
+  BADGES 2 (four tall raised plates, the name INSIDE the plate), PANEL 2 (framed box: gold line all round + a thin
+  inner line, gap to the screen sides). Step 2 = the three together on one full camp mock-up (`make-ui-camp2.py`;
+  db `uiCamp` doc `final` {pick 'ok'}, `general` {text}).
+- NEXT: read `uiCamp` final / general; when OK, build the camp IN THE REAL GAME on camp + squad only (lesson of session 38: a look that is fine
   in a mock-up can fail in action) before the other screens. Keep the speed rules (no masks, texts made once).

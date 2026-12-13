@@ -272,5 +272,8 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   purple 7d50c4, red d8432f; each with a darker lip); shape = 'show me all three'. ROUND 7 = the dashboard in 3 button
   shapes: A CUT CORNERS (pixel-stepped, lip painted inside), B SLIGHTLY ROUNDED (4px), C BANNERS (forked bottom, the 4
   menus) + SHIELDS (hero tiles). Source `make-ui-looks6.py` + `ui-looks6.css`; db `uiLooks6` (as before).
-- NEXT: read `uiLooks6`, then build the pick IN THE REAL GAME on camp + squad only (lesson of session 38: a look that is fine
+- AFTER ROUND 7 the user sent the ROUND 5 picture: 'can we go back to this?' -> the colour-block rounds (6, 7) are
+  DROPPED; the page shows ROUND 5 again (navy + gold: A gold badges, B + crimson main, C gold dashboard, D + crimson
+  main; `make-ui-looks4.py`, db `uiLooks4`). The user has not yet said WHICH of the four.
+- NEXT: get the pick (A-D of round 5), then build it IN THE REAL GAME on camp + squad only (lesson of session 38: a look that is fine
   in a mock-up can fail in action) before the other screens. Keep the speed rules (no masks, texts made once).

@@ -7,3 +7,8 @@
 .L1.sqt .tile, .L1.vB.sqt .tile.on { clip-path: none; background: #171d34; border: 2px solid #4a5374; } .L1.sqt .tile::before { display: none; }
 .L1.vB.sqt .tile.on { background: #2c3a66; border-color: #e8b84e; box-shadow: 0 5px 0 #8a651c; } .L1.vB.sqt .tile.on .hd { top: 0; }
 .L1.sqt .tile.on .ck { right: -6px; top: -6px; width: 12px; height: 12px; background: #e8b84e; border: 2px solid #141a2e; }
+/* full roster: an unpicked hero is flat, a picked one raised + brighter */
+.L1.vB .tile.on::before, .L1.vB .plt.on::before { background: #3d4f8a; } .L1 .plt.on b { color: #f2c860; }
+.L1.vB .plt:not(.on):not(.c0):not(.c1):not(.c2):not(.c3):not(.nmp) { background: #8a7440; animation: none; } .L1.vB .plt:not(.on):not(.c0):not(.c1):not(.c2):not(.c3):not(.nmp)::before { inset: 2px; }
+.L1.vB .plt.on { animation: none; }
+.L1.sqt .tile.on { background: #3d4f8a; }

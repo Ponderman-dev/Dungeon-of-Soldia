@@ -298,3 +298,5 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   `general` {text}).
 - NEXT: read `uiSquad`, combine the picks; then page 3 (fight screen) or the real-game build, as the user says on camp + squad only (lesson of session 38: a look that is fine
   in a mock-up can fail in action) before the other screens. Keep the speed rules (no masks, texts made once).
+
+- Squad, full roster (user: 'show how it looks like full hero'): the squad draft and the 3 tile options now show ALL 10 heroes (5 x 2, 3 picked; heads cut from `squad-full.png`, a screenshot with 'unlock every hero' on). Plates option: 8 letters max, so BERSERK / NECRO / ALCHEM. Still waiting for the `uiSquad` picks.

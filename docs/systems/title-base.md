@@ -21,7 +21,7 @@ User's sketch + picks (2026-10-21). Flow: Title -> walk into the dungeon -> one 
 - Code: `scenes/TitleScene.js`, `systems/titleArt.js` (skyLayer, twinkleSpots, moonLayers, cloudLayer, canopyLayer),
   `data/title.json`, test `title-art.test.mjs`. Canopy = rows of domed tree tops (round shading, drop shadows, hazier
   far away), mountains + mist on the horizon, a lone tower on the left.
-- LOGO v5 (2026-12-13, IN THE GAME): traced from the user's Google Flow picture (`docs/art-refs/logo-flow.webp`) by
+- LOGO v5 (2026-12-13, REJECTED by the user 'looks awful', NOT in the game; v4 is back): traced from the user's Google Flow picture (`docs/art-refs/logo-flow.webp`) by
   `scripts/art/flow-trace/` (gold found by colour, 1 art px = 8 source px, carved bevel shading, stone backing drawn
   around the letters). 181x100 art px = 366 screen px. Everything below = the older hand-built versions (kept as tools).
 - LOGO (2026-12-07, after the user's sketch and many rounds of notes). SHAPES: `scripts/art/logo-design.py`

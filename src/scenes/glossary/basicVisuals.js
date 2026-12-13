@@ -370,7 +370,7 @@ export const basicVisualMethods = {
   },
 
   // CRIT AND DODGE (+ block and shield, user): four small fights with the fight's own hit looks and words.
-  // CRIT: crossing slashes + a big peach number. DODGE: the rogue side-steps, 'Miss'. BLOCK: a shield flash, 'Blocked!'.
+  // CRIT: crossing slashes + a big peach number. DODGE: the rogue side-steps, 'Miss!'. BLOCK: a shield flash, 'Blocked!'.
   // SHIELD: a blue ring soaks the hit, the light-blue shield line over the health bar shrinks, 'Shield -12'.
   visual_crit(page, x, y, w, h) {
     const C = V.crit, cw = Math.round(w / 2), chh = Math.round(h / 2);
@@ -392,7 +392,7 @@ export const basicVisualMethods = {
     this.vLoop(C.loopMs, () => {
       sBar.set(1, 0.6);
       go(crit, 200, () => { this.vImpact(crit.tgt, crit.tDef, crit.att.x, 'melee', 'crit'); this.vFlash(crit.tgt); this.vWord(page, crit.tgt.x, crit.tgt.y - 30, C.critNumber, UI.fightGold, 20); });
-      go(dodge, 800, () => { this.vImpact(dodge.tgt, dodge.tDef, dodge.att.x, 'melee', 'dodge'); this.vWord(page, dodge.tgt.x, dodge.tgt.y - 30, 'Miss', '#aaaaaa', 14); });
+      go(dodge, 800, () => { this.vImpact(dodge.tgt, dodge.tDef, dodge.att.x, 'melee', 'dodge'); this.vWord(page, dodge.tgt.x, dodge.tgt.y - 30, 'Miss!', '#aaaaaa', 14); });
       go(block, 1400, () => { this.vImpact(block.tgt, block.tDef, block.att.x, 'melee', 'block'); this.vWord(page, block.tgt.x, block.tgt.y - 30, 'Blocked!', '#9fc4ff', 16); });
       go(shield, 2000, () => {
         this.vImpact(shield.tgt, shield.tDef, shield.att.x, 'melee', 'soak');

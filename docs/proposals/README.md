@@ -8,6 +8,15 @@ REMOVED in the cleanup session (already in the game, nothing used them; still in
 urls): the sprite proposal page, the old 72-icon item page, the enemy proposal page, SCREEN REVIEW, UI STYLE, skill
 icons, the 'New item effects' page. Session 51: the UI CONCEPTS mock-ups (session 43, all rejected: Party Cards, Clean Glass, Retro Handheld, JRPG Windows, Dungeon Stone, 16-bit Tactics).
 
+Session 68 cleanup: built pages are not kept in git any more: `bosses-kits-sounds/page.html` (832 KB, built by hand,
+its sources stay; the page is still at its url and in git history) and `minion-proposal.html` (run
+`node docs/proposals/build-minions.mjs` to make it again).
+
+FOLDERS NOT IN THE TABLE BELOW: `art-redraw/` = the REDRAWN ART, still in use (scripts/art/apply-redraw.mjs,
+boss-anims.mjs and enemy-anims.mjs read its `*-parts.json`; see docs/systems/art.md): do not delete.
+`hero-banners/` = make-banners.py (draws src/assets/banners). `music/`, `floor-rooms/`, `item-sheet/` = sources of
+finished review rounds.
+
 | Page | Published at | Source |
 |---|---|---|
 | ITEM REVIEW (all 86 items + notes; replaced the old 72-icon page at the same url) | https://claude.ai/artifact/S7cbuLJoStsdi5hpg2SBef | built from the game's live data by `node docs/proposals/item-review/make-item-review.mjs <out.html>` (`item-review/template.html`; real framed icons via `framedIconPixels`, NEW = not on the old page). Declares `db`: ROUND 3 (new items' looks, session 28) notes in `notes3`; ROUND 2 (item optimization, session 24) notes are in collection `notes2` (doc = item id, `{note, name, updatedAt}`; doc `_general` = the big general box at the top): read them with ArtifactData `list`. Round 1 notes (all applied) stay in `notes`. Republish to the same url, omit `capabilities`. The old 72-icon page source (`item-icons.html`, `icons-template.html`...) stays here for history. |
@@ -42,7 +51,7 @@ icons, the 'New item effects' page. Session 51: the UI CONCEPTS mock-ups (sessio
   contact sheet (every card exposes `cards[i].fx.draw(g, t)`).
 
 ## Bosses, hero kits & sounds (proposal, not built)
-Page: https://claude.ai/artifact/C7SHzkoUvkxRdV2ryMV8L2 . Source in `bosses-kits-sounds/` (`template.html` + `sprites.js` boss pixel art DSL + `content.js` bosses/sounds + `heroes2.js` kits v2 and skill books; `page.html` = the built page with hero art from heroes.json and CC0 uisfx menu sounds inlined). VERSION 2 (after the user's notes): bosses every 20 floors (20-160), hero kits v2 with item synergies ('Loves' + 'Item hook') and a defensive tool for 9 of 10 heroes, SKILL BOOKS (pick 1 of 2 pages, up to 3 per skill, free book after bosses, FORBIDDEN swap pages), sounds = real libraries (Kenney CC0 base, Sonniss GDC bundle + Freesound CC0 for magic/monsters, uisfx CC0 menus playable on the page; the sites are blocked from the cloud machine: add kenney.nl / freesound.org to the environment's allowed domains or upload the packs). Waiting for the user's decisions.
+Page: https://claude.ai/artifact/C7SHzkoUvkxRdV2ryMV8L2 . Source in `bosses-kits-sounds/` (`template.html` + `sprites.js` boss pixel art DSL + `content.js` bosses/sounds + `heroes2.js` kits v2 and skill books; `page.html` = the built page (no longer in git, session 68) with hero art from heroes.json and CC0 uisfx menu sounds inlined). VERSION 2 (after the user's notes): bosses every 20 floors (20-160), hero kits v2 with item synergies ('Loves' + 'Item hook') and a defensive tool for 9 of 10 heroes, SKILL BOOKS (pick 1 of 2 pages, up to 3 per skill, free book after bosses, FORBIDDEN swap pages), sounds = real libraries (Kenney CC0 base, Sonniss GDC bundle + Freesound CC0 for magic/monsters, uisfx CC0 menus playable on the page; the sites are blocked from the cloud machine: add kenney.nl / freesound.org to the environment's allowed domains or upload the packs). Waiting for the user's decisions.
 
 VERSION 3 (same page): bosses, hero kits v2 and the Organic menu sounds are BUILT. Skill books v3 (not built, waiting for the user): small STAT pages (+8% power, -8% cooldown, -15% wind-up, +15% duration; max 3 per skill) and universal MODIFIER pages any hero can put on any skill (2 slots per skill, a third replaces one): Inks (Poison/Bleed/Burn/Chill x2), Hunter's Ink, Blood Price, Siphon, Cyclone, Ricochet, Aftershock, Titan, Bulwark, Purify, Roar, Gravecall, Rally, Concussive, Overcharge, Reckless, Desperate, Hasty. Blue book = 3 pages (mostly stat), golden book after each boss = 3 modifiers. Hero-specific and FORBIDDEN pages are dropped. Edit script: `bosses-kits-sounds/books-v3-edit.py` (applied to the built `page.html`).
 

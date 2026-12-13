@@ -91,7 +91,7 @@ export const bossViewMethods = {
         this.showEnemySpawn(e.unit, 0xffd24d);
         this.popText(this.views.get(e.unit.uid), 'Revived!', UI.fightGold, true);
         return true;
-      case 'minionRevive': if (v) { this.puff(v.ch.x, v.ch.y, 0xffd24d, 8); this.popText(v, 'Reborn!', UI.fightGold, true); } return true; // Phoenix rises again
+      case 'minionRevive': if (v) { this.puff(v.ch.x, v.ch.y, 0xffd24d, 8); this.popText(v, 'Revived!', UI.fightGold, true); } return true; // Phoenix rises again
       case 'hatch': if (v) { this.puff(v.ch.x, v.ch.y, 0xd8d0a0, 6); this.popText(v, 'Hatched!', '#e8e0b0'); } return true;
       case 'dust':
         if (!v) return true;
@@ -105,7 +105,7 @@ export const bossViewMethods = {
         if (!v) return true;
         this.setBar(v);
         this.tweens.add({ targets: v.ch, alpha: e.unit.def.alpha ?? 1, duration: 400 });
-        this.popText(v, 'He rises again!', '#c070ff', true);
+        this.popText(v, 'Revived!', '#c070ff', true);
         this.cameras.main.shake(160, 0.004);
         return true;
       case 'bossAbility': {
@@ -197,11 +197,11 @@ export const bossViewMethods = {
           if (at) this.addFx(bossFx.PLATE_BREAK_MS, (q) => bossFx.plateBreakFx(q, at), ['boss', 'plateBreak']); }
         this.cameras.main.shake(140, 0.004);
         return true;
-      case 'immuneStatus': if (v) this.popText(v, e.resist ? 'Resist' : 'Immune', '#aaaaaa'); return true; // resist = a boss's break-free time
+      case 'immuneStatus': if (v) this.popText(v, e.resist ? 'Resist!' : 'Immune!', '#aaaaaa'); return true; // resist = a boss's break-free time
       case 'enrage':
         if (!v) return true;
         v.ch.flash(0xff2a2a, 300);
-        this.popText(v, 'ENRAGED!', '#ff4a3a', true);
+        this.popText(v, 'Enraged!', '#ff4a3a', true);
         for (const [name, n] of Object.entries(v.ch.def.enragedPictures || {})) v.ch.setPicture(name, n); // its furious face stays
         this.drawChips(v);
         return true;
@@ -280,7 +280,7 @@ export const bossViewMethods = {
         this.puff(at.ch.x, at.ch.y - 14, 0xffb040, 12);
         this.puff(at.ch.x, at.ch.y - 14, 0xe04a2a, 9);
         this.time.delayedCall(90, () => this.puff(at.ch.x, at.ch.y - 20, 0x3a3038, 10));
-        this.popText(at, 'BOOM!', '#ffb040', true);
+        this.popText(at, 'Boom!', '#ffb040', true);
         this.cameras.main.shake(180, 0.008);
         return true;
       }

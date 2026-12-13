@@ -110,7 +110,7 @@ export const eventsMethods = {
       }
       if (e.result.dodged) {
         if (e.result.blocked) { this.popText(t, 'Blocked!', '#9fc4ff', true); this.addMoment('block', t, a); sfx.play('block'); }
-        else { this.popText(t, 'Miss', '#aaaaaa'); this.addMoment('dodge', t, a); sfx.play('miss'); }
+        else { this.popText(t, 'Miss!', '#aaaaaa'); this.addMoment('dodge', t, a); sfx.play('miss'); }
         return;
       }
       this.hitSound(e);

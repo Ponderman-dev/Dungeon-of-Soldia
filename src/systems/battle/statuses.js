@@ -71,7 +71,7 @@ export const statusesMethods = {
     }
     // BREAK-FREE (user, session 59: bosses got frozen / stunned again and again): a boss that was stunned or frozen
     // cannot be stunned or frozen again until combat.json bossBreakFree.ms after it ended (its own moves on itself
-    // still work). 'Resist' pops once per window.
+    // still work). 'Resist!' pops once per window.
     const BF = this.rules.bossBreakFree;
     if (BF && target.def.boss && source !== target && BF.statuses.includes(spec.status)) {
       const now = this.floorMs || 0;

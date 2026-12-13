@@ -202,7 +202,7 @@ export const roomMethods = {
       ch.destroy();
       const [unit] = this.state.spawnEnemies([this.layer.room.rules.enemy], this.floor);
       this.showEnemySpawn(unit, 0x5e3a1a);
-      this.popText(this.views.get(unit.uid), 'MIMIC!', '#ff5a5a', true);
+      this.popText(this.views.get(unit.uid), 'Mimic!', '#ff5a5a', true);
       sfx.play('bossMove');
       this.layer.room.fought = true;
       this.startFighting(); // the win goes through onWin like any fight; showReward gives the Mimic's prize

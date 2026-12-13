@@ -217,7 +217,10 @@ export const minionsMethods = {
       this.place(m, Math.min(L.width - L.marginX, Math.max(L.marginX, src.at.x)), Math.min(L.heroY, src.at.y));
     } else if (this.hasPositions(holder)) {
       const M = this.rules.movement;
-      this.place(m, holder.x + (this.rng() - 0.5) * 80, holder.y - 36 - this.rng() * 20);
+      // In front of its holder. A GREATER minion (it is there when the floor starts, and big) stands a full hero
+      // height ahead, so it does not cover its hero (user, session 67); weak ones pop up close by.
+      const R = this.rules.minions, ahead = m.greater ? R.greaterAheadPx ?? 76 : R.spawnAheadPx ?? 60;
+      this.place(m, holder.x + (this.rng() - 0.5) * (R.spawnSidePx ?? 80), holder.y - ahead - this.rng() * (R.spawnAheadRandomPx ?? 20));
       m.x = Math.min(M.layout.width - M.layout.marginX, Math.max(M.layout.marginX, m.x));
     }
     this.minions.push(m);

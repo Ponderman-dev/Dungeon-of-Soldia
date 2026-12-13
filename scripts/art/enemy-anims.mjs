@@ -762,6 +762,7 @@ const MINIONS = {
 };
 // [old body width, old height] in sprite pixels: the rule size stays (bodyWidth) and the zoom is snapped from the height.
 const MINION_OLD = { skeleton: [8, 15], gargoyle: [16, 18], rat: [12, 6], wisp: [8, 8], imp: [8, 12], mimic: [13, 10], spirit_knight: [10, 21], phoenix: [16, 11], shield_totem: [12, 18] };
+const MINION_SIZE = { skeleton: 1 }; // (user: 'the necromage skeleton is so small?' at 2x -> 3x, like the enemy skeleton)
 
 const ENEMIES = { slime, bat, rat, spider, frostWisp, puffshroom, fireImp, beetle, stormSprite, ghost, spiderling, swarmling, boneRat, shadeWisp, mushling, hound, golem, worm, banshee, sentinel, mimic,
   goblin, goblinArcher, bandit, orcBrute, skeletonArcher, risen_skeleton, cultist, sapper, shaman, shieldbearer, acolyte, blinkimp, ice_knight, war_drum, egg_sac, phylactery };
@@ -816,6 +817,6 @@ const minionArt = JSON.parse(fs.readFileSync(MINION_ART, 'utf8'));
 const minions = JSON.parse(fs.readFileSync(MINION_FILE, 'utf8'));
 for (const id of Object.keys(MINIONS)) {
   if (asked.length && !asked.includes(id)) continue;
-  console.log('minion', id, put(minions[id], MINIONS[id](minionArt[id], minions[id]), MINION_OLD[id][0], MINION_OLD[id][1], 0));
+  console.log('minion', id, put(minions[id], MINIONS[id](minionArt[id], minions[id]), MINION_OLD[id][0], MINION_OLD[id][1], MINION_SIZE[id] || 0));
 }
 fs.writeFileSync(MINION_FILE, JSON.stringify(minions, null, 2) + '\n');

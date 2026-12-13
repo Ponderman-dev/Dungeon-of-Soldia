@@ -262,5 +262,10 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   never join buttons with a line), and one colour per button 'looks more playful and less adventuric' (NO rainbow
   buttons). ROUND 5 = navy + gold only, no line: A GOLD BADGES, B the same + deep CRIMSON main button, C GOLD
   DASHBOARD, D the same + crimson main. Source `make-ui-looks4.py` + `ui-looks4.css`; db `uiLooks4` (as before).
-- NEXT: read `uiLooks4`, then build the pick IN THE REAL GAME on camp + squad only (lesson of session 38: a look that is fine
+- USER ON ROUND 5: 'i want the color blocks tho but less roundy and playful' (so colour per button is WANTED; what
+  was playful = round corners, wobble, bounce, candy-bright colours; the rule 'no rainbow buttons' above is WRONG).
+  ROUND 6 = the dashboard, SQUARE, calm motion, 3 takes: A BANNER COLOURS (deep blue / ochre / forest / plum with a
+  gold rim, crimson main), B COLOUR BANDS (navy blocks, colour only as a top band), C BRIGHT BUT SQUARE.
+  Source `make-ui-looks5.py` + `ui-looks5.css`; db `uiLooks5` (doc `look` {pick 'A'-'C', text}, `general` {text}).
+- NEXT: read `uiLooks5`, then build the pick IN THE REAL GAME on camp + squad only (lesson of session 38: a look that is fine
   in a mock-up can fail in action) before the other screens. Keep the speed rules (no masks, texts made once).

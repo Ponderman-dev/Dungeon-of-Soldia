@@ -130,7 +130,7 @@
     "colors": {
       "ink": "0x1c1226",
       "drop": "0x4a2014",
-      "map": {"A": "0xffffff", "B": "0xe4e0f4", "C": "0xffd24e", "D": "0x6a5f9a", "E": "0x3a3064", "F": "0xb4acd8", "G": "0x1e1836", "H": "0xfff4c8", "I": "0xb85a1c", "J": "0x8a3420", "M": "0x5e1e26", "N": "0xf0a22a"}
+      "map": {"A": "0x77727f", "B": "0x3c3846", "C": "0xfff6cc", "D": "0xf6b630", "E": "0xffdc64", "F": "0x4a1420", "G": "0x7c2a1c", "H": "0xde8a22", "I": "0x2a2632"}
     }
   },
   "start": {

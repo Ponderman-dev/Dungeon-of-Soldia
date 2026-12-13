@@ -1,7 +1,30 @@
 # Handoff (phase H). Short on purpose: only the current state. Old sessions: `docs/handoff-archive.md` (search it).
 
-## START HERE (session 66 done): NEXT = CONTINUE ANIMATION: REGULAR ENEMIES (apply the new art + new animations)
-- BRANCH: `main` has EVERYTHING (checked again 10 Dec: nothing newer on any branch). Start the next branch from `main`.
+## START HERE (session 68 done): NEXT = HERO TWEAK
+- BRANCH: `main` has EVERYTHING (session 68 brought it up twice; the user's audio branch
+  `claude/project-thread-wppol7` is merged in). Start the next branch from `main`. Version 0.2.4.
+- NEXT (user: 'handoff for hero tweak'): the user did not say WHICH tweak. ASK FIRST: look (art / animation:
+  `docs/systems/art.md`, `scripts/art/boss-anims.mjs` pattern) or kit / numbers (`docs/systems/heroes.md` HERO KITS v2,
+  `src/data/heroes.json`, `skills.json`)? Which heroes? Do ONE hero as a trial before the rest. A balance change needs
+  a full-run check (`docs/systems/balance-tools.md`).
+- DONE SESSION 68 (cleanup / speed / bug hunt; details in `docs/systems/ui.md` 'Session 68' x2 and `art.md` TINTS):
+  FIGHT SPEED (body tints = a colour layer, not baked pictures; pop numbers = bitmap font `entities/popFont.js`;
+  status stack numbers shared; small text uploads once), MENU SPEED (a new Text is drawn once; squad grid mask only
+  when it scrolls; camp + squad room pictures made at loading, `entities/campLayers.js`), store / itch builds without
+  DebugScene + testPanel + package.json, `build:release` uses `--base ./`, dead code out, pop-up words made consistent
+  (Miss! / Immune! / Resist! / Revived! / Shatter!; 'Rise!' and 'Resists fire!' kept on purpose), audio 3.5 -> 2.1 MB
+  (the user's mono 32k music + itemProc without its cover picture), built proposal pages out of git.
+- GAME PAGE republished (session 68, same as main at 77ef719; 0.2.4 only changes the version number).
+  ITCH ZIP 0.2.4 given to the user (tested from disk: title -> camp -> squad -> floor 1 cleared, no errors).
+- OPEN / NOT DONE: speed was measured in a headless browser under 4x CPU slowdown, NOT on the user's phone: ask how
+  it feels. Left: the reward sheet's build frame and the 'Who gets it?' build (40-85 ms at 4x, nothing moving); if
+  the user still feels it, build those pages early during the win moment (ASK first, bigger change). Frames where
+  new fighters appear (makeView). `infoWindow.js` (Settings help) still uses a mask. Each new Text still makes and
+  deletes two 1x1 textures inside Phaser (left alone: engine internals).
+- KEPT ON PURPOSE in the clutter pass: `docs/proposals/art-redraw` (LIVE art source), the small unreferenced helper
+  scripts in `scripts/dev`, `scripts/tests` (stacking / nominions / tune-enemies) and `scripts/art/flow-trace`.
+
+## STILL OPEN (session 66): CONTINUE ANIMATION: REGULAR ENEMIES (apply the new art + new animations)
 - READ FIRST for this task: `docs/systems/art.md` (the boss rounds) + `scripts/art/boss-anims.mjs` (the Powder Bandit
   part is the pattern for a small enemy).
 - NEXT (user: 'handoff enemy animation, since we haven't tweaked the other boss designs'): the 37 REGULAR ENEMIES

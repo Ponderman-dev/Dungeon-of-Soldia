@@ -669,7 +669,20 @@ const goblinArcher = (art) => humanoid(retouch(art, GOBLIN_ARCHER), { kind: 'bow
 const skeletonArcher = (art) => humanoid(retouch(art, SKELETON_ARCHER), { kind: 'bow' });
 const shaman = (art) => humanoid(retouch(art, SHAMAN), { kind: 'staff', cast: 'shaman_mend' });
 const shieldbearer = (art) => humanoid(art, { kind: 'shield', slow: 1.15, cast: 'bearer_guard' });
-const sapper = (art) => humanoid(art, { kind: 'barrel' });
+// Kobold Sapper redrawn SMALLER (user: 'too big, redraw so its body looks smaller'; it stood 24 tall with the keg, the
+// tallest regular enemy): head 15x9 -> 12x7 (same horns, eyes, snout, teeth), body 10x7 -> 8x6, keg 10x10 -> 8x8.
+// Same palettes, still drawn at 3x like the other humanoids; it now stands 19 tall (the kobold itself 12, under a goblin).
+const SAPPER = {
+  head: ['..0....0....', '.21222212...', '245555556222', '245755756662', '245755756662', '.2666666868.', '..222222222.'],
+  body: ['.000000.', '01122000', '34222053', '.012600.', '.057050.', '..3..3..'],
+  keg: ['.....00.', '....0120', '.333400.', '67777776', '34444453', '34444453', '67777776', '.333333.'],
+};
+const sapper = (art) => {
+  const a = retouch(art, SAPPER), w = a.weapon, rows = SAPPER.keg;
+  // the keg sits one row into the head, between the horns (anchor = the middle of its bottom band)
+  w.art.rows = rows; w.w = rows[0].length; w.h = rows.length; w.anchor = [w.w / 2, w.h - 1]; w.x = 0; w.y = a.head.y - a.head.h / 2 + 1 - w.h / 2;
+  return humanoid(a, { kind: 'barrel' });
+};
 
 // ---- ROBED CASTERS (Dark Cultist, Bone Acolyte) -----------------------------------------------------------------------
 // The redrawn robes are ONE picture with no clean cut (hood, face and sleeves run into each other), so they stay one

@@ -64,3 +64,4 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   own recipe (wing beats). Sizes snapped like the enemies (`MINION_OLD` = old width / height): 3x Gargoyle, Spirit Knight,
   Shield Totem, War Drum, Phylactery; 2x the rest. Rule widths pinned (`bodyWidth`). Simulator: first squad shows them all
   (`items` per hero in demoSquadSim.json). The OLD / NEW button does not cover minions or objects.
+- **KOBOLD SAPPER REDRAWN SMALLER (art feedback, user: 'too big, redraw so its body looks smaller'; verdict: 'sapper good'):** it stood 24 tall with the keg, the tallest regular enemy. `SAPPER` in `enemy-anims.mjs` swaps in new rows (same palettes): head 15x9 -> 12x7, body 10x7 -> 8x6, keg 10x10 -> 8x8; now 19 tall (the kobold itself 12, under a goblin), still 3x. Rule size unchanged (under a hero's width before and after).

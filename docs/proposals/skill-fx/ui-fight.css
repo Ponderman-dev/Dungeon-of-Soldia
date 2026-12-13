@@ -1,0 +1,11 @@
+
+/* ==== FIGHT page (make-ui-fight.py) ==== */
+.phone.fight { background-image: var(--fight); }
+.L1.vB .sk { animation: none; } .L1.vB .sk.atk::before { background: #7a2632; } .L1.vB .sk.sup::before { background: #1f5a4c; }
+.L1.vB .sk.cd { background: linear-gradient(#4a5374 0 calc(100% - 8px), #262c44 0); } .L1.vB .sk.cd::before { background: #171d34; } .sk.cd .ic { opacity: .3; }
+.sk b { text-shadow: 0 2px 0 #000; }
+.pz { position: absolute; border-left: 5px solid #f4e6c4; border-right: 5px solid #f4e6c4; box-sizing: border-box; }
+.hp { position: absolute; background: #0b0f20; outline: 1px solid #000; } .hp i { display: block; height: 100%; background: #5fe36a; } .hp.low i { background: #ffb14a; }
+.num { position: absolute; text-align: right; } .num.low { color: #ffb14a; }
+.it { position: absolute; background: #0b0f20; border: 1px solid #46507a; box-sizing: border-box; }
+.dv { position: absolute; background: #46507a; }

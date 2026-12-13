@@ -300,3 +300,4 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   in a mock-up can fail in action) before the other screens. Keep the speed rules (no masks, texts made once).
 
 - Squad, full roster (user: 'show how it looks like full hero'): the squad draft and the 3 tile options now show ALL 10 heroes (5 x 2, 3 picked; heads cut from `squad-full.png`, a screenshot with 'unlock every hero' on). Plates option: 8 letters max, so BERSERK / NECRO / ALCHEM. Still waiting for the `uiSquad` picks.
+- Squad PICKS (db `uiSquad`): **names 1** (plain names + short gold line), **tiles 1** (eight-sided badges). Combined on one mock-up by `make-ui-squad2.py` (doc `final`). NEXT: user's OK / notes, then page 3 (fight screen) or the real-game build (camp + squad), as the user says.

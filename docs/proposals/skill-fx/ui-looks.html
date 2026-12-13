@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soldia UI Looks: camp and squad</title>
+<meta name="claude:search" content="A review page for the game Dungeon of Soldia showing four possible new interface looks (Iron and Ember, Parchment and Ink, Arcade Pop, Moonglass) on the camp and squad screens. Each look is an animated phone-size mock-up over the game's pixel art. The viewer replays the motion, picks one look and leaves a note.">
+<style>
+/*VARS*/
+@font-face { font-family: "Ironslab"; src: url(/*IRONSLAB*/) format("truetype"); font-display: block; }
+@font-face { font-family: "SoldiaSmall"; src: url(/*SMALL*/) format("woff2"); font-display: block; }
+:root { --bg: #0e0c18; --panel: #171528; --soft: #34324e; --fg: #dcd8ec; --muted: #9c98b8; --acc: #f08a6a; --ok: #7fe0a0; --warn: #ff8a6a;
+  --body: system-ui, -apple-system, "Segoe UI", sans-serif; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; margin: 0; }
+.wrap { max-width: 1700px; margin: 0 auto; padding: 20px 14px 64px; display: flex; flex-direction: column; gap: 18px; }
+h1 { font: 30px/1.2 "Ironslab", monospace; margin: 0; color: var(--acc); }
+h2 { font: 20px/1.2 "Ironslab", monospace; margin: 0; color: var(--acc); }
+.lede { color: var(--muted); max-width: 70ch; margin: 8px 0 0; }
+.status { color: var(--muted); font-size: 13px; margin: 6px 0 0; } .status.bad { color: var(--warn); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; }
+.opt, .win { background: var(--panel); border: 2px solid var(--soft); padding: 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.opt.sel { border-color: var(--acc); }
+.ttl { display: flex; gap: 10px; align-items: baseline; }
+.ltr { font: 30px/1 "Ironslab", monospace; color: var(--acc); } .nm { font: 20px/1 "Ironslab", monospace; }
+.opt p, .win p { margin: 0; font-size: 14px; color: var(--muted); max-width: 70ch; } .mo b { color: var(--fg); font-weight: 600; }
+.shots { display: flex; flex-wrap: wrap; gap: 12px; }
+.fit { width: min(390px, 100%); flex: none; overflow: hidden; border: 1px solid var(--soft); line-height: 0; }
+.fit img { width: 100%; height: auto; image-rendering: pixelated; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { font: 20px/1 "Ironslab", monospace; color: #f2dce2; background: #6a2236; border: 0; padding: 12px 16px; cursor: pointer; }
+.btn.pk { background: #b85c48; color: #fff0e8; } .btn[aria-pressed="true"] { background: #ffd84a; color: #000; }
+.btn:active { transform: translateY(2px); filter: brightness(.8); }
+.btn:focus-visible, textarea:focus-visible { outline: 2px solid #ffd84a; outline-offset: 2px; }
+label { font: 8px "SoldiaSmall", monospace; color: var(--muted); }
+textarea { width: 100%; min-height: 80px; resize: vertical; font: 15px/1.45 var(--body); color: var(--fg); background: #0e0c18; border: 1px solid var(--soft); padding: 8px 10px; }
+.saved { font-size: 12px; color: var(--muted); min-height: 1em; } .saved.ok { color: var(--ok); } .saved.bad { color: var(--warn); }
+
+/* ---- the phone mock-ups: 390x844, everything placed in game pixels ---- */
+.phone { position: relative; width: 390px; height: 844px; overflow: hidden; background-size: 390px 844px; image-rendering: pixelated; zoom: var(--z, 1);
+  font-family: "Ironslab", monospace; line-height: 1; user-select: none; -webkit-user-select: none; }
+.phone.camp { background-image: var(--camp); } .phone.squad { background-image: var(--squad); }
+.phone * { position: absolute; image-rendering: pixelated; font-weight: 400; font-style: normal; white-space: nowrap; }
+.phone .c { display: flex; align-items: center; justify-content: center; } .phone .c > span { position: static; }
+.phone em { position: static; }
+.f20 { font: 20px/1 "Ironslab", monospace; } .f30 { font: 30px/1 "Ironslab", monospace; } .f40 { font: 40px/1 "Ironslab", monospace; }
+.s8 { font: 8px/1 "SoldiaSmall", monospace; }
+.ic { background: center / contain no-repeat; }
+.b { cursor: pointer; } .b:active { transform: translateY(2px); filter: brightness(.75); }
+.gear { width: 20px; height: 20px; background: linear-gradient(var(--gh), var(--gh)) 8px 8px / 4px 4px no-repeat, linear-gradient(var(--gc), var(--gc)) 4px 4px / 12px 12px no-repeat,
+  linear-gradient(var(--gc), var(--gc)) 8px 0 / 4px 20px no-repeat, linear-gradient(var(--gc), var(--gc)) 0 8px / 20px 4px no-repeat; }
+.tile .hd { inset: 0; background: center / 56px 58px no-repeat; } .tile .q { inset: 0; font: 20px/1 "Ironslab", monospace; }
+.tile .ck { right: -6px; top: -6px; width: 12px; height: 12px; }
+/* entrance: plays once (PLAY AGAIN replays it); d = its place in the order */
+.e { animation: var(--e) var(--ms, 420ms) var(--ease, cubic-bezier(.2, .9, .3, 1)) backwards; animation-delay: calc(var(--d, 0) * 70ms + 200ms); }
+.eT { --e: eT; } .eB { --e: eB; } .eL { --e: eL; } .eR { --e: eR; } .eP { --e: eP; } .eF { --e: eF; } .eU { --e: eU; }
+@keyframes eT { from { transform: translateY(-130px); } } @keyframes eB { from { transform: translateY(260px); } }
+@keyframes eL { from { transform: translateX(-140px); opacity: 0; } } @keyframes eR { from { transform: translateX(140px); opacity: 0; } }
+@keyframes eP { from { transform: scale(.2); opacity: 0; } } @keyframes eF { from { transform: translateY(8px); opacity: 0; } }
+@keyframes eU { from { transform: scaleX(.06); opacity: 0; } }
+
+/* ---- A: IRON AND EMBER ---- */
+.A { color: #e8e2d6; --gc: #c9ccd6; --gh: #2b2d35; --ease: cubic-bezier(.3, 1.45, .5, 1); }
+.A b { text-shadow: 0 2px 0 #0b0b0f; } .A em, .A .gold { color: #ffb347; } .A .dim { color: #8d909c; }
+.A .iron { background: #2b2d35; border: 2px solid #0b0b0f; box-shadow: inset 0 2px 0 #5d6270, inset 2px 0 0 #454a56, inset 0 -4px 0 #18191e, inset -2px 0 0 #1f2026; }
+.A .riv::after { content: ""; position: absolute; inset: 4px; background: linear-gradient(#9499a6, #9499a6) left top / 4px 4px no-repeat, linear-gradient(#9499a6, #9499a6) right top / 4px 4px no-repeat,
+  linear-gradient(#9499a6, #9499a6) left bottom / 4px 4px no-repeat, linear-gradient(#9499a6, #9499a6) right bottom / 4px 4px no-repeat; pointer-events: none; }
+.A .chain { width: 6px; background: repeating-linear-gradient(#0b0b0f 0 2px, #7b808c 2px 6px, #0b0b0f 6px 8px, #3a3d46 8px 10px); }
+.A .slot { background: #15161b; border: 2px solid #0b0b0f; } .A .div { width: 2px; background: #0b0b0f; box-shadow: 2px 0 0 #454a56; }
+.A .ember { background: #c94a1a; border: 2px solid #0b0b0f; overflow: hidden; color: #fff2d8;
+  box-shadow: inset 0 4px 0 #ff9a3c, inset 0 -8px 0 #6e220c, inset 2px 0 0 #e86a24, inset -2px 0 0 #a23812; }
+.A .ember b { text-shadow: 0 2px 0 #6e220c; }
+.A .glow { inset: 0; box-shadow: inset 0 0 0 2px #ffe08a; animation: aGlow 1.4s steps(1) infinite; }
+@keyframes aGlow { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+.A .shine { top: -20%; width: 36px; height: 140%; background: rgba(255, 236, 190, .38); transform: skewX(-18deg); animation: aShine 3.4s linear infinite; }
+@keyframes aShine { 0% { left: -60px; } 22%, 100% { left: 400px; } }
+.A .bar { background: #1b1c22; border: 2px solid #0b0b0f; box-shadow: inset 0 2px 0 #5d6270, inset 0 6px 0 #2b2d35; }
+.A .plate { background: #353741; border: 2px solid #0b0b0f; box-shadow: inset 0 2px 0 #6a6f7d, inset 0 -6px 0 #1d1e24; }
+.A .tag { color: #ffb347; } .A .strip { background: #18191e; color: #ffb347; }
+.A .tile { background: #18191e; border: 2px solid #0b0b0f; } .A .tile.on { border-color: #ff9a3c; box-shadow: 0 0 0 2px #0b0b0f; }
+.A .tile.on .ck { background: #ff9a3c; border: 2px solid #0b0b0f; } .A .q { color: #5d6270; }
+
+/* ---- B: PARCHMENT AND INK ---- */
+.B { color: #3a2414; --gc: #3a2414; --gh: #ead9ae; }
+.B em, .B .red { color: #9a2a1e; }
+.B .paper { background: #ead9ae; border: 2px solid #3a2414; box-shadow: inset 0 2px 0 #f7ecd0, inset 0 -4px 0 #cdb787; color: #3a2414; }
+.B .ribbon::before, .B .ribbon::after { content: ""; position: absolute; top: 8px; width: 14px; height: 100%; background: #b89a64; border: 2px solid #3a2414; }
+.B .ribbon::before { left: -14px; } .B .ribbon::after { right: -14px; }
+.B .ribbon.small { font-size: 20px; } .B .ribbon.small::before, .B .ribbon.small::after { top: 6px; width: 10px; } .B .ribbon.small::before { left: -10px; } .B .ribbon.small::after { right: -10px; }
+.B .mark { box-shadow: inset 8px 0 0 #a8302a, inset 0 2px 0 #f7ecd0, inset 0 -4px 0 #cdb787; }
+.B .scroll { background: #ead9ae; border: solid #3a2414; border-width: 2px 0; box-shadow: inset 0 4px 0 #f7ecd0, inset 0 -6px 0 #cdb787; --ms: 520ms; }
+.B .cap { top: -8px; width: 18px; height: calc(100% + 16px); background: #b89a64; border: 2px solid #3a2414; box-shadow: inset 4px 0 0 #d8c090, inset -4px 0 0 #8e7446; }
+.B .rule { height: 2px; background: repeating-linear-gradient(90deg, #3a2414 0 4px, transparent 4px 8px); opacity: .6; }
+.B .seal { width: 46px; height: 46px; background: #a8302a; border: 2px solid #2a0c08; color: #ffe9c8; box-shadow: inset 0 4px 0 #d85a48, inset 0 -4px 0 #6c1812; animation: bSeal 1.6s steps(1) infinite; }
+@keyframes bSeal { 0%, 100% { transform: none; } 50% { transform: translateY(-2px); } }
+.B .wax { background: #a8302a; border: 2px solid #2a0c08; color: #ffe9c8; box-shadow: inset 0 4px 0 #d85a48, inset 0 -8px 0 #6c1812; --ms: 520ms; } .B .wax b { text-shadow: 0 2px 0 #6c1812; }
+.B .link { color: #9a2a1e; border-bottom: 2px solid #9a2a1e; padding-bottom: 2px; }
+.B .tile { background: #d8c493; border: 2px solid #3a2414; } .B .tile.on { box-shadow: 0 0 0 2px #a8302a; } .B .tile.lock { background: #b8a478; }
+.B .tile.on .ck { background: #a8302a; border: 2px solid #2a0c08; } .B .q { color: #6e5a3c; }
+
+/* ---- C: ARCADE POP ---- */
+.C { color: #fff; --gc: #000; --gh: #3fe0ff; --ease: cubic-bezier(.3, 1.8, .5, 1); }
+.C b { text-shadow: 0 2px 0 #000; } .C em, .C .yel { color: #ffd23f; } .C .dimC { color: #a49ef0; }
+.C .pop { background: #2a1e8a; border: 3px solid #000; box-shadow: 0 4px 0 #000; }
+.C .pop.cy { background: #3fe0ff; color: #000; } .C .pop.pink { background: #ff4f8b; } .C .pop.cy span { text-shadow: none; }
+.C .ava { background: #ff4f8b; border: 2px solid #000; }
+.C .plus { width: 28px; height: 28px; background: #5be05b; border: 2px solid #000; color: #000; text-shadow: none; }
+.C .bar { background: #1a1260; border-top: 3px solid #000; box-shadow: inset 0 4px 0 #3fe0ff; }
+.C .sheetC::before { content: ""; position: absolute; left: 165px; top: 12px; width: 60px; height: 4px; background: #3fe0ff; }
+.C .go { background: #ffd23f; border: 3px solid #000; color: #1a1260; box-shadow: inset 0 4px 0 #fff2a8, 0 8px 0 #b47a08, 0 11px 0 #000; animation: cBob .7s ease-in-out infinite alternate; }
+.C .go b { text-shadow: none; } @keyframes cBob { to { transform: translateY(-5px); } }
+.C .go:active { animation: none; transform: translateY(6px); box-shadow: inset 0 4px 0 #fff2a8, 0 2px 0 #b47a08, 0 5px 0 #000; filter: none; }
+.C .chip { background: #ff4f8b; border: 3px solid #000; box-shadow: 0 4px 0 #000; animation: cWig 2.4s steps(1) infinite; }
+@keyframes cWig { 0%, 100% { transform: none; } 6% { transform: translateX(-3px); } 12% { transform: translateX(3px); } 18% { transform: translateX(-2px); } 24% { transform: none; } }
+.C .poptag { background: #fff; color: #1a1260; border: 3px solid #000; box-shadow: 0 4px 0 #000; }
+.C .tile { background: #120c48; border: 3px solid #000; } .C .tile.on { background: #3a2cc0; box-shadow: 0 4px 0 #000; }
+.C .tile.on .ck { background: #ffd23f; border: 2px solid #000; } .C .q { color: #6a62c0; }
+
+/* ---- D: MOONGLASS ---- */
+.D { color: #e6ecf4; --gc: #e6ecf4; --gh: #10101c; --ms: 520ms; --ease: ease-out; }
+.D b { text-shadow: 0 2px 0 #000; } .D em, .D .teal { color: #8af0d2; } .D .dimD { color: #8e94aa; }
+.D .veil { background: rgba(8, 8, 18, .74); } .D .veil.top { border-bottom: 2px solid rgba(190, 255, 235, .3); } .D .veil.bot { border-top: 2px solid rgba(190, 255, 235, .3); }
+.D .under { height: 2px; background: #8af0d2; transform-origin: left; animation: dDraw .7s ease-out 1s backwards; } @keyframes dDraw { from { transform: scaleX(0); } }
+.D .cur { color: #8af0d2; animation: dBlink .9s linear infinite; } @keyframes dBlink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: 0; } }
+.D .vl { width: 2px; height: 56px; background: rgba(190, 255, 235, .2); }
+.D .nameD::after { content: ""; position: absolute; left: 50px; bottom: 0; width: 24px; height: 2px; background: #8af0d2; }
+.D .hdD .hd { left: 10px; top: 0; width: 56px; height: 58px; background: center / 56px 58px no-repeat; } .D .hdD .q { inset: 0 0 16px; color: #5a6078; }
+.D .hdD.on .dot { left: 34px; bottom: 2px; width: 8px; height: 8px; background: #8af0d2; }
+@media (prefers-reduced-motion: reduce) { .phone *, .e { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>NEW UI LOOK: PICK ONE</h1>
+    <p class="lede">Four very different looks for the whole interface, tried first on the <b>camp</b> and the <b>squad</b> screen. Each one also has its own <b>layout</b> and its own <b>motion</b>. These are mock-ups drawn over the real game art (not the game itself yet): you can press the buttons to see the push, and tap PLAY AGAIN to see how things arrive. Pick one, or mix in the note ("A, but with the bottom bar of C").</p>
+    <p class="status" id="status" aria-live="polite">Connecting…</p>
+  </header>
+  <div class="grid"><!--OPTS--></div>
+  <section class="win">
+    <h2>YOUR NOTE</h2>
+    <p>What you like, what you don't, what to mix. Also say if you want the layout of one look with the colours of another.</p>
+    <label for="note-general">NOTE</label>
+    <textarea id="note-general" placeholder="e.g. A, but brighter; I like the big GO button of C…"></textarea>
+    <div class="saved" id="saved-general"></div>
+  </section>
+  <section class="win">
+    <h2>TODAY (for comparing)</h2>
+    <!--TODAY-->
+  </section>
+</div>
+<script>
+// Fit each phone to its column, and replay a phone's entrance by swapping in a copy of it.
+function fit() { for (const f of document.querySelectorAll('.fit')) { const p = f.querySelector('.phone'); if (p) p.style.setProperty('--z', Math.min(1, f.clientWidth / 390)); } }
+addEventListener('resize', fit); fit();
+function replay(scope) { for (const p of scope.querySelectorAll('.phone')) p.replaceWith(p.cloneNode(true)); }
+for (const b of document.querySelectorAll('.rp')) b.addEventListener('click', () => replay(b.closest('.opt')));
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); replay(e.target); } }, { threshold: 0.15 });
+  for (const o of document.querySelectorAll('.opt')) io.observe(o);
+}
+// Pick + note: saved in the page's db (collection uiLooks: doc 'look' {pick, text}, doc 'general' {text}).
+const notes = {}; let db = null;
+function local(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('soldia-ui-looks') || 'null'); localStorage.setItem('soldia-ui-looks', JSON.stringify(v)); } catch (e) { return null; } }
+const savedEl = document.getElementById('saved-general'), ta = document.getElementById('note-general');
+function render() {
+  for (const o of document.querySelectorAll('.opt')) { const on = (notes.look || {}).pick === o.dataset.id; o.classList.toggle('sel', on); o.querySelector('.btn.pk').setAttribute('aria-pressed', String(on)); o.querySelector('.btn.pk').textContent = (on ? 'PICKED ' : 'PICK ') + o.dataset.id; }
+  if (document.activeElement !== ta) ta.value = (notes.general || {}).text || '';
+}
+async function save(id, patch) {
+  const cur = { ...(notes[id] || {}), ...patch }; notes[id] = cur; local(notes); render();
+  if (!db) { savedEl.textContent = 'Kept in this browser only (not saved online)'; savedEl.className = 'saved bad'; return; }
+  try {
+    const ref = db.collection('uiLooks').doc(id);
+    if (!cur.pick && !(cur.text || '').trim()) await ref.delete(); else await ref.set({ pick: cur.pick || null, text: cur.text || '', updatedAt: new Date().toISOString() });
+    savedEl.textContent = 'Saved'; savedEl.className = 'saved ok';
+  } catch (e) { savedEl.textContent = 'Could not save: ' + (e && e.message ? e.message : 'try again'); savedEl.className = 'saved bad'; }
+}
+for (const o of document.querySelectorAll('.opt')) o.querySelector('.btn.pk').addEventListener('click', () => save('look', { pick: (notes.look || {}).pick === o.dataset.id ? null : o.dataset.id }));
+let t = null;
+ta.addEventListener('input', () => { savedEl.textContent = 'Typing…'; savedEl.className = 'saved'; clearTimeout(t); t = setTimeout(() => { t = null; save('general', { text: ta.value }); }, 900); });
+ta.addEventListener('blur', () => { if (t) { clearTimeout(t); t = null; save('general', { text: ta.value }); } });
+Object.assign(notes, local() || {}); render();
+(async () => {
+  const st = document.getElementById('status');
+  db = window.claude ? await window.claude.use('db') : null;
+  if (!db) { st.textContent = 'Your pick stays in this browser (sign in to claude.ai to save it)'; st.classList.add('bad'); return; }
+  st.textContent = 'Your pick and note save automatically';
+  db.collection('uiLooks').onSnapshot((snap) => { for (const d of snap.docs) { const v = d.data() || {}; notes[d.id] = { pick: v.pick || null, text: v.text || '' }; } local(notes); render(); });
+})();
+</script>
+</body>
+</html>

@@ -228,3 +228,15 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   banners: `entities/profileBanner.js` (the forest crop was ~80 ms each time a new banner was made).
 - Measured worst frame on open (4x slow CPU, before -> after): Profile 800 -> 133, Leaders 450 -> 217, Shop 433 -> 183,
   Glossary / Settings / Heroes 250 -> 133. What is left is mostly making the page's text.
+
+## UI UPGRADE (session 69, IN PROGRESS): a new look for ALL the UI
+- User asked for: NEW LOOK for all UI + BETTER LAYOUT + MORE MOTION; direction 'surprise me'; trial screens = CAMP + SQUAD.
+- ROUND 1 = 4 looks as animated HTML mock-ups over real screenshots with the buttons hidden, on the Skill Effects
+  page (https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN): A IRON AND EMBER (riveted iron plates on chains, glowing
+  ember main button, iron bottom bar), B PARCHMENT AND INK (cream scrolls, ribbon header, menus = bookmarks on the
+  right edge, red wax button), C ARCADE POP (thick black outlines, hard shadows, raised GO button in the bottom bar,
+  bottom sheet on the squad screen), D MOONGLASS (no boxes, see-through bands, thin lines, mint accent, cursor).
+- Source: `docs/proposals/skill-fx/make-ui-looks.py` + `ui-looks.html` (usage in the script's header). Pick + note in
+  the page's db, collection `uiLooks` (doc `look` {pick 'A'-'D', text}, doc `general` {text}): read with db_list.
+- NEXT: read the pick, then build it IN THE REAL GAME on camp + squad only (lesson of session 38: a look that is fine
+  in a mock-up can fail in action) before the other screens. Keep the speed rules (no masks, texts made once).

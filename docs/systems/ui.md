@@ -245,5 +245,13 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   Dwarves); the user taps what they like. Source `make-ui-refs.py` + `ui-refs.html`; db collection `uiRefs` (doc per
   game id {like}, doc `general` {text}). The environment now allows store.steampowered.com + steamstatic +
   gameuidatabase.com (the user's Chrome is NOT reachable from a cloud session; use Playwright / curl here).
-- NEXT: read `uiRefs`, build 2-3 looks FROM THE LIKED GAMES (not invented), then the pick IN THE REAL GAME on camp + squad only (lesson of session 38: a look that is fine
+- ROUND 3 (user: 'cant pick, based on these ref try make me 5 new looks'): 5 mock-up looks, each from one reference
+  game, on the same page: 1 GOLD LINE (Dome Keeper: navy + one gold line, eight-sided badges joined by a dotted line),
+  2 COLOUR BLOCKS (Balatro: one colour per button, number boxes, bottom dashboard), 3 CLASS COLOURS (Slice and Dice:
+  hero rows with a face + outline in the hero's colour, squad left / menus right, tick list on the squad screen),
+  4 CONTROL ROOM (Into the Breach: navy panels with a filled name tab, 20-cell bar to the next boss, squad list with
+  CHANGE), 5 LEATHER AND BRASS (Backpack Hero / Peglin: stitched leather, pocket menus, belt strap + buckle button).
+  Source `make-ui-looks2.py` + `ui-looks2.css` (reuses `ui-looks.html`); db collection `uiLooks2` (doc `look`
+  {pick '1'-'5', text}, doc `general` {text}).
+- NEXT: read `uiLooks2`, then build the pick IN THE REAL GAME on camp + squad only (lesson of session 38: a look that is fine
   in a mock-up can fail in action) before the other screens. Keep the speed rules (no masks, texts made once).

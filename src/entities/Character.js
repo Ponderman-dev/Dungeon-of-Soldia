@@ -1,7 +1,7 @@
 import { drawZoom } from '../systems/drawZoom.js';
 import Phaser from 'phaser';
 import { CHAR_SCALE, SHOOT_MOTION, BLESS_MOTION } from '../config.js';
-import { partArt, artSize, partAnchor, artPixels, mixColor, artKey } from '../systems/pixelArt.js';
+import { partArt, artSize, partAnchor, artPixels, artKey } from '../systems/pixelArt.js';
 import { samplePose, addPose } from '../systems/animClips.js';
 import { iceColor, snapIce } from '../systems/statusFx.js';
 
@@ -58,7 +58,8 @@ export default class Character extends Phaser.GameObjects.Container {
       const x = p.x - w / 2 + ax;
       const y = p.y - h / 2 + ay;
       const image = this.scene.add.image(x, y, '__DEFAULT');
-      if (def.alpha) image.setAlpha(def.alpha); // see-through characters (Ghost)
+      const alpha = def.alpha || 1; // see-through characters (Ghost)
+      image.setAlpha(alpha);
       const part = {
         name, x, y, angle: 0, restX: x, restY: y, restAngle: 0,
         width: w, height: h, originX: ax / w, originY: ay / h,
@@ -66,6 +67,7 @@ export default class Character extends Phaser.GameObjects.Container {
         // PIXEL ANIMATION: the part's other pictures (same palette and size), picked by a clip's `frame` track.
         pictures: [art, ...(p.frames || []).map((rows) => ({ palette: art.palette, rows }))].map((a) => ({ pixels: artPixels(a), key: artKey(a) })), frame: 0,
         wash: null, look: null, shown: null, top0: p.y - h / 2, left0: p.x - w / 2,
+        alpha, over: null, // the colour layer over this part (status tint / wash, see syncParts)
       };
       this.parts[name] = part;
       this.add(image);
@@ -77,7 +79,7 @@ export default class Character extends Phaser.GameObjects.Container {
     const dir = Math.sign(this.scaleX) || 1;
     const weaponDir = (d) => (d.parts.weapon && d.parts.weapon.x < 0 ? -1 : 1);
     const looks = dir * weaponDir(this.def); // which way it looks on screen now
-    for (const part of Object.values(this.parts)) part.image.destroy();
+    for (const part of Object.values(this.parts)) { part.image.destroy(); if (part.over) part.over.destroy(); }
     this.parts = {};
     this.def = def;
     this.anims = def.anims || {};
@@ -105,13 +107,53 @@ export default class Character extends Phaser.GameObjects.Container {
       }
     }
     const ready = this.readyOffset();
+    const tint = this.flashing ? null : this.tintOver; // (a flash fills the parts with one colour: nothing over it)
     for (const part of Object.values(this.parts)) {
       const o = pose[part.name];
       const r = ready && part.name === 'weapon' ? ready : null;
-      part.image.x = part.x + (o ? o.x : 0) + (r ? r.x : 0);
-      part.image.y = part.y + (o ? o.y : 0) + (r ? r.y : 0);
-      part.image.angle = part.angle + (o ? o.angle : 0) + (r ? r.angle : 0);
+      const img = part.image;
+      img.x = part.x + (o ? o.x : 0) + (r ? r.x : 0);
+      img.y = part.y + (o ? o.y : 0) + (r ? r.y : 0);
+      img.angle = part.angle + (o ? o.angle : 0) + (r ? r.angle : 0);
+      // The COLOUR LAYER: a copy of the part filled with the tint colour, drawn right over it and see-through by the
+      // tint amount = the part mixed towards that colour, with no new picture made.
+      let over = part.over;
+      if (!tint || !img.visible) {
+        if (over && over.visible) { over.setVisible(false); img.alpha = part.alpha; }
+        continue;
+      }
+      if (!over) {
+        over = part.over = this.scene.add.image(0, 0, part.shown).setTintMode(Phaser.TintModes.FILL);
+        over.colorLayer = true; // (copies of the body skip it: shadow clones, afterimages)
+        this.addAt(over, this.getIndex(img) + 1);
+        part.overKey = part.shown;
+        part.overTint = null;
+      }
+      if (part.overKey !== part.shown) { over.setTexture(part.shown); part.overKey = part.shown; }
+      if (part.overTint !== tint.color) { over.setTint(tint.color); part.overTint = tint.color; }
+      over.setOrigin(part.originX, part.originY);
+      over.x = img.x; over.y = img.y; over.angle = img.angle;
+      over.flipX = img.flipX;
+      // See-through bodies (a Ghost, a fighter fading out): the part underneath thins out so the two layers together
+      // are exactly the mixed colour at the body's own see-through amount.
+      const whole = Math.min(1, part.alpha * this.alpha), left = 1 - whole * tint.alpha;
+      img.alpha = this.alpha > 0 && left > 0 ? (whole * (1 - tint.alpha)) / left / this.alpha : 0;
+      over.alpha = part.alpha * tint.alpha;
+      if (!over.visible) over.setVisible(true);
     }
+  }
+
+  // The status tint and the morale / shadow wash as ONE colour layer (see syncParts): mixing a pixel towards the tint and
+  // then towards the wash is the same as one mix towards a blend of the two.
+  mixTints() {
+    const part = Object.values(this.parts)[0];
+    const t = part && part.look && part.look.tint, w = part && part.wash;
+    const a = t ? t[1] : 0, b = w ? w.amount : 0;
+    const alpha = 1 - (1 - a) * (1 - b);
+    if (!(alpha > 0)) { this.tintOver = null; return; }
+    const ch = (c, s) => (c >> s) & 255;
+    const m = (s) => Math.round(((t ? ch(t[0], s) * a * (1 - b) : 0) + (w ? ch(w.color, s) * b : 0)) / alpha);
+    this.tintOver = { color: (m(16) << 16) | (m(8) << 8) | m(0), alpha };
   }
 
   // READY POSE (a counter's `readyLook`, the Warden's Shackles): while the next attack is the charged one, the weapon
@@ -252,30 +294,35 @@ export default class Character extends Phaser.GameObjects.Container {
     this.playClip('victory');
   }
 
-  // The texture of a part's picture (washed in a colour if needed), made once and shared.
+  // The texture of a part's picture, made once and shared: one per picture, per ice height (Freeze) and per elite
+  // frame. Status tints and washes are NOT baked in (they were: one new picture per part, colour and strength, made in
+  // the middle of a fight = dropped frames); they are a colour layer over the part (syncParts).
   texture(part) {
-    const wash = part.wash ? `${part.wash.color.toString(16)}-${Math.round(part.wash.amount * 100)}` : '';
-    const look = part.look ? `-${part.look.tint ? part.look.tint[0].toString(16) + '-' + Math.round(part.look.tint[1] * 100) : ''}-i${Math.round(part.look.ice * 100)}` : '';
-    const elite = this.elite ? `-e${this.elite.key}${this.eliteFrame}` : '';
-    const key = `px-${part.key}-${wash}${look}${elite}`;
-    const iceCut = part.look && part.look.ice > 0 ? -part.look.ice * ((this.def.height || 24) + 2) : Infinity;
+    const ice = part.look ? part.look.ice : 0;
+    // The same picture as last frame, still on the part's image: no key to build.
+    if (part.shown && part.madeKey === part.key && part.madeIce === ice && part.madeElite === this.elite && part.madeFrame === this.eliteFrame) return part.shown;
+    const key = `px-${part.key}-${ice > 0 ? `i${Math.round(ice * 100)}` : ''}${this.elite ? `-e${this.elite.key}${this.eliteFrame}` : ''}`;
     const textures = this.scene.textures;
     if (!textures.exists(key)) {
-      const tex = textures.createCanvas(key, part.width, part.height);
-      const ctx = tex.context;
+      const iceCut = ice > 0 ? -ice * ((this.def.height || 24) + 2) : Infinity;
+      const canvas = document.createElement('canvas');
+      canvas.width = part.width;
+      canvas.height = part.height;
+      const ctx = canvas.getContext('2d');
+      const img = ctx.createImageData(part.width, part.height), d = img.data;
       part.pixels.forEach((row, y) =>
         row.forEach((c, x) => {
           if (c === null) return;
           if (this.elite) c = this.elite.color(c, Math.floor(part.left0 + x), Math.floor(part.top0 + y), this.eliteFrame, part.name); // an elite's body look (systems/eliteFx.js)
-          let col = part.top0 + y + 1 > iceCut ? iceColor(c) : c; // Freeze: ice climbs up from the feet
-          if (part.look && part.look.tint) col = mixColor(col, part.look.tint[0], part.look.tint[1]);
-          if (part.wash) col = mixColor(col, part.wash.color, part.wash.amount);
-          ctx.fillStyle = '#' + col.toString(16).padStart(6, '0');
-          ctx.fillRect(x, y, 1, 1);
+          if (part.top0 + y + 1 > iceCut) c = iceColor(c); // Freeze: ice climbs up from the feet
+          const i = (y * part.width + x) * 4;
+          d[i] = (c >> 16) & 255; d[i + 1] = (c >> 8) & 255; d[i + 2] = c & 255; d[i + 3] = 255;
         }),
       );
-      tex.refresh();
+      ctx.putImageData(img, 0, 0);
+      textures.addCanvas(key, canvas); // (one upload to the graphics card, with the pixels already in)
     }
+    part.madeKey = part.key; part.madeIce = ice; part.madeElite = this.elite; part.madeFrame = this.eliteFrame;
     return key;
   }
 
@@ -399,6 +446,7 @@ export default class Character extends Phaser.GameObjects.Container {
   // of the way towards `color`. amount 0 = the normal colours.
   setWash(color, amount) {
     for (const part of Object.values(this.parts)) part.wash = amount > 0 ? { color, amount } : null;
+    this.mixTints();
     this.syncParts();
   }
 
@@ -413,6 +461,7 @@ export default class Character extends Phaser.GameObjects.Container {
     if (sig === this.lookSig) return;
     this.lookSig = sig;
     for (const part of Object.values(this.parts)) part.look = look;
+    this.mixTints();
     this.syncParts();
   }
 
@@ -605,8 +654,10 @@ export default class Character extends Phaser.GameObjects.Container {
   // Lights up all parts in one colour for a moment (white = a normal hit).
   flash(color = 0xffffff, ms = 80) {
     for (const part of Object.values(this.parts)) part.image.setTint(color).setTintMode(Phaser.TintModes.FILL);
+    this.flashing = true;
     this.scene.time.delayedCall(ms, () => {
       if (!this.active) return;
+      this.flashing = false;
       for (const part of Object.values(this.parts)) part.image.clearTint();
     });
   }

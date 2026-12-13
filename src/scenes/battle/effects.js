@@ -327,7 +327,7 @@ export const effectsMethods = {
     const ch = v.ch;
     const c = this.add.container(x, y).setScale(Math.abs(ch.scaleX) * dir, ch.scaleY).setDepth(DEPTH.hero + y / 10000).setAlpha(0); // sorted like everyone
     for (const img of ch.list) {
-      if (!img.visible || !img.texture) continue;
+      if (!img.visible || !img.texture || img.colorLayer) continue;
       c.add(this.add.image(img.x, img.y, img.texture.key).setOrigin(img.originX, img.originY).setAngle(img.angle).setTint(0x6a4aa8)); // her own shading, gone dark and purple
     }
     this.tweens.add({ targets: c, alpha: 0.8, duration: 220, delay, onStart: () => this.puff(x, y, 0x2a1040, 5) });
@@ -339,7 +339,7 @@ export const effectsMethods = {
     const ch = v.ch;
     const ghost = this.add.container(ch.x, ch.y).setScale(ch.scaleX, ch.scaleY).setDepth(ch.depth - 0.001);
     for (const img of ch.list) {
-      if (!img.visible || !img.texture) continue;
+      if (!img.visible || !img.texture || img.colorLayer) continue;
       ghost.add(this.add.image(img.x, img.y, img.texture.key).setOrigin(img.originX, img.originY).setAngle(img.angle).setFlipX(img.flipX).setTint(color).setTintMode(Phaser.TintModes.FILL));
     }
     ghost.setAlpha(0.55);

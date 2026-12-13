@@ -253,5 +253,10 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   CHANGE), 5 LEATHER AND BRASS (Backpack Hero / Peglin: stitched leather, pocket menus, belt strap + buckle button).
   Source `make-ui-looks2.py` + `ui-looks2.css` (reuses `ui-looks.html`); db collection `uiLooks2` (doc `look`
   {pick '1'-'5', text}, doc `general` {text}).
-- NEXT: read `uiLooks2`, then build the pick IN THE REAL GAME on camp + squad only (lesson of session 38: a look that is fine
+- USER LIKED 1 (GOLD LINE) AND 2 (COLOUR BLOCKS): 'we can try improvise these options'. ROUND 4 = 4 mixes on the
+  same page: A COLOUR BADGES (layout 1, one colour per badge, red main), B GOLD LINE JUICIER (layout 1, gold only,
+  raised buttons with a lip), C NAVY BLOCKS (layout 2 + colours on navy panels with a gold line), D GOLD DASHBOARD
+  (layout 2, square, navy + gold only). Source `make-ui-looks3.py` + `ui-looks3.css` (loads make-ui-looks2.py's
+  markup and build()); db collection `uiLooks3` (doc `look` {pick 'A'-'D', text}, doc `general` {text}).
+- NEXT: read `uiLooks3`, then build the pick IN THE REAL GAME on camp + squad only (lesson of session 38: a look that is fine
   in a mock-up can fail in action) before the other screens. Keep the speed rules (no masks, texts made once).

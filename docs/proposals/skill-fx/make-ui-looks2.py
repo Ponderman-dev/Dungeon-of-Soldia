@@ -47,7 +47,7 @@ def names(cls, w=124, h=30):
 
 # ---------- 1: GOLD LINE (Dome Keeper) ----------
 def L1_camp():
-    tabs = ''.join(f'<div class="bdg b e eP" {st(35 + 88 * i, 720, 56, 56, 5 + i)}>{ic(k, 8, 8, 40)}</div><b class="s8 c e eF" {st(19 + 88 * i, 786, 88, 14, 5 + i)}>{n}</b>' for i, (k, n) in enumerate(TABS))
+    tabs = ''.join(f'<div class="bdg c{i} b e eP" {st(35 + 88 * i, 720, 56, 56, 5 + i)}>{ic(k, 8, 8, 40)}</div><b class="s8 c e eF" {st(19 + 88 * i, 786, 88, 14, 5 + i)}>{n}</b>' for i, (k, n) in enumerate(TABS))
     return f'''<div class="phone camp L1"><div class="pan top e eF" {st(0, 0, 390, 54)}></div>
 <b class="s8 e eF" {st(20, 13, d=1)}>Adventurer</b><b class="s8 gd e eF" {st(20, 30, d=1)}>BEST FLOOR 0</b>{ic('gem', 286, 15, 24)}<b class="s8 e eF" {st(314, 22, d=1)}>0</b><i class="gear b e eF" {st(352, 17, d=1)}></i>
 <div class="pan e eB" {st(0, 606, 390, 240, 1)}></div>
@@ -154,25 +154,31 @@ LOOKS = [
  ('4', 'Control Room', 'Into the Breach', 'Tidy navy panels with a pale line and a filled NAME TAB on top. A bar of 20 small cells shows how far you are to the next boss. The squad is a list with roles and a CHANGE button. Clear and exact.', 'Panels open like a shutter, the cells fill one by one, corner marks blink round START.', L4_camp, L4_squad),
  ('5', 'Leather and Brass', 'Backpack Hero and Peglin', 'Warm brown leather with stitching. The menus are four POCKETS of a backpack, the main button is a belt strap across the screen with a brass buckle.', 'The flap drops in, the strap slides across, the buckle glints, pockets pop.', L5_camp, L5_squad),
 ]
-opts = ''.join(f'''<section class="opt" data-id="{l}"><div class="ttl"><span class="ltr">{l}</span><span class="nm">{n}</span></div><p class="mo">From <b>{src}</b>.</p><p>{d}</p><p class="mo"><b>Motion:</b> {m}</p>
+def build(looks, css_files, h1, lede, coll, title, search, placeholder, out):
+    opts = ''.join(f'''<section class="opt" data-id="{l}"><div class="ttl"><span class="ltr">{l}</span><span class="nm">{n}</span></div><p class="mo">From <b>{src}</b>.</p><p>{d}</p><p class="mo"><b>Motion:</b> {m}</p>
 <div class="shots"><div class="fit">{camp()}</div><div class="fit">{squad()}</div></div>
-<div class="row"><button class="btn rp" type="button">PLAY AGAIN</button><button class="btn pk" type="button" aria-pressed="false">PICK {l}</button></div></section>''' for l, n, src, d, m, camp, squad in LOOKS)
-today = f'<div class="shots"><div class="fit"><img src="{shot("camp.png")}" width="390" height="844" alt="The camp screen today"></div><div class="fit"><img src="{shot("squad.png")}" width="390" height="844" alt="The squad screen today"></div></div>'
-html = open(os.path.join(HERE, 'ui-looks.html')).read()
-def swap(a, b):
-    global html
-    assert a in html, a
-    html = html.replace(a, b)
-swap('/*VARS*/', css_vars); swap('/*IRONSLAB*/', 'data:font/ttf;base64,' + b64(os.path.join(HERE, '../../../src/assets/fonts/ironslab.ttf')))
-swap('/*SMALL*/', 'data:font/woff2;base64,' + b64(os.path.join(HERE, '../../../src/assets/fonts/soldia-small.woff2')))
-swap('<!--OPTS-->', opts); swap('<!--TODAY-->', today)
-swap('</style>', open(os.path.join(HERE, 'ui-looks2.css')).read() + '</style>')
-swap('<h1>NEW UI LOOK: PICK ONE</h1>', '<h1>5 LOOKS FROM REAL GAMES</h1>')
-i, j = html.index('<p class="lede">'), html.index('<p class="status"')
-html = html[:i] + '<p class="lede">Five new looks, each built from one of the reference games (named under its title), not invented. Each has its own <b>layout</b> and <b>motion</b>, tried on the <b>camp</b> and the <b>squad</b> screen. They are mock-ups over the real game art: press the buttons to see the push, tap PLAY AGAIN to see things arrive. Pick one, or mix in the note.</p>\n    ' + html[j:]
-html = html.replace("collection('uiLooks')", "collection('uiLooks2')").replace('soldia-ui-looks', 'soldia-ui-looks2')
-swap('<title>Soldia UI Looks: camp and squad</title>', '<title>Soldia UI Looks 2: five looks from real games</title>')
-swap('showing four possible new interface looks (Iron and Ember, Parchment and Ink, Arcade Pop, Moonglass)', 'showing five possible new interface looks (Gold Line, Colour Blocks, Class Colours, Control Room, Leather and Brass), each based on a real pixel-art game,')
-swap('placeholder="e.g. A, but brighter; I like the big GO button of C…"', 'placeholder="e.g. 2, but with the hero rows of 3…"')
-open(OUT, 'w').write(html)
-print(len(html) // 1024, 'KB')
+<div class="row"><button class="btn rp" type="button">PLAY AGAIN</button><button class="btn pk" type="button" aria-pressed="false">PICK {l}</button></div></section>''' for l, n, src, d, m, camp, squad in looks)
+    today = f'<div class="shots"><div class="fit"><img src="{shot("camp.png")}" width="390" height="844" alt="The camp screen today"></div><div class="fit"><img src="{shot("squad.png")}" width="390" height="844" alt="The squad screen today"></div></div>'
+    html = open(os.path.join(HERE, 'ui-looks.html')).read()
+    def swap(a, b):
+        nonlocal html
+        assert a in html, a
+        html = html.replace(a, b)
+    swap('/*VARS*/', css_vars); swap('/*IRONSLAB*/', 'data:font/ttf;base64,' + b64(os.path.join(HERE, '../../../src/assets/fonts/ironslab.ttf')))
+    swap('/*SMALL*/', 'data:font/woff2;base64,' + b64(os.path.join(HERE, '../../../src/assets/fonts/soldia-small.woff2')))
+    swap('<!--OPTS-->', opts); swap('<!--TODAY-->', today)
+    swap('</style>', ''.join(open(os.path.join(HERE, f)).read() for f in css_files) + '</style>')
+    swap('<h1>NEW UI LOOK: PICK ONE</h1>', f'<h1>{h1}</h1>')
+    i, j = html.index('<p class="lede">'), html.index('<p class="status"')
+    html = html[:i] + f'<p class="lede">{lede}</p>\n    ' + html[j:]
+    html = html.replace("collection('uiLooks')", f"collection('{coll}')").replace('soldia-ui-looks', 'soldia-' + coll)
+    swap('<title>Soldia UI Looks: camp and squad</title>', f'<title>{title}</title>')
+    i, j = html.index('<meta name="claude:search" content="') + 36, html.index('">', html.index('<meta name="claude:search"'))
+    html = html[:i] + search + html[j:]
+    swap('placeholder="e.g. A, but brighter; I like the big GO button of C…"', f'placeholder="{placeholder}"')
+    open(out, 'w').write(html)
+    print(len(html) // 1024, 'KB')
+if __name__ == '__main__':
+    build(LOOKS, ['ui-looks2.css'], '5 LOOKS FROM REAL GAMES', 'Five new looks, each built from one of the reference games (named under its title), not invented. Each has its own <b>layout</b> and <b>motion</b>, tried on the <b>camp</b> and the <b>squad</b> screen. They are mock-ups over the real game art: press the buttons to see the push, tap PLAY AGAIN to see things arrive. Pick one, or mix in the note.',
+          'uiLooks2', 'Soldia UI Looks 2: five looks from real games', 'A review page for the game Dungeon of Soldia showing five possible new interface looks (Gold Line, Colour Blocks, Class Colours, Control Room, Leather and Brass), each based on a real pixel-art game, on the camp and squad screens. Each look is an animated phone-size mock-up over the game art. The viewer replays the motion, picks one look and leaves a note.',
+          'e.g. 2, but with the hero rows of 3…', OUT)

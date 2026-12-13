@@ -289,5 +289,12 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   BADGES 2 (four tall raised plates, the name INSIDE the plate), PANEL 2 (framed box: gold line all round + a thin
   inner line, gap to the screen sides). Step 2 = the three together on one full camp mock-up (`make-ui-camp2.py`;
   db `uiCamp` doc `final` {pick 'ok'}, `general` {text}).
-- NEXT: read `uiCamp` final / general; when OK, build the camp IN THE REAL GAME on camp + squad only (lesson of session 38: a look that is fine
+- CAMP MOCK-UP ACCEPTED (user: 'next page', no change notes). NOT BUILT IN THE GAME YET: the user chose to keep going
+  with mock-ups page by page; the real-game build of the camp is still owed (offer it again, lesson of session 38).
+- SQUAD (page 2): first draft in the camp's style (tall top bar: back badge, SQUAD n/3, SOUND box; framed box with
+  CHOOSE 3 HEROES, RANDOM, tiles, crimson BEGIN DESCENT) + 3 options each: NAME LABELS (1 plain + gold line, 2
+  gold-lined boxes, 3 raised plates), HERO TILES (1 eight-sided badges, 2 plates with the name inside, 3 square
+  tiles). Source `make-ui-squad.py` + `ui-squad.css`; db collection `uiSquad` (docs `names` / `tiles` {pick},
+  `general` {text}).
+- NEXT: read `uiSquad`, combine the picks; then page 3 (fight screen) or the real-game build, as the user says on camp + squad only (lesson of session 38: a look that is fine
   in a mock-up can fail in action) before the other screens. Keep the speed rules (no masks, texts made once).

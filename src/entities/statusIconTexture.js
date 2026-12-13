@@ -17,3 +17,19 @@ export function statusIconKey(scene, id) {
   }
   return key;
 }
+
+// The small STACK NUMBER beside a status icon, as a picture made once per number and shared. (It was a new Text on
+// every icon redraw: a new canvas and an upload to the graphics card each time a status changed, in the middle of a fight.)
+export function stackNumberKey(scene, n, style) {
+  const key = `status-num-${n}`;
+  if (!scene.textures.exists(key)) {
+    const text = scene.make.text({ text: String(n), style }, false);
+    const canvas = document.createElement('canvas');
+    canvas.width = text.canvas.width;
+    canvas.height = text.canvas.height;
+    canvas.getContext('2d').drawImage(text.canvas, 0, 0);
+    scene.textures.addCanvas(key, canvas);
+    text.destroy();
+  }
+  return key;
+}

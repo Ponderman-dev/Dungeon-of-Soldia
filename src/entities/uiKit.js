@@ -85,12 +85,14 @@ function installFontGrid() {
     };
     ctx.fillText = function (str, x, y) { return fill.call(this, str, Math.round(x), Math.round(y)); };
     ctx.strokeText = function (str, x, y) { return stroke.call(this, str, Math.round(x), Math.round(y)); };
+    // Phaser sends the drawn text to the graphics card at the end of its updateText; ours goes after the snap below, so
+    // Phaser's own send is skipped (it found no renderer): one upload per text change instead of two.
+    const renderer = this.renderer;
     let out;
-    try { out = updateText.call(this); } finally { delete ctx.measureText; delete ctx.fillText; delete ctx.strokeText; }
-    if (this.style.fontFamily === SMALL.family && this.canvas && this.canvas.width > 0 && this.canvas.height > 0) {
-      snapCanvas(this.context, this.canvas, this.style);
-      if (this.renderer && this.renderer.gl) this.frame.source.glTexture = this.renderer.canvasToTexture(this.canvas, this.frame.source.glTexture, true);
-    }
+    this.renderer = null;
+    try { out = updateText.call(this); } finally { this.renderer = renderer; delete ctx.measureText; delete ctx.fillText; delete ctx.strokeText; }
+    if (this.canvas && this.canvas.width > 0 && this.canvas.height > 0) snapCanvas(this.context, this.canvas, this.style);
+    if (renderer && renderer.gl) this.frame.source.glTexture = renderer.canvasToTexture(this.canvas, this.frame.source.glTexture, true);
     return out;
   };
 }

@@ -7,7 +7,7 @@ import combatRules from '../../data/combat.json';
 import damageTypes from '../../data/damageTypes.json';
 import statusInfo from '../../data/statuses.json';
 import * as sfx from '../../audio/sfx.js';
-import { statusIconKey } from '../../entities/statusIconTexture.js';
+import { statusIconKey, stackNumberKey } from '../../entities/statusIconTexture.js';
 import { itemIconKey } from '../../entities/itemIconTexture.js';
 import { skillIconKey } from '../../entities/skillIconTexture.js';
 import itemFxData from '../../data/itemFx.json';
@@ -18,6 +18,9 @@ import settingsDefs from '../../data/settings.json';
 import { readSettings, cardOf, changeSetting } from '../../systems/settings.js';
 import pauseData from '../../data/pause.json';
 import { SLOT_Y, BAR_WIDTH, itemDefs, skillDefs, SKILL_Y, SKILL_W, SKILL_H, DEPTH, SLOT_HUD } from './shared.js';
+
+// The stack count beside a status icon (drawChips).
+const STACK_NUMBER_STYLE = { fontFamily: UI.font, fontSize: '8px', color: '#ffffff', stroke: '#1a1020', strokeThickness: 3 };
 
 export const hudMethods = {
   // Status effects ON the fighters, every frame: each status plays its own loop (stars, ice, snow, sparks,
@@ -347,9 +350,7 @@ export const hudMethods = {
       view.chipBox.add(img);
       const parts = [img];
       if (e.n > 1) {
-        const num = this.add
-          .text((e.x + ICON_PX / 2) * S, e.y * S + 1, String(e.n), { fontFamily: UI.font, fontSize: '8px', color: '#ffffff', stroke: '#1a1020', strokeThickness: 3 })
-          .setOrigin(0, 0.5);
+        const num = this.add.image((e.x + ICON_PX / 2) * S, e.y * S + 1, stackNumberKey(this, e.n, STACK_NUMBER_STYLE)).setOrigin(0, 0.5);
         view.chipBox.add(num);
         parts.push(num);
       }

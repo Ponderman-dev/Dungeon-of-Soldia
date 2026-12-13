@@ -258,5 +258,9 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   raised buttons with a lip), C NAVY BLOCKS (layout 2 + colours on navy panels with a gold line), D GOLD DASHBOARD
   (layout 2, square, navy + gold only). Source `make-ui-looks3.py` + `ui-looks3.css` (loads make-ui-looks2.py's
   markup and build()); db collection `uiLooks3` (doc `look` {pick 'A'-'D', text}, doc `general` {text}).
-- NEXT: read `uiLooks3`, then build the pick IN THE REAL GAME on camp + squad only (lesson of session 38: a look that is fine
+- USER ON ROUND 4 (screenshots): the DOTTED LINE joining badges / hero tiles 'feels misleading' (reads as a path:
+  never join buttons with a line), and one colour per button 'looks more playful and less adventuric' (NO rainbow
+  buttons). ROUND 5 = navy + gold only, no line: A GOLD BADGES, B the same + deep CRIMSON main button, C GOLD
+  DASHBOARD, D the same + crimson main. Source `make-ui-looks4.py` + `ui-looks4.css`; db `uiLooks4` (as before).
+- NEXT: read `uiLooks4`, then build the pick IN THE REAL GAME on camp + squad only (lesson of session 38: a look that is fine
   in a mock-up can fail in action) before the other screens. Keep the speed rules (no masks, texts made once).

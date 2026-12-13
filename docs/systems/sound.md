@@ -288,3 +288,4 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - No unused audio: all 5 songs are in music.json, sounds.test.mjs fails on an unused sound file.
 - OGG tested: Ogg Vorbis makes the short sounds BIGGER (630 KB vs 555 KB, each file carries a ~4 KB header); Ogg Opus
   halves them (283 KB) and gets music to ~1.37 MB at 24k, but iPhones before iOS 18.4 cannot decode it in a browser.
+- **`atHit` (session 51, user):** a skill sound marked `"atHit": true` in sounds.json is NOT played at the cast; it plays when each of that skill's flasks lands (flask events carry `skillId`; `sfx.atHit()`, `playFlaskLook`). Used by Flask Barrage (glass break at each hit instead of `flaskBreak`). Test: `flask-sound.test.mjs`.

@@ -23,6 +23,26 @@ for n in f.getGlyphOrder():
     gl.coordinates.translate((dx, 0))
     gl.recalcBounds(g)
     hm[n] = (gl.xMax + PX, 0)
+# REDRAWN LETTERS (user, session 67: 'I can't even see the W, M'): Press Start 2P's capital W and M are 7 pixels wide with
+# 2-pixel stems, so their insides close up into a blob. Redrawn 9 wide (the font is proportional, so wider is fine).
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+REDRAW = {
+    'W': ['XX.....XX', 'XX.....XX', 'XX..X..XX', 'XX..X..XX', 'XX.XXX.XX', '.XXX.XXX.', '.XX...XX.'],
+    'M': ['XXX...XXX', 'XXXX.XXXX', 'XX.XXX.XX', 'XX..X..XX', 'XX.....XX', 'XX.....XX', 'XX.....XX'],
+}
+cmap = f.getBestCmap()
+for ch, rows in REDRAW.items():
+    name = cmap[ord(ch)]
+    pen = TTGlyphPen(None)
+    for r, row in enumerate(rows):
+        y1 = (len(rows) - r) * PX; y0 = y1 - PX; x = 0
+        while x < len(row):
+            if row[x] != 'X': x += 1; continue
+            x0 = x
+            while x < len(row) and row[x] == 'X': x += 1
+            pen.moveTo((x0 * PX, y0)); pen.lineTo((x0 * PX, y1)); pen.lineTo((x * PX, y1)); pen.lineTo((x * PX, y0)); pen.closePath()
+    g[name] = pen.glyph()
+    hm[name] = ((len(rows[0]) + 1) * PX, 0)
 hh = f['hhea']; hh.advanceWidthMax = max(a for a, _ in hm.metrics.values())
 f['OS/2'].panose.bProportion = 0
 nm = f['name']

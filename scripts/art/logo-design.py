@@ -180,7 +180,7 @@ x += 15 + GAP + SF
 # ---- l: a tall stem, flag serif top left, feet both sides (the i without its dot, taller)
 L = box(x, CT, x + ST - 1, BL, 0) | serif(x, x + ST - 1, CT, True, right=False) | serif(x, x + ST - 1, BL, False)
 stamp(L, GOLD, WORD)
-x += ST + SF + GAP + SF
+x += ST + SF + GAP                     # the d has no left serif
 
 # ---- d: a bowl on the left, a tall stem on the right (flag serif top left of the stem, foot right)
 bw = 17
@@ -188,7 +188,7 @@ D = box(x, XH, x + bw, BL, 4, tr=False, br=False) | box(x + bw - ST + 1, CT, x +
 D |= serif(x + bw - ST + 1, x + bw, CT, True, right=False) | serif(x + bw - ST + 1, x + bw, BL, False, left=False)
 Dc = box(x + 6, XH + 6, x + bw - ST, BL - 6, 0)
 stamp(D & ~Dc, GOLD, WORD)
-x += bw + 1 + SF + GAP
+x += bw + 1 + SF + GAP + SF            # room for the i's left serif
 
 # ---- i: a flag serif on the top left, feet both sides, a round dot
 I = box(x, XH, x + ST - 1, BL, 0) | serif(x, x + ST - 1, XH, True, right=False) | serif(x, x + ST - 1, BL, False)

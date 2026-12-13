@@ -30,6 +30,8 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   PROPORTIONAL (each glyph trimmed to its ink + 1px gap, space 4px; ~30% more text per line). Renamed because the OFL
   reserves the name 'Press Start 2P'. File `src/assets/fonts/soldia-small.woff2`, made by `scripts/art/make-small-font.py`
   (fonttools; hinting removed) from `press-start-2p.woff2` (kept). Family 'SoldiaSmall' (`UI.smallFont`); same 8px grid.
+  CAPITAL W AND M REDRAWN (session 67, user: 'I can't even see the W, M'): Press Start 2P's are 7 wide with 2-pixel stems and
+  close up into blobs; the script now draws them 9 wide from pixel rows (`REDRAW` in make-small-font.py; add other letters there).
 - Code: `src/config.js` `UI` (font, sizes, colours); `src/entities/uiKit.js`: `drawWindow(g, x, y, w, h, {fill, line,
   alpha})`, `drawCursor(g, x, y)`, `uiText()`, `uiStyle()`, `uiButton()` (window + label + cursor + pressed = white).
 - Screens done: fight HUD (floor window, skill buttons = windows with red/green letters, cooldown = grey fill draining

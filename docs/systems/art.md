@@ -64,3 +64,5 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   own recipe (wing beats). Sizes snapped like the enemies (`MINION_OLD` = old width / height): 3x Gargoyle, Spirit Knight,
   Shield Totem, War Drum, Phylactery; 2x the rest. Rule widths pinned (`bodyWidth`). Simulator: first squad shows them all
   (`items` per hero in demoSquadSim.json). The OLD / NEW button does not cover minions or objects.
+- ROGUE + ARCHER THINNER (session 67, user: 'make rogue and archer look thinner, the body'): body 10 -> 8 pixels wide (two torso
+  columns out, legs unchanged), weapon one pixel in; edited in `heroes.json` AND `docs/proposals/art-redraw/cohesion-parts.json`.

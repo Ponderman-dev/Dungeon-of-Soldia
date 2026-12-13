@@ -275,5 +275,8 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
 - AFTER ROUND 7 the user sent the ROUND 5 picture: 'can we go back to this?' -> the colour-block rounds (6, 7) are
   DROPPED; the page shows ROUND 5 again (navy + gold: A gold badges, B + crimson main, C gold dashboard, D + crimson
   main; `make-ui-looks4.py`, db `uiLooks4`). The user has not yet said WHICH of the four.
-- NEXT: get the pick (A-D of round 5), then build it IN THE REAL GAME on camp + squad only (lesson of session 38: a look that is fine
+- PICK: B OF ROUND 5 (user: 'pick b but need to tweak them') = GOLD BADGES + CRIMSON MAIN BUTTON: navy panels with one
+  gold line, thin top strip, 4 raised gold-rimmed eight-sided badges (no joining line), crimson main button with a gold
+  rim and lip. Mock-up = `make-ui-looks4.py` take B (classes `L1 vB nd cr`). The tweaks are not said yet.
+- NEXT: get the tweaks, then build B IN THE REAL GAME on camp + squad on camp + squad only (lesson of session 38: a look that is fine
   in a mock-up can fail in action) before the other screens. Keep the speed rules (no masks, texts made once).

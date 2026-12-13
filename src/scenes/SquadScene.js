@@ -1,12 +1,12 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, GAME_HEIGHT, SKILL_COLORS, UI } from '../config.js';
+import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
 import { drawWindow, drawCursor, uiShift, uiText, drawFlatButton, buttonTextColor, pressable, prepareScreen, dropScreen, slideToScreen, whenScreenReady } from '../entities/uiKit.js';
 import pauseData from '../data/pause.json';
 import Character from '../entities/Character.js';
 import Door from '../entities/Door.js';
 import { skillIconKey } from '../entities/skillIconTexture.js';
 import floorArt from '../data/floorArt.json';
-import { floorTextureKey, FLOOR_PIXEL } from '../entities/floorTexture.js';
+import { floorTextureKey } from '../entities/floorTexture.js';
 import { drawWallTorches } from '../entities/wallTorches.js';
 import heroDefs from '../data/heroes.json';
 import skillDefs from '../data/skills.json';

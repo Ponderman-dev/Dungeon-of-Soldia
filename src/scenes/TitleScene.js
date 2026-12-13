@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
 import title from '../data/title.json';
-import pkg from '../../package.json';
+import { version } from '../../package.json'; // (the version only: the whole file was packed into the game)
 import { skyLayer, twinkleSpots, moonLayers, cloudLayer, canopyLayer, logoLayer } from '../systems/titleArt.js';
 import logoArt from '../data/logo.json';
 import { layerTexture } from '../entities/pixelLayer.js';
@@ -146,7 +146,7 @@ export default class TitleScene extends Phaser.Scene {
       this.bestStrip = strip; // drawn one layer under the text (set below)
       ui.push(strip, label);
     }
-    ui.push(uiText(this, GAME_WIDTH - 8, GAME_HEIGHT - 8, `v${pkg.version}`, 'small', UI.dim).setOrigin(1, 1));
+    ui.push(uiText(this, GAME_WIDTH - 8, GAME_HEIGHT - 8, `v${version}`, 'small', UI.dim).setOrigin(1, 1));
     // Settings (top left): a small gear in a window; opens the Settings screen over the title (paused till it closes).
     const G = title.settings, g = this.add.graphics();
     drawWindow(g, G.x, G.y, G.size, G.size);

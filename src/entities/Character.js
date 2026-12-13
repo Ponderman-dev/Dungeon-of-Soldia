@@ -497,7 +497,7 @@ export default class Character extends Phaser.GameObjects.Container {
 
   destroy(fromScene) {
     this.homeScene.events.off('prerender', this.followPose);
-    if (this.glowFollow) this.scene.events.off('update', this.glowFollow);
+    if (this.glowFollow) this.homeScene.events.off('update', this.glowFollow);
     for (const t of this.idleTweens) t.remove();
     super.destroy(fromScene);
   }

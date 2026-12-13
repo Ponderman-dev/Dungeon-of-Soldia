@@ -15,16 +15,6 @@ const K = { steel: 0xdfe8f5, steel2: 0x9fb0c8, spark: 0xffc46b, red: 0xff4a4a, c
   wood: 0xc68a5e, wood2: 0x8a5a32, pink: 0xff8ad8, green: 0x7dffb0, crack: 0x2a2236, dust: 0xa89880 };
 
 // ---- drawing pieces ------------------------------------------------------------------------------
-// A sweeping blade: the arc grows from a0 to a1 with a bright head and a fading tail. Points: (cx + cos(a)*r*f, cy + sin(a)*r).
-function swoosh(g, cx, cy, r, a0, a1, p, f, cols, thick = 2, speed = 1.8, tail = 1.6) {
-  if (p <= 0 || p >= 1) return;
-  const head = a0 + (a1 - a0) * easeOut(Math.min(1, p * speed)); const out = fade(p, 0.5);
-  const step = Math.sign(a1 - a0) * 0.04;
-  for (let a = a0; (a1 > a0 ? a <= head : a >= head); a += step) {
-    const k = 1 - Math.abs(head - a) / tail; if (k <= 0) continue;
-    for (let i = 0; i < thick; i++) g.px(cx + Math.cos(a) * (r - i) * f, cy + Math.sin(a) * (r - i), cols[Math.min(i, cols.length - 1)], k * out);
-  }
-}
 function sparks(g, x, y, n, cols, p, dist, seed, grav = 0, dir = 0) {
   if (p <= 0 || p >= 1) return;
   for (let i = 0; i < n; i++) {

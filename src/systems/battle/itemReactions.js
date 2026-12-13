@@ -237,12 +237,6 @@ export const itemReactionsMethods = {
     }));
   },
 
-  // Prism fill 0..1 (the scene can show it).
-  prismCharge(unit) {
-    const sp = unit.specials;
-    return sp && sp.prism ? Math.min(1, (unit.prismStore || 0) / ((unit.stats.attack * (sp.prismFill || 1000)) / 100)) : 0;
-  },
-
   storeDark(unit, amount, events) {
     const sp = unit.specials;
     if (!sp || !sp.eclipse || unit.side !== 'hero' || unit.minion || !unit.alive || !(amount > 0)) return;

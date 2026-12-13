@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
 import { drawWindow, uiText, comingSoonWindow, drawButton, buttonTextColor, pageEnter, pageLeave, markBar, pageBackdrop } from '../entities/uiKit.js';
 import defs from '../data/settings.json';
-import pkg from '../../package.json';
+import { version } from '../../package.json'; // (the version only: the whole file was packed into the game)
 import { loadProgress, saveProgress, deleteProgress } from '../systems/progress.js';
 import { readSettings, changeSetting, stepSetting } from '../systems/settings.js';
 import * as sfx from '../audio/sfx.js';
@@ -38,7 +38,7 @@ export default class SettingsScene extends Phaser.Scene {
     this.button(B.x, B.y, B.w, B.h, L.backLabels[this.from] || L.backLabels.Base, { look: 'solid', onTap: () => this.close() });
     markBar(this.children.list.slice(n0)); // the page's top bar (uiKit)
     uiText(this, GAME_WIDTH / 2, L.titleY, 'SETTINGS', 'big').setOrigin(0.5, 0);
-    uiText(this, GAME_WIDTH / 2, L.versionY, `v${pkg.version}`, 'small', UI.dim).setOrigin(0.5);
+    uiText(this, GAME_WIDTH / 2, L.versionY, `v${version}`, 'small', UI.dim).setOrigin(0.5);
     this.page = null;
     this.showTab(lastTab);
     pageEnter(this); // the page slides in from the side (uiKit)

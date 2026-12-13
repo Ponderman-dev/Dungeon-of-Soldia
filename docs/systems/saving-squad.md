@@ -120,3 +120,4 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   from the camp it waits for the walk-in). Which heroes: `progress.js unlockReveals` (requirement really met, still NEW, not in the saved
   `revealed` list; the test 'unlock every hero' toggle never plays it). The NEW tag on the tile is unchanged. While it shows it is `this.panel`
   (every button waits). TEST menu 'hero unlock' (DebugScene) plays it for a random hero on the squad screen, nothing saved. Tests: `progress.test.mjs`.
+- BEGIN DESCENT (session 67 fix): the walk clip starts when a hero really starts walking (`onStart`); before, it ran while they stood waiting for the gate and looked like a very fast idle.

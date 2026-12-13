@@ -33,6 +33,8 @@ const ICON_X = ICON_PAD + ICON_PX / 2; // the icon column's middle
 const TEXT_X = ICON_PAD + ICON_PX + 16;
 const CARD_H = new Map(); // item id -> its card's height (measured once by drawCard) // where a card's text starts (the same gap again right of the icon)
 const DESC_PX = 8; // description text size
+const DESC_LINE_GAP = 7; // room between two lines of small text (user, session 67: 'these texts look too close to each other'; was 4)
+const BLOCK_GAP = 12; // room between the name, the description and the 'Per stack' line (was 10 / 8)
 const BACK_W = 100; // the Back button's width (top right of the sheet; user 2026-12-04: bigger)
 const BACK_H = 40;
 const TITLE_H = 54; // the step title above the cards
@@ -177,19 +179,19 @@ export default class RewardScene extends Phaser.Scene {
   // How tall a card must be for its description (the card grows instead of the text spilling out).
   cardHeight(item) {
     if (CARD_H.has(item.id)) return CARD_H.get(item.id); // drawCard remembers what it measured
-    const probe = this.add.text(0, 0, item.description, { fontFamily: FONT, fontSize: `${DESC_PX}px`, lineSpacing: 4, wordWrap: { width: CARD_W - TEXT_X - 16, useAdvancedWrap: true } });
+    const probe = this.add.text(0, 0, item.description, { fontFamily: FONT, fontSize: `${DESC_PX}px`, lineSpacing: DESC_LINE_GAP, wordWrap: { width: CARD_W - TEXT_X - 16, useAdvancedWrap: true } });
     let h = probe.height;
     probe.destroy();
     const name = this.add.text(0, 0, item.name, { fontFamily: FONT, fontSize: '16px', lineSpacing: 6, wordWrap: { width: CARD_W - TEXT_X - 12, useAdvancedWrap: true } });
     h += name.height;
     name.destroy();
-    if (item.perStack) h += this.perStackHeight(item) + 8;
-    return Math.max(136, 34 + h + 10 + 18);
+    if (item.perStack) h += this.perStackHeight(item) + BLOCK_GAP;
+    return Math.max(136, 34 + h + BLOCK_GAP + 18);
   }
 
   // The small "Per stack: ..." line under an item's text (items.json `perStack`: what one more copy adds).
   perStackStyle() {
-    return { fontFamily: FONT, fontSize: '8px', color: UI.gold, lineSpacing: 4, wordWrap: { width: CARD_W - TEXT_X - 16, useAdvancedWrap: true } };
+    return { fontFamily: FONT, fontSize: '8px', color: UI.gold, lineSpacing: DESC_LINE_GAP, wordWrap: { width: CARD_W - TEXT_X - 16, useAdvancedWrap: true } };
   }
 
   perStackHeight(item) {
@@ -213,8 +215,8 @@ export default class RewardScene extends Phaser.Scene {
     const tag = this.add.rectangle(TEXT_X, 10, Math.ceil(tagText.width) + 8, Math.ceil(tagText.height) + 6, rc).setOrigin(0);
     // The name: 16px, or two 16px lines when it is long (never an in-between size: they blur).
     const name = this.add.text(TEXT_X, 34, item.name, { fontFamily: FONT, fontSize: '16px', color: UI.text, lineSpacing: 6, wordWrap: { width: CARD_W - TEXT_X - 12, useAdvancedWrap: true } });
-    const desc = this.add.text(TEXT_X, 34 + name.height + 10, item.description, { fontFamily: FONT, fontSize: `${DESC_PX}px`, color: MUTE, lineSpacing: 4, wordWrap: { width: CARD_W - TEXT_X - 16, useAdvancedWrap: true } });
-    const per = item.perStack ? this.add.text(TEXT_X, desc.y + desc.height + 8, `Per stack: ${item.perStack}`, this.perStackStyle()) : null;
+    const desc = this.add.text(TEXT_X, 34 + name.height + BLOCK_GAP, item.description, { fontFamily: FONT, fontSize: `${DESC_PX}px`, color: MUTE, lineSpacing: DESC_LINE_GAP, wordWrap: { width: CARD_W - TEXT_X - 16, useAdvancedWrap: true } });
+    const per = item.perStack ? this.add.text(TEXT_X, desc.y + desc.height + BLOCK_GAP, `Per stack: ${item.perStack}`, this.perStackStyle()) : null;
     const need = Math.max(136, 34 + name.height + desc.height + (per ? per.height + 8 : 0) + 10 + 18);
     CARD_H.set(item.id, need);
     if (h == null) h = need;
@@ -299,7 +301,7 @@ export default class RewardScene extends Phaser.Scene {
 
   pageHeight(page) {
     const L = this.pageLook();
-    const probe = this.add.text(0, 0, page.text, { fontFamily: FONT, fontSize: `${L.desc}px`, lineSpacing: 4, wordWrap: { width: CARD_W - L.textX - 16, useAdvancedWrap: true } });
+    const probe = this.add.text(0, 0, page.text, { fontFamily: FONT, fontSize: `${L.desc}px`, lineSpacing: DESC_LINE_GAP, wordWrap: { width: CARD_W - L.textX - 16, useAdvancedWrap: true } });
     const h = probe.height;
     probe.destroy();
     return Math.max(L.minH, L.descY + h + (this.compactPages ? 10 : 16));
@@ -326,7 +328,7 @@ export default class RewardScene extends Phaser.Scene {
     card.add(this.add.image(L.iconX, h / 2 - (this.compactPages ? 0 : 8), bookPageIconKey(this, page, R)).setScale(L.iconScale)); // the page's own tome, its tier's frame
     card.add(this.add.text(L.textX, this.compactPages ? 9 : 14, label, { fontFamily: FONT, fontSize: `${L.label}px`, color: hex(rc) }));
     card.add(this.add.text(L.textX, L.nameY, page.name, { fontFamily: FONT, fontSize: `${L.name}px`, color: UI.text }));
-    card.add(this.add.text(L.textX, L.descY, page.text, { fontFamily: FONT, fontSize: `${L.desc}px`, color: MUTE, lineSpacing: 4, wordWrap: { width: CARD_W - L.textX - 16, useAdvancedWrap: true } }));
+    card.add(this.add.text(L.textX, L.descY, page.text, { fontFamily: FONT, fontSize: `${L.desc}px`, color: MUTE, lineSpacing: DESC_LINE_GAP, wordWrap: { width: CARD_W - L.textX - 16, useAdvancedWrap: true } }));
     card.paint = paint;
     return card;
   }

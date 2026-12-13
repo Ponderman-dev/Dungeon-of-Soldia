@@ -566,11 +566,11 @@ export default class SquadScene extends Phaser.Scene {
       const pts = [start, gather, { x: DOOR_X, y: doorY }];
       const lens = [Math.hypot(gather.x - start.x, gather.y - start.y), gather.y - doorY];
       const total = lens[0] + lens[1];
-      f.ch.setWalking(true);
       this.tweens.addCounter({
         from: 0,
         to: 1,
         delay: doorOpenMs + T.squadEnter.waitMs + i * T.squadEnter.staggerMs, // the gate swings open, a beat of waiting, then in
+        onStart: () => f.ch.setWalking(true), // the walk clip only once it really walks (it ran while they stood waiting: 'the idle animation is very fast', user, session 67)
         duration: (total / WALK) * 1000,
         onUpdate: (tw) => {
           let d = tw.getValue() * total;

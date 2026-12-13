@@ -108,8 +108,13 @@ export const squadGrid = {
       box.add(this.makeTile(id, rx + c * (M.w + M.gap), top + r * (M.h + M.rowGap), M.w, M.h));
     });
     this.gridAreaH = areaH;
-    const maskG = this.make.graphics({ add: false }).fillStyle(0xffffff, 1).fillRect(G.side - 2, top - 4, viewW + 4, areaH + 8);
-    box.enableFilters().filters.external.addMask(maskG); // Phaser 4: masks are filters (setMask did nothing)
+    // The mask only when the row is wider than the screen and scrolls (never with 5 head tiles a row: everything
+    // fits). A Phaser 4 mask is a filter: full-screen buffers made on the first frame and the whole row drawn through
+    // them every frame, a cost on phones during the slide in (session 68).
+    if (this.gridMax > 0) {
+      const maskG = this.make.graphics({ add: false }).fillStyle(0xffffff, 1).fillRect(G.side - 2, top - 4, viewW + 4, areaH + 8);
+      box.enableFilters().filters.external.addMask(maskG); // Phaser 4: masks are filters (setMask did nothing)
+    }
     this.gridScroll = 0;
     this.gridBar = this.add.graphics().setDepth(D.ui);
     this.gridShade = this.add.graphics().setDepth(D.ui + 1); // the darker edges where more is hidden

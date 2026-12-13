@@ -3,8 +3,8 @@ import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
 import { drawWindow, uiText, comingSoonWindow, drawGear, pixelDisc, uiShift, buttonTextColor, drawFlatButton, prepareScreen, dropScreen, slideToScreen, whenScreenReady } from '../entities/uiKit.js';
 import { nextBossFloor } from '../systems/dungeon.js';
 import camp from '../data/camp.json';
-import { openFloor, darkLayer, lightTint, fireLayers, propLayer, blendProp } from '../systems/campArt.js';
-import floorArt from '../data/floorArt.json';
+import { lightTint } from '../systems/campArt.js';
+import { campLayers } from '../entities/campLayers.js';
 import dungeons from '../data/dungeons.json';
 import { layerTexture } from '../entities/pixelLayer.js';
 import Character from '../entities/Character.js';
@@ -37,11 +37,11 @@ export default class BaseScene extends Phaser.Scene {
 
   create() {
     music.play('camp');
-    const width = Math.ceil(GAME_WIDTH / P), height = Math.ceil(GAME_HEIGHT / P);
-    // The same stone floor as the battle rooms, with no wall: the top stays open, the way deeper.
-    const floor = openFloor(floorArt, camp, { width, height, tint: dungeons.A.tileColors[0] });
-    this.add.image(0, 0, layerTexture(this, 'camp-floor', floor)).setOrigin(0).setScale(P).setDepth(0);
-    this.add.image(0, 0, layerTexture(this, 'camp-dark', darkLayer(camp, { width, height }))).setOrigin(0).setScale(P).setDepth(0.5);
+    // The same stone floor as the battle rooms, with no wall: the top stays open, the way deeper. (The camp's pixel
+    // layers are worked out once and kept: entities/campLayers.js.)
+    const C = campLayers();
+    this.add.image(0, 0, layerTexture(this, 'camp-floor', C.floor)).setOrigin(0).setScale(P).setDepth(0);
+    this.add.image(0, 0, layerTexture(this, 'camp-dark', C.dark)).setOrigin(0).setScale(P).setDepth(0.5);
     this.drawProps();
     this.drawFire();
     this.drawHeroes();
@@ -149,7 +149,7 @@ export default class BaseScene extends Phaser.Scene {
     B.buttons.forEach((b, i) => {
       const x = S + i * (tw + B.gap);
       ui.push(this.flatButton(this.add.graphics(), x, ty, tw, B.h));
-      ui.push(this.add.image(x + tw / 2, ty + B.iconY, layerTexture(this, `camp-icon-${b.id}`, propLayer(b.icon, false))).setScale(B.iconPx));
+      ui.push(this.add.image(x + tw / 2, ty + B.iconY, layerTexture(this, `camp-icon-${b.id}`, campLayers().icons[b.id])).setScale(B.iconPx));
       ui.push(uiText(this, x + tw / 2, ty + B.labelY, b.label, B.labelSize, buttonTextColor()).setOrigin(0.5));
       this.add.zone(x + tw / 2, ty + B.h / 2, tw, B.h).setInteractive().onPress(() => (b.scene ? this.openOver(b.scene) : this.comingSoon(b.label, b.who)));
     });
@@ -170,7 +170,7 @@ export default class BaseScene extends Phaser.Scene {
     this.events.on(Phaser.Scenes.Events.RESUME, onResume);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.RESUME, onResume)); // scene events outlive a restart: no pile-up
     const best = uiText(this, S + H.textX, hy + H.bestY, H.best.replace('{n}', progress.stats.bestFloor), 'small', UI.gold);
-    const gem = this.add.image(gemsL + 20, mid, layerTexture(this, 'camp-gem', propLayer(H.gem, false))).setScale(3);
+    const gem = this.add.image(gemsL + 20, mid, layerTexture(this, 'camp-gem', campLayers().gem)).setScale(3);
     const gems = uiText(this, gemsL + 36, mid + 1, String(progress.gems || 0), 'small').setOrigin(0, 0.5);
     ui.push(g, nameText, best, gem, gems);
     this.add.zone((S + gemsL) / 2, mid, gemsL - S, H.h).setInteractive().onPress(() => this.openOver('Profile'));
@@ -229,12 +229,11 @@ export default class BaseScene extends Phaser.Scene {
   // propLook), its colours leaning toward the floor stone; a `lit` prop (the brazier) keeps its colours and glows.
   drawProps() {
     const L = camp.propLook; // props sit UNDER the floor's darkness (same light as the floor) and lean toward its colour
-    for (const [name, x, y, flip] of camp.place) {
-      const def = blendProp(camp.props[name], L.toward, L.mix), under = L.underDark && !def.lit;
-      const lay = propLayer(def, flip, { noOutline: !camp.propOutline, style: L.style });
+    for (const { x, y, flip, def, key, lay } of campLayers().props) {
+      const under = L.underDark && !def.lit;
       const depth = under ? 0.1 + (y / GAME_HEIGHT) * 0.3 : y; // under the dark layer (0.5), still lower = in front
       this.add.ellipse(x, y - 1, lay.w * P * 0.9, 8, 0x000000, 0.3).setDepth(depth - 0.001);
-      const img = this.layer(`camp-${name}${flip ? '-flip' : ''}`, lay, x, y).setDepth(depth);
+      const img = this.layer(key, lay, x, y).setDepth(depth);
       if (!def.lit && !under) img.setTint(lightTint(camp, x, y));
       if (def.glow) { // its own soft light (the brazier), flickering a little
         const G = def.glow, gx = x + ((flip ? lay.w - 1 - G.x : G.x) - lay.ax) * P, gy = y + (G.y - lay.ay) * P;
@@ -247,7 +246,7 @@ export default class BaseScene extends Phaser.Scene {
 
   // The campfire: ring of stones and logs, flickering flames (frames), a pulsing glow and rising sparks.
   drawFire() {
-    const F = camp.fire, L = fireLayers(camp), { x, y } = F;
+    const F = camp.fire, L = campLayers().fire, { x, y } = F;
     const glow = this.layer('camp-glow', L.glow, x, y - 6).setDepth(1);
     this.tweens.add({ targets: glow, alpha: 0.7, duration: F.glow.pulseMs, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.layer('camp-pit-back', L.back, x, y).setDepth(y - 2);

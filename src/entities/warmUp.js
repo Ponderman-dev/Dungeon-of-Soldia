@@ -11,6 +11,10 @@ import { statusIconKey } from './statusIconTexture.js';
 import { popFontKey } from './popFont.js';
 import combatRules from '../data/combat.json';
 import { floorTextureKey } from './floorTexture.js';
+import { layerTexture } from './pixelLayer.js';
+import { warmCamp } from './campLayers.js';
+import { doorArtLayers } from '../systems/doorArt.js';
+import { torchLayers } from '../systems/torchArt.js';
 import { heroBanner, hasBanner } from './heroBanner.js';
 import { profileBannerKey, profileBannerIds } from './profileBanner.js';
 import { uiText } from './uiKit.js';
@@ -52,6 +56,21 @@ export function warmUpSteps(scene) {
   // The floors: every battle floor of the dungeon (each colour x each variant: 24, then they repeat; the first is
   // also the menu pages' floor). Made on the walk to a new floor before, a small stutter at the door.
   for (let v = 0; v < floorArt.variants; v++) for (const tint of dungeons.A.tileColors) steps.push(() => floorTextureKey(scene, tint, v, MENU_WALL_H));
+  // The camp: its floor, darkness, props, fire and tab icons (made as the title slid away before, a long frame).
+  steps.push(() => warmCamp(scene));
+  // The squad screen's room (first visit: its close-up floor, the doors and the wall torches were made as the page
+  // slid in, a long frame): the same pictures by the same keys (SquadScene.drawRoom, Door.js, wallTorches.js).
+  steps.push(() => floorTextureKey(scene, dungeons.A.tileColors[0], 0, MENU_WALL_H, floorArt.closeUpPixel));
+  steps.push(() => {
+    for (const big of [true, false]) {
+      const L = doorArtLayers(floorArt.door, big), kind = big ? 'big' : 'small';
+      for (const name of ['frame', 'hole', 'leaf', ...(big ? ['extras'] : [])]) layerTexture(scene, `door-${kind}-${name}`, L[name]);
+    }
+    const T = torchLayers(floorArt.torch);
+    layerTexture(scene, 'torch-glow', T.glow);
+    layerTexture(scene, 'torch-holder', T.holder);
+    T.flames.forEach((f, i) => layerTexture(scene, `torch-flame-${i}`, f));
+  });
   // The Profile banners (crops of the title forest: working the forest out is slow, ~80 ms).
   for (const id of profileBannerIds()) steps.push(() => profileBannerKey(scene, id));
   // Banners are PNGs decoded by the browser: wait for each one.

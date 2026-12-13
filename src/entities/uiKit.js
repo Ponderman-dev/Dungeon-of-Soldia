@@ -66,8 +66,22 @@ function installFontGrid() {
   // After a small text is drawn, every pixel is snapped to full or empty (and to its fill or stroke colour), so a
   // letter that lands between pixels stays as sharp as the pixel art.
   const TX = Phaser.GameObjects.Text.prototype;
-  const updateText = TX.updateText;
+  // A NEW TEXT IS DRAWN ONCE: Phaser's Text constructor draws the text and sends it to the graphics card after setText,
+  // again after its padding and again after its line spacing (every uiStyle has one), so each new text was drawn 2-3
+  // times; a page with 40 texts made a long frame as it opened. While `scene.add.text` builds one, the drawing waits
+  // (`building`) and happens once at the end.
+  let building = false;
+  const plainUpdate = TX.updateText;
+  Phaser.GameObjects.GameObjectFactory.prototype.text = function (x, y, text, style) { // (register() would not replace Phaser's own)
+    let t;
+    building = true;
+    try { t = new Phaser.GameObjects.Text(this.scene, x, y, text, style); } finally { building = false; }
+    t.updateText();
+    return this.displayList.add(t);
+  };
+  const updateText = plainUpdate;
   TX.updateText = function () {
+    if (building) return this;
     if (this.style.fontFamily !== SMALL.family) return updateText.call(this);
     if (!this.letterSpacing) this.letterSpacing = SMALL.letterSpacing; // letter by letter: 'fl' never joins
     // Each letter on a whole pixel (widths rounded, drawn letter by letter), so no letter is blurred.

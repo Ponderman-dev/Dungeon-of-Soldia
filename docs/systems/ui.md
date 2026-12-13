@@ -192,6 +192,17 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   40 ms (at 4x slowdown) 42 -> 8 in 35 s; what is left = the frames where new fighters appear (makeView) and the
   reward sheet opening. Measuring scripts were scratch only (count createElement('canvas') / texImage2D with the game
   stack; time each BattleScene method inside frames over 40 ms).
+- Session 68 MENU SPEED pass (user: 'transitions on menus still drop fps, the reward screen, EXPEDITION to the squad
+  screen'; 4x CPU slowdown): (1) EVERY NEW TEXT IS DRAWN ONCE: Phaser's Text constructor drew + uploaded after
+  setText, again after padding and again after lineSpacing (every uiStyle has one); uiKit replaces the `add.text`
+  factory and holds the drawing (`building`) until the text is built. (2) the SQUAD GRID MASK is only added when the
+  row really scrolls (`gridMax > 0`; never with 5 head tiles a row): it was a filter making 4 full-screen buffers on the
+  first frame and drawing the row through them every frame. (3) made at LOADING now (warmUp.js) instead of on the
+  first visit: the squad room's close-up floor, doors and wall torches, and the whole camp (`entities/campLayers.js`:
+  floor, darkness, props, fire, tab icons are also worked out ONCE, not on every return to camp). Result: squad screen
+  build frame 344 -> ~90-150 ms first visit (~40-50 after), camp entry 86 -> 36 ms. Reward sheet: its build frame
+  (40-80 ms) and the 'Who gets it?' build (35-85 ms) are what is left: ~17-25 texts each, at a moment nothing moves.
+  infoWindow.js (Settings help) still uses a mask (it scrolls).
 - Door sound (user: plays early): Door.open() plays 'doorOpen' itself, `floorArt.json door.anim.soundDelayMs` (480)
   after the door starts, on the scene clock, so the sound's loud hit (~200ms into the file) lands on the slam.
 - SCENE EVENTS (session 51): a scene's own `this.events` listeners survive scene.stop / restart in Phaser. Any `this.events.on(Phaser.Scenes.Events.X, fn)` added in create() must be removed on SHUTDOWN (`this.events.once(SHUTDOWN, () => this.events.off(X, fn))`), or it piles up per visit (Base, Pause, fight HUD RESUME did). Test `scene-listeners.test.mjs`.

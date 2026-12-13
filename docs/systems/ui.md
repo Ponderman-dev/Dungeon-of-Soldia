@@ -278,5 +278,12 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
 - PICK: B OF ROUND 5 (user: 'pick b but need to tweak them') = GOLD BADGES + CRIMSON MAIN BUTTON: navy panels with one
   gold line, thin top strip, 4 raised gold-rimmed eight-sided badges (no joining line), crimson main button with a gold
   rim and lip. Mock-up = `make-ui-looks4.py` take B (classes `L1 vB nd cr`). The tweaks are not said yet.
-- NEXT: get the tweaks, then build B IN THE REAL GAME on camp + squad on camp + squad only (lesson of session 38: a look that is fine
+- PAGE BY PAGE (user: 'tackle each page one at a time'): order camp, squad, fight, reward, menu pages, pause /
+  defeat / game over; per page: tweak the mock-up bit by bit, then build that page in the real game, then the next.
+- CAMP, step 1 (user wants the TOP STRIP, BADGES and BOTTOM PANEL changed, the crimson main button stays; 'show me
+  options' for all three): the page shows 3 options per part as cropped mock-ups. TOP: 1 three boxes, 2 bar with a
+  crest, 3 tall bar. BADGES: 1 bigger, 2 plates with the name inside, 3 shields. PANEL: 1 low panel (button on the
+  line), 2 framed box, 3 no panel. Source `make-ui-camp.py` + `ui-camp.html` + `ui-camp.css`; db collection `uiCamp`
+  (docs `top` / `badges` / `panel` {pick '1'-'3'}, `general` {text}).
+- NEXT: read `uiCamp`, show the three picks together on one camp mock-up, then build the camp IN THE REAL GAME on camp + squad only (lesson of session 38: a look that is fine
   in a mock-up can fail in action) before the other screens. Keep the speed rules (no masks, texts made once).

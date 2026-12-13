@@ -1,0 +1,9 @@
+
+/* ==== CAMP page tweaks on take B (make-ui-camp.py) ==== */
+.win > .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); } .win .opt { background: #100e1e; }
+.L1 .gb { background: #141a2e; border: 2px solid #d9a441; } .L1 .dk { background: #0b0f20; }
+.L1 .frm { background: #141a2e; border: 2px solid #d9a441; box-shadow: inset 0 0 0 3px #141a2e, inset 0 0 0 5px #46507a; }
+.L1.vB .plt b { margin-top: -4px; }
+.L1 .shd { background: #e8b84e; clip-path: polygon(0 0, 100% 0, 100% 58%, 50% 100%, 0 58%); animation: vBbob 2.4s ease-in-out infinite; }
+.L1 .shd::before { content: ""; position: absolute; inset: 2px; background: linear-gradient(#2c3a66 0 50%, #1e2746 50%); clip-path: polygon(0 0, 100% 0, 100% 58%, 50% 100%, 0 58%); }
+.L1 .shd.c1 { animation-delay: .15s; } .L1 .shd.c2 { animation-delay: .3s; } .L1 .shd.c3 { animation-delay: .45s; }

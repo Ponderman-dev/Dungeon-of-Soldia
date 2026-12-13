@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soldia UI: the camp screen, part by part</title>
+<meta name="claude:search" content="A review page for the game Dungeon of Soldia about its camp screen in a navy and gold interface look. It shows three options each for the top strip, the menu badges and the bottom panel as animated phone-size mock-ups over the game art. The viewer picks one option per part and leaves a note.">
+<style>/*CSS*/</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>CAMP: PART BY PART</h1>
+    <p class="lede">Take B (gold badges, crimson button), camp screen only. Three parts, three options each. Pick one per part; if none is right, leave it unpicked and say why in the note. The crimson main button stays as it is. I then put your three picks together on one camp screen.</p>
+    <p class="status" id="status" aria-live="polite">Connecting…</p>
+  </header>
+  <!--BODY-->
+  <section class="win">
+    <h2>YOUR NOTE</h2>
+    <p>Anything to change on an option, or an idea that is not here.</p>
+    <label for="note-general">NOTE</label>
+    <textarea id="note-general" placeholder="e.g. top strip 1 but without the face…"></textarea>
+    <div class="saved" id="saved-general"></div>
+  </section>
+</div>
+<script>
+function fit() { for (const f of document.querySelectorAll('.fit')) { const p = f.querySelector('.phone'); if (p) p.style.setProperty('--z', Math.min(1, f.clientWidth / 390)); } }
+addEventListener('resize', fit); fit();
+function replay(scope) { for (const p of scope.querySelectorAll('.phone')) p.replaceWith(p.cloneNode(true)); }
+for (const b of document.querySelectorAll('.rp')) b.addEventListener('click', () => replay(b.closest('.opt')));
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); replay(e.target); } }, { threshold: 0.3 });
+  for (const o of document.querySelectorAll('.opt')) io.observe(o);
+}
+const notes = {}; let db = null;
+function local(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('soldia-ui-camp') || 'null'); localStorage.setItem('soldia-ui-camp', JSON.stringify(v)); } catch (e) { return null; } }
+const savedEl = document.getElementById('saved-general'), ta = document.getElementById('note-general');
+function render() {
+  for (const o of document.querySelectorAll('.opt')) { const on = (notes[o.dataset.group] || {}).pick === o.dataset.id, b = o.querySelector('.btn.pk'); o.classList.toggle('sel', on); b.setAttribute('aria-pressed', String(on)); b.textContent = (on ? 'PICKED ' : 'PICK ') + o.dataset.id; }
+  if (document.activeElement !== ta) ta.value = (notes.general || {}).text || '';
+}
+async function save(id, patch) {
+  const cur = { ...(notes[id] || {}), ...patch }; notes[id] = cur; local(notes); render();
+  if (!db) { savedEl.textContent = 'Kept in this browser only (not saved online)'; savedEl.className = 'saved bad'; return; }
+  try {
+    const ref = db.collection('uiCamp').doc(id);
+    if (!cur.pick && !(cur.text || '').trim()) await ref.delete(); else await ref.set({ pick: cur.pick || null, text: cur.text || '', updatedAt: new Date().toISOString() });
+    savedEl.textContent = 'Saved'; savedEl.className = 'saved ok';
+  } catch (e) { savedEl.textContent = 'Could not save: ' + (e && e.message ? e.message : 'try again'); savedEl.className = 'saved bad'; }
+}
+for (const o of document.querySelectorAll('.opt')) o.querySelector('.btn.pk').addEventListener('click', () => { const g = o.dataset.group; save(g, { pick: (notes[g] || {}).pick === o.dataset.id ? null : o.dataset.id }); });
+let t = null;
+ta.addEventListener('input', () => { savedEl.textContent = 'Typing…'; savedEl.className = 'saved'; clearTimeout(t); t = setTimeout(() => { t = null; save('general', { text: ta.value }); }, 900); });
+ta.addEventListener('blur', () => { if (t) { clearTimeout(t); t = null; save('general', { text: ta.value }); } });
+Object.assign(notes, local() || {}); render();
+(async () => {
+  const st = document.getElementById('status');
+  db = window.claude ? await window.claude.use('db') : null;
+  if (!db) { st.textContent = 'Your picks stay in this browser (sign in to claude.ai to save them)'; st.classList.add('bad'); return; }
+  st.textContent = 'Your picks and note save automatically';
+  db.collection('uiCamp').onSnapshot((snap) => { for (const d of snap.docs) { const v = d.data() || {}; notes[d.id] = { pick: v.pick || null, text: v.text || '' }; } local(notes); render(); });
+})();
+</script>
+</body>
+</html>

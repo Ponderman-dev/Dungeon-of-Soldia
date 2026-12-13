@@ -182,6 +182,16 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   no new canvas + texture per hit; (3) RewardScene cards make their texts ONCE (drawCard measures its own height,
   `CARD_H` remembers it for cardHeight) and every reward tween waits (tweens.timeScale 0) until the sheet has drawn
   twice, so the slide never jumps after the build frame. Found: only 4 WebGL shaders, all built at fight start (not a cause).
+- Session 68 FIGHT SPEED pass (user: 'still a bit fps drops here and there'; measured in a Monster House fight under
+  4x CPU slowdown: a fight made ~900 new canvases and ~6800 texture uploads in 45 s). Fixes: (1) body tints are a colour
+  layer, not new pictures (art.md TINTS); (2) fight pop numbers are BITMAP texts (`entities/popFont.js`: the font drawn
+  once per size with its outline, colour = tint; made at loading in warmUp.js; a text with a non-ASCII letter keeps the
+  Text way; pooled per size); (3) the stack number beside a status icon is a shared picture per number
+  (`stackNumberKey` in statusIconTexture.js), not a new Text per redraw; (4) small-font texts upload once per change,
+  not twice (uiKit updateText hides the renderer from Phaser's own send). Result: uploads ~6800 -> ~1000, frames over
+  40 ms (at 4x slowdown) 42 -> 8 in 35 s; what is left = the frames where new fighters appear (makeView) and the
+  reward sheet opening. Measuring scripts were scratch only (count createElement('canvas') / texImage2D with the game
+  stack; time each BattleScene method inside frames over 40 ms).
 - Door sound (user: plays early): Door.open() plays 'doorOpen' itself, `floorArt.json door.anim.soundDelayMs` (480)
   after the door starts, on the scene clock, so the sound's loud hit (~200ms into the file) lands on the slam.
 - SCENE EVENTS (session 51): a scene's own `this.events` listeners survive scene.stop / restart in Phaser. Any `this.events.on(Phaser.Scenes.Events.X, fn)` added in create() must be removed on SHUTDOWN (`this.events.once(SHUTDOWN, () => this.events.off(X, fn))`), or it piles up per visit (Base, Pause, fight HUD RESUME did). Test `scene-listeners.test.mjs`.

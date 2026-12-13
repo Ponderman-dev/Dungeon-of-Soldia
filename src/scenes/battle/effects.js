@@ -58,7 +58,7 @@ export const effectsMethods = {
       if (v.selfFrozen && !selfFrozen) {
         this.iceBreaks.push({ view: v, start: now });
         this.cameras.main.shake(160, 0.004);
-        if (u.alive) this.popText(v, 'The ice breaks!', '#bfe0ff', true);
+        if (u.alive) this.popText(v, 'Shatter!', '#bfe0ff', true);
       }
       v.selfFrozen = selfFrozen;
       if (!v.box) v.box = bodyBox(u.def.parts, u.def.height);

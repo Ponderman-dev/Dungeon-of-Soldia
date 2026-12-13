@@ -14,6 +14,7 @@ import { eliteGlow, crownPixels, eliteSprite, eliteBodyColor, eliteOverlay, ELIT
 import { artPixels, partArt } from '../../systems/pixelArt.js';
 import * as bossFx from '../../systems/bossFx.js';
 import { projectileFx, impactFx, critFx, IMPACT_MS, ELEMENT_SLASH, CRIT_MS, MOMENT_MS, dodgeFx, blockFx, soakFx, shieldBreakFx, healFx, graceFx, deathPuffFx } from '../../systems/hitFx.js';
+import { popFontKey, popFontHas } from '../../entities/popFont.js';
 import { BAR_WIDTH, POP_REPEAT_MS, FX, itemDefs, TUNE, charScale, DEPTH } from './shared.js';
 
 export const effectsMethods = {
@@ -748,16 +749,21 @@ export const effectsMethods = {
     view.popSlot = ((view.popSlot ?? -1) + 1) % 4;
     // Above where the fighter is right now (a hero may be away at an enemy).
     const y = view.ch.y + view.ch.hopOffset - view.unit.def.height * charScale(view.unit.def) - 22 - view.popSlot * 15;
-    // Pop texts are REUSED (session 50: a new text per hit = a new canvas + texture each time, frames stuttered):
-    // a finished one waits in a pool per look and only redraws when its words change.
+    // Pop texts are REUSED (a finished one waits in a pool) and are BITMAP texts (entities/popFont.js): the font is drawn
+    // once per size and the colour is a tint, so a new number makes no canvas and uploads nothing. (They were Phaser
+    // Texts: every new number redrew a canvas and sent it to the graphics card, many per second in a big fight.)
+    // A text with a letter the bitmap font lacks keeps the old Text way.
     const fontSize = sizePx ? `${sizePx}px` : big ? '20px' : '14px';
-    const key = `${fontSize}|${color}`;
+    const bitmap = popFontHas(text);
+    const key = bitmap ? `bitmap|${fontSize}` : `${fontSize}|${color}`;
     this.popPool = this.popPool || new Map();
     const pool = this.popPool.get(key) || this.popPool.set(key, []).get(key);
     let t = pool.pop();
     while (t && !t.active) t = pool.pop(); // (a destroyed one is dropped)
     if (t) t.setText(text).setPosition(view.ch.x, y).setScale(1).setAlpha(1).setVisible(true);
+    else if (bitmap) t = this.add.bitmapText(view.ch.x, y, popFontKey(this, parseFloat(fontSize)), text).setOrigin(0.5);
     else t = this.add.text(view.ch.x, y, text, { fontFamily: UI.font, fontSize, color, stroke: '#000000', strokeThickness: 3, align: 'center' }).setOrigin(0.5);
+    if (bitmap) t.setTint(Phaser.Display.Color.HexStringToColor(color).color);
     t.setDepth(DEPTH.popup);
     const done = () => { if (t.active) { t.setVisible(false); pool.push(t); } };
     t.x = Phaser.Math.Clamp(t.x, t.width / 2 + 4, GAME_WIDTH - t.width / 2 - 4); // keep it on screen

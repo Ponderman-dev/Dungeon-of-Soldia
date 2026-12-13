@@ -90,8 +90,7 @@ and suggest a fresh session per task.
 - NEVER read a published page back (the game page is our own 2.5 MB build): publish the file; if it is refused as
   'not viewed', the live copy is saved to a file: don't open it, just publish again.
 - Game: `npm run build:page`, copy `dist-page.html` to the SCRATCHPAD as `dungeon-of-soldia.html` with `<!DOCTYPE html>` on top, Artifact publish,
-  publish to https://claude.ai/artifact/XFmqyv3GvFfw5731nv6eqr
-- Game, NEW page (session 67, user: 'build a new artifact'; has the redrawn enemies / minions + clips): same build, https://claude.ai/artifact/5X2fTwJFkHr8CpH6w5wJip (ask which of the two game pages to update)
+  publish to https://claude.ai/artifact/5X2fTwJFkHr8CpH6w5wJip (new page, session 67; the old one, XFmqyv3GvFfw5731nv6eqr, is RETIRED: never update it)
 - Studio: `npm run build:studio`, copy `studio-page.html` as `soldia-studio.html`,
   publish to https://claude.ai/artifact/1azV1LBUimRkeavNpQBgc7 (has `db`; omit `capabilities` on republish)
 - Monster House demo: copy `house-demo-page.html` as `monster-house-demo.html`, https://claude.ai/artifact/4vMvwYLs9sUHr5KcxZ75aH

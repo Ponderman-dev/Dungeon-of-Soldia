@@ -267,5 +267,10 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   ROUND 6 = the dashboard, SQUARE, calm motion, 3 takes: A BANNER COLOURS (deep blue / ochre / forest / plum with a
   gold rim, crimson main), B COLOUR BANDS (navy blocks, colour only as a top band), C BRIGHT BUT SQUARE.
   Source `make-ui-looks5.py` + `ui-looks5.css`; db `uiLooks5` (doc `look` {pick 'A'-'C', text}, `general` {text}).
-- NEXT: read `uiLooks5`, then build the pick IN THE REAL GAME on camp + squad only (lesson of session 38: a look that is fine
+- USER ON ROUND 6: 'too desaturate, and following too much the shape' of the other options (the square blocks looked
+  like the gold takes A / B / C). Asked: colours = 'bright, a bit richer' (blue 2b7fd6, orange e08a1c, green 37a05c,
+  purple 7d50c4, red d8432f; each with a darker lip); shape = 'show me all three'. ROUND 7 = the dashboard in 3 button
+  shapes: A CUT CORNERS (pixel-stepped, lip painted inside), B SLIGHTLY ROUNDED (4px), C BANNERS (forked bottom, the 4
+  menus) + SHIELDS (hero tiles). Source `make-ui-looks6.py` + `ui-looks6.css`; db `uiLooks6` (as before).
+- NEXT: read `uiLooks6`, then build the pick IN THE REAL GAME on camp + squad only (lesson of session 38: a look that is fine
   in a mock-up can fail in action) before the other screens. Keep the speed rules (no masks, texts made once).

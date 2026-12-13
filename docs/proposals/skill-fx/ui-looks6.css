@@ -1,0 +1,18 @@
+
+/* ==== ROUND 7: richer bright colours (rc) in three button shapes: ct = cut corners, sr = slightly rounded, bn = banners + shields (make-ui-looks6.py) ==== */
+.L2.rc .red { --c: #d8432f; --lip: #8a2418; } .L2.rc .blu { --c: #2b7fd6; --lip: #174a86; } .L2.rc .org { --c: #e08a1c; --lip: #8f540a; }
+.L2.rc .grn { --c: #37a05c; --lip: #1d6237; } .L2.rc .pur { --c: #7d50c4; --lip: #4a2c80; }
+.L2.rc .tile.k0 { --c: #2b7fd6; --lip: #174a86; } .L2.rc .tile.k1 { --c: #7d50c4; --lip: #4a2c80; } .L2.rc .tile.k2 { --c: #37a05c; --lip: #1d6237; }
+.L2.vC.rc .tile.on { background: var(--c); box-shadow: 0 5px 0 var(--lip); }
+/* cut corners: the lip is painted inside the shape (a clipped shape has no shadow) */
+.L2.rc.ct .blk, .L2.rc.ct .box { clip-path: var(--oct); } .L2.rc.ct .blk { background: linear-gradient(var(--c) 0 calc(100% - 6px), var(--lip) 0); box-shadow: none; }
+.L2.rc.ct .blk:active { transform: translateY(3px); filter: brightness(.8); } .L2.rc.ct .blk b, .L2.rc.ct .blk .ic { margin-top: -3px; }
+.L2.vC.rc.ct .tile { clip-path: var(--oct); box-shadow: none; } .L2.vC.rc.ct .tile.on { background: linear-gradient(var(--c) 0 calc(100% - 6px), var(--lip) 0); box-shadow: none; }
+.L2.rc.ct .tile .hd { top: -3px; }
+/* slightly rounded */
+.L2.sq.sr .blk, .L2.sq.sr .tile, .L2.sq.sr .box, .L2.sq.sr .nm2 { border-radius: 4px; } .L2.sq.sr .dash { border-radius: 6px; }
+/* banners (the 4 menus) and shields (hero tiles) */
+.L2.rc.bn .blk:has(.ic) { clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 14px), 0 100%); background: linear-gradient(#f2c860 0 4px, #5a3d0a 4px 7px, var(--c) 7px); }
+.L2.rc.bn .blk:has(.ic) b, .L2.rc.bn .blk:has(.ic) .ic { margin-top: -2px; }
+.L2.vC.rc.bn .tile { clip-path: polygon(0 0, 100% 0, 100% 68%, 50% 100%, 0 68%); } .L2.vC.rc.bn .tile.on { background: linear-gradient(#f2c860 0 3px, var(--c) 3px); }
+.L2.rc.bn .tile .hd { top: -4px; }

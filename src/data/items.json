@@ -2323,11 +2323,11 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "On kill: the 3 enemies nearest the death take 100% ice damage (a kill by it curses again) and are Frozen for 0.4s.",
+    "description": "On kill: the 3 enemies nearest the death take 170% ice damage (a kill by it curses again) and are Frozen for 0.4s.",
     "effects": [
       {
         "special": "iceCurse",
-        "percent": 100,
+        "percent": 170,
         "perExtra": 50,
         "radius": 160,
         "count": 3,

@@ -27,3 +27,6 @@ export const frozenItems = () => JSON.parse(fs.readFileSync(new URL('./fixtures/
 // combat.json without the hero toughness tuning (heroDefense bonus, deathSave), for tests that check exact
 // defense numbers or killing blows of other mechanics.
 export const plainRules = (rules) => ({ ...rules, heroDefense: { percent: 0 }, heroAttack: { percent: 0 }, deathSave: null });
+// statuses.json without Chill's own ice hit (chill.applyHit, session 69), for older tests that count hits or check
+// exact damage of other mechanics that also happen to chill.
+export const noChillHit = (defs) => ({ ...defs, chill: { ...defs.chill, applyHit: undefined } });

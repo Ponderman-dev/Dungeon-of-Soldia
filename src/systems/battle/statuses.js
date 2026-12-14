@@ -191,6 +191,12 @@ export const statusesMethods = {
       if (st) st.gag = { sourceUid: source.uid, damageTakenPercent: G.damageTakenPercent ?? 25, durationMs: (source.specials.gagRuneMs || 3000) + (G.perExtraMs || 0) * (gag - 1) };
     }
 
+    // Chill's own hit (statuses.json chill.applyHit; user, session 69): every time the hero side chills an enemy, that
+    // enemy takes ONE ice hit of the applier's attack x damageMultiplier (an item-style hit: no procs, no lifesteal).
+    if (spec.status === 'chill' && info.applyHit && events && source && source.alive && source.side === 'hero' && target.side === 'enemy' && target.alive) {
+      this.strike(source, target, events, { multiplier: info.applyHit.damageMultiplier, damageType: info.applyHit.damageType, item: true, burst: true });
+      if (!target.alive) return;
+    }
     // Enough chill: the unit freezes and the chill is used up.
     if (spec.status === 'chill' && info.freezeAt && this.stacks(target, 'chill') >= info.freezeAt) {
       target.statuses = target.statuses.filter((s) => s.type !== 'chill');

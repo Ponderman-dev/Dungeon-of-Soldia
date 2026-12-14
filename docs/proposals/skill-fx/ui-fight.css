@@ -49,3 +49,6 @@
 .L1.vB.q .sk::before { inset: 2px; } .L1.vB.q .sk .ic { margin-top: 0; top: 11px !important; } .q .sk .cnt { top: 15px !important; }
 .q .sk .cv, .q .sk .fl { inset: 2px; }
 .L1.vB.q .sk:active { transform: scale(.9); filter: brightness(.8); }
+/* User: 'i like the button how it looks just remove the shadow' -> the look of the user's screenshot (grey-blue rim,
+   red / green face) with NO band under it. */
+.L1.vB.q .sk.atk, .L1.vB.q .sk.sup { background: #5a658f; }

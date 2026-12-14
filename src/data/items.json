@@ -2323,17 +2323,15 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "On kill: 1-2 enemies near the death take 50% ice damage and are Frozen for 0.4s.",
+    "description": "On kill: the 3 enemies nearest the death take 100% ice damage (a kill by it curses again) and are Frozen for 0.4s.",
     "effects": [
       {
         "special": "iceCurse",
-        "percent": 50,
-        "perExtra": 25,
+        "percent": 100,
+        "perExtra": 50,
         "radius": 160,
-        "count": [
-          1,
-          2
-        ],
+        "count": 3,
+        "countPerCopy": 2,
         "spec": {
           "status": "freeze",
           "durationMs": 400,
@@ -2347,7 +2345,7 @@
       "freeze",
       "cc"
     ],
-    "perStack": "+25% ice damage, +0.1s freeze"
+    "perStack": "+2 enemies, +50% curse ice damage, +0.1s freeze"
   },
   "ice_bomb": {
     "name": "Ice Bomb",

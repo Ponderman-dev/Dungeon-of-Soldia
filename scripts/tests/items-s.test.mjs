@@ -378,15 +378,14 @@ ok('Fire Imp Brazier is rare now', itemDefs.fire_imp_brazier.rarity === 'rare');
   ok("Lost Cleric's Grimoire: bursts at " + fill + '% of max health healed', !before && ev.some((x) => x.label === 'Grimoire!')); }
 { const pw = eff('echo_rune', 'echoPower').percent; const { s, k } = mk(['goblin'], () => 0); give(s, k, 'echo_rune');
   ok('Echo Rune: echo power ' + pw + '%', k.specials.echoPower === pw); }
-// Ice Curse (session 69): the holder's kill freezes and ice-hits 1-2 enemies near the death.
+// Ice Curse (session 69): the holder's kill freezes and ice-hits the closest enemies near the death.
 { const ic = eff('ice_curse', 'iceCurse');
-  const run = (rng, copies = 1, ids = ['goblin', 'goblin', 'goblin', 'goblin']) => { const t = mk(ids, () => rng); give(t.s, t.k, 'ice_curse', copies); const ev = []; t.es[1].hp = 1; t.s.dealDamage(t.es[1], 5, ev, { source: t.k }); if (t.es[1].alive) { t.es[1].hp = 0; t.s.killUnit(t.es[1], ev, t.k); } return { ...t, ev, hits: ev.filter((x) => x.type === 'attack' && x.damageType === 'ice'), frozen: t.es.filter((x) => t.s.has(x, 'freeze')) }; };
-  const lo = run(0), hi = run(0.99);
-  ok('Ice Curse: a kill ice-hits ' + ic.count[0] + ' to ' + ic.count[1] + ' other enemies', lo.hits.length === ic.count[0] && hi.hits.length === ic.count[1], `${lo.hits.length} ${hi.hits.length}`);
-  ok('...for ' + ic.percent + '% of attack', near(hi.hits[0].result.amount, hi.k.stats.attack * ic.percent / 100, 0.1), String(hi.hits[0].result.amount));
-  ok('...and they are Frozen for ' + ic.spec.durationMs + 'ms', hi.frozen.length === ic.count[1] && hi.frozen.every((x) => near(x.statuses.find((q) => q.type === 'freeze').remaining, ic.spec.durationMs, 0.01)));
-  ok('...the dead enemy is never a target', hi.hits.every((x) => x.target !== hi.es[1]));
-  const two = run(0.99, 2);
-  ok('...2 copies: +' + ic.perExtra + '% damage and a longer freeze', near(two.hits[0].result.amount, two.k.stats.attack * (ic.percent + ic.perExtra) / 100, 0.1) && near(two.frozen[0].statuses.find((q) => q.type === 'freeze').remaining, ic.spec.durationMs + ic.spec.durationPerCopyMs, 0.01));
-  const none = run(0.99, 0); ok('...no item, no curse', !none.hits.length && !none.frozen.length); }
+  const run = (copies = 1, n = 9) => { const t = mk(Array(n).fill('goblin'), () => 0.5); give(t.s, t.k, 'ice_curse', copies); const ev = []; t.es[1].hp = 0; t.s.killUnit(t.es[1], ev, t.k); return { ...t, ev, hits: ev.filter((x) => x.type === 'attack' && x.damageType === 'ice'), frozen: t.es.filter((x) => t.s.has(x, 'freeze')) }; };
+  const one = run(1), two = run(2), none = run(0);
+  ok('Ice Curse: a kill ice-hits ' + ic.count + ' other enemies', one.hits.length === ic.count, String(one.hits.length));
+  ok('...for ' + ic.percent + '% of attack', near(one.hits[0].result.amount, one.k.stats.attack * ic.percent / 100, 0.1), String(one.hits[0].result.amount));
+  ok('...and they are Frozen for ' + ic.spec.durationMs + 'ms', one.frozen.length === ic.count && one.frozen.every((x) => near(x.statuses.find((q) => q.type === 'freeze').remaining, ic.spec.durationMs, 0.01)));
+  ok('...the dead enemy is never a target', one.hits.every((x) => x.target !== one.es[1]));
+  ok('...2 copies: +' + ic.countPerCopy + ' enemies, +' + ic.perExtra + '% damage, longer freeze', two.hits.length === ic.count + ic.countPerCopy && near(two.hits[0].result.amount, two.k.stats.attack * (ic.percent + ic.perExtra) / 100, 0.1) && near(two.frozen[0].statuses.find((q) => q.type === 'freeze').remaining, ic.spec.durationMs + ic.spec.durationPerCopyMs, 0.01), String(two.hits.length));
+  ok('...no item, no curse', !none.hits.length && !none.frozen.length); }
 }

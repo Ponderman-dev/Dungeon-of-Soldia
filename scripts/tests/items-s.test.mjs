@@ -299,12 +299,6 @@ const M = r('combat.json').minions;
 // Every minion gets half its holder's matching damage bonus (Rats: +melee).
 { const { s, k } = mk(); give(s, k, 'rat_cage'); give(s, k, 'sharp_edge'); const rat = s.spawnMinion(k, k.minionSources.find((x) => x.key === 'rat_cage'), []);
   ok("Minions get " + M.holderBonusShare * 100 + "% of the holder's +damage for their type (rat: +melee)", near(rat.damageBonus.melee, k.damageBonus.melee * M.holderBonusShare, 0.001), `${rat.damageBonus.melee}`); }
-// Element collars: minions hit with that element, the newest collar wins, extra copies +25%.
-{ const { s, k } = mk(); give(s, k, 'rat_cage'); give(s, k, 'ember_collar'); const rat = s.spawnMinion(k, k.minionSources.find((x) => x.key === 'rat_cage'), []);
-  ok('Ember Collar: the rats hit as fire', rat.hitType === 'fire');
-  give(s, k, 'frost_collar'); ok('...a newer Frost Collar wins (ice)', rat.hitType === 'ice');
-  give(s, k, 'frost_collar'); ok('...2 Frost Collars: +' + eff('frost_collar', 'collar').percent + '% minion ice damage', near(rat.damageBonus.ice, eff('frost_collar', 'collar').percent, 0.001), `${JSON.stringify(rat.damageBonus)}`);
-  ok('...collar text warns it does not stack', /not stack/.test(itemDefs.ember_collar.description)); }
 ok('Fire Imp Brazier is rare now', itemDefs.fire_imp_brazier.rarity === 'rare');
 // Mimic Chest: only below 50% health.
 { const { s, e, k } = mk(['goblin'], () => 0); give(s, k, 'mimic_chest'); s.onHeroHit(k, []);

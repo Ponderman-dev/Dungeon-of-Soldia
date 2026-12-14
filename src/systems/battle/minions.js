@@ -353,18 +353,11 @@ export const minionsMethods = {
     stats.attackEfficiency = Math.max(10, stats.attackEfficiency);
     stats.health = m.maxHp; // buffs never change a minion's health
     m.stats = stats;
-    // Element COLLARS (session 31): the holder's newest collar turns all its minions' hits into that element; each
-    // extra copy of that collar +`collar`% (25) minion damage of it.
-    const collar = holder && holder.specials && holder.specials.collarElement;
-    m.hitType = collar || m.def.hitType || undefined;
+    m.hitType = m.def.hitType || undefined;
     // Every minion gets `holderElementShare` (minions.json, default combat.json minions.holderBonusShare 0.5) of its
     // hero's +% for its own damage type (Imp fire, Rats/Gargoyle melee...).
     const share = m.def.holderElementShare ?? this.rules.minions.holderBonusShare ?? 0;
     const type = m.hitType || m.def.damageType;
     m.damageBonus = share && holder && holder.damageBonus && holder.damageBonus[type] ? { [type]: holder.damageBonus[type] * share } : {};
-    if (collar) {
-      const copies = holder.items.filter((id) => (this.itemDefs[id].effects || []).some((e) => e.special === 'collar' && e.element === collar)).length;
-      m.damageBonus[collar] = (m.damageBonus[collar] || 0) + (holder.specials.collar || 0) * Math.max(0, copies - 1);
-    }
   },
 };

@@ -50,3 +50,4 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   Huge advantage + a real price. The item list is still to be designed with the user.
 - **Session 69 tweaks:** Aid Kit triage below 50% health, 6s cooldown. Chill Band = 35% chance per attack to add 1 Chill (unique) + `damageBonus` ice 15% per band; `numbingCold` removed (older Chill Band notes above are history). Details in `docs/item-decisions.md`.
 - **Ice Curse (session 69, new epic):** effect `iceCurse` (percent = ice hit % of attack, `perExtra`, `radius`, `count` 3 + `countPerCopy` 2, `spec` = the mini Freeze with `durationPerCopyMs`); `iceCurse()` in itemReactions.js from `onKill()`; chains on its own kills; bosses are hit but not frozen.
+- **Session 69:** element collars REMOVED (see docs/item-decisions.md).

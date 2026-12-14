@@ -602,3 +602,4 @@ Strong rares left alone: Chill Band, Gargoyle Idol, Feather Boots, Provoker's Ho
   Then (user): only the HOLDER hero's kills trigger it (minion kills never did), a kill by the curse's own ice hit curses again (kept), ice hit 100% of attack (+50% per extra copy), hits the 3 enemies nearest the death (+2 per extra copy, `count` / `countPerCopy`). Full runs (front hero holds it): 1x -1.8, 3x +0.5 = ~0 in the bot (the front hero rarely lands kills).
   Then (user): ice hit 170% of attack (was 100%), still +50% per extra copy.
   Then (user): the freeze does NOT grow with extra copies (always 0.4s).
+- [built session 69] ELEMENT COLLARS REMOVED (user: 'useless'): Shadow, Storm, Frost and Ember Collar are gone (items, icons, the minion element code, their test). Full runs had them at -6 to -10 floors: the first collar added no damage and, not being a minion spawner, each one counted for the element MIXING penalty on its holder.

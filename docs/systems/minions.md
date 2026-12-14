@@ -22,3 +22,4 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   new -2.4 / -0.2 / +5.7; with 15 s comeback (user) +2.9 / +4.8 / +10.5; 20 s (user, current) +3.8 / +4.4 / +10.8.
 - Art + clips (session 67): the 9 minions use the redrawn art with animation clips, built by `scripts/art/enemy-anims.mjs` (see art.md).
 - Spawn spot (session 67, user: minions covered their hero at the start of a floor, the redrawn ones are bigger): combat.json `minions.spawnAheadPx` 36 -> 60 (weak) and new `greaterAheadPx` 76 (greater: a full hero height in front), `spawnSidePx`, `spawnAheadRandomPx`.
+- **Session 69:** the four element collars were REMOVED (older collar notes above are history); minions keep their own `hitType`.

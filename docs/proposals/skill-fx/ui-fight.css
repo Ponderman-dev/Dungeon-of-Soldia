@@ -10,3 +10,18 @@
 .it { position: absolute; background: #0b0f20; border: 1px solid #46507a; box-sizing: border-box; }
 .dv { position: absolute; background: #46507a; }
 .well { position: absolute; box-sizing: border-box; background: #0b0f20; border: 2px solid #46507a; box-shadow: inset 0 4px 0 #05070f; }
+/* recharge animation: .n4 = 4 s of an 8 s loop, .n7 = 7 s of a 10 s loop */
+.sk .cv { position: absolute; inset: 0; background: #0d1226; opacity: .82; transform-origin: 50% 100%; z-index: 1; }
+.sk .fl { position: absolute; inset: 0; background: #fff3c4; opacity: 0; z-index: 2; }
+.sk .cnt { position: absolute; overflow: hidden; line-height: 24px; text-align: center; z-index: 3; } .sk .cnt span { display: block; left: 0; top: 0; width: 100%; }
+.n4 .cv { animation: cv4 8s linear infinite; } .n4 .cnt span { animation: ct4 8s infinite; } .n4 .fl { animation: fl4 8s infinite; } .n4 .ic { animation: pp4 8s infinite; }
+.n7 .cv { animation: cv7 10s linear infinite; } .n7 .cnt span { animation: ct7 10s infinite; } .n7 .fl { animation: fl7 10s infinite; } .n7 .ic { animation: pp7 10s infinite; }
+@keyframes cv4 { 0% { transform: scaleY(1); } 50%, 100% { transform: scaleY(0); } }
+@keyframes ct4 { 0% { transform: translateY(0); opacity: 1; animation-timing-function: steps(4); } 50% { transform: translateY(-96px); opacity: 1; } 50.01%, 100% { transform: translateY(-96px); opacity: 0; } }
+@keyframes fl4 { 0%, 49.9% { opacity: 0; } 50% { opacity: .85; } 56%, 100% { opacity: 0; } }
+@keyframes pp4 { 0%, 49.9% { transform: scale(1); } 52% { transform: scale(1.3); } 58%, 100% { transform: scale(1); } }
+@keyframes cv7 { 0% { transform: scaleY(1); } 70%, 100% { transform: scaleY(0); } }
+@keyframes ct7 { 0% { transform: translateY(0); opacity: 1; animation-timing-function: steps(7); } 70% { transform: translateY(-168px); opacity: 1; } 70.01%, 100% { transform: translateY(-168px); opacity: 0; } }
+@keyframes fl7 { 0%, 69.9% { opacity: 0; } 70% { opacity: .85; } 75%, 100% { opacity: 0; } }
+@keyframes pp7 { 0%, 69.9% { transform: scale(1); } 72% { transform: scale(1.3); } 77%, 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .sk .cv, .sk .cnt span, .sk .fl, .sk .ic { animation: none; } }

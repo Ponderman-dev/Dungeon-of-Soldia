@@ -14,7 +14,7 @@ i, j = html.index('<section class="win">'), html.index(tail)
 wells = ''.join(f'<i class="well e eF" {s.st(cx - 60, 717, 120, 64, 2)}></i>' for cx in s.CX)
 def card(i, n, d, inner): return f'<section class="opt" data-group="final" data-id="{i}"><div class="ttl"><span class="ltr">{i}</span><span class="nm">{n}</span></div><p>{d}</p>{s.phone(inner)}<div class="row"><button class="btn rp" type="button">PLAY AGAIN</button><button class="btn pk" type="button" aria-pressed="false">PICK {i}</button></div></section>'
 dock = s.D[1][3]; k = dock.index('<div class="bdg')
-body = ('<section class="win"><h2>YOUR FIGHT SCREEN</h2><p>Top 1 (floating boxes) + dock 2 (one framed box for the whole squad). Two ways for the skill buttons to sit in the box.</p><div class="grid">'
+body = ('<section class="win"><h2>YOUR FIGHT SCREEN</h2><p>Top 1 (floating boxes) + dock 2 (one framed box for the whole squad). Two ways for the skill buttons to sit in the box. The recharging skills are animated now: the dark cover drains while the seconds count down, then a flash and a pop when the skill is ready (they loop so you can watch).</p><div class="grid">'
         + card('A', 'Buttons on the box', 'As before: the skill buttons sit straight on the box.', s.T[0][3] + dock)
         + card('B', 'Buttons in a tray', 'Each hero&#39;s two buttons sit in a dark sunken tray, so they look set into the box and not floating.', s.T[0][3] + dock[:k] + wells + dock[k:]) + '</div></section>')
 html = html[:i] + body + html[j:]

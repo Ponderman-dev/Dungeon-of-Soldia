@@ -31,9 +31,13 @@ T = [('1', 'Floating boxes', 'Like today: the floor in a gold-lined box on the l
       f'<div class="bdg b e eP" {st(10, 8, 46, 46, 2)}><b class="f20 c" {st(0, 0, 46, 40)}>1X</b></div>' + pause(334, 8, 46, 3))]
 
 def skill(i, j, x, y, s, d):
-    cd = HEROES[i][5][j]
-    num = f'<b class="f20 c" {st(0, 0, s, s - 6)}>{cd}</b>' if cd else ''
-    return f'<div class="bdg sk {"atk" if j == 0 else "sup"} {"cd" if cd else ""} b e eP" {st(x, y, s, s, d)}>{ic(("a", "s")[j] + str(i), (s - 32) // 2, (s - 38) // 2, 32)}{num}</div>'
+    # A recharging skill is ANIMATED (user: 'will there be animation for the skill box?'): a dark cover drains away
+    # while the seconds count down, then the button flashes and its icon pops = ready. Loops so it can be watched.
+    cd = HEROES[i][5][j]; extra = ''
+    if cd:
+        nums = '<br>'.join(str(k) for k in range(cd, 0, -1))
+        extra = f'<i class="cv"></i><i class="fl"></i><b class="f20 cnt" {st(0, (s - 6 - 24) // 2, s, 24)}><span>{nums}</span></b>'
+    return f'<div class="bdg sk {"atk" if j == 0 else "sup"} {"cdA n" + str(cd) if cd else ""} b e eP" {st(x, y, s, s, d)}>{ic(("a", "s")[j] + str(i), (s - 32) // 2, (s - 38) // 2, 32)}{extra}</div>'
 def hero(i, cx, y, d, items=True, w=114):
     n, hp, mx, a, s, cd = HEROES[i]; lx = cx - w // 2; low = 'low' if hp / mx <= 0.5 else ''
     out = skill(i, 0, cx - 57, y, 54, d) + skill(i, 1, cx + 3, y, 54, d + 1)
@@ -52,7 +56,7 @@ D = [('1', 'Hero cards', 'Each hero gets a gold-lined card: two raised skill but
 def section(gid, title, text, opts, top, h):
     cards = ''.join(f'<section class="opt" data-group="{gid}" data-id="{i}"><div class="ttl"><span class="ltr">{i}</span><span class="nm">{n}</span></div><p>{d}</p>{phone(inner, top, h)}<div class="row"><button class="btn rp" type="button">PLAY AGAIN</button><button class="btn pk" type="button" aria-pressed="false">PICK {i}</button></div></section>' for i, n, d, inner in opts)
     return f'<section class="win"><h2>{title}</h2><p>{text}</p><div class="grid">{cards}</div></section>'
-draft = f'<section class="win"><h2>THE FIGHT SCREEN (FIRST DRAFT)</h2><p>The fight in the same style. Skill buttons are raised gold-rimmed badges: red inside = attack skill, green inside = support skill. A skill that is recharging turns grey and shows its seconds (Knight&#39;s second skill, Archer&#39;s first). Archer is at low health: its bar and number turn orange. The three small squares are the item slots. It uses option 1 for the top and option 1 for the dock; change them below.</p>{phone(T[0][3] + D[0][3])}</section>'
+draft = f'<section class="win"><h2>THE FIGHT SCREEN (FIRST DRAFT)</h2><p>The fight in the same style. Skill buttons are raised gold-rimmed badges: red inside = attack skill, green inside = support skill. A skill that is recharging is covered dark and counts its seconds down while the cover drains; when it is ready it flashes and the icon pops (watch Knight&#39;s second skill and Archer&#39;s first, they loop). Archer is at low health: its bar and number turn orange. The three small squares are the item slots. It uses option 1 for the top and option 1 for the dock; change them below.</p>{phone(T[0][3] + D[0][3])}</section>'
 body = (draft + section('top', '1. TOP: FLOOR, SPEED, PAUSE', 'The floor number, the speed button and the pause button.', T, 0, 130)
         + section('dock', '2. HERO DOCK', 'The bottom of the fight: skill buttons, health, name and items of your three heroes.', D, 640, 204))
 html = open(os.path.join(HERE, 'ui-camp.html')).read().replace('/*CSS*/', c.css + VARS + open(os.path.join(HERE, 'ui-fight.css')).read()).replace('<!--BODY-->', body)

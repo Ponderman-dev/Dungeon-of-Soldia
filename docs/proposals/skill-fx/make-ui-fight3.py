@@ -49,3 +49,16 @@ open(sys.argv[2], 'w').write(html); print(len(html) // 1024, 'KB')
 
 html = open(sys.argv[2]).read(); a = "b.textContent = (on ? 'PICKED ' : 'PICK ') + o.dataset.id;"; assert a in html
 open(sys.argv[2], 'w').write(html.replace(a, "b.textContent = on ? 'OK (picked)' : 'OK: THIS IS IT';"))
+
+# User: 'now when I clicked the button just lowered slightly with no extra animation' -> a tap CASTS the skill in the
+# mock-up: the button pushes down, bounces back bigger with a bright flash and a ring that spreads out in its colour,
+# then it dims and counts 3, 2, 1 and comes back with the ready flash. (The two looping buttons are left alone.)
+CAST = """<script>document.addEventListener('click', (e) => { const k = e.target.closest('.sk'); if (!k || k.dataset.busy || k.classList.contains('cdA')) return;
+  k.dataset.busy = 1; k.classList.remove('e', 'rdy'); k.classList.add('cast');
+  const r = document.createElement('i'); r.className = 'ring ' + (k.classList.contains('atk') ? 'ra' : 'rs'); for (const a of ['left', 'top', 'width', 'height']) r.style[a] = k.style[a]; k.parentNode.appendChild(r); setTimeout(() => r.remove(), 520);
+  setTimeout(() => { k.classList.remove('cast'); k.insertAdjacentHTML('beforeend', '<i class="cv"></i><b class="f20 jn">3</b>'); let n = 3; const b = k.querySelector('.jn');
+    const t = setInterval(() => { n--; if (n > 0) { b.textContent = n; return; } clearInterval(t); k.querySelector('.cv').remove(); b.remove(); k.classList.add('rdy'); delete k.dataset.busy; }, 1000); }, 440); });</script>"""
+html = open(sys.argv[2]).read(); assert '</body>' in html
+a = "side by side on the right. HOW IT COMES IN"; assert a in html
+html = html.replace(a, "side by side on the right. TAP A SKILL BUTTON to cast it: it pushes down, bounces back with a flash and a ring, then dims and counts 3, 2, 1 until it is ready again. HOW IT COMES IN")
+open(sys.argv[2], 'w').write(html.replace('</body>', CAST + '</body>'))

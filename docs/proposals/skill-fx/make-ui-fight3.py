@@ -26,18 +26,22 @@ def hero(i, cx, y, d, w=114):
 dock = f'<div class="qp e eB" {st(0, 728, 390, 118, 1)}></div>' + ''.join(hero(i, cx, 738, 3 + i) for i, cx in enumerate(s.CX))
 # User on the top (floor box + speed box + round pause badge): 'feels very imbalance, we need to simplify them' ->
 # balanced: the floor as plain text in the middle (no box), speed left and pause right as two SAME small square boxes.
-TOP = (f'<div class="gb b c f20 e eL" {st(10, 10, 46, 40, 1)}><span>1X</span></div><b class="f20 c flr e eF" {st(95, 18, 200, 24, 1)}><span>FLOOR 3</span></b>'
+TOP = (f'<b class="f20 flr e eL" {st(14, 20, d=1)}>FLOOR 3</b><div class="gb b c f20 e eR" {st(280, 10, 46, 40, 1)}><span>1X</span></div>'
        f'<div class="gb b e eR" {st(334, 10, 46, 40, 2)}><i class="pz" {st(13, 10, 16, 16)}></i></div>')
+# User: 'pick no 1, but the speed button should be beside pause button' -> ONE final mock-up: take 1 (quiet, raised),
+# speed + pause side by side on the right, the floor as plain text on the left. db `uiFight` doc 'final'.
 def card(i, n, d, cls): return f'<section class="opt" data-group="calm" data-id="{i}"><div class="ttl"><span class="ltr">{i}</span><span class="nm">{n}</span></div><p>{d}</p>{s.phone(TOP + dock, cls=cls)}<div class="row"><button class="btn rp" type="button">PLAY AGAIN</button><button class="btn pk" type="button" aria-pressed="false">PICK {i}</button></div></section>'
-body = ('<section class="win"><h2>A CALMER FIGHT SCREEN</h2><p>Less on screen and almost no yellow. Gone: the gold rim on every skill button, the gold frame, the trays and divider lines, the empty item slots (items show only when a hero has some). The recharge animation stays, with a white flash. The top is simpler and balanced too: the floor as plain text in the middle, speed on the left and pause on the right as two boxes of the same size.</p><div class="grid">'
-        + card('1', 'Quiet, raised', 'Skill buttons keep their raised lip but with a grey-blue rim. No gold at all.', 'q')
-        + card('2', 'Quiet, flat', 'The calmest: flat colour buttons, no rim and no lip.', 'q qf')
-        + card('3', 'Quiet + one gold line', 'Like 1, plus a single thin gold line on top of the panel and around the two top boxes, so it still matches camp and squad.', 'q qg') + '</div></section>')
+body = f'''<section class="win"><h2>YOUR FIGHT SCREEN</h2><p>Take 1 (quiet, raised buttons, no gold). On top: the floor as plain text on the left, speed and pause side by side on the right.</p>
+<section class="opt" data-group="final" data-id="ok" style="border:0;padding:0;background:none">{s.phone(TOP + dock, cls='q')}
+<div class="row"><button class="btn rp" type="button">PLAY AGAIN</button><button class="btn pk" type="button" aria-pressed="false">PICK ok</button></div></section></section>'''
 html = (html[:i] + body + html[j:]).replace('</style>', QV + '</style>', 1)
 def swap(a, b):
     global html
     assert a in html, a; html = html.replace(a, b)
-swap('<h1>FIGHT SCREEN</h1>', '<h1>FIGHT: CALMER</h1>')
+swap('<h1>FIGHT SCREEN</h1>', '<h1>FIGHT: YOUR PICK</h1>')
 i, j = html.index('<p class="lede">'), html.index('<p class="status"')
-html = html[:i] + '<p class="lede">Three calmer takes of the fight screen. Pick one. If something is off (sizes, gaps, the skill button colours), write it in the note.</p>\n    ' + html[j:]
+html = html[:i] + '<p class="lede">Your pick with the speed button beside pause. If it is right, tap the button under it; if something is off, write it in the note. If something is off (sizes, gaps, the skill button colours), write it in the note.</p>\n    ' + html[j:]
 open(sys.argv[2], 'w').write(html); print(len(html) // 1024, 'KB')
+
+html = open(sys.argv[2]).read(); a = "b.textContent = (on ? 'PICKED ' : 'PICK ') + o.dataset.id;"; assert a in html
+open(sys.argv[2], 'w').write(html.replace(a, "b.textContent = on ? 'OK (picked)' : 'OK: THIS IS IT';"))

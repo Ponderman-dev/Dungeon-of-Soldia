@@ -25,3 +25,11 @@
 @keyframes fl7 { 0%, 69.9% { opacity: 0; } 70% { opacity: .85; } 75%, 100% { opacity: 0; } }
 @keyframes pp7 { 0%, 69.9% { transform: scale(1); } 72% { transform: scale(1.3); } 77%, 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .sk .cv, .sk .cnt span, .sk .fl, .sk .ic { animation: none; } }
+/* calmer fight HUD (make-ui-fight3.py): .q quiet, .qf flat, .qg one gold line */
+.qp { position: absolute; background: #141a2e; border-top: 2px solid #46507a; box-sizing: border-box; }
+.L1.vB.q .bdg { background: linear-gradient(#5a658f 0 calc(100% - 8px), #232a48 0); } .L1.q .gb { border-color: #46507a; }
+.L1.vB.q .sk.atk::before { background: #8a2c38; } .L1.vB.q .sk.sup::before { background: #24685a; }
+.q .sk .fl { background: #ffffff; }
+.L1.vB.qf .sk { background: #8a2c38; } .L1.vB.qf .sk.sup { background: #24685a; } .L1.vB.qf .sk::before { display: none; } .L1.vB.qf .sk .ic { margin-top: 0; top: 11px !important; } .qf .sk .cnt { top: 15px !important; }
+.L1.qg .qp { border-top-color: #d9a441; } .L1.qg .gb { border-color: #d9a441; } .L1.vB.qg .bdg:not(.sk) { background: linear-gradient(#e8b84e 0 calc(100% - 8px), #8a651c 0); }
+.flr { text-shadow: 0 2px 0 #000, 0 0 6px #000; }

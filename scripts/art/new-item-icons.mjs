@@ -89,6 +89,13 @@ const CUSTOM = {
     p.line(7, 7, 7, 14, 'C'); p.line(8, 7, 8, 14, 'C');
     for (const x of [3, 5, 10, 12]) p.px(x, 14, 'w'); p.px(4, 13, 'w'); p.px(11, 13, 'w'); p.px(6, 2, 'w');
   },
+  ice_curse(p) { // a pale frozen skull with ice shards growing under it
+    p.disc(7.5, 6, 4.4, 'c'); p.rect(5, 9, 10, 11, 'c');
+    p.disc(5.5, 6, 1.3, 'k'); p.disc(9.5, 6, 1.3, 'k'); p.px(7, 8, 'C'); p.px(8, 8, 'C');
+    p.px(6, 11, 'k'); p.px(8, 11, 'k'); p.px(10, 11, 'k');
+    p.px(5, 3, 'w'); p.px(6, 2, 'w'); p.px(4, 4, 'w');
+    p.line(3, 14, 4, 11, 'C'); p.line(7, 15, 7, 13, 'w'); p.line(8, 15, 8, 13, 'c'); p.line(12, 14, 11, 11, 'C'); p.px(2, 13, 'c'); p.px(13, 13, 'c');
+  },
   reapers_bell(p) { // a dark iron bell with a purple skull mark and clapper
     p.rect(7, 1, 8, 2, 'S');
     p.disc(7.5, 6, 3.6, 'g');

@@ -167,6 +167,28 @@ export const itemReactionsMethods = {
     }
   },
 
+  // Ice Curse (user's design, session 69): when the holder kills an enemy, 1-2 (`iceCurseCount`) of the closest enemies
+  // within `iceCurseRadius` px of the death take an ice hit of `iceCurse`% of the holder's attack (50, +25 per extra
+  // copy) and a mini Freeze (`iceCurseSpec`: 0.4s, +0.1s per extra copy). Bosses take the hit but are NOT frozen (a mini
+  // freeze would only use up their break-free window). A kill made BY the curse sets off the curse again (it chains).
+  iceCurse(killer, victim, events) {
+    const sp = killer.specials, radius = sp.iceCurseRadius || 160, [lo, hi] = sp.iceCurseCount || [1, 2];
+    const pos = this.hasPositions(victim);
+    const near = this.targetableEnemies().filter((e) => e !== victim && e.alive && !e.def.object && (!pos || !this.hasPositions(e) || this.distance(e, victim) <= radius));
+    if (!near.length) return;
+    if (pos) near.sort((a, b) => this.distance(a, victim) - this.distance(b, victim));
+    else { const i = this.enemies.indexOf(victim); near.sort((a, b) => Math.abs(this.enemies.indexOf(a) - i) - Math.abs(this.enemies.indexOf(b) - i)); }
+    const n = lo + Math.floor(this.rng() * (hi - lo + 1));
+    const copies = killer.items.filter((id) => id === 'ice_curse').length;
+    const base = sp.iceCurseSpec || { status: 'freeze', durationMs: 400 };
+    const spec = { status: base.status, durationMs: base.durationMs + (base.durationPerCopyMs || 0) * Math.max(0, copies - 1) };
+    events.push({ type: 'proc', unit: killer, label: 'Ice Curse!', itemId: 'ice_curse', target: near[0] });
+    for (const e of near.slice(0, n)) {
+      this.strike(killer, e, events, { multiplier: sp.iceCurse / 100, damageType: 'ice', item: true, burst: true });
+      if (e.alive && !e.def.boss) this.applyStatus(e, spec, killer, `iceCurse_${killer.uid}`, events);
+    }
+  },
+
   // Reaper's Bell (HAUNTING SPIRITS, user's design session 31): when the holder kills an enemy, `reaperBell`% (50, +15 per
   // extra copy) a ghost spirit rises and flies to the nearest enemy that is not haunted yet, haunting it for `hauntMs`
   // (5s, +1s per extra copy): it deals less damage (combat.json `haunt.attackPercent`), is Silenced (`haunt.silenceMs`;

@@ -2318,6 +2318,37 @@
     ],
     "perStack": "+15% chance, +1s haunt"
   },
+  "ice_curse": {
+    "name": "Ice Curse",
+    "rarity": "epic",
+    "type": "special",
+    "scope": "self",
+    "description": "On kill: 1-2 enemies near the death take 50% ice damage and are Frozen for 0.4s.",
+    "effects": [
+      {
+        "special": "iceCurse",
+        "percent": 50,
+        "perExtra": 25,
+        "radius": 160,
+        "count": [
+          1,
+          2
+        ],
+        "spec": {
+          "status": "freeze",
+          "durationMs": 400,
+          "durationPerCopyMs": 100
+        }
+      }
+    ],
+    "dropWeight": 90,
+    "provides": [
+      "ice",
+      "freeze",
+      "cc"
+    ],
+    "perStack": "+25% ice damage, +0.1s freeze"
+  },
   "ice_bomb": {
     "name": "Ice Bomb",
     "rarity": "rare",

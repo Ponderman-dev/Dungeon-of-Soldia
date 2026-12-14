@@ -907,6 +907,8 @@ export default class BattleState {
       if (killer.specials.killShield) this.applyStatus(killer, { status: 'shield', percentMaxHp: killer.specials.killShield, durationMs: killer.specials.killShieldMs || 4000, fade: true }, killer, 'buckler', events);
       // Reaper's Bell (HAUNTING SPIRITS, session 31): a spirit may rise and haunt another enemy.
       if (killer.specials.reaperBell && !victim.def.object) this.hauntSpirit(killer, victim, events);
+      // Ice Curse (session 69): the cold jumps from the dead enemy to 1-2 enemies near it.
+      if (killer.specials.iceCurse && !victim.def.object) this.iceCurse(killer, victim, events);
     }
     // Life Crystal: when ANY enemy dies, each living holder has `lifeCrystal`% to drop a green orb there that heals
     // the heroes within `lifeCrystalRadius` px of it by `lifeCrystalHeal`% of their max health.

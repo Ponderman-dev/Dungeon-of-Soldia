@@ -52,3 +52,8 @@
 /* User: 'i like the button how it looks just remove the shadow' -> the look of the user's screenshot (grey-blue rim,
    red / green face) with NO band under it. */
 .L1.vB.q .sk.atk, .L1.vB.q .sk.sup { background: #5a658f; }
+/* User: 'i mean i like the side button raise looks, but I dont want the shadow' -> the raised SIDE is back as ONE
+   band in the rim's own grey-blue (thick under the face); the darker navy band under it (the 'shadow') is gone. */
+.L1.vB.q .sk::before { inset: 2px 2px 8px; } .L1.vB.q .sk .ic { margin-top: -3px; top: 8px !important; } .q .sk .cnt { top: 12px !important; }
+.q .sk .cv, .q .sk .fl { inset: 2px 2px 8px; }
+.L1.vB.q .sk:active { transform: translateY(4px); filter: brightness(.8); }

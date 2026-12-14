@@ -570,8 +570,23 @@ export const skillsMethods = {
     if (got <= 0) return 0;
     unit.hp += got;
     events.push({ type: 'heal', unit, amount: got, by: opts.by || null }); // by: the healer (run stats), when the caller names one
+    if (!opts.shared) this.twinSoul(unit, got, events);
     this.onHealed(unit, got, events);
     return got;
+  },
+
+  // Twin Soul Locket (session 69): whenever its holder is healed for `got`, the most hurt OTHER living hero (lowest
+  // health %, not at full health) is healed for `twinSoul`% of it (40, +20 per extra copy). The shared heal is marked
+  // `shared`, so it never sets off another locket (two holders cannot bounce a heal back and forth).
+  twinSoul(unit, got, events) {
+    const pct = unit.side === 'hero' && !unit.minion && unit.alive && unit.specials ? unit.specials.twinSoul || 0 : 0;
+    if (!pct) return;
+    const others = this.heroes.filter((h) => h !== unit && h.alive && h.hp < h.maxHp);
+    if (!others.length) return;
+    const ally = others.reduce((a, b) => (b.hp / b.maxHp < a.hp / a.maxHp ? b : a));
+    const amount = Math.round((got * pct) / 100);
+    if (amount < 1) return;
+    if (this.healUnit(ally, amount, events, { aura: false, shared: true, by: unit }) > 0) events.push({ type: 'proc', unit, label: 'Twin Soul!', itemId: 'twin_soul_locket', target: ally });
   },
 
   // The unit was healed for `got` health: Lost Cleric's Grimoire launches green fire at a random enemy

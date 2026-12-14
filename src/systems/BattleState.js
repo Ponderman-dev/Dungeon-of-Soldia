@@ -460,6 +460,7 @@ export default class BattleState {
       if (hero.barrelCd > 0) hero.barrelCd -= dt; // Bombardier's Barrel cooldown
       if (hero.triageCd > 0) hero.triageCd -= dt; // Aid Kit triage cooldown
       this.tickBandages(hero, dt, events);
+      this.tickMendingBell(hero, dt, events);
       this.tickSong(hero, dt, events);
       this.tickBloodthirst(hero, dt, events);
       this.tickGrace(hero, dt, events);

@@ -2319,6 +2319,54 @@
     ],
     "perStack": "+15% chance, +1s haunt"
   },
+  "twin_soul_locket": {
+    "name": "Twin Soul Locket",
+    "rarity": "epic",
+    "type": "special",
+    "scope": "self",
+    "description": "Whenever this hero is healed, the most hurt other hero is healed for 40% of it.",
+    "effects": [
+      {
+        "special": "twinSoul",
+        "percent": 40,
+        "perExtra": 20
+      }
+    ],
+    "dropWeight": 90,
+    "provides": [
+      "heal"
+    ],
+    "perStack": "+20% of the heal shared"
+  },
+  "mending_bell": {
+    "name": "Mending Bell",
+    "rarity": "epic",
+    "type": "special",
+    "scope": "self",
+    "description": "Every 8s, heals all heroes 8% max health. The holder has 20% less max health.",
+    "effects": [
+      {
+        "special": "mendingBell",
+        "percent": 8,
+        "perExtra": 3
+      },
+      {
+        "special": "mendingBellEveryMs",
+        "percent": 8000,
+        "unique": true
+      },
+      {
+        "stat": "health",
+        "percent": -20,
+        "perExtra": 0
+      }
+    ],
+    "dropWeight": 90,
+    "provides": [
+      "heal"
+    ],
+    "perStack": "+3% heal"
+  },
   "ice_curse": {
     "name": "Ice Curse",
     "rarity": "epic",

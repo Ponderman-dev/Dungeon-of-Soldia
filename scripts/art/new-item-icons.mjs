@@ -89,6 +89,20 @@ const CUSTOM = {
     p.line(7, 7, 7, 14, 'C'); p.line(8, 7, 8, 14, 'C');
     for (const x of [3, 5, 10, 12]) p.px(x, 14, 'w'); p.px(4, 13, 'w'); p.px(11, 13, 'w'); p.px(6, 2, 'w');
   },
+  twin_soul_locket(p) { // a gold locket on a chain: one heart, a red half and a green half
+    p.line(4, 1, 7, 4, 'y'); p.line(11, 1, 8, 4, 'y');
+    p.disc(5.5, 7.5, 2.6, 'r'); p.disc(9.5, 7.5, 2.6, 'G');
+    for (let y = 9; y < 14; y++) { const w = 13 - y; p.line(8 - w, y, 7, y, 'r'); p.line(8, y, 7 + w, y, 'G'); }
+    p.px(5, 6, 'w'); p.px(10, 6, 'w'); p.line(7, 5, 7, 13, 'Y'); p.line(8, 5, 8, 13, 'y');
+  },
+  mending_bell(p) { // a gold bell with a green cross on it and a green glow under the clapper
+    p.rect(7, 1, 8, 2, 'b');
+    p.disc(7.5, 6, 3.6, 'y');
+    for (let y = 6; y < 12; y++) { const w = 4 + Math.round((y - 6) / 3); p.line(8 - w, y, 7 + w, y, 'y'); }
+    p.line(1, 12, 14, 12, 'b'); p.disc(7.5, 14, 1.2, 'G');
+    p.rect(7, 5, 8, 10, 'G'); p.rect(5, 7, 10, 8, 'G');
+    p.px(5, 4, 'Y'); p.px(4, 5, 'Y'); p.px(4, 6, 'Y');
+  },
   ice_curse(p) { // a pale frozen skull with ice shards growing under it
     p.disc(7.5, 6, 4.4, 'c'); p.rect(5, 9, 10, 11, 'c');
     p.disc(5.5, 6, 1.3, 'k'); p.disc(9.5, 6, 1.3, 'k'); p.px(7, 8, 'C'); p.px(8, 8, 'C');

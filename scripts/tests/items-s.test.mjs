@@ -382,4 +382,25 @@ ok('Fire Imp Brazier is rare now', itemDefs.fire_imp_brazier.rarity === 'rare');
   ok('...the dead enemy is never a target', one.hits.every((x) => x.target !== one.es[1]));
   ok('...2 copies: +' + ic.countPerCopy + ' enemies, +' + ic.perExtra + '% damage, SAME freeze', two.hits.length === ic.count + ic.countPerCopy && near(two.hits[0].result.amount, two.k.stats.attack * (ic.percent + ic.perExtra) / 100, 0.1) && near(two.frozen[0].statuses.find((q) => q.type === 'freeze').remaining, ic.spec.durationMs, 0.01), String(two.hits.length));
   ok('...no item, no curse', !none.hits.length && !none.frozen.length); }
+// Twin Soul Locket (session 69): a heal on the holder is shared with the most hurt other hero.
+{ const ts = eff('twin_soul_locket', 'twinSoul');
+  const run = (copies, both = false) => { const t = mk(); give(t.s, t.k, 'twin_soul_locket', copies); if (both) give(t.s, t.h[1], 'twin_soul_locket');
+    for (const u of t.h) u.hp = u.maxHp * 0.5; t.h[2].hp = t.h[2].maxHp * 0.2; const b = t.h.map((u) => u.hp); const ev = [];
+    const got = t.s.healUnit(t.k, 30, ev, { aura: false }); return { ...t, got, ev, gain: t.h.map((u, i) => u.hp - b[i]) }; };
+  const one = run(1), two = run(2), both = run(1, true), none = run(0);
+  ok('Twin Soul Locket: the most hurt other hero gets ' + ts.percent + '% of the heal', one.got === 30 && one.gain[2] === Math.round(30 * ts.percent / 100) && one.gain[1] === 0, JSON.stringify(one.gain));
+  ok('...2 copies share ' + (ts.percent + ts.perExtra) + '%', two.gain[2] === Math.round(30 * (ts.percent + ts.perExtra) / 100), JSON.stringify(two.gain));
+  ok('...a shared heal never bounces between two lockets', both.ev.filter((x) => x.type === 'heal').length === 2, String(both.ev.filter((x) => x.type === 'heal').length));
+  ok('...no locket, nothing shared', none.gain[1] === 0 && none.gain[2] === 0); }
+// Mending Bell (session 69): a timed heal for every hero, paid for with the holder's max health.
+{ const mb = eff('mending_bell', 'mendingBell'), every = eff('mending_bell', 'mendingBellEveryMs').percent, cost = itemDefs.mending_bell.effects.find((x) => x.stat === 'health').percent;
+  const t = mk(); const before = t.k.maxHp, other = t.h[1].maxHp; give(t.s, t.k, 'mending_bell');
+  ok('Mending Bell: the holder has ' + -cost + '% less max health, the others do not', near(t.k.maxHp, before * (1 + cost / 100), 0.02) && t.h[1].maxHp === other, `${before} -> ${t.k.maxHp}`);
+  for (const u of t.h) u.hp = Math.round(u.maxHp * 0.5); const b = t.h.map((u) => u.hp);
+  const ev = []; t.s.tickMendingBell(t.k, every - 100, ev);
+  ok('...nothing before ' + every / 1000 + 's', t.h.every((u, i) => u.hp === b[i]));
+  t.s.tickMendingBell(t.k, 100, ev);
+  ok('...then every hero heals ' + mb.percent + '% max health', t.h.every((u, i) => Math.abs(u.hp - b[i] - u.maxHp * mb.percent / 100) <= 1), JSON.stringify(t.h.map((u, i) => u.hp - b[i])));
+  const t2 = mk(); give(t2.s, t2.k, 'mending_bell', 2);
+  ok('...2 bells: ' + (mb.percent + mb.perExtra) + '% heal, the health cost only once', t2.k.specials.mendingBell === mb.percent + mb.perExtra && near(t2.k.maxHp, t.k.maxHp, 0.01), `${t2.k.specials.mendingBell} ${t2.k.maxHp}`); }
 }

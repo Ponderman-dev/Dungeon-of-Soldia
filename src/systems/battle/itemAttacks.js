@@ -260,6 +260,20 @@ export const itemAttacksMethods = {
     return bonus;
   },
 
+  // Mending Bell (session 69): every `mendingBellEveryMs` (8s) of a fight the holder's bell heals EVERY living hero
+  // `mendingBell`% (8, +3 per extra copy) of their max health. Its price is in the item data: the holder's max health -20%.
+  tickMendingBell(hero, dt, events) {
+    const pct = hero.specials.mendingBell || 0;
+    if (!pct || !this.enemies.some((e) => e.alive)) return;
+    hero.bellTimer = (hero.bellTimer || 0) + dt;
+    if (hero.bellTimer < (hero.specials.mendingBellEveryMs || 8000)) return;
+    hero.bellTimer = 0;
+    const hurt = this.heroes.filter((h) => h.alive && h.hp < h.maxHp);
+    if (!hurt.length) return;
+    events.push({ type: 'proc', unit: hero, label: 'Mending Bell!', itemId: 'mending_bell' });
+    for (const h of hurt) this.healUnit(h, (h.maxHp * pct) / 100 / this.regenAura().factor, events, { by: hero });
+  },
+
   // Bandage Roll (cure): every `bandageCureEveryMs` (6s) of a fight the most hurt living hero (lowest health %, hurt
   // or debuffed) loses `bandageCount` debuffs of any kind (1 per roll, all stacks of a kind, the biggest first) and
   // gets +`bandageArmor` defense (8 per roll) for `bandageArmorMs` (6s).

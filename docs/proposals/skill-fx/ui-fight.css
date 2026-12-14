@@ -43,3 +43,9 @@
 .L1.vB.q .sk.atk { background: linear-gradient(#c8525e 0 calc(100% - 8px), #521822 0); }
 .L1.vB.q .sk.sup { background: linear-gradient(#52a892 0 calc(100% - 8px), #123f35 0); }
 .sk .cv, .sk .fl { inset: 2px 2px 8px; } .sk .fl { clip-path: var(--oct); }
+/* User, after the chunky keys: 'so why is the shadow still there?' -> NO raised side at all: flat buttons, a light
+   edge only. A press = the button shrinks a little and darkens. */
+.L1.vB.q .sk.atk { background: #c8525e; } .L1.vB.q .sk.sup { background: #52a892; }
+.L1.vB.q .sk::before { inset: 2px; } .L1.vB.q .sk .ic { margin-top: 0; top: 11px !important; } .q .sk .cnt { top: 15px !important; }
+.q .sk .cv, .q .sk .fl { inset: 2px; }
+.L1.vB.q .sk:active { transform: scale(.9); filter: brightness(.8); }

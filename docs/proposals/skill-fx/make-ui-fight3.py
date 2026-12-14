@@ -35,30 +35,37 @@ TOP = (f'<b class="f20 flr e eL" {st(14, 20, d=1)}>FLOOR 3</b><div class="gb b c
 # User: 'pick no 1, but the speed button should be beside pause button' -> ONE final mock-up: take 1 (quiet, raised),
 # speed + pause side by side on the right, the floor as plain text on the left. db `uiFight` doc 'final'.
 def card(i, n, d, cls): return f'<section class="opt" data-group="calm" data-id="{i}"><div class="ttl"><span class="ltr">{i}</span><span class="nm">{n}</span></div><p>{d}</p>{s.phone(TOP + dock, cls=cls)}<div class="row"><button class="btn rp" type="button">PLAY AGAIN</button><button class="btn pk" type="button" aria-pressed="false">PICK {i}</button></div></section>'
-body = f'''<section class="win"><h2>YOUR FIGHT SCREEN</h2><p>Take 1 (quiet, raised buttons, no gold). On top: the floor as plain text on the left, speed and pause side by side on the right. HOW IT COMES IN (press PLAY AGAIN to watch): first the panel rises, then the skill buttons pop up one by one from left to right, then the health bars fill and the names fade in.</p>
-<section class="opt" data-group="final" data-id="ok" style="border:0;padding:0;background:none">{s.phone(TOP + dock, cls='q')}
-<div class="row"><button class="btn rp" type="button">PLAY AGAIN</button><button class="btn pk" type="button" aria-pressed="false">PICK ok</button></div></section></section>'''
+# User: 'i want a different thing, try do several animation. also just post the skill bar without the full screen'
+# -> ONLY the skill bar (cropped), 6 TAP animations to try. db `uiFight` doc 'tap' {pick '1'-'6'}.
+TAPS = [('1', 'Push and ring', 'Pushes down, bounces back with a flash, a ring spreads out.'),
+        ('2', 'Jelly', 'Squashes flat, then springs up tall and wobbles back. Soft and bouncy.'),
+        ('3', 'Spark burst', 'A hard white flash and eight sparks fly out of the button.'),
+        ('4', 'Flip', 'The button flips over like a coin and lands on its recharging side.'),
+        ('5', 'Pressed in', 'The button sinks in and STAYS down while it recharges, then pops back up when ready.'),
+        ('6', 'Icon launch', 'The skill icon jumps up out of the button toward the fight and fades.')]
+def tap(i, n, d): return f'<section class="opt" data-group="tap" data-id="{i}"><div class="ttl"><span class="ltr">{i}</span><span class="nm">{n}</span></div><p>{d}</p>{s.phone(dock, 690, 154, "q a" + i).replace(chr(60) + "div class=" + chr(34) + "phone", chr(60) + "div data-a=" + chr(34) + i + chr(34) + " class=" + chr(34) + "phone", 1)}<div class="row"><button class="btn rp" type="button">PLAY AGAIN</button><button class="btn pk" type="button" aria-pressed="false">PICK {i}</button></div></section>'
+body = ('<section class="win"><h2>TAP A SKILL: 6 ANIMATIONS</h2><p>Only the skill bar this time. TAP the skill buttons in each box to feel that animation: after the tap the button dims, counts 3, 2, 1 and comes back ready. (Knight&#39;s second and Archer&#39;s first button just loop their recharge, they do not react.)</p><div class="grid">'
+        + ''.join(tap(*t) for t in TAPS) + '</div></section>')
 html = (html[:i] + body + html[j:]).replace('</style>', QV + '</style>', 1)
 def swap(a, b):
     global html
     assert a in html, a; html = html.replace(a, b)
-swap('<h1>FIGHT SCREEN</h1>', '<h1>FIGHT: YOUR PICK</h1>')
+swap('<h1>FIGHT SCREEN</h1>', '<h1>SKILL BUTTON: TAP ANIMATION</h1>')
 i, j = html.index('<p class="lede">'), html.index('<p class="status"')
-html = html[:i] + '<p class="lede">Your pick with the speed button beside pause. If it is right, tap the button under it; if something is off, write it in the note. If something is off (sizes, gaps, the skill button colours), write it in the note.</p>\n    ' + html[j:]
+html = html[:i] + '<p class="lede">Six ways a skill button can react to a tap. Try them, pick one, or write in the note what you want mixed (for example 2 with the sparks of 3). If something is off (sizes, gaps, the skill button colours), write it in the note.</p>\n    ' + html[j:]
 open(sys.argv[2], 'w').write(html); print(len(html) // 1024, 'KB')
-
-html = open(sys.argv[2]).read(); a = "b.textContent = (on ? 'PICKED ' : 'PICK ') + o.dataset.id;"; assert a in html
-open(sys.argv[2], 'w').write(html.replace(a, "b.textContent = on ? 'OK (picked)' : 'OK: THIS IS IT';"))
 
 # User: 'now when I clicked the button just lowered slightly with no extra animation' -> a tap CASTS the skill in the
 # mock-up: the button pushes down, bounces back bigger with a bright flash and a ring that spreads out in its colour,
 # then it dims and counts 3, 2, 1 and comes back with the ready flash. (The two looping buttons are left alone.)
 CAST = """<script>document.addEventListener('click', (e) => { const k = e.target.closest('.sk'); if (!k || k.dataset.busy || k.classList.contains('cdA')) return;
-  k.dataset.busy = 1; k.classList.remove('e', 'rdy'); k.classList.add('cast');
-  const r = document.createElement('i'); r.className = 'ring ' + (k.classList.contains('atk') ? 'ra' : 'rs'); for (const a of ['left', 'top', 'width', 'height']) r.style[a] = k.style[a]; k.parentNode.appendChild(r); setTimeout(() => r.remove(), 520);
-  setTimeout(() => { k.classList.remove('cast'); k.insertAdjacentHTML('beforeend', '<i class="cv"></i><b class="f20 jn">3</b>'); let n = 3; const b = k.querySelector('.jn');
-    const t = setInterval(() => { n--; if (n > 0) { b.textContent = n; return; } clearInterval(t); k.querySelector('.cv').remove(); b.remove(); k.classList.add('rdy'); delete k.dataset.busy; }, 1000); }, 440); });</script>"""
+  const ph = k.closest('.phone'), a = ph.dataset.a, L = parseFloat(k.style.left), T = parseFloat(k.style.top), col = k.classList.contains('atk') ? '#ff9aa4' : '#9af0da';
+  const add = (cls, css) => { const r = document.createElement('i'); r.className = cls; Object.assign(r.style, css); ph.appendChild(r); setTimeout(() => r.remove(), 700); return r; };
+  k.dataset.busy = 1; k.classList.remove('e', 'rdy'); void k.offsetWidth; k.classList.add('cast');
+  if (a === '1') add('ring', { left: L + 'px', top: T + 'px', width: '54px', height: '54px', borderColor: col });
+  if (a === '3') for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4, sp = add('spk', { left: (L + 24) + 'px', top: (T + 21) + 'px', background: i % 2 ? '#ffffff' : col }); sp.style.setProperty('--x', Math.round(Math.cos(an) * 40) + 'px'); sp.style.setProperty('--y', Math.round(Math.sin(an) * 40) + 'px'); }
+  if (a === '6') add('ic fly', { left: (L + 11) + 'px', top: (T + 8) + 'px', width: '32px', height: '32px', backgroundImage: getComputedStyle(k.querySelector('.ic')).backgroundImage });
+  setTimeout(() => { k.classList.remove('cast'); k.classList.add('wait'); k.insertAdjacentHTML('beforeend', '<i class="cv"></i><b class="f20 jn">3</b>'); let n = 3; const b = k.querySelector('.jn');
+    const t = setInterval(() => { n--; if (n > 0) { b.textContent = n; return; } clearInterval(t); k.querySelector('.cv').remove(); b.remove(); k.classList.remove('wait'); k.classList.add('rdy'); delete k.dataset.busy; }, 1000); }, 440); });</script>"""
 html = open(sys.argv[2]).read(); assert '</body>' in html
-a = "side by side on the right. HOW IT COMES IN"; assert a in html
-html = html.replace(a, "side by side on the right. TAP A SKILL BUTTON to cast it: it pushes down, bounces back with a flash and a ring, then dims and counts 3, 2, 1 until it is ready again. HOW IT COMES IN")
 open(sys.argv[2], 'w').write(html.replace('</body>', CAST + '</body>'))

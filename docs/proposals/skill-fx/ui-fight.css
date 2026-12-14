@@ -37,3 +37,9 @@
 .L1.vB .sk.e { animation: skIn 380ms cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: calc(var(--d, 0) * 70ms + 200ms); }
 @keyframes skIn { from { transform: translateY(34px) scale(.5); opacity: 0; } }
 .qp.e { --ms: 300ms; }
+/* User: 'i dont understand what is this button, they have shadow or something?' (the dark lip under the grey rim read
+   as a stray shadow on the navy panel). Now each button is ONE chunky key in its own colour: a lighter edge on top,
+   a clearly darker side under it. The recharge cover stays inside the face. */
+.L1.vB.q .sk.atk { background: linear-gradient(#c8525e 0 calc(100% - 8px), #521822 0); }
+.L1.vB.q .sk.sup { background: linear-gradient(#52a892 0 calc(100% - 8px), #123f35 0); }
+.sk .cv, .sk .fl { inset: 2px 2px 8px; } .sk .fl { clip-path: var(--oct); }

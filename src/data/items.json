@@ -481,15 +481,15 @@
     "rarity": "common",
     "type": "special",
     "scope": "self",
-    "description": "+20% damage while this hero is above 90% health.",
+    "description": "+40% damage while this hero is above 90% health.",
     "effects": [
       {
         "special": "fullVigor",
-        "percent": 20
+        "percent": 40
       }
     ],
     "dropWeight": 90,
-    "perStack": "+20% damage"
+    "perStack": "+40% damage"
   },
   "brawlers_streak": {
     "name": "Brawler's Streak",
@@ -2214,11 +2214,11 @@
     "rarity": "common",
     "type": "special",
     "scope": "self",
-    "description": "15% when any enemy dies: it drops a green orb that heals heroes near it 5% max health.",
+    "description": "30% when any enemy dies: it drops a green orb that heals heroes near it 5% max health.",
     "effects": [
       {
         "special": "lifeCrystal",
-        "percent": 15,
+        "percent": 30,
         "perExtra": 5,
         "radius": 120
       },

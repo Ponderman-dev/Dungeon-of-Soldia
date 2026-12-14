@@ -2011,18 +2011,20 @@
     "rarity": "legendary",
     "type": "squad",
     "scope": "squad",
-    "description": "The whole squad gets +15 defense and +15 resist (while this hero lives).",
+    "description": "The whole squad gets +10 defense and +10 resist (while this hero lives).",
     "effects": [
       {
         "stat": "defense",
-        "flat": 15
+        "flat": 10,
+        "perExtra": 5
       },
       {
         "stat": "resist",
-        "flat": 15
+        "flat": 10,
+        "perExtra": 5
       }
     ],
-    "perStack": "+15 defense, +15 resist for the squad"
+    "perStack": "+5 defense, +5 resist for the squad"
   },
   "assault_breastplate": {
     "name": "Assault Breastplate",

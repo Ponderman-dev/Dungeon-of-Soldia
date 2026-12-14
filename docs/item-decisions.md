@@ -603,3 +603,4 @@ Strong rares left alone: Chill Band, Gargoyle Idol, Feather Boots, Provoker's Ho
   Then (user): ice hit 170% of attack (was 100%), still +50% per extra copy.
   Then (user): the freeze does NOT grow with extra copies (always 0.4s).
 - [built session 69] ELEMENT COLLARS REMOVED (user: 'useless'): Shadow, Storm, Frost and Ember Collar are gone (items, icons, the minion element code, their test). Full runs had them at -6 to -10 floors: the first collar added no damage and, not being a minion spawner, each one counted for the element MIXING penalty on its holder.
+- [built session 69] GUARDIAN'S BANNER NERF (user; ranking had it at +13 / +26 floors for 1 / 3 copies, twice anything else): squad +10 defense and +10 resist (was +15), +5 each per extra banner (was +15). Full runs: 1x +3.8, 3x +7.4.

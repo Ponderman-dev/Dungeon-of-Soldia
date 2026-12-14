@@ -910,14 +910,22 @@ export default class BattleState {
       // Ice Curse (session 69): the cold jumps from the dead enemy to 1-2 enemies near it.
       if (killer.specials.iceCurse && !victim.def.object) this.iceCurse(killer, victim, events);
     }
-    // Life Crystal: when ANY enemy dies, each living holder has `lifeCrystal`% to drop a green orb there that heals
-    // the heroes within `lifeCrystalRadius` px of it by `lifeCrystalHeal`% of their max health.
-    for (const holder of this.heroes) {
-      if (!holder.alive || !holder.specials.lifeCrystal || victim.def.object || this.rng() * 100 >= holder.specials.lifeCrystal) continue;
-      const radius = holder.specials.lifeCrystalRadius || 120;
-      const near = this.heroes.filter((h) => h.alive && (!this.hasPositions(h) || !this.hasPositions(victim) || Math.hypot(h.x - victim.x, h.y - victim.y) <= radius));
-      events.push({ type: 'lifeOrb', unit: holder, at: victim, radius, targets: near });
-      for (const h of near) this.healUnit(h, (h.maxHp * (holder.specials.lifeCrystalHeal || 5)) / 100 / this.regenAura().factor, events);
+    // Life Crystal (session 69, user): when ANY enemy dies, ONE roll for the whole squad: `lifeCrystal`% of the first
+    // crystal (30) + `perExtra` (5) for every other crystal the living heroes hold. A hit drops ONE green orb that heals
+    // the most hurt living hero (lowest health %, ties at random) by `lifeCrystalHeal`% (5) of their max health.
+    const crystals = this.heroes.filter((h) => h.alive && h.specials.lifeCrystal);
+    if (crystals.length && !victim.def.object) {
+      const def = ((this.itemDefs.life_crystal || {}).effects || []).find((e) => e.special === 'lifeCrystal') || {};
+      const copies = crystals.reduce((n, h) => n + h.items.filter((id) => id === 'life_crystal').length, 0);
+      const chance = Math.min(def.cap ?? Infinity, (def.percent ?? 30) + (def.perExtra ?? 0) * Math.max(0, copies - 1));
+      if (this.rng() * 100 < chance) {
+        const alive = this.heroes.filter((h) => h.alive);
+        const low = Math.min(...alive.map((h) => h.hp / h.maxHp));
+        const hurt = alive.filter((h) => h.hp / h.maxHp <= low + 1e-9);
+        const target = hurt[Math.floor(this.rng() * hurt.length)];
+        events.push({ type: 'lifeOrb', unit: crystals[0], at: victim, targets: [target] });
+        this.healUnit(target, (target.maxHp * (crystals[0].specials.lifeCrystalHeal || 5)) / 100 / this.regenAura().factor, events);
+      }
     }
     // Items of any living hero whose effect depends on the enemy's stacks when it dies:
     for (const hero of this.heroes) {

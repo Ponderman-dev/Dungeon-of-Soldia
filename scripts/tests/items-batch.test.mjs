@@ -96,20 +96,20 @@ const mk = (ids = ['goblin'], rng = () => 0.99) => {
 const give = (s, u, id, n = 1) => { for (let i = 0; i < n; i++) s.giveItem(u.uid, id); s.refreshStats(); };
 const shield = (u, key) => u.statuses.find((st) => st.type === 'shield' && (!key || st.key === key));
 
-// Life Crystal: any enemy death (not only the holder's kills), heals heroes near the dead enemy.
+// Life Crystal (session 69): any enemy death, ONE roll for the whole squad, ONE orb that heals the most hurt hero.
 { const lc = val('life_crystal', 'lifeCrystal'), heal = val('life_crystal', 'lifeCrystalHeal').percent;
-  const { s, e, k } = mk(['goblin'], () => 0); give(s, k, 'life_crystal', 2);
-  ok('Life Crystal: 2 copies = ' + (lc.percent + lc.perExtra) + '% chance', k.specials.lifeCrystal === lc.percent + lc.perExtra);
-  const far = s.heroes[2];
-  for (const h of s.heroes) h.hp = h.maxHp / 2;
-  const near = s.heroes[1]; near.x = e.x; near.y = e.y; far.x = e.x + lc.radius * 3; far.y = e.y;
-  const ev = []; s.onKill(near, e, ev, []);
-  ok("...another hero's kill drops an orb", ev.some((x) => x.type === 'lifeOrb'));
-  ok('...heals a hero next to it ' + heal + '% max health', Math.abs(near.hp - near.maxHp / 2 - (near.maxHp * heal) / 100) <= 1, `${near.hp - near.maxHp / 2}`);
-  ok('...not a hero far away', far.hp === far.maxHp / 2);
-  const { s: s2, e: e2, k: k2 } = mk(['goblin'], () => 0.99); give(s2, k2, 'life_crystal');
-  const ev2 = []; s2.onKill(k2, e2, ev2, []);
-  ok('...no orb when the chance misses', !ev2.some((x) => x.type === 'lifeOrb')); }
+  const { s, e, k } = mk(['goblin'], () => 0); give(s, k, 'life_crystal'); give(s, s.heroes[1], 'life_crystal');
+  for (const h of s.heroes) h.hp = h.maxHp * 0.8;
+  const hurt = s.heroes[2]; hurt.hp = hurt.maxHp * 0.4; hurt.x = e.x + 2000;
+  const ev = []; s.onKill(s.heroes[1], e, ev, []);
+  const orbs = ev.filter((x) => x.type === 'lifeOrb');
+  ok("Life Crystal: 2 crystals on 2 heroes still drop ONE orb", orbs.length === 1 && orbs[0].targets.length === 1, String(orbs.length));
+  ok('...it heals the most hurt hero ' + heal + '% (even far away)', Math.abs(hurt.hp - hurt.maxHp * 0.4 - (hurt.maxHp * heal) / 100) <= 1, `${hurt.hp - hurt.maxHp * 0.4}`);
+  ok('...nobody else', s.heroes.slice(0, 2).every((h) => h.hp === h.maxHp * 0.8));
+  const rate = (copies, r) => { const t = mk(['goblin'], () => r); give(t.s, t.k, 'life_crystal', copies); const ev2 = []; t.s.onKill(t.k, t.e, ev2, []); return ev2.some((x) => x.type === 'lifeOrb'); };
+  const c2 = lc.percent + lc.perExtra;
+  ok('...2 crystals = ' + c2 + '% chance', rate(2, (c2 - 0.5) / 100) && !rate(2, (c2 + 0.5) / 100));
+  ok('...no orb when the chance misses', !rate(1, 0.99)); }
 // Emergency Buckler: the holder's kills shield the holder; the shield fades to nothing.
 { const b = val('emergency_buckler', 'killShield');
   const { s, e, k } = mk(); give(s, k, 'emergency_buckler', 2);

@@ -607,3 +607,4 @@ Strong rares left alone: Chill Band, Gargoyle Idol, Feather Boots, Provoker's Ho
 - [built session 69] FULL VIGOR (user: the hero should be near full health to feel it): still above 90% health, +40% damage (was +20%).
 - [built session 69] LIFE CRYSTAL (user): 30% chance per enemy death (was 15%), +5% per extra; still heals only heroes near the orb (user: no heal-all), 5%.
 - [session 69] Grave Dust: no change (user). Overseer's Whistle: no change (its 'chance to blow the whistle: all minions heal and get a buff' is already built).
+  Then (user: not too strong when stacked): ONE roll per enemy death for the WHOLE squad (30% + 5% per other crystal any living hero holds), and the orb heals ONE hero: the most hurt (lowest health %, ties at random), 5% max health, wherever they stand. No radius any more.

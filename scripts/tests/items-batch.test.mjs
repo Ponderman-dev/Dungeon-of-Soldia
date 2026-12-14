@@ -104,7 +104,8 @@ const shield = (u, key) => u.statuses.find((st) => st.type === 'shield' && (!key
   const ev = []; s.onKill(s.heroes[1], e, ev, []);
   const orbs = ev.filter((x) => x.type === 'lifeOrb');
   ok("Life Crystal: 2 crystals on 2 heroes still drop ONE orb", orbs.length === 1 && orbs[0].targets.length === 1, String(orbs.length));
-  ok('...it heals the most hurt hero ' + heal + '% (even far away)', Math.abs(hurt.hp - hurt.maxHp * 0.4 - (hurt.maxHp * heal) / 100) <= 1, `${hurt.hp - hurt.maxHp * 0.4}`);
+  const heal2 = heal + val('life_crystal', 'lifeCrystalHeal').perExtra;
+  ok('...it heals the most hurt hero ' + heal2 + '% with 2 crystals (even far away)', Math.abs(hurt.hp - hurt.maxHp * 0.4 - (hurt.maxHp * heal2) / 100) <= 1, `${hurt.hp - hurt.maxHp * 0.4}`);
   ok('...nobody else', s.heroes.slice(0, 2).every((h) => h.hp === h.maxHp * 0.8));
   const rate = (copies, r) => { const t = mk(['goblin'], () => r); give(t.s, t.k, 'life_crystal', copies); const ev2 = []; t.s.onKill(t.k, t.e, ev2, []); return ev2.some((x) => x.type === 'lifeOrb'); };
   const c2 = lc.percent + lc.perExtra;

@@ -2138,11 +2138,11 @@
       {
         "special": "lifeCrystalHeal",
         "percent": 5,
-        "unique": true
+        "perExtra": 1
       }
     ],
     "dropWeight": 90,
-    "perStack": "+5% chance (all the squad's crystals share one roll)"
+    "perStack": "+5% chance, +1% heal (all the squad's crystals share one roll)"
   },
   "emergency_buckler": {
     "name": "Emergency Buckler",

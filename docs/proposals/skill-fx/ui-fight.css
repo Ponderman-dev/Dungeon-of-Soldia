@@ -77,3 +77,7 @@
 .L1.vB.q .sk::before { inset: 2px 2px 8px; } .L1.vB.q .sk .ic { margin-top: -3px; top: 8px !important; } .q .sk .cnt { top: 12px !important; }
 .q .sk .cv, .q .sk .fl { inset: 2px 2px 8px; }
 .L1.vB.q .sk:active { transform: translateY(4px); filter: brightness(.8); }
+/* User: 'vice versa the color, the side raise darker color, the middle brighter' -> colours swapped: bright face,
+   darker edge + raised side. */
+.L1.vB.q .sk.atk { background: #8a2c38; } .L1.vB.q .sk.sup { background: #24685a; }
+.L1.vB.q .sk.atk::before { background: #c8525e; } .L1.vB.q .sk.sup::before { background: #52a892; }

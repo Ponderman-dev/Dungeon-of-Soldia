@@ -65,3 +65,9 @@
 .q .sk .cv { clip-path: var(--oct); opacity: .7; }
 @keyframes cv4 { 0%, 49.9% { transform: none; opacity: .7; } 50%, 100% { transform: none; opacity: 0; } }
 @keyframes cv7 { 0%, 69.9% { transform: none; opacity: .7; } 70%, 100% { transform: none; opacity: 0; } }
+/* User answered the question 'which part is the shadow?': 'Dark band under buttons' -> FINAL: the button of the picked
+   picture (lighter edge in its own red / green) with NO darker band under it = flat. Press = shrink a little + darken. */
+.L1.vB.q .sk.atk { background: #c8525e; } .L1.vB.q .sk.sup { background: #52a892; }
+.L1.vB.q .sk::before { inset: 2px; } .L1.vB.q .sk .ic { margin-top: 0; top: 11px !important; } .q .sk .cnt { top: 15px !important; }
+.q .sk .cv, .q .sk .fl { inset: 2px; }
+.L1.vB.q .sk:active { transform: scale(.9); filter: brightness(.8); }

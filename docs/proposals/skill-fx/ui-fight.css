@@ -33,3 +33,7 @@
 .L1.vB.qf .sk { background: #8a2c38; } .L1.vB.qf .sk.sup { background: #24685a; } .L1.vB.qf .sk::before { display: none; } .L1.vB.qf .sk .ic { margin-top: 0; top: 11px !important; } .qf .sk .cnt { top: 15px !important; }
 .L1.qg .qp { border-top-color: #d9a441; } .L1.qg .gb { border-color: #d9a441; } .L1.vB.qg .bdg:not(.sk) { background: linear-gradient(#e8b84e 0 calc(100% - 8px), #8a651c 0); }
 .flr { text-shadow: 0 2px 0 #000, 0 0 6px #000; }
+/* fight3: the skill buttons' own entrance (after the panel) */
+.L1.vB .sk.e { animation: skIn 380ms cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: calc(var(--d, 0) * 70ms + 200ms); }
+@keyframes skIn { from { transform: translateY(34px) scale(.5); opacity: 0; } }
+.qp.e { --ms: 300ms; }

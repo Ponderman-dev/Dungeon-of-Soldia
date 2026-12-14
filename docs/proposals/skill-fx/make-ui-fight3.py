@@ -19,11 +19,15 @@ def unframed(i):   # the passive icon without its gold frame (the 20px texture h
     im = Image.open(io.BytesIO(base64.b64decode(s.tex[f'skillIcon-passive_{s.IDS[i]}-f']['d'].split(',')[1]))).crop((2, 2, 18, 18)); return s.r.uri(im)
 QV = ':root{' + ''.join(f'--q{i}:url({unframed(i)});' for i in range(3)) + '}'
 st, ic = s.st, s.ic
-def hero(i, cx, y, d, w=114):
-    n, hp, mx, a, sp, cd = s.HEROES[i]; lx = cx - w // 2; low = 'low' if hp / mx <= 0.5 else ''
-    return (s.skill(i, 0, cx - 57, y, 54, d) + s.skill(i, 1, cx + 3, y, 54, d + 1) + f'<div class="hp {low} e eF" {st(lx, y + 62, w, 6, d)}><i style="width:{round(100 * hp / mx)}%"></i></div>'
-            + ic("q" + str(i), lx, y + 75, 16, "--d:" + str(d)) + f'<b class="s8 e eF" {st(lx + 21, y + 79, d=d)}>{n}</b><b class="s8 num {low} e eF" {st(lx + w - 40, y + 79, 40, 10, d)}>{hp}</b>')
-dock = f'<div class="qp e eB" {st(0, 728, 390, 118, 1)}></div>' + ''.join(hero(i, cx, 738, 3 + i) for i, cx in enumerate(s.CX))
+# User: 'show me the button transition animation too, right now these button appear first before the bar behind it
+# animate' (the old rule `.sk { animation: none }` had switched the buttons' entrance off). ORDER NOW: 1 the panel
+# rises, 2 the six skill buttons pop up one by one left to right (a small overshoot), 3 the health bars fill from the
+# left and the names fade in.
+def hero(i, cx, y, w=114):
+    n, hp, mx, a, sp, cd = s.HEROES[i]; lx = cx - w // 2; low = 'low' if hp / mx <= 0.5 else ''; d = 10 + i
+    return (s.skill(i, 0, cx - 57, y, 54, 4 + 2 * i) + s.skill(i, 1, cx + 3, y, 54, 5 + 2 * i) + f'<div class="hp {low} e eU" {st(lx, y + 62, w, 6, d, "transform-origin:0 50%;")}><i style="width:{round(100 * hp / mx)}%"></i></div>'
+            + ic("q" + str(i), lx, y + 75, 16, "--d:" + str(d + 1)).replace('class="ic"', 'class="ic e eF"') + f'<b class="s8 e eF" {st(lx + 21, y + 79, d=d + 1)}>{n}</b><b class="s8 num {low} e eF" {st(lx + w - 40, y + 79, 40, 10, d + 1)}>{hp}</b>')
+dock = f'<div class="qp e eB" {st(0, 728, 390, 118, 0)}></div>' + ''.join(hero(i, cx, 738) for i, cx in enumerate(s.CX))
 # User on the top (floor box + speed box + round pause badge): 'feels very imbalance, we need to simplify them' ->
 # balanced: the floor as plain text in the middle (no box), speed left and pause right as two SAME small square boxes.
 TOP = (f'<b class="f20 flr e eL" {st(14, 20, d=1)}>FLOOR 3</b><div class="gb b c f20 e eR" {st(280, 10, 46, 40, 1)}><span>1X</span></div>'
@@ -31,7 +35,7 @@ TOP = (f'<b class="f20 flr e eL" {st(14, 20, d=1)}>FLOOR 3</b><div class="gb b c
 # User: 'pick no 1, but the speed button should be beside pause button' -> ONE final mock-up: take 1 (quiet, raised),
 # speed + pause side by side on the right, the floor as plain text on the left. db `uiFight` doc 'final'.
 def card(i, n, d, cls): return f'<section class="opt" data-group="calm" data-id="{i}"><div class="ttl"><span class="ltr">{i}</span><span class="nm">{n}</span></div><p>{d}</p>{s.phone(TOP + dock, cls=cls)}<div class="row"><button class="btn rp" type="button">PLAY AGAIN</button><button class="btn pk" type="button" aria-pressed="false">PICK {i}</button></div></section>'
-body = f'''<section class="win"><h2>YOUR FIGHT SCREEN</h2><p>Take 1 (quiet, raised buttons, no gold). On top: the floor as plain text on the left, speed and pause side by side on the right.</p>
+body = f'''<section class="win"><h2>YOUR FIGHT SCREEN</h2><p>Take 1 (quiet, raised buttons, no gold). On top: the floor as plain text on the left, speed and pause side by side on the right. HOW IT COMES IN (press PLAY AGAIN to watch): first the panel rises, then the skill buttons pop up one by one from left to right, then the health bars fill and the names fade in.</p>
 <section class="opt" data-group="final" data-id="ok" style="border:0;padding:0;background:none">{s.phone(TOP + dock, cls='q')}
 <div class="row"><button class="btn rp" type="button">PLAY AGAIN</button><button class="btn pk" type="button" aria-pressed="false">PICK ok</button></div></section></section>'''
 html = (html[:i] + body + html[j:]).replace('</style>', QV + '</style>', 1)

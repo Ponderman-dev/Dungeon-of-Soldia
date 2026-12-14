@@ -383,7 +383,7 @@
     "rarity": "common",
     "type": "special",
     "scope": "self",
-    "description": "When a hero drops below 30% health, this hero patches them for 8% of their max health (10s cooldown).",
+    "description": "When a hero drops below 50% health, this hero patches them for 8% of their max health (6s cooldown).",
     "effects": [
       {
         "special": "triage",
@@ -392,12 +392,12 @@
       },
       {
         "special": "triageBelow",
-        "percent": 30,
+        "percent": 50,
         "unique": true
       },
       {
         "special": "triageCooldownMs",
-        "percent": 10000,
+        "percent": 6000,
         "unique": true
       }
     ],

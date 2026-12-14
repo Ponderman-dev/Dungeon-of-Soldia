@@ -104,8 +104,8 @@ export const itemReactionsMethods = {
   },
 
   // Things that react to a unit having lost health (called from dealDamage when it has an events list).
-  // Aid Kit (TRIAGE): when any living hero drops below `triageBelow`% (30) health, a living holder whose kit is ready
-  // patches them at once for `triage`% of THEIR max health (8, +4 per extra kit), then waits `triageCooldownMs` (10s).
+  // Aid Kit (TRIAGE): when any living hero drops below `triageBelow`% (50) health, a living holder whose kit is ready
+  // patches them at once for `triage`% of THEIR max health (8, +4 per extra kit), then waits `triageCooldownMs` (6s).
   tryTriage(target, events) {
     if (target.hp <= 0) return;
     for (const h of this.heroes) {

@@ -247,13 +247,15 @@ const per = r('combat.json').elementMix.penaltyPerExtraPercent;
   const hit = (dh) => { const { s, e, k } = mk(); if (dh) give(s, k, 'frozen_demon_head'); k.damageBonus = {}; e.resists = []; const ev = []; s.strike(k, e, ev, { damageType: 'fire', multiplier: 1, item: true }); return { lost: lost(e), type: (ev.find((x) => x.type === 'attack') || {}).damageType }; };
   const a = hit(false), b = hit(true);
   ok('Frozen Demon Head: a fire ITEM hit lands as ice at ' + pct + '%', b.type === 'ice' && b.lost > 0 && b.lost < a.lost, `${a.lost} -> ${b.lost} ${b.type}`); }
-// Chill Band (NUMBING COLD): no ice hit; a chilled enemy deals less.
-{ const nc = eff('chill_band', 'numbingCold');
-  const { s, e, k } = mk(['goblin'], () => 0.99); give(s, k, 'chill_band', 2);
-  ok('Chill Band: no ice rider any more', !s.riders(k).length);
-  const dmg = (chill) => { const t = mk(['goblin'], () => 0.99); give(t.s, t.k, 'chill_band', 2); t.e.stats.crit = 0; t.e.stats.attack = 1000; if (chill) t.s.applyStatus(t.e, { status: 'chill', durationMs: 5000 }, t.k, 'x', []); t.k.hp = t.k.maxHp = 1e6; const r1 = t.s.strike(t.e, t.k, [], {}); return r1.amount; };
-  ok('...a chilled enemy deals ' + (nc.percent + nc.perExtra) + '% less (2 bands)', near(dmg(true), dmg(false) * (1 - (nc.percent + nc.perExtra) / 100), 0.05), `${dmg(false)} -> ${dmg(true)}`);
-  s.landAttack(k, e, []); ok('...every attack still adds 1 Chill', s.stacks(e, 'chill') === 1); }
+// Chill Band (session 69): a CHANCE to add 1 Chill per attack, and its only bonus is ice damage.
+{ const pr = itemDefs.chill_band.effects.find((x) => x.proc), ib = itemDefs.chill_band.effects.find((x) => x.damageBonus === 'ice');
+  const roll = (r) => { const { s, e, k } = mk(['goblin'], () => r); give(s, k, 'chill_band', 2); e.hp = e.maxHp = 1e6; s.landAttack(k, e, []); return { st: s.stacks(e, 'chill'), k, s }; };
+  const hit = roll(0), miss = roll(0.99);
+  ok('Chill Band: no ice rider', !hit.s.riders(hit.k).length);
+  ok('...a lucky attack adds 1 Chill (' + pr.chance + '%, 2 bands still 1)', hit.st === 1, String(hit.st));
+  ok('...an unlucky attack adds none', pr.chance < 100 && miss.st === 0, String(miss.st));
+  ok('...+' + ib.percent + '% ice damage per band', hit.k.damageBonus.ice === ib.percent * 2, JSON.stringify(hit.k.damageBonus));
+  ok('...no "deal less damage" part any more', !itemDefs.chill_band.effects.some((x) => x.special === 'numbingCold')); }
 // Kinetic Coil v2: dodges only, charges kept, at 3 the next attack is a lightning strike.
 { const kc = eff('kinetic_coil', 'kineticCoil'); const { s, e, k } = mk(['goblin'], () => 0); give(s, k, 'kinetic_coil', 2);
   k.stats.evasion = 100; s.strike(e, k, [], {}); s.strike(e, k, [], {});

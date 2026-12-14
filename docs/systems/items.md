@@ -48,3 +48,4 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   shown from the start (players learn icons, so every cursed item needs a clearly different icon). Taking it reveals
   the boost + price right away, then the player picks the hero who holds it. A curse is NEVER removed for the run.
   Huge advantage + a real price. The item list is still to be designed with the user.
+- **Session 69 tweaks:** Aid Kit triage below 50% health, 6s cooldown. Chill Band = 35% chance per attack to add 1 Chill (unique) + `damageBonus` ice 15% per band; `numbingCold` removed (older Chill Band notes above are history). Details in `docs/item-decisions.md`.

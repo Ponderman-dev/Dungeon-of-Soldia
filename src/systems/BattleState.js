@@ -655,11 +655,6 @@ export default class BattleState {
     if (opts.riders) opts = { ...opts, riders: [...this.riders(attacker), ...(opts.extraRiders || [])] }; // extraRiders: Kinetic Coil's charges
     else if (opts.fixedRiders) opts = { ...opts, riders: opts.fixedRiders }; // Euclid's extra casts carry the same riders
     if (opts.riders && opts.riders.length) opts = { ...opts, riders: opts.riders.map((rd) => (this.demonHeadBlocks(attacker, rd.damageType) ? { ...rd, damageType: 'ice', multiplier: (rd.multiplier * (attacker.specials.demonHeadItem ?? 50)) / 100 } : rd)) }; // Frozen Demon Head: item riders turn to ice at 50%
-    // Chill Band (NUMBING COLD): a CHILLED enemy deals `numbingCold`% less (10, +5 per extra band; the best holder counts).
-    if (attacker.side === 'enemy' && this.has(attacker, 'chill')) {
-      const numb = Math.max(0, ...this.heroes.map((h) => (h.alive && h.specials && h.specials.numbingCold) || 0));
-      if (numb) opts = { ...opts, damagePercent: (opts.damagePercent || 0) - numb };
-    }
     // Item damage bonuses of the attacker (Sucker Punch, Full Vigor, Brawler's Streak...).
     const bonus = this.itemDamageBonus(attacker, target, opts);
     if (bonus) opts = { ...opts, damagePercent: (opts.damagePercent || 0) + bonus };

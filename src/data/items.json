@@ -319,11 +319,11 @@
     "rarity": "rare",
     "type": "onhit",
     "scope": "self",
-    "description": "Every attack adds 1 Chill (5 Chill = Freeze). Chilled enemies deal 10% less damage.",
+    "description": "+15% ice damage. 35% on attack: adds 1 Chill (slows attacks, 5 Chill = Freeze).",
     "effects": [
       {
         "proc": "onAttack",
-        "chance": 100,
+        "chance": 35,
         "label": "Chill",
         "silent": true,
         "unique": true,
@@ -336,9 +336,8 @@
         ]
       },
       {
-        "special": "numbingCold",
-        "percent": 10,
-        "perExtra": 5
+        "damageBonus": "ice",
+        "percent": 15
       }
     ],
     "provides": [
@@ -346,7 +345,7 @@
       "freeze",
       "cc"
     ],
-    "perStack": "+5% less damage from chilled enemies"
+    "perStack": "+15% ice damage"
   },
   "static_crystal": {
     "name": "Static Crystal",

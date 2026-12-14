@@ -2334,8 +2334,7 @@
         "countPerCopy": 2,
         "spec": {
           "status": "freeze",
-          "durationMs": 400,
-          "durationPerCopyMs": 100
+          "durationMs": 400
         }
       }
     ],
@@ -2345,7 +2344,7 @@
       "freeze",
       "cc"
     ],
-    "perStack": "+2 enemies, +50% curse ice damage, +0.1s freeze"
+    "perStack": "+2 enemies, +50% curse ice damage"
   },
   "ice_bomb": {
     "name": "Ice Bomb",

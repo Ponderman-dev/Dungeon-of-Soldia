@@ -169,7 +169,7 @@ export const itemReactionsMethods = {
 
   // Ice Curse (user's design, session 69): when the holder kills an enemy, the `count` (3, +`countPerCopy` 2 per extra copy) closest enemies
   // within `iceCurseRadius` px of the death take an ice hit of `iceCurse`% of the holder's attack (50, +25 per extra
-  // copy) and a mini Freeze (`iceCurseSpec`: 0.4s, +0.1s per extra copy). Bosses take the hit but are NOT frozen (a mini
+  // copy) and a mini Freeze (`iceCurseSpec`: 0.4s, does not grow with copies). Bosses take the hit but are NOT frozen (a mini
   // freeze would only use up their break-free window). A kill made BY the curse sets off the curse again (it chains).
   iceCurse(killer, victim, events) {
     const sp = killer.specials, radius = sp.iceCurseRadius || 160;

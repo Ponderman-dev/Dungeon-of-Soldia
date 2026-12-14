@@ -386,6 +386,6 @@ ok('Fire Imp Brazier is rare now', itemDefs.fire_imp_brazier.rarity === 'rare');
   ok('...for ' + ic.percent + '% of attack', near(one.hits[0].result.amount, one.k.stats.attack * ic.percent / 100, 0.1), String(one.hits[0].result.amount));
   ok('...and they are Frozen for ' + ic.spec.durationMs + 'ms', one.frozen.length === ic.count && one.frozen.every((x) => near(x.statuses.find((q) => q.type === 'freeze').remaining, ic.spec.durationMs, 0.01)));
   ok('...the dead enemy is never a target', one.hits.every((x) => x.target !== one.es[1]));
-  ok('...2 copies: +' + ic.countPerCopy + ' enemies, +' + ic.perExtra + '% damage, longer freeze', two.hits.length === ic.count + ic.countPerCopy && near(two.hits[0].result.amount, two.k.stats.attack * (ic.percent + ic.perExtra) / 100, 0.1) && near(two.frozen[0].statuses.find((q) => q.type === 'freeze').remaining, ic.spec.durationMs + ic.spec.durationPerCopyMs, 0.01), String(two.hits.length));
+  ok('...2 copies: +' + ic.countPerCopy + ' enemies, +' + ic.perExtra + '% damage, SAME freeze', two.hits.length === ic.count + ic.countPerCopy && near(two.hits[0].result.amount, two.k.stats.attack * (ic.percent + ic.perExtra) / 100, 0.1) && near(two.frozen[0].statuses.find((q) => q.type === 'freeze').remaining, ic.spec.durationMs, 0.01), String(two.hits.length));
   ok('...no item, no curse', !none.hits.length && !none.frozen.length); }
 }

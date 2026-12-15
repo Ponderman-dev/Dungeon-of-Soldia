@@ -1,11 +1,13 @@
-// ITEM ICON STYLE TRIAL, ROUND 2 (session 71, step 2 of the item icon redo). The user's rules: no black outline,
-// always centred, one design language, ONE shading style. Round 1 (redrawn shapes + shading by an edge rule, in git
-// history) was rejected: 'too bevely, tries to fit the box, the coin is not round, the old design looks clearer'.
-// Round 2 keeps the OLD DRAWINGS (their shapes and hand shading read clearly) and only CONVERTS them:
-//   the outer black outline is taken off, black lines inside become a darker tone of the part beside them, the drawing
-//   is centred, and (B / C) every colour is moved to the nearest colour of ONE shared palette.
-// The frame shown for the new styles has its light line on all 4 sides (inside exactly 16x16).
-// db collection `iconStyle2`: doc `pick` { pick: 'A' | 'B' | 'C' }, `general` { text }.
+// ITEM ICON STYLE TRIAL, ROUND 3 (session 71, step 2 of the item icon redo). The user's rules: no black outline,
+// always centred, one design language, ONE shading style. Rejected so far (both in git history):
+//   round 1 = new shapes + shading by an edge rule ('too bevely, tries to fit the box, coin not round');
+//   round 2 = the old drawings converted ('still more gap on the right, still inconsistent: we need a new design').
+// Round 3 = NEW drawings, hand drawn with the old ones' clear shapes, under one recipe:
+//   - the drawing's box is an EVEN size (12x12 here, never above 14) in the exact middle, so both gaps are equal;
+//   - colours only from the shared palette below; per material: the colour, ONE shadow on the bottom-right,
+//     ONE small highlight spot top-left (a spot, never a full bevel edge); no outline.
+// The frame shown for NEW has its light line on all 4 sides (inside exactly 16x16).
+// db collection `iconStyle3`: doc `pick` { pick: 'N' }, `general` { text }.
 // Usage: node docs/proposals/skill-fx/make-icon-styles.mjs <out.html>
 import fs from 'node:fs';
 
@@ -14,58 +16,39 @@ const root = new URL('../../../', import.meta.url).pathname;
 const read = (f) => JSON.parse(fs.readFileSync(root + 'src/data/' + f, 'utf8'));
 const today = read('itemIcons.json'), items = read('items.json'), rarities = read('rarities.json');
 
-// Shared palette: material -> [light, base, shadow, deep]
-const MAT = {
-  steel: ['e8eef5', 'aab4c4', '6d7890', '444c66'], gold: ['fff0a0', 'f2b632', 'b8791c', '7a4a12'],
-  wood: ['d9a066', 'a8703a', '70431f', '482a14'], leather: ['e0b080', 'b9855a', '84593a', '573821'],
-  red: ['ff8a80', 'e23b3b', 'a01f2e', '6a1424'], green: ['a6f08a', '4fc254', '2b8a3e', '1a5a2e'],
-  blue: ['9fd0ff', '3b8ee0', '245c9a', '173a66'], purple: ['d6a8ff', 'a45be6', '6a3fb0', '44287a'],
-  ice: ['e0fbff', '7fe0f5', '3aa3cf', '256a96'], iron: ['8a90a6', '5a6078', '3d4258', '2a2e40'],
-  fire: ['ffd27a', 'ff8a2a', 'c24f14', '7e2f10'], bone: ['ffffff', 'e6e2f0', 'a9a4c0', '6f6a8a'],
-  pink: ['ffc2e0', 'f06ab4', 'a83a7c', '6a2450'],
+// Shared palette. Letter -> colour: CAPITAL = highlight, small = the colour, the third letter = its shadow.
+const PAL = {
+  S: 'e8eef5', s: 'aab4c4', z: '6d7890', // steel
+  G: 'fff0a0', g: 'f2b632', j: 'b8791c', // gold
+  W: 'd9a066', w: 'a8703a', v: '70431f', // wood
+  L: 'e0b080', l: 'b9855a', m: '84593a', // leather
+  R: 'ff8a80', r: 'e23b3b', e: 'a01f2e', // red
+  N: 'a6f08a', n: '4fc254', b: '2b8a3e', // green
+  C: 'e0fbff', c: '7fe0f5', x: '3aa3cf', X: '256a96', // ice (+ deep)
+  K: 'a4aac0', k: '6a7088', q: '464c62', // dark iron
+  Y: 'ffe94d', A: 'ff8a2a', // spark
 };
-const rgb = (h) => { const n = parseInt(h.replace('0x', ''), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
-const hex = (c) => c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
-const lum = (h) => { const [r, g, b] = rgb(h); return 0.3 * r + 0.59 * g + 0.11 * b; };
-function snap(h, tones) { // nearest shared-palette colour; tones = which of the 4 tones may be used
-  const [r, g, b] = rgb(h); let best = null, bd = 1e9;
-  for (const ramp of Object.values(MAT)) for (const t of tones) { const [x, y, z] = rgb(ramp[t]); const d = 2 * (r - x) ** 2 + 4 * (g - y) ** 2 + 3 * (b - z) ** 2; if (d < bd) { bd = d; best = ramp[t]; } }
-  return best;
+const NEW = {
+  sharp_edge: ['................', '................', '............Ss..', '...........Ssz..', '..........Ssz...', '.........Ssz....', '........Ssz.....', '...G...Ssz......', '...gG.Ssz.......', '....ggg.........', '....Wjgg........', '...wv.jj........', '..wv............', '..Gj............', '................', '................'],
+  heart_charm: ['................', '................', '.......Gg.......', '.......gj.......', '...rrr....rrr...', '..rRRrr..rrrrr..', '..rRrrrrrrrrrr..', '..rrrrrrrrrrre..', '..rrrrrrrrrree..', '...rrrrrrrree...', '....rrrrrree....', '.....rrrree.....', '......rree......', '.......ee.......', '................', '................'],
+  lucky_coin: ['................', '................', '......gggg......', '....GGGggggg....', '...GGgggggggg...', '...Ggggggggg....'.slice(0, 13) + '...', '..gggggnnggggg..', '..ggggnnnngggj..', '..ggggnnnbgggj..', '..gggggnbggggj..', '...gggggggggj...', '...ggggggggjj...', '....ggggjjjj....', '......jjjj......', '................', '................'],
+  padded_vest: ['................', '................', '...Ll......ll...', '..LLll....lllm..', '..lllll..llllm..', '..lllllllllllm..', '..lllllllllllm..', '...lllllllllm...', '...mmmmmmmmmm...', '...lllllllllm...', '...lllllllllm...', '...mmmmmmmmmm...', '...lllllllllm...', '...mmmmmmmmmm...', '................', '................'],
+  fire_bombs: ['................', '................', '...........wYA..', '........ssw.A...', '....kkkkkk......', '...kKKkkkkk.....', '..kKkkkkkkkk....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '..kkkkkkkkqq....', '..kkkkkkkqqq....', '...kkkqqqqq.....', '....qqqqqq......', '................', '................'],
+  ice_curse: ['................', '................', '....cccccccc....', '...cCCccccccc...', '..cCcccccccccx..', '..cccccccccccx..', '..ccXXccccXXcx..', '..ccXXccccXXcx..', '..cccccccccccx..', '...ccccXXcccx...', '....cccccccx....', '....cc.cc.cx....', '....cc.cc.cx....', '....x..xx..x....', '................', '................'],
+};
+const ids = Object.keys(NEW);
+for (const id of ids) { // the recipe's size + centre rule, checked
+  const m = NEW[id]; if (m.length !== 16 || m.some((r) => r.length !== 16)) throw new Error('bad size ' + id);
+  let x0 = 16, x1 = -1, y0 = 16, y1 = -1;
+  m.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '.') return; if (!PAL[ch]) throw new Error(id + ': no colour ' + ch); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }));
+  if (x0 + x1 !== 15 || y0 + y1 !== 15) throw new Error(`${id} is not centred: x ${x0}..${x1}, y ${y0}..${y1}`);
 }
-const DARK = 50; // the outline colours (0x1a1020, 0x16101f) are far below this
-function convert(art, style) {
-  const g = art.rows.map((r) => [...r.padEnd(16, '.')].map((ch) => (ch === '.' ? null : art.palette[parseInt(ch, 36)].replace('0x', ''))));
-  const at = (x, y) => (g[y] && g[y][x]) || null;
-  const px = [];
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-    let c = at(x, y); if (!c) continue;
-    if (lum(c) < DARK) {
-      let outer = false; const near = {};
-      for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { if (!a && !b) continue; const n = at(x + a, y + b); if (!n) outer = true; else if (lum(n) >= DARK) near[n] = (near[n] || 0) + 1; }
-      if (outer) continue; // the outer outline goes
-      const top = Object.entries(near).sort((p, q) => q[1] - p[1])[0];
-      if (!top) continue;
-      c = hex(rgb(top[0]).map((v) => v * 0.5)); // a line inside: a darker tone of the part beside it
-    }
-    px.push([x, y, c]);
-  }
-  if (style === 'B') for (const p of px) p[2] = snap(p[2], [0, 1, 2, 3]);
-  if (style === 'C') for (const p of px) p[2] = snap(p[2], [1, 2]);
-  const xs = px.map((p) => p[0]), ys = px.map((p) => p[1]); // centre it (an odd size leans half a pixel to the top-left)
-  const dx = Math.floor((15 - Math.min(...xs) - Math.max(...xs)) / 2), dy = Math.floor((15 - Math.min(...ys) - Math.max(...ys)) / 2);
-  return px.map(([x, y, c]) => [x + dx, y + dy, c]);
-}
-const ids = ['sharp_edge', 'heart_charm', 'lucky_coin', 'padded_vest', 'fire_bombs', 'ice_curse', 'mage_cloak', 'hourglass', 'war_banner', 'blood_chalice', 'excalibur', 'bloodlust_mask'];
+const pixels = (m) => m.flatMap((r, y) => [...r].map((ch, x) => (ch === '.' ? null : [x, y, PAL[ch]])).filter(Boolean));
 const data = {
   frames: Object.fromEntries(Object.entries(rarities).map(([k, v]) => [k, v.frame])),
-  icons: ids.map((id) => ({ id, name: items[id].name, rarity: items[id].rarity, today: today[id],
-    A: convert(today[id], 'A'), B: convert(today[id], 'B'), C: convert(today[id], 'C') })),
+  icons: ids.map((id) => ({ id, name: items[id].name, rarity: items[id].rarity, today: today[id], N: pixels(NEW[id]) })),
 };
-const STYLES = [
-  ['A', 'A: OUTLINE OFF', 'The old drawing with the black outline taken off and centred. Colours untouched.'],
-  ['B', 'B: OUTLINE OFF + SHARED COLOURS', 'Same, and every colour is moved to one shared palette: the same gold, steel, red on every icon, at most 4 tones each.'],
-  ['C', 'C: OUTLINE OFF + SHARED COLOURS, FLAT', 'Same shared palette but only 2 tones per material (colour + shadow, no highlights): the plainest.'],
-];
+const STYLES = [['N', 'NEW', 'Drawn fresh. Shapes kept as clear as the old ones, one colour set, the same simple shading on every icon.']];
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Soldia item icons: style trial</title>
@@ -90,22 +73,24 @@ const html = `<!DOCTYPE html>
   .status, .saved { font-size: 13px; color: #9aa3c0; min-height: 18px; margin: 4px 0 0; } .ok { color: #5fe36a; } .bad { color: #f25a4a; }
 </style></head><body><main>
 <h1>Item icons: style trial</h1>
-<p class="lead">Round 2. You said round 1 was too bevelled, filled the box, and the old design read clearer. So this round keeps the OLD drawings and only cleans them up, three ways:</p>
+<p class="lead">Round 3. You said the old drawings still sit off-centre and don't match each other, so they need a new design. These six are drawn fresh, with one recipe:</p>
 <ul class="lead">
-<li><b>No black outline:</b> the outer outline is taken off. Black lines inside a drawing become a darker tone of the part next to them.</li>
-<li><b>Always centred:</b> each drawing is moved to the middle, and the frame's light line now runs on all four sides.</li>
-<li><b>Shapes and shading:</b> the old ones, untouched. No added bevel, and the drawings are a little smaller in the box because the outline is gone.</li>
+<li><b>No black outline.</b></li>
+<li><b>Exactly centred:</b> every drawing is 12 by 12 pixels in the middle of the frame, so the gap is the same on all four sides.</li>
+<li><b>One colour set:</b> the same gold, steel, red on every icon.</li>
+<li><b>One shading:</b> each part gets its colour, one shadow on the bottom-right and one small highlight spot. No bevel edge, no extra detail on any icon.</li>
+<li><b>Clear shapes:</b> the same simple, readable shapes as the old icons (the coin is round).</li>
 </ul>
 <p class="status" id="status" aria-live="polite">Connecting…</p>
 <h2 style="color:#9aa3c0">TODAY</h2>
 <div class="row" id="row-today"></div>
 <div id="styles"></div>
 <h2>Note</h2>
-<textarea id="general" aria-label="Your note" placeholder="For example: B, but the sword is too thin…"></textarea><p class="saved" id="saved"></p>
+<textarea id="general" aria-label="Your note" placeholder="What to change before I redo all of them…"></textarea><p class="saved" id="saved"></p>
 </main>
 <script>
 const DATA = ${JSON.stringify(data)}, STYLES = ${JSON.stringify(STYLES)};
-const COL = 'iconStyle2', KEY = 'soldia-icon-style2';
+const COL = 'iconStyle3', KEY = 'soldia-icon-style3';
 let pick = '', note = '', db = null;
 function local(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(KEY) || 'null'); localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { return null; } }
 function frame(f, even) {
@@ -139,7 +124,7 @@ for (const [k, title, text] of STYLES) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.addEventListener('click', () => setPick(k)); box.appendChild(b); btn[k] = b;
 }
 const ta = document.getElementById('general'), saved = document.getElementById('saved'), st = document.getElementById('status');
-function render() { for (const k in btn) { btn[k].className = 'pick' + (pick === k ? ' on' : ''); btn[k].textContent = pick === k ? 'PICKED ' + k : 'I PICK ' + k; btn[k].setAttribute('aria-pressed', String(pick === k)); } if (document.activeElement !== ta) ta.value = note; }
+function render() { for (const k in btn) { btn[k].className = 'pick' + (pick === k ? ' on' : ''); btn[k].textContent = pick === k ? 'YES, REDO ALL LIKE THIS (picked)' : 'YES, REDO ALL LIKE THIS'; btn[k].setAttribute('aria-pressed', String(pick === k)); } if (document.activeElement !== ta) ta.value = note; }
 const keep = () => local({ pick, note });
 async function put(id, value, el) {
   keep();

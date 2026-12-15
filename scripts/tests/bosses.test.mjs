@@ -217,7 +217,12 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   const fan = vesh.fans[0], box = f.spawnBox;
   ok('Shadow Kunai: clones appear at random spots in the floor box, each with a fan of knives', fan.clones.length === f.clones && fan.clones.every((c) => c.x >= box.x0 && c.x <= box.x1 && c.y >= box.y0 && c.y <= box.y1 && c.knives.length === f.knives));
   const c0 = fan.clones[0], mid = c0.knives[(f.knives - 1) / 2];
-  ok('...the middle knife of each fan points at a hero', fan.clones.every((c) => { const m = c.knives[(f.knives - 1) / 2]; return s.segmentDistance(c.aim, m) < 2; }));
+  // POINTS AT = its direction goes through the hero. (It was 'the knife REACHES the hero', which failed at random: a clone
+  // can spawn further from its hero than the knife's range, by design.)
+  ok('...the middle knife of each fan points at a hero', fan.clones.every((c) => {
+    const m = c.knives[(f.knives - 1) / 2], dx = m.x2 - m.x1, dy = m.y2 - m.y1, hx = c.aim.x - c.x, hy = c.aim.y - c.y;
+    return Math.abs(dx * hy - dy * hx) / Math.hypot(dx, dy) < 2 && dx * hx + dy * hy > 0; // on the knife's line, and ahead of it
+  }));
   ok('...nothing is hit during the warning', ev0.some((e) => e.type === 'fanWarn') && h.every((x) => !x.statuses.some((st) => st.type === 'bleed')));
   // a fixed fan: one knife straight across y 500; hero 0 on it, hero 1 between knives (safe)
   fan.clones = [{ x: 30, y: 500, aim: h[0], knives: [{ x1: 30, y1: 500, x2: 400, y2: 500 }, { x1: 30, y1: 500, x2: 400, y2: 620 }] }];

@@ -15,6 +15,7 @@ import Character from '../../entities/Character.js';
 import heroDefs from '../../data/heroes.json';
 import unlocks from '../../data/unlocks.json';
 import { perkMods } from '../../systems/party.js';
+import { nextUnlock } from '../../systems/progress.js';
 
 const FONT = UI.font, MUTE = '#a8a8b8';
 const STAT_SHORT = { attack: 'ATK', health: 'HP', defense: 'DEF', resist: 'RES', evasion: 'EVA', crit: 'CRIT', attackEfficiency: 'SPD' };
@@ -55,9 +56,8 @@ export const SQUAD_VIEW = {
 // (following the V of the heroes), the outer ones kept on the screen, a small X button beside each = send back.
 // Session 48 (user's pick of 4, 'not neat yet'): each name in CAPITALS (squadLabel: the small font at 2x) on a dark plate
 // like the tiles, with the X inside the plate.
-// Session 70 (the navy look): no plate: the plain name with a short line under it (lineW x 2, lineY under the name's
-// middle) and a small X box beside it.
-export const NAMES = { middleY: 354, outerY: 388, xSize: 22, xGap: 6, lineW: 36, lineY: 15 };
+// (Session 70 tried a plain name with a short line under it; the user wanted the plate + X back.)
+export const NAMES = { middleY: 352, outerY: 388, h: 30, pad: 8, xSize: 22, xGap: 6 };
 
 // The squad screen's labels (names, title, dock buttons; session 48, user's pick): CAPITALS in the small font at 2x
 // (crisp: its 8px grid doubled), so they match the small text. BEGIN DESCENT stays Ironslab.
@@ -78,7 +78,12 @@ export const squadGrid = {
     // The starting heroes first (Knight, Rogue, Archer: unlocks.json start), then the others in heroes.json order
     // (user: Berserker next to Archer, not next to Knight).
     const order = [...unlocks.start, ...heroDefs.map((h) => h.id).filter((id) => !unlocks.start.includes(id))];
-    return { ids: order, hidden: 0 }; // every hero has a tile (session 70); a locked one is a dim '?' tile
+    // the heroes you own + ONE '?' tile for the next one to unlock: the row grows as you unlock (user, session 70:
+    // 'start with four and expand, not all 10 slots all the time')
+    const open = order.filter((id) => this.unlocked(id));
+    const locked = heroDefs.length - open.length;
+    const next = nextUnlock(heroDefs, this.progress, unlocks);
+    return { ids: next ? [...open, next] : open, hidden: locked - (next ? 1 : 0) };
   },
 
   // The tile layout: { w, h, gap, rowGap, cols, scale }.
@@ -97,7 +102,7 @@ export const squadGrid = {
     const perRow = Math.min(ids.length, M.cols), rows = Math.ceil(ids.length / perRow);
     const rowW = perRow * M.w + (perRow - 1) * M.gap, areaH = rows * M.h + (rows - 1) * M.rowGap;
     this.gridMax = Math.max(0, rowW - viewW); // how far the row can scroll
-    const top = G.top;
+    const top = G.top + Math.round((2 * M.h + M.rowGap - areaH) / 2); // one row sits in the middle of the room two rows take
     this.gridTopY = top;
     const x0 = this.gridMax ? G.side : Math.round((GAME_WIDTH - rowW) / 2);
     const box = (this.gridBox = this.add.container(0, 0).setDepth(D.ui));
@@ -244,7 +249,7 @@ export const squadGrid = {
   buildLabels() {
     const out = [];
     this.labels = SQUAD_VIEW.slots.map((s, i) => {
-      const big = uiText(this, 0, 0, '', 'normal', UI.text, { stroke: '#0b0f20', strokeThickness: 4 }).setOrigin(0.5).setDepth(D.ui + 1);
+      const big = squadLabel(this, 0, 0, '', UI.goldTheme.title).setOrigin(0.5).setDepth(D.ui + 1);
       const g = this.add.graphics().setDepth(D.ui);
       const hit = this.add.zone(0, 0, 10, 10).setInteractive().setDepth(D.ui + 1);
       const L = { big, g, hit, pressed: false };
@@ -272,15 +277,16 @@ export const squadGrid = {
     L.g.clear();
     L.big.setVisible(show);
     if (!show) { L.hit.setPosition(-50, -50); return; }
-    const sink = L.pressed ? UI.press.sinkPx : 0, edge = SQUAD_VIEW.edge, T = UI.goldTheme;
+    const ink = Number('0x' + buttonTextColor().slice(1)), sink = L.pressed ? UI.press.sinkPx : 0, edge = SQUAD_VIEW.edge;
     L.big.setText(heroDefs.find((h) => h.id === id).name.toUpperCase());
-    const y = i === 1 ? N.middleY : N.outerY, xs = N.xSize, w = Math.ceil(L.big.width);
-    const left = clamp(s.x - w / 2, edge, GAME_WIDTH - edge - w - N.xGap - xs), cx = Math.round(left + w / 2);
-    L.big.setPosition(cx, y);
-    L.g.fillStyle(T.outline, 1).fillRect(cx - N.lineW / 2 - 2, y + N.lineY - 2, N.lineW + 4, 6).fillStyle(T.stud, 1).fillRect(cx - N.lineW / 2, y + N.lineY, N.lineW, 2); // the short line under the name
-    const bx = Math.round(left + w + N.xGap), by = Math.round(y - xs / 2);
-    drawBox(L.g, bx, by, xs, xs, { pressed: L.pressed });
-    this.drawX(L.g, bx + xs / 2, by + xs / 2 + sink, hexNum(UI.soft));
+    const y = i === 1 ? N.middleY : N.outerY, xs = N.xSize;
+    const w = Math.ceil(L.big.width) + N.xGap + xs + N.pad * 2 - 2;
+    const left = clamp(s.x - w / 2, edge, GAME_WIDTH - edge - w), top = y - N.h / 2;
+    this.drawPlate(L.g, left, top, w, N.h);
+    L.big.setPosition(Math.round(left + N.pad + L.big.width / 2), y);
+    const bx = Math.round(left + w - N.pad - xs + 4), by = Math.round(y - xs / 2);
+    drawFlatButton(L.g, bx, by, xs, xs, { pressed: L.pressed });
+    this.drawX(L.g, bx + xs / 2, by + xs / 2 + sink, ink);
     L.hit.setPosition(bx + xs / 2, by + xs / 2).setSize(xs + 12, xs + 12);
   },
 

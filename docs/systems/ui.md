@@ -378,3 +378,4 @@ bevels its face too). Pressed = the edges swap, the face darkens, and the label 
 user: 'the text also needs to darken'). Disabled / `off` boxes and quiet windows stay flat. Gold (selected) and explicit
 line colours replace the dark outline. Still no lip under a button. Samples: `docs/proposals/skill-fx/ui_button_samples.py`.
 - Square corners everywhere (user, session 70): `UI.oct.cut` is 0, so camp and squad (EXPEDITION, the four plates, badges, hero tiles, BEGIN DESCENT) are square like the rest. Only the fight skill buttons keep cut corners (`SKILL_BTN.cut`).
+- Squad screen (user, session 70): the hero row is back to 'the heroes you own + one ? tile' (it grows as heroes unlock; NOT all 10 tiles), and the names are back on their dark plate with the X button (the plain name + short line was dropped).

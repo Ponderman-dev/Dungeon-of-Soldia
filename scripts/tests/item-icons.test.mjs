@@ -22,8 +22,10 @@ const g = framedIconPixels(icons.excalibur, rar.legendary.frame);
 ok('framed icon is 20x20 with the rarity edge colour', g.length === FRAMED_SIZE && g[0].length === FRAMED_SIZE && g[0][5] === Number(rar.legendary.frame.edge) && g[1][1] === Number(rar.legendary.frame.stud));
 ok('every rarity has a frame', Object.values(rar).every((x) => x.frame && x.frame.edge));
 // The frame's inside is exactly 16x16 (light line on all four sides), so a centred icon has the same gap on every side.
-const inside = g.map((row) => row.filter((c) => c === Number(rar.legendary.frame.fill) || !Object.values(rar.legendary.frame).map(Number).includes(c)).length);
-ok('the frame leaves a 16x16 inside', inside.filter((n) => n === 16).length === 16 && g[10][18] === Number(rar.legendary.frame.hi) && g[18][10] === Number(rar.legendary.frame.hi));
+// Measured on an EMPTY frame: an icon may share a colour with its frame (Excalibur's gold = the legendary edge).
+const bare = framedIconPixels(null, rar.legendary.frame);
+const inside = bare.map((row) => row.filter((c) => c === Number(rar.legendary.frame.fill)).length);
+ok('the frame leaves a 16x16 inside', inside.filter((n) => n === 16).length === 16 && bare[10][18] === Number(rar.legendary.frame.hi) && bare[18][10] === Number(rar.legendary.frame.hi));
 // ICON STYLE v2 (scripts/art/item-icons.mjs): icons built from a letter map are EXACTLY centred, use only the shared
 // palette, and itemIcons.json holds what the script builds (nobody edited a new-style icon by hand).
 const { buildAll, style } = await import('../art/item-icons.mjs');

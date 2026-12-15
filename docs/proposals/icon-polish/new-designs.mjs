@@ -21,6 +21,20 @@ export const NEW = {
   sweeping_strap: ['...dddddd...', '.ddd....ddd.', 'dd........dd', '....cccc....', 'rrrrc..crrrr', 'rurrccccrrur', 'rrrrc..crrrr', '....cccc....'],
   whetstone: ['..........da', '...z.....daf', '..zPz...daf.', '...z...daf..', '......daf...', '.ffffdaffff.', 'fjjjjjjjjjjh', 'fjjjhjjjjhjh', 'fjjjjjjjjjhh', '.hhhhhhhhhh.'],
 };
+// PROPOSALS after the user's fix notes on the full page (round 7), not in the game until OK'd (then move them into NEW + PICKED).
+export const TRY = {
+  bandage_roll: ['..dddddd....', '.dffffffd...', 'dffdjjdffd..', '.dffffffd...', 'adddddddda..', 'adddddfddad.', 'addddfdddadd', 'adddfdddda.d', 'addfddddda.d', '.aaaaaaaa..c'], // 'new look'
+  bone_charm: ['pp........pp', 'ppp.pppp.ppp', '.pppppppppp.', '..pppppppp..', '..pooppoop..', '..pooppoop..', '..pppooppp..', '...pppppp...', '..ppoppopp..', '.ppp....ppp.', 'ppp......ppp', 'pp........pp'], // 'more boney'
+  chill_band: ['...e..e...', '....dd....', '..eeddee..', '....dd....', '..yyyyyy..', '.yyeeeeyy.', 'yye....eyy', 'ye......ey', 'ye......ey', 'yye....eyy', '.yyeeeeyy.', '..yyyyyy..'], // 'the band feels squashed'
+  conquerors_flag: ['c...........', 'gLLLLLLLLLLL', 'gLLcLLcLLcLL', 'gLLcccccccLL', 'gLLcbcccbcLL', 'gLLLLLLLLLLL', 'gLLLLLLLLLLL', 'gxxxxxxxxxxx', 'gxxx.xxx.xxx', 'g.x...x...x.', 'g...........', 'u...........'], // 'messy plus add details'
+  echo_rune: ['.ffffffffff.', 'fjjjjjjjjjjh', 'fjeeeeeeeejh', 'fjejjjjjjejh', 'fjejjddjjejh', 'fjejjddjjejh', 'fjejjjjjjejh', 'fjeeeeeeeejh', 'fjjjjjjjjjjh', '.hhhhhhhhhh.'], // 'low contrast'
+  frost_charm: ['.....99.....', '.e..eeee..e.', '..e..ee..e..', '...e.ee.e...', '.e..eeee..e.', '9eeeeddeeee9', '9eeeeddeeee9', '.e..eeee..e.', '...e.ee.e...', '..e..ee..e..', '.e..eeee..e.', '.....99.....'], // 'more snowflake'
+  frozen_thunderbolt: ['.9999999999.', '9ddIIzzzIIyI', '9dIIzzzIIIyI', '9IIzzzIIIdyI', '9IIzzzzzzIyI', '9IIIIzzzIIyI', '9IIIzzzIdIyI', '9IIzzIIIdIyI', '9IzzIIIdIIyI', '.yyyyyyyyyy.'], // 'need to put ice shine'
+  guardians_banner: ['c...........', 'gvvvvvvvvvvv', 'gvvaaaaaavvv', 'gvvaddaafvvv', 'gvvadaaafvvv', 'gvvaaaaffvvv', 'gvvvaaffvvvv', 'gvvvvafvvvvv', 'gNNNNNNNNNNN', 'gNNN.NNN.NNN', 'g.N...N...N.', 'u...........'], // 'messy'
+  rusty_nails: ['...a....a...', '..a......a..', '.agg....gga.', 'a..gw..gg..a', '....ggwg....', '.....gg.....', '....gggg....', '...gg..gw...', '..wg....gg..', '.gg......gg.', '.g........g.', 'a..........a'], // 'messy'
+  sharpest_blade: ['.......P..ad', '.......P.ad.', '.......Pad..', '.......dd...', 'PPPPdddddPPP', '.....add....', '....ad.P....', '..cad..P....', '..cc...P....', '.nncc..P....', 'nc..........', 'H...........'], // 'longer shine lines, more more long' + 'can look more katana'
+  thousand_cuts: ['.....da.....', 'd....da....d', 'd....da....d', 'da...da...ad', '.d...da...a.', '.da..da..ad.', '..d..da..a..', '..da.da.ad..', '..nkkkkkkn..', '...u.uu.u...', '...u.uu.u...', '...u.uu.u...'], // 'more knives and needlelike'
+};
 export function grid16(body) {
   const w = body[0].length + 2, h = body.length + 2;
   if (body.some((r) => r.length !== w - 2) || w % 2 || h % 2 || w > 14 || h > 14) throw new Error('bad size');
@@ -33,7 +47,7 @@ export function grid16(body) {
 }
 if (process.argv[1] && process.argv[1].endsWith('new-designs.mjs') && process.argv[2]) {
   const trial = {}, letters = {};
-  for (const [id, body] of Object.entries(NEW)) {
+  for (const [id, body] of Object.entries({ ...NEW, ...TRY })) {
     let g; try { g = grid16(body); } catch (e) { throw new Error(id + ': ' + e.message); }
     letters[id] = g;
     const used = [...new Set(g.join('').replace(/\./g, ''))];

@@ -71,7 +71,8 @@ def who():
         out += (f'<div class="gb hr {"sel" if i == 0 else ""} b e eL" {st(16, y, 358, 76, d)}></div><div class="bdg e eP" {st(28, y + 10, 56, 56, d + 1)}>{ic("h" + str(i), 6, 3, 44)}</div>'
                 f'<b class="f20 e eF" {st(98, y + 14, d=d + 1)}>{nm}</b><b class="s8 kd e eF" {st(98 + 15 * len(nm) + 14, y + 24, d=d + 1)}>Lv 1</b><b class="s8 up e eF" {st(98, y + 46, d=d + 1)}>DEF {df} &gt; {df + 35}</b>'
                 + (f'<i class="tick e eP" {st(336, y + 28, 20, 20, d + 2)}></i>' if i == 0 else ''))
-    return out + f'<div class="main b e eU" {st(16, 580, 358, 64, 8)}><i class="glint"></i><b class="f30 c" {st(0, 0, 358, 58)}>GIVE TO KNIGHT</b></div>'
+    # user note: 'no red button, simpler button' -> a plain flat box like the hero rows (cream line), no crimson, no glint
+    return out + f'<div class="gb give b c f20 e eF" {st(16, 578, 358, 48, 8)}><span>GIVE TO KNIGHT</span></div>'
 def card(i, n, d, inner, top, h): return f'<section class="opt" data-group="who" data-id="{i}"><div class="ttl"><span class="ltr">{i}</span><span class="nm">{n}</span></div><p>{d}</p>{phone(inner, top, h)}<div class="row"><button class="btn rp" type="button">PLAY AGAIN</button><button class="btn pk" type="button" aria-pressed="false" hidden>PICK</button></div></section>'
 body = ('<section class="win"><h2>REWARD: THE TWO STEPS</h2><p>Your pick (three cards), then the step after it: who gets the item. Tap a card, pick the hero, then GIVE. That is how the game works today; only the look is new.</p><div class="grid">'
         + card('1', 'Choose a reward', 'Your pick: three cards with the rarity band on top.', cards(), 110, 630)

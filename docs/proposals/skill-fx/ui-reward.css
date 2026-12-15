@@ -15,3 +15,4 @@
 .up { color: #5fe36a; }
 .tick { position: absolute; box-sizing: border-box; border: solid #f4e6c4; border-width: 0 4px 4px 0; transform: rotate(45deg) scale(.6, 1); }
 .L1.vB .hr + .bdg { animation: none; }
+.L1 .gb.give { border-color: #f4e6c4; background: #24305a; } .gb.give:active { transform: translateY(2px); filter: brightness(1.2); }

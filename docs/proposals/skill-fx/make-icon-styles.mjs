@@ -9,7 +9,9 @@
 //   - shapes: straight sides, square corners, 45 degree cuts (round 3 was 'way clearer but still roundish',
 //     shapes and shading both; this is round 4, db `iconStyle4`).
 // The frame shown for NEW has its light line on all 4 sides (inside exactly 16x16).
-// Round 9 (now): user's phone screenshots: 'shading feels like missing a pixel or an extra pixel'. Shadow + edge are now
+// Round 10 (now): 'try change to black outline': row K = the same drawings with the edge in the game's outline colour,
+// row E = the colour edge, to compare. db `iconStyle10`: pick 'K' | 'E'.
+// Round 9: user's phone screenshots: 'shading feels like missing a pixel or an extra pixel'. Shadow + edge are now
 // exact 1-pixel rules (see pixels()), highlights are one small straight mark. db `iconStyle9`.
 // Round 8: 'heart and coin look weird and messy, prioritise neat and tidy': clean heart (no clasp), clean coin
 // (symmetric flat clover, thin shadow), and the colour edge is ADDED BY ONE RULE (never hand drawn). db `iconStyle8`.
@@ -69,7 +71,7 @@ function facesAway(at, x, y) {
   const len = Math.hypot(nx, ny);
   return len > 0 && (nx + ny) / (len * Math.SQRT2) > 0.5;
 }
-function pixels(m0) {
+function pixels(m0, black) {
   const at = (x, y) => (m0[y] && m0[y][x] && m0[y][x] !== '.' ? m0[y][x] : null);
   const px = [];
   for (let y = -1; y <= 16; y++) for (let x = -1; x <= 16; x++) {
@@ -81,7 +83,7 @@ function pixels(m0) {
     const near = {};
     for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = at(x + a, y + b); if (n && deepOf(n)) near[deepOf(n)] = (near[deepOf(n)] || 0) + 1; }
     const top = Object.entries(near).sort((p, q) => q[1] - p[1])[0];
-    if (top) px.push([x, y, top[0]]);
+    if (top) px.push([x, y, black ? '1a1020' : top[0]]); // 1a1020 = the game's outline colour (pixelArt.js OUTLINE)
   }
   const xs = px.map((p) => p[0]), ys = px.map((p) => p[1]); // balance: exactly centred, or the build stops
   const sx = 15 - Math.min(...xs) - Math.max(...xs), sy = 15 - Math.min(...ys) - Math.max(...ys);
@@ -90,12 +92,15 @@ function pixels(m0) {
   return px.map(([x, y, c]) => [x + sx / 2, y + sy / 2, c]);
 }
 for (const id of ids) if (NEW[id].length !== 16 || NEW[id].some((r) => r.length !== 16)) throw new Error('bad size ' + id);
-const tryPixels = (id) => { try { return pixels(NEW[id]); } catch (e) { console.error(id + ': ' + e.message); process.exitCode = 1; return []; } };
+const tryPixels = (id, black) => { try { return pixels(NEW[id], black); } catch (e) { console.error(id + ': ' + e.message); process.exitCode = 1; return []; } };
 const data = {
   frames: Object.fromEntries(Object.entries(rarities).map(([k, v]) => [k, v.frame])),
-  icons: ids.map((id) => ({ id, name: items[id].name, rarity: items[id].rarity, today: today[id], E: tryPixels(id, true) })),
+  icons: ids.map((id) => ({ id, name: items[id].name, rarity: items[id].rarity, today: today[id], K: tryPixels(id, true), E: tryPixels(id, false) })),
 };
-const STYLES = [['E', 'NEW', 'Balanced versions of the old icons, each with a thin dark edge in its own colour.']];
+const STYLES = [
+  ['K', '1: BLACK OUTLINE', 'The same drawings with the game\'s usual dark outline (the one the old icons and the characters have).'],
+  ['E', '2: COLOUR EDGE', 'The same drawings with the edge in each part\'s own dark colour (round 9).'],
+];
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Soldia item icons: style trial</title>
@@ -120,12 +125,11 @@ const html = `<!DOCTYPE html>
   .status, .saved { font-size: 13px; color: #9aa3c0; min-height: 18px; margin: 4px 0 0; } .ok { color: #5fe36a; } .bad { color: #f25a4a; }
 </style></head><body><main>
 <h1>Item icons: style trial</h1>
-<p class="lead">Round 9. You were right: the shading had a missing pixel here and an extra one there. That came from placing shadows by hand. Changed:</p>
+<p class="lead">Round 10. You asked to try a black outline. Both rows are the same drawings; only the edge colour differs:</p>
 <ul class="lead">
-<li><b>Shadow:</b> now placed by one exact rule. It is always one pixel thick and follows the right side and the underside of the shape, with no jumps.</li>
-<li><b>Edge:</b> also one exact rule. Always one pixel thick, with no doubled corners.</li>
-<li><b>Highlight:</b> one small straight mark per icon (no crooked L-shapes).</li>
-<li><b>Kept:</b> the drawings themselves, exact centring, one colour set.</li>
+<li><b>1: Black outline</b> uses the same dark outline colour as the old icons and the characters in the fight.</li>
+<li><b>2: Colour edge</b> is round 9, for comparison.</li>
+<li>Everything else is unchanged: one-pixel edge and shadow placed by rule, exact centring, one colour set.</li>
 </ul>
 <p class="status" id="status" aria-live="polite">Connecting…</p>
 <h2 style="color:#9aa3c0">TODAY</h2>
@@ -136,7 +140,7 @@ const html = `<!DOCTYPE html>
 </main>
 <script>
 const DATA = ${JSON.stringify(data)}, STYLES = ${JSON.stringify(STYLES)};
-const COL = 'iconStyle9', KEY = 'soldia-icon-style9';
+const COL = 'iconStyle10', KEY = 'soldia-icon-style10';
 let pick = '', note = '', db = null;
 function local(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(KEY) || 'null'); localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { return null; } }
 function frame(f, even) {
@@ -170,7 +174,7 @@ for (const [k, title, text] of STYLES) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.addEventListener('click', () => setPick(k)); box.appendChild(b); btn[k] = b;
 }
 const ta = document.getElementById('general'), saved = document.getElementById('saved'), st = document.getElementById('status');
-function render() { for (const k in btn) { btn[k].className = 'pick' + (pick === k ? ' on' : ''); btn[k].textContent = pick === k ? 'YES, REDO ALL LIKE THIS (picked)' : 'YES, REDO ALL LIKE THIS'; btn[k].setAttribute('aria-pressed', String(pick === k)); } if (document.activeElement !== ta) ta.value = note; }
+function render() { for (const k in btn) { btn[k].className = 'pick' + (pick === k ? ' on' : ''); btn[k].textContent = pick === k ? 'PICKED' : 'I PICK THIS ONE'; btn[k].setAttribute('aria-pressed', String(pick === k)); } if (document.activeElement !== ta) ta.value = note; }
 const keep = () => local({ pick, note });
 async function put(id, value, el) {
   keep();

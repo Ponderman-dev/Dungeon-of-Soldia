@@ -270,7 +270,7 @@ export const hudMethods = {
   drawSkillButton(b, slot, element, ready, alive, off, pop) {
     const C = SKILL_COLORS[slot.kind], K = SKILL_BTN, a = alive ? 1 : 0.5, g = b.g.clear(), c = b.cover.clear();
     const face = [b.x + 2, b.y + 2 + off, SKILL_W - 4, K.faceH];
-    drawOct(g, b.x, b.y + off, SKILL_W, SKILL_H - off, element ?? C.edge, null, { alpha: a });
+    drawOct(g, b.x, b.y + off, SKILL_W, SKILL_H - off, element ?? C.edge, null, { cut: K.cut, alpha: a }); // the skill buttons keep their cut corners
     drawOct(g, ...face, C.face, null, { cut: 4, alpha: a });
     this.drawPageMarks(g, { x: b.x, y: b.y + off }, slot, alive);
     if (!ready) drawOct(c, ...face, K.cover, null, { cut: 4, alpha: K.coverAlpha });

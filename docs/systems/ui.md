@@ -377,3 +377,4 @@ Every box, window and button is a RAISED TILE: a dark outline, a light edge on t
 bevels its face too). Pressed = the edges swap, the face darkens, and the label drops AND darkens (`UI.press.textAlpha`,
 user: 'the text also needs to darken'). Disabled / `off` boxes and quiet windows stay flat. Gold (selected) and explicit
 line colours replace the dark outline. Still no lip under a button. Samples: `docs/proposals/skill-fx/ui_button_samples.py`.
+- Square corners everywhere (user, session 70): `UI.oct.cut` is 0, so camp and squad (EXPEDITION, the four plates, badges, hero tiles, BEGIN DESCENT) are square like the rest. Only the fight skill buttons keep cut corners (`SKILL_BTN.cut`).

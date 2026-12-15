@@ -48,7 +48,7 @@ export const SKILL_H = 54;
 // else. Recharging = the face dimmed evenly (cover) + the seconds; ready again = a white flash and the icon pops (pop x
 // its size) for readyMs. Entrance (BattleScene.showSlots): the panel, then the buttons one by one (stepMs apart, rising
 // risePx), then the bars and names.
-export const SKILL_BTN = { faceH: 44, pressPx: 4, pressMs: 120, cover: 0x0d1226, coverAlpha: 0.7, readyMs: 420, pop: 1.3, panelMs: 200, stepMs: 60, risePx: 14, riseMs: 240 };
+export const SKILL_BTN = { cut: 6, faceH: 44, pressPx: 4, pressMs: 120, cover: 0x0d1226, coverAlpha: 0.7, readyMs: 420, pop: 1.3, panelMs: 200, stepMs: 60, risePx: 14, riseMs: 240 };
 // Under the two skill squares of each hero (session 44, user picked 'L': today's layout, bigger squares, health under
 // them): a thin health line as wide as both squares, a label row (passive icon, name, health number), one row of items.
 // panelY = the top of the plain navy panel all of it sits on (session 70).

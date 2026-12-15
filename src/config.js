@@ -65,7 +65,7 @@ export const UI = {
     band: 0x46507a, bandLight: 0x5a658f, bandDark: 0x2a3050, bandP: 0x46507a, bandLightP: 0x5a658f, bandDarkP: 0x2a3050,
   },
   // EIGHT-SIDED badges and tiles (uiKit drawOct): how far the corners are cut (px, in 2px steps) and the line's width.
-  oct: { cut: 6, line: 2 },
+  oct: { cut: 0, line: 2 }, // cut 0 = square corners (user, session 70: camp + squad had cut corners, the rest of the game square: all square now)
   // How a menu page (Glossary, Heroes, Leaders, Shop, Settings, Profile) comes and goes (uiKit pageEnter / pageLeave):
   // it slides in over the screen behind and back out the same side, motion.normal both ways (user, session 41: 'slides
   // from the side instead of appearing', then 'variationize, not all from one side'). from = the side each page comes

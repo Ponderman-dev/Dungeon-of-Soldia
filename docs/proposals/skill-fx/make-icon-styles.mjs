@@ -9,7 +9,9 @@
 //   - shapes: straight sides, square corners, 45 degree cuts (round 3 was 'way clearer but still roundish',
 //     shapes and shading both; this is round 4, db `iconStyle4`).
 // The frame shown for NEW has its light line on all 4 sides (inside exactly 16x16).
-// Round 7 (now): the user picked the COLOUR EDGE row of round 6 ('colour edge is good, make some slimmer, bomb and
+// Round 8 (now): 'heart and coin look weird and messy, prioritise neat and tidy': clean heart (no clasp), clean coin
+// (symmetric flat clover, thin shadow), and the colour edge is ADDED BY ONE RULE (never hand drawn). db `iconStyle8`.
+// Round 7: the user picked the COLOUR EDGE row of round 6 ('colour edge is good, make some slimmer, bomb and
 // coin real circles'): only row E is shown, coin + bomb are true circles, heart / vest / skull narrower. db `iconStyle7`.
 // Round 6: 'still not it; draw everything differently, like another version / variation of the old icons, but
 // balanced'. Each old icon redrawn with its own subject, 14x14 incl. an edge ring; rows: P = no outline, E = colour edge.
@@ -40,34 +42,36 @@ const PAL = {
 };
 const DEEP = [['Ssz', '444c66'], ['Ggj', '7a4a12'], ['Wwv', '482a14'], ['Llm', '573821'], ['Rre', '6a1424'], ['Nnb', '1a5a2e'], ['CcxX', '1d4f78'], ['Kkq', '2e3348'], ['YA', '7e2f10']];
 const deepOf = (ch) => (DEEP.find(([set]) => set.includes(ch)) || [])[1];
-const NEW = { // round 7: each old icon's own subject, redrawn balanced, with its edge ring ('#')
-  sharp_edge: ['................', '............##..', '...........#sz#.', '..........#sSz#.', '.........#sSz#..', '........#sSz#...', '.......#sSz#....', '......#sSz#.....', '...#.#sSz#......', '..#G#sSz#.......', '..#ggsz#........', '...#gj#.........', '..#wvgj#........', '.#wv##j#........', '.###..#.........', '................'],
-  heart_charm: ['................', '......####......', '....###Gg###....', '...#rr#gj#rr#...', '..#rRrr##rrre#..', '..#rRrrrrrrre#..', '..#rrrrrrrrre#..', '..#rrrrrrrrre#..', '..#rrrrrrrree#..', '...#rrrrrree#...', '...#rrrrrree#...', '....#rrrree#....', '.....#rree#.....', '......#ee#......', '.......##.......', '................'],
-  lucky_coin: ['................', '.....######.....', '....##GGgg##....', '...#GGgggggg#...', '..#Gggggggggg#..', '..#gggnggnggj#..', '.#gggnnnnnnggj#.', '.#ggggnnnbgggj#.', '.#ggggnnbbgggj#.', '.#gggnnnnbbgjj#.', '..#gggnggbgjj#..', '..#gggggggjjj#..', '...#ggggjjjj#...', '....##jjjj##....', '.....######.....', '................'],
-  padded_vest: ['................', '...##......##...', '..#Ll#....#lm#..', '..#Lll#..#llm#..', '..#llll##lllm#..', '..#lllllllllm#..', '..#lvllllllvm#..', '..#lllllllllm#..', '..#lvllllllvm#..', '..#lllllllllm#..', '..#lvllGgllvm#..', '..#llllgjlllm#..', '..#lllllllllm#..', '..#mmmmmmmmmm#..', '...##########...', '................'],
-  fire_bombs: ['................', '..........##....', '........##YA#...', '......##wwY#....', '....##kKKk##....', '...##KKkkkk##...', '...#kKkkkkkk#...', '..#kkkkkkkkkq#..', '..#kkkkkkkkkq#..', '..#kkkkkkkkkq#..', '..#kkkkkkkkqq#..', '...#kkkkkkqq#...', '...##kkqqqq##...', '....##qqqq##....', '......####......', '................'],
-  ice_curse: ['................', '.....######.....', '....#CCcccc#....', '...#cCcccccx#...', '...#cccccccx#...', '...#cccccccx#...', '...#cXXccXXx#...', '...#cXXccXXx#...', '...#cccXXccx#...', '...##cccccx##...', '....#cXccXx#....', '....#cXccXx#....', '....#x####x#....', '....#x#..#x#....', '.....#....#.....', '................'],
+const NEW = { // round 7: each old icon's own subject, redrawn balanced, the edge ring is added by the script
+  sharp_edge: ['................', '................', '............sz..', '...........sSz..', '..........sSz...', '.........sSz....', '........sSz.....', '.......sSz......', '......sSz.......', '...G.sSz........', '...ggsz.........', '....gj..........', '...wvgj.........', '..wv..j.........', '................', '................'],
+  heart_charm: ['................', '................', '................', '...rrr....rrr...', '..rRRrr..rrrrr..', '..rRrrrrrrrrrr..', '..rrrrrrrrrrre..', '..rrrrrrrrrrre..', '...rrrrrrrree...', '....rrrrrree....', '.....rrrree.....', '......rree......', '.......ee.......', '................', '................', '................'],
+  lucky_coin: ['................', '................', '......GGgg......', '....Gggggggg....', '...Gggggggggg...', '...ggnnggnngg...', '..gggnnnnnnggj..', '..ggggnnnngggj..', '..ggggnnnngggj..', '..gggnnnnnnggj..', '...ggnnggnngj...', '...ggggggggjj...', '....ggggjjjj....', '......jjjj......', '................', '................'],
+  padded_vest: ['................', '................', '...Ll......lm...', '...Lll....llm...', '...llll..lllm...', '...lllllllllm...', '...lvllllllvm...', '...lllllllllm...', '...lvllllllvm...', '...lllllllllm...', '...lvllGgllvm...', '...llllgjlllm...', '...lllllllllm...', '...mmmmmmmmmm...', '................', '................'],
+  fire_bombs: ['................', '................', '..........YA....', '........wwY.....', '......kKKk......', '.....KKkkkk.....', '....kKkkkkkk....', '...kkkkkkkkkq...', '...kkkkkkkkkq...', '...kkkkkkkkkq...', '...kkkkkkkkqq...', '....kkkkkkqq....', '.....kkqqqq.....', '......qqqq......', '................', '................'],
+  ice_curse: ['................', '................', '.....CCcccc.....', '....cCcccccx....', '....cccccccx....', '....cccccccx....', '....cXXccXXx....', '....cXXccXXx....', '....cccXXccx....', '.....cccccx.....', '.....cXccXx.....', '.....cXccXx.....', '.....x....x.....', '.....x....x.....', '................', '................'],
 };
 const ids = Object.keys(NEW);
-function pixels(m, edge) {
-  const at = (x, y) => (m[y] && m[y][x] && m[y][x] !== '.' && m[y][x] !== '#' ? m[y][x] : null);
+function pixels(m0) {
+  // The edge ring is not drawn by hand: every empty pixel that touches the drawing (corners count too) gets
+  // the DEEP tone of the part it touches most. One rule = the same tidy edge on every icon.
+  const at = (x, y) => (m0[y] && m0[y][x] && m0[y][x] !== '.' ? m0[y][x] : null);
   const px = [];
-  m.forEach((r, y) => [...r].forEach((ch, x) => {
-    if (ch === '.') return;
-    if (ch !== '#') { if (!PAL[ch]) throw new Error('no colour ' + ch); px.push([x, y, PAL[ch]]); return; }
-    if (!edge) return;
-    const near = {}; // the part this edge pixel touches most
+  for (let y = -1; y <= 16; y++) for (let x = -1; x <= 16; x++) {
+    const ch = at(x, y);
+    if (ch) { if (!PAL[ch]) throw new Error('no colour ' + ch); px.push([x, y, PAL[ch]]); continue; }
+    const near = {};
     for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const n = at(x + a, y + b); if (n && deepOf(n)) near[deepOf(n)] = (near[deepOf(n)] || 0) + (a && b ? 1 : 2); }
     const top = Object.entries(near).sort((p, q) => q[1] - p[1])[0];
     if (top) px.push([x, y, top[0]]);
-  }));
+  }
   const xs = px.map((p) => p[0]), ys = px.map((p) => p[1]); // balance: exactly centred, or the build stops
   const sx = 15 - Math.min(...xs) - Math.max(...xs), sy = 15 - Math.min(...ys) - Math.max(...ys);
-  if (sx % 2 || sy % 2) throw new Error(`cannot centre (odd size): ${sx} ${sy} edge=${edge} x ${Math.min(...xs)}..${Math.max(...xs)} y ${Math.min(...ys)}..${Math.max(...ys)}`);
+  if (sx % 2 || sy % 2) throw new Error(`cannot centre (odd size): x ${Math.min(...xs)}..${Math.max(...xs)} y ${Math.min(...ys)}..${Math.max(...ys)}`);
+  if (Math.max(...xs) - Math.min(...xs) > 15 || Math.max(...ys) - Math.min(...ys) > 15) throw new Error('too big');
   return px.map(([x, y, c]) => [x + sx / 2, y + sy / 2, c]);
 }
 for (const id of ids) if (NEW[id].length !== 16 || NEW[id].some((r) => r.length !== 16)) throw new Error('bad size ' + id);
-const tryPixels = (id, edge) => { try { return pixels(NEW[id], edge); } catch (e) { console.error(id + ': ' + e.message); process.exitCode = 1; return []; } };
+const tryPixels = (id) => { try { return pixels(NEW[id]); } catch (e) { console.error(id + ': ' + e.message); process.exitCode = 1; return []; } };
 const data = {
   frames: Object.fromEntries(Object.entries(rarities).map(([k, v]) => [k, v.frame])),
   icons: ids.map((id) => ({ id, name: items[id].name, rarity: items[id].rarity, today: today[id], E: tryPixels(id, true) })),
@@ -97,11 +101,12 @@ const html = `<!DOCTYPE html>
   .status, .saved { font-size: 13px; color: #9aa3c0; min-height: 18px; margin: 4px 0 0; } .ok { color: #5fe36a; } .bad { color: #f25a4a; }
 </style></head><body><main>
 <h1>Item icons: style trial</h1>
-<p class="lead">Round 7. You said the colour edge is good, some should be slimmer, and the bomb and the coin should be real circles. Changed:</p>
+<p class="lead">Round 8. You said the heart and the coin looked weird and messy, and that neat and tidy must come first. Changed:</p>
 <ul class="lead">
-<li><b>Coin and bomb:</b> now true circles (before they had flat sides, like an octagon).</li>
-<li><b>Slimmer:</b> the heart, the vest and the skull are narrower. The sword was already slim, so it is unchanged.</li>
-<li><b>Kept:</b> the colour edge (a thin dark edge in each part's own colour, never black), exact centring, one colour set, the same amount of shading on every icon.</li>
+<li><b>Heart:</b> a plain, clean heart. The gold clasp on top was what made it lumpy, so it is gone.</li>
+<li><b>Coin:</b> a clean round coin with a tidy, symmetric clover in flat green, and only a thin shadow.</li>
+<li><b>Tidy edge on every icon:</b> the colour edge is no longer drawn by hand. One rule adds it, one pixel thick, the same way on all of them.</li>
+<li><b>Kept:</b> exact centring, one colour set, the same amount of shading on every icon, round bomb, slimmer vest and skull.</li>
 </ul>
 <p class="status" id="status" aria-live="polite">Connecting…</p>
 <h2 style="color:#9aa3c0">TODAY</h2>
@@ -112,7 +117,7 @@ const html = `<!DOCTYPE html>
 </main>
 <script>
 const DATA = ${JSON.stringify(data)}, STYLES = ${JSON.stringify(STYLES)};
-const COL = 'iconStyle7', KEY = 'soldia-icon-style7';
+const COL = 'iconStyle8', KEY = 'soldia-icon-style8';
 let pick = '', note = '', db = null;
 function local(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(KEY) || 'null'); localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { return null; } }
 function frame(f, even) {

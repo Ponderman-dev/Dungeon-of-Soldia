@@ -29,7 +29,7 @@ recolour('frozen_thunderbolt','7fd8ff','3b8ee0'); // deeper blue ice behind the 
 // drop unused palette letters
 const used=new Set(Object.values(J.icons).flatMap(g=>g.flatMap(r=>[...r])));for(const k of Object.keys(J.palette))if(!used.has(k))delete J.palette[k];
 // NEW drawings the user marked OK on the review page (round 4) replace the polished old drawing
-const PICKED=['executioners_axe','feather_boots','shield_totem','excalibur','emergency_buckler','gargoyle_idol','life_crystal','provokers_horn','quick_gloves','second_wind_flask','sharpest_blade','spirit_axe','sweeping_strap','whetstone'];
+const PICKED=['bone_charm','chill_band','conquerors_flag','echo_rune','frost_charm','frozen_thunderbolt','guardians_banner','rusty_nails','thousand_cuts','executioners_axe','feather_boots','shield_totem','excalibur','emergency_buckler','gargoyle_idol','life_crystal','provokers_horn','quick_gloves','second_wind_flask','sharpest_blade','spirit_axe','sweeping_strap','whetstone'];
 for(const id of PICKED)J.icons[id]=grid16(NEW[id]);
 st.polishPalette={_about:"letter -> colour for the `polished` icons (the OLD colours, near-identical ones merged). 'o' = the outline. Its own letters, not the style v2 `palette`.",...J.palette};
 st.polished={_about:"OLD icons, polished (session 72, the user's pick over style v2): the same drawing as a FULL 16x16 letter map (outline and shading typed, nothing added by rule), exactly centred. First pass by docs/proposals/icon-polish/auto-polish.mjs, then fixed by hand here.",...J.icons};

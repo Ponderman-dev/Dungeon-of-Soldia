@@ -145,7 +145,7 @@ export const walkMethods = {
         old.front.destroy();
         if (this.dungeon.bosses && this.dungeon.bosses[this.floor - 1]) pruneTextures(this.game); // past a boss: unused part pictures go (textureCache.js)
         this.layer = next;
-        this.floorText.setText(`Floor ${this.floor}`);
+        this.floorText.setText(`FLOOR ${this.floor}`);
         done();
       },
     });

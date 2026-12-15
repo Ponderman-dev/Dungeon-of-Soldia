@@ -231,9 +231,8 @@ export const hexNum = (css) => Number('0x' + css.slice(1)); // '#f4e6c4' -> 0xf4
 export function drawRarityFrame(g, x, y, w, h, R, { lit = false } = {}) {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
   const F = R.frame, num = (c) => Number(c);
-  if (UI.goldTheme.square) { // the Dusk look: square, a line in the rarity colour (rarities.json frame.line px: epic + legendary thicker), flat body, no studs
-    const L = F.line || 2;
-    g.fillStyle(num(lit ? F.hi : F.edge), 1).fillRect(x, y, w, h).fillStyle(num(F.fill), 1).fillRect(x + L, y + L, w - 2 * L, h - 2 * L);
+  if (UI.goldTheme.square) { // the navy look: a thin line in the rarity colour round a navy box (lit = the tapped card)
+    g.fillStyle(num(lit ? F.hi : F.edge), 1).fillRect(x, y, w, h).fillStyle(lit ? UI.goldTheme.pressedFill : UI.goldTheme.fill, 1).fillRect(x + 2, y + 2, w - 4, h - 4);
     return g;
   }
   const block = (i, c, t = 0) => {
@@ -249,6 +248,14 @@ export function drawRarityFrame(g, x, y, w, h, R, { lit = false } = {}) {
   const stud = num(F.stud || F.hi);
   g.fillStyle(stud, 1);
   for (const [cx, cy] of [[x + 2, y + 2], [x + w - 6, y + 2], [x + 2, y + h - 6], [x + w - 6, y + h - 6]]) g.fillRect(cx, cy, 4, 4);
+  return g;
+}
+
+// A REWARD CARD (session 70, mock-up make-ui-reward.py): drawRarityFrame + a solid band in the rarity's band colour
+// across its top, bandH tall (the item's name and rarity word go on it). Returns g.
+export function drawBandCard(g, x, y, w, h, R, bandH, { lit = false } = {}) {
+  drawRarityFrame(g, x, y, w, h, R, { lit });
+  g.fillStyle(Number(R.frame.band || R.frame.edge), 1).fillRect(Math.round(x) + 2, Math.round(y) + 2, Math.round(w) - 4, bandH - 2);
   return g;
 }
 
@@ -453,6 +460,14 @@ export function backdropStrip(scene, h) {
   if (UI.dither) out.push(scene.add.tileSprite(0, 0, scene.scale.width, h, ditherKey(scene)).setOrigin(0));
   return out;
 }
+// A MENU PAGE's back box ('< CAMP' / '< BACK'; session 70, menu look 2): a plain flat box with small text, B = { x, y,
+// w, h }. Returns its parts [graphics, text, tap zone] (add them to the page, mark them with markBar).
+export function backBox(scene, B, label, onBack) {
+  return [drawBox(scene.add.graphics(), B.x, B.y, B.w, B.h), uiText(scene, B.x + B.w / 2, B.y + B.h / 2, label, 'small').setOrigin(0.5),
+    scene.add.zone(B.x - 4, B.y - 4, B.w + 8, B.h + 8).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(onBack)];
+}
+// Where a menu page's big title sits when it shares the back box's row (look 2): the middle of the room right of it.
+export const titleX = (B, W) => Math.round((B.x + B.w + 12 + W - B.x) / 2);
 // A title strip across the top of a panel h px tall, `i` px inside the panel's left/top edge.
 export function drawStrip(g, x, y, w, h) {
   const T = UI.goldTheme;

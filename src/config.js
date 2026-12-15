@@ -13,10 +13,11 @@ export const SHOOT_MOTION = { kick: 30, lean: 2, up: 70, back: 170 };
 // `raise` degrees, holds it `hold` ms, then lowers it; she glows `glow` colour for `glowMs`.
 export const BLESS_MOTION = { lift: 6, raise: 70, up: 120, hold: 220, down: 200, glow: 0xfff2a0, glowMs: 160 };
 
-// Skill squares: attack skills are red, support skills are green (fill when ready / not ready).
+// Skill buttons: attack skills are red, support skills are green. face = the bright button face, edge = its darker
+// rim and raised side (hud.js); ready = the same bright colour for cast bars and labels; idle = not ready.
 export const SKILL_COLORS = {
-  attack: { ready: 0xb8402a, idle: 0x47201b },
-  support: { ready: 0x2f9a55, idle: 0x1b3d27 },
+  attack: { ready: 0xc8525e, idle: 0x47201b, face: 0xc8525e, edge: 0x8a2c38 },
+  support: { ready: 0x52a892, idle: 0x1b3d27, face: 0x52a892, edge: 0x24685a },
 };
 
 // The interface look (user's pick, session 6: "Classic RPG Window"): black windows with a white 2px line and stepped

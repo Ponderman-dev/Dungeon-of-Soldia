@@ -11,7 +11,7 @@
   "heroFrame": {
     "label": "HERO",
     "color": "0xe0405a",
-    "frame": { "edge": "0xe0405a", "fill": "0x3a1220", "hi": "0xff9aa8", "stud": "0xf2b632" }
+    "frame": { "edge": "0xe0405a", "band": "0x8f2438", "fill": "0x3a1220", "hi": "0xff9aa8", "stud": "0xf2b632" }
   },
   "specials": {
     "golden": { "legendary": 0.2, "hero": 0.05 }

@@ -35,21 +35,22 @@
     "alchemist": "Every bottle is an experiment, and every experiment explodes. He was banned from three towns, two guilds and one very angry bridge. The dungeon is the only lab with no neighbours to complain and endless strange ingredients to try. He calls the monsters 'test subjects'. Down here, the explosions are a feature."
   },
   "layout": {
-    "side": 24,
+    "side": 16,
     "pad": 16,
     "back": {
-      "x": 24,
-      "y": 16,
-      "w": 96,
-      "h": 44
+      "x": 16,
+      "y": 14,
+      "w": 76,
+      "h": 34
     },
-    "titleY": 76,
+    "titleY": 16,
     "list": {
-      "y": 124,
-      "h": 120,
-      "gap": 12,
+      "y": 66,
+      "h": 108,
+      "gap": 10,
       "heroScale": 3,
-      "barH": 6
+      "barH": 6,
+      "barW": 120
     },
     "card": {
       "y": 72,

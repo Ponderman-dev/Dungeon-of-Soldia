@@ -34,7 +34,7 @@
   "layout": {
     "side": 24,
     "pad": 16,
-    "back": { "x": 24, "y": 16, "w": 96, "h": 44 },
+    "back": { "x": 24, "y": 20, "w": 76, "h": 34 },
     "titleY": 76,
     "card": { "y": 124, "h": 180, "bannerH": 120, "artW": 112, "artH": 40, "heroX": 72, "heroScale": 4, "nameX": 136, "edit": { "w": 64, "h": 30 }, "change": { "w": 92, "h": 28 } },
     "tabs": { "y": 340, "h": 44, "gap": 12 },

@@ -449,7 +449,7 @@ export const eventsMethods = {
         this.syncBar(v);
         v.ch.die(); // death clip if it has one, then it stops moving
         this.heroFell(v);
-        v.skillButtons.forEach((b) => [b.g, b.code, b.cd].forEach((o) => o.setAlpha(0)));
+        v.skillButtons.forEach((b) => b.parts.forEach((o) => o.setAlpha(0)));
         if (v.passiveIcon) v.passiveIcon.setAlpha(0);
         v.dockParts.forEach((o) => o.setAlpha(SLOT_HUD.fallenAlpha));
         v.bg.setAlpha(0.4);

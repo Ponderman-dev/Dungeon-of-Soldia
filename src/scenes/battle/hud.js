@@ -2,7 +2,7 @@
 // The fight HUD: hero slots and skill squares, health bars, status chips, cast bars, the pause / speed buttons, the boss bar (docs/systems/ui.md).
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, CHAR_SCALE, SKILL_COLORS, UI } from '../../config.js';
-import { drawWindow, uiText, uiStyle } from '../../entities/uiKit.js';
+import { drawWindow, uiText, uiStyle, drawOct, drawBox, hexNum } from '../../entities/uiKit.js';
 import combatRules from '../../data/combat.json';
 import damageTypes from '../../data/damageTypes.json';
 import statusInfo from '../../data/statuses.json';
@@ -17,7 +17,7 @@ import { loadProgress, saveProgress } from '../../systems/progress.js';
 import settingsDefs from '../../data/settings.json';
 import { readSettings, cardOf, changeSetting } from '../../systems/settings.js';
 import pauseData from '../../data/pause.json';
-import { SLOT_Y, BAR_WIDTH, itemDefs, skillDefs, SKILL_Y, SKILL_W, SKILL_H, DEPTH, SLOT_HUD } from './shared.js';
+import { SLOT_Y, BAR_WIDTH, itemDefs, skillDefs, SKILL_Y, SKILL_W, SKILL_H, SKILL_BTN, DEPTH, SLOT_HUD } from './shared.js';
 
 // The stack count beside a status icon (drawChips).
 const STACK_NUMBER_STYLE = { fontFamily: UI.font, fontSize: '8px', color: '#ffffff', stroke: '#1a1020', strokeThickness: 3 };
@@ -126,42 +126,56 @@ export const hudMethods = {
       for (const part of [view.bg, view.fill]) part.setDepth(DEPTH.heroBar);
       view.chipBox.setDepth(DEPTH.heroBar);
 
-      // The two skill squares under the hero: tap to cast. Left = attack skill (red), right = support skill (green).
-      // Each shows the skill's pixel icon (skillIcons.json); a skill without one shows its 2 letters.
+      // The two skill buttons under the hero: tap to cast. Left = attack skill (red), right = support skill (green).
+      // Each shows the skill's pixel icon (skillIcons.json) in the middle of its face; a skill without one shows its 2
+      // letters. Its look: refreshHud / drawSkillButton.
       view.skillButtons = unit.skills.map((slot, j) => {
         const x = cx + (j === 0 ? -1 : 1) * (SKILL_W / 2 + 3); // side by side, centred in the hero's slot
         const textStyle = uiStyle('normal', UI.text);
         const iconKey = skillIconKey(this, slot.id);
+        const top = SKILL_Y - SKILL_H / 2, iconY = top + 2 + SKILL_BTN.faceH / 2;
         const button = {
           x: x - SKILL_W / 2,
-          y: SKILL_Y - SKILL_H / 2,
+          y: top,
+          iconY, rise: 0, downUntil: 0, wasCooling: false, readyAt: -Infinity,
           g: this.add.graphics().setDepth(3),
-          code: iconKey ? this.add.image(x, SKILL_Y, iconKey).setScale(2).setDepth(4) : this.add.text(x, SKILL_Y, skillDefs[slot.id].short, textStyle).setOrigin(0.5).setDepth(4),
-          cd: this.add.text(x, SKILL_Y, '', { ...textStyle, color: UI.text, stroke: '#000000', strokeThickness: 4 }).setOrigin(0.5).setDepth(5),
+          code: iconKey ? this.add.image(x, iconY, iconKey).setScale(2).setDepth(4) : this.add.text(x, iconY, skillDefs[slot.id].short, textStyle).setOrigin(0.5).setDepth(4),
+          cover: this.add.graphics().setDepth(4.5), // the even dim while it recharges, and the flash when it is ready
+          cd: this.add.text(x, iconY, '', { ...textStyle, color: UI.text, stroke: '#000000', strokeThickness: 4 }).setOrigin(0.5).setDepth(5),
         };
+        button.parts = [button.g, button.code, button.cover, button.cd];
         this.add
           .zone(x, SKILL_Y, SKILL_W + 6, SKILL_H + 6)
           .setInteractive()
           .setDepth(6)
-          .onPress(() => this.pressSkill(unit.uid, j), { instant: true }); // instant: a fight tap never waits; one-enemy skills aim first (aim.js)
+          .on('pointerdown', () => this.pressSkill(unit.uid, j)); // a fight tap never waits; one-enemy skills aim first (aim.js)
         return button;
       });
-      // The hero's passive: a small gold-framed icon left of the skill squares; tap it to read what it does.
-      const pKey = skillIconKey(this, `passive_${unit.def.id}`, true);
-      if (pKey) {
-        const px = cx - SLOT_HUD.barW / 2 + 10;
-        view.passiveIcon = this.add.image(px, SLOT_HUD.labelY, pKey).setDepth(4);
-        this.add.zone(px, SLOT_HUD.labelY, 30, 26).setInteractive().setDepth(6).onPress(() => this.showPassive(view), { instant: true });
-      }
-      // Under the squares: a thin health line, then the hero's name and its health as a number (drawDock).
+      // Under the buttons: a thin health line, then the hero's small passive icon (no frame; tap it to read what it
+      // does), its name and its health as a number (drawDock).
       const label = { fontFamily: UI.font, fontSize: '8px', color: UI.text };
       const lx = cx - SLOT_HUD.barW / 2;
-      view.dockName = this.add.text(lx + 24, SLOT_HUD.labelY - 4, '', label).setDepth(4);
+      const pKey = skillIconKey(this, `passive_${unit.def.id}`);
+      if (pKey) {
+        view.passiveIcon = this.add.image(lx + 8, SLOT_HUD.labelY, pKey).setDepth(4);
+        this.add.zone(lx + 8, SLOT_HUD.labelY, 30, 24).setInteractive().setDepth(6).onPress(() => this.showPassive(view), { instant: true });
+      }
+      view.dockName = this.add.text(lx + 21, SLOT_HUD.labelY - 4, '', label).setDepth(4);
       view.dockNum = this.add.text(lx + SLOT_HUD.barW, SLOT_HUD.labelY - 4, '', label).setOrigin(1, 0).setDepth(4);
       view.dockHp = this.add.graphics().setDepth(4);
       view.dockX = lx;
       view.dockParts = [view.dockName, view.dockNum, view.dockHp];
     });
+    // The plain navy panel all of it sits on (one line along its top; no frames, trays or dividers).
+    const T = UI.goldTheme;
+    this.dockPanel = this.add.graphics().setDepth(2.9).fillStyle(T.frame, 1).fillRect(0, SLOT_HUD.panelY, GAME_WIDTH, 2)
+      .fillStyle(T.fill, 1).fillRect(0, SLOT_HUD.panelY + 2, GAME_WIDTH, GAME_HEIGHT - SLOT_HUD.panelY - 2);
+  },
+
+  // A skill button was tapped: it pushes down for a moment (drawSkillButton), nothing else.
+  pushSkill(heroUid, index) {
+    const v = this.views.get(heroUid), b = v && v.skillButtons && v.skillButtons[index];
+    if (b) b.downUntil = this.time.now + SKILL_BTN.pressMs;
   },
 
   // A hero's health under its skill squares: a thin line that goes orange, then red, as it drops; NAME + health number.
@@ -176,7 +190,7 @@ export const hudMethods = {
     const frac = Phaser.Math.Clamp(hp / hero.maxHp, 0, 1), y = SLOT_HUD.barY;
     const color = frac > SLOT_HUD.lowAt ? SLOT_HUD.hpGood : frac > SLOT_HUD.dangerAt ? SLOT_HUD.hpLow : SLOT_HUD.hpDanger;
     view.dockNum.setColor(frac > SLOT_HUD.lowAt ? UI.text : Phaser.Display.Color.IntegerToColor(color).rgba);
-    view.dockHp.clear().fillStyle(0x000000, 1).fillRect(view.dockX - 1, y - 1, SLOT_HUD.barW + 2, SLOT_HUD.barH + 2).fillStyle(color, 1).fillRect(view.dockX, y, Math.round(SLOT_HUD.barW * frac), SLOT_HUD.barH);
+    view.dockHp.clear().fillStyle(0x000000, 1).fillRect(view.dockX - 1, y - 1, SLOT_HUD.barW + 2, SLOT_HUD.barH + 2).fillStyle(UI.goldTheme.slot, 1).fillRect(view.dockX, y, SLOT_HUD.barW, SLOT_HUD.barH).fillStyle(color, 1).fillRect(view.dockX, y, Math.round(SLOT_HUD.barW * frac), SLOT_HUD.barH);
   },
 
   // A tap on a passive icon: its name and what it does, in a small black window over the squad for a few seconds.
@@ -191,7 +205,7 @@ export const hudMethods = {
     const t = this.add.text(GAME_WIDTH / 2, 0, `${p.name}\n${p.description}`, { fontFamily: UI.font, fontSize: '8px', color: UI.text, lineSpacing: 5, align: 'left', wordWrap: { width: GAME_WIDTH - 52, useAdvancedWrap: true } }).setOrigin(0.5, 1);
     const y = SKILL_Y - SKILL_H / 2 - 92;
     t.setY(y);
-    const g = drawWindow(this.add.graphics(), GAME_WIDTH / 2 - t.width / 2 - 12, y - t.height - 12, t.width + 24, t.height + 24, { line: 0xf2b632 });
+    const g = drawWindow(this.add.graphics(), GAME_WIDTH / 2 - t.width / 2 - 12, y - t.height - 12, t.width + 24, t.height + 24, { fill: UI.goldTheme.strip });
     this.passiveTip = this.add.container(0, 0, [g, t]).setDepth(DEPTH.hud + 1);
     const tip = this.passiveTip;
     tip.view = view;
@@ -230,38 +244,37 @@ export const hudMethods = {
         const spell = this.state.currentSpell(hero, j);
         if (b.code.setText) b.code.setText(spell.short); // (no icon) a rotation skill shows its NEXT spell's letters
         const ready = this.mode === 'fighting' && this.state.canCast(hero, j);
-        const g = b.g;
-        g.clear();
-        // A black window: its line is red (attack) or green (support) when it can be cast, grey while it cools down
-        // (a grey fill drains from the top). The Mage's rotation always shows the NEXT spell's element (user).
-        const kindColor = slot.kind === 'attack' ? UI.red : UI.green;
+        const cooling = slot.cooldownLeft > 0, now = this.time.now, K = SKILL_BTN;
+        if (b.wasCooling && !cooling && hero.alive) b.readyAt = now; // recharged: flash + icon pop
+        b.wasCooling = cooling;
+        // The Mage's rotation shows the NEXT spell's element as the button's rim (user).
         const element = skill.rotation && damageTypes[spell.damageType] ? Phaser.Display.Color.HexStringToColor(damageTypes[spell.damageType].color).color : null;
-        const line = element ?? (ready ? SKILL_COLORS[slot.kind].ready : 0x4a4a5a);
-        const inset = this.drawSkillFrame(g, b, line, ready, hero.alive);
-        if (slot.cooldownLeft > 0) {
-          const frac = slot.cooldownLeft / skill.cooldownMs;
-          g.fillStyle(0x2a2a36, 1).fillRect(b.x + inset, b.y + inset, SKILL_W - 2 * inset, Math.round((SKILL_H - 2 * inset) * frac));
+        const off = now < b.downUntil ? K.pressPx : 0, pop = Math.max(0, 1 - (now - b.readyAt) / K.readyMs);
+        const key = `${slot.kind}|${element}|${ready}|${hero.alive}|${off}|${(slot.pages || []).length}|${pop > 0 ? now : 0}`;
+        if (b.drawn !== key) { // redrawn only when its look changes
+          b.drawn = key;
+          this.drawSkillButton(b, slot, element, ready, hero.alive, off, pop);
         }
-        this.drawPageMarks(g, b, slot, hero.alive);
-        b.cd.setText(slot.cooldownLeft > 0 ? String(Math.ceil(slot.cooldownLeft / 1000)) : '');
-        if (b.code.setColor) {
-          b.code.setColor(ready ? kindColor : UI.dim);
-          b.code.setVisible(slot.cooldownLeft <= 0); // the cooldown number takes the letters' place
-        } else if (ready && hero.alive) b.code.clearTint();
-        else b.code.setTint(hero.alive ? 0x5a5a66 : 0x2a2a30); // the icon darkens while it cools down (the number shows on it)
+        const y = b.iconY + off + b.rise;
+        b.code.setY(y);
+        b.cd.setY(y).setText(cooling ? String(Math.ceil(slot.cooldownLeft / 1000)) : '');
+        if (b.code.setColor) b.code.setVisible(!cooling); // (no icon) the cooldown number takes the letters' place
+        else b.code.setScale(2 * (1 + (K.pop - 1) * pop));
       });
     }
   },
 
-  // A skill square's frame (session 41, user picked A: the gold theme frame was too distracting): a thin 2px line in
-  // the skill's colour (red attack / green support / grey cooling / the Mage's next element) round a dark tile.
-  // Returns the inset (where the cooldown shade starts).
-  drawSkillFrame(g, b, line, ready, alive) {
-    const alpha = alive ? 1 : 0.5, x = b.x, y = b.y, w = SKILL_W, h = SKILL_H;
-    const tile = (i, c) => { g.fillStyle(c, alpha).fillRect(x + i, y + i, w - 2 * i, h - 2 * i); }; // square corners (the Dusk look)
-    tile(0, line);
-    tile(2, UI.goldTheme.slot);
-    return 2;
+  // One skill button (session 70, user's pick; shared.js SKILL_BTN): an eight-sided button, the bright face on a raised
+  // side in the same darker colour (NO darker band below it). off = pushed down this many px (the side gets shorter).
+  // Not ready = the face dimmed evenly; pop (1 -> 0) = the white flash of a button that has just recharged.
+  drawSkillButton(b, slot, element, ready, alive, off, pop) {
+    const C = SKILL_COLORS[slot.kind], K = SKILL_BTN, a = alive ? 1 : 0.5, g = b.g.clear(), c = b.cover.clear();
+    const face = [b.x + 2, b.y + 2 + off, SKILL_W - 4, K.faceH];
+    drawOct(g, b.x, b.y + off, SKILL_W, SKILL_H - off, element ?? C.edge, null, { alpha: a });
+    drawOct(g, ...face, C.face, null, { cut: 4, alpha: a });
+    this.drawPageMarks(g, { x: b.x, y: b.y + off }, slot, alive);
+    if (!ready) drawOct(c, ...face, K.cover, null, { cut: 4, alpha: K.coverAlpha });
+    else if (pop > 0) drawOct(c, ...face, 0xffffff, null, { cut: 4, alpha: 0.9 * pop });
   },
 
   // Skill book pages on a skill square: a small white dot per stat page along the bottom edge (rows of 5, going up),
@@ -274,7 +287,7 @@ export const hudMethods = {
     for (let i = 0; i < stats; i++) {
       const row = Math.floor(i / 5), inRow = Math.min(5, stats - row * 5), k = i % 5;
       const x = b.x + SKILL_W / 2 + (k - (inRow - 1) / 2) * 7 - 2;
-      const y = b.y + SKILL_H - 8 - row * 7;
+      const y = b.y + SKILL_BTN.faceH - 6 - row * 7; // along the face's bottom edge
       g.fillStyle(0x000000, a).fillRect(x - 1, y, 6, 6);
       g.fillStyle(0xf3eefc, a).fillRect(x, y + 1, 4, 4);
     }
@@ -411,10 +424,10 @@ export const hudMethods = {
   // Settings page). Back from the pause window: the settings are read again (speed may have changed there).
   drawControls() {
     const B = pauseData.buttons, P = B.pause, Sp = B.speed, g = this.add.graphics().setDepth(DEPTH.hud);
-    drawWindow(g, P.x, B.y, P.w, B.h, { quiet: true });
+    drawBox(g, P.x, B.y, P.w, B.h); // two equal plain boxes (session 70)
     const mx = P.x + P.w / 2, my = B.y + B.h / 2;
-    g.fillStyle(0xffffff, 1).fillRect(mx - B.barGap / 2 - B.barW, my - B.barH / 2, B.barW, B.barH).fillRect(mx + B.barGap / 2, my - B.barH / 2, B.barW, B.barH);
-    drawWindow(g, Sp.x, B.y, Sp.w, B.h, { quiet: true });
+    g.fillStyle(hexNum(UI.text), 1).fillRect(mx - B.barGap / 2 - B.barW, my - B.barH / 2, B.barW, B.barH).fillRect(mx + B.barGap / 2, my - B.barH / 2, B.barW, B.barH);
+    drawBox(g, Sp.x, B.y, Sp.w, B.h);
     this.speedText = uiText(this, Sp.x + Sp.w / 2, my + 1, '', 'normal').setOrigin(0.5).setDepth(DEPTH.hud);
     this.refreshSpeed();
     this.add.zone(P.x, B.y, P.w, B.h).setOrigin(0).setInteractive().setDepth(DEPTH.hud).onPress(() => this.openPause());

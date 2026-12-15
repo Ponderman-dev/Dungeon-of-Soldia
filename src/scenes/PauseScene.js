@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
-import { drawWindow, uiText, drawButton, buttonTextColor, popIn, popOut } from '../entities/uiKit.js';
+import { drawBox, uiText, popIn, popOut } from '../entities/uiKit.js';
 import pauseData from '../data/pause.json';
 import * as sfx from '../audio/sfx.js';
 
@@ -8,7 +8,6 @@ import * as sfx from '../audio/sfx.js';
 // RESUME = back to the fight; SETTINGS = the Settings page over this window (back = here again); GIVE UP = asks first,
 // then the run ends like a defeat (BattleScene.giveUp: game over summary, best floor kept).
 const W = pauseData.window, TX = pauseData.text;
-const RED = Phaser.Display.Color.HexStringToColor(UI.red).color;
 
 export default class PauseScene extends Phaser.Scene {
   constructor() {
@@ -18,7 +17,7 @@ export default class PauseScene extends Phaser.Scene {
   create() {
     this.scene.bringToTop();
     this.busy = false;
-    this.shade = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, W.shade).setOrigin(0).setInteractive(); // blocks taps on the fight
+    this.shade = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, W.shadeColor, W.shade).setOrigin(0).setInteractive(); // blocks taps on the fight
     const onResume = () => { this.busy = false; }; // back from Settings
     this.events.on(Phaser.Scenes.Events.RESUME, onResume);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.RESUME, onResume)); // scene events outlive a restart: no pile-up
@@ -31,14 +30,14 @@ export default class PauseScene extends Phaser.Scene {
     const n = rows.length, bodyH = body ? 64 : 0;
     const h = W.firstY + bodyH + n * W.btnH + (n - 1) * W.gap + W.pad, x = (GAME_WIDTH - W.w) / 2, y = (GAME_HEIGHT - h) / 2, cx = GAME_WIDTH / 2;
     const box = (this.box = this.add.container(0, 0));
-    box.add(drawWindow(this.add.graphics(), x, y, W.w, h));
+    box.add(drawBox(this.add.graphics(), x, y, W.w, h, { lit: true }));
     box.add(uiText(this, cx, y + W.titleY, title, 'big', rows.some((r) => r[1] === 'red') && body ? UI.red : UI.text).setOrigin(0.5, 0));
     if (body) box.add(uiText(this, cx, y + W.firstY, body, 'small', UI.text, { align: 'center', lineSpacing: 8 }).setOrigin(0.5, 0));
     rows.forEach(([label, look, onTap], i) => {
       const bx = x + W.pad, by = y + W.firstY + bodyH + i * (W.btnH + W.gap), bw = W.w - 2 * W.pad;
-      const main = look === 'main';
-      box.add(main ? drawButton(this.add.graphics(), bx, by, bw, W.btnH, { primary: true }) : drawWindow(this.add.graphics(), bx, by, bw, W.btnH, { line: look === 'red' ? RED : UI.line }));
-      box.add(uiText(this, cx, by + W.btnH / 2, label, 'normal', main ? buttonTextColor(true, false, true) : look === 'red' ? UI.red : UI.text).setOrigin(0.5));
+      const main = look === 'main'; // the one main choice: a gold line and gold words (never a red box: only the words go red)
+      box.add(drawBox(this.add.graphics(), bx, by, bw, W.btnH, { sel: main }));
+      box.add(uiText(this, cx, by + W.btnH / 2, label, 'normal', main ? UI.gold : look === 'red' ? UI.red : UI.text).setOrigin(0.5));
       const zone = this.add.zone(bx, by, bw, W.btnH).setOrigin(0).setInteractive({ useHandCursor: true });
       zone.onPress(() => { if (!this.busy) onTap(); });
       box.add(zone);

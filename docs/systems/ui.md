@@ -331,3 +331,26 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
 - PAGE 6 = PAUSE + DEFEAT (`make-ui-pause.py` + `ui-pause.css`; real screens in scratchpad `shots/pause.png`, `gameover.png`): one mock-up each in menu look 2 (flat boxes, gold only on the main choice RESUME / CONTINUE, red for GIVE UP + SQUAD DEFEATED). db `uiPause` doc `general`. NOT drawn: the run summary (GameOver scene) after CONTINUE, title page, Glossary / Leaders / Shop / Profile (follow the menu look). ALL SIX PAGES ARE NOW MOCKED UP; next = the user's OK, then the real-game build (ask first about camp + squad gold / lips, see OPEN QUESTION above).
 - Pause + defeat accepted ('Pause page OK'). MOCK-UP PHASE DONE for 6 pages. Asked the user: should camp + squad be redrawn under the later rules (flat buttons, gold as exception) before the real-game build.
 - User: 'Redraw camp & squad'. `make-ui-flat.py` + `ui-flat.css` (phone class `fl`): the picked camp + squad layouts with flat buttons (no band), grey-blue lines (#46507a / #5a658f), gold only on the selected (3 picked hero tiles, squad count), X box beside each squad name (send back). Two takes of the MAIN button: A flat crimson, B plain box + gold line + gold text. db `uiFlat` doc `main`. NEXT: read the pick, then the real-game build, one page per fresh session, camp first.
+- Main button PICK: **A** (flat crimson). MOCK-UP PHASE COMPLETE.
+
+### UI UPGRADE: THE FINAL SPEC (read THIS for the build; the bullets above are only the history)
+Nothing is in the real game yet. Mock-up sources: `docs/proposals/skill-fx/make-ui-*.py` + `ui-*.css` (colours and sizes are in the CSS).
+- **Rules for every screen:** navy boxes (#141a2e, lit #1b2240 / #24305a), grey-blue lines (#46507a, lighter #5a658f), cream text (#f4e6c4).
+  Buttons are FLAT: never a darker band / lip under a button. Gold (#e8b84e) only marks what is SELECTED or the one main choice.
+  A panel comes in BEFORE what sits on it. Never join buttons with a line. When tuning a small part, show only that part.
+- **Camp** (`make-ui-flat.py`, take A): tall top bar (face, name big, gems in a dark box, gear), framed box at the bottom with the flat crimson
+  EXPEDITION button (#a32e2e, edge #d2606a) and four plates with the name inside (HEROES, GLOSSARY, LEADERS, SHOP).
+- **Squad** (same file): tall top bar (back, SQUAD 3/3, SOUND), plain hero names with a short line + a small X box beside each (send back),
+  box with all 10 heroes as eight-sided tiles 5 x 2 (picked = gold rim), RANDOM, flat crimson BEGIN DESCENT.
+- **Fight** (`make-ui-fight3.py`, `ui-fight.css`): top = FLOOR N as plain text on the left, speed + pause as two equal boxes on the right.
+  Bottom = one plain navy panel; per hero two skill buttons, health bar, small passive icon (no frame), name, health number; item slots only
+  when the hero has items. Skill button: bright face (#c8525e attack / #52a892 support), darker edge + raised side in the same colour
+  (#8a2c38 / #24685a, side = thick band under the face, NO darker band below it), icon centred on the face. Tap = push down only.
+  Recharging = face dimmed evenly + seconds; ready = flash + icon pop. Entrance: panel, then buttons one by one, then bars + names.
+- **Reward** (`make-ui-reward.py`): step 1 three separate cards, rarity band on top with the name; step 2 'Who gets it?': BACK box, the item
+  card, one row per hero (plain face, name + Lv, green change line, picked row lit + ticked), plain flat GIVE button (no red).
+- **Menu pages** (`make-ui-menus.py`, look 2): flat '< CAMP' back box, plain big title, boxes with grey-blue lines; gold ONLY on the selected
+  tab / setting names / value bars. Glossary, Leaders, Shop, Profile follow it (not drawn).
+- **Pause + defeat** (`make-ui-pause.py`): menu look; RESUME / CONTINUE gold (main choice), GIVE UP + SQUAD DEFEATED red.
+- **Not designed yet:** run summary after CONTINUE (GameOver scene), title page, special rooms, boss HUD, status chips.
+- **Build plan:** one page per fresh session, camp first; colours / sizes into `src/config.js` + JSON, drawing through `entities/uiKit.js`.

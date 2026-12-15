@@ -94,12 +94,17 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   can't vibe with this new design. Let's get back to old design but we polished them.' The 20 were put back to the
   old icons (only the first 6 are still v2: sharp_edge, heart_charm, lucky_coin, padded_vest, fire_bombs, ice_curse;
   ask the user whether those go back too).
-- NEW DIRECTION = POLISH THE OLD ICONS (trial, 6 samples shown, WAITING for the user's answer): the SAME drawing,
-  nothing redesigned: (1) exactly centred (79 of the 114 old icons have an odd width or height: add / remove one
-  row or column by hand), (2) colours from the shared palette, but keep the old bright steel `c8ccd6` (the v2 `s`
-  is too dull for them), (3) small fixes only (mirror what should be symmetric, light from the top-left).
-  Samples as full letter grids ('o' = outline, nothing added by rule): `docs/proposals/icon-polish/samples.mjs`
-  (excalibur, whetstone, shatter_hammer, assault_breastplate, executioners_axe, moonlight_twinblade). NOT in the game
-  data yet; if approved, give polished icons their own section in `item-icon-maps.json` + the build script.
+- CURRENT = THE OLD ICONS, POLISHED (the user's pick, 'yes polish the rest'): the SAME drawing, nothing redesigned.
+  All 114 are done and IN THE GAME DATA (shown on the review page, waiting for the user's notes): (1) exactly
+  centred (79 had an odd width or height), (2) near-identical old colours merged (75 -> 64, the old look kept;
+  do NOT snap them to the v2 palette: orange-reds turned plain red and the user loves the old colours),
+  (3) small fixes. They live in `item-icon-maps.json` `polished` as FULL 16x16 letter maps (`polishPalette`, its
+  own letters, 'o' = outline; nothing added by rule); `item-icons.mjs` `buildPolished` only checks the centring.
+  TO FIX ONE: edit its rows in `polished`, run `node scripts/art/item-icons.mjs`, then the test.
+- HOW THEY WERE MADE (`docs/proposals/icon-polish/`): `auto-polish.mjs` (odd size -> double the middle line of a
+  mirrored drawing, else remove a line that is an exact copy of its neighbour, else double the line most like its
+  neighbour; it lists the icons to check by eye) -> `merge-into-maps.mjs` (adds the 6 hand samples of `samples.mjs`
+  + `fix()` lines; rerunning it REPLACES every polished map). Known soft spots: thin mirrored drawings got 1 pixel
+  fatter in the middle (frost_charm, thousand_cuts), elites_badge's skull face and necro_crown's gems grew a pixel.
 - BATCH PAGE: `node docs/proposals/skill-fx/make-icon-batch.mjs <out.html> <batch number> [--new trial.json] <ids...>`
   (old from git next to new; note box = db `iconBatch<N>` doc `general`), published over the review page.

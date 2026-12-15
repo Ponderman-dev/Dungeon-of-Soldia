@@ -18,7 +18,7 @@ const OLD_COMMIT = '7d2a95d'; // session 71's end: 114 icons still in the old st
 const old = JSON.parse(execSync(`git -C ${root} show ${OLD_COMMIT}:src/data/itemIcons.json`, { maxBuffer: 1e8 }));
 const data = {
   frames: Object.fromEntries(Object.entries(rarities).map(([k, v]) => [k, v.frame])),
-  icons: ids.map((id) => { if (!built[id] || !items[id]) throw new Error('no new icon / item: ' + id); return { id, name: items[id].name, rarity: items[id].rarity, old: old[id], now: built[id] }; }),
+  icons: ids.map((id) => { if (!built[id]) throw new Error('no new icon: ' + id); const it = items[id] || { name: id.replace(/_/g, ' '), rarity: 'common' }; return { id, name: it.name, rarity: rarities[it.rarity] ? it.rarity : 'common', old: old[id], now: built[id] }; }),
 };
 
 const html = `<!DOCTYPE html>
@@ -43,7 +43,7 @@ const html = `<!DOCTYPE html>
   textarea:focus { outline: none; border-color: #e8b84e; }
   .status, .saved { font-size: 13px; color: #9aa3c0; min-height: 18px; margin: 4px 0 0; } .ok { color: #5fe36a; } .bad { color: #f25a4a; }
 </style></head><body><main>
-<h1>Item icons: batch ${batch}</h1>
+<h1>Item icons: polished</h1>
 <p class="lead">${data.icons.length} icons. OLD is today's icon, NEW is the same drawing polished (centred, shared colours, small fixes), the small one is the fight size. Zoom in, then write what to change in the note box at the bottom (name the icon).</p>
 <p class="status" id="status" aria-live="polite">Connecting…</p>
 <div class="grid" id="grid"></div>

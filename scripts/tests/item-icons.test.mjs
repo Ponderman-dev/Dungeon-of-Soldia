@@ -38,7 +38,7 @@ const exact = v2.filter((id) => {
   return Math.min(...xs) + Math.max(...xs) !== 15 || Math.min(...ys) + Math.max(...ys) !== 15;
 });
 ok('new-style icons are exactly centred', exact.length === 0, exact.join());
-const shared = new Set([style.outline, ...Object.entries(style.palette).filter(([k]) => k !== '_about').map(([, v]) => v)].map((c) => '0x' + c));
+const shared = new Set([style.outline, ...[style.palette, style.polishPalette].flatMap((p) => Object.entries(p).filter(([k]) => k !== '_about').map(([, v]) => v))].map((c) => '0x' + c));
 const stray = v2.filter((id) => built[id].palette.some((c) => !shared.has(c)));
 ok('new-style icons use only the shared palette', stray.length === 0, stray.join());
 const stale = v2.filter((id) => JSON.stringify(icons[id]) !== JSON.stringify(built[id]));

@@ -48,9 +48,26 @@ export function buildIcon(map) {
   return { palette, rows: rows.map((r) => r.join('')) };
 }
 
+// POLISHED OLD ICON (session 72): a FULL letter map (its own `polishPalette`, 'o' = outline). Nothing is added by
+// rule; the build only turns letters into colours and STOPS when the drawing is not in the exact middle.
+export function buildPolished(map) {
+  if (map.length !== 16 || map.some((r) => r.length !== 16)) throw new Error('the map must be 16 rows of 16');
+  const palette = ['0x' + style.outline]; const xs = [], ys = [];
+  const rows = map.map((r, y) => [...r].map((ch, x) => {
+    if (ch === '.') return '.';
+    const c = style.polishPalette[ch]; if (!c || ch === '_about') throw new Error(`no colour for letter ${ch}`);
+    xs.push(x); ys.push(y);
+    let i = palette.indexOf('0x' + c); if (i < 0) { palette.push('0x' + c); i = palette.length - 1; }
+    return DIGITS[i];
+  }).join(''));
+  if (Math.min(...xs) + Math.max(...xs) !== 15 || Math.min(...ys) + Math.max(...ys) !== 15) throw new Error(`not centred: columns ${Math.min(...xs)}..${Math.max(...xs)}, rows ${Math.min(...ys)}..${Math.max(...ys)}`);
+  return { palette, rows };
+}
+
 export function buildAll() {
   const out = {};
   for (const [id, map] of Object.entries(style.maps)) { try { out[id] = buildIcon(map); } catch (e) { throw new Error(`${id}: ${e.message}`); } }
+  for (const [id, map] of Object.entries(style.polished || {})) { if (id === '_about') continue; try { out[id] = buildPolished(map); } catch (e) { throw new Error(`${id}: ${e.message}`); } }
   return out;
 }
 
@@ -58,10 +75,10 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
   const target = file('../../src/data/itemIcons.json');
   const icons = JSON.parse(fs.readFileSync(target, 'utf8')), built = buildAll();
   const stale = Object.keys(built).filter((id) => JSON.stringify(icons[id]) !== JSON.stringify(built[id]));
-  if (process.argv.includes('--check')) { if (stale.length) { console.error('out of date:', stale.join(', ')); process.exit(1); } console.log('item icons up to date:', Object.keys(built).length, 'in the new style'); }
+  if (process.argv.includes('--check')) { if (stale.length) { console.error('out of date:', stale.join(', ')); process.exit(1); } console.log('item icons up to date:', Object.keys(built).length, 'built from maps'); }
   else {
     for (const id of stale) icons[id] = built[id];
     fs.writeFileSync(target, JSON.stringify(icons, null, 2) + '\n');
-    console.log('wrote', stale.length, 'icons;', Object.keys(built).length, 'of', Object.keys(icons).length, 'are in the new style');
+    console.log('wrote', stale.length, 'icons;', Object.keys(built).length, 'of', Object.keys(icons).length, 'are built from maps');
   }
 }

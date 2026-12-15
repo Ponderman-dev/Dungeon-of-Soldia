@@ -385,3 +385,7 @@ line colours replace the dark outline. Still no lip under a button. Samples: `do
   hero picker, Settings card gap: bigger numbers in their JSON. Reward: `CARD_GAP` / `CARD_PAD` in `RewardScene.js`, 'Who gets it?' rows
   show the WHOLE hero again (not the face), and the confirm button is 72 tall (`BTN_H`).
 - Fight HUD (user, session 70): NO navy bar behind the skill buttons (they sit on the floor), NO one-by-one entrance each floor (`showSlots` = the old plain 250ms fade), and deeper skill button colours (`SKILL_COLORS`: a23644 / 2f7d6a).
+- **Reward with 4 cards** (3 items + Shared Potion): `showPick` makes the cards at the roomy spacing and, only when they
+  would run off the screen, remakes them at the next tighter step of `CARD_FITS` (RewardScene.js).
+- **Special room hint** ("Tap the fountain..."): plain outlined words on a faint dark strip, NO bevelled window (it read
+  as a button; the thing to tap is the prop under the gold arrow). One place for all rooms: `startRoom` in roomMethods.js.

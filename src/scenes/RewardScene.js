@@ -45,6 +45,9 @@ const TITLE_H = 42; // the step title above the cards
 const BTN_H = 72; // the confirm button at the bottom (Give / Enhance): a flat box (user, session 70: bigger; was 52)
 const CARD_GAP = 24; // room between two reward cards (user, session 70: 'more breathing space'; was 12)
 const CARD_PAD = 20; // room inside a reward card, above and below its icon / text (was 14)
+// When the cards do not fit the screen at that spacing (4 cards: 3 items + the Shared Potion), the pick step tries
+// these tighter ones in turn (user, session 70: 'with shared potion it is too much to the bottom').
+const CARD_FITS = [{ gap: CARD_GAP, pad: CARD_PAD }, { gap: 16, pad: 16 }, { gap: 10, pad: 12 }, { gap: 6, pad: 8 }];
 const STAT_LABEL = { attack: 'ATK', health: 'HP', defense: 'DEF', resist: 'RES', evasion: 'EVA', crit: 'CRIT', attackEfficiency: 'SPD' };
 const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
 
@@ -188,6 +191,7 @@ export default class RewardScene extends Phaser.Scene {
   // its text needs (its texts are made ONCE and measured, session 50: making them twice stuttered the sheet).
   // compact = the small card on 'Who gets it?': a smaller icon and only the description.
   drawCard(item, x, y, h = null, highlighted = false, compact = false) {
+    const CARD_PAD = this.cardPad ?? CARD_FITS[0].pad;
     const card = this.add.container(x, y);
     this.track(card);
     const g = this.add.graphics();
@@ -223,9 +227,19 @@ export default class RewardScene extends Phaser.Scene {
     this.step = 'pick';
     this.clearStep();
     // The sheet fits the title and the cards (screen review: smaller, the dungeon shows above it).
-    const cards = this.payload.choices.map((item) => this.drawCard(item, PAD, 0)); // made once, each as tall as it needs
-    const heights = cards.map((c) => c.h);
-    const total = TITLE_H + 8 + heights.reduce((a, b) => a + b, 0) + CARD_GAP * (heights.length - 1);
+    // The cards are made at the roomy spacing; only when they would run off the screen are they remade tighter.
+    const room = SHEET_MAX_BOTTOM - SHEET_TOP - HEAD - 16;
+    let cards, heights, total, CARD_GAP;
+    for (const fit of CARD_FITS) {
+      if (cards) for (const c of cards) { this.stepObjects.splice(this.stepObjects.indexOf(c), 1); c.destroy(); }
+      this.cardPad = fit.pad;
+      CARD_GAP = fit.gap;
+      cards = this.payload.choices.map((item) => this.drawCard(item, PAD, 0)); // each as tall as it needs
+      heights = cards.map((c) => c.h);
+      total = TITLE_H + 8 + heights.reduce((a, b) => a + b, 0) + CARD_GAP * (heights.length - 1);
+      if (total <= room) break;
+    }
+    this.cardPad = null;
     const top = this.fitSheet(total + 16) + HEAD - 8;
     this.text(GAME_WIDTH / 2, top, 'CHOOSE A REWARD', 28, UI.text, true).setOrigin(0.5, 0);
 

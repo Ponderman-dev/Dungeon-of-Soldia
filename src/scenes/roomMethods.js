@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { layerTexture } from '../entities/pixelLayer.js';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
-import { drawWindow } from '../entities/uiKit.js';
 import Character from '../entities/Character.js';
 import * as sfx from '../audio/sfx.js';
 import * as music from '../audio/music.js';
@@ -133,9 +132,10 @@ export const roomMethods = {
     this.showSlots(true);
     const room = this.layer.room;
     this.banner.setText(room.rules.name);
-    // The hint in a small black window (the interface look).
-    const hint = this.add.text(GAME_WIDTH / 2, 557, room.rules.hint, { fontFamily: UI.font, fontSize: '8px', color: UI.text, align: 'center', lineSpacing: 4, wordWrap: { width: GAME_WIDTH - 64, useAdvancedWrap: true } }).setOrigin(0.5).setDepth(20);
-    const box = drawWindow(this.add.graphics().setDepth(19), GAME_WIDTH / 2 - hint.width / 2 - 14, 556 - hint.height / 2 - 10, hint.width + 28, hint.height + 20);
+    // The hint: plain outlined words, NO box (user, session 70: the bevelled box read as a button to press; the thing
+    // to tap is the prop under the gold arrow).
+    const hint = this.add.text(GAME_WIDTH / 2, 557, room.rules.hint, { fontFamily: UI.font, fontSize: '8px', color: UI.text, align: 'center', lineSpacing: 4, stroke: '#000000', strokeThickness: 4, wordWrap: { width: GAME_WIDTH - 64, useAdvancedWrap: true } }).setOrigin(0.5).setDepth(20);
+    const box = this.add.graphics().setDepth(19).fillStyle(0x000000, 0.45).fillRect(GAME_WIDTH / 2 - hint.width / 2 - 10, 556 - hint.height / 2 - 6, hint.width + 20, hint.height + 12);
     this.roomHint = this.add.container(0, 0, [box, hint]).setDepth(20);
     for (const prop of room.props) {
       const { ch } = prop;

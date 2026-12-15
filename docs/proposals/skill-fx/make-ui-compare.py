@@ -5,6 +5,8 @@ with Playwright: old = `main`, new = the UI upgrade branch, uni = `main` + only 
 i.e. the old layouts in the new colours and flat buttons). Notes: db collection `uiCompare`, one doc per screen
 (id = the shot name) {text}, plus 'general' {text}."""
 import base64, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ui_button_samples as samples
 
 SHOTS, OUT = sys.argv[1], sys.argv[2]
 GROUPS = [
@@ -43,15 +45,17 @@ html = ["""<!DOCTYPE html>
   figcaption { font-size: 12px; letter-spacing: .08em; color: #9aa3c0; margin-bottom: 4px; }
   figure.new figcaption { color: #f4e6c4; }
   img { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 2px solid #2a3050; box-sizing: border-box; }
-</style></head><body><main>
+STYLES_CSS</style></head><body><main>
 <h1>Soldia UI: old, built, uniform</h1>
-<p class="lead">Every screen three times. Type what you think under each one.</p>
+<p class="lead">Top: border and button styles to pick. Below: every screen three times, with a note box under each.</p>
 <ul class="lead">
 <li><b>OLD</b>: the game before the UI upgrade.</li>
 <li><b>BUILT</b>: what is in the new UI build now (some screens changed a lot, some barely).</li>
 <li><b>UNIFORM</b> (the proposal): every screen keeps its old layout. Only the skin changes, the same way everywhere: navy boxes, grey-blue lines, flat buttons, no salmon or maroon.</li>
 </ul>
 <p class="status" id="status" aria-live="polite">Connecting…</p>
+SAMPLES_HTML
+<h2>Every screen: old, built, uniform</h2>
 <h3>Overall note</h3><textarea data-id="general" placeholder="What you think overall…"></textarea><p class="saved" data-for="general"></p>
 <nav>"""]
 html += [f'<a href="#g{i}">{t.split(" (")[0]}</a>' for i, (t, _) in enumerate(GROUPS)]
@@ -67,8 +71,8 @@ html.append("""<script>
 const notes = {}; let db = null; const KEY = 'soldia-ui-compare';
 function local(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(KEY) || 'null'); localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { return null; } }
 const boxes = [...document.querySelectorAll('textarea[data-id]')];
-const savedEl = (id) => document.querySelector('.saved[data-for="' + id + '"]');
-function render() { for (const ta of boxes) if (document.activeElement !== ta) ta.value = (notes[ta.dataset.id] || {}).text || ''; }
+const savedEl = (id) => document.querySelector('.saved[data-for="' + id + '"]') || document.querySelector('.saved[data-for="buttons"]');
+function render() { if (window.renderPick) renderPick(); for (const ta of boxes) if (document.activeElement !== ta) ta.value = (notes[ta.dataset.id] || {}).text || ''; }
 async function save(id, text) {
   notes[id] = { text }; local(notes); const el = savedEl(id);
   if (!db) { el.textContent = 'Kept in this browser only (not saved online)'; el.className = 'saved bad'; return; }
@@ -83,6 +87,7 @@ for (const ta of boxes) {
   ta.addEventListener('input', () => { const el = savedEl(id); el.textContent = 'Typing…'; el.className = 'saved'; clearTimeout(t); t = setTimeout(() => { t = null; save(id, ta.value); }, 900); });
   ta.addEventListener('blur', () => { if (t) { clearTimeout(t); t = null; save(id, ta.value); } });
 }
+BUTTONS_JS
 Object.assign(notes, local() || {}); render();
 (async () => {
   const st = document.getElementById('status');
@@ -93,5 +98,5 @@ Object.assign(notes, local() || {}); render();
 })();
 </script>""")
 html.append("</main></body></html>")
-open(OUT, "w").write("\n".join(html))
+open(OUT, "w").write("\n".join(html).replace("STYLES_CSS", samples.css()).replace("SAMPLES_HTML", samples.html()).replace("BUTTONS_JS", samples.JS))
 print("wrote", OUT, os.path.getsize(OUT) // 1024, "KB")

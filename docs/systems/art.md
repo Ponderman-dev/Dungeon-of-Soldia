@@ -109,6 +109,10 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   Bell, Martyr's Shield, Frozen Thunderbolt were fixed); (5) NO RED CROSS ON WHITE (protected Red Cross emblem):
   the Aid Kit's cross is green. Shrinking by cutting lines spoiled faces and emblems: those are fitted by hand
   (`BY_HAND` in auto-polish.mjs, `fix()` / `recolour()` in merge-into-maps.mjs).
+- RECHECK of the 51 shrunk icons (user asked): none touches the frame; six were wonky from cutting lines and are
+  drawn again at 14x14 (`BY_HAND` `body` / `rows`): frost_charm, thousand_cuts (2-pixel arms: a 1-pixel arm cannot be
+  centred), brawlers_streak, scholars_bookmark, giantslayers_brand (whole crown), sucker_punch_glove. Still a bit
+  squashed but readable: catalyst_vial, flame_spirit, bombardiers_barrel, mourning_bell, the two cloaks.
 - HOW THEY WERE MADE (`docs/proposals/icon-polish/`): `auto-polish.mjs` (odd size -> double the middle line of a
   mirrored drawing, else remove a line that is an exact copy of its neighbour, else double the line most like its
   neighbour; it lists the icons to check by eye) -> `merge-into-maps.mjs` (adds the 6 hand samples of `samples.mjs`

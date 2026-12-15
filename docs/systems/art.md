@@ -89,15 +89,17 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - WHAT THE USER REJECTED (don't retry): shading by an edge rule on every part ('too bevely'), drawings that fill the
   box, 12x12 simplified shapes ('roundish', then 'squarish' when straightened), no outline, a colour edge (liked,
   then swapped for black), hand-placed shadows, octagon 'circles'. Trial page script: `docs/proposals/skill-fx/make-icon-styles.mjs`.
-- STATE: 26 of 120 done: the first 6 (sharp_edge, heart_charm, lucky_coin, padded_vest, fire_bombs, ice_curse) +
-  BATCH 1 (session 72, weapons + armour, shown to the user, WAITING for their notes): whetstone, sharpest_blade,
-  excalibur, moonlight_twinblade, serrated_edge, thousand_cuts, executioners_axe, spirit_axe, shatter_hammer,
-  harvest_scythe, bulwark_plate, assault_breastplate, spite_mail, martyrs_shield, spiked_aegis, mirror_buckler,
-  emergency_buckler, quick_gloves, sucker_punch_glove, feather_boots. Next: batches of about 20 (by kind), each
-  shown before the next. Skill icons / book page icons are NOT in scope.
-- BATCH PAGE: `node docs/proposals/skill-fx/make-icon-batch.mjs <out.html> <batch number> <ids...>` (old from git
-  next to new from the real build; note box = db `iconBatch<N>` doc `general`), published over the review page.
-- BATCH 1 LESSONS: the shadow rule shades only rim pixels facing down-right, so a part sitting on a WIDER part gets
-  a stray shadow pixel (make stacked parts the same width); 1-pixel lines get speckled shadows (draw them in a
-  CAPITAL letter, which has no shadow: Thousand Cuts). Same-family pairs differ by colour + one detail (the two
-  axes, the two plates, the two round shields).
+- SESSION 72: THE USER DROPPED STYLE v2 FOR THE REST. Batch 1 (20 weapons + armour in v2) got 'everything
+  simplified, now almost everything looks like basic equipment'; a second try with the details put back got 'I still
+  can't vibe with this new design. Let's get back to old design but we polished them.' The 20 were put back to the
+  old icons (only the first 6 are still v2: sharp_edge, heart_charm, lucky_coin, padded_vest, fire_bombs, ice_curse;
+  ask the user whether those go back too).
+- NEW DIRECTION = POLISH THE OLD ICONS (trial, 6 samples shown, WAITING for the user's answer): the SAME drawing,
+  nothing redesigned: (1) exactly centred (79 of the 114 old icons have an odd width or height: add / remove one
+  row or column by hand), (2) colours from the shared palette, but keep the old bright steel `c8ccd6` (the v2 `s`
+  is too dull for them), (3) small fixes only (mirror what should be symmetric, light from the top-left).
+  Samples as full letter grids ('o' = outline, nothing added by rule): `docs/proposals/icon-polish/samples.mjs`
+  (excalibur, whetstone, shatter_hammer, assault_breastplate, executioners_axe, moonlight_twinblade). NOT in the game
+  data yet; if approved, give polished icons their own section in `item-icon-maps.json` + the build script.
+- BATCH PAGE: `node docs/proposals/skill-fx/make-icon-batch.mjs <out.html> <batch number> [--new trial.json] <ids...>`
+  (old from git next to new; note box = db `iconBatch<N>` doc `general`), published over the review page.

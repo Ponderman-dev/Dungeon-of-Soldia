@@ -3,21 +3,24 @@
 // `general` { text }). The new icons come from scripts/art/item-icons.mjs (the real build, no copy of the rules);
 // the old ones from git (the commit before the batches started). Published over the review page (CLAUDE.md: reuse).
 // Usage: node docs/proposals/skill-fx/make-icon-batch.mjs <out.html> <batch number> <id> <id> ...
+//        add --new <file.json> ({ id: { palette, rows } }) to show trial icons that are not in the game yet.
 import fs from 'node:fs';
 import { execSync } from 'node:child_process';
 import { buildAll } from '../../../scripts/art/item-icons.mjs';
 
-const [out, batch, ...ids] = process.argv.slice(2);
+const argv = process.argv.slice(2); const at = argv.indexOf('--new');
+const trial = at < 0 ? {} : JSON.parse(fs.readFileSync(argv.splice(at, 2)[1], 'utf8'));
+const [out, batch, ...ids] = argv;
 const root = new URL('../../../', import.meta.url).pathname;
 const read = (f) => JSON.parse(fs.readFileSync(root + 'src/data/' + f, 'utf8'));
-const items = read('items.json'), rarities = read('rarities.json'), built = buildAll();
+const items = read('items.json'), rarities = read('rarities.json'), built = { ...read('itemIcons.json'), ...buildAll(), ...trial };
 const OLD_COMMIT = '7d2a95d'; // session 71's end: 114 icons still in the old style
 const old = JSON.parse(execSync(`git -C ${root} show ${OLD_COMMIT}:src/data/itemIcons.json`, { maxBuffer: 1e8 }));
 const data = {
   frames: Object.fromEntries(Object.entries(rarities).map(([k, v]) => [k, v.frame])),
   icons: ids.map((id) => { if (!built[id] || !items[id]) throw new Error('no new icon / item: ' + id); return { id, name: items[id].name, rarity: items[id].rarity, old: old[id], now: built[id] }; }),
 };
-const done = Object.keys(built).length, total = Object.keys(read('itemIcons.json')).length;
+
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Soldia item icons: batch review</title>
@@ -41,7 +44,7 @@ const html = `<!DOCTYPE html>
   .status, .saved { font-size: 13px; color: #9aa3c0; min-height: 18px; margin: 4px 0 0; } .ok { color: #5fe36a; } .bad { color: #f25a4a; }
 </style></head><body><main>
 <h1>Item icons: batch ${batch}</h1>
-<p class="lead">${data.icons.length} icons shown (${done} of ${total} redrawn so far). OLD is today's icon, NEW is the redraw, the small one is the fight size. Zoom in, then write what to change in the note box at the bottom (name the icon).</p>
+<p class="lead">${data.icons.length} icons. OLD is today's icon, NEW is the same drawing polished (centred, shared colours, small fixes), the small one is the fight size. Zoom in, then write what to change in the note box at the bottom (name the icon).</p>
 <p class="status" id="status" aria-live="polite">Connecting…</p>
 <div class="grid" id="grid"></div>
 <h2>Note</h2>

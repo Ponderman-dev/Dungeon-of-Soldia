@@ -101,6 +101,14 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   (3) small fixes. They live in `item-icon-maps.json` `polished` as FULL 16x16 letter maps (`polishPalette`, its
   own letters, 'o' = outline; nothing added by rule); `item-icons.mjs` `buildPolished` only checks the centring.
   TO FIX ONE: edit its rows in `polished`, run `node scripts/art/item-icons.mjs`, then the test.
+- THE USER'S RULES FOR POLISHED ICONS (session 72 notes, check every icon against them):
+  (1) at least 1 PIXEL GAP to the frame on every side: the drawing is 14x14 at most (51 old icons were 15-16);
+  (2) no icon in a different art style (Sharpest Blade was a full-frame close-up: redrawn as an outlined blade +
+  sparkle) and nothing wonky; (3) a detail that belongs in the middle sits exactly in the middle (Necro Crown's
+  gems); (4) no low contrast, e.g. bright green on the yellow bell (`check-contrast.mjs` lists suspects: Mourning
+  Bell, Martyr's Shield, Frozen Thunderbolt were fixed); (5) NO RED CROSS ON WHITE (protected Red Cross emblem):
+  the Aid Kit's cross is green. Shrinking by cutting lines spoiled faces and emblems: those are fitted by hand
+  (`BY_HAND` in auto-polish.mjs, `fix()` / `recolour()` in merge-into-maps.mjs).
 - HOW THEY WERE MADE (`docs/proposals/icon-polish/`): `auto-polish.mjs` (odd size -> double the middle line of a
   mirrored drawing, else remove a line that is an exact copy of its neighbour, else double the line most like its
   neighbour; it lists the icons to check by eye) -> `merge-into-maps.mjs` (adds the 6 hand samples of `samples.mjs`

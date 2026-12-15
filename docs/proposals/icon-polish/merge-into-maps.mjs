@@ -8,8 +8,23 @@ const rgb=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16));
 const near=h=>{let b,bd=1e9;for(const [k,v] of Object.entries(J.palette)){const d=Math.hypot(...rgb(h).map((x,i)=>x-rgb(v)[i]));if(d<bd){bd=d;b=k;}}return b;};
 for(const [id,s] of Object.entries(P))J.icons[id]=s.trim().split('\n').map(r=>[...r].map(ch=>ch==='.'?'.':near(v2[ch])).join(''));
 // hand fixes after the automatic pass
-const fix=(id,y,row)=>{if(row.length!==16)throw new Error(id);J.icons[id][y]=row;};
-fix('quick_gloves',1,'......oo.o.o....');fix('quick_gloves',2,'.....orrororo...');
+const fix=(id,y,row)=>{if(row.length!==16)throw new Error(id+' row '+y);J.icons[id][y]=row;};
+// user note (session 72): a detail that should sit in the middle must sit in the middle
+for(const y of [7,8])fix('necro_crown',y,'.oxssxxssxxssxo.'); // three 2x2 gems, evenly spaced
+fix('metronome',9,'...oggccccggo...');
+fix('mourning_bell',5,'....oPlllllo....');
+fix('soul_lantern',10,'...ojQmiimQjo...');fix('soul_lantern',11,'...ojQmmmmQjo...');
+fix('ghastly_fire',6,'..oqoqqAAqqoqo..');
+fix('frozen_demon_head',6,'.oaieeeeeeeeiao.');
+fix('plague_flask',12,'..odststtstsdo..');
+// user note: a red cross on white is the protected Red Cross emblem -> the aid kit's cross is green
+for(let y=6;y<=11;y++)fix('aid_kit',y,J.icons.aid_kit[y].replace(/b/g,'s'));
+// user note: low contrast (bright green on the yellow bell). Swap one colour for a stronger one already in the set.
+const L=(hex)=>Object.entries(J.palette).find(([,v])=>v===hex)[0];
+const recolour=(id,from,to,y0=0,y1=15)=>{for(let y=y0;y<=y1;y++)J.icons[id][y]=J.icons[id][y].split(L(from)).join(L(to));};
+recolour('mourning_bell','5ddf6a','2f7a3a',5,10); // dark green cross on the gold bell (the clapper stays bright)
+recolour('martyrs_shield','c8ccd6','8c909c');      // darker steel panels inside the gold rim
+recolour('frozen_thunderbolt','7fd8ff','3b8ee0'); // deeper blue ice behind the yellow bolt
 // drop unused palette letters
 const used=new Set(Object.values(J.icons).flatMap(g=>g.flatMap(r=>[...r])));for(const k of Object.keys(J.palette))if(!used.has(k))delete J.palette[k];
 st.polishPalette={_about:"letter -> colour for the `polished` icons (the OLD colours, near-identical ones merged). 'o' = the outline. Its own letters, not the style v2 `palette`.",...J.palette};

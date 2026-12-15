@@ -102,7 +102,7 @@ export const squadGrid = {
     const perRow = Math.min(ids.length, M.cols), rows = Math.ceil(ids.length / perRow);
     const rowW = perRow * M.w + (perRow - 1) * M.gap, areaH = rows * M.h + (rows - 1) * M.rowGap;
     this.gridMax = Math.max(0, rowW - viewW); // how far the row can scroll
-    const top = G.top + Math.round((2 * M.h + M.rowGap - areaH) / 2); // one row sits in the middle of the room two rows take
+    const top = G.top; // right under the box's hint line (the box grows with the rows: SquadScene.placeDock)
     this.gridTopY = top;
     const x0 = this.gridMax ? G.side : Math.round((GAME_WIDTH - rowW) / 2);
     const box = (this.gridBox = this.add.container(0, 0).setDepth(D.ui));
@@ -112,6 +112,7 @@ export const squadGrid = {
       box.add(this.makeTile(id, rx + c * (M.w + M.gap), top + r * (M.h + M.rowGap), M.w, M.h));
     });
     this.gridAreaH = areaH;
+    this.gridHidden = hidden;
     // The mask only when the row is wider than the screen and scrolls (never with 5 head tiles a row: everything
     // fits). A Phaser 4 mask is a filter: full-screen buffers made on the first frame and the whole row drawn through
     // them every frame, a cost on phones during the slide in (session 68).

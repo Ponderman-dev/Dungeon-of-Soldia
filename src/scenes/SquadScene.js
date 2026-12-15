@@ -38,13 +38,40 @@ const DOOR_X = GAME_WIDTH / 2;
 // left like the fight's floor counter, the sound button where the fight's pause button is (pause.json buttons).
 // The top bar (h; a line under it): the back badge, the SOUND box. The bottom box (DOCK): its hint line, RANDOM, the
 // test row at its foot. BEGIN = 'Begin descent' in the box. (Sizes from the mock-up, make-ui-flat.py.)
-const TOP = { h: 70, back: { x: 12, y: 12, s: 46 }, sound: { x: 304, y: 15, w: 74, h: 40 } };
-const DOCK = { x: 10, y: 540, w: 370, h: 294, hint: { x: 28, y: 562 }, random: { x: 292, y: 548, w: 76, h: 28 }, toolY: 816 };
-const BEGIN = { y: 722, h: 72, w: 334 };
+const TOP = { h: 70, back: { x: 12, y: 12, s: 46 }, sound: { x: 332, y: 12, w: 46, h: 46, px: 2 } }; // sound = a square speaker box, the twin of the back badge
+// The box is only as tall as what is in it (user, session 70: no empty gap): BEGIN sits beginGap under the hero tiles
+// (or their 'n more heroes to find' line), the test row toolGap under BEGIN, the box's foot footPad under the last thing.
+const DOCK = { x: 10, y: 540, w: 370, hint: { x: 28, y: 562 }, random: { x: 292, y: 548, w: 76, h: 28 }, moreH: 22, beginGap: 20, toolGap: 22, footPad: 16, maxBottom: 834 };
+const BEGIN = { h: 72, w: 334 };
 // Where the squad stands, how big, the names and the hero grid: squad/squadGrid.js (SQUAD_VIEW).
 const WALK = combatRules.movement.walkSpeedPxPerSec * 1.6; // a bit quicker than in fights
 const T = combatRules.transition;
 const DEPTH = SQUAD_DEPTH;
+// The sound box's pixel speaker (one '#' = one SB.px square); muted = an X in place of the waves.
+const SPEAKER = [
+  '....#.......',
+  '...##....#..',
+  '..###..#..#.',
+  '#####...#.#.',
+  '#####.#.#.#.',
+  '#####.#.#.#.',
+  '#####...#.#.',
+  '..###..#..#.',
+  '...##....#..',
+  '....#.......',
+];
+const SPEAKER_MUTED = [
+  '....#.......',
+  '...##.......',
+  '..###.......',
+  '#####.#...#.',
+  '#####..#.#..',
+  '#####...#...',
+  '#####..#.#..',
+  '..###.#...#.',
+  '...##.......',
+  '....#.......',
+];
 
 // The squad select screen, drawn as the room at the dungeon's entrance: the squad of 3 stands in front of the gate
 // (slot order = battle order) with their names and Send back buttons; under them every hero is a tile (squadGrid.js,
@@ -70,7 +97,7 @@ export default class SquadScene extends Phaser.Scene {
     this.leaving = this.descending = false;
     this.walkers = new Map(); // hero id -> tween of a hero that is walking
     this.L = SQUAD_VIEW;
-    this.tiles = null; this.gridParts = []; this.gridTabs = null; this.gridGlide = null; this.gridNudged = false; // (Phaser reuses the scene object)
+    this.tiles = null; this.beginZone = this.toggleZone = this.toggleText = null; this.gridParts = []; this.gridTabs = null; this.gridGlide = null; this.gridNudged = false; // (Phaser reuses the scene object)
 
     this.drawRoom();
     this.drawSlots();
@@ -121,11 +148,10 @@ export default class SquadScene extends Phaser.Scene {
   }
 
   drawSlots() {
-    // Each slot: a soft shadow on the floor; an empty one also has a faint pale ring and a small "+". A hero standing in
+    // Each slot (no shadow under the heroes: user, session 70): an empty one has a faint pale ring and a small "+". A hero standing in
     // it has its name and a way to send it back under it (squadGrid buildLabels); tapping the hero opens its card.
     this.slotMarks = this.L.slots.map((s, i) => {
       const k = this.L.heroScale / 3;
-      const shadow = this.add.ellipse(s.x, s.y, 64 * k, 16 * k, 0x000000, 0.28).setDepth(DEPTH.slot);
       const ring = this.add.ellipse(s.x, s.y, 58 * k, 14 * k).setStrokeStyle(1, 0xd8c8ff, 0.35).setDepth(DEPTH.slot);
       const num = this.add.text(s.x, s.y - 30, '+', { fontFamily: FONT, fontSize: '16px', color: '#ffffff' }).setOrigin(0.5).setDepth(DEPTH.slot).setAlpha(0.35);
       this.tweens.add({ targets: [ring, num], alpha: '-=0.15', duration: 1100 + i * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -133,7 +159,7 @@ export default class SquadScene extends Phaser.Scene {
         const id = this.slots[i];
         if (id && !this.walkers.has(id) && !this.panel && !this.leaving) this.openPanel(id);
       });
-      return { shadow, ring, num };
+      return { ring, num };
     });
   }
 
@@ -141,7 +167,23 @@ export default class SquadScene extends Phaser.Scene {
   // badge, SQUAD n/3 with the count in gold, the SOUND box), and a framed box at the bottom that holds the hero tiles
   // (squadGrid.js), RANDOM and the flat crimson BEGIN DESCENT. drawDock (the box) runs BEFORE the tiles are built.
   drawDock() {
-    this.dock = drawBox(this.add.graphics().setDepth(DEPTH.ui - 1), DOCK.x, DOCK.y, DOCK.w, DOCK.h);
+    this.dock = this.add.graphics().setDepth(DEPTH.ui - 1);
+  }
+
+  // Where BEGIN, the test row and the box's foot go, from the hero tiles as built (buildGrid: gridTopY, gridAreaH,
+  // gridHidden). Run after every buildGrid; moves what drawUi made (and its uiShift home).
+  placeDock() {
+    const below = this.gridTopY + this.gridAreaH + (this.gridHidden > 0 ? DOCK.moreH : 0);
+    const beginTop = below + DOCK.beginGap, beginBottom = beginTop + BEGIN.h;
+    const tool = !(TESTER || DEMO), toolY = beginBottom + DOCK.toolGap;
+    const bottom = Math.min(DOCK.maxBottom, (tool ? toolY + 8 : beginBottom) + DOCK.footPad);
+    drawBox(this.dock.clear(), DOCK.x, DOCK.y, DOCK.w, bottom - DOCK.y);
+    const put = (o, y) => { if (!o) return; o.setY(y); if (o.uiHome) o.uiHome.y = y; };
+    put(this.begin, beginTop + BEGIN.h / 2);
+    if (this.beginZone) this.beginZone.setY(beginTop + BEGIN.h / 2);
+    put(this.toggleText, toolY);
+    if (this.toggleZone) this.toggleZone.setY(toolY);
+    return { beginTop, toolY };
   }
 
   drawUi() {
@@ -159,17 +201,21 @@ export default class SquadScene extends Phaser.Scene {
     this.titleText = ui(uiText(this, 0, TOP.h / 2, 'SQUAD', 'normal').setOrigin(0, 0.5));
     this.countText = ui(uiText(this, 0, TOP.h / 2, '', 'normal', UI.gold).setOrigin(0, 0.5));
     if (this.lastRun) ui(uiText(this, GAME_WIDTH / 2, TOP.h + 14, `Last run: floor ${this.lastRun.floor}`, 'small', UI.gold, { stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5));
-    // SOUND: a plain box top right; dim and 'MUTED' when the sound is off (saved in the progress).
-    const SB = TOP.sound, sg = ui(this.add.graphics()), st = ui(uiText(this, SB.x + SB.w / 2, SB.y + SB.h / 2, '', 'small').setOrigin(0.5));
+    // SOUND: a square box top right with a pixel speaker (user, session 70: the icon, not the word); muted = the
+    // speaker dim with an X in place of its sound waves (saved in the progress).
+    const SB = TOP.sound, sg = ui(this.add.graphics()), ig = ui(this.add.graphics());
     let soundDown = false;
     const drawSound = (pressed = soundDown) => {
       soundDown = pressed;
       drawBox(sg.clear(), SB.x, SB.y, SB.w, SB.h, { pressed });
-      st.setText(sfx.isMuted() ? 'MUTED' : 'SOUND').setColor(sfx.isMuted() ? UI.dim : UI.text);
+      const muted = sfx.isMuted(), rows = muted ? SPEAKER_MUTED : SPEAKER, p = SB.px;
+      const x0 = SB.x + Math.round((SB.w - rows[0].length * p) / 2), y0 = SB.y + Math.round((SB.h - rows.length * p) / 2) + (pressed ? UI.press.sinkPx : 0);
+      ig.clear().fillStyle(Number('0x' + (muted ? UI.dim : UI.text).slice(1)), pressed ? UI.press.textAlpha : 1);
+      rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === '#') ig.fillRect(x0 + x * p, y0 + y * p, p, p); });
     };
     drawSound(false);
     this.soundBtn = ui(this.add.zone(SB.x + SB.w / 2, SB.y + SB.h / 2, SB.w + 8, SB.h + 12).setInteractive());
-    pressable(this, this.soundBtn, { redraw: drawSound, sink: [st], onTap: () => {
+    pressable(this, this.soundBtn, { redraw: drawSound, onTap: () => {
       sfx.setMuted(!sfx.isMuted());
       music.refresh();
       this.progress.settings = { ...(this.progress.settings || {}), muted: sfx.isMuted() }; // keep the scene's copy of the save in step
@@ -186,7 +232,7 @@ export default class SquadScene extends Phaser.Scene {
     const drawRandom = (pressed) => drawBox(rg.clear(), R.x, R.y, R.w, R.h, { pressed });
     drawRandom(false);
     pressable(this, ui(this.add.zone(R.x + R.w / 2, R.y + R.h / 2, R.w + 8, R.h + 8).setInteractive()), { redraw: drawRandom, sink: [rt], onTap: () => this.pickRandom(), enabled: () => !this.leaving && !this.panel });
-    const bw = BEGIN.w, by = BEGIN.y + BEGIN.h / 2;
+    const bw = BEGIN.w, by = this.placeDock().beginTop + BEGIN.h / 2;
     this.begin = this.add.container(GAME_WIDTH / 2, by).setDepth(DEPTH.ui);
     const bg = this.add.graphics();
     this.beginText = uiText(this, 0, 1, 'BEGIN DESCENT', 'big', beginTextColor(true)).setOrigin(0.5);
@@ -197,15 +243,17 @@ export default class SquadScene extends Phaser.Scene {
     };
     this.begin.add([bg, this.beginText]);
     this.drawBegin = drawBegin;
-    pressable(this, this.add.zone(GAME_WIDTH / 2, by, bw, BEGIN.h).setInteractive().setDepth(DEPTH.ui), {
+    this.beginZone = this.add.zone(GAME_WIDTH / 2, by, bw, BEGIN.h).setInteractive().setDepth(DEPTH.ui);
+    pressable(this, this.beginZone, {
       redraw: drawBegin, sink: [this.beginText], onTap: () => this.descend(), enabled: () => this.ready() && this.begin.visible && !this.leaving && !this.panel,
     });
     const shown = (list) => list.filter((o) => !(o instanceof Phaser.GameObjects.Zone));
     // The box goes first, then what sits on it (the tiles, the buttons): they all move as one.
     this.uiParts = { up: shown(this.children.list.slice(n0, n1)), fade: [...this.labelParts], down: [this.dock, ...shown(this.gridParts), ...shown(this.children.list.slice(n1))] };
     if (TESTER || DEMO) return; // the playtest build (npm run build:itch) and the fight demos have no test row
-    this.toggleText = this.add.text(GAME_WIDTH / 2, DOCK.toolY, '', { fontFamily: FONT, fontSize: '8px', color: MUTE }).setOrigin(0.5).setDepth(DEPTH.ui).setAlpha(0.8);
-    this.add.zone(GAME_WIDTH / 2, DOCK.toolY, 260, 24).setInteractive().setDepth(DEPTH.ui).onPress(() => this.toggleUnlockAll());
+    const toolY = this.placeDock().toolY;
+    this.toggleText = this.add.text(GAME_WIDTH / 2, toolY, '', { fontFamily: FONT, fontSize: '8px', color: MUTE }).setOrigin(0.5).setDepth(DEPTH.ui).setAlpha(0.8);
+    this.toggleZone = this.add.zone(GAME_WIDTH / 2, toolY, 260, 24).setInteractive().setDepth(DEPTH.ui).onPress(() => this.toggleUnlockAll());
     this.uiParts.down.push(this.toggleText);
   }
 
@@ -342,6 +390,7 @@ export default class SquadScene extends Phaser.Scene {
     for (const id of [...this.slots]) if (id && !this.unlocked(id)) this.sendBack(id); // locked heroes can't stay picked
     this.uiParts.down = this.uiParts.down.filter((o) => !this.gridParts.includes(o));
     this.buildGrid(); // which heroes have tiles changes
+    this.placeDock(); // one row or two: BEGIN and the box's foot follow
     this.uiParts.down.push(...this.gridParts.filter((o) => !(o instanceof Phaser.GameObjects.Zone)));
     this.refresh();
   }

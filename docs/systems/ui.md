@@ -389,3 +389,8 @@ line colours replace the dark outline. Still no lip under a button. Samples: `do
   would run off the screen, remakes them at the next tighter step of `CARD_FITS` (RewardScene.js).
 - **Special room hint** ("Tap the fountain..."): plain outlined words on a faint dark strip, NO bevelled window (it read
   as a button; the thing to tap is the prop under the gold arrow). One place for all rooms: `startRoom` in roomMethods.js.
+- **Squad screen, round 2:** the bottom box is only as tall as what is in it (`SquadScene.placeDock`, run after every
+  `buildGrid`): tiles right under the hint, BEGIN DESCENT `beginGap` under them, so it moves up with one row and down
+  with two. The SOUND word is now a square box with a pixel speaker (`SPEAKER` / `SPEAKER_MUTED`, X = muted), the twin
+  of the back badge. No round shadow under the squad heroes (empty slots keep their faint ring and "+").
+- **Glossary Basics:** 5 basics a page (3 pages), so an open basic never runs into the pager.

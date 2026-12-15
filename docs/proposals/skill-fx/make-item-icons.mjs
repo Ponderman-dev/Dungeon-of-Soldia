@@ -22,13 +22,16 @@ for (const [id, art] of Object.entries(icons)) {
     const open = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const rr = art.rows[y + b]; return !rr || !rr[x + a] || rr[x + a] === '.'; });
     if (open) { edge++; if (lum(col) < 50) dark++; }
   }));
-  stats[id] = { size: Math.max(x1 - x0 + 1, y1 - y0 + 1), colours: used.size, outline: Math.round((100 * dark) / edge) };
+  // Off-centre: the frame's dark inside is 17 wide (x 2..18, the light inner line sits only on the left / top), the icon
+  // is put at 2..17, so gaps are counted against 17. dx / dy > 0 = the drawing sits left / high.
+  stats[id] = { dx: 16 - x1 - x0, dy: 16 - y1 - y0, size: Math.max(x1 - x0 + 1, y1 - y0 + 1), colours: used.size, outline: Math.round((100 * dark) / edge) };
 }
 const S = Object.values(stats);
 const count = (f) => S.filter(f).length;
 const range = (k) => `${Math.min(...S.map((s) => s[k]))} to ${Math.max(...S.map((s) => s[k]))}`;
 const facts = [
   `<b>Colours:</b> ${allColours.size} different colours across all icons, and each icon uses ${range('colours')} of them. There is no shared palette, so the same metal, wood or gold looks different from icon to icon.`,
+  `<b>Off-centre (your note):</b> ${count((s) => s.dx > 0)} of ${S.length} icons sit left of the middle of the frame and ${count((s) => s.dy > 0)} sit too high (${count((s) => s.dx >= 2)} by a full pixel sideways, the rest by half a pixel). Cause: the frame has its light inner line only on the left and top, so the dark space inside is 17 pixels wide, and the 16-pixel icon is pushed into its top-left corner. The fix belongs in the new style: every icon centred in the frame.`,
   `<b>Size:</b> the drawing is ${range('size')} pixels wide/tall out of 16. ${count((s) => s.size >= 16)} touch the frame edge, ${count((s) => s.size <= 13)} look small and lost in the frame.`,
   `<b>Outline:</b> ${count((s) => s.outline < 100)} icons have gaps in the dark outline, the other ${count((s) => s.outline >= 100)} are fully outlined.`,
   '<b>Shading:</b> some icons are flat (one colour per material), others have 3 shades. The light does not come from the same side on all of them.',

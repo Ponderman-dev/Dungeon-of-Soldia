@@ -9,7 +9,8 @@
 //   - shapes: straight sides, square corners, 45 degree cuts (round 3 was 'way clearer but still roundish',
 //     shapes and shading both; this is round 4, db `iconStyle4`).
 // The frame shown for NEW has its light line on all 4 sides (inside exactly 16x16).
-// db collection `iconStyle3`: doc `pick` { pick: 'N' }, `general` { text }.
+// Round 5 (now): round 4 was 'very squarish, straight edges pushed too far'. The page shows 3 rows to point at:
+// ROUND (round 3), BETWEEN (new) and SQUARE (round 4). db collection `iconStyle5`: doc `pick` { pick: 'R' | 'N' | 'Q' }, `general` { text }.
 // Usage: node docs/proposals/skill-fx/make-icon-styles.mjs <out.html>
 import fs from 'node:fs';
 
@@ -30,7 +31,23 @@ const PAL = {
   K: 'a4aac0', k: '6a7088', q: '464c62', // dark iron
   Y: 'ffe94d', A: 'ff8a2a', // spark
 };
-const NEW = {
+const NEW = { // round 5: between the two
+  sharp_edge: ['................', '................', '............Ss..', '...........Ssz..', '..........Ssz...', '.........Ssz....', '........Ssz.....', '...G...Ssz......', '...gG.Ssz.......', '....ggg.........', '....Wjgg........', '...wv.jj........', '..wv............', '..Gj............', '................', '................'],
+  heart_charm: ['................', '................', '.......Gg.......', '.......gj.......', '...rrrr..rrrr...', '..rRRrr..rrrrr..', '..rRrrrrrrrrre..', '..rrrrrrrrrrre..', '..rrrrrrrrrree..', '...rrrrrrrree...', '....rrrrrree....', '.....rrrree.....', '......rree......', '.......ee.......', '................', '................'],
+  lucky_coin: ['................', '................', '......gggg......', '....GGGggggg....', '...Gggggggggg...', '...ggggnngggg...', '..ggggnnnngggj..', '..ggggnnnbgggj..', '..gggggbbggggj..', '..gggggggggggj..', '...gggggggggj...', '...ggggggggjj...', '....ggggjjjj....', '......jjjj......', '................', '................'],
+  padded_vest: ['................', '................', '...Ll......ll...', '..Llll....lllm..', '..lllll..llllm..', '..lllllllllllm..', '..lllllllllllm..', '...lllllllllm...', '...mmmmmmmmmm...', '...lllllllllm...', '...lllllllllm...', '...mmmmmmmmmm...', '...lllllllllm...', '....mmmmmmmm....', '................', '................'],
+  fire_bombs: ['................', '................', '...........wYA..', '........ssw.A...', '....kkkkkk......', '...kKKkkkkk.....', '..kKkkkkkkkk....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '..kkkkkkkkqq....', '...kkkkkkqq.....', '....qqqqqq......', '................', '................'],
+  ice_curse: ['................', '................', '...cccccccccc...', '..cCCccccccccx..', '..cCcccccccccx..', '..cccccccccccx..', '..ccXXccccXXcx..', '..ccXXccccXXcx..', '..cccccXXccccx..', '...cccccccccx...', '....cccccccx....', '....cc.cc.cx....', '....cc.cc.cx....', '....xx.xx.xx....', '................', '................'],
+};
+const ROUND = { // round 3
+  sharp_edge: ['................', '................', '............Ss..', '...........Ssz..', '..........Ssz...', '.........Ssz....', '........Ssz.....', '...G...Ssz......', '...gG.Ssz.......', '....ggg.........', '....Wjgg........', '...wv.jj........', '..wv............', '..Gj............', '................', '................'],
+  heart_charm: ['................', '................', '.......Gg.......', '.......gj.......', '...rrr....rrr...', '..rRRrr..rrrrr..', '..rRrrrrrrrrrr..', '..rrrrrrrrrrre..', '..rrrrrrrrrree..', '...rrrrrrrree...', '....rrrrrree....', '.....rrrree.....', '......rree......', '.......ee.......', '................', '................'],
+  lucky_coin: ['................', '................', '......gggg......', '....GGGggggg....', '...GGgggggggg...', '...Ggggggggg....'.slice(0, 13) + '...', '..gggggnnggggg..', '..ggggnnnngggj..', '..ggggnnnbgggj..', '..gggggnbggggj..', '...gggggggggj...', '...ggggggggjj...', '....ggggjjjj....', '......jjjj......', '................', '................'],
+  padded_vest: ['................', '................', '...Ll......ll...', '..LLll....lllm..', '..lllll..llllm..', '..lllllllllllm..', '..lllllllllllm..', '...lllllllllm...', '...mmmmmmmmmm...', '...lllllllllm...', '...lllllllllm...', '...mmmmmmmmmm...', '...lllllllllm...', '...mmmmmmmmmm...', '................', '................'],
+  fire_bombs: ['................', '................', '...........wYA..', '........ssw.A...', '....kkkkkk......', '...kKKkkkkk.....', '..kKkkkkkkkk....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '..kkkkkkkkqq....', '..kkkkkkkqqq....', '...kkkqqqqq.....', '....qqqqqq......', '................', '................'],
+  ice_curse: ['................', '................', '....cccccccc....', '...cCCccccccc...', '..cCcccccccccx..', '..cccccccccccx..', '..ccXXccccXXcx..', '..ccXXccccXXcx..', '..cccccccccccx..', '...ccccXXcccx...', '....cccccccx....', '....cc.cc.cx....', '....cc.cc.cx....', '....x..xx..x....', '................', '................'],
+};
+const SQUARE = { // round 4
   sharp_edge: ['................', '................', '............Ss..', '...........Ssz..', '..........Ssz...', '.........Ssz....', '........Ssz.....', '...G...Ssz......', '...gG.Ssz.......', '....ggg.........', '....Wjgg........', '...wv.jj........', '..wv............', '..Gj............', '................', '................'],
   heart_charm: ['................', '................', '.......Gg.......', '.......gj.......', '...rrrr..rrrr...', '..rRRrrrrrrrre..', '..rrrrrrrrrrre..', '..rrrrrrrrrrre..', '..rrrrrrrrrrre..', '...rrrrrrrree...', '....rrrrrree....', '.....rrrree.....', '......rree......', '.......ee.......', '................', '................'],
   lucky_coin: ['................', '................', '......gggg......', '....GGGggggg....', '...Gggggggggg...', '..gggggnnggggg..', '..ggggnnnngggg..', '..ggggnnnbgggg..', '..gggggbbggggg..', '..jggggggggggj..', '..jjggggggggjj..', '...jjjggggjjj...', '....jjjjjjjj....', '......jjjj......', '................', '................'],
@@ -39,8 +56,8 @@ const NEW = {
   ice_curse: ['................', '................', '...cccccccccc...', '..cCCccccccccx..', '..cccccccccccx..', '..cccccccccccx..', '..ccXXccccXXcx..', '..ccXXccccXXcx..', '..cccccXXccccx..', '....cccccccx....', '....cXcXXcXx....', '....cXcXXcXx....', '....cccccccx....', '....xxxxxxxx....', '................', '................'],
 };
 const ids = Object.keys(NEW);
-for (const id of ids) { // the recipe's size + centre rule, checked
-  const m = NEW[id]; if (m.length !== 16 || m.some((r) => r.length !== 16)) throw new Error('bad size ' + id);
+for (const set of [NEW, ROUND, SQUARE]) for (const id of ids) { // the recipe's size + centre rule, checked
+  const m = set[id]; if (m.length !== 16 || m.some((r) => r.length !== 16)) throw new Error('bad size ' + id);
   let x0 = 16, x1 = -1, y0 = 16, y1 = -1;
   m.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '.') return; if (!PAL[ch]) throw new Error(id + ': no colour ' + ch); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }));
   if (x0 + x1 !== 15 || y0 + y1 !== 15) throw new Error(`${id} is not centred: x ${x0}..${x1}, y ${y0}..${y1}`);
@@ -48,9 +65,13 @@ for (const id of ids) { // the recipe's size + centre rule, checked
 const pixels = (m) => m.flatMap((r, y) => [...r].map((ch, x) => (ch === '.' ? null : [x, y, PAL[ch]])).filter(Boolean));
 const data = {
   frames: Object.fromEntries(Object.entries(rarities).map(([k, v]) => [k, v.frame])),
-  icons: ids.map((id) => ({ id, name: items[id].name, rarity: items[id].rarity, today: today[id], N: pixels(NEW[id]) })),
+  icons: ids.map((id) => ({ id, name: items[id].name, rarity: items[id].rarity, today: today[id], R: pixels(ROUND[id]), N: pixels(NEW[id]), Q: pixels(SQUARE[id]) })),
 };
-const STYLES = [['N', 'NEW', 'Drawn fresh: straight edges, one colour set, the same straight shading on every icon.']];
+const STYLES = [
+  ['R', '1: ROUND (round 3)', 'The one you called way clearer but roundish.'],
+  ['N', '2: BETWEEN (new)', 'Natural shapes with only the corners softened, and a thin straight shadow.'],
+  ['Q', '3: SQUARE (round 4)', 'The one you called very squarish.'],
+];
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Soldia item icons: style trial</title>
@@ -75,13 +96,11 @@ const html = `<!DOCTYPE html>
   .status, .saved { font-size: 13px; color: #9aa3c0; min-height: 18px; margin: 4px 0 0; } .ok { color: #5fe36a; } .bad { color: #f25a4a; }
 </style></head><body><main>
 <h1>Item icons: style trial</h1>
-<p class="lead">Round 4. You said round 3 was way clearer but still roundish, in both the shapes and the shading. Same six icons, now with straight edges and straight shading:</p>
+<p class="lead">Round 5. Round 3 felt roundish and round 4 felt squarish, so the new row sits between them. All three are here so you can point at one:</p>
 <ul class="lead">
-<li><b>No black outline.</b></li>
-<li><b>Exactly centred:</b> every drawing is 12 by 12 pixels in the middle of the frame, so the gap is the same on all four sides.</li>
-<li><b>One colour set:</b> the same gold, steel, red on every icon.</li>
-<li><b>Straight shading:</b> each part gets its colour, one straight shadow band (right side and bottom) and one short highlight line. No curved shadows, so nothing looks puffy.</li>
-<li><b>Sharper shapes:</b> straight sides, square corners and clean 45 degree cuts. Only things that really are round (the coin, the bomb) keep a round outline.</li>
+<li><b>1: Round</b> is round 3, <b>3: Square</b> is round 4, <b>2: Between</b> is new.</li>
+<li><b>Between</b> uses each object's natural shape (the heart has lobes, the skull has cut corners, the bomb is round) with a thin shadow on the right and bottom.</li>
+<li>All three keep your rules: no black outline, exactly centred, one colour set, the same amount of shading on every icon.</li>
 </ul>
 <p class="status" id="status" aria-live="polite">Connecting…</p>
 <h2 style="color:#9aa3c0">TODAY</h2>
@@ -92,7 +111,7 @@ const html = `<!DOCTYPE html>
 </main>
 <script>
 const DATA = ${JSON.stringify(data)}, STYLES = ${JSON.stringify(STYLES)};
-const COL = 'iconStyle4', KEY = 'soldia-icon-style4';
+const COL = 'iconStyle5', KEY = 'soldia-icon-style5';
 let pick = '', note = '', db = null;
 function local(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(KEY) || 'null'); localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { return null; } }
 function frame(f, even) {
@@ -126,7 +145,7 @@ for (const [k, title, text] of STYLES) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.addEventListener('click', () => setPick(k)); box.appendChild(b); btn[k] = b;
 }
 const ta = document.getElementById('general'), saved = document.getElementById('saved'), st = document.getElementById('status');
-function render() { for (const k in btn) { btn[k].className = 'pick' + (pick === k ? ' on' : ''); btn[k].textContent = pick === k ? 'YES, REDO ALL LIKE THIS (picked)' : 'YES, REDO ALL LIKE THIS'; btn[k].setAttribute('aria-pressed', String(pick === k)); } if (document.activeElement !== ta) ta.value = note; }
+function render() { for (const k in btn) { btn[k].className = 'pick' + (pick === k ? ' on' : ''); btn[k].textContent = pick === k ? 'PICKED' : 'I PICK THIS ONE'; btn[k].setAttribute('aria-pressed', String(pick === k)); } if (document.activeElement !== ta) ta.value = note; }
 const keep = () => local({ pick, note });
 async function put(id, value, el) {
   keep();

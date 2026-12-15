@@ -67,3 +67,27 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   (`items` per hero in demoSquadSim.json). The OLD / NEW button does not cover minions or objects.
 - ROGUE + ARCHER THINNER (session 67, user: 'make rogue and archer look thinner, the body'): body 10 -> 8 pixels wide (two torso
   columns out, legs unchanged), weapon one pixel in; edited in `heroes.json` AND `docs/proposals/art-redraw/cohesion-parts.json`.
+
+## ITEM ICON STYLE v2 (session 71, the user's pick after 10 trial rounds; redo of all item icons IN PROGRESS)
+- WHY: the old 120 icons were drawn over many sessions (80 colours, drawings 11 to 16 pixels, shading from none to
+  3 tones, 119 of 120 off-centre). The user's rules: always centred, ONE design language, ONE shading (never one
+  icon detailed and the next plain), neat and tidy first ('missing or extra pixel' in a shadow is a bug).
+- THE LOOK: a balanced, tidier VERSION OF THE OLD ICON (same subject and character, not a new idea), black outline
+  (`pixelArt.js` OUTLINE), flat colour + one 1-pixel shadow band on the lower-right + ONE small straight highlight.
+  Round things (coin, bomb) are true pixel circles. Lopsided extras are dropped (the heart's sparkle and clasp).
+- HOW (never hand-shade): `scripts/art/item-icon-maps.json` holds the shared `palette` (letter -> colour, CAPITAL =
+  highlight, small = colour), `shadow` (colour letter -> its shadow letter) and one 16x16 letter MAP per item with only
+  the parts' colours + the highlight. `node scripts/art/item-icons.mjs` adds the shadow band (rim pixels facing
+  down-right, `facesAway`) and the 1-pixel outline (4 neighbours, no doubled corners), centres the result and writes
+  `src/data/itemIcons.json` (old format, no game code change). It STOPS if an icon cannot be centred exactly: the
+  drawing WITHOUT the outline must have an even width and an even height (12x12 body = 14x14 with outline; 14x14 is
+  the most). `--check` only compares. An item without a map keeps its old icon.
+- FRAME: `framedIconPixels` now has the light line on all four sides, so the inside is exactly 16x16 (before it was
+  17 wide and every icon sat half a pixel up-left). Skill passive frames and book page frames use the same function.
+- TESTS (`item-icons.test.mjs`): mapped icons are exactly centred, use only the shared palette, and itemIcons.json
+  equals the script's output. So do NOT edit a mapped icon in the Character Studio: change its map and rerun.
+- WHAT THE USER REJECTED (don't retry): shading by an edge rule on every part ('too bevely'), drawings that fill the
+  box, 12x12 simplified shapes ('roundish', then 'squarish' when straightened), no outline, a colour edge (liked,
+  then swapped for black), hand-placed shadows, octagon 'circles'. Trial page script: `docs/proposals/skill-fx/make-icon-styles.mjs`.
+- STATE: 6 of 120 done (sharp_edge, heart_charm, lucky_coin, padded_vest, fire_bombs, ice_curse). Next: batches of
+  about 20 (by kind), each shown to the user before the next. Skill icons / book page icons are NOT in scope.

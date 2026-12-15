@@ -1,5 +1,5 @@
 // Item icons (itemIcons.json): a 16x16 pixel picture per item, shown inside a 20x20 frame whose
-// colours tell the rarity (rarities.json `frame`: edge, fill, hi = the lighter inner edge, stud =
+// colours tell the rarity (rarities.json `frame`: edge, fill, hi = the lighter inner line on all four sides, stud =
 // corner studs for epic/legendary). No Phaser here: returns grid[y][x] of colour numbers (null = empty).
 import { artPixels } from './pixelArt.js';
 
@@ -15,7 +15,8 @@ export function framedIconPixels(icon, frame) {
     for (let x = 0; x < N; x++) {
       const edge = x === 0 || y === 0 || x === N - 1 || y === N - 1;
       const corner = (x === 0 || x === N - 1) && (y === 0 || y === N - 1);
-      row.push(corner ? null : Number(edge ? f.edge : x === 1 || y === 1 ? f.hi : f.fill));
+      const hi = x === 1 || y === 1 || x === N - 2 || y === N - 2; // on all four sides: the inside is exactly 16x16, so a centred icon has equal gaps
+      row.push(corner ? null : Number(edge ? f.edge : hi ? f.hi : f.fill));
     }
     grid.push(row);
   }

@@ -24,14 +24,17 @@ import { loadProgress, saveProgress, isUnlocked, unlockedIds, newHeroes, unlockR
 import * as sfx from '../audio/sfx.js';
 import * as music from '../audio/music.js';
 import { slotsFrom, addToSlots, removeFromSlots, isFull, squadOrder } from '../systems/squadSlots.js';
-import { squadGrid, SQUAD_VIEW, SQUAD_DEPTH } from './squad/squadGrid.js';
+import { squadGrid, SQUAD_VIEW, SQUAD_DEPTH, NAMES } from './squad/squadGrid.js';
 import { unlockReveal, REVEAL } from './squad/unlockReveal.js';
 import { drawBeginButton, beginTextColor } from './squad/beginButton.js';
 
 // The interface look (config.js UI, entities/uiKit.js): black windows, white lines, Ironslab text (sizes 8 / 16 / 24 = 10 / 20 / 30px, see config.js fontGrid).
 const MUTE = '#a8a8b8';
 const FONT = UI.font;
-const WALL_H = 200; // the back wall with the door, as on the battle floors
+const WALL_H = 200; // the back wall with the door, as on the battle floors (the least it is)
+// The wall grows down so the gate always stands WALL_GAP above the middle hero's feet (user, session 70: no empty
+// floor between the gate and the squad once the squad stands right above the box; squadLayout).
+const WALL_GAP = 124;
 const DOOR_X = GAME_WIDTH / 2;
 // THE SAME LOOK AS THE CAMP AND THE FIGHT (session 47, user): flat camp buttons (uiKit drawFlatButton), BEGIN DESCENT
 // banded like EXPEDITION, CAMP / RANDOM in a dock (gold line + dark band, like the camp's tab bar), a title window top
@@ -41,7 +44,10 @@ const DOOR_X = GAME_WIDTH / 2;
 const TOP = { h: 70, back: { x: 12, y: 12, s: 46 }, sound: { x: 332, y: 12, w: 46, h: 46, px: 2 } }; // sound = a square speaker box, the twin of the back badge
 // The box is only as tall as what is in it (user, session 70: no empty gap): BEGIN sits beginGap under the hero tiles
 // (or their 'n more heroes to find' line), the test row toolGap under BEGIN, the box's foot footPad under the last thing.
-const DOCK = { x: 10, y: 540, w: 370, hint: { x: 28, y: 562 }, random: { x: 292, y: 548, w: 76, h: 28 }, moreH: 22, beginGap: 20, toolGap: 22, footPad: 16, maxBottom: 834 };
+// Session 70 round 3 (user: 'these empty awkward spaces'): the box sits on the screen's foot (bottom), as tall as its
+// contents; the squad and their names stand nameGap above it (squadLayout), so no empty floor between them either.
+// Inside the box, from its top: hint at hintDy, RANDOM at randomDy, the tiles at tilesDy.
+const DOCK = { x: 10, w: 370, bottom: 834, hint: { x: 28, dy: 22 }, random: { x: 292, dy: 8, w: 76, h: 28 }, tilesDy: 42, moreH: 22, beginGap: 20, toolGap: 22, footPad: 16, nameGap: 26 };
 const BEGIN = { h: 72, w: 334 };
 // Where the squad stands, how big, the names and the hero grid: squad/squadGrid.js (SQUAD_VIEW).
 const WALK = combatRules.movement.walkSpeedPxPerSec * 1.6; // a bit quicker than in fights
@@ -96,7 +102,7 @@ export default class SquadScene extends Phaser.Scene {
     this.panel = null;
     this.leaving = this.descending = false;
     this.walkers = new Map(); // hero id -> tween of a hero that is walking
-    this.L = SQUAD_VIEW;
+    this.squadLayout();
     this.tiles = null; this.beginZone = this.toggleZone = this.toggleText = null; this.gridParts = []; this.gridTabs = null; this.gridGlide = null; this.gridNudged = false; // (Phaser reuses the scene object)
 
     this.drawRoom();
@@ -140,11 +146,11 @@ export default class SquadScene extends Phaser.Scene {
 
   drawRoom() {
     const Z = floorArt.closeUpPixel; // a CLOSE-UP of the battle floor (user, session 55): bigger pixels, same layout
-    this.add.image(0, 0, floorTextureKey(this, dungeons.A.tileColors[0], 0, WALL_H, Z)).setOrigin(0).setScale(Z).setDepth(DEPTH.floor);
+    this.add.image(0, 0, floorTextureKey(this, dungeons.A.tileColors[0], 0, this.wallH, Z)).setOrigin(0).setScale(Z).setDepth(DEPTH.floor);
     // The door into the dungeon: closed until the squad sets off.
-    this.door = new Door(this, this.add.container(0, 0).setDepth(DEPTH.floor), DOOR_X, WALL_H, { big: true, pixel: Z }); // the dungeon entrance
+    this.door = new Door(this, this.add.container(0, 0).setDepth(DEPTH.floor), DOOR_X, this.wallH, { big: true, pixel: Z }); // the dungeon entrance
     // Two torches on the pillars beside the door (entities/wallTorches.js).
-    drawWallTorches(this, WALL_H, (o) => o.setDepth(DEPTH.floor), Z);
+    drawWallTorches(this, this.wallH, (o) => o.setDepth(DEPTH.floor), Z);
   }
 
   drawSlots() {
@@ -166,6 +172,21 @@ export default class SquadScene extends Phaser.Scene {
   // The interface in the navy look (session 70; mock-up docs/proposals/skill-fx/make-ui-flat.py): a tall top bar (back
   // badge, SQUAD n/3 with the count in gold, the SOUND box), and a framed box at the bottom that holds the hero tiles
   // (squadGrid.js), RANDOM and the flat crimson BEGIN DESCENT. drawDock (the box) runs BEFORE the tiles are built.
+  // Where the box starts (from how many rows of tiles there are) and how far the squad and names move down to stand
+  // right above it (this.L = SQUAD_VIEW with the slots moved; this.nameDy for the name plates).
+  squadLayout() {
+    const { ids } = this.tileList(), M = this.gridDims();
+    const rows = Math.ceil(ids.length / Math.min(ids.length, M.cols)), areaH = rows * M.h + (rows - 1) * M.rowGap;
+    const tool = !(TESTER || DEMO), hidden = this.tileList().hidden > 0;
+    const h = DOCK.tilesDy + areaH + (hidden ? DOCK.moreH : 0) + DOCK.beginGap + BEGIN.h + (tool ? DOCK.toolGap + 8 : 0) + DOCK.footPad;
+    this.dockTop = DOCK.bottom - h;
+    const dy = Math.max(0, this.dockTop - DOCK.nameGap - (NAMES.outerY + NAMES.h / 2));
+    this.nameDy = dy;
+    this.L = { ...SQUAD_VIEW, slots: SQUAD_VIEW.slots.map((p) => ({ x: p.x, y: p.y + dy })) };
+    const Z = floorArt.closeUpPixel;
+    this.wallH = Math.max(WALL_H, Math.round((this.L.slots[1].y - WALL_GAP) / Z) * Z); // whole close-up pixels
+  }
+
   drawDock() {
     this.dock = this.add.graphics().setDepth(DEPTH.ui - 1);
   }
@@ -176,8 +197,8 @@ export default class SquadScene extends Phaser.Scene {
     const below = this.gridTopY + this.gridAreaH + (this.gridHidden > 0 ? DOCK.moreH : 0);
     const beginTop = below + DOCK.beginGap, beginBottom = beginTop + BEGIN.h;
     const tool = !(TESTER || DEMO), toolY = beginBottom + DOCK.toolGap;
-    const bottom = Math.min(DOCK.maxBottom, (tool ? toolY + 8 : beginBottom) + DOCK.footPad);
-    drawBox(this.dock.clear(), DOCK.x, DOCK.y, DOCK.w, bottom - DOCK.y);
+    const bottom = Math.min(DOCK.bottom, (tool ? toolY + 8 : beginBottom) + DOCK.footPad);
+    drawBox(this.dock.clear(), DOCK.x, this.dockTop, DOCK.w, bottom - this.dockTop);
     const put = (o, y) => { if (!o) return; o.setY(y); if (o.uiHome) o.uiHome.y = y; };
     put(this.begin, beginTop + BEGIN.h / 2);
     if (this.beginZone) this.beginZone.setY(beginTop + BEGIN.h / 2);
@@ -227,8 +248,8 @@ export default class SquadScene extends Phaser.Scene {
     const n1 = this.children.list.length;
     // In the box: a quiet hint, RANDOM, and BEGIN DESCENT (the screen's main action: flat crimson, eight-sided; until
     // the squad is full it is dim and says how many heroes are still missing; squad/beginButton.js).
-    ui(uiText(this, DOCK.hint.x, DOCK.hint.y, 'CHOOSE 3 HEROES', 'small', UI.dim).setOrigin(0, 0.5));
-    const R = DOCK.random, rg = ui(this.add.graphics()), rt = ui(uiText(this, R.x + R.w / 2, R.y + R.h / 2, 'RANDOM', 'small').setOrigin(0.5));
+    ui(uiText(this, DOCK.hint.x, this.dockTop + DOCK.hint.dy, 'CHOOSE 3 HEROES', 'small', UI.dim).setOrigin(0, 0.5));
+    const R = { ...DOCK.random, y: this.dockTop + DOCK.random.dy }, rg = ui(this.add.graphics()), rt = ui(uiText(this, R.x + R.w / 2, R.y + R.h / 2, 'RANDOM', 'small').setOrigin(0.5));
     const drawRandom = (pressed) => drawBox(rg.clear(), R.x, R.y, R.w, R.h, { pressed });
     drawRandom(false);
     pressable(this, ui(this.add.zone(R.x + R.w / 2, R.y + R.h / 2, R.w + 8, R.h + 8).setInteractive()), { redraw: drawRandom, sink: [rt], onTap: () => this.pickRandom(), enabled: () => !this.leaving && !this.panel });
@@ -387,12 +408,10 @@ export default class SquadScene extends Phaser.Scene {
     sfx.play('tap');
     this.progress.unlockAll = !this.progress.unlockAll;
     saveProgress(this.progress);
-    for (const id of [...this.slots]) if (id && !this.unlocked(id)) this.sendBack(id); // locked heroes can't stay picked
-    this.uiParts.down = this.uiParts.down.filter((o) => !this.gridParts.includes(o));
-    this.buildGrid(); // which heroes have tiles changes
-    this.placeDock(); // one row or two: BEGIN and the box's foot follow
-    this.uiParts.down.push(...this.gridParts.filter((o) => !(o instanceof Phaser.GameObjects.Zone)));
-    this.refresh();
+    // One row of tiles or two: the box, the squad and the names all move, so the screen is simply built again
+    // (a test button; locked heroes can't stay picked).
+    this.registry.set('squadIds', squadOrder(this.slots).filter((id) => this.unlocked(id)));
+    this.scene.restart();
   }
 
   // ---- the details card ----------------------------------------------------------------------
@@ -616,7 +635,7 @@ export default class SquadScene extends Phaser.Scene {
     this.registry.set('squadIds', [...ids]);
     this.refresh();
     this.door.open();
-    const doorY = WALL_H - 10;
+    const doorY = this.wallH - 10;
     const gather = { x: DOOR_X, y: Math.max(doorY + 40, Math.min(...this.L.slots.map((s) => s.y)) - 24) };
     const A = floorArt.door.anim;
     const doorOpenMs = A.rattleMs + A.swingMs + A.bounceMs; // until the gate has slammed open

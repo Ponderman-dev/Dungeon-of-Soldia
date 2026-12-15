@@ -42,7 +42,7 @@ export const SQUAD_VIEW = {
   // screen (not with 5 per row). rowGap = between the rows.
   // Session 70 (the navy look): ALL 10 heroes as eight-sided tiles 5 x 2 in the bottom box, from `top` down; a locked
   // hero is a dim '?' tile.
-    grid: { top: 582, w: 56, h: 56, gap: 14, rowGap: 12, cols: 5, headScale: 3, side: 24, dragPx: 8,
+    grid: { tilesDy: 42, w: 56, h: 56, gap: 14, rowGap: 12, cols: 5, headScale: 3, side: 24, dragPx: 8,
     bar: { w: 120, h: 4, gap: 12 }, // bar = the scroll bar under the row (gap = from the row)
     // SCROLL HINTS (user: 'not clear how people will know to scroll'): arrow tabs on the row's ends (only where more is
     // hidden; tap = one tile along), darker edges there, and a nudge when the screen opens (the row slides nudgePx
@@ -102,7 +102,7 @@ export const squadGrid = {
     const perRow = Math.min(ids.length, M.cols), rows = Math.ceil(ids.length / perRow);
     const rowW = perRow * M.w + (perRow - 1) * M.gap, areaH = rows * M.h + (rows - 1) * M.rowGap;
     this.gridMax = Math.max(0, rowW - viewW); // how far the row can scroll
-    const top = G.top; // right under the box's hint line (the box grows with the rows: SquadScene.placeDock)
+    const top = this.dockTop + G.tilesDy; // right under the box's hint line (the box grows with the rows: SquadScene.placeDock)
     this.gridTopY = top;
     const x0 = this.gridMax ? G.side : Math.round((GAME_WIDTH - rowW) / 2);
     const box = (this.gridBox = this.add.container(0, 0).setDepth(D.ui));
@@ -249,7 +249,7 @@ export const squadGrid = {
   // the hero back (it pushes in: pressable). Returns their parts.
   buildLabels() {
     const out = [];
-    this.labels = SQUAD_VIEW.slots.map((s, i) => {
+    this.labels = this.L.slots.map((s, i) => {
       const big = squadLabel(this, 0, 0, '', UI.goldTheme.title).setOrigin(0.5).setDepth(D.ui + 1);
       const g = this.add.graphics().setDepth(D.ui);
       const hit = this.add.zone(0, 0, 10, 10).setInteractive().setDepth(D.ui + 1);
@@ -273,14 +273,14 @@ export const squadGrid = {
 
   // One slot's label (hidden while its hero walks, or with nobody there): the name on a dark plate with the X inside.
   drawLabel(i) {
-    const L = this.labels[i], s = SQUAD_VIEW.slots[i], id = this.slots[i], N = NAMES;
+    const L = this.labels[i], s = this.L.slots[i], id = this.slots[i], N = NAMES;
     const show = !!id && !this.walkers.has(id) && !this.descending;
     L.g.clear();
     L.big.setVisible(show);
     if (!show) { L.hit.setPosition(-50, -50); return; }
     const ink = Number('0x' + buttonTextColor().slice(1)), sink = L.pressed ? UI.press.sinkPx : 0, edge = SQUAD_VIEW.edge;
     L.big.setText(heroDefs.find((h) => h.id === id).name.toUpperCase());
-    const y = i === 1 ? N.middleY : N.outerY, xs = N.xSize;
+    const y = (i === 1 ? N.middleY : N.outerY) + (this.nameDy || 0), xs = N.xSize;
     const w = Math.ceil(L.big.width) + N.xGap + xs + N.pad * 2 - 2;
     const left = clamp(s.x - w / 2, edge, GAME_WIDTH - edge - w), top = y - N.h / 2;
     this.drawPlate(L.g, left, top, w, N.h);

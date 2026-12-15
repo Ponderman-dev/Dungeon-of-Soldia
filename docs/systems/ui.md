@@ -394,3 +394,9 @@ line colours replace the dark outline. Still no lip under a button. Samples: `do
   with two. The SOUND word is now a square box with a pixel speaker (`SPEAKER` / `SPEAKER_MUTED`, X = muted), the twin
   of the back badge. No round shadow under the squad heroes (empty slots keep their faint ring and "+").
 - **Glossary Basics:** 5 basics a page (3 pages), so an open basic never runs into the pager.
+- **Squad screen, round 3 (no empty floor):** the bottom box sits on the screen's foot, as tall as its contents
+  (`SquadScene.squadLayout` / `placeDock`); the squad + name plates stand `DOCK.nameGap` above it, and the back wall
+  grows down so the gate stays `WALL_GAP` above the middle hero (a wall other than 200px gets its own floor texture,
+  `floorTexture.js` key `-w<h>`). The test toggle (1 row <-> 2 rows) rebuilds the screen.
+- **Run summary (Squad Defeated):** title lower (`gameOver.json` title.y 44, run card 92); hero heads smaller
+  (headScale 3, fit the 56px box) and still (`freeze()`).

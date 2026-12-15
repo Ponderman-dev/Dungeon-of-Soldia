@@ -68,7 +68,7 @@ def who():
            + ic("i0", 32, 246, 40, "--d:3").replace('class="ic"', 'class="ic e eP"') + txt(86, 246, 276, t, 3))
     for i, (hid, nm) in enumerate((('knight', 'KNIGHT'), ('rogue', 'ROGUE'), ('archer', 'ARCHER'))):
         y = 312 + i * 86; d = 4 + i; df = HS[hid]['stats']['defense']
-        out += (f'<div class="gb hr {"sel" if i == 0 else ""} b e eL" {st(16, y, 358, 76, d)}></div><div class="bdg e eP" {st(28, y + 10, 56, 56, d + 1)}>{ic("h" + str(i), 6, 3, 44)}</div>'
+        out += (f'<div class="gb hr {"sel" if i == 0 else ""} b e eL" {st(16, y, 358, 76, d)}></div>{ic("h" + str(i), 32, y + 12, 50, "--d:" + str(d + 1)).replace('class="ic"', 'class="ic e eP"')}'
                 f'<b class="f20 e eF" {st(98, y + 14, d=d + 1)}>{nm}</b><b class="s8 kd e eF" {st(98 + 15 * len(nm) + 14, y + 24, d=d + 1)}>Lv 1</b><b class="s8 up e eF" {st(98, y + 46, d=d + 1)}>DEF {df} &gt; {df + 35}</b>'
                 + (f'<i class="tick e eP" {st(336, y + 28, 20, 20, d + 2)}></i>' if i == 0 else ''))
     # user note: 'no red button, simpler button' -> a plain flat box like the hero rows (cream line), no crimson, no glint

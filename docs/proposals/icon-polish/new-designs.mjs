@@ -15,7 +15,6 @@ export const NEW = {
   provokers_horn: ['.........pp.', '.b......puup', '...b...Gpuup', '.b....cGGpp.', '.....ccGGr..', '....cGGGr...', '...GGGGr....', '..GGccr.....', '..Gccr......', '.GGr........', '.Gr.........', 'Gr..........'],
   quick_gloves: ['....rrrr..', '..rrrgrrrr', '..rgrgrgrr', '..rgrgrgrr', 'r.rrrrrrrr', 'rrrrrrzzrr', 'rrrrrzzrrr', '.rrrrzzzrr', '..rrrrzrrr', '..bbbbbbbb', '..bccccccb', '..bbbbbbbb'],
   second_wind_flask: ['...gggg...', '...uggu...', '...a99a...', '...a99a...', '..aa99aa..', '.a999999a.', 'a9eeeeee9a', 'aedddeeeea', 'aeeeedeeya', 'aeedddeyya', '.aeeeeyya.', '..aaaaaa..'],
-  sharpest_blade: ['....dd.P..', '...daadd..', '...dafdddP', '...dafdd..', '...dafdP..', '...dafd...', '...dafd...', '...dafd...', 'ccccbbcccc', '....nn....', '....nn....', '....cc....'],
   shield_totem: ['.....TT.....', '....TddT....', '.....TT.....', '..HccccccH..', 'bnaaaaaaaanb', 'bnaJJJJJJfnb', 'bnaJJccJJfnb', 'bnaJJccJJfnb', 'bn.aJJJJf.nb', '.b..ffff..b.', '.....gg.....', '...ffffff...'],
   spirit_axe: ['.mm..QQ..mm.', 'm88m.QQ.m88m', 'm8d8mQQm8d8m', 'm8d88QQ88d8m', 'm8d8mQQm8d8m', 'm88m.QQ.m88m', '.mm..QQ..mm.', '.....QQ.....', '.....QQ.....', '.....QQ.....', '.....mm.....', '.....88.....'],
   sweeping_strap: ['...dddddd...', '.ddd....ddd.', 'dd........dd', '....cccc....', 'rrrrc..crrrr', 'rurrccccrrur', 'rrrrc..crrrr', '....cccc....'],
@@ -29,12 +28,12 @@ export const NEW = {
   guardians_banner: ['c...........', 'gvvvvvvvvvvv', 'gvvaaaaaavvv', 'gvvaddaafvvv', 'gvvadaaafvvv', 'gvvaaaaffvvv', 'gvvvaaffvvvv', 'gvvvvafvvvvv', 'gNNNNNNNNNNN', 'gNNN.NNN.NNN', 'g.N...N...N.', 'u...........'], // 'messy'
   rusty_nails: ['...a....a...', '..a......a..', '.agg....gga.', 'a..gw..gg..a', '....ggwg....', '.....gg.....', '....gggg....', '...gg..gw...', '..wg....gg..', '.gg......gg.', '.g........g.', 'a..........a'], // 'messy'
   thousand_cuts: ['.....da.....', 'd....da....d', 'd....da....d', 'da...da...ad', '.d...da...a.', '.da..da..ad.', '..d..da..a..', '..da.da.ad..', '..nkkkkkkn..', '...u.uu.u...', '...u.uu.u...', '...u.uu.u...'], // 'more knives and needlelike'
-};
-// PROPOSALS after the user's fix notes on the full page (round 7), not in the game until OK'd (then move them into NEW + PICKED).
-export const TRY = {
   bandage_roll: ['..dddd......', '.dffffd.....', 'dfddddfd....', 'dfdffdfd....', 'dfdffdfd....', 'dfddddfd....', '.dffffdddddd', '..dddddddddf'], // 'new look', then 'look like a minion' (the standing roll): a lying roll with the strip unrolling
   sharpest_blade: ['.......P..ad', '....P..P.ad.', '.....P.Pad..', '......Pdd...', 'PPPPdddddPPP', '.....addP...', '....ad.P.P..', '..cad..P..P.', '..cc...P....', '.nncc..P....', 'nc..........', 'H...........'], // katana + long shine cross, then 'more shine lines' (diagonal arms)
   hunters_badge: ['aiiaaaaaaaaa', 'ajjjjlljjjja', 'ajljjjjjjlja', 'ajllllllllja', 'ajlllkklllja', 'ajllllllllja', 'ajjjjjjjjjja', '.aaaaaaaaaa.', '..aaaaaaaa..', '...aaaaaa...', '....aaaa....', '.....aa.....'], // 'badge is imbalance': the same badge, drawn symmetric
+};
+// PROPOSALS after the user's fix notes on the full page (round 7), not in the game until OK'd (then move them into NEW + PICKED).
+export const TRY = {
 };
 export function grid16(body) {
   const w = body[0].length + 2, h = body.length + 2;

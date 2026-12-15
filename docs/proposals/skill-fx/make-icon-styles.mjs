@@ -4,8 +4,10 @@
 //   round 2 = the old drawings converted ('still more gap on the right, still inconsistent: we need a new design').
 // Round 3 = NEW drawings, hand drawn with the old ones' clear shapes, under one recipe:
 //   - the drawing's box is an EVEN size (12x12 here, never above 14) in the exact middle, so both gaps are equal;
-//   - colours only from the shared palette below; per material: the colour, ONE shadow on the bottom-right,
-//     ONE small highlight spot top-left (a spot, never a full bevel edge); no outline.
+//   - colours only from the shared palette below; per material: the colour, ONE STRAIGHT shadow band (right side /
+//     bottom), ONE short highlight line top-left (never a full bevel edge, never a curved shadow); no outline;
+//   - shapes: straight sides, square corners, 45 degree cuts (round 3 was 'way clearer but still roundish',
+//     shapes and shading both; this is round 4, db `iconStyle4`).
 // The frame shown for NEW has its light line on all 4 sides (inside exactly 16x16).
 // db collection `iconStyle3`: doc `pick` { pick: 'N' }, `general` { text }.
 // Usage: node docs/proposals/skill-fx/make-icon-styles.mjs <out.html>
@@ -30,11 +32,11 @@ const PAL = {
 };
 const NEW = {
   sharp_edge: ['................', '................', '............Ss..', '...........Ssz..', '..........Ssz...', '.........Ssz....', '........Ssz.....', '...G...Ssz......', '...gG.Ssz.......', '....ggg.........', '....Wjgg........', '...wv.jj........', '..wv............', '..Gj............', '................', '................'],
-  heart_charm: ['................', '................', '.......Gg.......', '.......gj.......', '...rrr....rrr...', '..rRRrr..rrrrr..', '..rRrrrrrrrrrr..', '..rrrrrrrrrrre..', '..rrrrrrrrrree..', '...rrrrrrrree...', '....rrrrrree....', '.....rrrree.....', '......rree......', '.......ee.......', '................', '................'],
-  lucky_coin: ['................', '................', '......gggg......', '....GGGggggg....', '...GGgggggggg...', '...Ggggggggg....'.slice(0, 13) + '...', '..gggggnnggggg..', '..ggggnnnngggj..', '..ggggnnnbgggj..', '..gggggnbggggj..', '...gggggggggj...', '...ggggggggjj...', '....ggggjjjj....', '......jjjj......', '................', '................'],
-  padded_vest: ['................', '................', '...Ll......ll...', '..LLll....lllm..', '..lllll..llllm..', '..lllllllllllm..', '..lllllllllllm..', '...lllllllllm...', '...mmmmmmmmmm...', '...lllllllllm...', '...lllllllllm...', '...mmmmmmmmmm...', '...lllllllllm...', '...mmmmmmmmmm...', '................', '................'],
-  fire_bombs: ['................', '................', '...........wYA..', '........ssw.A...', '....kkkkkk......', '...kKKkkkkk.....', '..kKkkkkkkkk....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '..kkkkkkkkqq....', '..kkkkkkkqqq....', '...kkkqqqqq.....', '....qqqqqq......', '................', '................'],
-  ice_curse: ['................', '................', '....cccccccc....', '...cCCccccccc...', '..cCcccccccccx..', '..cccccccccccx..', '..ccXXccccXXcx..', '..ccXXccccXXcx..', '..cccccccccccx..', '...ccccXXcccx...', '....cccccccx....', '....cc.cc.cx....', '....cc.cc.cx....', '....x..xx..x....', '................', '................'],
+  heart_charm: ['................', '................', '.......Gg.......', '.......gj.......', '...rrrr..rrrr...', '..rRRrrrrrrrre..', '..rrrrrrrrrrre..', '..rrrrrrrrrrre..', '..rrrrrrrrrrre..', '...rrrrrrrree...', '....rrrrrree....', '.....rrrree.....', '......rree......', '.......ee.......', '................', '................'],
+  lucky_coin: ['................', '................', '......gggg......', '....GGGggggg....', '...Gggggggggg...', '..gggggnnggggg..', '..ggggnnnngggg..', '..ggggnnnbgggg..', '..gggggbbggggg..', '..jggggggggggj..', '..jjggggggggjj..', '...jjjggggjjj...', '....jjjjjjjj....', '......jjjj......', '................', '................'],
+  padded_vest: ['................', '................', '..LLl......llm..', '..llll....lllm..', '..lllll..llllm..', '..lllllllllllm..', '...lllllllllm...', '...lllllllllm...', '...mmmmmmmmmm...', '...lllllllllm...', '...lllllllllm...', '...mmmmmmmmmm...', '...lllllllllm...', '...mmmmmmmmmm...', '................', '................'],
+  fire_bombs: ['................', '................', '...........wYA..', '........ssw.A...', '....kkkkkk......', '...kKKkkkkk.....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '...qqqqqqqq.....', '....qqqqqq......', '................', '................'],
+  ice_curse: ['................', '................', '...cccccccccc...', '..cCCccccccccx..', '..cccccccccccx..', '..cccccccccccx..', '..ccXXccccXXcx..', '..ccXXccccXXcx..', '..cccccXXccccx..', '....cccccccx....', '....cXcXXcXx....', '....cXcXXcXx....', '....cccccccx....', '....xxxxxxxx....', '................', '................'],
 };
 const ids = Object.keys(NEW);
 for (const id of ids) { // the recipe's size + centre rule, checked
@@ -48,7 +50,7 @@ const data = {
   frames: Object.fromEntries(Object.entries(rarities).map(([k, v]) => [k, v.frame])),
   icons: ids.map((id) => ({ id, name: items[id].name, rarity: items[id].rarity, today: today[id], N: pixels(NEW[id]) })),
 };
-const STYLES = [['N', 'NEW', 'Drawn fresh. Shapes kept as clear as the old ones, one colour set, the same simple shading on every icon.']];
+const STYLES = [['N', 'NEW', 'Drawn fresh: straight edges, one colour set, the same straight shading on every icon.']];
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Soldia item icons: style trial</title>
@@ -73,13 +75,13 @@ const html = `<!DOCTYPE html>
   .status, .saved { font-size: 13px; color: #9aa3c0; min-height: 18px; margin: 4px 0 0; } .ok { color: #5fe36a; } .bad { color: #f25a4a; }
 </style></head><body><main>
 <h1>Item icons: style trial</h1>
-<p class="lead">Round 3. You said the old drawings still sit off-centre and don't match each other, so they need a new design. These six are drawn fresh, with one recipe:</p>
+<p class="lead">Round 4. You said round 3 was way clearer but still roundish, in both the shapes and the shading. Same six icons, now with straight edges and straight shading:</p>
 <ul class="lead">
 <li><b>No black outline.</b></li>
 <li><b>Exactly centred:</b> every drawing is 12 by 12 pixels in the middle of the frame, so the gap is the same on all four sides.</li>
 <li><b>One colour set:</b> the same gold, steel, red on every icon.</li>
-<li><b>One shading:</b> each part gets its colour, one shadow on the bottom-right and one small highlight spot. No bevel edge, no extra detail on any icon.</li>
-<li><b>Clear shapes:</b> the same simple, readable shapes as the old icons (the coin is round).</li>
+<li><b>Straight shading:</b> each part gets its colour, one straight shadow band (right side and bottom) and one short highlight line. No curved shadows, so nothing looks puffy.</li>
+<li><b>Sharper shapes:</b> straight sides, square corners and clean 45 degree cuts. Only things that really are round (the coin, the bomb) keep a round outline.</li>
 </ul>
 <p class="status" id="status" aria-live="polite">Connecting…</p>
 <h2 style="color:#9aa3c0">TODAY</h2>
@@ -90,7 +92,7 @@ const html = `<!DOCTYPE html>
 </main>
 <script>
 const DATA = ${JSON.stringify(data)}, STYLES = ${JSON.stringify(STYLES)};
-const COL = 'iconStyle3', KEY = 'soldia-icon-style3';
+const COL = 'iconStyle4', KEY = 'soldia-icon-style4';
 let pick = '', note = '', db = null;
 function local(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(KEY) || 'null'); localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { return null; } }
 function frame(f, even) {

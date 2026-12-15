@@ -41,7 +41,7 @@ const html = `<!DOCTYPE html>
   .status, .saved { font-size: 13px; color: #9aa3c0; min-height: 18px; margin: 4px 0 0; } .ok { color: #5fe36a; } .bad { color: #f25a4a; }
 </style></head><body><main>
 <h1>Item icons: batch ${batch}</h1>
-<p class="lead">${data.icons.length} icons redrawn in the agreed style (${done} of ${total} done so far). OLD is today's icon, NEW is the redraw, the small one is the fight size. Zoom in, then write what to change in the note box at the bottom (name the icon).</p>
+<p class="lead">${data.icons.length} icons shown (${done} of ${total} redrawn so far). OLD is today's icon, NEW is the redraw, the small one is the fight size. Zoom in, then write what to change in the note box at the bottom (name the icon).</p>
 <p class="status" id="status" aria-live="polite">Connecting…</p>
 <div class="grid" id="grid"></div>
 <h2>Note</h2>

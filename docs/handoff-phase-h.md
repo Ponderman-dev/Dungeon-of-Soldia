@@ -1,41 +1,34 @@
 # Handoff (phase H). Short on purpose: only the current state. Old sessions: `docs/handoff-archive.md` (search it).
 
-## START HERE (session 70 done): NEXT = REMAKE THE SKILL ICONS AND THE ITEM ICONS (one art style)
-- BRANCH: `main` has EVERYTHING (session 70 brought it up). Start the next branch from `main`. Version 0.2.4.
-- SESSION 70 = THE NEW UI IS BUILT AND IN THE GAME (navy look, bevel A buttons/boxes, square corners except the fight
-  skill buttons). All of it is in `docs/systems/ui.md` (sections 'UI UPGRADE: WHAT IS BUILT', 'BEVEL' and the
-  session 70 bullets after them). Main game page republished with it.
-- THE NEW TASK (user): the SKILL icons and the ITEM icons are inconsistent in art style and direction; remake them in
-  ONE style. This is an ART DIRECTION task: agree the style with the user BEFORE redrawing anything.
-- WHAT EXISTS (read `docs/systems/art.md` + the icon lines in `docs/systems/items.md` / `skills.md`):
-  - ITEM icons: 120, each 16x16 in `src/data/itemIcons.json` (`{ palette, rows }`, dark outline drawn in; ~81 different
-    colours across all of them = one sign of the mess). Shown in a 20x20 rarity frame (`rarities.json` `frame`,
-    `systems/itemIcons.js framedIconPixels`, `entities/itemIconTexture.js`) at x3 on reward cards, smaller elsewhere.
-    Drawn over many sessions by different scripts (`scripts/art/new-item-icons.mjs` for the newest) and in the
-    Character Studio (group 'Item icons', `apply-designs.mjs` kind `item` writes back). Test: `item-icons.test.mjs`.
-  - SKILL icons: 32 (skills + `passive_<heroId>`), 16x16 in `src/data/skillIcons.json`, drawn by
-    `scripts/art/skill-icons.mjs` (one pen recipe each). Shown at x2 on the fight skill buttons, on the hero card, passive
-    in a gold frame (`entities/skillIconTexture.js`). Skill BOOK page icons (`pageIcons.json`, spell tomes) are a third
-    set: ask if they are in scope.
-  - Old review pages: skill icons https://claude.ai/artifact/66p6zRjp6S78Gg9rAk6YSs, items (user notes in db)
-    https://claude.ai/artifact/S7cbuLJoStsdi5hpg2SBef (`docs/proposals/item-review/make-item-review.mjs`).
-- SUGGESTED STEPS (small, ask between them):
-  1. Make ONE look-and-pick page (REUSE the Skill Effects page, no new page): every current skill + item icon on one
-     sheet at game size, so the user can point at the ones they like; name the inconsistencies (outline on/off,
-     light direction, colour count, how full the 16x16 is, flat vs shaded, object vs symbol).
-  2. Write a short STYLE GUIDE with the user (outline colour, light from top-left, 3-4 shades per material, one shared
-     palette, fill ~12-14px of the 16, object icons for items / action symbols for skills, element colours from
-     `SKILL_COLORS` / damage-type colours). Put it in `docs/systems/art.md`.
-  3. Redraw 3-4 sample icons in that style, show them on the reward card and the fight buttons (in the game, not on
-     a blank sheet), get a yes, THEN redo the rest in batches (by item type / by hero), showing each batch.
-  - Pixelwright (pixel studio tools) is connected in some sessions and could be used to draw; ask before using a
-    new tool. Whatever draws them, the result must end up in itemIcons.json / skillIcons.json (same 16x16 format,
-    so no game code changes are needed).
-- THE USER'S UI RULES (still hold): flat bevel-A buttons, gold only on the selected / main choice, no red except
-  EXPEDITION, BEGIN DESCENT, GIVE UP, SQUAD DEFEATED; the fight HUD recedes; when tuning a small part show ONLY that part;
-  ask ONCE when a note can mean two things. Pixel art: whole-number scales, no smoothing.
-- OPEN UI QUESTIONS (not urgent): Glossary / Leaders / Shop / Profile only got the theme + spacing (no full restyle);
-  title page, special rooms, boss HUD, status chips were never redesigned. Speed on the user's phone not checked.
+## START HERE (session 71 done): NEXT = REDRAW THE ITEM ICONS IN BATCHES (style agreed, 6 of 120 done)
+- BRANCH: `main` has EVERYTHING (session 71 brought it up). Start the next branch from `main`. Version 0.2.4.
+- READ FIRST: `docs/systems/art.md` section 'ITEM ICON STYLE v2' (the look, the rules, what the user rejected in 10
+  trial rounds: do NOT reopen the style). Scope = ITEM icons only (skill icons / book page icons: not now).
+- THE STYLE IN ONE LINE: a balanced, tidier VERSION OF THE OLD ICON (same subject), black outline, flat colour +
+  one 1-pixel shadow + one small straight highlight, exactly centred, one shared palette.
+- HOW TO DRAW ONE: add a 16x16 letter map for the item id in `scripts/art/item-icon-maps.json` `maps` (only the parts'
+  colours + the highlight; never type shadow or outline letters), run `node scripts/art/item-icons.mjs`, then
+  `node scripts/tests/item-icons.test.mjs`. The script adds shadow + outline, centres, and STOPS when the body
+  (without outline) is not an even width and height (12x12 body is typical, 14x14 the most). A new material =
+  add its 3 letters to `palette` (+ `shadow`). Look at the OLD icon's rows first (`itemIcons.json`) and keep its idea.
+- DONE (6): sharp_edge, heart_charm, lucky_coin, padded_vest, fire_bombs, ice_curse. The other 114 are still old.
+  The frame's light line is now on all four sides (`framedIconPixels`), also for passive / book page frames.
+- BATCH PLAN (about 20 per batch, show each batch before the next; suggested order): 1 weapons + armour,
+  2 charms / rings / trinkets, 3 bombs / flasks / potions / books, 4 banners / flags / bells / horns,
+  5 minion items + creatures, 6 legendaries + the rest. Same subject twice (hearts, bombs, banners) must stay
+  easy to tell apart: vary colour and ONE detail, not the amount of shading.
+- HOW TO SHOW A BATCH: reuse the review page (https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN): old next to new at
+  x3 in the rarity frame + small, one note box (db). ALWAYS check your own render at big zoom (20px canvas shown at
+  400px, Playwright) before publishing: the user zooms in on the phone and counts pixels ('missing or extra pixel').
+  The page's PICK button did not save in session 71 (notes did): rely on the note box + chat, or fix the button.
+  The last trial script `docs/proposals/skill-fx/make-icon-styles.mjs` has its OWN copy of the rules: for batches
+  write a small page that imports `buildIcon` from `scripts/art/item-icons.mjs` instead.
+- NOT DONE: the game page is NOT republished with the new icons / frame (only on 'show me'). Known nits the user was
+  told about: the coin's clover reads a bit like an X; thin outline leaves small notches on round shapes.
+- SESSION 71 ALSO: merged the user's new items from main (Ice Curse, Twin Soul Locket, Mourning Bell,
+  Gravedigger's Spade; the 4 element collars are gone): still 120 icons.
+- OPEN UI QUESTIONS (from session 70, not urgent): Glossary / Leaders / Shop / Profile only got the theme + spacing;
+  title page, special rooms, boss HUD, status chips never redesigned. Speed on the user's phone not checked.
 
 ## STILL OPEN (session 66): CONTINUE ANIMATION: REGULAR ENEMIES (apply the new art + new animations)
 - READ FIRST for this task: `docs/systems/art.md` (the boss rounds) + `scripts/art/boss-anims.mjs` (the Powder Bandit
@@ -106,6 +99,11 @@
   `music`).
 
 ## How we work with this user
+- SESSION 71 lessons (item icon style, 10 rounds): they judge by ZOOMING IN on the phone and answer through the page's
+  note box, then say 'read my note'. Each note flips one thing ('too bevely' -> 'roundish' -> 'squarish' -> 'still
+  not it, make a variation of the OLD icons, but balanced' -> 'colour edge good' -> 'messy' -> 'missing / extra
+  pixel' -> 'try black outline'). What ended it: stay close to the OLD drawing, and let RULES place every shadow /
+  outline pixel so nothing is uneven. Show 6 samples, never redraw everything on one note. 'Logo' = icon (voice).
 - SESSION 66 lessons (animation): they judge on the phone and answer in one line ('feels like puppet', 'weapon not
   great', 'very girly', 'hit is too far'): fix that exact thing, one round each, republish Studio + Simulator. When a
   word is vague ask with the question tool, but their next message may overrule the pick (two-hand poleaxe -> 'no,

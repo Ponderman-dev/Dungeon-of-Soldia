@@ -1,5 +1,42 @@
-# Handoff ARCHIVE (sessions 2-61, newest first). Old notes only: SEARCH it (grep) for a detail, don't read it whole.
+# Handoff ARCHIVE (sessions 2-70, newest first). Old notes only: SEARCH it (grep) for a detail, don't read it whole.
 The current handoff is `docs/handoff-phase-h.md`.
+
+## SESSION 70 (archived; started as): START HERE (session 70 done): NEXT = REMAKE THE SKILL ICONS AND THE ITEM ICONS (one art style)
+- BRANCH: `main` has EVERYTHING (session 70 brought it up). Start the next branch from `main`. Version 0.2.4.
+- SESSION 70 = THE NEW UI IS BUILT AND IN THE GAME (navy look, bevel A buttons/boxes, square corners except the fight
+  skill buttons). All of it is in `docs/systems/ui.md` (sections 'UI UPGRADE: WHAT IS BUILT', 'BEVEL' and the
+  session 70 bullets after them). Main game page republished with it.
+- THE NEW TASK (user): the SKILL icons and the ITEM icons are inconsistent in art style and direction; remake them in
+  ONE style. This is an ART DIRECTION task: agree the style with the user BEFORE redrawing anything.
+- WHAT EXISTS (read `docs/systems/art.md` + the icon lines in `docs/systems/items.md` / `skills.md`):
+  - ITEM icons: 120, each 16x16 in `src/data/itemIcons.json` (`{ palette, rows }`, dark outline drawn in; ~81 different
+    colours across all of them = one sign of the mess). Shown in a 20x20 rarity frame (`rarities.json` `frame`,
+    `systems/itemIcons.js framedIconPixels`, `entities/itemIconTexture.js`) at x3 on reward cards, smaller elsewhere.
+    Drawn over many sessions by different scripts (`scripts/art/new-item-icons.mjs` for the newest) and in the
+    Character Studio (group 'Item icons', `apply-designs.mjs` kind `item` writes back). Test: `item-icons.test.mjs`.
+  - SKILL icons: 32 (skills + `passive_<heroId>`), 16x16 in `src/data/skillIcons.json`, drawn by
+    `scripts/art/skill-icons.mjs` (one pen recipe each). Shown at x2 on the fight skill buttons, on the hero card, passive
+    in a gold frame (`entities/skillIconTexture.js`). Skill BOOK page icons (`pageIcons.json`, spell tomes) are a third
+    set: ask if they are in scope.
+  - Old review pages: skill icons https://claude.ai/artifact/66p6zRjp6S78Gg9rAk6YSs, items (user notes in db)
+    https://claude.ai/artifact/S7cbuLJoStsdi5hpg2SBef (`docs/proposals/item-review/make-item-review.mjs`).
+- SUGGESTED STEPS (small, ask between them):
+  1. Make ONE look-and-pick page (REUSE the Skill Effects page, no new page): every current skill + item icon on one
+     sheet at game size, so the user can point at the ones they like; name the inconsistencies (outline on/off,
+     light direction, colour count, how full the 16x16 is, flat vs shaded, object vs symbol).
+  2. Write a short STYLE GUIDE with the user (outline colour, light from top-left, 3-4 shades per material, one shared
+     palette, fill ~12-14px of the 16, object icons for items / action symbols for skills, element colours from
+     `SKILL_COLORS` / damage-type colours). Put it in `docs/systems/art.md`.
+  3. Redraw 3-4 sample icons in that style, show them on the reward card and the fight buttons (in the game, not on
+     a blank sheet), get a yes, THEN redo the rest in batches (by item type / by hero), showing each batch.
+  - Pixelwright (pixel studio tools) is connected in some sessions and could be used to draw; ask before using a
+    new tool. Whatever draws them, the result must end up in itemIcons.json / skillIcons.json (same 16x16 format,
+    so no game code changes are needed).
+- THE USER'S UI RULES (still hold): flat bevel-A buttons, gold only on the selected / main choice, no red except
+  EXPEDITION, BEGIN DESCENT, GIVE UP, SQUAD DEFEATED; the fight HUD recedes; when tuning a small part show ONLY that part;
+  ask ONCE when a note can mean two things. Pixel art: whole-number scales, no smoothing.
+- OPEN UI QUESTIONS (not urgent): Glossary / Leaders / Shop / Profile only got the theme + spacing (no full restyle);
+  title page, special rooms, boss HUD, status chips were never redesigned. Speed on the user's phone not checked.
 
 ## SESSION 61 (archived; started as) the pilot notes. Session 61 then picked all 10 heroes (see the handoff)
 - USER (voice): redraw EVERY character (10 heroes, 46 enemies incl. 9 bosses, 10 minions): pixel art, SAME SIZE as now,

@@ -1,10 +1,11 @@
-// ITEM ICON STYLE TRIAL (session 71, step 2 of the item icon redo). The user's rules: no black outline, always
-// centred, one design language, ONE shading style (never one icon detailed and the next one plain).
-// How the trial keeps that: each icon is drawn ONCE as a flat MATERIAL MAP (one letter per material, 14x14 in the
-// middle of the 16x16), every colour comes from ONE shared palette (4 tones per material), and the SHADING IS A RULE
-// run by this script, never painted by hand. The 3 styles are 3 rules on the same 6 maps. The frame shown for the
-// new styles has its light line on all 4 sides, so its inside is exactly 16x16 and the icon sits dead centre.
-// db collection `iconStyle`: doc `pick` { pick: 'A' | 'B' | 'C' }, `general` { text }.
+// ITEM ICON STYLE TRIAL, ROUND 2 (session 71, step 2 of the item icon redo). The user's rules: no black outline,
+// always centred, one design language, ONE shading style. Round 1 (redrawn shapes + shading by an edge rule, in git
+// history) was rejected: 'too bevely, tries to fit the box, the coin is not round, the old design looks clearer'.
+// Round 2 keeps the OLD DRAWINGS (their shapes and hand shading read clearly) and only CONVERTS them:
+//   the outer black outline is taken off, black lines inside become a darker tone of the part beside them, the drawing
+//   is centred, and (B / C) every colour is moved to the nearest colour of ONE shared palette.
+// The frame shown for the new styles has its light line on all 4 sides (inside exactly 16x16).
+// db collection `iconStyle2`: doc `pick` { pick: 'A' | 'B' | 'C' }, `general` { text }.
 // Usage: node docs/proposals/skill-fx/make-icon-styles.mjs <out.html>
 import fs from 'node:fs';
 
@@ -13,56 +14,57 @@ const root = new URL('../../../', import.meta.url).pathname;
 const read = (f) => JSON.parse(fs.readFileSync(root + 'src/data/' + f, 'utf8'));
 const today = read('itemIcons.json'), items = read('items.json'), rarities = read('rarities.json');
 
-// Shared palette: material letter -> [light, base, shadow, rim]
+// Shared palette: material -> [light, base, shadow, deep]
 const MAT = {
-  s: ['e8eef5', 'aab4c4', '6d7890', '444c66'], // steel
-  g: ['fff0a0', 'f2b632', 'b8791c', '7a4a12'], // gold
-  w: ['d9a066', 'a8703a', '70431f', '482a14'], // wood
-  l: ['e0b080', 'b9855a', '84593a', '573821'], // leather
-  r: ['ff8a80', 'e23b3b', 'a01f2e', '6a1424'], // red
-  n: ['a6f08a', '4fc254', '2b8a3e', '1a5a2e'], // green
-  c: ['e0fbff', '7fe0f5', '3aa3cf', '256a96'], // ice
-  k: ['8a90a6', '5a6078', '3d4258', '2a2e40'], // dark iron
-  a: ['ffd27a', 'ff8a2a', 'c24f14', '7e2f10'], // fire orange
-  y: ['ffffd0', 'ffe94d', 'e0a820', '9a6f14'], // spark yellow
+  steel: ['e8eef5', 'aab4c4', '6d7890', '444c66'], gold: ['fff0a0', 'f2b632', 'b8791c', '7a4a12'],
+  wood: ['d9a066', 'a8703a', '70431f', '482a14'], leather: ['e0b080', 'b9855a', '84593a', '573821'],
+  red: ['ff8a80', 'e23b3b', 'a01f2e', '6a1424'], green: ['a6f08a', '4fc254', '2b8a3e', '1a5a2e'],
+  blue: ['9fd0ff', '3b8ee0', '245c9a', '173a66'], purple: ['d6a8ff', 'a45be6', '6a3fb0', '44287a'],
+  ice: ['e0fbff', '7fe0f5', '3aa3cf', '256a96'], iron: ['8a90a6', '5a6078', '3d4258', '2a2e40'],
+  fire: ['ffd27a', 'ff8a2a', 'c24f14', '7e2f10'], bone: ['ffffff', 'e6e2f0', 'a9a4c0', '6f6a8a'],
+  pink: ['ffc2e0', 'f06ab4', 'a83a7c', '6a2450'],
 };
-const MAPS = {
-  sharp_edge: ['................', '.............ss.', '...........ssss.', '..........ssss..', '.........ssss...', '........ssss....', '..gg...ssss.....', '..ggg.ssss......', '...gggsss.......', '....gggg........', '...wwgggg.......', '..www..ggg......', '.www....gg......', '.gg.............', '.gg.............', '................'],
-  heart_charm: ['................', '................', '...rrr....rrr...', '..rrrrr..rrrrr..', '.rrrrrrrrrrrrrr.', '.rrrrrrrrrrrrrr.', '.rrrrrrrrrrrrrr.', '.rrrrrrrrrrrrrr.', '..rrrrrrrrrrrr..', '...rrrrrrrrrr...', '....rrrrrrrr....', '.....rrrrrr.....', '......rrrr......', '.......rr.......', '................', '................'],
-  lucky_coin: ['................', '.....gggggg.....', '...gggggggggg...', '..gggggggggggg..', '..gggggnngggggg.'.slice(0, 16), '.gggggnnnngggggg'.slice(0, 15) + '.', '.gggnnnnnnnnggg.', '.gggnnnnnnnnggg.', '.gggnnnnnnnnggg.', '.gggggnnnnggggg.', '.ggggggnngggggg.', '..gggggggggggg..', '..gggggggggggg..', '...gggggggggg...', '.....gggggg.....', '................'],
-  padded_vest: ['................', '..lll......lll..', '.lllll....lllll.', '.llllll..llllll.', '.llllllwwllllll.', '..lllllwwlllll..', '..lllllwwlllll..', '..lllllwwlllll..', '..lllllwwlllll..', '..lllllwwlllll..', '..lllllwwlllll..', '..gggggggggggg..', '..lllllwwlllll..', '..lllllwwlllll..', '..lllllwwlllll..', '................'],
-  fire_bombs: ['................', '...........ay...', '.........ww.yya.', '........w...a...', '......ssss......', '....kkkkkkkk....', '...kkkkkkkkkk...', '..kkkkkkkkkkkk..', '..kkkkkkkkkkkk..', '..kkkkkkkkkkkk..', '..kkkkkkkkkkkk..', '..kkkkkkkkkkkk..', '..kkkkkkkkkkkk..', '...kkkkkkkkkk...', '....kkkkkkkk....', '................'],
-  ice_curse: ['................', '.......cc.......', '......cccc......', '.....cccccc.....', '.....cccccc.....', '.cc..cccccc..cc.', '.ccc.cccccc.ccc.', '.ccc.cccccc.ccc.', '.ccc.cccccc.ccc.', '.ccc.cccccc.ccc.', '..cc.cccccc.cc..', '..cc.cccccc.cc..', '.....cccccc.....', '......cccc......', '.......cc.......', '................'],
-};
-for (const [id, m] of Object.entries(MAPS)) if (m.length !== 16 || m.some((r) => r.length !== 16)) throw new Error('bad map ' + id);
-
-// The shading rules. A pixel's 'edge' = the neighbour is empty or another material. Light comes from the top-left.
-const at = (m, x, y) => (m[y] && m[y][x] && m[y][x] !== '.' ? m[y][x] : null);
-function shade(m, style) {
+const rgb = (h) => { const n = parseInt(h.replace('0x', ''), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+const hex = (c) => c.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+const lum = (h) => { const [r, g, b] = rgb(h); return 0.3 * r + 0.59 * g + 0.11 * b; };
+function snap(h, tones) { // nearest shared-palette colour; tones = which of the 4 tones may be used
+  const [r, g, b] = rgb(h); let best = null, bd = 1e9;
+  for (const ramp of Object.values(MAT)) for (const t of tones) { const [x, y, z] = rgb(ramp[t]); const d = 2 * (r - x) ** 2 + 4 * (g - y) ** 2 + 3 * (b - z) ** 2; if (d < bd) { bd = d; best = ramp[t]; } }
+  return best;
+}
+const DARK = 50; // the outline colours (0x1a1020, 0x16101f) are far below this
+function convert(art, style) {
+  const g = art.rows.map((r) => [...r.padEnd(16, '.')].map((ch) => (ch === '.' ? null : art.palette[parseInt(ch, 36)].replace('0x', ''))));
+  const at = (x, y) => (g[y] && g[y][x]) || null;
   const px = [];
   for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-    const k = at(m, x, y); if (!k) continue;
-    const lit = at(m, x - 1, y) !== k || at(m, x, y - 1) !== k;
-    const dim = at(m, x + 1, y) !== k || at(m, x, y + 1) !== k;
-    const open = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => !at(m, x + a, y + b));
-    let tone = 1;
-    if (style === 'A') tone = dim && !lit ? 2 : 1;                       // FLAT: base + a shadow side
-    if (style === 'B') tone = lit && !dim ? 0 : dim && !lit ? 2 : 1;     // SOFT: light side + base + shadow side
-    if (style === 'C') tone = open ? 3 : lit && !dim ? 0 : 1;            // RIM: own-colour dark rim + light side
-    px.push([x, y, MAT[k][tone]]);
+    let c = at(x, y); if (!c) continue;
+    if (lum(c) < DARK) {
+      let outer = false; const near = {};
+      for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { if (!a && !b) continue; const n = at(x + a, y + b); if (!n) outer = true; else if (lum(n) >= DARK) near[n] = (near[n] || 0) + 1; }
+      if (outer) continue; // the outer outline goes
+      const top = Object.entries(near).sort((p, q) => q[1] - p[1])[0];
+      if (!top) continue;
+      c = hex(rgb(top[0]).map((v) => v * 0.5)); // a line inside: a darker tone of the part beside it
+    }
+    px.push([x, y, c]);
   }
-  return px;
+  if (style === 'B') for (const p of px) p[2] = snap(p[2], [0, 1, 2, 3]);
+  if (style === 'C') for (const p of px) p[2] = snap(p[2], [1, 2]);
+  const xs = px.map((p) => p[0]), ys = px.map((p) => p[1]); // centre it (an odd size leans half a pixel to the top-left)
+  const dx = Math.floor((15 - Math.min(...xs) - Math.max(...xs)) / 2), dy = Math.floor((15 - Math.min(...ys) - Math.max(...ys)) / 2);
+  return px.map(([x, y, c]) => [x + dx, y + dy, c]);
 }
-const ids = Object.keys(MAPS);
+const ids = ['sharp_edge', 'heart_charm', 'lucky_coin', 'padded_vest', 'fire_bombs', 'ice_curse', 'mage_cloak', 'hourglass', 'war_banner', 'blood_chalice', 'excalibur', 'bloodlust_mask'];
 const data = {
   frames: Object.fromEntries(Object.entries(rarities).map(([k, v]) => [k, v.frame])),
   icons: ids.map((id) => ({ id, name: items[id].name, rarity: items[id].rarity, today: today[id],
-    A: shade(MAPS[id], 'A'), B: shade(MAPS[id], 'B'), C: shade(MAPS[id], 'C') })),
+    A: convert(today[id], 'A'), B: convert(today[id], 'B'), C: convert(today[id], 'C') })),
 };
 const STYLES = [
-  ['A', 'A: FLAT', 'Two tones per material: the colour and one shadow side. The simplest and cleanest.'],
-  ['B', 'B: SOFT', 'Three tones per material: a light side (top-left), the colour, a shadow side. A bit more depth.'],
-  ['C', 'C: RIM', 'No black, but each part has a thin darker rim in its OWN colour, plus a light side. Parts stay easy to tell apart.'],
+  ['A', 'A: OUTLINE OFF', 'The old drawing with the black outline taken off and centred. Colours untouched.'],
+  ['B', 'B: OUTLINE OFF + SHARED COLOURS', 'Same, and every colour is moved to one shared palette: the same gold, steel, red on every icon, at most 4 tones each.'],
+  ['C', 'C: OUTLINE OFF + SHARED COLOURS, FLAT', 'Same shared palette but only 2 tones per material (colour + shadow, no highlights): the plainest.'],
 ];
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -88,23 +90,22 @@ const html = `<!DOCTYPE html>
   .status, .saved { font-size: 13px; color: #9aa3c0; min-height: 18px; margin: 4px 0 0; } .ok { color: #5fe36a; } .bad { color: #f25a4a; }
 </style></head><body><main>
 <h1>Item icons: style trial</h1>
-<p class="lead">Six icons redrawn three ways, to pick ONE shading style before all 120 are redone. Your rules are built in:</p>
+<p class="lead">Round 2. You said round 1 was too bevelled, filled the box, and the old design read clearer. So this round keeps the OLD drawings and only cleans them up, three ways:</p>
 <ul class="lead">
-<li><b>No black outline.</b></li>
-<li><b>Always centred:</b> every drawing is 14 by 14 in the exact middle, and the frame's light line now runs on all four sides.</li>
-<li><b>One design language:</b> all colours come from one shared palette (the same gold, steel, wood everywhere).</li>
-<li><b>One shading style:</b> I only draw the flat shape. The shading is added by one rule for every icon, so no icon can end up more detailed than another.</li>
+<li><b>No black outline:</b> the outer outline is taken off. Black lines inside a drawing become a darker tone of the part next to them.</li>
+<li><b>Always centred:</b> each drawing is moved to the middle, and the frame's light line now runs on all four sides.</li>
+<li><b>Shapes and shading:</b> the old ones, untouched. No added bevel, and the drawings are a little smaller in the box because the outline is gone.</li>
 </ul>
 <p class="status" id="status" aria-live="polite">Connecting…</p>
 <h2 style="color:#9aa3c0">TODAY</h2>
 <div class="row" id="row-today"></div>
 <div id="styles"></div>
 <h2>Note</h2>
-<textarea id="general" aria-label="Your note" placeholder="For example: B, but the bomb is too dark…"></textarea><p class="saved" id="saved"></p>
+<textarea id="general" aria-label="Your note" placeholder="For example: B, but the sword is too thin…"></textarea><p class="saved" id="saved"></p>
 </main>
 <script>
 const DATA = ${JSON.stringify(data)}, STYLES = ${JSON.stringify(STYLES)};
-const COL = 'iconStyle', KEY = 'soldia-icon-style';
+const COL = 'iconStyle2', KEY = 'soldia-icon-style2';
 let pick = '', note = '', db = null;
 function local(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(KEY) || 'null'); localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { return null; } }
 function frame(f, even) {

@@ -92,7 +92,7 @@ export function computeHeroStats(hero, heroes, itemDefs, levelStats, moraleRules
       if (e.count) specials[e.special + 'Count'] = e.count; // e.g. bombBarrelCount [2, 4]
       if (e.staggerMs !== undefined) specials[e.special + 'StaggerMs'] = e.staggerMs; // e.g. bombBarrelStaggerMs
       if (e.debuffs) specials[e.special + 'List'] = e.debuffs; // e.g. critDebuffList
-      if (e.element) specials[e.special + 'Element'] = e.element; // e.g. collarElement (the newest collar wins: it is applied last)
+      if (e.element) specials[e.special + 'Element'] = e.element; // an element tag on an effect (none at the moment; the collars that used it were removed in session 69)
     } else if (e.damageBonus) {
       damageBonus[e.damageBonus] = (damageBonus[e.damageBonus] || 0) + e.percent * factor;
     } else if (e.percent !== undefined) {

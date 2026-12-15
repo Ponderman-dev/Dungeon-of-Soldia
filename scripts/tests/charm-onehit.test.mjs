@@ -3,14 +3,14 @@
 import fs from 'fs';
 import BattleState from '../../src/systems/BattleState.js';
 import { loadItems } from '../../src/systems/items.js';
-import { frozenItems } from './util.mjs';
+import { frozenItems, noChillHit } from './util.mjs';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const rules = { ...r('combat.json'), skillWindUp: { defaultCastMs: 0 } };
 const heroes = r('heroes.json');
 const itemDefs = loadItems(frozenItems());
 const mk = (items) => {
-  const s = new BattleState({ heroDefs: [{ ...heroes.find((h) => h.id === 'knight'), perk: undefined }], enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs, skillDefs: r('skills.json'), statusDefs: r('statuses.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng: () => 0.5 });
+  const s = new BattleState({ heroDefs: [{ ...heroes.find((h) => h.id === 'knight'), perk: undefined }], enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs, skillDefs: r('skills.json'), statusDefs: noChillHit(r('statuses.json')), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng: () => 0.5 });
   const es = s.spawnEnemies(['goblin'], 1);
   const k = s.heroes[0];
   for (const id of items) s.giveItem(k.uid, id);

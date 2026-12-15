@@ -269,6 +269,7 @@ export default class BattleScene extends Phaser.Scene {
     v.slotX = unit.x; // where a greater minion waits (it walks to the door and back with the squad)
     v.slotY = unit.y;
     v.ch.setDepth(DEPTH.hero);
+    if (unit.ghost) v.ch.setAlpha(0.75); // a Gravedigger's Spade shadow: a see-through purple silhouette (tint in drawStatusFx)
     for (const part of [v.bg, v.fill, v.shieldFill, v.chipBox]) part.setDepth(DEPTH.heroBar).setAlpha(0);
     const target = v.ch.scaleY;
     v.ch.scaleY = 0.05;

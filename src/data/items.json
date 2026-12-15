@@ -319,11 +319,11 @@
     "rarity": "rare",
     "type": "onhit",
     "scope": "self",
-    "description": "Every attack adds 1 Chill (5 Chill = Freeze). Chilled enemies deal 10% less damage.",
+    "description": "+25% ice damage. 35% on attack: adds 1 Chill (an ice hit, slows attacks, 5 Chill = Freeze).",
     "effects": [
       {
         "proc": "onAttack",
-        "chance": 100,
+        "chance": 35,
         "label": "Chill",
         "silent": true,
         "unique": true,
@@ -336,9 +336,8 @@
         ]
       },
       {
-        "special": "numbingCold",
-        "percent": 10,
-        "perExtra": 5
+        "damageBonus": "ice",
+        "percent": 25
       }
     ],
     "provides": [
@@ -346,7 +345,7 @@
       "freeze",
       "cc"
     ],
-    "perStack": "+5% less damage from chilled enemies"
+    "perStack": "+25% ice damage"
   },
   "static_crystal": {
     "name": "Static Crystal",
@@ -383,7 +382,7 @@
     "rarity": "common",
     "type": "special",
     "scope": "self",
-    "description": "When a hero drops below 30% health, this hero patches them for 8% of their max health (10s cooldown).",
+    "description": "When a hero drops below 50% health, this hero patches them for 8% of their max health (6s cooldown).",
     "effects": [
       {
         "special": "triage",
@@ -392,12 +391,12 @@
       },
       {
         "special": "triageBelow",
-        "percent": 30,
+        "percent": 50,
         "unique": true
       },
       {
         "special": "triageCooldownMs",
-        "percent": 10000,
+        "percent": 6000,
         "unique": true
       }
     ],
@@ -482,15 +481,15 @@
     "rarity": "common",
     "type": "special",
     "scope": "self",
-    "description": "+20% damage while this hero is above 90% health.",
+    "description": "+40% damage while this hero is above 90% health.",
     "effects": [
       {
         "special": "fullVigor",
-        "percent": 20
+        "percent": 40
       }
     ],
     "dropWeight": 90,
-    "perStack": "+20% damage"
+    "perStack": "+40% damage"
   },
   "brawlers_streak": {
     "name": "Brawler's Streak",
@@ -2012,18 +2011,20 @@
     "rarity": "legendary",
     "type": "squad",
     "scope": "squad",
-    "description": "The whole squad gets +15 defense and +15 resist (while this hero lives).",
+    "description": "The whole squad gets +10 defense and +10 resist (while this hero lives).",
     "effects": [
       {
         "stat": "defense",
-        "flat": 15
+        "flat": 10,
+        "perExtra": 5
       },
       {
         "stat": "resist",
-        "flat": 15
+        "flat": 10,
+        "perExtra": 5
       }
     ],
-    "perStack": "+15 defense, +15 resist for the squad"
+    "perStack": "+5 defense, +5 resist for the squad"
   },
   "assault_breastplate": {
     "name": "Assault Breastplate",
@@ -2213,22 +2214,21 @@
     "rarity": "common",
     "type": "special",
     "scope": "self",
-    "description": "15% when any enemy dies: it drops a green orb that heals heroes near it 5% max health.",
+    "description": "30% when any enemy dies: a green orb heals the most hurt hero 5% max health. One orb per death.",
     "effects": [
       {
         "special": "lifeCrystal",
-        "percent": 15,
-        "perExtra": 5,
-        "radius": 120
+        "percent": 30,
+        "perExtra": 5
       },
       {
         "special": "lifeCrystalHeal",
         "percent": 5,
-        "unique": true
+        "perExtra": 1
       }
     ],
     "dropWeight": 90,
-    "perStack": "+5% chance"
+    "perStack": "+5% chance, +1% heal (all the squad's crystals share one roll)"
   },
   "emergency_buckler": {
     "name": "Buckler",
@@ -2318,6 +2318,107 @@
       "cc"
     ],
     "perStack": "+15% chance, +1s haunt"
+  },
+  "twin_soul_locket": {
+    "name": "Twin Soul Locket",
+    "rarity": "epic",
+    "type": "special",
+    "scope": "self",
+    "description": "Whenever this hero is healed, the most hurt other hero is healed for 40% of it.",
+    "effects": [
+      {
+        "special": "twinSoul",
+        "percent": 40,
+        "perExtra": 20
+      }
+    ],
+    "dropWeight": 90,
+    "provides": [
+      "heal"
+    ],
+    "perStack": "+20% of the heal shared"
+  },
+  "mourning_bell": {
+    "name": "Mourning Bell",
+    "rarity": "epic",
+    "type": "special",
+    "scope": "self",
+    "description": "Every 8s, heals all heroes 8% max health. The holder has 20% less max health.",
+    "effects": [
+      {
+        "special": "mourningBell",
+        "percent": 8,
+        "perExtra": 3
+      },
+      {
+        "special": "mourningBellEveryMs",
+        "percent": 8000,
+        "unique": true
+      },
+      {
+        "stat": "health",
+        "percent": -20,
+        "perExtra": 0
+      }
+    ],
+    "dropWeight": 90,
+    "provides": [
+      "heal"
+    ],
+    "perStack": "+3% heal"
+  },
+  "gravediggers_spade": {
+    "name": "Gravedigger's Spade",
+    "rarity": "legendary",
+    "type": "special",
+    "scope": "self",
+    "description": "12% on kill: the enemy rises as a shadow that fights for you for 15s (max 3). Not bosses.",
+    "effects": [
+      {
+        "special": "graveSpade",
+        "percent": 12,
+        "perExtra": 6,
+        "spec": {
+          "healthPercent": 40,
+          "attackPercent": 300,
+          "durationMs": 15000,
+          "max": 3
+        }
+      }
+    ],
+    "dropWeight": 80,
+    "provides": [
+      "minion"
+    ],
+    "perStack": "+6% chance"
+  },
+  "ice_curse": {
+    "name": "Ice Curse",
+    "rarity": "epic",
+    "type": "special",
+    "scope": "self",
+    "description": "On kill: the 3 enemies nearest the death take 170% ice damage (a kill by it curses again) and are Frozen for 0.4s.",
+    "effects": [
+      {
+        "special": "iceCurse",
+        "percent": 170,
+        "perExtra": 50,
+        "radius": 160,
+        "count": 3,
+        "countPerCopy": 2,
+        "spec": {
+          "status": "freeze",
+          "durationMs": 400
+        }
+      }
+    ],
+    "dropWeight": 90,
+    "provides": [
+      "ice",
+      "freeze",
+      "cc"
+    ],
+    "perStack": "+2 enemies, +50% curse ice damage"
   },
   "ice_bomb": {
     "name": "Ice Bomb",
@@ -2640,90 +2741,6 @@
       "cc"
     ],
     "perStack": "+35% ice damage, +150% spikes"
-  },
-  "ember_collar": {
-    "name": "Ember Collar",
-    "rarity": "epic",
-    "type": "minion",
-    "scope": "self",
-    "description": "All of this hero's minions attack with fire damage. Does not stack with other collars (the newest one counts).",
-    "effects": [
-      {
-        "special": "collar",
-        "percent": 25,
-        "unique": true,
-        "element": "fire"
-      }
-    ],
-    "dropWeight": 80,
-    "needs": "minion",
-    "provides": [
-      "fire"
-    ],
-    "perStack": "+25% minion fire damage"
-  },
-  "frost_collar": {
-    "name": "Frost Collar",
-    "rarity": "epic",
-    "type": "minion",
-    "scope": "self",
-    "description": "All of this hero's minions attack with ice damage. Does not stack with other collars (the newest one counts).",
-    "effects": [
-      {
-        "special": "collar",
-        "percent": 25,
-        "unique": true,
-        "element": "ice"
-      }
-    ],
-    "dropWeight": 80,
-    "needs": "minion",
-    "provides": [
-      "ice"
-    ],
-    "perStack": "+25% minion ice damage"
-  },
-  "storm_collar": {
-    "name": "Storm Collar",
-    "rarity": "epic",
-    "type": "minion",
-    "scope": "self",
-    "description": "This hero's minions deal electric damage. Collars don't stack (the newest counts).",
-    "effects": [
-      {
-        "special": "collar",
-        "percent": 25,
-        "unique": true,
-        "element": "electric"
-      }
-    ],
-    "dropWeight": 80,
-    "needs": "minion",
-    "provides": [
-      "electric"
-    ],
-    "perStack": "+25% minion electric damage"
-  },
-  "shadow_collar": {
-    "name": "Shadow Collar",
-    "rarity": "epic",
-    "type": "minion",
-    "scope": "self",
-    "description": "All of this hero's minions attack with dark damage. Does not stack with other collars (the newest one counts).",
-    "effects": [
-      {
-        "special": "collar",
-        "percent": 25,
-        "unique": true,
-        "element": "dark"
-      }
-    ],
-    "dropWeight": 80,
-    "needs": "minion",
-    "provides": [
-      "dark"
-    ],
-    "perStack": "+25% minion dark damage"
   },
   "conquerors_flag": {
     "name": "Conqueror's Flag",

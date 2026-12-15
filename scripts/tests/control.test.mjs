@@ -75,3 +75,14 @@ const attacksBy = (s, unit, ms) => { let n = 0; for (let t = 0; t < ms; t += 50)
   ok('silenced hero cannot cast', !s.canCast(k, 0)); }
 
 ok('plain Slow no longer exists', !statusDefs.slow);
+
+// Chill's own hit (session 69): each time a hero chills an enemy, the enemy takes ONE ice hit of the hero's attack x applyHit.
+{ const ah = statusDefs.chill.applyHit; const { s, g, k } = mk(() => 0.99);
+  g.stats.resist = 0; g.resists = []; g.weak = []; k.stats.crit = 0;
+  const ev = []; s.applyStatus(g, { status: 'chill', durationMs: 5000 }, k, 'x', ev);
+  const hits = ev.filter((e) => e.type === 'attack' && e.damageType === ah.damageType);
+  ok('Chill: one ice hit when it lands', hits.length === 1 && hits[0].result.amount > 0, JSON.stringify(hits.map((h) => h.result.amount)));
+  ok('...sized from the applier\'s attack', Math.abs(hits[0].result.amount - k.stats.attack * ah.damageMultiplier) <= Math.max(2, k.stats.attack * ah.damageMultiplier * 0.25), `${hits[0].result.amount} vs ${k.stats.attack * ah.damageMultiplier}`);
+  ok('...and it still chills', s.stacks(g, 'chill') === 1);
+  const ev2 = []; s.applyStatus(k, { status: 'chill', durationMs: 5000 }, g, 'y', ev2);
+  ok('...an enemy chilling a hero deals no extra hit', !ev2.some((e) => e.type === 'attack')); }

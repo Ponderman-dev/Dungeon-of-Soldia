@@ -48,3 +48,9 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   shown from the start (players learn icons, so every cursed item needs a clearly different icon). Taking it reveals
   the boost + price right away, then the player picks the hero who holds it. A curse is NEVER removed for the run.
   Huge advantage + a real price. The item list is still to be designed with the user.
+- **Session 69 tweaks:** Aid Kit triage below 50% health, 6s cooldown. Chill Band = 35% chance per attack to add 1 Chill (unique) + `damageBonus` ice 15% per band; `numbingCold` removed (older Chill Band notes above are history). Details in `docs/item-decisions.md`.
+- **Ice Curse (session 69, new epic):** effect `iceCurse` (percent = ice hit % of attack, `perExtra`, `radius`, `count` 3 + `countPerCopy` 2, `spec` = the mini Freeze with `durationPerCopyMs`); `iceCurse()` in itemReactions.js from `onKill()`; chains on its own kills; bosses are hit but not frozen.
+- **Session 69:** element collars REMOVED (see docs/item-decisions.md).
+- **Life Crystal (session 69):** one roll per enemy death for the whole squad (`lifeCrystal` percent + `perExtra` per other crystal held by living heroes), one orb that heals the most hurt hero (`onKill()`; event `lifeOrb` with one target).
+- **Session 69 healing epics:** Twin Soul Locket (`twinSoul`, shared heal in `healUnit()` -> `twinSoul()`, opts.shared stops loops) and Mourning Bell (`mourningBell` + `mourningBellEveryMs`, `tickMourningBell()` beside `tickBandages()`, holder health -20% as a normal stat effect). Icons in new-item-icons.mjs, tests in items-s.test.mjs.
+- **Gravedigger's Spade (session 69, legendary):** see docs/systems/minions.md (shadows) and docs/item-decisions.md.

@@ -186,7 +186,7 @@ export const minionsMethods = {
       const cap = src.capGroup === 'crown' ? holder.specials.necroCrownSkeletons || 4 : (src.capGroup === 'hero' ? src.spec.cap || 4 : this.itemWeakCap(holder)) + this.minionBoost().weakCap;
       if (mine.length >= cap) this.vanishMinion(mine[0], 'pushedOut', events);
       // At most `minions.maxPerHero` (6) minions per hero (crown skeletons not counted): the oldest WEAK one goes.
-      const all = this.minions.filter((m) => m.holderUid === holder.uid && m.capGroup !== 'crown');
+      const all = this.minions.filter((m) => m.holderUid === holder.uid && m.capGroup !== 'crown' && m.capGroup !== 'ghost');
       const max = this.rules.minions.maxPerHero || Infinity;
       if (src.capGroup !== 'crown' && all.length >= max) { const old = all.find((m) => !m.greater); if (old) this.vanishMinion(old, 'pushedOut', events); }
     }
@@ -228,6 +228,55 @@ export const minionsMethods = {
     m.hp = m.maxHp; // a new minion always starts at full health
     events.push({ type: 'minionSpawn', unit: m, holder });
     return m;
+  },
+
+  // Gravedigger's Spade (user's design, session 69; like Risk of Rain 2's Happiest Mask): when its holder kills an
+  // enemy (not a boss, not an object), `graveSpade`% (12, +6 per extra copy) it rises again as a SHADOW on the hero
+  // side: the same body (the scene draws it as a dark silhouette, `unit.ghost`), none of its tricks (no traits, no
+  // elite powers), `healthPercent` of its max health and `attackPercent` of its attack (enemy numbers are tuned against
+  // heroes: lots of health, little attack). It lasts `durationMs`; at most `max` per holder (the oldest fades). A
+  // shadow costs no upkeep, is not counted for the other minion caps, and its kills are not the holder's kills.
+  raiseGhost(holder, victim, events) {
+    const sp = holder.specials, G = sp.graveSpadeSpec || {};
+    if (!sp.graveSpade || victim.def.boss || victim.def.object || victim.minion || this.rng() * 100 >= sp.graveSpade) return null;
+    const d = victim.def, look = {};
+    for (const k of ['damageType', 'hitLook', 'flying', 'hover', 'height', 'parts', 'anims', 'bodyWidth', 'artScale', 'drawScale']) if (d[k] !== undefined) look[k] = d[k];
+    const stats = { health: Math.max(1, Math.round((victim.maxHp * (G.healthPercent ?? 40)) / 100)), attack: Math.max(1, Math.round((victim.stats.attack * (G.attackPercent ?? 300)) / 100)), defense: 0, attackEfficiency: d.stats.attackEfficiency ?? 100 };
+    const mine = this.minions.filter((m) => m.ghost && m.holderUid === holder.uid);
+    if (mine.length >= (G.max ?? 3)) this.vanishMinion(mine[0], 'pushedOut', events);
+    const m = this.makeUnit({ id: `ghost_${d.id || d.name}`, name: `${d.name} Shadow`, kind: 'weak', weak: [], resists: [], ...look, stats }, 'hero', 1);
+    m.minion = true;
+    m.ghost = true;
+    m.ghostLeft = G.durationMs ?? 15000;
+    m.greater = false;
+    m.holderUid = holder.uid;
+    m.sourceKey = 'gravediggers_spade';
+    m.capGroup = 'ghost';
+    m.upkeep = false;
+    m.upkeepScale = 0;
+    m.rawStats = { ...m.def.stats };
+    m.copies = 1;
+    m.copyBonus = 0;
+    m.floors = 0;
+    m.timer = 0;
+    if (this.hasPositions(holder) && this.hasPositions(victim)) {
+      const L = this.rules.movement.layout;
+      this.place(m, Math.min(L.width - L.marginX, Math.max(L.marginX, victim.x)), Math.min(L.heroY, victim.y));
+    }
+    this.minions.push(m);
+    this.refreshStats();
+    m.hp = m.maxHp;
+    events.push({ type: 'proc', unit: holder, label: 'Risen!', itemId: 'gravediggers_spade', target: m });
+    events.push({ type: 'minionSpawn', unit: m, holder });
+    return m;
+  },
+
+  // A shadow's time runs out (only while a fight is on).
+  tickGhosts(hero, dt, events) {
+    for (const m of this.minions.filter((x) => x.ghost && x.holderUid === hero.uid)) {
+      m.ghostLeft -= dt;
+      if (m.ghostLeft <= 0) this.vanishMinion(m, 'timeUp', events);
+    }
   },
 
   vanishMinion(m, reason, events) {
@@ -353,18 +402,11 @@ export const minionsMethods = {
     stats.attackEfficiency = Math.max(10, stats.attackEfficiency);
     stats.health = m.maxHp; // buffs never change a minion's health
     m.stats = stats;
-    // Element COLLARS (session 31): the holder's newest collar turns all its minions' hits into that element; each
-    // extra copy of that collar +`collar`% (25) minion damage of it.
-    const collar = holder && holder.specials && holder.specials.collarElement;
-    m.hitType = collar || m.def.hitType || undefined;
+    m.hitType = m.def.hitType || undefined;
     // Every minion gets `holderElementShare` (minions.json, default combat.json minions.holderBonusShare 0.5) of its
     // hero's +% for its own damage type (Imp fire, Rats/Gargoyle melee...).
     const share = m.def.holderElementShare ?? this.rules.minions.holderBonusShare ?? 0;
     const type = m.hitType || m.def.damageType;
     m.damageBonus = share && holder && holder.damageBonus && holder.damageBonus[type] ? { [type]: holder.damageBonus[type] * share } : {};
-    if (collar) {
-      const copies = holder.items.filter((id) => (this.itemDefs[id].effects || []).some((e) => e.special === 'collar' && e.element === collar)).length;
-      m.damageBonus[collar] = (m.damageBonus[collar] || 0) + (holder.specials.collar || 0) * Math.max(0, copies - 1);
-    }
   },
 };

@@ -104,8 +104,8 @@ export const itemReactionsMethods = {
   },
 
   // Things that react to a unit having lost health (called from dealDamage when it has an events list).
-  // Aid Kit (TRIAGE): when any living hero drops below `triageBelow`% (30) health, a living holder whose kit is ready
-  // patches them at once for `triage`% of THEIR max health (8, +4 per extra kit), then waits `triageCooldownMs` (10s).
+  // Aid Kit (TRIAGE): when any living hero drops below `triageBelow`% (50) health, a living holder whose kit is ready
+  // patches them at once for `triage`% of THEIR max health (8, +4 per extra kit), then waits `triageCooldownMs` (6s).
   tryTriage(target, events) {
     if (target.hp <= 0) return;
     for (const h of this.heroes) {
@@ -164,6 +164,29 @@ export const itemReactionsMethods = {
       const src = { key: 'mimic_chest', kind: 'weak', capGroup: 'items', upkeep: true, upkeepScale: this.rules.minions.upkeepWeakScale ?? 0.5, spec: { minion: 'mimic' }, copies: target.specials.mimicCopies || 1 };
       events.push({ type: 'proc', unit: target, label: 'Mimic!', itemId: 'mimic_chest' });
       this.spawnMinion(target, src, events);
+    }
+  },
+
+  // Ice Curse (user's design, session 69): when the holder kills an enemy, the `count` (3, +`countPerCopy` 2 per extra copy) closest enemies
+  // within `iceCurseRadius` px of the death take an ice hit of `iceCurse`% of the holder's attack (50, +25 per extra
+  // copy) and a mini Freeze (`iceCurseSpec`: 0.4s, does not grow with copies). Bosses take the hit but are NOT frozen (a mini
+  // freeze would only use up their break-free window). A kill made BY the curse sets off the curse again (it chains).
+  iceCurse(killer, victim, events) {
+    const sp = killer.specials, radius = sp.iceCurseRadius || 160;
+    const def = (this.itemDefs.ice_curse.effects || []).find((e) => e.special === 'iceCurse') || {};
+    const pos = this.hasPositions(victim);
+    const near = this.targetableEnemies().filter((e) => e !== victim && e.alive && !e.def.object && (!pos || !this.hasPositions(e) || this.distance(e, victim) <= radius));
+    if (!near.length) return;
+    if (pos) near.sort((a, b) => this.distance(a, victim) - this.distance(b, victim));
+    else { const i = this.enemies.indexOf(victim); near.sort((a, b) => Math.abs(this.enemies.indexOf(a) - i) - Math.abs(this.enemies.indexOf(b) - i)); }
+    const copies = killer.items.filter((id) => id === 'ice_curse').length;
+    const n = (def.count || 3) + (def.countPerCopy || 0) * Math.max(0, copies - 1);
+    const base = sp.iceCurseSpec || { status: 'freeze', durationMs: 400 };
+    const spec = { status: base.status, durationMs: base.durationMs + (base.durationPerCopyMs || 0) * Math.max(0, copies - 1) };
+    events.push({ type: 'proc', unit: killer, label: 'Ice Curse!', itemId: 'ice_curse', target: near[0] });
+    for (const e of near.slice(0, n)) {
+      this.strike(killer, e, events, { multiplier: sp.iceCurse / 100, damageType: 'ice', item: true, burst: true });
+      if (e.alive && !e.def.boss) this.applyStatus(e, spec, killer, `iceCurse_${killer.uid}`, events);
     }
   },
 

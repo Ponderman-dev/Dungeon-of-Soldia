@@ -247,13 +247,15 @@ const per = r('combat.json').elementMix.penaltyPerExtraPercent;
   const hit = (dh) => { const { s, e, k } = mk(); if (dh) give(s, k, 'frozen_demon_head'); k.damageBonus = {}; e.resists = []; const ev = []; s.strike(k, e, ev, { damageType: 'fire', multiplier: 1, item: true }); return { lost: lost(e), type: (ev.find((x) => x.type === 'attack') || {}).damageType }; };
   const a = hit(false), b = hit(true);
   ok('Frozen Demon Head: a fire ITEM hit lands as ice at ' + pct + '%', b.type === 'ice' && b.lost > 0 && b.lost < a.lost, `${a.lost} -> ${b.lost} ${b.type}`); }
-// Chill Band (NUMBING COLD): no ice hit; a chilled enemy deals less.
-{ const nc = eff('chill_band', 'numbingCold');
-  const { s, e, k } = mk(['goblin'], () => 0.99); give(s, k, 'chill_band', 2);
-  ok('Chill Band: no ice rider any more', !s.riders(k).length);
-  const dmg = (chill) => { const t = mk(['goblin'], () => 0.99); give(t.s, t.k, 'chill_band', 2); t.e.stats.crit = 0; t.e.stats.attack = 1000; if (chill) t.s.applyStatus(t.e, { status: 'chill', durationMs: 5000 }, t.k, 'x', []); t.k.hp = t.k.maxHp = 1e6; const r1 = t.s.strike(t.e, t.k, [], {}); return r1.amount; };
-  ok('...a chilled enemy deals ' + (nc.percent + nc.perExtra) + '% less (2 bands)', near(dmg(true), dmg(false) * (1 - (nc.percent + nc.perExtra) / 100), 0.05), `${dmg(false)} -> ${dmg(true)}`);
-  s.landAttack(k, e, []); ok('...every attack still adds 1 Chill', s.stacks(e, 'chill') === 1); }
+// Chill Band (session 69): a CHANCE to add 1 Chill per attack, and its only bonus is ice damage.
+{ const pr = itemDefs.chill_band.effects.find((x) => x.proc), ib = itemDefs.chill_band.effects.find((x) => x.damageBonus === 'ice');
+  const roll = (r) => { const { s, e, k } = mk(['goblin'], () => r); give(s, k, 'chill_band', 2); e.hp = e.maxHp = 1e6; s.landAttack(k, e, []); return { st: s.stacks(e, 'chill'), k, s }; };
+  const hit = roll(0), miss = roll(0.99);
+  ok('Chill Band: no ice rider', !hit.s.riders(hit.k).length);
+  ok('...a lucky attack adds 1 Chill (' + pr.chance + '%, 2 bands still 1)', hit.st === 1, String(hit.st));
+  ok('...an unlucky attack adds none', pr.chance < 100 && miss.st === 0, String(miss.st));
+  ok('...+' + ib.percent + '% ice damage per band', hit.k.damageBonus.ice === ib.percent * 2, JSON.stringify(hit.k.damageBonus));
+  ok('...no "deal less damage" part any more', !itemDefs.chill_band.effects.some((x) => x.special === 'numbingCold')); }
 // Kinetic Coil v2: dodges only, charges kept, at 3 the next attack is a lightning strike.
 { const kc = eff('kinetic_coil', 'kineticCoil'); const { s, e, k } = mk(['goblin'], () => 0); give(s, k, 'kinetic_coil', 2);
   k.stats.evasion = 100; s.strike(e, k, [], {}); s.strike(e, k, [], {});
@@ -297,12 +299,6 @@ const M = r('combat.json').minions;
 // Every minion gets half its holder's matching damage bonus (Rats: +melee).
 { const { s, k } = mk(); give(s, k, 'rat_cage'); give(s, k, 'sharp_edge'); const rat = s.spawnMinion(k, k.minionSources.find((x) => x.key === 'rat_cage'), []);
   ok("Minions get " + M.holderBonusShare * 100 + "% of the holder's +damage for their type (rat: +melee)", near(rat.damageBonus.melee, k.damageBonus.melee * M.holderBonusShare, 0.001), `${rat.damageBonus.melee}`); }
-// Element collars: minions hit with that element, the newest collar wins, extra copies +25%.
-{ const { s, k } = mk(); give(s, k, 'rat_cage'); give(s, k, 'ember_collar'); const rat = s.spawnMinion(k, k.minionSources.find((x) => x.key === 'rat_cage'), []);
-  ok('Ember Collar: the rats hit as fire', rat.hitType === 'fire');
-  give(s, k, 'frost_collar'); ok('...a newer Frost Collar wins (ice)', rat.hitType === 'ice');
-  give(s, k, 'frost_collar'); ok('...2 Frost Collars: +' + eff('frost_collar', 'collar').percent + '% minion ice damage', near(rat.damageBonus.ice, eff('frost_collar', 'collar').percent, 0.001), `${JSON.stringify(rat.damageBonus)}`);
-  ok('...collar text warns it does not stack', /not stack/.test(itemDefs.ember_collar.description)); }
 ok('Fire Imp Brazier is rare now', itemDefs.fire_imp_brazier.rarity === 'rare');
 // Mimic Chest: only below 50% health.
 { const { s, e, k } = mk(['goblin'], () => 0); give(s, k, 'mimic_chest'); s.onHeroHit(k, []);
@@ -376,4 +372,52 @@ ok('Fire Imp Brazier is rare now', itemDefs.fire_imp_brazier.rarity === 'rare');
   ok("Lost Cleric's Grimoire: bursts at " + fill + '% of max health healed', !before && ev.some((x) => x.label === 'Grimoire!')); }
 { const pw = eff('echo_rune', 'echoPower').percent; const { s, k } = mk(['goblin'], () => 0); give(s, k, 'echo_rune');
   ok('Echo Rune: echo power ' + pw + '%', k.specials.echoPower === pw); }
+// Ice Curse (session 69): the holder's kill freezes and ice-hits the closest enemies near the death.
+{ const ic = eff('ice_curse', 'iceCurse');
+  const run = (copies = 1, n = 9) => { const t = mk(Array(n).fill('goblin'), () => 0.5); give(t.s, t.k, 'ice_curse', copies); const ev = []; t.es[1].hp = 0; t.s.killUnit(t.es[1], ev, t.k); return { ...t, ev, hits: ev.filter((x) => x.type === 'attack' && x.damageType === 'ice'), frozen: t.es.filter((x) => t.s.has(x, 'freeze')) }; };
+  const one = run(1), two = run(2), none = run(0);
+  ok('Ice Curse: a kill ice-hits ' + ic.count + ' other enemies', one.hits.length === ic.count, String(one.hits.length));
+  ok('...for ' + ic.percent + '% of attack', near(one.hits[0].result.amount, one.k.stats.attack * ic.percent / 100, 0.1), String(one.hits[0].result.amount));
+  ok('...and they are Frozen for ' + ic.spec.durationMs + 'ms', one.frozen.length === ic.count && one.frozen.every((x) => near(x.statuses.find((q) => q.type === 'freeze').remaining, ic.spec.durationMs, 0.01)));
+  ok('...the dead enemy is never a target', one.hits.every((x) => x.target !== one.es[1]));
+  ok('...2 copies: +' + ic.countPerCopy + ' enemies, +' + ic.perExtra + '% damage, SAME freeze', two.hits.length === ic.count + ic.countPerCopy && near(two.hits[0].result.amount, two.k.stats.attack * (ic.percent + ic.perExtra) / 100, 0.1) && near(two.frozen[0].statuses.find((q) => q.type === 'freeze').remaining, ic.spec.durationMs, 0.01), String(two.hits.length));
+  ok('...no item, no curse', !none.hits.length && !none.frozen.length); }
+// Twin Soul Locket (session 69): a heal on the holder is shared with the most hurt other hero.
+{ const ts = eff('twin_soul_locket', 'twinSoul');
+  const run = (copies, both = false) => { const t = mk(); give(t.s, t.k, 'twin_soul_locket', copies); if (both) give(t.s, t.h[1], 'twin_soul_locket');
+    for (const u of t.h) u.hp = u.maxHp * 0.5; t.h[2].hp = t.h[2].maxHp * 0.2; const b = t.h.map((u) => u.hp); const ev = [];
+    const got = t.s.healUnit(t.k, 30, ev, { aura: false }); return { ...t, got, ev, gain: t.h.map((u, i) => u.hp - b[i]) }; };
+  const one = run(1), two = run(2), both = run(1, true), none = run(0);
+  ok('Twin Soul Locket: the most hurt other hero gets ' + ts.percent + '% of the heal', one.got === 30 && one.gain[2] === Math.round(30 * ts.percent / 100) && one.gain[1] === 0, JSON.stringify(one.gain));
+  ok('...2 copies share ' + (ts.percent + ts.perExtra) + '%', two.gain[2] === Math.round(30 * (ts.percent + ts.perExtra) / 100), JSON.stringify(two.gain));
+  ok('...a shared heal never bounces between two lockets', both.ev.filter((x) => x.type === 'heal').length === 2, String(both.ev.filter((x) => x.type === 'heal').length));
+  ok('...no locket, nothing shared', none.gain[1] === 0 && none.gain[2] === 0); }
+// Mourning Bell (session 69): a timed heal for every hero, paid for with the holder's max health.
+{ const mb = eff('mourning_bell', 'mourningBell'), every = eff('mourning_bell', 'mourningBellEveryMs').percent, cost = itemDefs.mourning_bell.effects.find((x) => x.stat === 'health').percent;
+  const t = mk(); const before = t.k.maxHp, other = t.h[1].maxHp; give(t.s, t.k, 'mourning_bell');
+  ok('Mourning Bell: the holder has ' + -cost + '% less max health, the others do not', near(t.k.maxHp, before * (1 + cost / 100), 0.02) && t.h[1].maxHp === other, `${before} -> ${t.k.maxHp}`);
+  for (const u of t.h) u.hp = Math.round(u.maxHp * 0.5); const b = t.h.map((u) => u.hp);
+  const ev = []; t.s.tickMourningBell(t.k, every - 100, ev);
+  ok('...nothing before ' + every / 1000 + 's', t.h.every((u, i) => u.hp === b[i]));
+  t.s.tickMourningBell(t.k, 100, ev);
+  ok('...then every hero heals ' + mb.percent + '% max health', t.h.every((u, i) => Math.abs(u.hp - b[i] - u.maxHp * mb.percent / 100) <= 1), JSON.stringify(t.h.map((u, i) => u.hp - b[i])));
+  const t2 = mk(); give(t2.s, t2.k, 'mourning_bell', 2);
+  ok('...2 bells: ' + (mb.percent + mb.perExtra) + '% heal, the health cost only once', t2.k.specials.mourningBell === mb.percent + mb.perExtra && near(t2.k.maxHp, t.k.maxHp, 0.01), `${t2.k.specials.mourningBell} ${t2.k.maxHp}`); }
+// Gravedigger's Spade (session 69): a killed enemy may rise as a shadow minion for a while.
+{ const gs = eff('gravediggers_spade', 'graveSpade'), G = gs.spec;
+  const kill = (t, i) => { const ev = []; t.es[i].hp = 0; t.s.killUnit(t.es[i], ev, t.k); return ev; };
+  const t = mk(Array(6).fill('goblin'), () => 0); give(t.s, t.k, 'gravediggers_spade');
+  const maxHp = t.es[0].maxHp, atk = t.es[0].stats.attack; const ev = kill(t, 0); const g = t.s.minions.find((m) => m.ghost);
+  ok("Gravedigger's Spade: a lucky kill raises the enemy as a shadow on the hero side", !!g && g.side === 'hero' && g.minion && ev.some((x) => x.type === 'minionSpawn' && x.unit === g));
+  ok('...with ' + G.healthPercent + '% of its health and ' + G.attackPercent + '% of its attack', near(g.maxHp, maxHp * G.healthPercent / 100, 0.03) && near(g.stats.attack, atk * G.attackPercent / 100, 0.1), `${g.maxHp} ${g.stats.attack}`);
+  ok('...it keeps the body, not the tricks', g.def.parts === t.es[0].def.parts && !g.def.onHit && !g.def.abilities);
+  for (let i = 1; i < 5; i++) kill(t, i);
+  ok('...at most ' + G.max + ' shadows (the oldest fades)', t.s.minions.filter((m) => m.ghost).length === G.max && !t.s.minions.includes(g));
+  const left = t.s.minions.filter((m) => m.ghost); t.s.tickGhosts(t.k, G.durationMs - 100, []);
+  const still = t.s.minions.filter((m) => m.ghost).length; t.s.tickGhosts(t.k, 200, []);
+  ok('...a shadow lasts ' + G.durationMs / 1000 + 's', still === left.length && !t.s.minions.some((m) => m.ghost));
+  const miss = mk(['goblin', 'goblin'], () => 0.99); give(miss.s, miss.k, 'gravediggers_spade'); kill(miss, 0);
+  ok('...no shadow when the chance (' + gs.percent + '%) misses', !miss.s.minions.some((m) => m.ghost));
+  const boss = mk(['goblin', 'goblin'], () => 0); give(boss.s, boss.k, 'gravediggers_spade'); boss.es[0].def = { ...boss.es[0].def, boss: true }; kill(boss, 0);
+  ok('...never a boss', !boss.s.minions.some((m) => m.ghost)); }
 }

@@ -1,7 +1,7 @@
 // E3-E10 heroes (real data): Archer, Berserker, Samurai, Mage, Cleric, Necromancer, Bard, Alchemist.
 import fs from 'fs';
 import BattleState from '../../src/systems/BattleState.js';
-import { kitsV1, plainRules } from './util.mjs';
+import { kitsV1, plainRules, noChillHit } from './util.mjs';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const rules = plainRules(r('combat.json')), heroDefs = kitsV1(r('heroes.json')), skills = r('skills.json');
@@ -11,7 +11,7 @@ const def = (id) => ({ ...heroDefs.find((h) => h.id === id), perk: undefined });
 // Area skills only hit enemies close together: these tests stand the enemies side by side.
 const huddle = (es) => es.forEach((e, n) => { e.x = e.homeX = 165 + n * 30; });
 const mk = (ids, enemyIds = ['goblin', 'goblin', 'goblin'], rng = Math.random, sk = noCast) => {
-  const s = new BattleState({ heroDefs: ids.map(def), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs: {}, statusDefs: r('statuses.json'), skillDefs: sk, rules: { ...rules, skillWindUp: { defaultCastMs: 0 } }, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });
+  const s = new BattleState({ heroDefs: ids.map(def), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs: {}, statusDefs: noChillHit(r('statuses.json')), skillDefs: sk, rules: { ...rules, skillWindUp: { defaultCastMs: 0 } }, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });
   const es = s.spawnEnemies(enemyIds, 1);
   for (const u of [...s.heroes, ...es]) { u.hp = u.maxHp = 1e6; u.stats.evasion = 0; u.stats.crit = 0; u.timer = -1e12; }
   for (const e of es) { e.stats.defense = 0; e.stats.resist = 0; e.weak = []; e.resists = []; e.flying = false; e.def = { ...e.def, statusDurationScale: 1 }; }
@@ -201,6 +201,6 @@ const T = ['knight', 'rogue'];
 
 // Perks that use specials (decided with the user): Mage skill damage, Cleric regen, Alchemist damage over time
 { const full = (id) => ({ ...heroDefs.find((h) => h.id === id) });
-  const mkP = (ids) => new BattleState({ heroDefs: ids.map(full), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs: {}, statusDefs: r('statuses.json'), skillDefs: skills, rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json') });
+  const mkP = (ids) => new BattleState({ heroDefs: ids.map(full), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs: {}, statusDefs: noChillHit(r('statuses.json')), skillDefs: skills, rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json') });
   const s = mkP(['mage', 'cleric', 'alchemist']);
   ok('Mage perk: +10% skill damage, Cleric perk: +0.4% regen/s, Alchemist perk: +10% damage over time for every hero', s.heroes.every((h) => h.specials.skillDamage === 10 && h.specials.dotDamage === 10 && h.specials.regen >= 0.4), JSON.stringify(s.heroes[0].specials)); }

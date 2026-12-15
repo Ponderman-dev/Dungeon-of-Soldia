@@ -460,6 +460,8 @@ export default class BattleState {
       if (hero.barrelCd > 0) hero.barrelCd -= dt; // Bombardier's Barrel cooldown
       if (hero.triageCd > 0) hero.triageCd -= dt; // Aid Kit triage cooldown
       this.tickBandages(hero, dt, events);
+      this.tickMourningBell(hero, dt, events);
+      this.tickGhosts(hero, dt, events);
       this.tickSong(hero, dt, events);
       this.tickBloodthirst(hero, dt, events);
       this.tickGrace(hero, dt, events);
@@ -655,11 +657,6 @@ export default class BattleState {
     if (opts.riders) opts = { ...opts, riders: [...this.riders(attacker), ...(opts.extraRiders || [])] }; // extraRiders: Kinetic Coil's charges
     else if (opts.fixedRiders) opts = { ...opts, riders: opts.fixedRiders }; // Euclid's extra casts carry the same riders
     if (opts.riders && opts.riders.length) opts = { ...opts, riders: opts.riders.map((rd) => (this.demonHeadBlocks(attacker, rd.damageType) ? { ...rd, damageType: 'ice', multiplier: (rd.multiplier * (attacker.specials.demonHeadItem ?? 50)) / 100 } : rd)) }; // Frozen Demon Head: item riders turn to ice at 50%
-    // Chill Band (NUMBING COLD): a CHILLED enemy deals `numbingCold`% less (10, +5 per extra band; the best holder counts).
-    if (attacker.side === 'enemy' && this.has(attacker, 'chill')) {
-      const numb = Math.max(0, ...this.heroes.map((h) => (h.alive && h.specials && h.specials.numbingCold) || 0));
-      if (numb) opts = { ...opts, damagePercent: (opts.damagePercent || 0) - numb };
-    }
     // Item damage bonuses of the attacker (Sucker Punch, Full Vigor, Brawler's Streak...).
     const bonus = this.itemDamageBonus(attacker, target, opts);
     if (bonus) opts = { ...opts, damagePercent: (opts.damagePercent || 0) + bonus };
@@ -912,15 +909,29 @@ export default class BattleState {
       if (killer.specials.killShield) this.applyStatus(killer, { status: 'shield', percentMaxHp: killer.specials.killShield, durationMs: killer.specials.killShieldMs || 4000, fade: true }, killer, 'buckler', events);
       // Reaper's Bell (HAUNTING SPIRITS, session 31): a spirit may rise and haunt another enemy.
       if (killer.specials.reaperBell && !victim.def.object) this.hauntSpirit(killer, victim, events);
+      // Gravedigger's Spade (session 69): the dead enemy may rise as a shadow minion.
+      if (killer.specials.graveSpade) this.raiseGhost(killer, victim, events);
+      // Ice Curse (session 69): the cold jumps from the dead enemy to the enemies nearest it.
+      if (killer.specials.iceCurse && !victim.def.object) this.iceCurse(killer, victim, events);
     }
-    // Life Crystal: when ANY enemy dies, each living holder has `lifeCrystal`% to drop a green orb there that heals
-    // the heroes within `lifeCrystalRadius` px of it by `lifeCrystalHeal`% of their max health.
-    for (const holder of this.heroes) {
-      if (!holder.alive || !holder.specials.lifeCrystal || victim.def.object || this.rng() * 100 >= holder.specials.lifeCrystal) continue;
-      const radius = holder.specials.lifeCrystalRadius || 120;
-      const near = this.heroes.filter((h) => h.alive && (!this.hasPositions(h) || !this.hasPositions(victim) || Math.hypot(h.x - victim.x, h.y - victim.y) <= radius));
-      events.push({ type: 'lifeOrb', unit: holder, at: victim, radius, targets: near });
-      for (const h of near) this.healUnit(h, (h.maxHp * (holder.specials.lifeCrystalHeal || 5)) / 100 / this.regenAura().factor, events);
+    // Life Crystal (session 69, user): when ANY enemy dies, ONE roll for the whole squad: `lifeCrystal`% of the first
+    // crystal (30) + `perExtra` (5) for every other crystal the living heroes hold. A hit drops ONE green orb that heals
+    // the most hurt living hero (lowest health %, ties at random) by `lifeCrystalHeal`% (5, +1 per other crystal) of max health.
+    const crystals = this.heroes.filter((h) => h.alive && h.specials.lifeCrystal);
+    if (crystals.length && !victim.def.object) {
+      const def = ((this.itemDefs.life_crystal || {}).effects || []).find((e) => e.special === 'lifeCrystal') || {};
+      const copies = crystals.reduce((n, h) => n + h.items.filter((id) => id === 'life_crystal').length, 0);
+      const chance = Math.min(def.cap ?? Infinity, (def.percent ?? 30) + (def.perExtra ?? 0) * Math.max(0, copies - 1));
+      if (this.rng() * 100 < chance) {
+        const alive = this.heroes.filter((h) => h.alive);
+        const low = Math.min(...alive.map((h) => h.hp / h.maxHp));
+        const hurt = alive.filter((h) => h.hp / h.maxHp <= low + 1e-9);
+        const target = hurt[Math.floor(this.rng() * hurt.length)];
+        const hd = ((this.itemDefs.life_crystal || {}).effects || []).find((e) => e.special === 'lifeCrystalHeal') || {};
+        const heal = (hd.percent ?? 5) + (hd.perExtra ?? 0) * Math.max(0, copies - 1);
+        events.push({ type: 'lifeOrb', unit: crystals[0], at: victim, targets: [target] });
+        this.healUnit(target, (target.maxHp * heal) / 100 / this.regenAura().factor, events);
+      }
     }
     // Items of any living hero whose effect depends on the enemy's stacks when it dies:
     for (const hero of this.heroes) {

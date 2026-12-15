@@ -1,6 +1,6 @@
 // Phase G item batches G1-G8: the old per-batch test files in one file. Each block below is one old file, with its own helpers.
 import fs from 'fs';
-import { noPerks, frozenItems, kitsV1 } from './util.mjs';
+import { noPerks, frozenItems, kitsV1, noChillHit } from './util.mjs';
 import BattleState from '../../src/systems/BattleState.js';
 import { loadItems, canReceive } from '../../src/systems/items.js';
 import { squadSources, dropWeight } from '../../src/systems/rewards.js';
@@ -12,7 +12,7 @@ const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, impor
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const itemDefs = loadItems(frozenItems()), rules = { ...r('combat.json'), skillWindUp: { defaultCastMs: 0 } };
 const mk = (enemyIds = ['goblin'], rng = () => 0.99) => { // rng .99: no crits, no dodges, no chance effects
-  const s = new BattleState({ heroDefs: noPerks(r('heroes.json')).slice(0, 3), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs, statusDefs: r('statuses.json'), skillDefs: r('skills.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });
+  const s = new BattleState({ heroDefs: noPerks(r('heroes.json')).slice(0, 3), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs, statusDefs: noChillHit(r('statuses.json')), skillDefs: r('skills.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });
   const es = s.spawnEnemies(enemyIds, 1);
   for (const u of [...s.heroes, ...es]) { u.hp = u.maxHp = 1e6; u.stats.evasion = 0; u.stats.crit = 0; u.timer = -1e12; }
   for (const e of es) { e.stats.defense = 0; e.stats.resist = 0; e.weak = []; e.resists = []; e.flying = false; }
@@ -115,9 +115,9 @@ ok('Siege Cannon is legendary, Feather Boots / Lucky Coin / Dice / Totem / Bulwa
   const base = sk(); give(s, k, 'hourglass', 2); const two = sk(); give(s, k, 'hourglass', 20); const cap = sk();
   ok('Hourglass: each copy cuts 5% of what is left (2 = 9.75%, 22 = 67.6%, no hard stop)', Math.abs(two / base - 0.9025) < 0.01 && Math.abs(cap / base - Math.pow(0.95, 22)) < 0.01, `${base} ${two} ${cap}`); }
 // drop sources / needs
-{ const { s, h } = mk(['goblin']); const mage = new BattleState({ heroDefs: ['mage', 'knight', 'rogue'].map((id) => noPerks(r('heroes.json')).concat(r('heroes.json').filter((x) => x.id === 'mage'))[0]), enemyDefs: r('enemies.json'), itemDefs, skillDefs: r('skills.json'), statusDefs: r('statuses.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json') });
+{ const { s, h } = mk(['goblin']); const mage = new BattleState({ heroDefs: ['mage', 'knight', 'rogue'].map((id) => noPerks(r('heroes.json')).concat(r('heroes.json').filter((x) => x.id === 'mage'))[0]), enemyDefs: r('enemies.json'), itemDefs, skillDefs: r('skills.json'), statusDefs: noChillHit(r('statuses.json')), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json') });
   void mage; }
-{ const real = r('heroes.json'); const sq = (ids) => new BattleState({ heroDefs: ids.map((id) => real.find((x) => x.id === id)), enemyDefs: r('enemies.json'), itemDefs, skillDefs: r('skills.json'), statusDefs: r('statuses.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json') });
+{ const real = r('heroes.json'); const sq = (ids) => new BattleState({ heroDefs: ids.map((id) => real.find((x) => x.id === id)), enemyDefs: r('enemies.json'), itemDefs, skillDefs: r('skills.json'), statusDefs: noChillHit(r('statuses.json')), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json') });
   const rw = { ...r('rewards.json'), needsMissingFactor: 0.25 }; const w = (st, id) => dropWeight(itemDefs[id], squadSources(st.heroes, itemDefs), rw);
   ok('Element charms work for anyone: normal drop weight without a source', ['kindling', 'frost_charm', 'storm_charm', 'shadow_charm'].every((id) => w(sq(['knight', 'rogue', 'archer']), id) === w(sq(['mage', 'knight', 'rogue']), id)));
   ok('Ghastly Fire (needs fire) is x0.25 without a fire source and normal with the Mage', w(sq(['knight', 'rogue', 'archer']), 'ghastly_fire') * 4 === w(sq(['mage', 'knight', 'rogue']), 'ghastly_fire'));
@@ -146,7 +146,7 @@ const itemDefs = loadItems(frozenItems()), rules = { ...r('combat.json'), skillW
 const mk = (enemyIds = ['goblin'], rng = () => 0.99, heroIds = null) => {
   const real = kitsV1(r('heroes.json'));
   const defs = heroIds ? heroIds.map((id) => ({ ...real.find((x) => x.id === id), perk: undefined })) : noPerks(real).slice(0, 3);
-  const s = new BattleState({ heroDefs: defs, enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs, statusDefs: r('statuses.json'), skillDefs: r('skills.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });
+  const s = new BattleState({ heroDefs: defs, enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs, statusDefs: noChillHit(r('statuses.json')), skillDefs: r('skills.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });
   const es = s.spawnEnemies(enemyIds, 1);
   for (const e of es) { e.hp = e.maxHp = 1e9; e.stats.defense = 0; e.stats.resist = 0; e.weak = []; e.resists = []; e.flying = false; e.def = { ...e.def, statusDurationScale: 1 }; }
   s.placeLines();
@@ -236,7 +236,7 @@ const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, impor
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const itemDefs = loadItems(frozenItems()), rules = { ...r('combat.json'), skillWindUp: { defaultCastMs: 0 } };
 const mk = (enemyIds = ['goblin'], rng = () => 0.99) => {
-  const s = new BattleState({ heroDefs: noPerks(r('heroes.json')).slice(0, 3), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs, statusDefs: r('statuses.json'), skillDefs: r('skills.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });
+  const s = new BattleState({ heroDefs: noPerks(r('heroes.json')).slice(0, 3), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs, statusDefs: noChillHit(r('statuses.json')), skillDefs: r('skills.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });
   const es = s.spawnEnemies(enemyIds, 1);
   for (const e of es) { e.hp = e.maxHp = 1e9; e.stats.defense = 0; e.stats.resist = 0; e.weak = []; e.resists = []; e.flying = false; e.def = { ...e.def, statusDurationScale: 1 }; }
   s.placeLines();
@@ -323,7 +323,7 @@ ok('all 9 G4 items exist', ['executioners_axe', 'magma_core', 'shatter_hammer', 
   ok('...EVERY bleed the holder applies gets the extra stack (also from skills)', s.stacks(es[0], 'bleed') === 2); }
 { const { s, es, k } = mk(['goblin'], () => 0); give(s, k, 'thousand_cuts'); s.applyStatus(es[0], { status: 'bleed', durationMs: 5000, damageMultiplier: 0.1 }, s.heroes[1], 'any', []);
   ok('...but not bleeds from other heroes', s.stacks(es[0], 'bleed') === 1); }
-{ const { s, es } = mk(['goblin'], () => 0, ); const ar = new BattleState({ heroDefs: ['archer', 'knight', 'rogue'].map((id) => ({ ...r('heroes.json').find((x) => x.id === id), perk: undefined })), enemyDefs: r('enemies.json'), itemDefs, skillDefs: r('skills.json'), statusDefs: r('statuses.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng: () => 0 });
+{ const { s, es } = mk(['goblin'], () => 0, ); const ar = new BattleState({ heroDefs: ['archer', 'knight', 'rogue'].map((id) => ({ ...r('heroes.json').find((x) => x.id === id), perk: undefined })), enemyDefs: r('enemies.json'), itemDefs, skillDefs: r('skills.json'), statusDefs: noChillHit(r('statuses.json')), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng: () => 0 });
   const e = ar.spawnEnemies(['goblin'], 1)[0]; ar.giveItem(ar.heroes[0].uid, 'thousand_cuts'); ar.rollProcs(ar.heroes[0], 'onAttack', [], { target: e, hit: true });
   ok('...a ranged holder does not apply bleed from hits (melee only)', ar.stacks(e, 'bleed') === 0); void s; void es; }
 { const { s, es, k } = mk(['goblin', 'goblin', 'goblin']); give(s, k, 'thousand_cuts'); const mid = es[1]; bleed(s, mid, k); const hp0 = es.map((e) => e.hp); mid.hp = 1; s.strike(s.heroes[1], mid, [], {});
@@ -363,7 +363,7 @@ const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, impor
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const itemDefs = loadItems(frozenItems()), rules = { ...r('combat.json'), skillWindUp: { defaultCastMs: 0 } };
 const mk = (enemyIds = ['goblin'], rng = () => 0.99) => {
-  const s = new BattleState({ heroDefs: noPerks(r('heroes.json')).slice(0, 3), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs, statusDefs: r('statuses.json'), skillDefs: r('skills.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });
+  const s = new BattleState({ heroDefs: noPerks(r('heroes.json')).slice(0, 3), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs, statusDefs: noChillHit(r('statuses.json')), skillDefs: r('skills.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });
   const es = s.spawnEnemies(enemyIds, 1);
   for (const e of es) { e.hp = e.maxHp = 1e9; e.stats.defense = 0; e.stats.resist = 0; e.weak = []; e.resists = []; e.flying = false; e.def = { ...e.def, statusDurationScale: 1 }; }
   s.placeLines();
@@ -409,7 +409,7 @@ ok('all 8 G5 items exist', ['warding_charm', 'overheal_ring', 'spiked_aegis', 'p
   ok('...18% chance', Math.abs(n / N - 0.18) < 0.015, `${n / N}`); }
 { const { s, k } = mk(['goblin']); give(s, k, 'provokers_horn', 3); const p = k.procs.filter((x) => x.itemId === 'provokers_horn');
   ok('...more horns: still ONE 18% roll, taunt +0.3s per extra horn, +15% damage per horn', p.length === 1 && p[0].chance === 18 && k.specials.hornDamage === 45); }
-{ const real = kitsV1(r('heroes.json')); const s2 = new BattleState({ heroDefs: ['knight', 'rogue', 'archer'].map((id) => ({ ...real.find((x) => x.id === id), perk: undefined })), enemyDefs: r('enemies.json'), itemDefs, skillDefs: r('skills.json'), statusDefs: r('statuses.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng: () => 0 });
+{ const real = kitsV1(r('heroes.json')); const s2 = new BattleState({ heroDefs: ['knight', 'rogue', 'archer'].map((id) => ({ ...real.find((x) => x.id === id), perk: undefined })), enemyDefs: r('enemies.json'), itemDefs, skillDefs: r('skills.json'), statusDefs: noChillHit(r('statuses.json')), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng: () => 0 });
   const e = s2.spawnEnemies(['goblin'], 1)[0]; s2.giveItem(s2.heroes[0].uid, 'provokers_horn');
   ok('the Knight adds the Horn to his own Taunt Wall (two taunt rolls)', s2.heroes[0].procs.filter((p) => p.apply && p.apply.some((a) => a.status === 'taunt')).length === 2); void e; }
 
@@ -480,7 +480,7 @@ const itemDefs = loadItems(frozenItems()), rules = { ...r('combat.json'), skillW
 const heroDefs = kitsV1(r('heroes.json')), skills = r('skills.json');
 const noCast = Object.fromEntries(Object.entries(skills).map(([id, d]) => [id, { ...d, castMs: 0, ...(d.rotation ? { rotation: d.rotation.map((x) => ({ ...x, castMs: 0 })) } : {}) }]));
 const mk = (ids, enemyIds = ['goblin'], rng = () => 0.99) => {
-  const s = new BattleState({ heroDefs: ids.map((id) => ({ ...heroDefs.find((x) => x.id === id), perk: undefined })), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs, statusDefs: r('statuses.json'), skillDefs: noCast, rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });
+  const s = new BattleState({ heroDefs: ids.map((id) => ({ ...heroDefs.find((x) => x.id === id), perk: undefined })), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs, statusDefs: noChillHit(r('statuses.json')), skillDefs: noCast, rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });
   const es = s.spawnEnemies(enemyIds, 1);
   for (const e of es) { e.hp = e.maxHp = 1e9; e.stats.defense = 0; e.stats.resist = 0; e.weak = []; e.resists = []; e.flying = false; e.def = { ...e.def, statusDurationScale: 1 }; }
   s.placeLines();
@@ -555,7 +555,7 @@ const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name,
 const itemDefs = loadItems(frozenItems()), rules = { ...r('combat.json'), skillWindUp: { defaultCastMs: 0 } };
 const heroDefs = r('heroes.json');
 const mk = (ids = ['knight', 'rogue', 'archer'], rng = () => 0.99) => {
-  const s = new BattleState({ heroDefs: ids.map((id) => ({ ...heroDefs.find((x) => x.id === id), perk: undefined })), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs, statusDefs: r('statuses.json'), skillDefs: r('skills.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });
+  const s = new BattleState({ heroDefs: ids.map((id) => ({ ...heroDefs.find((x) => x.id === id), perk: undefined })), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs, statusDefs: noChillHit(r('statuses.json')), skillDefs: r('skills.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });
   const es = s.spawnEnemies(['goblin'], 1);
   for (const e of es) { e.hp = e.maxHp = 1e9; e.stats.defense = 0; e.weak = []; e.resists = []; }
   s.placeLines();
@@ -625,7 +625,7 @@ ok('all 11 G7 items exist', ids.every((id) => itemDefs[id] && itemDefs[id].descr
   const R = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
   const all = R('heroes.json');
   const mk2 = (id, n) => {
-    const s = new BattleState({ heroDefs: ['knight', 'rogue', 'archer'].map((x) => all.find((d) => d.id === x)), enemyDefs: R('enemies.json'), itemDefs: loadItems(R('items.json')), skillDefs: R('skills.json'), minionDefs: R('minions.json'), statusDefs: R('statuses.json'), rules: R('combat.json'), damageTypes: R('damageTypes.json'), leveling: R('leveling.json'), rng: () => 0.5 });
+    const s = new BattleState({ heroDefs: ['knight', 'rogue', 'archer'].map((x) => all.find((d) => d.id === x)), enemyDefs: R('enemies.json'), itemDefs: loadItems(R('items.json')), skillDefs: R('skills.json'), minionDefs: R('minions.json'), statusDefs: noChillHit(R('statuses.json')), rules: R('combat.json'), damageTypes: R('damageTypes.json'), leveling: R('leveling.json'), rng: () => 0.5 });
     for (let i = 0; i < n; i++) s.giveItem(s.heroes[0].uid, id);
     s.spawnEnemies(['goblin', 'goblin', 'goblin'], 1); s.placeLines(); s.startFloor();
     return { s, h: s.heroes[0] };
@@ -656,7 +656,7 @@ const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name,
 const itemDefs = loadItems(frozenItems()), rules = r('combat.json');
 const heroDefs = r('heroes.json');
 const mk = (rng = () => 0, enemyIds = ['goblin', 'goblin']) => {
-  const s = new BattleState({ heroDefs: ['knight', 'rogue', 'archer'].map((id) => ({ ...heroDefs.find((x) => x.id === id), perk: undefined })), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs, statusDefs: r('statuses.json'), skillDefs: r('skills.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });
+  const s = new BattleState({ heroDefs: ['knight', 'rogue', 'archer'].map((id) => ({ ...heroDefs.find((x) => x.id === id), perk: undefined })), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs, statusDefs: noChillHit(r('statuses.json')), skillDefs: r('skills.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });
   const es = s.spawnEnemies(enemyIds, 1);
   for (const e of es) { e.hp = e.maxHp = 1e9; e.stats.defense = 0; e.weak = []; e.resists = []; }
   s.placeLines();
@@ -688,7 +688,7 @@ ok('Excalibur and Jolly Banner exist', itemDefs.excalibur && itemDefs.jolly_bann
   const rd = (f) => JSON.parse(fs2.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
   const { default: BS } = await import('../../src/systems/BattleState.js');
   const { loadItems: li } = await import('../../src/systems/items.js');
-  const s = new BS({ heroDefs: [rd('heroes.json').find((h) => h.id === 'knight')], enemyDefs: rd('enemies.json'), minionDefs: rd('minions.json'), itemDefs: li(rd('items.json')), skillDefs: rd('skills.json'), statusDefs: rd('statuses.json'), rules: rd('combat.json'), damageTypes: rd('damageTypes.json'), leveling: rd('leveling.json') });
+  const s = new BS({ heroDefs: [rd('heroes.json').find((h) => h.id === 'knight')], enemyDefs: rd('enemies.json'), minionDefs: rd('minions.json'), itemDefs: li(rd('items.json')), skillDefs: rd('skills.json'), statusDefs: noChillHit(rd('statuses.json')), rules: rd('combat.json'), damageTypes: rd('damageTypes.json'), leveling: rd('leveling.json') });
   const es = s.spawnEnemies(['goblin'], 1);
   s.spawnTornado(s.heroes[0], li(rd('items.json')).excalibur.effects.find((e) => e.proc && e.tornado).tornado, es[0], []);
   const had = s.tornados.length;

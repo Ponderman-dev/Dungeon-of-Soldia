@@ -89,6 +89,33 @@ const CUSTOM = {
     p.line(7, 7, 7, 14, 'C'); p.line(8, 7, 8, 14, 'C');
     for (const x of [3, 5, 10, 12]) p.px(x, 14, 'w'); p.px(4, 13, 'w'); p.px(11, 13, 'w'); p.px(6, 2, 'w');
   },
+  twin_soul_locket(p) { // a gold locket on a chain: one heart, a red half and a green half
+    p.line(4, 1, 7, 4, 'y'); p.line(11, 1, 8, 4, 'y');
+    p.disc(5.5, 7.5, 2.6, 'r'); p.disc(9.5, 7.5, 2.6, 'G');
+    for (let y = 9; y < 14; y++) { const w = 13 - y; p.line(8 - w, y, 7, y, 'r'); p.line(8, y, 7 + w, y, 'G'); }
+    p.px(5, 6, 'w'); p.px(10, 6, 'w'); p.line(7, 5, 7, 13, 'Y'); p.line(8, 5, 8, 13, 'y');
+  },
+  mourning_bell(p) { // a gold bell with a green cross on it and a green glow under the clapper
+    p.rect(7, 1, 8, 2, 'b');
+    p.disc(7.5, 6, 3.6, 'y');
+    for (let y = 6; y < 12; y++) { const w = 4 + Math.round((y - 6) / 3); p.line(8 - w, y, 7 + w, y, 'y'); }
+    p.line(1, 12, 14, 12, 'b'); p.disc(7.5, 14, 1.2, 'G');
+    p.rect(7, 5, 8, 10, 'G'); p.rect(5, 7, 10, 8, 'G');
+    p.px(5, 4, 'Y'); p.px(4, 5, 'Y'); p.px(4, 6, 'Y');
+  },
+  gravediggers_spade(p) { // a worn spade stuck in the ground, a purple shadow wisp rising beside it
+    p.line(8, 1, 8, 9, 'b', 2); p.rect(6, 1, 10, 2, 'B');
+    p.rect(6, 9, 10, 12, 's'); p.line(7, 13, 9, 13, 's'); p.px(8, 14, 'S'); p.line(6, 9, 6, 12, 'S'); p.px(9, 10, 'w');
+    p.line(3, 14, 13, 14, 'B');
+    p.disc(13, 6, 1.6, 'p'); p.px(13, 8, 'p'); p.px(12, 9, 'P'); p.px(13, 5, 'k'); p.px(2, 8, 'p'); p.px(3, 6, 'P'); p.px(2, 10, 'P');
+  },
+  ice_curse(p) { // a pale frozen skull with ice shards growing under it
+    p.disc(7.5, 6, 4.4, 'c'); p.rect(5, 9, 10, 11, 'c');
+    p.disc(5.5, 6, 1.3, 'k'); p.disc(9.5, 6, 1.3, 'k'); p.px(7, 8, 'C'); p.px(8, 8, 'C');
+    p.px(6, 11, 'k'); p.px(8, 11, 'k'); p.px(10, 11, 'k');
+    p.px(5, 3, 'w'); p.px(6, 2, 'w'); p.px(4, 4, 'w');
+    p.line(3, 14, 4, 11, 'C'); p.line(7, 15, 7, 13, 'w'); p.line(8, 15, 8, 13, 'c'); p.line(12, 14, 11, 11, 'C'); p.px(2, 13, 'c'); p.px(13, 13, 'c');
+  },
   reapers_bell(p) { // a dark iron bell with a purple skull mark and clapper
     p.rect(7, 1, 8, 2, 'S');
     p.disc(7.5, 6, 3.6, 'g');

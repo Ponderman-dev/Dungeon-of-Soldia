@@ -2128,22 +2128,21 @@
     "rarity": "common",
     "type": "special",
     "scope": "self",
-    "description": "15% when any enemy dies: it drops a green orb that heals heroes near it 5% max health.",
+    "description": "30% when any enemy dies: a green orb heals the most hurt hero 5% max health. One orb per death.",
     "effects": [
       {
         "special": "lifeCrystal",
-        "percent": 15,
-        "perExtra": 5,
-        "radius": 120
+        "percent": 30,
+        "perExtra": 5
       },
       {
         "special": "lifeCrystalHeal",
         "percent": 5,
-        "unique": true
+        "perExtra": 1
       }
     ],
     "dropWeight": 90,
-    "perStack": "+5% chance"
+    "perStack": "+5% chance, +1% heal (all the squad's crystals share one roll)"
   },
   "emergency_buckler": {
     "name": "Emergency Buckler",

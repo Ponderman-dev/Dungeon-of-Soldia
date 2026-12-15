@@ -1908,3 +1908,34 @@ Done this session (all in CLAUDE.md too):
   shapes; no black outlines; no cross shapes; not cute; SHADING CLEAN (one shadow block on the far side + one light
   edge). Full taste notes: archive, 'session 64 handoff'. Style B 'moody crawler' is KIV (ask before using).
 
+# Archived at the session 69 handoff
+
+## SESSION 68 (was START HERE): next was the UI upgrade
+- BRANCH: `main` has EVERYTHING (session 68 brought it up; the user's audio branch
+  `claude/project-thread-wppol7` is merged in). Start the next branch from `main`. Version 0.2.4.
+- NEXT (user: 'handoff to UI upgrade'; first they said 'hero tweak', then changed their mind): the user did not say
+  WHAT to upgrade. ASK FIRST: which screens (fight HUD, reward sheet, camp, squad, menu pages, game over...) and what
+  kind (new look, layout, readability, more motion)? READ `docs/systems/ui.md` (the DUSK look, `entities/uiKit.js`,
+  `onPress`) and `docs/transition-plan.md` first. A 'look and pick' round REUSES the Skill Effects page
+  (`docs/proposals/skill-fx`), no new page. Do ONE screen as a trial before the rest; screenshots for look changes.
+- KEEP THE SPEED (session 68 lessons, ui.md 'Session 68' x2): no masks / filters (a Phaser 4 mask = full-screen
+  passes every frame: cover with `backdropStrip` or a cropped picture instead); texts are costly to MAKE (build a
+  page's texts once, change them with setText, never per frame); a picture a page needs goes in `entities/warmUp.js`;
+  numbers that change a lot = bitmap text (`entities/popFont.js`).
+- DONE SESSION 68 (cleanup / speed / bug hunt; details in `docs/systems/ui.md` 'Session 68' x2 and `art.md` TINTS):
+  FIGHT SPEED (body tints = a colour layer, not baked pictures; pop numbers = bitmap font `entities/popFont.js`;
+  status stack numbers shared; small text uploads once), MENU SPEED (a new Text is drawn once; squad grid mask only
+  when it scrolls; camp + squad room pictures made at loading, `entities/campLayers.js`), store / itch builds without
+  DebugScene + testPanel + package.json, `build:release` uses `--base ./`, dead code out, pop-up words made consistent
+  (Miss! / Immune! / Resist! / Revived! / Shatter!; 'Rise!' and 'Resists fire!' kept on purpose), audio 3.5 -> 2.1 MB
+  (the user's mono 32k music + itemProc without its cover picture), built proposal pages out of git.
+- GAME PAGE republished (session 68, same as main at 77ef719; 0.2.4 only changes the version number).
+  ITCH ZIP 0.2.4 given to the user (tested from disk: title -> camp -> squad -> floor 1 cleared, no errors).
+- OPEN / NOT DONE: speed was measured in a headless browser under 4x CPU slowdown, NOT on the user's phone: ask how
+  it feels. Left: the reward sheet's build frame and the 'Who gets it?' build (40-85 ms at 4x, nothing moving); if
+  the user still feels it, build those pages early during the win moment (ASK first, bigger change). Frames where
+  new fighters appear (makeView). `infoWindow.js` (Settings help) still uses a mask. Each new Text still makes and
+  deletes two 1x1 textures inside Phaser (left alone: engine internals).
+- KEPT ON PURPOSE in the clutter pass: `docs/proposals/art-redraw` (LIVE art source), the small unreferenced helper
+  scripts in `scripts/dev`, `scripts/tests` (stacking / nominions / tune-enemies) and `scripts/art/flow-trace`.
+

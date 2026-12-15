@@ -114,5 +114,7 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   neighbour; it lists the icons to check by eye) -> `merge-into-maps.mjs` (adds the 6 hand samples of `samples.mjs`
   + `fix()` lines; rerunning it REPLACES every polished map). Known soft spots: thin mirrored drawings got 1 pixel
   fatter in the middle (frost_charm, thousand_cuts), elites_badge's skull face and necro_crown's gems grew a pixel.
-- BATCH PAGE: `node docs/proposals/skill-fx/make-icon-batch.mjs <out.html> <batch number> [--new trial.json] <ids...>`
-  (old from git next to new; note box = db `iconBatch<N>` doc `general`), published over the review page.
+- REVIEW PAGE (the user's layout, 'less clutter'): `node docs/proposals/skill-fx/make-icon-batch.mjs <out.html>
+  <round> <ids...>`: per icon old / now / small + three buttons OK / FIX / NEW (NEW = draw it again from scratch);
+  FIX opens a note slot for that icon at the bottom. Marks: db `iconReview<round>`, one doc per item id
+  { mark, note } (round 3 now; read them with db_list). No general note box any more.

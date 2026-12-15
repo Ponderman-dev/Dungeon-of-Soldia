@@ -88,7 +88,12 @@ export const UI = {
   // BUTTON PRESS (uiKit pressable / drawButton pressed, user session 47: 'look like it's being pushed'): while held,
   // the button face sinks in (dark inset band on top, no shine) and the label drops sinkPx; the action runs on
   // RELEASE, after the press has shown for at least holdMs (a very quick tap still shows the push).
-  press: { sinkPx: 2, holdMs: 90, shade: 0x000000, shadeAlpha: 0.35 },
+  press: { sinkPx: 2, holdMs: 90, shade: 0x000000, shadeAlpha: 0.35, textAlpha: 0.7 },
+  // (textAlpha = how much a pressed button's own words / icon fade, so they darken with the face: user, session 70)
+  // BEVEL (user's pick A, session 70: 'buttons and boxes need a tactile feel'): every box and button is a raised tile:
+  // a dark outline, then a light edge on its top and left and a dark edge on its bottom and right (px wide), mixed
+  // from its own face colour (hi towards hiTint, lo towards black). Pressed = the two edges swap (pushed in).
+  bevel: { px: 2, outline: 0x0b0f20, hiTint: 0xaebcff, hi: 0.22, lo: 0.45 },
   // (shade = the dark cover any onPress() button gets while held, session 49: 'every button responsive on the clicks')
   // FLAT BUTTON (uiKit drawFlatButton; the camp's look, session 44 'cleaner and sleeker', shared with the squad screen
   // session 47): gold line px, darker foot px, the gold band px of a banded main button (EXPEDITION, BEGIN DESCENT).

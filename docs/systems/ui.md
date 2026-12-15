@@ -370,3 +370,10 @@ User: 'build all the new UIs on a different build, on a new artifact'. Preview: 
 - **Untouched, not designed**: run summary (GameOver), title page, special rooms, boss HUD, status chips.
 - Choices made while building (tell the user, easy to change): reward hero rows keep the item icons; the squad sound box says
   SOUND / MUTED; GIVE UP? keeps a red title.
+
+### BEVEL (session 70, the user's pick A of 5 pressable samples: 'buttons and boxes need a tactile feel')
+Every box, window and button is a RAISED TILE: a dark outline, a light edge on top + left, a dark edge on bottom + right
+(`UI.bevel` in `config.js`; `bevelRect` in `uiKit.js`, used by `drawBox`, square `drawWindow`, `squareButton`; `drawOct`
+bevels its face too). Pressed = the edges swap, the face darkens, and the label drops AND darkens (`UI.press.textAlpha`,
+user: 'the text also needs to darken'). Disabled / `off` boxes and quiet windows stay flat. Gold (selected) and explicit
+line colours replace the dark outline. Still no lip under a button. Samples: `docs/proposals/skill-fx/ui_button_samples.py`.

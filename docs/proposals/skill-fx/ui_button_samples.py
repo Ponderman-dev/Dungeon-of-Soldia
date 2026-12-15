@@ -36,6 +36,7 @@ def css():
   .btn.pick { color: #e8b84e; --line: #e8b84e; }
   .btn.main { color: #ffe9c8; --face: #a32e2e; --hi: #cf5560; --lo: #6e1c22; --line: #d2606a; --down: #7d2227; height: 54px; font-size: 24px; }
   .btn:active::before { background: var(--down); box-shadow: var(--bevel-down, none); }
+  .btn:active .l { filter: brightness(0.72); }
   .btn:active { transform: translateY(var(--shift, 0px)); } .btn:active .l { top: var(--ly-down, var(--ly, 0px)); }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

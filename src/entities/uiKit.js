@@ -184,31 +184,50 @@ function squareWindow(g, x, y, w, h, { fill, line, alpha, quiet }) {
   }
   const frame = line === UI.line ? T.frame : line === 0x8a8a9a || line === 0x55556a ? T.dim : T.chosen;
   const body = fill === UI.window ? T.fill : fill === UI.pressed ? T.pressedFill : fill;
-  g.fillStyle(frame, alpha).fillRect(x, y, w, h);
-  g.fillStyle(body, alpha).fillRect(x + 2, y + 2, w - 4, h - 4);
+  return bevelRect(g, x, y, w, h, frame === T.frame ? UI.bevel.outline : frame, body, { alpha });
+}
+// A RAISED TILE (UI.bevel, the user's pick A): edge colour round it, a light top + left edge, a dark bottom + right
+// edge, the face. pressed = the edges swap. Too small for edges (under 12px) = a plain lined box.
+export function bevelRect(g, x, y, w, h, edge, face, { pressed = false, alpha = 1 } = {}) {
+  const B = UI.bevel, p = B.px;
+  g.fillStyle(edge, alpha).fillRect(x, y, w, h);
+  if (w < 12 || h < 12) { g.fillStyle(face, alpha).fillRect(x + 2, y + 2, w - 4, h - 4); return g; }
+  let hi = mixColor(face, B.hiTint, B.hi), lo = mixColor(face, 0x000000, B.lo);
+  if (pressed) [hi, lo] = [lo, mixColor(face, B.hiTint, B.hi / 2)];
+  g.fillStyle(lo, alpha).fillRect(x + 2, y + 2, w - 4, h - 4);
+  g.fillStyle(hi, alpha).fillRect(x + 2, y + 2, w - 4 - p, h - 4 - p);
+  g.fillStyle(face, alpha).fillRect(x + 2 + p, y + 2 + p, w - 4 - 2 * p, h - 4 - 2 * p);
   return g;
 }
-// FLAT buttons (the navy look, session 70; user: 'buttons are FLAT: never a darker band / lip under a button'): a thin
-// line round one flat colour, square corners. primary = the crimson main button, others a lit navy box. pressed = the
-// whole button a shade darker (its label still drops); disabled = dim. oct = eight-sided (the big main buttons).
+// BUTTONS (the navy look, session 70): a raised tile (bevelRect; never a darker band / lip under a button, user).
+// primary = the crimson main button, others a lit navy box. pressed = a shade darker with its edges swapped (its
+// label drops and darkens); disabled = dim and flat. oct = eight-sided (the big main buttons).
 export function squareButton(g, x, y, w, h, { pressed = false, enabled = true, primary = false, oct = false } = {}) {
   const T = UI.goldTheme;
   let [fill, edge] = !enabled ? [T.dim, T.dimEdge] : primary ? [T.button, T.buttonEdge] : [T.second, T.secondEdge];
   if (pressed && enabled) { fill = mixColor(fill, 0x000000, 0.3); edge = mixColor(edge, 0x000000, 0.3); }
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
-  if (oct) return drawOct(g, x, y, w, h, edge, fill);
-  g.fillStyle(edge, 1).fillRect(x, y, w, h).fillStyle(fill, 1).fillRect(x + 2, y + 2, w - 4, h - 4);
-  return g;
+  if (oct) return drawOct(g, x, y, w, h, edge, fill, { pressed, flat: !enabled });
+  if (!enabled) { g.fillStyle(edge, 1).fillRect(x, y, w, h).fillStyle(fill, 1).fillRect(x + 2, y + 2, w - 4, h - 4); return g; }
+  return bevelRect(g, x, y, w, h, UI.bevel.outline, fill, { pressed });
 }
 // AN EIGHT-SIDED block (badges, hero tiles, the main buttons): the corners cut in 2px steps (UI.oct.cut), a line in
 // `edge` round a flat `fill`. Returns g.
-export function drawOct(g, x, y, w, h, edge, fill, { cut = UI.oct.cut, line = UI.oct.line, alpha = 1 } = {}) {
+export function drawOct(g, x, y, w, h, edge, fill, { cut = UI.oct.cut, line = UI.oct.line, alpha = 1, flat = false, pressed = false } = {}) {
   const shape = (X, Y, W, H, c, col) => {
     g.fillStyle(col, alpha).fillRect(X, Y + c, W, H - 2 * c);
     for (let i = 0; i < c; i += 2) g.fillRect(X + c - i, Y + i, W - 2 * (c - i), 2).fillRect(X + c - i, Y + H - i - 2, W - 2 * (c - i), 2);
   };
   shape(x, y, w, h, cut, edge);
-  if (fill != null) shape(x + line, y + line, w - 2 * line, h - 2 * line, Math.max(0, cut - 2), fill);
+  if (fill == null) return g;
+  // the face is a raised tile too (UI.bevel): light top + left, dark bottom + right; flat = none; pressed = swapped
+  const X = x + line, Y = y + line, W = w - 2 * line, H = h - 2 * line, c = Math.max(0, cut - 2), B = UI.bevel, p = B.px;
+  if (flat || W < 20 || H < 20) { shape(X, Y, W, H, c, fill); return g; }
+  let hi = mixColor(fill, B.hiTint, B.hi), lo = mixColor(fill, 0x000000, B.lo);
+  if (pressed) [hi, lo] = [lo, mixColor(fill, B.hiTint, B.hi / 2)];
+  shape(X, Y, W, H, c, lo);
+  shape(X, Y, W - p, H - p, c, hi);
+  shape(X + p, Y + p, W - 2 * p, H - 2 * p, Math.max(0, c - 2), fill);
   return g;
 }
 // A PLAIN BOX: a thin line round a flat fill (the navy look's panels, rows and small buttons). lit = a lighter fill;
@@ -219,8 +238,8 @@ export function drawBox(g, x, y, w, h, { lit = false, sel = false, off = false, 
   const l = line ?? (off ? T.offEdge : sel ? T.chosen : T.frame);
   if (pressed) f = mixColor(f, 0x000000, 0.25);
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
-  g.fillStyle(l, 1).fillRect(x, y, w, h).fillStyle(f, 1).fillRect(x + 2, y + 2, w - 4, h - 4);
-  return g;
+  if (off) { g.fillStyle(l, 1).fillRect(x, y, w, h).fillStyle(f, 1).fillRect(x + 2, y + 2, w - 4, h - 4); return g; } // disabled: flat
+  return bevelRect(g, x, y, w, h, l === T.frame ? UI.bevel.outline : l, f, { pressed });
 }
 export const hexNum = (css) => Number('0x' + css.slice(1)); // '#f4e6c4' -> 0xf4e6c4 (for Graphics)
 
@@ -338,9 +357,10 @@ export function drawButton(g, x, y, w, h, { pressed = false, enabled = true, pri
 export function pressDown({ redraw, sink = [] }) {
   const s = UI.press.sinkPx;
   if (redraw) redraw(true);
-  sink.forEach((o) => { o.y += s; });
+  const was = sink.map((o) => o.alpha); // the words / icon darken with the pushed face (UI.press.textAlpha)
+  sink.forEach((o) => { o.y += s; if (o.setAlpha) o.setAlpha(o.alpha * UI.press.textAlpha); });
   let done = false;
-  return () => { if (done) return; done = true; sink.forEach((o) => { o.y -= s; }); if (redraw) redraw(false); };
+  return () => { if (done) return; done = true; sink.forEach((o, i) => { o.y -= s; if (o.setAlpha && o.scene) o.setAlpha(was[i]); }); if (redraw) redraw(false); };
 }
 
 // Makes a tap zone a PUSHABLE button: finger down = pressed look (pressDown), finger slides off = cancelled,

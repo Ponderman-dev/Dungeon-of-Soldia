@@ -31,11 +31,12 @@ REDRAW = {
     'M': ['XXX...XXX', 'XXXX.XXXX', 'XX.XXX.XX', 'XX..X..XX', 'XX.....XX', 'XX.....XX', 'XX.....XX'],
 }
 cmap = f.getBestCmap()
+BASE = g[cmap[ord('N')]].yMin  # the other capitals sit 1 pixel above the baseline: the redrawn ones too (they sat 1px low, session 70)
 for ch, rows in REDRAW.items():
     name = cmap[ord(ch)]
     pen = TTGlyphPen(None)
     for r, row in enumerate(rows):
-        y1 = (len(rows) - r) * PX; y0 = y1 - PX; x = 0
+        y1 = (len(rows) - r) * PX + BASE; y0 = y1 - PX; x = 0
         while x < len(row):
             if row[x] != 'X': x += 1; continue
             x0 = x

@@ -1,0 +1,13 @@
+
+/* ==== MENU pages (make-ui-menus.py): mA camp gold, mB quiet, mC quiet + gold bar ==== */
+.phone.menu { background: #100e1c; --ln: #46507a; --sel: #f4e6c4; --acc: #f4e6c4; }
+.phone.menu.mA { --ln: #d9a441; --sel: #e8b84e; --acc: #e8b84e; } .phone.menu.mC { --sel: #e8b84e; --acc: #e8b84e; }
+.mb { position: absolute; box-sizing: border-box; background: #141a2e; border: 2px solid var(--ln); }
+.mb.on { background: #1b2240; } .mb.off { background: #12162a; border-color: #2a3050; }
+.mA .mb.off { border-color: #6a5628; }
+.mb.tab { color: #7c86a8; } .mb.tab.sel { border-color: var(--sel); color: var(--sel); background: #24305a; }
+.mb.btn2 { background: #24305a; } .mb.b:active { transform: translateY(2px); filter: brightness(1.25); }
+.dm2 { color: #7c86a8; } .acc { color: var(--acc); }
+.pbar { position: absolute; background: #0b0f20; outline: 1px solid #2a3050; }
+.pip { position: absolute; background: #0b0f20; } .pip.on { background: var(--acc); }
+.mB .bdg, .mB .pan { display: none; }

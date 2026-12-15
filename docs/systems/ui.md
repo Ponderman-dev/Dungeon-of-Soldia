@@ -379,3 +379,8 @@ user: 'the text also needs to darken'). Disabled / `off` boxes and quiet windows
 line colours replace the dark outline. Still no lip under a button. Samples: `docs/proposals/skill-fx/ui_button_samples.py`.
 - Square corners everywhere (user, session 70): `UI.oct.cut` is 0, so camp and squad (EXPEDITION, the four plates, badges, hero tiles, BEGIN DESCENT) are square like the rest. Only the fight skill buttons keep cut corners (`SKILL_BTN.cut`).
 - Squad screen (user, session 70): the hero row is back to 'the heroes you own + one ? tile' (it grows as heroes unlock; NOT all 10 tiles), and the names are back on their dark plate with the X button (the plain name + short line was dropped).
+- BREATHING ROOM (user, session 70: 'not compact on one spot'): pages whose content sat bunched at the top now use the screen.
+  Squad hero card: its boxes are measured once, then the free room above the button is shared out between them (`SQUAD_VIEW.card.spreadMax`).
+  Glossary: chapter rows (`glossary.json` `chapters`), basics rows, bosses and statuses fit the page. Shop gem packs, Profile stats and
+  hero picker, Settings card gap: bigger numbers in their JSON. Reward: `CARD_GAP` / `CARD_PAD` in `RewardScene.js`, 'Who gets it?' rows
+  show the WHOLE hero again (not the face), and the confirm button is 72 tall (`BTN_H`).

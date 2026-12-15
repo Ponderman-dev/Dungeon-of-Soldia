@@ -389,9 +389,10 @@ export default class SquadScene extends Phaser.Scene {
     small(GAME_WIDTH / 2, Y + 160, `${def.role || ''} - ${def.damageType === 'melee' ? 'melee' : 'ranged'}${element}`.toUpperCase(), UI.gold).setOrigin(0.5, 0);
     const sum = prose(GAME_WIDTH / 2, Y + 176, def.summary || '', C.body, W - 48).setOrigin(0.5, 0).setAlign('center');
     const team = small(GAME_WIDTH / 2, sum.y + sum.height + 8, `TEAM BONUS: ${this.perkLine(def)}`, UI.gold).setOrigin(0.5, 0);
-    let y = team.y + team.height + 12;
+    const flowTop = team.y + team.height + 12;
+    let y = flowTop, dry = false, gap = C.gap; // dry = a measuring pass: nothing is drawn, its texts are removed again
     const bx = X + 12, bw = W - 24;
-    const box = (top, h) => g.fillStyle(0x000000, 1).fillRect(bx - 2, top - 2, bw + 4, h + 4).fillStyle(C.edge, 1).fillRect(bx, top, bw, h).fillStyle(C.fill, 1).fillRect(bx + 2, top + 2, bw - 4, h - 4);
+    const box = (top, h) => !dry && g.fillStyle(0x000000, 1).fillRect(bx - 2, top - 2, bw + 4, h + 4).fillStyle(C.edge, 1).fillRect(bx, top, bw, h).fillStyle(C.fill, 1).fillRect(bx + 2, top + 2, bw - 4, h - 4);
     const section = (iconId, tag, tagColor, name, body) => {
       const top = y, P = C.pad;
       const key = skillIconKey(this, iconId);
@@ -400,23 +401,36 @@ export default class SquadScene extends Phaser.Scene {
       const ds = prose(bx + P, Math.max(tg.y + tg.height, top + P + 36) + 8, body, C.body, bw - 2 * P);
       const h = ds.y + ds.height + P - top;
       box(top, h); // drawn once its height is known (the card graphics sits under every text, so it stays behind)
-      drawWindow(g, bx + P, top + P, 36, 36, { line: tagColor === UI.gold ? 0xffd84a : UI.line });
+      if (!dry) drawWindow(g, bx + P, top + P, 36, 36, { line: tagColor === UI.gold ? 0xffd84a : UI.line });
       if (key) put(this.add.image(bx + P + 18, top + P + 18, key).setScale(2));
-      y = top + h + C.gap;
+      y = top + h + gap;
     };
     const atk = skillDefs[def.skills.attack];
     const sup = skillDefs[def.skills.support];
-    section(`passive_${def.id}`, 'PASSIVE', UI.gold, def.passive.name, def.passive.description);
-    section(def.skills.attack, `ATTACK - ${atk.cooldownMs / 1000}s`, UI.red, atk.name, atk.description);
-    section(def.skills.support, `SUPPORT - ${sup.cooldownMs / 1000}s`, UI.green, sup.name, sup.description);
     // The button at the bottom; the tip (one) in its own box above it, only when it fits.
     const BTN = 76, by = Y + H - 16 - BTN; // the card's main button: like the reward screen's confirm (user 2026-12-06; was 48)
-    if (def.tips && def.tips.length) {
-      const P = C.pad, tip = prose(bx + P, y + P, `TIP: ${def.tips[0]}`, C.tip, bw - 2 * P);
-      const h = tip.height + 2 * P;
-      if (y + h > by - 30) tip.destroy();
-      else box(y, h);
-    }
+    // BREATHING ROOM (user, session 70: 'not compact on one spot'): the boxes are laid out once to measure them, then
+    // again with the free room above the button shared out between them (C.spreadMax at most per gap).
+    const flow = (extra) => {
+      const n0 = card.list.length;
+      y = flowTop + extra; gap = C.gap + extra;
+      section(`passive_${def.id}`, 'PASSIVE', UI.gold, def.passive.name, def.passive.description);
+      section(def.skills.attack, `ATTACK - ${atk.cooldownMs / 1000}s`, UI.red, atk.name, atk.description);
+      section(def.skills.support, `SUPPORT - ${sup.cooldownMs / 1000}s`, UI.green, sup.name, sup.description);
+      let end = y - gap;
+      if (def.tips && def.tips.length) {
+        const P = C.pad, tip = prose(bx + P, y + P, `TIP: ${def.tips[0]}`, C.tip, bw - 2 * P);
+        const h = tip.height + 2 * P;
+        if (y + h > by - 30) tip.destroy();
+        else { box(y, h); end = y + h; }
+      }
+      if (dry) card.list.slice(n0).forEach((o) => o.destroy());
+      return end;
+    };
+    dry = true;
+    const free = by - 30 - flow(0);
+    dry = false;
+    flow(Math.max(0, Math.min(C.spreadMax, Math.floor(free / 5))));
     let label;
     let action = null;
     if (!open) {

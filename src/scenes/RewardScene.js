@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
 import { drawWindow, drawRarityFrame, drawBandCard, drawBox, hexNum, rarityShine, tintFrame } from '../entities/uiKit.js';
-import { headPortrait } from '../entities/Character.js';
+import Character, { headPortrait } from '../entities/Character.js';
 import itemTypes from '../data/itemTypes.json';
 import rarities from '../data/rarities.json';
 import { canReceive } from '../systems/items.js';
@@ -33,7 +33,7 @@ const ICON_PAD = 18; // the icon's gap from the card's left edge (user, session 
 const ICON_PX = 60; // the framed item icon at 3x
 const ICON_X = ICON_PAD + ICON_PX / 2; // the icon column's middle
 const TEXT_X = ICON_PAD + ICON_PX + 16;
-const BAND_H = 38; // the rarity band across a card's top (name left, rarity word right)
+const BAND_H = 42; // the rarity band across a card's top (name left, rarity word right)
 const SCRIM = [0x070914, 0.88]; // the dark cover over the dungeon behind the cards
 const CARD_H = new Map(); // item id -> its card's height (measured once by drawCard) // where a card's text starts (the same gap again right of the icon)
 const DESC_PX = 8; // description text size
@@ -42,7 +42,9 @@ const BLOCK_GAP = 12; // room between the name, the description and the 'Per sta
 const BACK_W = 72; // the '< BACK' box (top left, on the FLOOR N CLEARED row)
 const BACK_H = 32;
 const TITLE_H = 42; // the step title above the cards
-const BTN_H = 52; // the confirm button at the bottom (Give / Enhance): a plain flat box
+const BTN_H = 72; // the confirm button at the bottom (Give / Enhance): a flat box (user, session 70: bigger; was 52)
+const CARD_GAP = 24; // room between two reward cards (user, session 70: 'more breathing space'; was 12)
+const CARD_PAD = 20; // room inside a reward card, above and below its icon / text (was 14)
 const STAT_LABEL = { attack: 'ATK', health: 'HP', defense: 'DEF', resist: 'RES', evasion: 'EVA', crit: 'CRIT', attackEfficiency: 'SPD' };
 const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
 
@@ -195,19 +197,19 @@ export default class RewardScene extends Phaser.Scene {
     // The name: 16px, or two 16px lines when it is long (never an in-between size: they blur); the band grows with it.
     const name = this.add.text(16, 9, item.name, { fontFamily: FONT, fontSize: '16px', color: UI.text, lineSpacing: 6, wordWrap: { width: CARD_W - 16 - 14 - rare.width - 10, useAdvancedWrap: true } });
     const band = Math.max(BAND_H, Math.ceil(name.height) + 16);
-    const scale = compact ? 2 : 3, icon = FRAMED_SIZE * scale, tx = compact ? 16 + icon + 14 : TEXT_X, top = band + (compact ? 10 : 14);
+    const scale = compact ? 2 : 3, icon = FRAMED_SIZE * scale, tx = compact ? 16 + icon + 14 : TEXT_X, top = band + (compact ? 12 : CARD_PAD);
     const wrap = { width: CARD_W - tx - 14, useAdvancedWrap: true };
     const desc = this.add.text(tx, top, item.description, { fontFamily: FONT, fontSize: `${DESC_PX}px`, color: MUTE, lineSpacing: DESC_LINE_GAP, wordWrap: wrap });
     const per = item.perStack && !compact ? this.add.text(tx, desc.y + desc.height + BLOCK_GAP, `Per stack: ${item.perStack}`, this.perStackStyle()) : null;
     const textH = desc.height + (per ? BLOCK_GAP + per.height : 0);
-    const need = band + Math.max(compact ? icon + 20 : icon + 14 + 26, (compact ? 10 : 14) + textH + 14);
+    const need = band + Math.max(compact ? icon + 24 : icon + CARD_PAD + 32, (compact ? 12 : CARD_PAD) + textH + (compact ? 12 : CARD_PAD));
     if (h == null) h = need;
     const paint = (lit) => drawBandCard(g.clear(), 0, 0, CARD_W, h, R, band, { lit }); // the card's line + band = its rarity (the tapped card lights up)
     paint(highlighted);
     if (item.rarity === 'legendary') rarityShine(this, card, CARD_W, h, R);
     const ix = (compact ? 16 : ICON_PAD) + icon / 2;
-    card.add(this.add.image(ix, compact ? band + (h - band) / 2 : band + 14 + icon / 2, itemIconKey(this, item.id, item.rarity)).setScale(scale));
-    if (!compact) card.add(this.add.text(ix, band + 14 + icon + 12, itemTypes[item.type].label.toUpperCase(), { fontFamily: FONT, fontSize: '8px', color: SOFT }).setOrigin(0.5));
+    card.add(this.add.image(ix, compact ? band + (h - band) / 2 : band + CARD_PAD + icon / 2, itemIconKey(this, item.id, item.rarity)).setScale(scale));
+    if (!compact) card.add(this.add.text(ix, band + CARD_PAD + icon + 14, itemTypes[item.type].label.toUpperCase(), { fontFamily: FONT, fontSize: '8px', color: SOFT }).setOrigin(0.5));
     card.add([name, rare, desc]);
     if (per) card.add(per);
     card.paint = paint;
@@ -223,11 +225,11 @@ export default class RewardScene extends Phaser.Scene {
     // The sheet fits the title and the cards (screen review: smaller, the dungeon shows above it).
     const cards = this.payload.choices.map((item) => this.drawCard(item, PAD, 0)); // made once, each as tall as it needs
     const heights = cards.map((c) => c.h);
-    const total = TITLE_H + heights.reduce((a, b) => a + b, 0) + 12 * (heights.length - 1);
+    const total = TITLE_H + 8 + heights.reduce((a, b) => a + b, 0) + CARD_GAP * (heights.length - 1);
     const top = this.fitSheet(total + 16) + HEAD - 8;
     this.text(GAME_WIDTH / 2, top, 'CHOOSE A REWARD', 28, UI.text, true).setOrigin(0.5, 0);
 
-    let y = top + TITLE_H;
+    let y = top + TITLE_H + 8;
     this.payload.choices.forEach((item, i) => {
       const h = heights[i];
       const card = cards[i].setY(y);
@@ -243,7 +245,7 @@ export default class RewardScene extends Phaser.Scene {
         card.setAlpha(0).setY(y + 40);
         this.tweens.add({ targets: card, alpha: 1, y, duration: 320, delay: 260 + i * 110, ease: 'Back.easeOut', onStart: () => sfx.play('rewardCard') });
       }
-      y += h + 12;
+      y += h + CARD_GAP;
     });
   }
 
@@ -485,32 +487,32 @@ export default class RewardScene extends Phaser.Scene {
     const card = this.drawCard(item, PAD, 0, null, false, true);
     const itemH = card.h;
     // Each hero row grows for its item icons (0 to ROW_ITEM_LINES lines; then they shrink to fit).
-    const rowGap = 10, TX = 82;
+    const rowGap = 16, TX = 86, cardGap = 22, btnGap = 12; // airier rows (user, session 70)
     const iconW = CARD_W - TX - 44;
     const perLine = Math.max(1, Math.floor((iconW + 3) / (FRAMED_SIZE + 3)));
     const lines = Math.max(0, ...heroes.map((h) => Math.min(ROW_ITEM_LINES, Math.ceil(new Set(h.items).size / perLine))));
-    const rowH = 76 + (lines ? lines * (FRAMED_SIZE + 3) + 3 : 0);
-    const T = this.fitSheet(TITLE_H + itemH + 14 + (rowH + rowGap) * heroes.length + 8 + BTN_H + 14) + HEAD - 8;
+    const rowH = 92 + (lines ? lines * (FRAMED_SIZE + 3) + 3 : 0);
+    const T = this.fitSheet(TITLE_H + itemH + cardGap + (rowH + rowGap) * heroes.length + btnGap + BTN_H + 14) + HEAD - 8;
     this.text(GAME_WIDTH / 2, T, 'WHO GETS IT?', 26, UI.text, true).setOrigin(0.5, 0);
     this.backButton(() => this.showPick()); // back to the 3 rewards (changed your mind)
     card.setY(T + TITLE_H);
 
     this.heroGraphics = [];
-    let y = T + TITLE_H + itemH + 14;
+    let y = T + TITLE_H + itemH + cardGap;
     for (const [i, hero] of heroes.entries()) {
       const ok = canReceive(hero, item);
       const g = this.track(this.add.graphics());
       this.heroGraphics.push({ g, x: PAD, y, w: CARD_W, h: rowH, hero });
       this.drawHeroCard(i, false);
       const alpha = ok ? 1 : 0.45;
-      this.track(headPortrait(this, hero.def, PAD + 16 + 25, y + 38, 3).setAlpha(alpha)); // the hero's face only
+      this.track(new Character(this, PAD + 44, y + 80, hero.def).setScale(3).setAlpha(alpha)); // the whole hero, as in battle (user, session 70: back from the face only)
 
       // Name with the level on its baseline, the change line under it, then the items.
       const line = ok ? this.changeLine(hero, item) : hero.alive ? 'Can\'t take more' : 'Fallen';
-      const name = this.text(PAD + TX, y + 14, hero.name.toUpperCase(), 17, UI.text, true).setAlpha(alpha);
-      this.text(PAD + TX + name.width + 10, y + 14 + ROW_NAME_H - 4, `Lv ${hero.level}`, 8, SOFT).setAlpha(alpha);
-      if (line) this.text(PAD + TX, y + 46, line, 8, ok ? UI.green : SOFT).setAlpha(alpha);
-      if (lines && hero.items.length) this.drawIconGrid(hero, PAD + TX, y + 64, iconW, y + rowH - 8 - (y + 64), alpha);
+      const name = this.text(PAD + TX, y + 20, hero.name.toUpperCase(), 17, UI.text, true).setAlpha(alpha);
+      this.text(PAD + TX + name.width + 10, y + 20 + ROW_NAME_H - 4, `Lv ${hero.level}`, 8, SOFT).setAlpha(alpha);
+      if (line) this.text(PAD + TX, y + 54, line, 8, ok ? UI.green : SOFT).setAlpha(alpha);
+      if (lines && hero.items.length) this.drawIconGrid(hero, PAD + TX, y + 78, iconW, y + rowH - 8 - (y + 78), alpha);
 
       if (ok) this.track(this.add.zone(PAD + CARD_W / 2, y + rowH / 2, CARD_W, rowH).setInteractive()).onPress(() => this.selectHero(i));
       y += rowH + rowGap;
@@ -551,7 +553,7 @@ export default class RewardScene extends Phaser.Scene {
     const { g, x, y, w, h, hero } = this.heroGraphics[i];
     drawBox(g.clear(), x, y, w, h, selected ? { sel: true, line: COLORS.cream } : hero.alive ? {} : { off: true });
     if (!selected) return;
-    const tx = x + w - 38, ty = y + 38; // a pixel tick (3px squares)
+    const tx = x + w - 38, ty = y + 46; // a pixel tick (3px squares)
     g.fillStyle(COLORS.cream, 1);
     [[0, 0], [3, 3], [6, 6], [9, 3], [12, 0], [15, -3], [18, -6]].forEach(([dx, dy]) => g.fillRect(tx + dx, ty + dy, 3, 6));
   }

@@ -125,7 +125,7 @@ export default class GlossaryScene extends Phaser.Scene {
     this.top(page, this.from === 'Base' ? '< CAMP' : '< BACK', 'GLOSSARY', () => this.close());
     const open = { basics: () => this.showBasics(), statuses: () => this.showStatuses('bad'), enemies: () => this.showEnemies(0), bosses: () => this.showBosses(), items: () => this.showItems(0), heroes: () => this.openHeroes() };
     // one panel with a title strip, a recessed row per chapter, the ▶ cursor on the row under the finger (first row at start)
-    const ids = Object.keys(open), RH = 64, strip = 48, top = 76;
+    const ids = Object.keys(open), RH = L.chapters.rowH, strip = L.chapters.strip, top = L.chapters.y;
     page.add(drawWindow(this.add.graphics(), x, top, W, ids.length * RH + 24 + strip));
     page.add(drawStrip(this.add.graphics(), x + 8, top + 8, W - 16, strip - 8));
     this.text(page, GAME_WIDTH / 2, top + 8 + (strip - 8) / 2, 'GLOSSARY', 'big', UI.goldTheme.title).setOrigin(0.5);

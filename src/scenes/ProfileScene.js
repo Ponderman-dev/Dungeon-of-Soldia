@@ -145,8 +145,8 @@ export default class ProfileScene extends Phaser.Scene {
     boxes.forEach(([label, v], i) => {
       const bx = x + (i % 2) * (w + S.gap), by = S.y + Math.floor(i / 2) * (S.h + S.gap);
       page.add(drawWindow(this.add.graphics(), bx, by, w, S.h));
-      this.text(page, bx + L.pad, by + 14, label, 'small', UI.dim);
-      this.text(page, bx + L.pad, by + 30, v, 'normal');
+      this.text(page, bx + L.pad, by + S.h / 2 - 20, label, 'small', UI.dim); // the pair sits in the middle of its box
+      this.text(page, bx + L.pad, by + S.h / 2 - 2, v, 'normal');
     });
   }
 

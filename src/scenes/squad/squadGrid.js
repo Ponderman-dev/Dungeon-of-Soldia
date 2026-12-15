@@ -34,7 +34,7 @@ export const SQUAD_VIEW = {
   // inner padding / gap between boxes, the tip's colour.
   // Body text = the user's pick A (session 47: 'more space between text, not bold'): 1px between letters, more between
   // lines, a softer cream.
-  card: { get body() { return UI.goldTheme.body; }, lineGap: 8, letterGap: 1, get fill() { return UI.goldTheme.tileFill; }, get edge() { return UI.goldTheme.tileEdge; }, pad: 8, gap: 6, tip: '#ffd88a',
+  card: { get body() { return UI.goldTheme.body; }, lineGap: 8, letterGap: 1, get fill() { return UI.goldTheme.tileFill; }, get edge() { return UI.goldTheme.tileEdge; }, pad: 10, gap: 8, spreadMax: 26, tip: '#ffd88a',
     portraitH: 100, heroScale: 3 }, // the portrait (an open hero) and the hero's size in it
   // HEAD TILES (session 54, user: 'just show the characters' heads', picked B of a row / grid trial): every hero as a
   // small tile with only its HEAD picture (headScale), in rows of `cols` (5 x 2 = all 10 heroes, nothing hidden). Was a

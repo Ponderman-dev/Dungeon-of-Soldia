@@ -460,7 +460,8 @@ export default class BattleState {
       if (hero.barrelCd > 0) hero.barrelCd -= dt; // Bombardier's Barrel cooldown
       if (hero.triageCd > 0) hero.triageCd -= dt; // Aid Kit triage cooldown
       this.tickBandages(hero, dt, events);
-      this.tickMendingBell(hero, dt, events);
+      this.tickMourningBell(hero, dt, events);
+      this.tickGhosts(hero, dt, events);
       this.tickSong(hero, dt, events);
       this.tickBloodthirst(hero, dt, events);
       this.tickGrace(hero, dt, events);
@@ -908,7 +909,9 @@ export default class BattleState {
       if (killer.specials.killShield) this.applyStatus(killer, { status: 'shield', percentMaxHp: killer.specials.killShield, durationMs: killer.specials.killShieldMs || 4000, fade: true }, killer, 'buckler', events);
       // Reaper's Bell (HAUNTING SPIRITS, session 31): a spirit may rise and haunt another enemy.
       if (killer.specials.reaperBell && !victim.def.object) this.hauntSpirit(killer, victim, events);
-      // Ice Curse (session 69): the cold jumps from the dead enemy to 1-2 enemies near it.
+      // Gravedigger's Spade (session 69): the dead enemy may rise as a shadow minion.
+      if (killer.specials.graveSpade) this.raiseGhost(killer, victim, events);
+      // Ice Curse (session 69): the cold jumps from the dead enemy to the enemies nearest it.
       if (killer.specials.iceCurse && !victim.def.object) this.iceCurse(killer, victim, events);
     }
     // Life Crystal (session 69, user): when ANY enemy dies, ONE roll for the whole squad: `lifeCrystal`% of the first

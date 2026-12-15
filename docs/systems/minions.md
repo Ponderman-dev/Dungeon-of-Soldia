@@ -23,3 +23,4 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - Art + clips (session 67): the 9 minions use the redrawn art with animation clips, built by `scripts/art/enemy-anims.mjs` (see art.md).
 - Spawn spot (session 67, user: minions covered their hero at the start of a floor, the redrawn ones are bigger): combat.json `minions.spawnAheadPx` 36 -> 60 (weak) and new `greaterAheadPx` 76 (greater: a full hero height in front), `spawnSidePx`, `spawnAheadRandomPx`.
 - **Session 69:** the four element collars were REMOVED (older collar notes above are history); minions keep their own `hitType`.
+- **Gravedigger's Spade shadows (session 69):** `raiseGhost()` makes a hero-side minion from a dead ENEMY's def (look fields only, id `ghost_<enemy>`, `m.ghost`, capGroup 'ghost', timed by `tickGhosts()`, reason 'timeUp'); they are not in minions.json. Drawn as a purple silhouette (effects.js).

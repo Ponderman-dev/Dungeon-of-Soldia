@@ -2338,20 +2338,20 @@
     ],
     "perStack": "+20% of the heal shared"
   },
-  "mending_bell": {
-    "name": "Mending Bell",
+  "mourning_bell": {
+    "name": "Mourning Bell",
     "rarity": "epic",
     "type": "special",
     "scope": "self",
     "description": "Every 8s, heals all heroes 8% max health. The holder has 20% less max health.",
     "effects": [
       {
-        "special": "mendingBell",
+        "special": "mourningBell",
         "percent": 8,
         "perExtra": 3
       },
       {
-        "special": "mendingBellEveryMs",
+        "special": "mourningBellEveryMs",
         "percent": 8000,
         "unique": true
       },
@@ -2366,6 +2366,31 @@
       "heal"
     ],
     "perStack": "+3% heal"
+  },
+  "gravediggers_spade": {
+    "name": "Gravedigger's Spade",
+    "rarity": "legendary",
+    "type": "special",
+    "scope": "self",
+    "description": "12% on kill: the enemy rises as a shadow that fights for you for 15s (max 3). Not bosses.",
+    "effects": [
+      {
+        "special": "graveSpade",
+        "percent": 12,
+        "perExtra": 6,
+        "spec": {
+          "healthPercent": 40,
+          "attackPercent": 300,
+          "durationMs": 15000,
+          "max": 3
+        }
+      }
+    ],
+    "dropWeight": 80,
+    "provides": [
+      "minion"
+    ],
+    "perStack": "+6% chance"
   },
   "ice_curse": {
     "name": "Ice Curse",

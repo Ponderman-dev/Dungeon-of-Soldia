@@ -7,7 +7,7 @@ import fs from 'node:fs';
 const style = JSON.parse(fs.readFileSync(new URL('../../../scripts/art/item-icon-maps.json', import.meta.url), 'utf8'));
 export const NEW = {
   emergency_buckler: ['....aaaa....', '..aaggggaf..', '.aguggggugf.', '.aguggggugf.', 'aggugaaguggf', 'agguadafuggf', 'agguaaffuggf', 'aggugffguggf', '.aguggggugf.', '.aguggggugf.', '..afggggff..', '....ffff....'],
-  excalibur: ['.eee......da', 'e...e....daf', 'e.e.e...daf.', '..c....daf..', '..cc..daf.e.', '...ccdaf...e', '....ccv..e.e', '....gccc..e.', '...gg..cc...', '..gg....cc..', '.gg.........', 'cc..........'],
+  excalibur: ['.eee......da', 'e...e....daf', 'e.e.e...daf.', '..c....daf..', '..cc..daf.e.', 'e..ccdaf...e', 'e...ccv..e.e', '.e..gccc..e.', '...gg..cc..e', '..gg....cc.e', '.gg.......e.', 'cc...eeeee..'],
   executioners_axe: ['.dda.....gu.', 'daaaa....gu.', 'daaaaaa..gu.', 'kaaaaaaaaguf', 'kkaaaaaaaguf', 'kkkaaaa..gu.', 'kkkka....gu.', '.kkk.....gu.', '.nk......gu.', '..n......gu.', '.........gu.', '..k......gu.'],
   feather_boots: ['.....gggg...', 'd....grrg...', 'dd...grrg...', 'ddd..grrg...', 'adddigrrg...', 'daadddrrg...', '.ddaaddrgg..', '..ddaagrrrg.', '.....grrrrrg', '.....grrrrrg', '.....ggggggg', '.....uuuuuuu'],
   gargoyle_idol: ['...f....f...', 'f..ffjjff..f', 'ff.jjjjjj.ff', 'fffjbjjbjfff', 'fjfjjjjjjfjf', 'fj.jajjaj.jf', 'f...jjjj...f', '...jjjjjj...', '...jfjjfj...', '..aaaaaaaa..', '.ffffffffff.', '.hhhhhhhhhh.'],

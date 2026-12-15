@@ -56,17 +56,35 @@ def slim():   # 3: the calmest: short rows (icon, name, one line); the long text
 O = [('1', 'One window, three rows', 'One framed window like the camp box. Each reward is a row with a colour strip on its left edge for the rarity.', rows(), 110, 630),
      ('2', 'Three cards', 'No big window: three separate cards, each with a colour band on top that holds the name and the rarity.', cards(), 110, 630),
      ('3', 'Short rows, tap to open', 'The calmest: short rows with one line each. Tap a row to open it and read the full text, then TAKE IT. This CHANGES how picking works (today one tap picks).', slim(), 160, 510)]
-cards_html = ''.join(f'<section class="opt" data-group="sheet" data-id="{i}"><div class="ttl"><span class="ltr">{i}</span><span class="nm">{n}</span></div><p>{d}</p>{phone(inner, top, h)}<div class="row"><button class="btn rp" type="button">PLAY AGAIN</button><button class="btn pk" type="button" aria-pressed="false">PICK {i}</button></div></section>' for i, n, d, inner, top, h in O)
-body = f'<section class="win"><h2>CHOOSE A REWARD</h2><p>The window after a cleared floor, with the three real rewards from a floor 3. Only the window is shown. Purple = epic, grey = common.</p><div class="grid">{cards_html}</div></section>'
+# PICK = layout 2 (three cards). User then asked 'which hero gets?' -> STEP 2 'WHO GETS IT?' in the same card style
+# (the game already has this step: pick a card, pick the hero, Give; docs/systems/rewards.md). Defense numbers are the
+# three heroes' real level 1 defense + the item's 35.
+import json
+HS = {h['id']: h for h in json.load(open(os.path.join(HERE, '..', '..', '..', 'src', 'data', 'heroes.json')))}
+def who():
+    rar, n, kind, t, per, _ = ITEMS[0]
+    out = (f'<div class="gb b c s8 e eL" {st(16, 138, 64, 30, 1)}><span>&lt; BACK</span></div>' + HEAD(136).replace('CHOOSE A REWARD', 'WHO GETS IT?')
+           + f'<div class="gb rc {rar} e eB" {st(16, 198, 358, 100, 2)}><i class="band"></i></div><b class="f20 e eF" {st(32, 207, d=3)}>{n}</b><b class="s8 e eF" {st(290, 214, 70, 10, 3, "text-align:right;")}>{rar.upper()}</b>'
+           + ic("i0", 32, 246, 40, "--d:3").replace('class="ic"', 'class="ic e eP"') + txt(86, 246, 276, t, 3))
+    for i, (hid, nm) in enumerate((('knight', 'KNIGHT'), ('rogue', 'ROGUE'), ('archer', 'ARCHER'))):
+        y = 312 + i * 86; d = 4 + i; df = HS[hid]['stats']['defense']
+        out += (f'<div class="gb hr {"sel" if i == 0 else ""} b e eL" {st(16, y, 358, 76, d)}></div><div class="bdg e eP" {st(28, y + 10, 56, 56, d + 1)}>{ic("h" + str(i), 6, 3, 44)}</div>'
+                f'<b class="f20 e eF" {st(98, y + 14, d=d + 1)}>{nm}</b><b class="s8 kd e eF" {st(98 + 15 * len(nm) + 14, y + 24, d=d + 1)}>Lv 1</b><b class="s8 up e eF" {st(98, y + 46, d=d + 1)}>DEF {df} &gt; {df + 35}</b>'
+                + (f'<i class="tick e eP" {st(336, y + 28, 20, 20, d + 2)}></i>' if i == 0 else ''))
+    return out + f'<div class="main b e eU" {st(16, 580, 358, 64, 8)}><i class="glint"></i><b class="f30 c" {st(0, 0, 358, 58)}>GIVE TO KNIGHT</b></div>'
+def card(i, n, d, inner, top, h): return f'<section class="opt" data-group="who" data-id="{i}"><div class="ttl"><span class="ltr">{i}</span><span class="nm">{n}</span></div><p>{d}</p>{phone(inner, top, h)}<div class="row"><button class="btn rp" type="button">PLAY AGAIN</button><button class="btn pk" type="button" aria-pressed="false" hidden>PICK</button></div></section>'
+body = ('<section class="win"><h2>REWARD: THE TWO STEPS</h2><p>Your pick (three cards), then the step after it: who gets the item. Tap a card, pick the hero, then GIVE. That is how the game works today; only the look is new.</p><div class="grid">'
+        + card('1', 'Choose a reward', 'Your pick: three cards with the rarity band on top.', cards(), 110, 630)
+        + card('2', 'Who gets it?', 'The chosen item on top, one row per hero with the change it brings in green. The picked hero is lit and ticked; BACK returns to the three cards.', who(), 110, 630) + '</div></section>')
 html = open(os.path.join(HERE, 'ui-camp.html')).read().replace('/*CSS*/', c.css + VARS + open(os.path.join(HERE, 'ui-fight.css')).read() + open(os.path.join(HERE, 'ui-reward.css')).read()).replace('<!--BODY-->', body)
 def swap(a, b):
     global html
     assert a in html, a; html = html.replace(a, b)
-swap('<h1>CAMP: PART BY PART</h1>', '<h1>REWARD SHEET</h1>')
+swap('<h1>CAMP: PART BY PART</h1>', '<h1>REWARD: BOTH STEPS</h1>')
 swap('<title>Soldia UI: the camp screen, part by part</title>', '<title>Soldia UI: the reward sheet</title>')
 swap('about its camp screen in a navy and gold interface look. It shows three options each for the top strip, the menu badges and the bottom panel', 'about its reward sheet in a navy and gold interface look. It shows three options for the window where the player chooses one of three item rewards')
 i, j = html.index('<p class="lede">'), html.index('<p class="status"')
-html = html[:i] + '<p class="lede">Page 4: the reward window. Three ways to lay it out; pick one and write in the note what to change.</p>\n    ' + html[j:]
+html = html[:i] + '<p class="lede">Page 4: the reward window, both steps, in the layout you picked. Write in the note what to change.</p>\n    ' + html[j:]
 html = html.replace("collection('uiCamp')", "collection('uiReward')").replace('soldia-ui-camp', 'soldia-ui-reward')
 swap('placeholder="e.g. top strip 1 but without the face…"', 'placeholder="e.g. 1 but bigger icons; less text…"')
 open(sys.argv[2], 'w').write(html); print(len(html) // 1024, 'KB')

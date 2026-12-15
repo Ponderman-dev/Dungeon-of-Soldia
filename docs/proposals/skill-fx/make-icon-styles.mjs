@@ -9,7 +9,10 @@
 //   - shapes: straight sides, square corners, 45 degree cuts (round 3 was 'way clearer but still roundish',
 //     shapes and shading both; this is round 4, db `iconStyle4`).
 // The frame shown for NEW has its light line on all 4 sides (inside exactly 16x16).
-// Round 5 (now): round 4 was 'very squarish, straight edges pushed too far'. The page shows 3 rows to point at:
+// Round 6 (now): 'still not it; draw everything differently, like another version / variation of the old icons, but
+// balanced'. Each old icon redrawn with its own subject, 14x14 incl. an edge ring; rows: P = no outline, E = colour edge.
+// db collection `iconStyle6`: doc `pick` { pick: 'P' | 'E' }, `general` { text }.
+// Round 5 (in git history): round 4 was 'very squarish, straight edges pushed too far'. The page shows 3 rows to point at:
 // ROUND (round 3), BETWEEN (new) and SQUARE (round 4). db collection `iconStyle5`: doc `pick` { pick: 'R' | 'N' | 'Q' }, `general` { text }.
 // Usage: node docs/proposals/skill-fx/make-icon-styles.mjs <out.html>
 import fs from 'node:fs';
@@ -20,6 +23,8 @@ const read = (f) => JSON.parse(fs.readFileSync(root + 'src/data/' + f, 'utf8'));
 const today = read('itemIcons.json'), items = read('items.json'), rarities = read('rarities.json');
 
 // Shared palette. Letter -> colour: CAPITAL = highlight, small = the colour, the third letter = its shadow.
+// '#' = the edge ring (where the old icons had their black outline): dropped in row 1, in row 2 painted in the
+// DEEP tone of the part it touches.
 const PAL = {
   S: 'e8eef5', s: 'aab4c4', z: '6d7890', // steel
   G: 'fff0a0', g: 'f2b632', j: 'b8791c', // gold
@@ -31,46 +36,43 @@ const PAL = {
   K: 'a4aac0', k: '6a7088', q: '464c62', // dark iron
   Y: 'ffe94d', A: 'ff8a2a', // spark
 };
-const NEW = { // round 5: between the two
-  sharp_edge: ['................', '................', '............Ss..', '...........Ssz..', '..........Ssz...', '.........Ssz....', '........Ssz.....', '...G...Ssz......', '...gG.Ssz.......', '....ggg.........', '....Wjgg........', '...wv.jj........', '..wv............', '..Gj............', '................', '................'],
-  heart_charm: ['................', '................', '.......Gg.......', '.......gj.......', '...rrrr..rrrr...', '..rRRrr..rrrrr..', '..rRrrrrrrrrre..', '..rrrrrrrrrrre..', '..rrrrrrrrrree..', '...rrrrrrrree...', '....rrrrrree....', '.....rrrree.....', '......rree......', '.......ee.......', '................', '................'],
-  lucky_coin: ['................', '................', '......gggg......', '....GGGggggg....', '...Gggggggggg...', '...ggggnngggg...', '..ggggnnnngggj..', '..ggggnnnbgggj..', '..gggggbbggggj..', '..gggggggggggj..', '...gggggggggj...', '...ggggggggjj...', '....ggggjjjj....', '......jjjj......', '................', '................'],
-  padded_vest: ['................', '................', '...Ll......ll...', '..Llll....lllm..', '..lllll..llllm..', '..lllllllllllm..', '..lllllllllllm..', '...lllllllllm...', '...mmmmmmmmmm...', '...lllllllllm...', '...lllllllllm...', '...mmmmmmmmmm...', '...lllllllllm...', '....mmmmmmmm....', '................', '................'],
-  fire_bombs: ['................', '................', '...........wYA..', '........ssw.A...', '....kkkkkk......', '...kKKkkkkk.....', '..kKkkkkkkkk....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '..kkkkkkkkqq....', '...kkkkkkqq.....', '....qqqqqq......', '................', '................'],
-  ice_curse: ['................', '................', '...cccccccccc...', '..cCCccccccccx..', '..cCcccccccccx..', '..cccccccccccx..', '..ccXXccccXXcx..', '..ccXXccccXXcx..', '..cccccXXccccx..', '...cccccccccx...', '....cccccccx....', '....cc.cc.cx....', '....cc.cc.cx....', '....xx.xx.xx....', '................', '................'],
-};
-const ROUND = { // round 3
-  sharp_edge: ['................', '................', '............Ss..', '...........Ssz..', '..........Ssz...', '.........Ssz....', '........Ssz.....', '...G...Ssz......', '...gG.Ssz.......', '....ggg.........', '....Wjgg........', '...wv.jj........', '..wv............', '..Gj............', '................', '................'],
-  heart_charm: ['................', '................', '.......Gg.......', '.......gj.......', '...rrr....rrr...', '..rRRrr..rrrrr..', '..rRrrrrrrrrrr..', '..rrrrrrrrrrre..', '..rrrrrrrrrree..', '...rrrrrrrree...', '....rrrrrree....', '.....rrrree.....', '......rree......', '.......ee.......', '................', '................'],
-  lucky_coin: ['................', '................', '......gggg......', '....GGGggggg....', '...GGgggggggg...', '...Ggggggggg....'.slice(0, 13) + '...', '..gggggnnggggg..', '..ggggnnnngggj..', '..ggggnnnbgggj..', '..gggggnbggggj..', '...gggggggggj...', '...ggggggggjj...', '....ggggjjjj....', '......jjjj......', '................', '................'],
-  padded_vest: ['................', '................', '...Ll......ll...', '..LLll....lllm..', '..lllll..llllm..', '..lllllllllllm..', '..lllllllllllm..', '...lllllllllm...', '...mmmmmmmmmm...', '...lllllllllm...', '...lllllllllm...', '...mmmmmmmmmm...', '...lllllllllm...', '...mmmmmmmmmm...', '................', '................'],
-  fire_bombs: ['................', '................', '...........wYA..', '........ssw.A...', '....kkkkkk......', '...kKKkkkkk.....', '..kKkkkkkkkk....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '..kkkkkkkkqq....', '..kkkkkkkqqq....', '...kkkqqqqq.....', '....qqqqqq......', '................', '................'],
-  ice_curse: ['................', '................', '....cccccccc....', '...cCCccccccc...', '..cCcccccccccx..', '..cccccccccccx..', '..ccXXccccXXcx..', '..ccXXccccXXcx..', '..cccccccccccx..', '...ccccXXcccx...', '....cccccccx....', '....cc.cc.cx....', '....cc.cc.cx....', '....x..xx..x....', '................', '................'],
-};
-const SQUARE = { // round 4
-  sharp_edge: ['................', '................', '............Ss..', '...........Ssz..', '..........Ssz...', '.........Ssz....', '........Ssz.....', '...G...Ssz......', '...gG.Ssz.......', '....ggg.........', '....Wjgg........', '...wv.jj........', '..wv............', '..Gj............', '................', '................'],
-  heart_charm: ['................', '................', '.......Gg.......', '.......gj.......', '...rrrr..rrrr...', '..rRRrrrrrrrre..', '..rrrrrrrrrrre..', '..rrrrrrrrrrre..', '..rrrrrrrrrrre..', '...rrrrrrrree...', '....rrrrrree....', '.....rrrree.....', '......rree......', '.......ee.......', '................', '................'],
-  lucky_coin: ['................', '................', '......gggg......', '....GGGggggg....', '...Gggggggggg...', '..gggggnnggggg..', '..ggggnnnngggg..', '..ggggnnnbgggg..', '..gggggbbggggg..', '..jggggggggggj..', '..jjggggggggjj..', '...jjjggggjjj...', '....jjjjjjjj....', '......jjjj......', '................', '................'],
-  padded_vest: ['................', '................', '..LLl......llm..', '..llll....lllm..', '..lllll..llllm..', '..lllllllllllm..', '...lllllllllm...', '...lllllllllm...', '...mmmmmmmmmm...', '...lllllllllm...', '...lllllllllm...', '...mmmmmmmmmm...', '...lllllllllm...', '...mmmmmmmmmm...', '................', '................'],
-  fire_bombs: ['................', '................', '...........wYA..', '........ssw.A...', '....kkkkkk......', '...kKKkkkkk.....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '..kkkkkkkkkq....', '...qqqqqqqq.....', '....qqqqqq......', '................', '................'],
-  ice_curse: ['................', '................', '...cccccccccc...', '..cCCccccccccx..', '..cccccccccccx..', '..cccccccccccx..', '..ccXXccccXXcx..', '..ccXXccccXXcx..', '..cccccXXccccx..', '....cccccccx....', '....cXcXXcXx....', '....cXcXXcXx....', '....cccccccx....', '....xxxxxxxx....', '................', '................'],
+const DEEP = [['Ssz', '444c66'], ['Ggj', '7a4a12'], ['Wwv', '482a14'], ['Llm', '573821'], ['Rre', '6a1424'], ['Nnb', '1a5a2e'], ['CcxX', '1d4f78'], ['Kkq', '2e3348'], ['YA', '7e2f10']];
+const deepOf = (ch) => (DEEP.find(([set]) => set.includes(ch)) || [])[1];
+const NEW = { // round 6: each old icon's own subject and character, redrawn balanced (14x14 with its edge ring)
+  sharp_edge: ['................', '............##..', '...........#sz#.', '..........#sSz#.', '.........#sSz#..', '........#sSz#...', '.......#sSz#....', '......#sSz#.....', '...#.#sSz#......', '..#G#sSz#.......', '..#ggsz#........', '...#gj#.........', '..#wvgj#........', '.#wv##j#........', '.###..#.........', '................'],
+  heart_charm: ['................', '......####......', '...####Gg####...', '..#rrr#gj#rrr#..', '.#rRRrr##rrrre#.', '.#rRrrrrrrrrre#.', '.#rrrrrrrrrrre#.', '.#rrrrrrrrrrre#.', '.#rrrrrrrrrree#.', '..#rrrrrrrree#..', '...#rrrrrree#...', '....#rrrree#....', '.....#rree#.....', '......#ee#......', '.......##.......', '................'],
+  lucky_coin: ['................', '.....######.....', '...##GGgggg##...', '...#Gggggggg#...', '..#Gggggggggj#..', '.#Ggggnggngggj#.', '.#gggnnnnnngjj#.', '.#ggggnnnbggjj#.', '.#ggggnnbbggjj#.', '.#gggnnnnbbgjj#.', '.#ggggnggbgjjj#.', '..#ggggggjjjj#..', '...#ggjjjjjj#...', '...##jjjjjj##...', '.....######.....', '................'],
+  padded_vest: ['................', '...##......##...', '..#Ll#....#lm#..', '..#Lll#..#llm#..', '.##llll##lllm##.', '.#lllllllllllm#.', '.#lllllllllllm#.', '.#llvllllllvlm#.', '.#lllllllllllm#.', '.#llvllllllvlm#.', '.#lllllllllllm#.', '.#llvllGgllvlm#.', '.#lllllgjllllm#.', '.#mmmmmmmmmmmm#.', '..############..', '................'],
+  fire_bombs: ['................', '..........##....', '........##YA#...', '.....###wwY#....', '...##kKKkkk##...', '..#kKKkkkkkkq#..', '..#kKkkkkkkkq#..', '..#kkkkkkkkkq#..', '..#kkkkkkkkkq#..', '..#kkkkkkkkkq#..', '..#kkkkkkkkkq#..', '..#kkkkkkkkqq#..', '..#kkkkkkkqqq#..', '...##qqqqqq##...', '.....######.....', '................'],
+  ice_curse: ['................', '....########....', '...#cCCccccc#...', '..#cCcccccccx#..', '..#cccccccccx#..', '..#cccccccccx#..', '..#cXXccccXXx#..', '..#cXXccccXXx#..', '..#ccccXXcccx#..', '..##cccccccx##..', '...#ccXccXcx#...', '...#ccXccXcx#...', '...#x######x#...', '...#x#....#x#...', '....#......#....', '................'],
 };
 const ids = Object.keys(NEW);
-for (const set of [NEW, ROUND, SQUARE]) for (const id of ids) { // the recipe's size + centre rule, checked
-  const m = set[id]; if (m.length !== 16 || m.some((r) => r.length !== 16)) throw new Error('bad size ' + id);
-  let x0 = 16, x1 = -1, y0 = 16, y1 = -1;
-  m.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '.') return; if (!PAL[ch]) throw new Error(id + ': no colour ' + ch); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }));
-  if (x0 + x1 !== 15 || y0 + y1 !== 15) throw new Error(`${id} is not centred: x ${x0}..${x1}, y ${y0}..${y1}`);
+function pixels(m, edge) {
+  const at = (x, y) => (m[y] && m[y][x] && m[y][x] !== '.' && m[y][x] !== '#' ? m[y][x] : null);
+  const px = [];
+  m.forEach((r, y) => [...r].forEach((ch, x) => {
+    if (ch === '.') return;
+    if (ch !== '#') { if (!PAL[ch]) throw new Error('no colour ' + ch); px.push([x, y, PAL[ch]]); return; }
+    if (!edge) return;
+    const near = {}; // the part this edge pixel touches most
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const n = at(x + a, y + b); if (n && deepOf(n)) near[deepOf(n)] = (near[deepOf(n)] || 0) + (a && b ? 1 : 2); }
+    const top = Object.entries(near).sort((p, q) => q[1] - p[1])[0];
+    if (top) px.push([x, y, top[0]]);
+  }));
+  const xs = px.map((p) => p[0]), ys = px.map((p) => p[1]); // balance: exactly centred, or the build stops
+  const sx = 15 - Math.min(...xs) - Math.max(...xs), sy = 15 - Math.min(...ys) - Math.max(...ys);
+  if (sx % 2 || sy % 2) throw new Error(`cannot centre (odd size): ${sx} ${sy} edge=${edge} x ${Math.min(...xs)}..${Math.max(...xs)} y ${Math.min(...ys)}..${Math.max(...ys)}`);
+  return px.map(([x, y, c]) => [x + sx / 2, y + sy / 2, c]);
 }
-const pixels = (m) => m.flatMap((r, y) => [...r].map((ch, x) => (ch === '.' ? null : [x, y, PAL[ch]])).filter(Boolean));
+for (const id of ids) if (NEW[id].length !== 16 || NEW[id].some((r) => r.length !== 16)) throw new Error('bad size ' + id);
+const tryPixels = (id, edge) => { try { return pixels(NEW[id], edge); } catch (e) { console.error(id + ': ' + e.message); process.exitCode = 1; return []; } };
 const data = {
   frames: Object.fromEntries(Object.entries(rarities).map(([k, v]) => [k, v.frame])),
-  icons: ids.map((id) => ({ id, name: items[id].name, rarity: items[id].rarity, today: today[id], R: pixels(ROUND[id]), N: pixels(NEW[id]), Q: pixels(SQUARE[id]) })),
+  icons: ids.map((id) => ({ id, name: items[id].name, rarity: items[id].rarity, today: today[id], P: tryPixels(id, false), E: tryPixels(id, true) })),
 };
 const STYLES = [
-  ['R', '1: ROUND (round 3)', 'The one you called way clearer but roundish.'],
-  ['N', '2: BETWEEN (new)', 'Natural shapes with only the corners softened, and a thin straight shadow.'],
-  ['Q', '3: SQUARE (round 4)', 'The one you called very squarish.'],
+  ['P', '1: NO OUTLINE', 'The new drawings with nothing around them.'],
+  ['E', '2: COLOUR EDGE', 'The same drawings with a thin dark edge in each part\'s OWN colour (dark red around red, dark gold around gold). Not black, but it keeps the crisp look of the old icons.'],
 ];
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -96,11 +98,12 @@ const html = `<!DOCTYPE html>
   .status, .saved { font-size: 13px; color: #9aa3c0; min-height: 18px; margin: 4px 0 0; } .ok { color: #5fe36a; } .bad { color: #f25a4a; }
 </style></head><body><main>
 <h1>Item icons: style trial</h1>
-<p class="lead">Round 5. Round 3 felt roundish and round 4 felt squarish, so the new row sits between them. All three are here so you can point at one:</p>
+<p class="lead">Round 6. You asked for another version of the OLD icons: a variation of each, but balanced. So each one below is the old icon's own idea, drawn again:</p>
 <ul class="lead">
-<li><b>1: Round</b> is round 3, <b>3: Square</b> is round 4, <b>2: Between</b> is new.</li>
-<li><b>Between</b> uses each object's natural shape (the heart has lobes, the skull has cut corners, the bomb is round) with a thin shadow on the right and bottom.</li>
-<li>All three keep your rules: no black outline, exactly centred, one colour set, the same amount of shading on every icon.</li>
+<li><b>Same subject and character</b> as the old icon (the sword with its gold guard, the heart with its clasp, the coin with its clover, the vest with studs and buckle, the bomb with its fuse, the ice skull).</li>
+<li><b>Balanced:</b> every drawing is exactly centred, left = right and top = bottom gap. Lopsided parts are evened out (the heart's sparkle is gone, its clasp sits in the middle, the skull is symmetric).</li>
+<li><b>One colour set and the same amount of shading</b> on every icon: colour, one shadow, one highlight.</li>
+<li>Two rows: without any outline, and with a thin dark edge in the part's own colour. Neither has a black outline.</li>
 </ul>
 <p class="status" id="status" aria-live="polite">Connecting…</p>
 <h2 style="color:#9aa3c0">TODAY</h2>
@@ -111,7 +114,7 @@ const html = `<!DOCTYPE html>
 </main>
 <script>
 const DATA = ${JSON.stringify(data)}, STYLES = ${JSON.stringify(STYLES)};
-const COL = 'iconStyle5', KEY = 'soldia-icon-style5';
+const COL = 'iconStyle6', KEY = 'soldia-icon-style6';
 let pick = '', note = '', db = null;
 function local(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(KEY) || 'null'); localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { return null; } }
 function frame(f, even) {

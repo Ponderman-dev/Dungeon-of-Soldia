@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { NEW, grid16 } from './new-designs.mjs';
 const R=new URL('../../../', import.meta.url).pathname; // usage: node docs/proposals/icon-polish/merge-into-maps.mjs <auto.json> (REPLACES every polished map: hand edits made in item-icon-maps.json are lost, add them as fix() lines here)
 const J=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
 const st=JSON.parse(fs.readFileSync(R+'scripts/art/item-icon-maps.json','utf8'));
@@ -27,6 +28,9 @@ recolour('martyrs_shield','c8ccd6','8c909c');      // darker steel panels inside
 recolour('frozen_thunderbolt','7fd8ff','3b8ee0'); // deeper blue ice behind the yellow bolt
 // drop unused palette letters
 const used=new Set(Object.values(J.icons).flatMap(g=>g.flatMap(r=>[...r])));for(const k of Object.keys(J.palette))if(!used.has(k))delete J.palette[k];
+// NEW drawings the user marked OK on the review page (round 4) replace the polished old drawing
+const PICKED=['emergency_buckler','gargoyle_idol','life_crystal','provokers_horn','quick_gloves','second_wind_flask','sharpest_blade','spirit_axe','sweeping_strap','whetstone'];
+for(const id of PICKED)J.icons[id]=grid16(NEW[id]);
 st.polishPalette={_about:"letter -> colour for the `polished` icons (the OLD colours, near-identical ones merged). 'o' = the outline. Its own letters, not the style v2 `palette`.",...J.palette};
 st.polished={_about:"OLD icons, polished (session 72, the user's pick over style v2): the same drawing as a FULL 16x16 letter map (outline and shading typed, nothing added by rule), exactly centred. First pass by docs/proposals/icon-polish/auto-polish.mjs, then fixed by hand here.",...J.icons};
 fs.writeFileSync(R+'scripts/art/item-icon-maps.json',JSON.stringify(st,null,1)+'\n');

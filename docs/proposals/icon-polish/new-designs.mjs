@@ -1,4 +1,5 @@
 // NEW drawings for the icons the user marked NEW on the review page (session 72). PROPOSALS, not in the game yet.
+// The ones the user OK'd go into the game through `PICKED` in merge-into-maps.mjs.
 // Each drawing = the body WITHOUT its outline, in `polishPalette` letters; the outline ('o') is added by rule.
 // Run: node docs/proposals/icon-polish/new-designs.mjs <trial.json> [letters.json]
 //   trial.json  -> for `make-icon-batch.mjs --new`;  letters.json -> 16x16 letter maps (to paste into `polished` once picked)
@@ -6,21 +7,21 @@ import fs from 'node:fs';
 const style = JSON.parse(fs.readFileSync(new URL('../../../scripts/art/item-icon-maps.json', import.meta.url), 'utf8'));
 export const NEW = {
   emergency_buckler: ['....aaaa....', '..aaggggaf..', '.aguggggugf.', '.aguggggugf.', 'aggugaaguggf', 'agguadafuggf', 'agguaaffuggf', 'aggugffguggf', '.aguggggugf.', '.aguggggugf.', '..afggggff..', '....ffff....'],
-  excalibur: ['..........da', '....ee...daf', '...e....daf.', '..e....daf..', '......daf...', '..c..daf...e', '..ccdaf....e', '...ccv....e.', '...gccc..e..', '..gg..cc....', '.gg.........', 'cc..........'],
-  executioners_axe: ['.dda.....gu.', 'daaaa....gu.', 'daaaaaa..gu.', 'daaaaaaaaguf', 'daaaaaaaaguf', 'daaaaaa..gu.', 'kaaaa....gu.', '.kka.....gu.', '..n......gu.', '.........gu.', '.........gu.', '.........gu.'],
-  feather_boots: ['.....gggg...', '.....grrg...', 'd....grrg...', 'dd...grrg...', 'idd..grrg...', '.iddagrrg...', '..idagrrgg..', '...iagrrrrg.', '.....grrrrrg', '.....grrrrrg', '.....ggggggg', '.....uuuuuuu'],
+  excalibur: ['...eee....da', '..e...e..daf', '..e.ee..daf.', '...e...daf..', '......daf...', '..c..daf....', '..ccdaf...e.', '...ccv..ee.e', '...gccc....e', '..gg..cc.ee.', '.gg.........', 'cc..........'],
+  executioners_axe: ['.dda.....gu.', 'daaaa....gu.', 'daaaaaa..gu.', 'kaaaaaaaaguf', 'kkaaaaaaaguf', 'kkkaaaa..gu.', 'kkkka....gu.', '.kkk.....gu.', '.nk......gu.', '..n......gu.', '.........gu.', '..k......gu.'],
+  feather_boots: ['.....gggg...', 'd....grrg...', 'dd...grrg...', 'ddd..grrg...', 'adddigrrg...', 'daadddrrg...', '.ddaaddrgg..', '..ddaagrrrg.', '.....grrrrrg', '.....grrrrrg', '.....ggggggg', '.....uuuuuuu'],
   gargoyle_idol: ['...f....f...', 'f..ffjjff..f', 'ff.jjjjjj.ff', 'fffjbjjbjfff', 'fjfjjjjjjfjf', 'fj.jajjaj.jf', 'f...jjjj...f', '...jjjjjj...', '...jfjjfj...', '..aaaaaaaa..', '.ffffffffff.', '.hhhhhhhhhh.'],
   life_crystal: ['....88....', '...88mQ...', '..88mmQQ..', '.8dmmmmQQ.', '8mdmmmmmQQ', '8mmkmmkmQQ', '8mmkkkkmQQ', '.mmmkkmQQ.', '.mmmmmmQQ.', '..mmmmQQ..', '...mmQQ...', '....mQ....'],
   provokers_horn: ['.........pp.', '.b......puup', '...b...Gpuup', '.b....cGGpp.', '.....ccGGr..', '....cGGGr...', '...GGGGr....', '..GGccr.....', '..Gccr......', '.GGr........', '.Gr.........', 'Gr..........'],
   quick_gloves: ['....rrrr..', '..rrrgrrrr', '..rgrgrgrr', '..rgrgrgrr', 'r.rrrrrrrr', 'rrrrrrzzrr', 'rrrrrzzrrr', '.rrrrzzzrr', '..rrrrzrrr', '..bbbbbbbb', '..bccccccb', '..bbbbbbbb'],
   second_wind_flask: ['...gggg...', '...uggu...', '...a99a...', '...a99a...', '..aa99aa..', '.a999999a.', 'a9eeeeee9a', 'aedddeeeea', 'aeeeedeeya', 'aeedddeyya', '.aeeeeyya.', '..aaaaaa..'],
   sharpest_blade: ['....dd.P..', '...daadd..', '...dafdddP', '...dafdd..', '...dafdP..', '...dafd...', '...dafd...', '...dafd...', 'ccccbbcccc', '....nn....', '....nn....', '....cc....'],
-  shield_totem: ['..gggggg..', '.vvvvvvvv.', '.vIIddIIv.', '.vIddddIv.', '.vIIddIIv.', '..vIIIIv..', '...vvvv...', '..gdggdg..', '..gggggg..', '..guuuug..', '.gggggggg.', 'uuuuuuuuuu'],
+  shield_totem: ['.....TT.....', '....TddT....', '.....TT.....', '..HccccccH..', 'bnaaaaaaaanb', 'bnaJJJJJJfnb', 'bnaJJccJJfnb', 'bnaJJccJJfnb', 'bn.aJJJJf.nb', '.b..ffff..b.', '.....gg.....', '...ffffff...'],
   spirit_axe: ['.mm..QQ..mm.', 'm88m.QQ.m88m', 'm8d8mQQm8d8m', 'm8d88QQ88d8m', 'm8d8mQQm8d8m', 'm88m.QQ.m88m', '.mm..QQ..mm.', '.....QQ.....', '.....QQ.....', '.....QQ.....', '.....mm.....', '.....88.....'],
   sweeping_strap: ['...dddddd...', '.ddd....ddd.', 'dd........dd', '....cccc....', 'rrrrc..crrrr', 'rurrccccrrur', 'rrrrc..crrrr', '....cccc....'],
   whetstone: ['..........da', '...z.....daf', '..zPz...daf.', '...z...daf..', '......daf...', '.ffffdaffff.', 'fjjjjjjjjjjh', 'fjjjhjjjjhjh', 'fjjjjjjjjjhh', '.hhhhhhhhhh.'],
 };
-function grid16(body) {
+export function grid16(body) {
   const w = body[0].length + 2, h = body.length + 2;
   if (body.some((r) => r.length !== w - 2) || w % 2 || h % 2 || w > 14 || h > 14) throw new Error('bad size');
   const at = (x, y) => (body[y - 1] && body[y - 1][x - 1] && body[y - 1][x - 1] !== '.' ? body[y - 1][x - 1] : null);
@@ -30,7 +31,7 @@ function grid16(body) {
     return at(x, y) || (at(x + 1, y) || at(x - 1, y) || at(x, y + 1) || at(x, y - 1) ? 'o' : '.');
   }).join(''));
 }
-if (process.argv[2]) {
+if (process.argv[1] && process.argv[1].endsWith('new-designs.mjs') && process.argv[2]) {
   const trial = {}, letters = {};
   for (const [id, body] of Object.entries(NEW)) {
     let g; try { g = grid16(body); } catch (e) { throw new Error(id + ': ' + e.message); }

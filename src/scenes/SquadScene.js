@@ -41,7 +41,7 @@ const DOOR_X = GAME_WIDTH / 2;
 // left like the fight's floor counter, the sound button where the fight's pause button is (pause.json buttons).
 // The top bar (h; a line under it): the back badge, the SOUND box. The bottom box (DOCK): its hint line, RANDOM, the
 // test row at its foot. BEGIN = 'Begin descent' in the box. (Sizes from the mock-up, make-ui-flat.py.)
-const TOP = { h: 70, back: { x: 12, y: 12, s: 46 }, sound: { x: 332, y: 12, w: 46, h: 46, px: 2 } }; // sound = a square speaker box, the twin of the back badge
+const TOP = { h: 90, back: { x: 12, y: 30, s: 46 }, sound: { x: 332, y: 30, w: 46, h: 46, px: 2 } }; // 18px lower, like the camp's bar (user, session 70) // sound = a square speaker box, the twin of the back badge
 // The box is only as tall as what is in it (user, session 70: no empty gap): BEGIN sits beginGap under the hero tiles
 // (or their 'n more heroes to find' line), the test row toolGap under BEGIN, the box's foot footPad under the last thing.
 // Session 70 round 3 (user: 'these empty awkward spaces'): the box sits on the screen's foot (bottom), as tall as its
@@ -219,8 +219,8 @@ export default class SquadScene extends Phaser.Scene {
       onDown: () => prepareScreen(this, 'Base', { fromSquad: true }, -GAME_HEIGHT), onCancel: () => dropScreen(this) });
     // 'SQUAD n/3' in the middle (the count in gold: refresh sets it); after a run a small line under the bar says how
     // deep that run got.
-    this.titleText = ui(uiText(this, 0, TOP.h / 2, 'SQUAD', 'normal').setOrigin(0, 0.5));
-    this.countText = ui(uiText(this, 0, TOP.h / 2, '', 'normal', UI.gold).setOrigin(0, 0.5));
+    this.titleText = ui(uiText(this, 0, K.y + K.s / 2, 'SQUAD', 'normal').setOrigin(0, 0.5));
+    this.countText = ui(uiText(this, 0, K.y + K.s / 2, '', 'normal', UI.gold).setOrigin(0, 0.5));
     if (this.lastRun) ui(uiText(this, GAME_WIDTH / 2, TOP.h + 14, `Last run: floor ${this.lastRun.floor}`, 'small', UI.gold, { stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5));
     // SOUND: a square box top right with a pixel speaker (user, session 70: the icon, not the word); muted = the
     // speaker dim with an X in place of its sound waves (saved in the progress).

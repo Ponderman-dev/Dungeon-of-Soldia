@@ -9,7 +9,9 @@
 //   - shapes: straight sides, square corners, 45 degree cuts (round 3 was 'way clearer but still roundish',
 //     shapes and shading both; this is round 4, db `iconStyle4`).
 // The frame shown for NEW has its light line on all 4 sides (inside exactly 16x16).
-// Round 8 (now): 'heart and coin look weird and messy, prioritise neat and tidy': clean heart (no clasp), clean coin
+// Round 9 (now): user's phone screenshots: 'shading feels like missing a pixel or an extra pixel'. Shadow + edge are now
+// exact 1-pixel rules (see pixels()), highlights are one small straight mark. db `iconStyle9`.
+// Round 8: 'heart and coin look weird and messy, prioritise neat and tidy': clean heart (no clasp), clean coin
 // (symmetric flat clover, thin shadow), and the colour edge is ADDED BY ONE RULE (never hand drawn). db `iconStyle8`.
 // Round 7: the user picked the COLOUR EDGE row of round 6 ('colour edge is good, make some slimmer, bomb and
 // coin real circles'): only row E is shown, coin + bomb are true circles, heart / vest / skull narrower. db `iconStyle7`.
@@ -42,25 +44,42 @@ const PAL = {
 };
 const DEEP = [['Ssz', '444c66'], ['Ggj', '7a4a12'], ['Wwv', '482a14'], ['Llm', '573821'], ['Rre', '6a1424'], ['Nnb', '1a5a2e'], ['CcxX', '1d4f78'], ['Kkq', '2e3348'], ['YA', '7e2f10']];
 const deepOf = (ch) => (DEEP.find(([set]) => set.includes(ch)) || [])[1];
-const NEW = { // round 7: each old icon's own subject, redrawn balanced, the edge ring is added by the script
-  sharp_edge: ['................', '................', '............sz..', '...........sSz..', '..........sSz...', '.........sSz....', '........sSz.....', '.......sSz......', '......sSz.......', '...G.sSz........', '...ggsz.........', '....gj..........', '...wvgj.........', '..wv..j.........', '................', '................'],
-  heart_charm: ['................', '................', '................', '...rrr....rrr...', '..rRRrr..rrrrr..', '..rRrrrrrrrrrr..', '..rrrrrrrrrrre..', '..rrrrrrrrrrre..', '...rrrrrrrree...', '....rrrrrree....', '.....rrrree.....', '......rree......', '.......ee.......', '................', '................', '................'],
-  lucky_coin: ['................', '................', '......GGgg......', '....Gggggggg....', '...Gggggggggg...', '...ggnnggnngg...', '..gggnnnnnnggj..', '..ggggnnnngggj..', '..ggggnnnngggj..', '..gggnnnnnnggj..', '...ggnnggnngj...', '...ggggggggjj...', '....ggggjjjj....', '......jjjj......', '................', '................'],
-  padded_vest: ['................', '................', '...Ll......lm...', '...Lll....llm...', '...llll..lllm...', '...lllllllllm...', '...lvllllllvm...', '...lllllllllm...', '...lvllllllvm...', '...lllllllllm...', '...lvllGgllvm...', '...llllgjlllm...', '...lllllllllm...', '...mmmmmmmmmm...', '................', '................'],
-  fire_bombs: ['................', '................', '..........YA....', '........wwY.....', '......kKKk......', '.....KKkkkk.....', '....kKkkkkkk....', '...kkkkkkkkkq...', '...kkkkkkkkkq...', '...kkkkkkkkkq...', '...kkkkkkkkqq...', '....kkkkkkqq....', '.....kkqqqq.....', '......qqqq......', '................', '................'],
-  ice_curse: ['................', '................', '.....CCcccc.....', '....cCcccccx....', '....cccccccx....', '....cccccccx....', '....cXXccXXx....', '....cXXccXXx....', '....cccXXccx....', '.....cccccx.....', '.....cXccXx.....', '.....cXccXx.....', '.....x....x.....', '.....x....x.....', '................', '................'],
+const NEW = { // round 9: each old icon's own subject, redrawn balanced, the edge ring is added by the script
+  sharp_edge: ['................', '................', '............ss..', '...........sSs..', '..........sSs...', '.........sSs....', '........sSs.....', '...gg..sSs......', '....ggsSs.......', '.....gg.........', '....wwgg........', '...ww..gg.......', '..gg............', '..gg............', '................', '................'],
+  heart_charm: ['................', '................', '................', '...rrr....rrr...', '..rRRrr..rrrrr..', '..rrrrrrrrrrrr..', '..rrrrrrrrrrrr..', '..rrrrrrrrrrrr..', '...rrrrrrrrrr...', '....rrrrrrrr....', '.....rrrrrr.....', '......rrrr......', '.......rr.......', '................', '................', '................'],
+  lucky_coin: ['................', '................', '......gggg......', '....gGGggggg....', '...gggggggggg...', '...ggnnggnngg...', '..gggnnnnnnggg..', '..ggggnnnngggg..', '..ggggnnnngggg..', '..gggnnnnnnggg..', '...ggnnggnngg...', '...gggggggggg...', '....gggggggg....', '......gggg......', '................', '................'],
+  padded_vest: ['................', '................', '...ll......ll...', '...lll....lll...', '...llll..llll...', '...lLLlllllll...', '...lvllllllvl...', '...llllllllll...', '...lvllllllvl...', '...llllllllll...', '...lvllGgllvl...', '...llllggllll...', '...llllllllll...', '...llllllllll...', '................', '................'],
+  fire_bombs: ['................', '................', '..........YA....', '........wwY.....', '......kkkk......', '.....kKKkkk.....', '....kkkkkkkk....', '...kkkkkkkkkk...', '...kkkkkkkkkk...', '...kkkkkkkkkk...', '...kkkkkkkkkk...', '....kkkkkkkk....', '.....kkkkkk.....', '......kkkk......', '................', '................'],
+  ice_curse: ['................', '................', '................', '.....cccccc.....', '....cCCccccc....', '....cccccccc....', '....cXXccXXc....', '....cXXccXXc....', '....cccXXccc....', '....cccccccc....', '.....cccccc.....', '.....cXccXc.....', '.....cXccXc.....', '................', '................', '................'],
 };
 const ids = Object.keys(NEW);
+// SHADOW and EDGE are never drawn by hand (round 8's hand shading had 'a missing or an extra pixel'). The maps hold
+// only each part's colour + a small highlight; then two exact rules run on every icon:
+//   shadow = the drawing's rim pixels that face down-right (away from the light, see facesAway): always exactly
+//            ONE pixel thick and unbroken;
+//   edge   = every empty pixel directly left / right / above / below the drawing, in the DEEP tone of the part it
+//            touches: always exactly ONE pixel thick, no doubled corners.
+const SHADOW = { s: 'z', g: 'j', w: 'v', l: 'm', r: 'e', n: 'b', c: 'x', k: 'q' };
+// Is this pixel on the drawing's rim AND facing away from the light (down-right)? The facing is measured over a
+// 5x5 neighbourhood (which way is 'outside' from here), so the band never skips a pixel on a curve.
+function facesAway(at, x, y) {
+  if (at(x + 1, y) && at(x - 1, y) && at(x, y + 1) && at(x, y - 1)) return false; // not on the rim
+  let nx = 0, ny = 0;
+  for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) if (!at(x + a, y + b)) { nx += a; ny += b; }
+  const len = Math.hypot(nx, ny);
+  return len > 0 && (nx + ny) / (len * Math.SQRT2) > 0.5;
+}
 function pixels(m0) {
-  // The edge ring is not drawn by hand: every empty pixel that touches the drawing (corners count too) gets
-  // the DEEP tone of the part it touches most. One rule = the same tidy edge on every icon.
   const at = (x, y) => (m0[y] && m0[y][x] && m0[y][x] !== '.' ? m0[y][x] : null);
   const px = [];
   for (let y = -1; y <= 16; y++) for (let x = -1; x <= 16; x++) {
-    const ch = at(x, y);
-    if (ch) { if (!PAL[ch]) throw new Error('no colour ' + ch); px.push([x, y, PAL[ch]]); continue; }
+    let ch = at(x, y);
+    if (ch) {
+      if (SHADOW[ch] && facesAway(at, x, y)) ch = SHADOW[ch];
+      if (!PAL[ch]) throw new Error('no colour ' + ch); px.push([x, y, PAL[ch]]); continue;
+    }
     const near = {};
-    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const n = at(x + a, y + b); if (n && deepOf(n)) near[deepOf(n)] = (near[deepOf(n)] || 0) + (a && b ? 1 : 2); }
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = at(x + a, y + b); if (n && deepOf(n)) near[deepOf(n)] = (near[deepOf(n)] || 0) + 1; }
     const top = Object.entries(near).sort((p, q) => q[1] - p[1])[0];
     if (top) px.push([x, y, top[0]]);
   }
@@ -101,12 +120,12 @@ const html = `<!DOCTYPE html>
   .status, .saved { font-size: 13px; color: #9aa3c0; min-height: 18px; margin: 4px 0 0; } .ok { color: #5fe36a; } .bad { color: #f25a4a; }
 </style></head><body><main>
 <h1>Item icons: style trial</h1>
-<p class="lead">Round 8. You said the heart and the coin looked weird and messy, and that neat and tidy must come first. Changed:</p>
+<p class="lead">Round 9. You were right: the shading had a missing pixel here and an extra one there. That came from placing shadows by hand. Changed:</p>
 <ul class="lead">
-<li><b>Heart:</b> a plain, clean heart. The gold clasp on top was what made it lumpy, so it is gone.</li>
-<li><b>Coin:</b> a clean round coin with a tidy, symmetric clover in flat green, and only a thin shadow.</li>
-<li><b>Tidy edge on every icon:</b> the colour edge is no longer drawn by hand. One rule adds it, one pixel thick, the same way on all of them.</li>
-<li><b>Kept:</b> exact centring, one colour set, the same amount of shading on every icon, round bomb, slimmer vest and skull.</li>
+<li><b>Shadow:</b> now placed by one exact rule. It is always one pixel thick and follows the right side and the underside of the shape, with no jumps.</li>
+<li><b>Edge:</b> also one exact rule. Always one pixel thick, with no doubled corners.</li>
+<li><b>Highlight:</b> one small straight mark per icon (no crooked L-shapes).</li>
+<li><b>Kept:</b> the drawings themselves, exact centring, one colour set.</li>
 </ul>
 <p class="status" id="status" aria-live="polite">Connecting…</p>
 <h2 style="color:#9aa3c0">TODAY</h2>
@@ -117,7 +136,7 @@ const html = `<!DOCTYPE html>
 </main>
 <script>
 const DATA = ${JSON.stringify(data)}, STYLES = ${JSON.stringify(STYLES)};
-const COL = 'iconStyle8', KEY = 'soldia-icon-style8';
+const COL = 'iconStyle9', KEY = 'soldia-icon-style9';
 let pick = '', note = '', db = null;
 function local(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(KEY) || 'null'); localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { return null; } }
 function frame(f, even) {

@@ -167,26 +167,14 @@ export default class BattleScene extends Phaser.Scene {
   // BEFORE what sits on it'): the panel rises first, then the six skill buttons one by one from the left, then the
   // health lines, names and items (shared.js SKILL_BTN).
   showSlots(show, duration = 250) {
-    const K = SKILL_BTN, slow = show && duration > 0;
-    this.tweens.killTweensOf(this.dockPanel);
-    if (slow) this.dockPanel.setY(K.risePx * 3);
-    this.tweens.add({ targets: this.dockPanel, alpha: show ? 1 : 0, y: 0, duration: slow ? K.panelMs : duration, ease: 'Cubic.easeOut', delay: show ? 0 : duration });
-    let n = 0;
-    const after = slow ? K.panelMs + 6 * K.stepMs : 0; // the bars and names wait for the last button
+    // A plain quick fade, all together (user, session 70: the one-by-one rise every floor got tiring).
     for (const h of this.state.heroes) {
       const v = this.views.get(h.uid);
       // A fallen hero's labels stay dim and have no skill buttons.
-      this.tweens.add({ targets: v.dots, alpha: show ? (h.alive ? 1 : 0.3) : 0, duration, delay: after }); // the item icons under the skills
-      for (const b of v.skillButtons) {
-        const delay = slow ? K.panelMs + n++ * K.stepMs : 0;
-        this.tweens.add({ targets: b.parts, alpha: show && h.alive ? 1 : 0, duration: slow ? K.stepMs * 2 : duration, delay });
-        if (slow && h.alive) { // it rises into place with a small overshoot
-          b.rise = K.risePx;
-          this.tweens.add({ targets: b, rise: 0, duration: K.riseMs, delay, ease: 'Back.easeOut', onUpdate: () => { b.g.y = b.cover.y = b.rise; } });
-        }
-      }
-      if (v.passiveIcon) this.tweens.add({ targets: v.passiveIcon, alpha: show && h.alive ? 1 : 0, duration, delay: after });
-      this.tweens.add({ targets: v.dockParts, alpha: show ? (h.alive ? 1 : SLOT_HUD.fallenAlpha) : 0, duration, delay: after }); // name + health under the buttons
+      this.tweens.add({ targets: v.dots, alpha: show ? (h.alive ? 1 : 0.3) : 0, duration }); // the item icons under the skills
+      const buttons = [...v.skillButtons.flatMap((b) => b.parts), ...(v.passiveIcon ? [v.passiveIcon] : [])];
+      this.tweens.add({ targets: buttons, alpha: show && h.alive ? 1 : 0, duration });
+      this.tweens.add({ targets: v.dockParts, alpha: show ? (h.alive ? 1 : SLOT_HUD.fallenAlpha) : 0, duration }); // name + health under the buttons
     }
   }
 

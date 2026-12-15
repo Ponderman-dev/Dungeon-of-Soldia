@@ -16,8 +16,9 @@ export const BLESS_MOTION = { lift: 6, raise: 70, up: 120, hold: 220, down: 200,
 // Skill buttons: attack skills are red, support skills are green. face = the bright button face, edge = its darker
 // rim and raised side (hud.js); ready = the same bright colour for cast bars and labels; idle = not ready.
 export const SKILL_COLORS = {
-  attack: { ready: 0xc8525e, idle: 0x47201b, face: 0xc8525e, edge: 0x8a2c38 },
-  support: { ready: 0x52a892, idle: 0x1b3d27, face: 0x52a892, edge: 0x24685a },
+  // deeper faces (user, session 70: 'the buttons feel too light coloured'; were c8525e / 52a892)
+  attack: { ready: 0xa23644, idle: 0x47201b, face: 0xa23644, edge: 0x66182a },
+  support: { ready: 0x2f7d6a, idle: 0x1b3d27, face: 0x2f7d6a, edge: 0x154a40 },
 };
 
 // The interface look (user's pick, session 6: "Classic RPG Window"): black windows with a white 2px line and stepped

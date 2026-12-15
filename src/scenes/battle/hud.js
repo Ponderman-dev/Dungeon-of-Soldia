@@ -166,10 +166,7 @@ export const hudMethods = {
       view.dockX = lx;
       view.dockParts = [view.dockName, view.dockNum, view.dockHp];
     });
-    // The plain navy panel all of it sits on (one line along its top; no frames, trays or dividers).
-    const T = UI.goldTheme;
-    this.dockPanel = this.add.graphics().setDepth(2.9).fillStyle(T.frame, 1).fillRect(0, SLOT_HUD.panelY, GAME_WIDTH, 2)
-      .fillStyle(T.fill, 1).fillRect(0, SLOT_HUD.panelY + 2, GAME_WIDTH, GAME_HEIGHT - SLOT_HUD.panelY - 2);
+    // (No panel behind the buttons: the user removed the navy bar, session 70. They sit on the dungeon floor.)
   },
 
   // A skill button was tapped: it pushes down for a moment (drawSkillButton), nothing else.

@@ -384,3 +384,4 @@ line colours replace the dark outline. Still no lip under a button. Samples: `do
   Glossary: chapter rows (`glossary.json` `chapters`), basics rows, bosses and statuses fit the page. Shop gem packs, Profile stats and
   hero picker, Settings card gap: bigger numbers in their JSON. Reward: `CARD_GAP` / `CARD_PAD` in `RewardScene.js`, 'Who gets it?' rows
   show the WHOLE hero again (not the face), and the confirm button is 72 tall (`BTN_H`).
+- Fight HUD (user, session 70): NO navy bar behind the skill buttons (they sit on the floor), NO one-by-one entrance each floor (`showSlots` = the old plain 250ms fade), and deeper skill button colours (`SKILL_COLORS`: a23644 / 2f7d6a).

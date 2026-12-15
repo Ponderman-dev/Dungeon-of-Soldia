@@ -179,8 +179,7 @@ function squareWindow(g, x, y, w, h, { fill, line, alpha, quiet }) {
   const T = UI.goldTheme;
   if (quiet && line === UI.line) {
     const body = fill === UI.window ? T.tileFill : fill === UI.pressed ? T.pressedFill : fill;
-    g.fillStyle(0x000000, alpha).fillRect(x - 2, y - 2, w + 4, h + 4).fillStyle(T.tileEdge, alpha).fillRect(x, y, w, h);
-    g.fillStyle(body, alpha).fillRect(x + 2, y + 2, w - 4, h - 4);
+    g.fillStyle(T.frame, alpha).fillRect(x, y, w, h).fillStyle(body === T.tileFill ? T.fill : body, alpha).fillRect(x + 2, y + 2, w - 4, h - 4);
     return g;
   }
   const frame = line === UI.line ? T.frame : line === 0x8a8a9a || line === 0x55556a ? T.dim : T.chosen;
@@ -189,14 +188,41 @@ function squareWindow(g, x, y, w, h, { fill, line, alpha, quiet }) {
   g.fillStyle(body, alpha).fillRect(x + 2, y + 2, w - 4, h - 4);
   return g;
 }
-// SQUARE buttons (the Dusk look, user: 'buttons are only one colour, no bevels and bands and gold'): one flat block of
-// colour, square corners; pressed = 45% darker, clearly visible (the label still drops); disabled = the dim colour.
-export function squareButton(g, x, y, w, h, { pressed = false, enabled = true, primary = false } = {}) {
+// FLAT buttons (the navy look, session 70; user: 'buttons are FLAT: never a darker band / lip under a button'): a thin
+// line round one flat colour, square corners. primary = the crimson main button, others a lit navy box. pressed = the
+// whole button a shade darker (its label still drops); disabled = dim. oct = eight-sided (the big main buttons).
+export function squareButton(g, x, y, w, h, { pressed = false, enabled = true, primary = false, oct = false } = {}) {
   const T = UI.goldTheme;
-  const c = !enabled ? T.dim : pressed ? mixColor(primary ? T.button : T.second, 0x000000, 0.45) : primary ? T.button : T.second;
-  g.fillStyle(c, 1).fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  let [fill, edge] = !enabled ? [T.dim, T.dimEdge] : primary ? [T.button, T.buttonEdge] : [T.second, T.secondEdge];
+  if (pressed && enabled) { fill = mixColor(fill, 0x000000, 0.3); edge = mixColor(edge, 0x000000, 0.3); }
+  x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+  if (oct) return drawOct(g, x, y, w, h, edge, fill);
+  g.fillStyle(edge, 1).fillRect(x, y, w, h).fillStyle(fill, 1).fillRect(x + 2, y + 2, w - 4, h - 4);
   return g;
 }
+// AN EIGHT-SIDED block (badges, hero tiles, the main buttons): the corners cut in 2px steps (UI.oct.cut), a line in
+// `edge` round a flat `fill`. Returns g.
+export function drawOct(g, x, y, w, h, edge, fill, { cut = UI.oct.cut, line = UI.oct.line, alpha = 1 } = {}) {
+  const shape = (X, Y, W, H, c, col) => {
+    g.fillStyle(col, alpha).fillRect(X, Y + c, W, H - 2 * c);
+    for (let i = 0; i < c; i += 2) g.fillRect(X + c - i, Y + i, W - 2 * (c - i), 2).fillRect(X + c - i, Y + H - i - 2, W - 2 * (c - i), 2);
+  };
+  shape(x, y, w, h, cut, edge);
+  if (fill != null) shape(x + line, y + line, w - 2 * line, h - 2 * line, Math.max(0, cut - 2), fill);
+  return g;
+}
+// A PLAIN BOX: a thin line round a flat fill (the navy look's panels, rows and small buttons). lit = a lighter fill;
+// sel = the SELECTED one (gold line, lit fill); off = locked / switched off (darker, dim line). Returns g.
+export function drawBox(g, x, y, w, h, { lit = false, sel = false, off = false, pressed = false, fill = null, line = null } = {}) {
+  const T = UI.goldTheme;
+  let f = fill ?? (off ? T.offFill : sel || pressed ? T.pressedFill : lit ? T.strip : T.fill);
+  const l = line ?? (off ? T.offEdge : sel ? T.chosen : T.frame);
+  if (pressed) f = mixColor(f, 0x000000, 0.25);
+  x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+  g.fillStyle(l, 1).fillRect(x, y, w, h).fillStyle(f, 1).fillRect(x + 2, y + 2, w - 4, h - 4);
+  return g;
+}
+export const hexNum = (css) => Number('0x' + css.slice(1)); // '#f4e6c4' -> 0xf4e6c4 (for Graphics)
 
 // RARITY CARD FRAME (user, session 41: 'item boxes in their own rarity colour, a better border, legendary a bit
 // shiny'): a dark outline, a 2px frame in the rarity's edge colour, a 1px light inner line (hi), a dark rarity-tinted
@@ -386,7 +412,7 @@ Phaser.GameObjects.Zone.prototype.onPress = function (fn, { instant = false, onD
 // foot (its label drops UI.press.sinkPx: pressable / pressDown). Returns g.
 export function drawFlatButton(g, x, y, w, h, { primary = false, bands = false, pressed = false, enabled = true } = {}) {
   const T = UI.goldTheme, F = UI.flat, L = F.line;
-  if (T.square) return squareButton(g, x, y, w, h, { pressed, enabled, primary });
+  if (T.square) return squareButton(g, x, y, w, h, { pressed, enabled, primary, oct: bands });
   const [body, dark, light] = !enabled ? [T.dim, T.dim, T.dim] : primary ? [T.button, T.buttonDark, T.buttonLight] : [T.second, T.secondDark, T.secondLight];
   g.fillStyle(T.outline, 1).fillRect(x - 2, y - 2, w + 4, h + 4).fillStyle(enabled ? T.frame : T.frameDark, 1).fillRect(x, y, w, h);
   if (pressed) {
@@ -399,7 +425,7 @@ export function drawFlatButton(g, x, y, w, h, { primary = false, bands = false, 
   if (bands) for (const by of [y, y + h - F.band]) g.fillStyle(enabled ? T.frame : T.frameDark, 1).fillRect(x, by, w, F.band).fillStyle(enabled ? T.stud : T.dim, 1).fillRect(x + 2, by + 2, w - 4, 2).fillStyle(T.frameDark, 1).fillRect(x + 2, by + F.band - 2, w - 4, 2);
   return g;
 }
-export const buttonTextColor = (enabled = true, pressed = false, primary = false) => (!enabled ? '#9a96a6' : primary ? UI.goldTheme.buttonText : UI.goldTheme.secondText);
+export const buttonTextColor = (enabled = true, pressed = false, primary = false) => (!enabled ? UI.dim : primary ? UI.goldTheme.buttonText : UI.goldTheme.secondText);
 // A MENU PAGE's background (Glossary, Heroes, Leaders, Settings, Shop, Profile, Game Over): a full-screen rectangle in
 // `bg` (UI.pageBg instead when set) + a dithered checker (UI.dither = [a, b, cellPx]).
 // Returns the rectangle (pages make it block taps).
@@ -434,10 +460,10 @@ export function drawStrip(g, x, y, w, h) {
   g.fillStyle(T.stripLine, 1).fillRect(x, y + h, w, 2);
   return g;
 }
-// A gear (white, 28px across) centred on (m, n), for a Settings button. Returns g.
-export function drawGear(g, m, n) {
-  g.fillStyle(0xffffff, 1).fillRect(m - 9, n - 9, 18, 18).fillRect(m - 3, n - 14, 6, 28).fillRect(m - 14, n - 3, 28, 6);
-  g.fillStyle(0x000000, 1).fillRect(m - 3, n - 3, 6, 6);
+// A gear (28px across) centred on (m, n), for a Settings button. Returns g.
+export function drawGear(g, m, n, color = 0xffffff) {
+  g.fillStyle(color, 1).fillRect(m - 9, n - 9, 18, 18).fillRect(m - 3, n - 14, 6, 28).fillRect(m - 14, n - 3, 28, 6);
+  g.fillStyle(UI.goldTheme.tileFill, 1).fillRect(m - 3, n - 3, 6, 6);
   return g;
 }
 

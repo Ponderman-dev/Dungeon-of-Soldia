@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
-import { drawWindow, uiText, comingSoonWindow, drawGear, pixelDisc, uiShift, buttonTextColor, drawFlatButton, prepareScreen, dropScreen, slideToScreen, whenScreenReady } from '../entities/uiKit.js';
+import { uiText, comingSoonWindow, drawGear, pixelDisc, uiShift, buttonTextColor, squareButton, drawOct, drawBox, hexNum, pressable, prepareScreen, dropScreen, slideToScreen, whenScreenReady } from '../entities/uiKit.js';
 import { nextBossFloor } from '../systems/dungeon.js';
 import camp from '../data/camp.json';
 import { lightTint } from '../systems/campArt.js';
@@ -16,8 +16,8 @@ import * as sfx from '../audio/sfx.js';
 import * as music from '../audio/music.js';
 
 // The Base: a campfire camp on the dungeon's flagstones (docs/systems/title-base.md). Pixel art: systems/campArt.js,
-// camp.json. A mobile-game hub: a gold header (profile, gems, settings), 3 heroes idle round the fire in the middle,
-// the gold-framed EXPEDITION button (slides up into the squad screen) and a bar of 4 tabs at the bottom.
+// camp.json. A mobile-game hub: a top bar (profile, gems, settings), 3 heroes idle round the fire in the middle, a box
+// at the bottom with the EXPEDITION button (slides up into the squad screen) and 4 plates (drawUi).
 const P = camp.pixel;
 const U = camp.ui;
 const DEPTH = { ui: 2000, modal: 3000 };
@@ -121,64 +121,68 @@ export default class BaseScene extends Phaser.Scene {
     } });
   }
 
-  // The hub (user, session 42: 'more like a mobile game menu', picked A1 + header H1): one gold header panel at the top
-  // (profile, gems, settings), the big gold-framed EXPEDITION button, and a bar of 4 tabs at the bottom.
-  // Flat camp buttons: uiKit drawFlatButton (shared with the squad screen).
-  flatButton(g, x, y, w, h, opts = {}) { return drawFlatButton(g, x, y, w, h, opts); }
-
+  // The hub in the navy look (session 70; camp.json ui): a tall top bar (portrait badge, name, best floor, gems, gear)
+  // and a framed box at the bottom with the flat crimson EXPEDITION button and four plates (HEROES, GLOSSARY, LEADERS,
+  // SHOP). Each panel is drawn before what sits on it; buttons are flat (uiKit squareButton / drawOct).
   drawUi() {
-    const ui = [];
     const n0 = this.children.list.length; // what drawUi adds: the bottom part first, then the top (for uiShift)
-    const W = GAME_WIDTH, S = U.side, T = UI.goldTheme, cx = W / 2;
+    const W = GAME_WIDTH, T = UI.goldTheme;
     const progress = loadProgress();
+    const badge = (g, x, y, w, h, pressed = false) => drawOct(g, x, y, w, h, pressed ? T.frame : T.stud, pressed ? T.fill : T.tileFill);
 
-    // EXPEDITION: the camp's main action. The red flat button with gold bands, big words, the next boss floor.
-    const E = U.expedition, ew = W - 2 * S, ey = E.y + E.h / 2;
-    const box = this.add.container(cx, ey).setDepth(DEPTH.ui);
-    box.add(this.flatButton(this.add.graphics(), -ew / 2, -E.h / 2, ew, E.h, { primary: true, bands: true }));
+    // The bottom box, then EXPEDITION (the camp's main action) and the four plates on it.
+    const F = U.frame;
+    drawBox(this.add.graphics(), F.x, F.y, F.w, F.h);
+    const E = U.expedition, ex = E.x + E.w / 2, ey = E.y + E.h / 2;
+    const eg = this.add.graphics();
     const color = buttonTextColor(true, false, true), boss = nextBossFloor(dungeons.A, progress.stats.bestFloor);
-    box.add(uiText(this, 0, E.textY, E.text, E.size, color).setOrigin(0.5));
-    box.add(uiText(this, 0, E.subY, boss ? E.sub.replace('{n}', boss) : E.subDone, 'small', color).setOrigin(0.5));
-    this.add.zone(cx, ey, ew, E.h).setInteractive().onPress(() => this.toExpedition(), { // the squad screen is built while the finger holds (no hitch in the slide)
+    const et = uiText(this, ex, ey + E.textY, E.text, E.size, color).setOrigin(0.5);
+    const es = uiText(this, ex, ey + E.subY, boss ? E.sub.replace('{n}', boss) : E.subDone, 'small', color).setOrigin(0.5);
+    const drawE = (pressed) => squareButton(eg.clear(), E.x, E.y, E.w, E.h, { primary: true, oct: true, pressed });
+    drawE(false);
+    pressable(this, this.add.zone(ex, ey, E.w, E.h).setInteractive(), { redraw: drawE, sink: [et, es], sound: 'tap', onTap: () => this.toExpedition(),
+      // the squad screen is built while the finger holds (no hitch in the slide)
       onDown: () => { if (!this.leaving && !this.modal) prepareScreen(this, 'Squad', { fromCamp: true }, GAME_HEIGHT); },
-      onCancel: () => dropScreen(this) });
-
-    // The tab bar: a gold line, a dark band, 4 buttons (icon + name) that open their screen over the camp.
-    const B = U.tabs, n = B.buttons.length, tw = (W - 2 * S - B.gap * (n - 1)) / n, ty = B.y + B.pad;
-    ui.push(this.add.graphics().fillStyle(T.frame, 1).fillRect(0, B.y, W, 2).fillStyle(T.outline, 0.9).fillRect(0, B.y + 2, W, GAME_HEIGHT - B.y));
+      onCancel: () => dropScreen(this), enabled: () => !this.leaving && !this.modal });
+    const B = U.tabs;
     B.buttons.forEach((b, i) => {
-      const x = S + i * (tw + B.gap);
-      ui.push(this.flatButton(this.add.graphics(), x, ty, tw, B.h));
-      ui.push(this.add.image(x + tw / 2, ty + B.iconY, layerTexture(this, `camp-icon-${b.id}`, campLayers().icons[b.id])).setScale(B.iconPx));
-      ui.push(uiText(this, x + tw / 2, ty + B.labelY, b.label, B.labelSize, buttonTextColor()).setOrigin(0.5));
-      this.add.zone(x + tw / 2, ty + B.h / 2, tw, B.h).setInteractive().onPress(() => (b.scene ? this.openOver(b.scene) : this.comingSoon(b.label, b.who)));
+      const x = B.xs[i], pg = this.add.graphics();
+      const icon = this.add.image(x + B.w / 2, B.y + B.iconY, layerTexture(this, `camp-icon-${b.id}`, campLayers().icons[b.id])).setScale(B.iconPx);
+      const label = uiText(this, x + B.w / 2, B.y + B.labelY, b.label, B.labelSize).setOrigin(0.5);
+      const draw = (pressed) => badge(pg.clear(), x, B.y, B.w, B.h, pressed);
+      draw(false);
+      pressable(this, this.add.zone(x + B.w / 2, B.y + B.h / 2, B.w, B.h).setInteractive(), { redraw: draw, sink: [icon, label],
+        onTap: () => (b.scene ? this.openOver(b.scene) : this.comingSoon(b.label, b.who)), enabled: () => !this.leaving && !this.modal });
     });
 
     const n1 = this.children.list.length;
-    // The header: ONE gold panel. Portrait + name + best floor (tap = Profile) | gems | settings gear.
-    const H = U.header, hy = H.y, mid = hy + H.h / 2, g = this.add.graphics();
-    drawWindow(g, S, hy, W - 2 * S, H.h, { quiet: true });
-    const r = H.portraitR, px = S + 14 + r;
-    pixelDisc(g, px, mid, r + 2, T.outline); pixelDisc(g, px, mid, r, T.frame); pixelDisc(g, px, mid, r - 4, T.fill);
-    g.fillStyle(T.stud, 1).fillRect(px - 4, mid - 11, 8, 8).fillRect(px - 9, mid, 18, 4).fillRect(px - 11, mid + 4, 22, 5); // a little person (for now)
-    const gearL = W - S - H.gearW, gemsL = gearL - H.gemsW;
-    g.fillStyle(T.frameDark, 1).fillRect(gemsL, hy + H.divider, 2, H.h - 2 * H.divider).fillRect(gearL, hy + H.divider, 2, H.h - 2 * H.divider);
-    drawGear(g, (gearL + W - S) / 2 + 1, mid);
+    // The top bar: portrait + name + best floor (tap = Profile) | gems | the gear (tap = Settings).
+    const H = U.header, g = this.add.graphics();
+    g.fillStyle(T.fill, 1).fillRect(0, 0, W, H.h).fillStyle(T.frame, 1).fillRect(0, H.h, W, 2);
+    const P = H.portrait, px = P.x + P.s / 2, py = P.y + P.s / 2;
+    badge(g, P.x, P.y, P.s, P.s);
+    g.fillStyle(T.stud, 1).fillRect(px - 5, py - 14, 10, 10).fillRect(px - 10, py - 2, 20, 4).fillRect(px - 13, py + 2, 26, 10); // a little person (for now)
     const playerName = () => (loadProgress().profile.name || profileData.defaults.name);
-    const nameText = uiText(this, S + H.textX, hy + H.nameY, playerName(), 'small');
+    const nameText = uiText(this, H.textX, H.nameY, playerName(), 'normal');
     const onResume = () => nameText.setText(playerName()); // renamed on the Profile
     this.events.on(Phaser.Scenes.Events.RESUME, onResume);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.RESUME, onResume)); // scene events outlive a restart: no pile-up
-    const best = uiText(this, S + H.textX, hy + H.bestY, H.best.replace('{n}', progress.stats.bestFloor), 'small', UI.gold);
-    const gem = this.add.image(gemsL + 20, mid, layerTexture(this, 'camp-gem', campLayers().gem)).setScale(3);
-    const gems = uiText(this, gemsL + 36, mid + 1, String(progress.gems || 0), 'small').setOrigin(0, 0.5);
-    ui.push(g, nameText, best, gem, gems);
-    this.add.zone((S + gemsL) / 2, mid, gemsL - S, H.h).setInteractive().onPress(() => this.openOver('Profile'));
-    this.add.zone((gearL + W - S) / 2, mid, W - S - gearL, H.h).setInteractive().onPress(() => this.openOver('Settings'));
+    uiText(this, H.textX + 1, H.bestY, H.best.replace('{n}', progress.stats.bestFloor), 'small', UI.gold);
+    const M = H.gems, mid = M.y + M.h / 2;
+    g.fillStyle(T.slot, 1).fillRect(M.x, M.y, M.w, M.h);
+    this.add.image(M.x + 16, mid, layerTexture(this, 'camp-gem', campLayers().gem)).setScale(3);
+    uiText(this, M.x + 36, mid + 1, String(progress.gems || 0), 'small').setOrigin(0, 0.5);
+    const R = H.gear, gg = this.add.graphics(), gear = this.add.graphics();
+    drawGear(gear, 0, 0, hexNum(UI.gold)).setPosition(R.x + R.s / 2, R.y + R.s / 2);
+    const drawG = (pressed) => badge(gg.clear(), R.x, R.y, R.s, R.s, pressed);
+    drawG(false);
+    this.add.zone(M.x / 2, H.h / 2, M.x, H.h).setInteractive().onPress(() => this.openOver('Profile'));
+    pressable(this, this.add.zone(R.x + R.s / 2, R.y + R.s / 2, R.s + 8, R.s + 8).setInteractive(), { redraw: drawG, sink: [gear], onTap: () => this.openOver('Settings'), enabled: () => !this.leaving && !this.modal });
 
-    for (const o of ui) o.setDepth(DEPTH.ui);
     const shown = (list) => list.filter((o) => !(o instanceof Phaser.GameObjects.Zone));
     this.uiParts = { down: shown(this.children.list.slice(n0, n1)), up: shown(this.children.list.slice(n1)) };
+    for (const o of [...this.uiParts.down, ...this.uiParts.up]) o.setDepth(DEPTH.ui);
+    gear.setDepth(DEPTH.ui + 1);
     if (this.fromSquad) uiShift(this, this.uiParts, false, { instant: true });
   }
 

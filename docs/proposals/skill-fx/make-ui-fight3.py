@@ -44,15 +44,17 @@ TAPS = [('1', 'Push and ring', 'Pushes down, bounces back with a flash, a ring s
         ('5', 'Pressed in', 'The button sinks in and STAYS down while it recharges, then pops back up when ready.'),
         ('6', 'Icon launch', 'The skill icon jumps up out of the button toward the fight and fades.')]
 def tap(i, n, d): return f'<section class="opt" data-group="tap" data-id="{i}"><div class="ttl"><span class="ltr">{i}</span><span class="nm">{n}</span></div><p>{d}</p>{s.phone(dock, 690, 154, "q a" + i).replace(chr(60) + "div class=" + chr(34) + "phone", chr(60) + "div data-a=" + chr(34) + i + chr(34) + " class=" + chr(34) + "phone", 1)}<div class="row"><button class="btn rp" type="button">PLAY AGAIN</button><button class="btn pk" type="button" aria-pressed="false">PICK {i}</button></div></section>'
-body = ('<section class="win"><h2>TAP A SKILL: 6 ANIMATIONS</h2><p>Only the skill bar this time. TAP the skill buttons in each box to feel that animation: after the tap the button dims, counts 3, 2, 1 and comes back ready. (Knight&#39;s second and Archer&#39;s first button just loop their recharge, they do not react.)</p><div class="grid">'
-        + ''.join(tap(*t) for t in TAPS) + '</div></section>')
+# User: 'i think no need extra animation, also make the logo for the skills centered to the button, they are
+# slightly up' -> the tap is just the push down (then the dim + countdown); icons centred on the face. One skill bar.
+body = ('<section class="win"><h2>THE SKILL BAR</h2><p>No extra tap animation: a tapped button just pushes down, then dims and counts until it is ready. The skill icons now sit in the middle of the button face.</p>'
+        + f'<section class="opt" data-group="final" data-id="ok" style="border:0;padding:0;background:none;max-width:520px">{s.phone(dock, 690, 154, "q a0").replace("div class=" + chr(34) + "phone", "div data-a=" + chr(34) + "0" + chr(34) + " class=" + chr(34) + "phone", 1)}<div class="row"><button class="btn rp" type="button">PLAY AGAIN</button><button class="btn pk" type="button" aria-pressed="false">PICK ok</button></div></section></section>')
 html = (html[:i] + body + html[j:]).replace('</style>', QV + '</style>', 1)
 def swap(a, b):
     global html
     assert a in html, a; html = html.replace(a, b)
-swap('<h1>FIGHT SCREEN</h1>', '<h1>SKILL BUTTON: TAP ANIMATION</h1>')
+swap('<h1>FIGHT SCREEN</h1>', '<h1>FIGHT: THE SKILL BAR</h1>')
 i, j = html.index('<p class="lede">'), html.index('<p class="status"')
-html = html[:i] + '<p class="lede">Six ways a skill button can react to a tap. Try them, pick one, or write in the note what you want mixed (for example 2 with the sparks of 3). If something is off (sizes, gaps, the skill button colours), write it in the note.</p>\n    ' + html[j:]
+html = html[:i] + '<p class="lede">The skill bar as it stands now. If something is off (sizes, gaps, the skill button colours), write it in the note.</p>\n    ' + html[j:]
 open(sys.argv[2], 'w').write(html); print(len(html) // 1024, 'KB')
 
 # User: 'now when I clicked the button just lowered slightly with no extra animation' -> a tap CASTS the skill in the

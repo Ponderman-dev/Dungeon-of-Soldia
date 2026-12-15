@@ -98,3 +98,6 @@
 .L1.vB.q.a5 .sk.rdy { animation: tUp 420ms cubic-bezier(.3, 1.6, .5, 1); } @keyframes tUp { 0% { transform: translateY(6px); filter: brightness(2.2); } 55% { transform: translateY(-7px); } }
 .L1.vB.q.a6 .sk.cast { animation: tDip 300ms ease-out; } @keyframes tDip { 0% { transform: translateY(5px); filter: brightness(1.6); } }
 .fly { pointer-events: none; z-index: 9; animation: tFly 520ms cubic-bezier(.2, .7, .3, 1) forwards; } @keyframes tFly { 60% { opacity: 1; } to { transform: translateY(-58px) scale(1.7); opacity: 0; } }
+/* final: no cast / ready-pop animation on a tap (phone class a0), icons centred on the face (face = 2..46px of 54) */
+.L1.vB.q.a0 .sk.cast, .L1.vB.q.a0 .sk.rdy { animation: none; }
+.L1.vB.q .sk .ic { margin-top: 0; top: 8px !important; }

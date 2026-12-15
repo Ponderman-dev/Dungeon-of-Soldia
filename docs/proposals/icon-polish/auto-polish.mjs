@@ -70,6 +70,12 @@ function outlined(body) {
   const w = body[0].length + 2, at = (x, y) => (body[y - 1] && body[y - 1][x - 1] && body[y - 1][x - 1] !== '.' ? body[y - 1][x - 1] : null);
   return Array.from({ length: body.length + 2 }, (_, y) => Array.from({ length: w }, (_, x) => at(x, y) || (at(x + 1, y) || at(x - 1, y) || at(x, y + 1) || at(x, y - 1) ? '0' : '.')).join(''));
 }
+// user note: 'all the bombs too oval' -> one true round ball (10 wide, 10 tall) + the fuse, the same for the four bombs
+const BOMB = { body: ['......21..', '.....3....', '...4444...', '..444444..', '.45544444.', '4454444444', '4444444444', '4444444444', '4444444444', '.44444444.', '..444444..', '...4444...'] };
+for (const id of ['ice_bomb', 'electric_bomb', 'dark_bomb', 'poison_bombs']) BY_HAND[id] = BOMB;
+// user notes 'spotters lens wonky', 'heart of the beast wonky too': a cut column bent the round lens and the heart
+BY_HAND.spotters_lens = { body: ['..11111.....', '.1122211....', '113342211...', '122242221...', '124424421...', '122242221...', '112242211...', '.11222155...', '..11111.55..', '.........55.', '..........55', '...........5'] };
+BY_HAND.heart_of_the_beast = { body: ['.111....111.', '12211..13111', '121113113111', '111113113111', '111131131131', '111131131131', '.1131131131.', '..13113111..', '...113111...', '....1311....', '.....11.....', '.....11.....'] };
 function byHand(a, spec) {
   if (spec.body) spec = { rows: outlined(spec.body) };
   let g = spec.rows ? spec.rows.map((r) => [...r]) : a.rows.map((r) => [...r]);

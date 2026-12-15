@@ -122,3 +122,5 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   <round> <ids...>`: per icon old / now / small + three buttons OK / FIX / NEW (NEW = draw it again from scratch);
   FIX opens a note slot for that icon at the bottom. Marks: db `iconReview<round>`, one doc per item id
   { mark, note } (round 3 now; read them with db_list). No general note box any more.
+
+- Session 72 later notes: the four element bombs were 'too oval' (now one shared true round ball, `BOMB` in `auto-polish.mjs`); Spotter's Lens and Heart of the Beast were bent by a cut column (both redrawn by hand, `BY_HAND`). Lesson: round things (balls, lenses, hearts) must never be shrunk by cutting a line; redraw them.

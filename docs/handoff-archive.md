@@ -1939,3 +1939,36 @@ Done this session (all in CLAUDE.md too):
 - KEPT ON PURPOSE in the clutter pass: `docs/proposals/art-redraw` (LIVE art source), the small unreferenced helper
   scripts in `scripts/dev`, `scripts/tests` (stacking / nominions / tune-enemies) and `scripts/art/flow-trace`.
 
+
+
+## START HERE (session 69 done): NEXT = BUILD THE NEW UI IN THE REAL GAME, CAMP FIRST
+- BRANCH: `main` has EVERYTHING (session 69 brought it up). Start the next branch from `main`. Version 0.2.4.
+- SESSION 69 = UI UPGRADE, DESIGN ONLY: six pages were designed as HTML mock-ups with the user, page by page. NOTHING
+  is in the real game yet (no `src/` change this session; only `docs/`).
+- READ FIRST: `docs/systems/ui.md`, the section **'UI UPGRADE: THE FINAL SPEC'** at the very end (rules, every page,
+  colours). The long bullet list above it is only the history; do not read it unless a detail is missing.
+  Mock-up sources (exact sizes / colours): `docs/proposals/skill-fx/make-ui-*.py` + `ui-*.css`:
+  camp + squad `make-ui-flat.py` (take A), fight `make-ui-fight3.py`, reward `make-ui-reward.py`, menus
+  `make-ui-menus.py` (look 2), pause + defeat `make-ui-pause.py`. Rebuild one: `python3 <script> <shots dir> <out>`
+  (needs the scratchpad screenshots, which are GONE in a new session: retake them only if a mock-up must change).
+- NEXT: build page by page, ONE PAGE PER FRESH SESSION, camp first (`src/scenes/BaseScene.js` `drawUi`), then squad,
+  fight HUD, reward, menu pages, pause / defeat. Colours and sizes go in `src/config.js` / JSON, drawing through
+  `entities/uiKit.js`. Small steps, screenshot each, `npm test`, show the user (game page) at the end of each page.
+- THE USER'S RULES (all learned the hard way this session; breaking one costs a round):
+  (1) buttons are FLAT: never a darker band / lip under a button (the user calls it 'the shadow');
+  (2) gold only on what is SELECTED or the one main choice, never as the frame colour; no red except the two big
+  start buttons (EXPEDITION, BEGIN DESCENT), GIVE UP and SQUAD DEFEATED;
+  (3) the fight HUD must recede: no extra frames, trays, dividers, empty slots, no extra tap animation;
+  (4) a panel comes in BEFORE what sits on it; never join buttons with a line;
+  (5) when a small part is being tuned, show ONLY that part (no full screen to scroll);
+  (6) when a note on a small detail can mean two things, ASK ONCE with the parts named or a zoomed picture before
+  changing anything (five wasted rounds on one skill button this session).
+- NOT DESIGNED YET (ask before building them): run summary after CONTINUE (GameOver scene), title page, special
+  rooms, boss HUD, status chips, Glossary / Leaders / Shop / Profile (these four follow menu look 2).
+- KEEP THE SPEED (session 68): no masks / filters; build a page's texts once and change them with setText; a picture
+  a page needs goes in `entities/warmUp.js`; numbers that change a lot = bitmap text (`entities/popFont.js`).
+- The Skill Effects preview page (https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN) now holds the last mock-up
+  (camp + squad redrawn); its db collections `uiCamp`, `uiSquad`, `uiFight`, `uiReward`, `uiMenus`, `uiPause`,
+  `uiFlat` hold the user's picks (all already written into ui.md).
+- STILL OPEN FROM SESSION 68: speed was never checked on the user's phone (ask how it feels); the reward sheet build
+  frame and 'Who gets it?' build are the slowest moments left; `infoWindow.js` still uses a mask.

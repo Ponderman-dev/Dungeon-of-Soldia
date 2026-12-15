@@ -1,36 +1,41 @@
 # Handoff (phase H). Short on purpose: only the current state. Old sessions: `docs/handoff-archive.md` (search it).
 
-## START HERE (session 69 done): NEXT = BUILD THE NEW UI IN THE REAL GAME, CAMP FIRST
-- BRANCH: `main` has EVERYTHING (session 69 brought it up). Start the next branch from `main`. Version 0.2.4.
-- SESSION 69 = UI UPGRADE, DESIGN ONLY: six pages were designed as HTML mock-ups with the user, page by page. NOTHING
-  is in the real game yet (no `src/` change this session; only `docs/`).
-- READ FIRST: `docs/systems/ui.md`, the section **'UI UPGRADE: THE FINAL SPEC'** at the very end (rules, every page,
-  colours). The long bullet list above it is only the history; do not read it unless a detail is missing.
-  Mock-up sources (exact sizes / colours): `docs/proposals/skill-fx/make-ui-*.py` + `ui-*.css`:
-  camp + squad `make-ui-flat.py` (take A), fight `make-ui-fight3.py`, reward `make-ui-reward.py`, menus
-  `make-ui-menus.py` (look 2), pause + defeat `make-ui-pause.py`. Rebuild one: `python3 <script> <shots dir> <out>`
-  (needs the scratchpad screenshots, which are GONE in a new session: retake them only if a mock-up must change).
-- NEXT: build page by page, ONE PAGE PER FRESH SESSION, camp first (`src/scenes/BaseScene.js` `drawUi`), then squad,
-  fight HUD, reward, menu pages, pause / defeat. Colours and sizes go in `src/config.js` / JSON, drawing through
-  `entities/uiKit.js`. Small steps, screenshot each, `npm test`, show the user (game page) at the end of each page.
-- THE USER'S RULES (all learned the hard way this session; breaking one costs a round):
-  (1) buttons are FLAT: never a darker band / lip under a button (the user calls it 'the shadow');
-  (2) gold only on what is SELECTED or the one main choice, never as the frame colour; no red except the two big
-  start buttons (EXPEDITION, BEGIN DESCENT), GIVE UP and SQUAD DEFEATED;
-  (3) the fight HUD must recede: no extra frames, trays, dividers, empty slots, no extra tap animation;
-  (4) a panel comes in BEFORE what sits on it; never join buttons with a line;
-  (5) when a small part is being tuned, show ONLY that part (no full screen to scroll);
-  (6) when a note on a small detail can mean two things, ASK ONCE with the parts named or a zoomed picture before
-  changing anything (five wasted rounds on one skill button this session).
-- NOT DESIGNED YET (ask before building them): run summary after CONTINUE (GameOver scene), title page, special
-  rooms, boss HUD, status chips, Glossary / Leaders / Shop / Profile (these four follow menu look 2).
-- KEEP THE SPEED (session 68): no masks / filters; build a page's texts once and change them with setText; a picture
-  a page needs goes in `entities/warmUp.js`; numbers that change a lot = bitmap text (`entities/popFont.js`).
-- The Skill Effects preview page (https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN) now holds the last mock-up
-  (camp + squad redrawn); its db collections `uiCamp`, `uiSquad`, `uiFight`, `uiReward`, `uiMenus`, `uiPause`,
-  `uiFlat` hold the user's picks (all already written into ui.md).
-- STILL OPEN FROM SESSION 68: speed was never checked on the user's phone (ask how it feels); the reward sheet build
-  frame and 'Who gets it?' build are the slowest moments left; `infoWindow.js` still uses a mask.
+## START HERE (session 70 done): NEXT = REMAKE THE SKILL ICONS AND THE ITEM ICONS (one art style)
+- BRANCH: `main` has EVERYTHING (session 70 brought it up). Start the next branch from `main`. Version 0.2.4.
+- SESSION 70 = THE NEW UI IS BUILT AND IN THE GAME (navy look, bevel A buttons/boxes, square corners except the fight
+  skill buttons). All of it is in `docs/systems/ui.md` (sections 'UI UPGRADE: WHAT IS BUILT', 'BEVEL' and the
+  session 70 bullets after them). Main game page republished with it.
+- THE NEW TASK (user): the SKILL icons and the ITEM icons are inconsistent in art style and direction; remake them in
+  ONE style. This is an ART DIRECTION task: agree the style with the user BEFORE redrawing anything.
+- WHAT EXISTS (read `docs/systems/art.md` + the icon lines in `docs/systems/items.md` / `skills.md`):
+  - ITEM icons: 120, each 16x16 in `src/data/itemIcons.json` (`{ palette, rows }`, dark outline drawn in; ~81 different
+    colours across all of them = one sign of the mess). Shown in a 20x20 rarity frame (`rarities.json` `frame`,
+    `systems/itemIcons.js framedIconPixels`, `entities/itemIconTexture.js`) at x3 on reward cards, smaller elsewhere.
+    Drawn over many sessions by different scripts (`scripts/art/new-item-icons.mjs` for the newest) and in the
+    Character Studio (group 'Item icons', `apply-designs.mjs` kind `item` writes back). Test: `item-icons.test.mjs`.
+  - SKILL icons: 32 (skills + `passive_<heroId>`), 16x16 in `src/data/skillIcons.json`, drawn by
+    `scripts/art/skill-icons.mjs` (one pen recipe each). Shown at x2 on the fight skill buttons, on the hero card, passive
+    in a gold frame (`entities/skillIconTexture.js`). Skill BOOK page icons (`pageIcons.json`, spell tomes) are a third
+    set: ask if they are in scope.
+  - Old review pages: skill icons https://claude.ai/artifact/66p6zRjp6S78Gg9rAk6YSs, items (user notes in db)
+    https://claude.ai/artifact/S7cbuLJoStsdi5hpg2SBef (`docs/proposals/item-review/make-item-review.mjs`).
+- SUGGESTED STEPS (small, ask between them):
+  1. Make ONE look-and-pick page (REUSE the Skill Effects page, no new page): every current skill + item icon on one
+     sheet at game size, so the user can point at the ones they like; name the inconsistencies (outline on/off,
+     light direction, colour count, how full the 16x16 is, flat vs shaded, object vs symbol).
+  2. Write a short STYLE GUIDE with the user (outline colour, light from top-left, 3-4 shades per material, one shared
+     palette, fill ~12-14px of the 16, object icons for items / action symbols for skills, element colours from
+     `SKILL_COLORS` / damage-type colours). Put it in `docs/systems/art.md`.
+  3. Redraw 3-4 sample icons in that style, show them on the reward card and the fight buttons (in the game, not on
+     a blank sheet), get a yes, THEN redo the rest in batches (by item type / by hero), showing each batch.
+  - Pixelwright (pixel studio tools) is connected in some sessions and could be used to draw; ask before using a
+    new tool. Whatever draws them, the result must end up in itemIcons.json / skillIcons.json (same 16x16 format,
+    so no game code changes are needed).
+- THE USER'S UI RULES (still hold): flat bevel-A buttons, gold only on the selected / main choice, no red except
+  EXPEDITION, BEGIN DESCENT, GIVE UP, SQUAD DEFEATED; the fight HUD recedes; when tuning a small part show ONLY that part;
+  ask ONCE when a note can mean two things. Pixel art: whole-number scales, no smoothing.
+- OPEN UI QUESTIONS (not urgent): Glossary / Leaders / Shop / Profile only got the theme + spacing (no full restyle);
+  title page, special rooms, boss HUD, status chips were never redesigned. Speed on the user's phone not checked.
 
 ## STILL OPEN (session 66): CONTINUE ANIMATION: REGULAR ENEMIES (apply the new art + new animations)
 - READ FIRST for this task: `docs/systems/art.md` (the boss rounds) + `scripts/art/boss-anims.mjs` (the Powder Bandit

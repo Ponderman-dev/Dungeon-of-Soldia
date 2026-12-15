@@ -400,3 +400,5 @@ line colours replace the dark outline. Still no lip under a button. Samples: `do
   `floorTexture.js` key `-w<h>`). The test toggle (1 row <-> 2 rows) rebuilds the screen.
 - **Run summary (Squad Defeated):** title lower (`gameOver.json` title.y 44, run card 92); hero heads smaller
   (headScale 3, fit the 56px box) and still (`freeze()`).
+- **Camp top bar lower:** `camp.json` ui.header h 90 (was 70), everything in it 18px lower (room above it on phones;
+  the TEST tab no longer covers the name).

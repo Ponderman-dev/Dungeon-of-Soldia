@@ -91,6 +91,8 @@ and suggest a fresh session per task.
   'not viewed', the live copy is saved to a file: don't open it, just publish again.
 - Game: `npm run build:page`, copy `dist-page.html` to the SCRATCHPAD as `dungeon-of-soldia.html` with `<!DOCTYPE html>` on top, Artifact publish,
   publish to https://claude.ai/artifact/5X2fTwJFkHr8CpH6w5wJip (new page, session 67; the old one, XFmqyv3GvFfw5731nv6eqr, is RETIRED: never update it)
+- NEW UI build (session 70, branch `claude/awesome-lamport-acgma0`, until the user OKs it for `main`): same build, copy as `dungeon-of-soldia-new-ui.html`
+  (title 'Dungeon of Soldia: new UI build' + its `claude:search` meta), https://claude.ai/artifact/91sfBMSgd7rhbN8zm4MpwY (slug 40e8541a-e909-44a9-987e-e09fae7b3e87)
 - Studio: `npm run build:studio`, copy `studio-page.html` as `soldia-studio.html`,
   publish to https://claude.ai/artifact/1azV1LBUimRkeavNpQBgc7 (has `db`; omit `capabilities` on republish)
 - Monster House demo: copy `house-demo-page.html` as `monster-house-demo.html`, https://claude.ai/artifact/4vMvwYLs9sUHr5KcxZ75aH

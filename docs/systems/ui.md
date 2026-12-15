@@ -229,7 +229,7 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
 - Measured worst frame on open (4x slow CPU, before -> after): Profile 800 -> 133, Leaders 450 -> 217, Shop 433 -> 183,
   Glossary / Settings / Heroes 250 -> 133. What is left is mostly making the page's text.
 
-## UI UPGRADE (session 69, IN PROGRESS): a new look for ALL the UI
+## UI UPGRADE (session 69 design, session 70 BUILT on branch `claude/awesome-lamport-acgma0`): a new look for ALL the UI
 - User asked for: NEW LOOK for all UI + BETTER LAYOUT + MORE MOTION; direction 'surprise me'; trial screens = CAMP + SQUAD.
 - ROUND 1 = 4 looks as animated HTML mock-ups over real screenshots with the buttons hidden, on the Skill Effects
   page (https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN): A IRON AND EMBER (riveted iron plates on chains, glowing
@@ -354,3 +354,19 @@ Nothing is in the real game yet. Mock-up sources: `docs/proposals/skill-fx/make-
 - **Pause + defeat** (`make-ui-pause.py`): menu look; RESUME / CONTINUE gold (main choice), GIVE UP + SQUAD DEFEATED red.
 - **Not designed yet:** run summary after CONTINUE (GameOver scene), title page, special rooms, boss HUD, status chips.
 - **Build plan:** one page per fresh session, camp first; colours / sizes into `src/config.js` + JSON, drawing through `entities/uiKit.js`.
+
+### UI UPGRADE: WHAT IS BUILT (session 70, branch `claude/awesome-lamport-acgma0`, NOT on `main` yet)
+User: 'build all the new UIs on a different build, on a new artifact'. Preview: https://claude.ai/artifact/91sfBMSgd7rhbN8zm4MpwY
+(the normal game page is untouched). Waiting for the user's OK before `main` gets it.
+- **Theme**: `UI` + `UI.goldTheme` in `config.js` are the navy palette; `UI.oct` = corner cut. `SKILL_COLORS` = face + edge.
+- **Kit (`uiKit.js`)**: `drawBox` (flat box: lit / sel = gold line / off / pressed), `drawOct` (cut corners), `backBox`
+  (the small '< BACK' box) + `titleX`, `drawBandCard` (rarity band card), `squareButton` is flat (no lip).
+- **Built per the spec**: camp (`BaseScene.drawUi`, `camp.json` ui), squad (`SquadScene`, `squad/squadGrid.js`: all 10 tiles,
+  locked = dim '?'), fight HUD (`battle/hud.js`, numbers in `battle/shared.js` `SKILL_BTN` / `SLOT_HUD`, `pause.json` buttons),
+  reward + 'Who gets it?' (`RewardScene`, band colours in `rarities.json` / `skillBooks.json` `frame.band`), Heroes list +
+  Settings (menu look 2), pause window (`PauseScene`, `pause.json` window), defeat (`results.js` `showDefeat`, `defeat.json`).
+- **Only the theme + the small back box** (not designed yet, ask the user): Glossary, Leaders, Shop, Profile, the hero page /
+  Armoury inside Heroes (still a gold frame round the hero showcase; Shop / Leaders keep some old gold lines and red tags).
+- **Untouched, not designed**: run summary (GameOver), title page, special rooms, boss HUD, status chips.
+- Choices made while building (tell the user, easy to change): reward hero rows keep the item icons; the squad sound box says
+  SOUND / MUTED; GIVE UP? keeps a red title.

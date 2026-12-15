@@ -1,0 +1,15 @@
+
+/* ==== CAMP + SQUAD redrawn flat (make-ui-flat.py): phone class fl; fA crimson main, fB plain main ==== */
+.L1.vB.fl .bdg, .L1.vB.fl .tile, .L1.vB.fl .tile.on { background: #5a658f; animation: none; }
+.L1.vB.fl .bdg::before, .L1.vB.fl .tile::before, .L1.vB.fl .tile.on::before { inset: 2px; }
+.L1.vB.fl .bdg .ic { margin-top: 0; } .L1.vB.fl .tile.on .hd { top: 0; } .L1.vB.fl .plt b { margin-top: 0; }
+.L1.vB.fl .bdg:active { transform: scale(.94); filter: brightness(.85); }
+.L1.vB.fl .tile.on { background: #e8b84e; } .L1.vB.fl .tile:not(.on) { background: #46507a; }
+.L1.fl .frm { border-color: #46507a; box-shadow: none; } .L1.fl .gb { border-color: #46507a; }
+.L1.fl .pan, .L1.fl .pan.top { border-color: #46507a; }
+.L1.fl .nmA::after { background: #5a658f; }
+.fl .glint { display: none; }
+.L1.vB.cr.fl .main { animation: none; background: #d2606a; } .L1.vB.cr.fl .main::before { inset: 2px; background: #a32e2e; } .L1.vB.cr.fl .main b { margin-top: 0; }
+.L1.vB.cr.fl.fB .main { background: #e8b84e; color: #e8b84e; } .L1.vB.cr.fl.fB .main::before { background: #24305a; }
+.L1.vB.cr.fl .main:active { transform: scale(.97); filter: brightness(.85); }
+.xb { color: #9aa3c0; }

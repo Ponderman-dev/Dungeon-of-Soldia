@@ -44,11 +44,12 @@ def settings(bar):
                 f'<div class="mb btn2 b c f20 e eP" {st(30, y + 60, 42, 36, dd + 1)}><span>-</span></div><div class="mb btn2 b c f20 e eP" {st(318, y + 60, 42, 36, dd + 1)}><span>+</span></div>'
                 + ''.join(f'<i class="pip {"on" if k < v else ""} e eF" {st(86 + k * 22, y + 68, 16, 20, dd + 1)}></i>' for k in range(10)))
     return out
-O = [('1', 'Camp style', 'The tall bar and gold lines of camp and squad on every menu page. Selected things are gold.', 'mA', True),
-     ('2', 'Quiet', 'Like the fight and reward screens: plain title, grey-blue lines, selected things light up in cream. No gold.', 'mB', False),
-     ('3', 'Quiet + gold title bar', 'Quiet boxes, but the tall bar with its one gold line on top and gold for the selected tab, so it still ties to camp.', 'mC', True)]
+# User on the first 3 looks: 'too much gold actually and the button remove the shadow' -> NO gold bar, NO raised
+# badge with the dark band under it (the 'shadow'; the back button is a flat box everywhere). Two looks left.
+O = [('1', 'Quiet', 'No gold at all: plain title, grey-blue lines, flat buttons. Selected things light up in cream.', 'mB', False),
+     ('2', 'Quiet + a touch of gold', 'The same, but ONLY the selected thing is gold (the open tab, the setting names and their bars). Nothing else.', 'mB mD', False)]
 cards = ''.join(f'<section class="opt" data-group="shell" data-id="{i}"><div class="ttl"><span class="ltr">{i}</span><span class="nm">{n}</span></div><p>{d}</p>{phone(heroes(bar), 680, cls)}<div style="height:10px"></div>{phone(settings(bar), 380, cls)}<div class="row"><button class="btn rp" type="button">PLAY AGAIN</button><button class="btn pk" type="button" aria-pressed="false">PICK {i}</button></div></section>' for i, n, d, cls, bar in O)
-body = f'<section class="win"><h2>MENU PAGES: ONE SHELL</h2><p>Heroes, Glossary, Leaders, Shop, Settings and Profile all use the same parts: a back button, a title, tabs, boxes and rows. Three looks for those parts, each shown on HEROES (top) and SETTINGS (under it). The other four pages follow your pick.</p><div class="grid">{cards}</div></section>'
+body = f'<section class="win"><h2>MENU PAGES: ONE SHELL</h2><p>Heroes, Glossary, Leaders, Shop, Settings and Profile all use the same parts: a back button, a title, tabs, boxes and rows. Two calm looks for those parts, each shown on HEROES (top) and SETTINGS (under it). All buttons are flat, no band under them. The other four pages follow your pick.</p><div class="grid">{cards}</div></section>'
 html = open(os.path.join(HERE, 'ui-camp.html')).read().replace('/*CSS*/', c.css + VARS + open(os.path.join(HERE, 'ui-menus.css')).read()).replace('<!--BODY-->', body)
 def swap(a, b):
     global html

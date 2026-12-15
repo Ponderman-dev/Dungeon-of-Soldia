@@ -11,3 +11,4 @@
 .pbar { position: absolute; background: #0b0f20; outline: 1px solid #2a3050; }
 .pip { position: absolute; background: #0b0f20; } .pip.on { background: var(--acc); }
 .mB .bdg, .mB .pan { display: none; }
+.phone.menu.mD { --sel: #e8b84e; --acc: #e8b84e; } .mD .mb.off ~ .acc, .mD .s8.acc { color: #7c86a8; }

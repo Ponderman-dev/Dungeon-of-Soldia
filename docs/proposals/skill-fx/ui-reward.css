@@ -1,0 +1,18 @@
+
+/* ==== REWARD page (make-ui-reward.py) ==== */
+.scrim { position: absolute; inset: 0; background: #070914; opacity: .72; --ms: 300ms; }
+.phone p.tx { margin: 0; white-space: normal; font: 8px/13px "SoldiaSmall", monospace; max-width: none; color: #cfd3e6; } .phone .tx.per, .per { color: #e8b84e; }
+.gd { color: #e8b84e; } .kd { color: #9aa3c0; }
+.rw { position: absolute; box-sizing: border-box; background: #1b2240; border: 2px solid #46507a; } .rw.epic { background: #261c4a; border-color: #a060e0; }
+.rw .strip { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: #7c86a8; } .rw.epic .strip { background: #a060e0; }
+.tag.epic { color: #c79bff; } .tag.common { color: #9aa3c0; }
+.L1 .gb.rc { border-color: #7c86a8; } .L1 .gb.rc.epic { border-color: #a060e0; }
+.rc .band { position: absolute; left: 0; right: 0; top: 0; height: 38px; background: #46507a; } .rc.epic .band { background: #6a3fb0; }
+.rw.sel { border-color: #c79bff; } .L1.vB .main b.s8 { margin-top: 0; }
+.rw:active, .rc:active { transform: translateY(2px); filter: brightness(1.2); }
+/* step 2: who gets it */
+.L1 .gb.hr { border-color: #46507a; } .L1 .gb.hr.sel { border-color: #f4e6c4; background: #24305a; }
+.up { color: #5fe36a; }
+.tick { position: absolute; box-sizing: border-box; border: solid #f4e6c4; border-width: 0 4px 4px 0; transform: rotate(45deg) scale(.6, 1); }
+.L1.vB .hr + .bdg { animation: none; }
+.L1 .gb.give { border-color: #f4e6c4; background: #24305a; } .gb.give:active { transform: translateY(2px); filter: brightness(1.2); }

@@ -165,7 +165,9 @@ export default class GameOverScene extends Phaser.Scene {
     page.add(drawWindow(this.add.graphics(), x, y, W, hh));
     const px = x + pad, py = y + pad, ps = P.portrait;
     page.add(floorCrop(this, dungeons.A.tileColors[0], 200, px, py, ps, ps));
-    page.add(headPortrait(this, def, px + ps / 2, py + ps / 2, P.headScale));
+    const head = headPortrait(this, def, px + ps / 2, py + ps / 2, P.headScale);
+    head.freeze(); // a still head (user, session 70: 'not moving')
+    page.add(head);
     page.add(this.add.graphics().fillStyle(hex(col), 1).fillRect(px, py + ps, ps, P.colorBarH));
     const tx = x + P.textX;
     this.text(page, tx, y + P.nameY, h.name.toUpperCase(), 'normal', UI.gold);

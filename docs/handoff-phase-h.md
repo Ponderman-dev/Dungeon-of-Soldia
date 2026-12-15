@@ -1,33 +1,41 @@
 # Handoff (phase H). Short on purpose: only the current state. Old sessions: `docs/handoff-archive.md` (search it).
 
-## START HERE (session 68 done): NEXT = UI UPGRADE
-- BRANCH: `main` has EVERYTHING (session 68 brought it up; the user's audio branch
-  `claude/project-thread-wppol7` is merged in). Start the next branch from `main`. Version 0.2.4.
-- NEXT (user: 'handoff to UI upgrade'; first they said 'hero tweak', then changed their mind): the user did not say
-  WHAT to upgrade. ASK FIRST: which screens (fight HUD, reward sheet, camp, squad, menu pages, game over...) and what
-  kind (new look, layout, readability, more motion)? READ `docs/systems/ui.md` (the DUSK look, `entities/uiKit.js`,
-  `onPress`) and `docs/transition-plan.md` first. A 'look and pick' round REUSES the Skill Effects page
-  (`docs/proposals/skill-fx`), no new page. Do ONE screen as a trial before the rest; screenshots for look changes.
-- KEEP THE SPEED (session 68 lessons, ui.md 'Session 68' x2): no masks / filters (a Phaser 4 mask = full-screen
-  passes every frame: cover with `backdropStrip` or a cropped picture instead); texts are costly to MAKE (build a
-  page's texts once, change them with setText, never per frame); a picture a page needs goes in `entities/warmUp.js`;
-  numbers that change a lot = bitmap text (`entities/popFont.js`).
-- DONE SESSION 68 (cleanup / speed / bug hunt; details in `docs/systems/ui.md` 'Session 68' x2 and `art.md` TINTS):
-  FIGHT SPEED (body tints = a colour layer, not baked pictures; pop numbers = bitmap font `entities/popFont.js`;
-  status stack numbers shared; small text uploads once), MENU SPEED (a new Text is drawn once; squad grid mask only
-  when it scrolls; camp + squad room pictures made at loading, `entities/campLayers.js`), store / itch builds without
-  DebugScene + testPanel + package.json, `build:release` uses `--base ./`, dead code out, pop-up words made consistent
-  (Miss! / Immune! / Resist! / Revived! / Shatter!; 'Rise!' and 'Resists fire!' kept on purpose), audio 3.5 -> 2.1 MB
-  (the user's mono 32k music + itemProc without its cover picture), built proposal pages out of git.
-- GAME PAGE republished (session 68, same as main at 77ef719; 0.2.4 only changes the version number).
-  ITCH ZIP 0.2.4 given to the user (tested from disk: title -> camp -> squad -> floor 1 cleared, no errors).
-- OPEN / NOT DONE: speed was measured in a headless browser under 4x CPU slowdown, NOT on the user's phone: ask how
-  it feels. Left: the reward sheet's build frame and the 'Who gets it?' build (40-85 ms at 4x, nothing moving); if
-  the user still feels it, build those pages early during the win moment (ASK first, bigger change). Frames where
-  new fighters appear (makeView). `infoWindow.js` (Settings help) still uses a mask. Each new Text still makes and
-  deletes two 1x1 textures inside Phaser (left alone: engine internals).
-- KEPT ON PURPOSE in the clutter pass: `docs/proposals/art-redraw` (LIVE art source), the small unreferenced helper
-  scripts in `scripts/dev`, `scripts/tests` (stacking / nominions / tune-enemies) and `scripts/art/flow-trace`.
+## START HERE (session 70 done): NEXT = REMAKE THE SKILL ICONS AND THE ITEM ICONS (one art style)
+- BRANCH: `main` has EVERYTHING (session 70 brought it up). Start the next branch from `main`. Version 0.2.4.
+- SESSION 70 = THE NEW UI IS BUILT AND IN THE GAME (navy look, bevel A buttons/boxes, square corners except the fight
+  skill buttons). All of it is in `docs/systems/ui.md` (sections 'UI UPGRADE: WHAT IS BUILT', 'BEVEL' and the
+  session 70 bullets after them). Main game page republished with it.
+- THE NEW TASK (user): the SKILL icons and the ITEM icons are inconsistent in art style and direction; remake them in
+  ONE style. This is an ART DIRECTION task: agree the style with the user BEFORE redrawing anything.
+- WHAT EXISTS (read `docs/systems/art.md` + the icon lines in `docs/systems/items.md` / `skills.md`):
+  - ITEM icons: 120, each 16x16 in `src/data/itemIcons.json` (`{ palette, rows }`, dark outline drawn in; ~81 different
+    colours across all of them = one sign of the mess). Shown in a 20x20 rarity frame (`rarities.json` `frame`,
+    `systems/itemIcons.js framedIconPixels`, `entities/itemIconTexture.js`) at x3 on reward cards, smaller elsewhere.
+    Drawn over many sessions by different scripts (`scripts/art/new-item-icons.mjs` for the newest) and in the
+    Character Studio (group 'Item icons', `apply-designs.mjs` kind `item` writes back). Test: `item-icons.test.mjs`.
+  - SKILL icons: 32 (skills + `passive_<heroId>`), 16x16 in `src/data/skillIcons.json`, drawn by
+    `scripts/art/skill-icons.mjs` (one pen recipe each). Shown at x2 on the fight skill buttons, on the hero card, passive
+    in a gold frame (`entities/skillIconTexture.js`). Skill BOOK page icons (`pageIcons.json`, spell tomes) are a third
+    set: ask if they are in scope.
+  - Old review pages: skill icons https://claude.ai/artifact/66p6zRjp6S78Gg9rAk6YSs, items (user notes in db)
+    https://claude.ai/artifact/S7cbuLJoStsdi5hpg2SBef (`docs/proposals/item-review/make-item-review.mjs`).
+- SUGGESTED STEPS (small, ask between them):
+  1. Make ONE look-and-pick page (REUSE the Skill Effects page, no new page): every current skill + item icon on one
+     sheet at game size, so the user can point at the ones they like; name the inconsistencies (outline on/off,
+     light direction, colour count, how full the 16x16 is, flat vs shaded, object vs symbol).
+  2. Write a short STYLE GUIDE with the user (outline colour, light from top-left, 3-4 shades per material, one shared
+     palette, fill ~12-14px of the 16, object icons for items / action symbols for skills, element colours from
+     `SKILL_COLORS` / damage-type colours). Put it in `docs/systems/art.md`.
+  3. Redraw 3-4 sample icons in that style, show them on the reward card and the fight buttons (in the game, not on
+     a blank sheet), get a yes, THEN redo the rest in batches (by item type / by hero), showing each batch.
+  - Pixelwright (pixel studio tools) is connected in some sessions and could be used to draw; ask before using a
+    new tool. Whatever draws them, the result must end up in itemIcons.json / skillIcons.json (same 16x16 format,
+    so no game code changes are needed).
+- THE USER'S UI RULES (still hold): flat bevel-A buttons, gold only on the selected / main choice, no red except
+  EXPEDITION, BEGIN DESCENT, GIVE UP, SQUAD DEFEATED; the fight HUD recedes; when tuning a small part show ONLY that part;
+  ask ONCE when a note can mean two things. Pixel art: whole-number scales, no smoothing.
+- OPEN UI QUESTIONS (not urgent): Glossary / Leaders / Shop / Profile only got the theme + spacing (no full restyle);
+  title page, special rooms, boss HUD, status chips were never redesigned. Speed on the user's phone not checked.
 
 ## STILL OPEN (session 66): CONTINUE ANIMATION: REGULAR ENEMIES (apply the new art + new animations)
 - READ FIRST for this task: `docs/systems/art.md` (the boss rounds) + `scripts/art/boss-anims.mjs` (the Powder Bandit

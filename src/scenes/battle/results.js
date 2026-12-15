@@ -2,7 +2,7 @@
 // After the fight: win, hero speech lines, the reward sheet, giving items / pages, loss and the defeat window (docs/systems/rewards.md).
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../../config.js';
-import { drawWindow, uiText, uiButton } from '../../entities/uiKit.js';
+import { drawWindow, drawBox, uiText, uiButton } from '../../entities/uiKit.js';
 import allHeroDefs from '../../data/heroes.json';
 import combatRules from '../../data/combat.json';
 import rarities from '../../data/rarities.json';
@@ -228,9 +228,9 @@ export const resultsMethods = {
   showDefeat(onBack) {
     const D = defeatData;
     const top = 1000; // above everything (flying enemies sit high too)
-    const dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000).setOrigin(0).setAlpha(0).setDepth(top).setInteractive(); // also blocks taps on the fight
+    const dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, D.dimColor).setOrigin(0).setAlpha(0).setDepth(top).setInteractive(); // also blocks taps on the fight
     this.tweens.add({ targets: dim, alpha: D.dimAlpha, duration: D.dimMs });
-    const title = uiText(this, GAME_WIDTH / 2, 300, 'SQUAD\nDEFEATED', D.titlePx, '#ff4a3a', { align: 'center', stroke: '#000000', strokeThickness: 8 })
+    const title = uiText(this, GAME_WIDTH / 2, D.titleY, 'SQUAD\nDEFEATED', D.titlePx, UI.red, { align: 'center', lineSpacing: 20 })
       .setOrigin(0.5).setDepth(top + 1).setAlpha(0);
     if (title.width > GAME_WIDTH - 16) title.setScale((GAME_WIDTH - 16) / title.width);
     const end = title.scale;
@@ -244,15 +244,21 @@ export const resultsMethods = {
     const line = pool[Math.floor(Math.random() * pool.length)]
       .replace(/\ba \{enemy\}/, `${/^[aeiou]/i.test(name || '') ? 'an' : 'a'} {enemy}`)
       .replace(/\{enemy\}/g, name || '');
-    const story = uiText(this, GAME_WIDTH / 2, 420, `${D.story.replace('{floor}', this.floor)} before ${line}`, 'normal', UI.text, {
-      align: 'center', wordWrap: { width: GAME_WIDTH - 48 },
+    const story = uiText(this, GAME_WIDTH / 2, D.storyY, `${D.story.replace('{floor}', this.floor)} before ${line}`, 'normal', UI.text, {
+      align: 'center', lineSpacing: 8, wordWrap: { width: GAME_WIDTH - 80 },
     }).setOrigin(0.5, 0).setDepth(top + 1).setAlpha(0);
     this.time.delayedCall(D.storyDelayMs, () => this.tweens.add({ targets: story, alpha: 1, y: { from: story.y + 12, to: story.y }, duration: 400 }));
     this.time.delayedCall(D.buttonDelayMs, () => {
-      const w = 200, h = 64;
-      const btn = uiButton(this, (GAME_WIDTH - w) / 2, Math.max(story.y + story.height + 40, 640), w, h, D.button, { selected: true, depth: top + 2, onTap: () => { sfx.play('tap'); onBack(); } });
-      btn.container.setAlpha(0);
-      this.tweens.add({ targets: btn.container, alpha: 1, duration: 300 });
+      // The one choice here: a flat box with a gold line and gold words (the same look as RESUME on the pause window).
+      const B = D.buttonBox, x = (GAME_WIDTH - B.w) / 2, y = Math.max(story.y + story.height + 40, B.y);
+      const parts = [
+        drawBox(this.add.graphics(), x, y, B.w, B.h, { sel: true }),
+        uiText(this, GAME_WIDTH / 2, y + B.h / 2, D.button, 'normal', UI.gold).setOrigin(0.5),
+      ];
+      parts.forEach((o) => o.setDepth(top + 2).setAlpha(0));
+      const zone = this.add.zone(x, y, B.w, B.h).setOrigin(0).setDepth(top + 3).setInteractive({ useHandCursor: true });
+      zone.onPress(() => { sfx.play('tap'); onBack(); });
+      this.tweens.add({ targets: parts, alpha: 1, duration: 300 });
     });
   },
 };

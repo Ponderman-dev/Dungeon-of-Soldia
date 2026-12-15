@@ -1,0 +1,6 @@
+
+/* ==== PAUSE + DEFEAT (make-ui-pause.py): menu look 2 over the dimmed fight ==== */
+.phone.ov { --ln: #46507a; --sel: #e8b84e; --acc: #e8b84e; }
+.phone.ov .mb.tab { color: #f4e6c4; } .phone.ov .mb.tab.sel { color: var(--sel); }
+.mb.bad { color: #f25a4a; } .bad { color: #f25a4a; }
+.phone p.dl { margin: 0; white-space: normal; text-align: center; line-height: 32px; color: #f4e6c4; font: 20px/32px "Ironslab", monospace; max-width: none; }

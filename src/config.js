@@ -13,10 +13,12 @@ export const SHOOT_MOTION = { kick: 30, lean: 2, up: 70, back: 170 };
 // `raise` degrees, holds it `hold` ms, then lowers it; she glows `glow` colour for `glowMs`.
 export const BLESS_MOTION = { lift: 6, raise: 70, up: 120, hold: 220, down: 200, glow: 0xfff2a0, glowMs: 160 };
 
-// Skill squares: attack skills are red, support skills are green (fill when ready / not ready).
+// Skill buttons: attack skills are red, support skills are green. face = the bright button face, edge = its darker
+// rim and raised side (hud.js); ready = the same bright colour for cast bars and labels; idle = not ready.
 export const SKILL_COLORS = {
-  attack: { ready: 0xb8402a, idle: 0x47201b },
-  support: { ready: 0x2f9a55, idle: 0x1b3d27 },
+  // deeper faces (user, session 70: 'the buttons feel too light coloured'; were c8525e / 52a892)
+  attack: { ready: 0xa23644, idle: 0x47201b, face: 0xa23644, edge: 0x66182a },
+  support: { ready: 0x2f7d6a, idle: 0x1b3d27, face: 0x2f7d6a, edge: 0x154a40 },
 };
 
 // The interface look (user's pick, session 6: "Classic RPG Window"): black windows with a white 2px line and stepped
@@ -33,34 +35,38 @@ export const UI = {
   size: { small: 8, normal: 16, big: 24, huge: 32 },
   window: 0x000000, // window fill
   line: 0xffffff, // window line
-  // THE DUSK LOOK (session 49, user's pick 'Dusk + Soldia font + Salmon' from a live trial of 4 looks inspired by
-  // docs/references/ui-vibe-pick-a-class.png). Was crimson + gold (session 40, `git show 4fc5724:src/config.js`).
-  text: '#dcd8ec', // pale lavender-grey
-  dim: '#8480a0', // disabled / hints
-  gold: '#ffd84a', // rarity, stacks, important numbers, the title (yellow: user kept it outside fights)
+  // THE NAVY LOOK (session 70, the UI upgrade; spec: docs/systems/ui.md 'UI UPGRADE: THE FINAL SPEC'). Was the Dusk
+  // look (session 49, lavender + salmon + maroon: `git show 59c56f7:src/config.js`).
+  text: '#f4e6c4', // cream
+  dim: '#7c86a8', // disabled / hints
+  soft: '#9aa3c0', // quiet labels (kind tags, Lv, the X of a squad name)
+  gold: '#e8b84e', // ONLY what is selected or the one main choice; also rarity, stacks, important numbers
   fightGold: '#f6b49a', // fight pop-ups: crits, Lv labels, LEVEL UP, passive words (soft peach)
-  red: '#ff7a5a', // attack skills, damage
-  green: '#6ee07a', // support skills, heals
-  pressed: 0xffffff, // a pressed button flips to white with black text
-  pageBg: 0x0e0c18, // every menu page's background (uiKit pageBackdrop) ...
-  dither: [0x0e0c18, 0x15132a, 4], // ... with a 2-colour checker: [base, checker colour, cell px]
-  // THE THEME (keeps its old name goldTheme): SQUARE windows with one thin lavender line on a flat dark purple-navy fill
-  // (square: true, studs: false, flatEdge: true; the old framed drawing stays in uiKit for square: false), FLAT
-  // one-colour buttons: SALMON main button, MAROON other buttons, salmon titles; picked / chosen outlines in light salmon.
-  // Header boxes (quiet windows) and the squad name plates / hero tiles use the tile colours. Drawn by uiKit.
+  red: '#f25a4a', // attack skills, damage; in menus only GIVE UP and SQUAD DEFEATED
+  green: '#5fe36a', // support skills, heals
+  pressed: 0xffffff, // a pressed window (drawn as goldTheme.pressedFill)
+  pageBg: 0x0e0d1a, // every menu page's background (uiKit pageBackdrop) ...
+  dither: [0x0e0d1a, 0x12111f, 4], // ... with a 2-colour checker: [base, checker colour, cell px]
+  // THE THEME (keeps its old name goldTheme): navy boxes (fill, lit = strip / pressedFill) with one thin grey-blue line
+  // (frame; lighter = stud), FLAT buttons with a line and no band under them. Gold (chosen / picked) only marks what is
+  // selected. The MAIN button (EXPEDITION, BEGIN DESCENT) is flat crimson with a light edge; every other button is a
+  // navy box. Drawn by uiKit (squareWindow, squareButton, drawOct).
   goldTheme: {
-    outline: 0x0a0812, frame: 0x8c88b6, frameDark: 0x1a1930, stud: 0xbab6dc, fill: 0x1a1930, strip: 0x24223e,
-    stripLine: 0x8c88b6, slot: 0x13121f, chosen: 0xe08a72, dim: 0x3e3a50, pressedFill: 0x2a2846,
+    outline: 0x0b0f20, frame: 0x46507a, frameDark: 0x2a3050, stud: 0x5a658f, fill: 0x141a2e, strip: 0x1b2240,
+    stripLine: 0x46507a, slot: 0x0b0f20, chosen: 0xe8b84e, dim: 0x1a2036, dimEdge: 0x2a3050, pressedFill: 0x24305a,
     studs: false, square: true, flatEdge: true,
-    // PRIMARY button (only THE main action of a screen: EXPEDITION, BEGIN DESCENT): salmon with near-white text.
-    button: 0xb85c48, buttonDark: 0x8a4234, buttonLight: 0xe08a72, buttonText: '#fff0e8', title: '#f08a6a',
-    // SECONDARY buttons (every other button): maroon with pale pink text.
-    second: 0x6a2236, secondDark: 0x4a1626, secondLight: 0x8e3a52, secondText: '#f2dce2',
+    // PRIMARY button (only THE main action of a screen: EXPEDITION, BEGIN DESCENT): flat crimson, light edge, cream text.
+    button: 0xa32e2e, buttonEdge: 0xd2606a, buttonDark: 0x7a2222, buttonLight: 0xd2606a, buttonText: '#ffe9c8', title: '#f4e6c4',
+    // SECONDARY buttons (every other button): a lit navy box with the grey-blue line, cream text.
+    second: 0x24305a, secondEdge: 0x46507a, secondDark: 0x1b2240, secondLight: 0x5a658f, secondText: '#f4e6c4',
     // Quiet tiles + boxes (squad hero tiles, hero card boxes, name plates, header boxes): fill, edge, locked edge, a
-    // picked tile's edge, the card's body text. BAND = the band round BEGIN DESCENT (only drawn when square is false).
-    tileFill: 0x14132a, tileEdge: 0x34324e, tileLocked: 0x262434, picked: 0xe08a72, body: '#cac6dc',
-    band: 0x8c88b6, bandLight: 0xbab6dc, bandDark: 0x4a4670, bandP: 0x747098, bandLightP: 0x8c88b6, bandDarkP: 0x36345a,
+    // picked tile's edge + fill, the card's body text. off* = a locked / switched-off box (menu pages).
+    tileFill: 0x1e2746, tileEdge: 0x46507a, tileLocked: 0x2a3050, picked: 0xe8b84e, pickedFill: 0x3d4f8a, body: '#cfd3e6',
+    offFill: 0x12162a, offEdge: 0x2a3050,
+    band: 0x46507a, bandLight: 0x5a658f, bandDark: 0x2a3050, bandP: 0x46507a, bandLightP: 0x5a658f, bandDarkP: 0x2a3050,
   },
+  // EIGHT-SIDED badges and tiles (uiKit drawOct): how far the corners are cut (px, in 2px steps) and the line's width.
+  oct: { cut: 0, line: 2 }, // cut 0 = square corners (user, session 70: camp + squad had cut corners, the rest of the game square: all square now)
   // How a menu page (Glossary, Heroes, Leaders, Shop, Settings, Profile) comes and goes (uiKit pageEnter / pageLeave):
   // it slides in over the screen behind and back out the same side, motion.normal both ways (user, session 41: 'slides
   // from the side instead of appearing', then 'variationize, not all from one side'). from = the side each page comes
@@ -83,7 +89,12 @@ export const UI = {
   // BUTTON PRESS (uiKit pressable / drawButton pressed, user session 47: 'look like it's being pushed'): while held,
   // the button face sinks in (dark inset band on top, no shine) and the label drops sinkPx; the action runs on
   // RELEASE, after the press has shown for at least holdMs (a very quick tap still shows the push).
-  press: { sinkPx: 2, holdMs: 90, shade: 0x000000, shadeAlpha: 0.35 },
+  press: { sinkPx: 2, holdMs: 90, shade: 0x000000, shadeAlpha: 0.35, textAlpha: 0.7 },
+  // (textAlpha = how much a pressed button's own words / icon fade, so they darken with the face: user, session 70)
+  // BEVEL (user's pick A, session 70: 'buttons and boxes need a tactile feel'): every box and button is a raised tile:
+  // a dark outline, then a light edge on its top and left and a dark edge on its bottom and right (px wide), mixed
+  // from its own face colour (hi towards hiTint, lo towards black). Pressed = the two edges swap (pushed in).
+  bevel: { px: 2, outline: 0x0b0f20, hiTint: 0xaebcff, hi: 0.22, lo: 0.45 },
   // (shade = the dark cover any onPress() button gets while held, session 49: 'every button responsive on the clicks')
   // FLAT BUTTON (uiKit drawFlatButton; the camp's look, session 44 'cleaner and sleeker', shared with the squad screen
   // session 47): gold line px, darker foot px, the gold band px of a banded main button (EXPEDITION, BEGIN DESCENT).

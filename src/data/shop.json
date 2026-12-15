@@ -24,7 +24,7 @@
   "layout": {
     "side": 24,
     "pad": 16,
-    "back": { "x": 24, "y": 16, "w": 96, "h": 44 },
+    "back": { "x": 24, "y": 16, "w": 76, "h": 44 },
     "balance": { "w": 150, "h": 44 },
     "tabs": { "y": 76, "h": 44, "gap": 12 },
     "merchant": { "y": 136, "h": 148 },
@@ -32,7 +32,7 @@
     "dealRows": { "y": 348, "h": 140, "gap": 12, "tileW": 140 },
     "grid": { "y": 136, "cols": 3, "h": 212, "gap": 10, "tileH": 120 },
     "tryOn": { "y": 76, "h": 420, "scale": 7 },
-    "packs": { "y": 136, "h": 100, "gap": 12 },
+    "packs": { "y": 136, "h": 124, "gap": 24 },
     "gem": "0x6ec8ff",
     "gemDark": "0x2a78c8",
     "red": "0xc8323a",

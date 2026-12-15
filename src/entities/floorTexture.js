@@ -18,7 +18,8 @@ export function floorArtAt(pixel) {
 
 export function floorTextureKey(scene, tint, variant, wallH, pixel = floorArt.pixel) {
   const art = floorArtAt(pixel);
-  const key = `floorArt-${tint}-${variant}${pixel === floorArt.pixel ? '' : `-x${pixel}`}`;
+  // (a wall other than the usual 200px, e.g. the squad screen's taller one, gets its own texture)
+  const key = `floorArt-${tint}-${variant}${pixel === floorArt.pixel ? '' : `-x${pixel}`}${wallH === 200 ? '' : `-w${wallH}`}`;
   if (scene.textures.exists(key)) return key;
   const width = Math.ceil(GAME_WIDTH / pixel);
   const height = Math.ceil(GAME_HEIGHT / pixel);

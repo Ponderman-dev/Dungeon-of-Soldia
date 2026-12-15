@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
-import { drawWindow, uiText, comingSoonWindow, drawButton, buttonTextColor, pageEnter, pageLeave, markBar, pageBackdrop } from '../entities/uiKit.js';
+import { drawWindow, uiText, comingSoonWindow, drawButton, buttonTextColor, pageEnter, pageLeave, markBar, pageBackdrop, backBox, titleX, drawBox, hexNum } from '../entities/uiKit.js';
 import defs from '../data/settings.json';
 import { version } from '../../package.json'; // (the version only: the whole file was packed into the game)
 import { loadProgress, saveProgress, deleteProgress } from '../systems/progress.js';
@@ -35,22 +35,22 @@ export default class SettingsScene extends Phaser.Scene {
     this.progress = loadProgress();
     pageBackdrop(this, Number(L.bg)).setInteractive(); // blocks taps below
     const B = L.back, n0 = this.children.list.length;
-    this.button(B.x, B.y, B.w, B.h, L.backLabels[this.from] || L.backLabels.Base, { look: 'solid', onTap: () => this.close() });
+    backBox(this, B, L.backLabels[this.from] || L.backLabels.Base, () => { if (!this.modal) this.close(); }); // menu look 2: a flat back box, the plain big title beside it
     markBar(this.children.list.slice(n0)); // the page's top bar (uiKit)
-    uiText(this, GAME_WIDTH / 2, L.titleY, 'SETTINGS', 'big').setOrigin(0.5, 0);
+    uiText(this, titleX(B, GAME_WIDTH), L.titleY, 'SETTINGS', 'big').setOrigin(0.5, 0);
     uiText(this, GAME_WIDTH / 2, L.versionY, `v${version}`, 'small', UI.dim).setOrigin(0.5);
     this.page = null;
     this.showTab(lastTab);
     pageEnter(this); // the page slides in from the side (uiKit)
   }
 
-  // A window button: `look` = 'plain' (white), 'gold' (gold line), 'filled' (gold, black text), 'dim', 'red'.
-  // Added to `into` (a container) when given. Returns the tap zone.
+  // A flat box button (menu look 2). `look`: 'plain' / 'solid' = a lit box, cream text; 'gold' / 'filled' = the SELECTED
+  // one (gold line, lit, gold text: the open tab, the chosen option); 'dim' = not selected (plain box, dim text);
+  // 'red' = a plain box with red text. Added to `into` (a container) when given. Returns the tap zone.
   button(x, y, w, h, label, { look = 'plain', size = 'normal', onTap = null, into = null } = {}) {
-    const line = { plain: UI.line, gold: gold(), filled: gold(), dim: DIM, red: RED, solid: UI.line }[look];
-    const solid = look === 'filled' || look === 'solid'; // a solid button (the framed theme's gold / crimson button)
-    const ink = solid ? buttonTextColor() : { plain: UI.text, gold: UI.gold, dim: DIM_TEXT, red: UI.red }[look];
-    const g = solid ? drawButton(this.add.graphics(), x, y, w, h) : drawWindow(this.add.graphics(), x, y, w, h, { line });
+    const sel = look === 'gold' || look === 'filled';
+    const ink = { plain: UI.text, solid: UI.text, gold: UI.gold, filled: UI.gold, dim: UI.dim, red: UI.red }[look];
+    const g = drawBox(this.add.graphics(), x, y, w, h, sel ? { sel: true } : look === 'dim' || look === 'red' ? {} : { pressed: false, fill: UI.goldTheme.pressedFill });
     const t = uiText(this, x + w / 2, y + h / 2, label, size, ink).setOrigin(0.5);
     const zone = this.add.zone(x, y, w, h).setOrigin(0).setInteractive({ useHandCursor: true });
     if (onTap) zone.onPress(() => { if (!this.modal) onTap(); });
@@ -88,7 +88,7 @@ export default class SettingsScene extends Phaser.Scene {
       this.button(x, y, W, L.plainH, c.label, { look: 'red', into: page, onTap: () => this.confirmDelete(c) });
       return y + L.plainH;
     }
-    page.add(drawWindow(this.add.graphics(), x, y, W, L.cardH));
+    page.add(drawBox(this.add.graphics(), x, y, W, L.cardH, { lit: true }));
     page.add(uiText(this, x + P, y + L.nameY, c.name, 'normal', UI.gold).setOrigin(0, 0));
     page.add(uiText(this, x + P, y + L.hintY, c.hint, 'small', UI.dim).setOrigin(0, 0));
     const ry = y + L.rowY, h = L.rowH;
@@ -102,7 +102,7 @@ export default class SettingsScene extends Phaser.Scene {
       const left = x + P + h + 8 + L.rowGap, room = inner - (h + 8 + L.rowGap) * 2;
       const cw = Math.floor((room - L.barGap * (c.max - 1)) / c.max), x0 = left + Math.floor((room - (cw * c.max + L.barGap * (c.max - 1))) / 2);
       const g = this.add.graphics();
-      for (let i = 0; i < c.max; i++) g.fillStyle(i < v ? gold() : 0x26262f, 1).fillRect(x0 + i * (cw + L.barGap), ry + (h - L.barCellH) / 2, cw, L.barCellH);
+      for (let i = 0; i < c.max; i++) g.fillStyle(i < v ? gold() : UI.goldTheme.slot, 1).fillRect(x0 + i * (cw + L.barGap), ry + (h - L.barCellH) / 2, cw, L.barCellH);
       page.add(g);
     } else if (c.type === 'choice') {
       const n = c.options.length, w = (inner - L.rowGap * (n - 1)) / n;
@@ -143,7 +143,7 @@ export default class SettingsScene extends Phaser.Scene {
     const w = GAME_WIDTH - L.side * 2, h = 200, x = L.side, y = (GAME_HEIGHT - h) / 2;
     const box = (this.modal = this.add.container(0, 0).setDepth(DEPTH.modal));
     box.add(this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.7).setOrigin(0).setInteractive());
-    box.add(drawWindow(this.add.graphics(), x, y, w, h, { line: RED }));
+    box.add(drawBox(this.add.graphics(), x, y, w, h, { lit: true }));
     box.add(uiText(this, GAME_WIDTH / 2, y + 20, c.label, 'normal', UI.red).setOrigin(0.5, 0));
     box.add(uiText(this, GAME_WIDTH / 2, y + 56, c.confirm, 'small', UI.text, { align: 'center', wordWrap: { width: w - L.pad * 2 }, lineSpacing: 8 }).setOrigin(0.5, 0));
     const bw = (w - L.pad * 2 - L.rowGap) / 2, by = y + h - L.pad - L.plainH;
@@ -158,7 +158,7 @@ export default class SettingsScene extends Phaser.Scene {
     };
     for (const [i, label, look, fn] of [[0, c.no, 'plain', keep], [1, c.yes, 'red', wipe]]) {
       const bx = x + L.pad + i * (bw + L.rowGap);
-      box.add(drawWindow(this.add.graphics(), bx, by, bw, L.plainH, { line: look === 'red' ? RED : UI.line }));
+      box.add(drawBox(this.add.graphics(), bx, by, bw, L.plainH));
       box.add(uiText(this, bx + bw / 2, by + L.plainH / 2, label, 'normal', look === 'red' ? UI.red : UI.text).setOrigin(0.5));
       box.add(this.add.zone(bx, by, bw, L.plainH).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(fn));
     }

@@ -1,0 +1,6 @@
+
+/* ==== ROUND 5: navy + gold only, no joining line; cr = crimson main button (make-ui-looks4.py) ==== */
+.nd .dots { display: none; }
+.L1.cr .main { background: linear-gradient(#e8b84e 0 calc(100% - 10px), #8a651c 0); color: #ffe9c8; } .L1.cr .main::before { background: #a32e2e; }
+.L1.cr .main b { text-shadow: 0 2px 0 #4a1010; } .L1.cr .glint { background: rgba(255, 220, 200, .3); }
+.L2.vD.cr .blk.red { --c: #a32e2e; outline-color: #e8b84e; color: #ffe9c8; box-shadow: 0 5px 0 #8a651c; } .L2.vD.cr .blk.red b { text-shadow: 0 2px 0 #4a1010; }

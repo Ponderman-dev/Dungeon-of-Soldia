@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
-import { drawWindow, uiText, comingSoonWindow, drawButton, buttonTextColor, pageEnter, pageLeave, markBar, pageBackdrop } from '../entities/uiKit.js';
+import { drawWindow, uiText, comingSoonWindow, drawButton, buttonTextColor, pageEnter, pageLeave, markBar, pageBackdrop, backBox } from '../entities/uiKit.js';
 import Character from '../entities/Character.js';
 import { floorCrop } from '../entities/floorTexture.js';
 import { bareIconKey } from '../entities/itemIconTexture.js';
@@ -86,7 +86,7 @@ export default class ProfileScene extends Phaser.Scene {
 
   top(page, back, name, onBack) {
     const B = L.back, n0 = page.list.length;
-    this.button(page, B.x, B.y, B.w, B.h, back, () => { sfx.play('tap'); onBack(); }, 'solid');
+    page.add(backBox(this, B, back, () => { if (this.modal) return; sfx.play('tap'); onBack(); })); // menu look 2: a flat box, small text
     markBar(page.list.slice(n0)); // the page's top bar (uiKit)
     this.text(page, GAME_WIDTH / 2, L.titleY, name, 'big').setOrigin(0.5, 0);
   }
@@ -145,8 +145,8 @@ export default class ProfileScene extends Phaser.Scene {
     boxes.forEach(([label, v], i) => {
       const bx = x + (i % 2) * (w + S.gap), by = S.y + Math.floor(i / 2) * (S.h + S.gap);
       page.add(drawWindow(this.add.graphics(), bx, by, w, S.h));
-      this.text(page, bx + L.pad, by + 14, label, 'small', UI.dim);
-      this.text(page, bx + L.pad, by + 30, v, 'normal');
+      this.text(page, bx + L.pad, by + S.h / 2 - 20, label, 'small', UI.dim); // the pair sits in the middle of its box
+      this.text(page, bx + L.pad, by + S.h / 2 - 2, v, 'normal');
     });
   }
 

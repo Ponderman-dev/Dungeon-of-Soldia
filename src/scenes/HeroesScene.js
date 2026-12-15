@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, UI } from '../config.js';
-import { drawWindow, uiText, comingSoonWindow, drawButton, buttonTextColor, pageEnter, pageLeave, markBar, pageBackdrop } from '../entities/uiKit.js';
+import { drawWindow, uiText, comingSoonWindow, drawButton, buttonTextColor, pageEnter, pageLeave, markBar, pageBackdrop, backBox, titleX, drawBox, hexNum } from '../entities/uiKit.js';
 import Character from '../entities/Character.js';
 import { floorCrop } from '../entities/floorTexture.js';
 import D from '../data/heroPage.json';
@@ -69,11 +69,12 @@ export default class HeroesScene extends Phaser.Scene {
     return t;
   }
 
+  // The top row (menu look 2): the flat back box, the plain big title beside it.
   top(page, back, title, onBack) {
     const B = L.back, n0 = page.list.length;
-    this.button(page, B.x, B.y, B.w, B.h, back, () => { sfx.play('tap'); onBack(); }, 'solid');
+    page.add(backBox(this, B, back, () => { if (this.modal) return; sfx.play('tap'); onBack(); }));
     markBar(page.list.slice(n0)); // the page's top bar (uiKit)
-    if (title) this.text(page, GAME_WIDTH / 2, L.titleY, title, 'big').setOrigin(0.5, 0);
+    if (title) this.text(page, titleX(B, GAME_WIDTH), L.titleY, title, 'big').setOrigin(0.5, 0);
   }
 
   hero(page, def, x, feet, scale, shadow = false, look = null) {
@@ -94,19 +95,18 @@ export default class HeroesScene extends Phaser.Scene {
     this.top(page, this.from === 'Base' ? '< CAMP' : '< BACK', 'HEROES', () => this.close());
     heroes.forEach((def, i) => {
       const cx = x + (i % 2) * (w + Li.gap), cy = Li.y + Math.floor(i / 2) * (Li.h + Li.gap), open = this.isOpen(def.id);
-      page.add(drawWindow(this.add.graphics(), cx, cy, w, Li.h, { line: open ? UI.line : DIM }));
+      page.add(drawBox(this.add.graphics(), cx, cy, w, Li.h, open ? { lit: true } : { off: true }));
       if (open) {
-        this.hero(page, def, cx + w / 2, cy + Li.h - 40, Li.heroScale);
-        this.text(page, cx + w / 2, cy + Li.h - 22, D.shortNames[def.id] || def.name.toUpperCase(), 'normal').setOrigin(0.5);
+        this.hero(page, def, cx + w / 2, cy + Li.h - 34, Li.heroScale);
+        this.text(page, cx + w / 2, cy + Li.h - 18, D.shortNames[def.id] || def.name.toUpperCase(), 'normal').setOrigin(0.5);
       } else {
-        // Locked: name dim on top, the shadow on the left, the goal and how far along on the right.
-        const req = unlocks.requirements[def.id], p = requirementProgress(req, this.progress);
-        this.text(page, cx + w / 2, cy + 18, D.shortNames[def.id] || def.name.toUpperCase(), 'normal', UI.dim).setOrigin(0.5);
-        this.hero(page, def, cx + 34, cy + Li.h - 14, 2, true);
-        const gx = cx + 66, gw = w - 66 - L.pad;
-        this.text(page, gx, cy + 44, D.shortGoals[req.type].replace('{value}', req.value), 'small', UI.text, { wordWrap: { width: gw } });
-        page.add(this.add.graphics().fillStyle(0x26262f, 1).fillRect(gx, cy + 70, gw, Li.barH).fillStyle(gold(), 1).fillRect(gx, cy + 70, Math.round((gw * Math.min(p.have, p.need)) / p.need), Li.barH));
-        this.text(page, gx, cy + 84, `${Math.min(p.have, p.need)}/${p.need}`, 'small', UI.gold);
+        // Locked (look 2: quiet, no gold): the name dim on top, the goal, a thin progress bar, how far along.
+        const req = unlocks.requirements[def.id], p = requirementProgress(req, this.progress), T = UI.goldTheme;
+        const mx = cx + w / 2, bw = Li.barW, bx = Math.round(mx - bw / 2);
+        this.text(page, mx, cy + 24, D.shortNames[def.id] || def.name.toUpperCase(), 'normal', UI.dim).setOrigin(0.5);
+        this.text(page, mx, cy + 54, D.shortGoals[req.type].replace('{value}', req.value), 'small').setOrigin(0.5);
+        page.add(this.add.graphics().fillStyle(T.slot, 1).fillRect(bx, cy + 70, bw, Li.barH).fillStyle(hexNum(UI.dim), 1).fillRect(bx, cy + 70, Math.round((bw * Math.min(p.have, p.need)) / p.need), Li.barH));
+        this.text(page, mx, cy + 88, `${Math.min(p.have, p.need)}/${p.need}`, 'small', UI.dim).setOrigin(0.5);
       }
       page.add(this.add.zone(cx, cy, w, Li.h).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(() => {
         if (this.modal) return;

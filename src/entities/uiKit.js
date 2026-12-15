@@ -179,24 +179,69 @@ function squareWindow(g, x, y, w, h, { fill, line, alpha, quiet }) {
   const T = UI.goldTheme;
   if (quiet && line === UI.line) {
     const body = fill === UI.window ? T.tileFill : fill === UI.pressed ? T.pressedFill : fill;
-    g.fillStyle(0x000000, alpha).fillRect(x - 2, y - 2, w + 4, h + 4).fillStyle(T.tileEdge, alpha).fillRect(x, y, w, h);
-    g.fillStyle(body, alpha).fillRect(x + 2, y + 2, w - 4, h - 4);
+    g.fillStyle(T.frame, alpha).fillRect(x, y, w, h).fillStyle(body === T.tileFill ? T.fill : body, alpha).fillRect(x + 2, y + 2, w - 4, h - 4);
     return g;
   }
   const frame = line === UI.line ? T.frame : line === 0x8a8a9a || line === 0x55556a ? T.dim : T.chosen;
   const body = fill === UI.window ? T.fill : fill === UI.pressed ? T.pressedFill : fill;
-  g.fillStyle(frame, alpha).fillRect(x, y, w, h);
-  g.fillStyle(body, alpha).fillRect(x + 2, y + 2, w - 4, h - 4);
+  return bevelRect(g, x, y, w, h, frame === T.frame ? UI.bevel.outline : frame, body, { alpha });
+}
+// A RAISED TILE (UI.bevel, the user's pick A): edge colour round it, a light top + left edge, a dark bottom + right
+// edge, the face. pressed = the edges swap. Too small for edges (under 12px) = a plain lined box.
+export function bevelRect(g, x, y, w, h, edge, face, { pressed = false, alpha = 1 } = {}) {
+  const B = UI.bevel, p = B.px;
+  g.fillStyle(edge, alpha).fillRect(x, y, w, h);
+  if (w < 12 || h < 12) { g.fillStyle(face, alpha).fillRect(x + 2, y + 2, w - 4, h - 4); return g; }
+  let hi = mixColor(face, B.hiTint, B.hi), lo = mixColor(face, 0x000000, B.lo);
+  if (pressed) [hi, lo] = [lo, mixColor(face, B.hiTint, B.hi / 2)];
+  g.fillStyle(lo, alpha).fillRect(x + 2, y + 2, w - 4, h - 4);
+  g.fillStyle(hi, alpha).fillRect(x + 2, y + 2, w - 4 - p, h - 4 - p);
+  g.fillStyle(face, alpha).fillRect(x + 2 + p, y + 2 + p, w - 4 - 2 * p, h - 4 - 2 * p);
   return g;
 }
-// SQUARE buttons (the Dusk look, user: 'buttons are only one colour, no bevels and bands and gold'): one flat block of
-// colour, square corners; pressed = 45% darker, clearly visible (the label still drops); disabled = the dim colour.
-export function squareButton(g, x, y, w, h, { pressed = false, enabled = true, primary = false } = {}) {
+// BUTTONS (the navy look, session 70): a raised tile (bevelRect; never a darker band / lip under a button, user).
+// primary = the crimson main button, others a lit navy box. pressed = a shade darker with its edges swapped (its
+// label drops and darkens); disabled = dim and flat. oct = eight-sided (the big main buttons).
+export function squareButton(g, x, y, w, h, { pressed = false, enabled = true, primary = false, oct = false } = {}) {
   const T = UI.goldTheme;
-  const c = !enabled ? T.dim : pressed ? mixColor(primary ? T.button : T.second, 0x000000, 0.45) : primary ? T.button : T.second;
-  g.fillStyle(c, 1).fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  let [fill, edge] = !enabled ? [T.dim, T.dimEdge] : primary ? [T.button, T.buttonEdge] : [T.second, T.secondEdge];
+  if (pressed && enabled) { fill = mixColor(fill, 0x000000, 0.3); edge = mixColor(edge, 0x000000, 0.3); }
+  x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+  if (oct) return drawOct(g, x, y, w, h, edge, fill, { pressed, flat: !enabled });
+  if (!enabled) { g.fillStyle(edge, 1).fillRect(x, y, w, h).fillStyle(fill, 1).fillRect(x + 2, y + 2, w - 4, h - 4); return g; }
+  return bevelRect(g, x, y, w, h, UI.bevel.outline, fill, { pressed });
+}
+// AN EIGHT-SIDED block (badges, hero tiles, the main buttons): the corners cut in 2px steps (UI.oct.cut), a line in
+// `edge` round a flat `fill`. Returns g.
+export function drawOct(g, x, y, w, h, edge, fill, { cut = UI.oct.cut, line = UI.oct.line, alpha = 1, flat = false, pressed = false } = {}) {
+  const shape = (X, Y, W, H, c, col) => {
+    g.fillStyle(col, alpha).fillRect(X, Y + c, W, H - 2 * c);
+    for (let i = 0; i < c; i += 2) g.fillRect(X + c - i, Y + i, W - 2 * (c - i), 2).fillRect(X + c - i, Y + H - i - 2, W - 2 * (c - i), 2);
+  };
+  shape(x, y, w, h, cut, edge);
+  if (fill == null) return g;
+  // the face is a raised tile too (UI.bevel): light top + left, dark bottom + right; flat = none; pressed = swapped
+  const X = x + line, Y = y + line, W = w - 2 * line, H = h - 2 * line, c = Math.max(0, cut - 2), B = UI.bevel, p = B.px;
+  if (flat || W < 20 || H < 20) { shape(X, Y, W, H, c, fill); return g; }
+  let hi = mixColor(fill, B.hiTint, B.hi), lo = mixColor(fill, 0x000000, B.lo);
+  if (pressed) [hi, lo] = [lo, mixColor(fill, B.hiTint, B.hi / 2)];
+  shape(X, Y, W, H, c, lo);
+  shape(X, Y, W - p, H - p, c, hi);
+  shape(X + p, Y + p, W - 2 * p, H - 2 * p, Math.max(0, c - 2), fill);
   return g;
 }
+// A PLAIN BOX: a thin line round a flat fill (the navy look's panels, rows and small buttons). lit = a lighter fill;
+// sel = the SELECTED one (gold line, lit fill); off = locked / switched off (darker, dim line). Returns g.
+export function drawBox(g, x, y, w, h, { lit = false, sel = false, off = false, pressed = false, fill = null, line = null } = {}) {
+  const T = UI.goldTheme;
+  let f = fill ?? (off ? T.offFill : sel || pressed ? T.pressedFill : lit ? T.strip : T.fill);
+  const l = line ?? (off ? T.offEdge : sel ? T.chosen : T.frame);
+  if (pressed) f = mixColor(f, 0x000000, 0.25);
+  x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+  if (off) { g.fillStyle(l, 1).fillRect(x, y, w, h).fillStyle(f, 1).fillRect(x + 2, y + 2, w - 4, h - 4); return g; } // disabled: flat
+  return bevelRect(g, x, y, w, h, l === T.frame ? UI.bevel.outline : l, f, { pressed });
+}
+export const hexNum = (css) => Number('0x' + css.slice(1)); // '#f4e6c4' -> 0xf4e6c4 (for Graphics)
 
 // RARITY CARD FRAME (user, session 41: 'item boxes in their own rarity colour, a better border, legendary a bit
 // shiny'): a dark outline, a 2px frame in the rarity's edge colour, a 1px light inner line (hi), a dark rarity-tinted
@@ -205,9 +250,8 @@ export function squareButton(g, x, y, w, h, { pressed = false, enabled = true, p
 export function drawRarityFrame(g, x, y, w, h, R, { lit = false } = {}) {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
   const F = R.frame, num = (c) => Number(c);
-  if (UI.goldTheme.square) { // the Dusk look: square, a line in the rarity colour (rarities.json frame.line px: epic + legendary thicker), flat body, no studs
-    const L = F.line || 2;
-    g.fillStyle(num(lit ? F.hi : F.edge), 1).fillRect(x, y, w, h).fillStyle(num(F.fill), 1).fillRect(x + L, y + L, w - 2 * L, h - 2 * L);
+  if (UI.goldTheme.square) { // the navy look: a thin line in the rarity colour round a navy box (lit = the tapped card)
+    g.fillStyle(num(lit ? F.hi : F.edge), 1).fillRect(x, y, w, h).fillStyle(lit ? UI.goldTheme.pressedFill : UI.goldTheme.fill, 1).fillRect(x + 2, y + 2, w - 4, h - 4);
     return g;
   }
   const block = (i, c, t = 0) => {
@@ -223,6 +267,14 @@ export function drawRarityFrame(g, x, y, w, h, R, { lit = false } = {}) {
   const stud = num(F.stud || F.hi);
   g.fillStyle(stud, 1);
   for (const [cx, cy] of [[x + 2, y + 2], [x + w - 6, y + 2], [x + 2, y + h - 6], [x + w - 6, y + h - 6]]) g.fillRect(cx, cy, 4, 4);
+  return g;
+}
+
+// A REWARD CARD (session 70, mock-up make-ui-reward.py): drawRarityFrame + a solid band in the rarity's band colour
+// across its top, bandH tall (the item's name and rarity word go on it). Returns g.
+export function drawBandCard(g, x, y, w, h, R, bandH, { lit = false } = {}) {
+  drawRarityFrame(g, x, y, w, h, R, { lit });
+  g.fillStyle(Number(R.frame.band || R.frame.edge), 1).fillRect(Math.round(x) + 2, Math.round(y) + 2, Math.round(w) - 4, bandH - 2);
   return g;
 }
 
@@ -305,9 +357,10 @@ export function drawButton(g, x, y, w, h, { pressed = false, enabled = true, pri
 export function pressDown({ redraw, sink = [] }) {
   const s = UI.press.sinkPx;
   if (redraw) redraw(true);
-  sink.forEach((o) => { o.y += s; });
+  const was = sink.map((o) => o.alpha); // the words / icon darken with the pushed face (UI.press.textAlpha)
+  sink.forEach((o) => { o.y += s; if (o.setAlpha) o.setAlpha(o.alpha * UI.press.textAlpha); });
   let done = false;
-  return () => { if (done) return; done = true; sink.forEach((o) => { o.y -= s; }); if (redraw) redraw(false); };
+  return () => { if (done) return; done = true; sink.forEach((o, i) => { o.y -= s; if (o.setAlpha && o.scene) o.setAlpha(was[i]); }); if (redraw) redraw(false); };
 }
 
 // Makes a tap zone a PUSHABLE button: finger down = pressed look (pressDown), finger slides off = cancelled,
@@ -386,7 +439,7 @@ Phaser.GameObjects.Zone.prototype.onPress = function (fn, { instant = false, onD
 // foot (its label drops UI.press.sinkPx: pressable / pressDown). Returns g.
 export function drawFlatButton(g, x, y, w, h, { primary = false, bands = false, pressed = false, enabled = true } = {}) {
   const T = UI.goldTheme, F = UI.flat, L = F.line;
-  if (T.square) return squareButton(g, x, y, w, h, { pressed, enabled, primary });
+  if (T.square) return squareButton(g, x, y, w, h, { pressed, enabled, primary, oct: bands });
   const [body, dark, light] = !enabled ? [T.dim, T.dim, T.dim] : primary ? [T.button, T.buttonDark, T.buttonLight] : [T.second, T.secondDark, T.secondLight];
   g.fillStyle(T.outline, 1).fillRect(x - 2, y - 2, w + 4, h + 4).fillStyle(enabled ? T.frame : T.frameDark, 1).fillRect(x, y, w, h);
   if (pressed) {
@@ -399,7 +452,7 @@ export function drawFlatButton(g, x, y, w, h, { primary = false, bands = false, 
   if (bands) for (const by of [y, y + h - F.band]) g.fillStyle(enabled ? T.frame : T.frameDark, 1).fillRect(x, by, w, F.band).fillStyle(enabled ? T.stud : T.dim, 1).fillRect(x + 2, by + 2, w - 4, 2).fillStyle(T.frameDark, 1).fillRect(x + 2, by + F.band - 2, w - 4, 2);
   return g;
 }
-export const buttonTextColor = (enabled = true, pressed = false, primary = false) => (!enabled ? '#9a96a6' : primary ? UI.goldTheme.buttonText : UI.goldTheme.secondText);
+export const buttonTextColor = (enabled = true, pressed = false, primary = false) => (!enabled ? UI.dim : primary ? UI.goldTheme.buttonText : UI.goldTheme.secondText);
 // A MENU PAGE's background (Glossary, Heroes, Leaders, Settings, Shop, Profile, Game Over): a full-screen rectangle in
 // `bg` (UI.pageBg instead when set) + a dithered checker (UI.dither = [a, b, cellPx]).
 // Returns the rectangle (pages make it block taps).
@@ -427,6 +480,14 @@ export function backdropStrip(scene, h) {
   if (UI.dither) out.push(scene.add.tileSprite(0, 0, scene.scale.width, h, ditherKey(scene)).setOrigin(0));
   return out;
 }
+// A MENU PAGE's back box ('< CAMP' / '< BACK'; session 70, menu look 2): a plain flat box with small text, B = { x, y,
+// w, h }. Returns its parts [graphics, text, tap zone] (add them to the page, mark them with markBar).
+export function backBox(scene, B, label, onBack) {
+  return [drawBox(scene.add.graphics(), B.x, B.y, B.w, B.h), uiText(scene, B.x + B.w / 2, B.y + B.h / 2, label, 'small').setOrigin(0.5),
+    scene.add.zone(B.x - 4, B.y - 4, B.w + 8, B.h + 8).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(onBack)];
+}
+// Where a menu page's big title sits when it shares the back box's row (look 2): the middle of the room right of it.
+export const titleX = (B, W) => Math.round((B.x + B.w + 12 + W - B.x) / 2);
 // A title strip across the top of a panel h px tall, `i` px inside the panel's left/top edge.
 export function drawStrip(g, x, y, w, h) {
   const T = UI.goldTheme;
@@ -434,10 +495,10 @@ export function drawStrip(g, x, y, w, h) {
   g.fillStyle(T.stripLine, 1).fillRect(x, y + h, w, 2);
   return g;
 }
-// A gear (white, 28px across) centred on (m, n), for a Settings button. Returns g.
-export function drawGear(g, m, n) {
-  g.fillStyle(0xffffff, 1).fillRect(m - 9, n - 9, 18, 18).fillRect(m - 3, n - 14, 6, 28).fillRect(m - 14, n - 3, 28, 6);
-  g.fillStyle(0x000000, 1).fillRect(m - 3, n - 3, 6, 6);
+// A gear (28px across) centred on (m, n), for a Settings button. Returns g.
+export function drawGear(g, m, n, color = 0xffffff) {
+  g.fillStyle(color, 1).fillRect(m - 9, n - 9, 18, 18).fillRect(m - 3, n - 14, 6, 28).fillRect(m - 14, n - 3, 28, 6);
+  g.fillStyle(UI.goldTheme.tileFill, 1).fillRect(m - 3, n - 3, 6, 6);
   return g;
 }
 

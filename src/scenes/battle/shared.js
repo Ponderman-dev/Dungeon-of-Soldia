@@ -40,12 +40,19 @@ for (const [id, sk] of Object.entries(rawSkills)) {
 export const skillDefs = rawSkills;
 // A skill's per-wave look (combat.json skillFx.wave), by the wave's skill (a copy of the skill def, so by name).
 export const waveLook = (skill) => WAVE_BY_NAME[skill.name];
-export const SKILL_Y = 757; // centre of the skill squares
+export const SKILL_Y = 759; // centre of the skill buttons
 export const SKILL_W = 54; // finger size (session 44: the 40px squares were under the 44px rule)
-export const SKILL_H = 50;
+export const SKILL_H = 54;
+// THE SKILL BUTTON (session 70, the navy look; mock-up make-ui-fight3.py): an eight-sided button, a bright face faceH
+// tall on a raised side in the darker colour (config.js SKILL_COLORS). Tap = it pushes down pressPx for pressMs, nothing
+// else. Recharging = the face dimmed evenly (cover) + the seconds; ready again = a white flash and the icon pops (pop x
+// its size) for readyMs. Entrance (BattleScene.showSlots): the panel, then the buttons one by one (stepMs apart, rising
+// risePx), then the bars and names.
+export const SKILL_BTN = { cut: 6, faceH: 44, pressPx: 4, pressMs: 120, cover: 0x0d1226, coverAlpha: 0.7, readyMs: 420, pop: 1.3, panelMs: 200, stepMs: 60, risePx: 14, riseMs: 240 };
 // Under the two skill squares of each hero (session 44, user picked 'L': today's layout, bigger squares, health under
 // them): a thin health line as wide as both squares, a label row (passive icon, name, health number), one row of items.
-export const SLOT_HUD = { barY: 788, barW: 114, barH: 5, labelY: 806, itemsY: 831, itemsW: 108, hpGood: 0x5fe36a, hpLow: 0xffb14a, hpDanger: 0xf25a4a, lowAt: 0.5, dangerAt: 0.25, fallenAlpha: 0.35, nameMax: 7 };
+// panelY = the top of the plain navy panel all of it sits on (session 70).
+export const SLOT_HUD = { panelY: 724, barY: 791, barW: 114, barH: 6, labelY: 808, itemsY: 830, itemsW: 108, hpGood: 0x5fe36a, hpLow: 0xffb14a, hpDanger: 0xf25a4a, lowAt: 0.5, dangerAt: 0.25, fallenAlpha: 0.35, nameMax: 7 };
 
 // Depth order: floor < slots < hero < hero bars < popups < banner/HUD
 // How big one character pixel is on screen (bosses use finer pixels: `drawScale` in enemies.json).

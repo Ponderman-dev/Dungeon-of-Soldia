@@ -1,0 +1,31 @@
+
+/* ==== ROUND 4: mixes of look 1 (Gold Line) and look 2 (Colour Blocks) (make-ui-looks3.py) ==== */
+/* A: layout 1 + one colour per badge, red main */
+.L1.vA .bdg.c0::before, .L1.vA .tile.k0::before { background: #2f8fe0; } .L1.vA .bdg.c1::before, .L1.vA .tile.k1::before { background: #f09a1e; }
+.L1.vA .bdg.c2::before, .L1.vA .tile.k2::before { background: #3fae6a; } .L1.vA .bdg.c3::before { background: #8a5fd0; }
+.L1.vA .tile.k1::before { background: #8a5fd0; }
+.L1.vA .main { background: #ffb4a6; color: #fff; animation: l2breathe 1.1s ease-in-out infinite alternate; } .L1.vA .main::before { background: #e5503c; }
+.L1.vA .main b { text-shadow: 0 2px 0 #7c2318; } .L1.vA .main:active { animation: none; } .L1.vA .glint { background: rgba(255, 255, 255, .35); }
+/* B: layout 1, gold only, raised buttons with a lip */
+.L1.vB .bdg, .L1.vB .tile.on { background: linear-gradient(#e8b84e 0 calc(100% - 8px), #8a651c 0); } .L1.vB .bdg::before, .L1.vB .tile.on::before { inset: 2px 2px 8px; }
+.L1.vB .bdg .ic { margin-top: -3px; } .L1.vB .tile.on .hd { top: -3px; }
+.L1.vB .bdg { animation: vBbob 2.4s ease-in-out infinite; } .L1.vB .bdg.c1 { animation-delay: .15s; } .L1.vB .bdg.c2 { animation-delay: .3s; } .L1.vB .bdg.c3 { animation-delay: .45s; }
+@keyframes vBbob { 0%, 30%, 100% { transform: none; } 15% { transform: translateY(-4px); } }
+.L1.vB .main { background: linear-gradient(#fbe6a2 0 calc(100% - 10px), #8a651c 0); animation: l2breathe 1.1s ease-in-out infinite alternate; } .L1.vB .main::before { inset: 2px 2px 12px; }
+.L1.vB .main b { margin-top: -5px; } .L1.vB .main:active, .L1.vB .bdg:active { animation: none; transform: translateY(5px); }
+/* C: layout 2 + colours, on navy panels with a gold line */
+.L2.vC .dash { background: #1a2140; border: 2px solid #d9a441; box-shadow: 0 5px 0 #080b16; } .L2.vC .box { background: #0b0f20; }
+.L2.vC .org-t, .L2.vC em { color: #f2c860; } .L2.vC .dm2 { color: #8f97b3; } .L2.vC .tile { background: #0b0f20; box-shadow: 0 5px 0 #05070e; } .L2.vC .q { color: #4a5374; }
+.L2.vC .tile.k0 { background: #2f8fe0; box-shadow: 0 5px 0 #1c5c98; } .L2.vC .tile.k1 { background: #8a5fd0; box-shadow: 0 5px 0 #573a8e; } .L2.vC .tile.k2 { background: #3fae6a; box-shadow: 0 5px 0 #257245; }
+.L2.vC .tile.on .ck { border-color: #0b0f20; background: #f2c860; }
+/* D: layout 2, square, navy + gold only */
+.L2.vD { --ease: ease-out; --gh: #1e2746; }
+.L2.vD .dash { background: #141a2e; border: 2px solid #d9a441; border-radius: 0; box-shadow: none; } .L2.vD .box { background: #0b0f20; border-radius: 0; }
+.L2.vD .blk { border-radius: 0; --c: #1e2746; --lip: #0b0f20; outline: 2px solid #d9a441; outline-offset: -2px; box-shadow: 0 5px 0 #8a651c; }
+.L2.vD .blk:active { box-shadow: 0 0 0 #8a651c; }
+.L2.vD .blk.red { --c: #e8b84e; outline-color: #fbe6a2; color: #141a2e; } .L2.vD .blk.red b { text-shadow: none; }
+.L2.vD .org-t, .L2.vD .blu-t, .L2.vD em { color: #f2c860; } .L2.vD .dm2 { color: #8f97b3; } .L2.vD .wob { animation: none; }
+.L2.vD .nm2 { border-radius: 0; box-shadow: none; }
+.L2.vD .tile, .L2.vD .tile.k0, .L2.vD .tile.k1, .L2.vD .tile.k2 { background: #0b0f20; border-radius: 0; box-shadow: none; outline: 2px solid #4a5374; outline-offset: -2px; }
+.L2.vD .tile.on { background: #2c3a66; outline-color: #e8b84e; box-shadow: 0 5px 0 #8a651c; } .L2.vD .q { color: #4a5374; }
+.L2.vD .tile.on .ck { border-radius: 0; background: #e8b84e; border: 2px solid #141a2e; width: 12px; height: 12px; }

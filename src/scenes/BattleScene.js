@@ -26,7 +26,7 @@ import { enemySpots } from '../systems/formation.js';
 import { pickSquad } from '../systems/party.js';
 import { newRunStats } from '../systems/runStats.js';
 import { newSeenBuffer } from '../systems/glossary.js';
-import { DUNGEON_ID, ENEMY_Y, BAR_WIDTH, WALL_H, DOOR_X, T, M, itemDefs, skillDefs, BANNER_Y, charScale, DEPTH, SLOT_HUD } from './battle/shared.js';
+import { DUNGEON_ID, ENEMY_Y, BAR_WIDTH, WALL_H, DOOR_X, T, M, itemDefs, skillDefs, BANNER_Y, charScale, DEPTH, SLOT_HUD, SKILL_BTN } from './battle/shared.js';
 import { roomMethods } from './roomMethods.js';
 import { hudMethods } from './battle/hud.js';
 import { ordersMethods } from './battle/orders.js';
@@ -119,9 +119,8 @@ export default class BattleScene extends Phaser.Scene {
     }
 
     this.drawHeroSlots();
-    // The floor counter: a small black window in the top-left corner (the interface look, entities/uiKit.js).
-    this.floorBox = drawWindow(this.add.graphics().setDepth(DEPTH.hud), 8, 8, 160, 32, { quiet: true });
-    this.floorText = uiText(this, 20, 25, '', 'normal')
+    // The floor counter: plain text in the top-left corner (session 70: no box).
+    this.floorText = uiText(this, 14, 30, '', 'normal', UI.text, { stroke: '#0b0f20', strokeThickness: 4 })
       .setOrigin(0, 0.5)
       .setDepth(DEPTH.hud);
     this.drawControls(); // pause + battle speed, top right
@@ -160,19 +159,22 @@ export default class BattleScene extends Phaser.Scene {
     if (demo) this.floor = demoSquad.floor;
     if (jump) this.floor = jump.floor;
     this.layer = this.buildFloor(this.floor, 0);
-    this.floorText.setText(`Floor ${this.floor}`);
+    this.floorText.setText(`FLOOR ${this.floor}`);
     this.beginFloor(); // a fight, or a special room (roomMethods.js)
   }
 
-  // The name labels under the heroes are hidden while the floor changes.
+  // The fight HUD's bottom part is hidden while the floor changes. COMING IN (session 70, user: 'a panel comes in
+  // BEFORE what sits on it'): the panel rises first, then the six skill buttons one by one from the left, then the
+  // health lines, names and items (shared.js SKILL_BTN).
   showSlots(show, duration = 250) {
+    // A plain quick fade, all together (user, session 70: the one-by-one rise every floor got tiring).
     for (const h of this.state.heroes) {
       const v = this.views.get(h.uid);
-      // A fallen hero's labels stay dim and have no skill squares.
+      // A fallen hero's labels stay dim and have no skill buttons.
       this.tweens.add({ targets: v.dots, alpha: show ? (h.alive ? 1 : 0.3) : 0, duration }); // the item icons under the skills
-      const buttons = [...v.skillButtons.flatMap((b) => [b.g, b.code, b.cd]), ...(v.passiveIcon ? [v.passiveIcon] : [])];
+      const buttons = [...v.skillButtons.flatMap((b) => b.parts), ...(v.passiveIcon ? [v.passiveIcon] : [])];
       this.tweens.add({ targets: buttons, alpha: show && h.alive ? 1 : 0, duration });
-      this.tweens.add({ targets: v.dockParts, alpha: show ? (h.alive ? 1 : SLOT_HUD.fallenAlpha) : 0, duration }); // name + health under the squares
+      this.tweens.add({ targets: v.dockParts, alpha: show ? (h.alive ? 1 : SLOT_HUD.fallenAlpha) : 0, duration }); // name + health under the buttons
     }
   }
 

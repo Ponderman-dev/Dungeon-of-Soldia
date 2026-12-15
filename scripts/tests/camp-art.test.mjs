@@ -24,8 +24,8 @@ ok('fire: glow alpha between 0 and 1', [...F.glow.alpha].every((v) => v >= 0 && 
 ok('flip mirrors a prop', propLayer(camp.props.tent, true).pixels[0] === propLayer(camp.props.tent).pixels[propLayer(camp.props.tent).w - 1]);
 ok('3 hero spots round the fire, on screen', camp.hero.spots.length === 3 && camp.hero.spots.every(([x, y]) => x > 0 && x < 390 && y > 0 && y < camp.ui.expedition.y));
 const M = camp.ui.tabs;
-ok('tabs: 4 buttons, different names, inside the screen', M.buttons.length === 4 && new Set(M.buttons.map((b) => b.label)).size === 4 && M.y + M.pad + M.h <= 844);
-ok('hub: header above the heroes, EXPEDITION between the heroes and the tabs', camp.ui.header.y + camp.ui.header.h < Math.min(...camp.hero.spots.map(([, y]) => y)) - 40 && camp.ui.expedition.y + camp.ui.expedition.h <= M.y);
+ok('tabs: 4 buttons, different names, inside the screen', M.buttons.length === 4 && new Set(M.buttons.map((b) => b.label)).size === 4 && M.xs.length === 4 && M.xs.every((x) => x >= 0 && x + M.w <= 390) && M.y + M.h <= 844);
+ok('hub: header above the heroes, EXPEDITION between the heroes and the tabs', camp.ui.header.h < Math.min(...camp.hero.spots.map(([, y]) => y)) - 40 && camp.ui.expedition.y + camp.ui.expedition.h <= M.y);
 const icons = { ...Object.fromEntries(M.buttons.map((b) => [b.id, b.icon])), gem: camp.ui.header.gem };
 for (const [id, icon] of Object.entries(icons)) {
   ok(`icon ${id}: rows all one width`, icon.rows.every((r) => r.length === icon.rows[0].length));

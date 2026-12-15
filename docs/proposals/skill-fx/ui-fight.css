@@ -1,0 +1,103 @@
+
+/* ==== FIGHT page (make-ui-fight.py) ==== */
+.phone.fight { background-image: var(--fight); }
+.L1.vB .sk { animation: none; } .L1.vB .sk.atk::before { background: #7a2632; } .L1.vB .sk.sup::before { background: #1f5a4c; }
+.L1.vB .sk.cd { background: linear-gradient(#4a5374 0 calc(100% - 8px), #262c44 0); } .L1.vB .sk.cd::before { background: #171d34; } .sk.cd .ic { opacity: .3; }
+.sk b { text-shadow: 0 2px 0 #000; }
+.pz { position: absolute; border-left: 5px solid #f4e6c4; border-right: 5px solid #f4e6c4; box-sizing: border-box; }
+.hp { position: absolute; background: #0b0f20; outline: 1px solid #000; } .hp i { display: block; height: 100%; background: #5fe36a; } .hp.low i { background: #ffb14a; }
+.num { position: absolute; text-align: right; } .num.low { color: #ffb14a; }
+.it { position: absolute; background: #0b0f20; border: 1px solid #46507a; box-sizing: border-box; }
+.dv { position: absolute; background: #46507a; }
+.well { position: absolute; box-sizing: border-box; background: #0b0f20; border: 2px solid #46507a; box-shadow: inset 0 4px 0 #05070f; }
+/* recharge animation: .n4 = 4 s of an 8 s loop, .n7 = 7 s of a 10 s loop */
+.sk .cv { position: absolute; inset: 0; background: #0d1226; opacity: .82; transform-origin: 50% 100%; z-index: 1; }
+.sk .fl { position: absolute; inset: 0; background: #fff3c4; opacity: 0; z-index: 2; }
+.sk .cnt { position: absolute; overflow: hidden; line-height: 24px; text-align: center; z-index: 3; } .sk .cnt span { display: block; left: 0; top: 0; width: 100%; }
+.n4 .cv { animation: cv4 8s linear infinite; } .n4 .cnt span { animation: ct4 8s infinite; } .n4 .fl { animation: fl4 8s infinite; } .n4 .ic { animation: pp4 8s infinite; }
+.n7 .cv { animation: cv7 10s linear infinite; } .n7 .cnt span { animation: ct7 10s infinite; } .n7 .fl { animation: fl7 10s infinite; } .n7 .ic { animation: pp7 10s infinite; }
+@keyframes cv4 { 0% { transform: scaleY(1); } 50%, 100% { transform: scaleY(0); } }
+@keyframes ct4 { 0% { transform: translateY(0); opacity: 1; animation-timing-function: steps(4); } 50% { transform: translateY(-96px); opacity: 1; } 50.01%, 100% { transform: translateY(-96px); opacity: 0; } }
+@keyframes fl4 { 0%, 49.9% { opacity: 0; } 50% { opacity: .85; } 56%, 100% { opacity: 0; } }
+@keyframes pp4 { 0%, 49.9% { transform: scale(1); } 52% { transform: scale(1.3); } 58%, 100% { transform: scale(1); } }
+@keyframes cv7 { 0% { transform: scaleY(1); } 70%, 100% { transform: scaleY(0); } }
+@keyframes ct7 { 0% { transform: translateY(0); opacity: 1; animation-timing-function: steps(7); } 70% { transform: translateY(-168px); opacity: 1; } 70.01%, 100% { transform: translateY(-168px); opacity: 0; } }
+@keyframes fl7 { 0%, 69.9% { opacity: 0; } 70% { opacity: .85; } 75%, 100% { opacity: 0; } }
+@keyframes pp7 { 0%, 69.9% { transform: scale(1); } 72% { transform: scale(1.3); } 77%, 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .sk .cv, .sk .cnt span, .sk .fl, .sk .ic { animation: none; } }
+/* calmer fight HUD (make-ui-fight3.py): .q quiet, .qf flat, .qg one gold line */
+.qp { position: absolute; background: #141a2e; border-top: 2px solid #46507a; box-sizing: border-box; }
+.L1.vB.q .bdg { background: linear-gradient(#5a658f 0 calc(100% - 8px), #232a48 0); } .L1.q .gb { border-color: #46507a; }
+.L1.vB.q .sk.atk::before { background: #8a2c38; } .L1.vB.q .sk.sup::before { background: #24685a; }
+.q .sk .fl { background: #ffffff; }
+.L1.vB.qf .sk { background: #8a2c38; } .L1.vB.qf .sk.sup { background: #24685a; } .L1.vB.qf .sk::before { display: none; } .L1.vB.qf .sk .ic { margin-top: 0; top: 11px !important; } .qf .sk .cnt { top: 15px !important; }
+.L1.qg .qp { border-top-color: #d9a441; } .L1.qg .gb { border-color: #d9a441; } .L1.vB.qg .bdg:not(.sk) { background: linear-gradient(#e8b84e 0 calc(100% - 8px), #8a651c 0); }
+.flr { text-shadow: 0 2px 0 #000, 0 0 6px #000; }
+/* fight3: the skill buttons' own entrance (after the panel) */
+.L1.vB .sk.e { animation: skIn 380ms cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: calc(var(--d, 0) * 70ms + 200ms); }
+@keyframes skIn { from { transform: translateY(34px) scale(.5); opacity: 0; } }
+.qp.e { --ms: 300ms; }
+/* User: 'i dont understand what is this button, they have shadow or something?' (the dark lip under the grey rim read
+   as a stray shadow on the navy panel). Now each button is ONE chunky key in its own colour: a lighter edge on top,
+   a clearly darker side under it. The recharge cover stays inside the face. */
+.L1.vB.q .sk.atk { background: linear-gradient(#c8525e 0 calc(100% - 8px), #521822 0); }
+.L1.vB.q .sk.sup { background: linear-gradient(#52a892 0 calc(100% - 8px), #123f35 0); }
+.sk .cv, .sk .fl { inset: 2px 2px 8px; } .sk .fl { clip-path: var(--oct); }
+/* User, after the chunky keys: 'so why is the shadow still there?' -> NO raised side at all: flat buttons, a light
+   edge only. A press = the button shrinks a little and darkens. */
+.L1.vB.q .sk.atk { background: #c8525e; } .L1.vB.q .sk.sup { background: #52a892; }
+.L1.vB.q .sk::before { inset: 2px; } .L1.vB.q .sk .ic { margin-top: 0; top: 11px !important; } .q .sk .cnt { top: 15px !important; }
+.q .sk .cv, .q .sk .fl { inset: 2px; }
+.L1.vB.q .sk:active { transform: scale(.9); filter: brightness(.8); }
+/* User: 'i like the button how it looks just remove the shadow' -> the look of the user's screenshot (grey-blue rim,
+   red / green face) with NO band under it. */
+.L1.vB.q .sk.atk, .L1.vB.q .sk.sup { background: #5a658f; }
+/* User: 'i mean i like the side button raise looks, but I dont want the shadow' -> the raised SIDE is back as ONE
+   band in the rim's own grey-blue (thick under the face); the darker navy band under it (the 'shadow') is gone. */
+.L1.vB.q .sk::before { inset: 2px 2px 8px; } .L1.vB.q .sk .ic { margin-top: -3px; top: 8px !important; } .q .sk .cnt { top: 12px !important; }
+.q .sk .cv, .q .sk .fl { inset: 2px 2px 8px; }
+.L1.vB.q .sk:active { transform: translateY(4px); filter: brightness(.8); }
+/* User sent the picture of the CHUNKY KEYS ('this one particular'): light edge + darker side in the button's own
+   colour = THE PICK. The 'shadow' was the dark recharge cover squashed at the bottom of a recharging button: the cover
+   no longer drains, the whole face is dimmed evenly while the seconds count down, then it clears with the flash. */
+.L1.vB.q .sk.atk { background: linear-gradient(#c8525e 0 calc(100% - 8px), #521822 0); }
+.L1.vB.q .sk.sup { background: linear-gradient(#52a892 0 calc(100% - 8px), #123f35 0); }
+.q .sk .cv { clip-path: var(--oct); opacity: .7; }
+@keyframes cv4 { 0%, 49.9% { transform: none; opacity: .7; } 50%, 100% { transform: none; opacity: 0; } }
+@keyframes cv7 { 0%, 69.9% { transform: none; opacity: .7; } 70%, 100% { transform: none; opacity: 0; } }
+/* User answered the question 'which part is the shadow?': 'Dark band under buttons' -> FINAL: the button of the picked
+   picture (lighter edge in its own red / green) with NO darker band under it = flat. Press = shrink a little + darken. */
+.L1.vB.q .sk.atk { background: #c8525e; } .L1.vB.q .sk.sup { background: #52a892; }
+.L1.vB.q .sk::before { inset: 2px; } .L1.vB.q .sk .ic { margin-top: 0; top: 11px !important; } .q .sk .cnt { top: 15px !important; }
+.q .sk .cv, .q .sk .fl { inset: 2px; }
+.L1.vB.q .sk:active { transform: scale(.9); filter: brightness(.8); }
+/* User (zoomed picture of the chunky key): 'just let the raise side button be, without the dark part' -> the raised
+   SIDE stays, drawn in the button's own LIGHT edge colour (a thick band under the face); the DARK band is gone. */
+.L1.vB.q .sk.atk { background: #c8525e; } .L1.vB.q .sk.sup { background: #52a892; }
+.L1.vB.q .sk::before { inset: 2px 2px 8px; } .L1.vB.q .sk .ic { margin-top: -3px; top: 8px !important; } .q .sk .cnt { top: 12px !important; }
+.q .sk .cv, .q .sk .fl { inset: 2px 2px 8px; }
+.L1.vB.q .sk:active { transform: translateY(4px); filter: brightness(.8); }
+/* User: 'vice versa the color, the side raise darker color, the middle brighter' -> colours swapped: bright face,
+   darker edge + raised side. */
+.L1.vB.q .sk.atk { background: #8a2c38; } .L1.vB.q .sk.sup { background: #24685a; }
+.L1.vB.q .sk.atk::before { background: #c8525e; } .L1.vB.q .sk.sup::before { background: #52a892; }
+/* tap = cast (make-ui-fight3.py CAST script) */
+.L1.vB.q .sk.cast { animation: skCast 440ms cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes skCast { 0% { transform: translateY(5px) scale(.92); filter: brightness(2); } 45% { transform: translateY(-5px) scale(1.12); filter: brightness(1.35); } 100% { transform: none; filter: none; } }
+.L1.vB.q .sk.rdy { animation: skRdy 420ms ease-out; } @keyframes skRdy { 0% { transform: scale(1.14); filter: brightness(2.2); } }
+.ring { position: absolute; box-sizing: border-box; border: 3px solid #fff; pointer-events: none; animation: ring 500ms ease-out forwards; } .ring.ra { border-color: #ff9aa4; } .ring.rs { border-color: #9af0da; }
+@keyframes ring { from { transform: scale(.85); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+.sk .jn { position: absolute; left: 0; top: 12px; width: 100%; height: 24px; line-height: 24px; text-align: center; z-index: 3; }
+/* 6 tap animations (phone class a1..a6; a1 = skCast + ring above) */
+.L1.vB.q.a2 .sk.cast { animation: tJelly 440ms ease-out; } @keyframes tJelly { 0% { transform: translateY(9px) scale(1.25, .68); } 35% { transform: translateY(-9px) scale(.84, 1.22); filter: brightness(1.4); } 65% { transform: scale(1.08, .93); } 100% { transform: none; } }
+.L1.vB.q.a3 .sk.cast { animation: tBurst 300ms ease-out; } @keyframes tBurst { 0% { transform: scale(.88); filter: brightness(3.2); } 100% { transform: none; filter: none; } }
+.spk { position: absolute; width: 6px; height: 6px; pointer-events: none; z-index: 9; animation: tSpk 420ms ease-out forwards; } @keyframes tSpk { to { transform: translate(var(--x), var(--y)); opacity: 0; } }
+.L1.vB.q.a4 .sk.cast { animation: tFlip 400ms linear; } @keyframes tFlip { 0% { transform: scaleX(1); } 45% { transform: scaleX(0) translateY(-8px); filter: brightness(2); } 100% { transform: scaleX(1); } }
+.L1.vB.q.a5 .sk.cast { animation: tSink 120ms ease-in forwards; } @keyframes tSink { to { transform: translateY(6px); } }
+.L1.vB.q.a5 .sk.wait { transform: translateY(6px); } .L1.vB.q.a5 .sk.wait::before, .q.a5 .sk.wait .cv { inset: 2px; }
+.L1.vB.q.a5 .sk.rdy { animation: tUp 420ms cubic-bezier(.3, 1.6, .5, 1); } @keyframes tUp { 0% { transform: translateY(6px); filter: brightness(2.2); } 55% { transform: translateY(-7px); } }
+.L1.vB.q.a6 .sk.cast { animation: tDip 300ms ease-out; } @keyframes tDip { 0% { transform: translateY(5px); filter: brightness(1.6); } }
+.fly { pointer-events: none; z-index: 9; animation: tFly 520ms cubic-bezier(.2, .7, .3, 1) forwards; } @keyframes tFly { 60% { opacity: 1; } to { transform: translateY(-58px) scale(1.7); opacity: 0; } }
+/* final: no cast / ready-pop animation on a tap (phone class a0), icons centred on the face (face = 2..46px of 54) */
+.L1.vB.q.a0 .sk.cast, .L1.vB.q.a0 .sk.rdy { animation: none; }
+.L1.vB.q .sk .ic { margin-top: 0; top: 8px !important; }

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, UI } from '../config.js';
-import { drawWindow, uiText, drawCursor, drawButton, buttonTextColor, drawStrip, pageEnter, pageLeave, markBar, pageBackdrop } from '../entities/uiKit.js';
+import { drawWindow, uiText, drawCursor, drawButton, buttonTextColor, drawStrip, pageEnter, pageLeave, markBar, pageBackdrop, backBox } from '../entities/uiKit.js';
 import Character from '../entities/Character.js';
 import { bareIconKey } from '../entities/itemIconTexture.js';
 import { basicVisualMethods } from './glossary/basicVisuals.js';
@@ -83,9 +83,7 @@ export default class GlossaryScene extends Phaser.Scene {
     const n0 = page.list.length; // the back button row = the page's top bar (uiKit markBar)
     // a solid back button; the chapters page puts its title in its panel's strip instead
     const B = L.back;
-    page.add(drawButton(this.add.graphics(), B.x, B.y, B.w, B.h));
-    page.add(uiText(this, B.x + B.w / 2, B.y + B.h / 2, back, 'normal', buttonTextColor()).setOrigin(0.5));
-    page.add(this.add.zone(B.x, B.y, B.w, B.h).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(() => { sfx.play('tap'); onBack(); }));
+    page.add(backBox(this, B, back, () => { sfx.play('tap'); onBack(); })); // menu look 2: a flat box, small text
     markBar(page.list.slice(n0));
     if (title !== 'GLOSSARY') this.text(page, GAME_WIDTH / 2, L.titleY, title, 'big', UI.goldTheme.title).setOrigin(0.5, 0);
   }
@@ -127,7 +125,7 @@ export default class GlossaryScene extends Phaser.Scene {
     this.top(page, this.from === 'Base' ? '< CAMP' : '< BACK', 'GLOSSARY', () => this.close());
     const open = { basics: () => this.showBasics(), statuses: () => this.showStatuses('bad'), enemies: () => this.showEnemies(0), bosses: () => this.showBosses(), items: () => this.showItems(0), heroes: () => this.openHeroes() };
     // one panel with a title strip, a recessed row per chapter, the ▶ cursor on the row under the finger (first row at start)
-    const ids = Object.keys(open), RH = 64, strip = 48, top = 76;
+    const ids = Object.keys(open), RH = L.chapters.rowH, strip = L.chapters.strip, top = L.chapters.y;
     page.add(drawWindow(this.add.graphics(), x, top, W, ids.length * RH + 24 + strip));
     page.add(drawStrip(this.add.graphics(), x + 8, top + 8, W - 16, strip - 8));
     this.text(page, GAME_WIDTH / 2, top + 8 + (strip - 8) / 2, 'GLOSSARY', 'big', UI.goldTheme.title).setOrigin(0.5);

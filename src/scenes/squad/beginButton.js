@@ -10,13 +10,13 @@ import { squareButton } from '../../entities/uiKit.js';
 
 // The words' colour.
 export function beginTextColor(enabled) {
-  return enabled ? UI.goldTheme.buttonText : '#9a96a6';
+  return enabled ? UI.goldTheme.buttonText : UI.dim;
 }
 
 // Draws the button into g (top left x, y; w x h, the ledge included).
 export function drawBeginButton(g, x, y, w, h, { pressed = false, enabled = true } = {}) {
   const T = UI.goldTheme, B = UI.flat.band, s = UI.press.sinkPx;
-  if (T.square) return squareButton(g, x, y, w, h, { pressed, enabled, primary: true }); // the Dusk look: one flat colour
+  if (T.square) return squareButton(g, x, y, w, h, { pressed, enabled, primary: true, oct: true }); // the navy look: flat crimson, eight-sided
   const [body, dark, light] = !enabled ? [T.dim, T.dim, T.dim] : pressed ? [T.buttonDark, T.buttonDark, T.button] : [T.button, T.buttonDark, T.buttonLight];
   const R = !enabled ? { gold: T.frameDark, light: T.dim, dark: T.outline } // the gold bands (held down: a shade darker)
     : pressed ? { gold: T.bandP, light: T.bandLightP, dark: T.bandDarkP } : { gold: T.band, light: T.bandLight, dark: T.bandDark };

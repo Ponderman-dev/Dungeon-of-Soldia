@@ -1908,3 +1908,67 @@ Done this session (all in CLAUDE.md too):
   shapes; no black outlines; no cross shapes; not cute; SHADING CLEAN (one shadow block on the far side + one light
   edge). Full taste notes: archive, 'session 64 handoff'. Style B 'moody crawler' is KIV (ask before using).
 
+# Archived at the session 69 handoff
+
+## SESSION 68 (was START HERE): next was the UI upgrade
+- BRANCH: `main` has EVERYTHING (session 68 brought it up; the user's audio branch
+  `claude/project-thread-wppol7` is merged in). Start the next branch from `main`. Version 0.2.4.
+- NEXT (user: 'handoff to UI upgrade'; first they said 'hero tweak', then changed their mind): the user did not say
+  WHAT to upgrade. ASK FIRST: which screens (fight HUD, reward sheet, camp, squad, menu pages, game over...) and what
+  kind (new look, layout, readability, more motion)? READ `docs/systems/ui.md` (the DUSK look, `entities/uiKit.js`,
+  `onPress`) and `docs/transition-plan.md` first. A 'look and pick' round REUSES the Skill Effects page
+  (`docs/proposals/skill-fx`), no new page. Do ONE screen as a trial before the rest; screenshots for look changes.
+- KEEP THE SPEED (session 68 lessons, ui.md 'Session 68' x2): no masks / filters (a Phaser 4 mask = full-screen
+  passes every frame: cover with `backdropStrip` or a cropped picture instead); texts are costly to MAKE (build a
+  page's texts once, change them with setText, never per frame); a picture a page needs goes in `entities/warmUp.js`;
+  numbers that change a lot = bitmap text (`entities/popFont.js`).
+- DONE SESSION 68 (cleanup / speed / bug hunt; details in `docs/systems/ui.md` 'Session 68' x2 and `art.md` TINTS):
+  FIGHT SPEED (body tints = a colour layer, not baked pictures; pop numbers = bitmap font `entities/popFont.js`;
+  status stack numbers shared; small text uploads once), MENU SPEED (a new Text is drawn once; squad grid mask only
+  when it scrolls; camp + squad room pictures made at loading, `entities/campLayers.js`), store / itch builds without
+  DebugScene + testPanel + package.json, `build:release` uses `--base ./`, dead code out, pop-up words made consistent
+  (Miss! / Immune! / Resist! / Revived! / Shatter!; 'Rise!' and 'Resists fire!' kept on purpose), audio 3.5 -> 2.1 MB
+  (the user's mono 32k music + itemProc without its cover picture), built proposal pages out of git.
+- GAME PAGE republished (session 68, same as main at 77ef719; 0.2.4 only changes the version number).
+  ITCH ZIP 0.2.4 given to the user (tested from disk: title -> camp -> squad -> floor 1 cleared, no errors).
+- OPEN / NOT DONE: speed was measured in a headless browser under 4x CPU slowdown, NOT on the user's phone: ask how
+  it feels. Left: the reward sheet's build frame and the 'Who gets it?' build (40-85 ms at 4x, nothing moving); if
+  the user still feels it, build those pages early during the win moment (ASK first, bigger change). Frames where
+  new fighters appear (makeView). `infoWindow.js` (Settings help) still uses a mask. Each new Text still makes and
+  deletes two 1x1 textures inside Phaser (left alone: engine internals).
+- KEPT ON PURPOSE in the clutter pass: `docs/proposals/art-redraw` (LIVE art source), the small unreferenced helper
+  scripts in `scripts/dev`, `scripts/tests` (stacking / nominions / tune-enemies) and `scripts/art/flow-trace`.
+
+
+
+## START HERE (session 69 done): NEXT = BUILD THE NEW UI IN THE REAL GAME, CAMP FIRST
+- BRANCH: `main` has EVERYTHING (session 69 brought it up). Start the next branch from `main`. Version 0.2.4.
+- SESSION 69 = UI UPGRADE, DESIGN ONLY: six pages were designed as HTML mock-ups with the user, page by page. NOTHING
+  is in the real game yet (no `src/` change this session; only `docs/`).
+- READ FIRST: `docs/systems/ui.md`, the section **'UI UPGRADE: THE FINAL SPEC'** at the very end (rules, every page,
+  colours). The long bullet list above it is only the history; do not read it unless a detail is missing.
+  Mock-up sources (exact sizes / colours): `docs/proposals/skill-fx/make-ui-*.py` + `ui-*.css`:
+  camp + squad `make-ui-flat.py` (take A), fight `make-ui-fight3.py`, reward `make-ui-reward.py`, menus
+  `make-ui-menus.py` (look 2), pause + defeat `make-ui-pause.py`. Rebuild one: `python3 <script> <shots dir> <out>`
+  (needs the scratchpad screenshots, which are GONE in a new session: retake them only if a mock-up must change).
+- NEXT: build page by page, ONE PAGE PER FRESH SESSION, camp first (`src/scenes/BaseScene.js` `drawUi`), then squad,
+  fight HUD, reward, menu pages, pause / defeat. Colours and sizes go in `src/config.js` / JSON, drawing through
+  `entities/uiKit.js`. Small steps, screenshot each, `npm test`, show the user (game page) at the end of each page.
+- THE USER'S RULES (all learned the hard way this session; breaking one costs a round):
+  (1) buttons are FLAT: never a darker band / lip under a button (the user calls it 'the shadow');
+  (2) gold only on what is SELECTED or the one main choice, never as the frame colour; no red except the two big
+  start buttons (EXPEDITION, BEGIN DESCENT), GIVE UP and SQUAD DEFEATED;
+  (3) the fight HUD must recede: no extra frames, trays, dividers, empty slots, no extra tap animation;
+  (4) a panel comes in BEFORE what sits on it; never join buttons with a line;
+  (5) when a small part is being tuned, show ONLY that part (no full screen to scroll);
+  (6) when a note on a small detail can mean two things, ASK ONCE with the parts named or a zoomed picture before
+  changing anything (five wasted rounds on one skill button this session).
+- NOT DESIGNED YET (ask before building them): run summary after CONTINUE (GameOver scene), title page, special
+  rooms, boss HUD, status chips, Glossary / Leaders / Shop / Profile (these four follow menu look 2).
+- KEEP THE SPEED (session 68): no masks / filters; build a page's texts once and change them with setText; a picture
+  a page needs goes in `entities/warmUp.js`; numbers that change a lot = bitmap text (`entities/popFont.js`).
+- The Skill Effects preview page (https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN) now holds the last mock-up
+  (camp + squad redrawn); its db collections `uiCamp`, `uiSquad`, `uiFight`, `uiReward`, `uiMenus`, `uiPause`,
+  `uiFlat` hold the user's picks (all already written into ui.md).
+- STILL OPEN FROM SESSION 68: speed was never checked on the user's phone (ask how it feels); the reward sheet build
+  frame and 'Who gets it?' build are the slowest moments left; `infoWindow.js` still uses a mask.

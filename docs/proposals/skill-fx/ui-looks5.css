@@ -1,0 +1,19 @@
+
+/* ==== ROUND 6: square colour blocks on the dashboard (make-ui-looks5.py). sq = square + calm; hd = deep banner colours; bd = colour as a top band ==== */
+.L2.sq { --ease: ease-out; }
+.L2.sq .dash, .L2.sq .box, .L2.sq .blk, .L2.sq .tile, .L2.sq .nm2 { border-radius: 0; } .L2.sq .wob { animation: none; }
+.L2.sq .big { animation-duration: 1.8s; } @keyframes l2breathe { to { transform: scale(1.025); } }
+.L2.sq .dash { box-shadow: none; } .L2.sq .tile.on .ck { border-radius: 0; width: 12px; height: 12px; border-width: 2px; }
+/* hd: deep colours + gold rim */
+.L2.hd .blk { outline: 2px solid #d9a441; outline-offset: -2px; }
+.L2.hd .red { --c: #a32e2e; --lip: #561414; } .L2.hd .blu { --c: #2c4f96; --lip: #152a55; } .L2.hd .org { --c: #a8741c; --lip: #5c3d0a; }
+.L2.hd .grn { --c: #2f6b45; --lip: #163824; } .L2.hd .pur { --c: #5d3a80; --lip: #301b48; }
+.L2.hd .tile.k0 { background: #2c4f96; box-shadow: 0 5px 0 #152a55; } .L2.hd .tile.k1 { background: #5d3a80; box-shadow: 0 5px 0 #301b48; } .L2.hd .tile.k2 { background: #2f6b45; box-shadow: 0 5px 0 #163824; }
+.L2.hd .tile.on { outline: 2px solid #d9a441; outline-offset: -2px; }
+/* bd: navy blocks, the colour is a band on top */
+.L2.bd .blk { background: linear-gradient(var(--c) 0 10px, #0b0f20 10px 12px, #222c50 12px); --lip: #0b0f20; }
+.L2.bd .blk.red { background: #a32e2e; --lip: #561414; outline: 2px solid #d9a441; outline-offset: -2px; }
+.L2.bd .blk .ic { margin-top: 6px; }
+.L2.bd .tile.k0, .L2.bd .tile.k1, .L2.bd .tile.k2 { box-shadow: 0 5px 0 #0b0f20; }
+.L2.bd .tile.k0 { background: linear-gradient(#2f8fe0 0 8px, #0b0f20 8px 10px, #222c50 10px); } .L2.bd .tile.k1 { background: linear-gradient(#8a5fd0 0 8px, #0b0f20 8px 10px, #222c50 10px); }
+.L2.bd .tile.k2 { background: linear-gradient(#3fae6a 0 8px, #0b0f20 8px 10px, #222c50 10px); } .L2.bd .tile .hd { top: 5px; }

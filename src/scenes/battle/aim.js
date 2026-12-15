@@ -15,6 +15,7 @@ const A = combatRules.aim;
 export const aimMethods = {
   // A skill button was tapped: aimable skills enter aim mode, the rest fire at once (castFromUI).
   pressSkill(heroUid, index) {
+    this.pushSkill(heroUid, index); // the button pushes down (hud.js)
     if (this.aiming) {
       const same = this.aiming.heroUid === heroUid && this.aiming.index === index;
       this.endAim();

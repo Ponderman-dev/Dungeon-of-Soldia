@@ -228,3 +228,177 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   banners: `entities/profileBanner.js` (the forest crop was ~80 ms each time a new banner was made).
 - Measured worst frame on open (4x slow CPU, before -> after): Profile 800 -> 133, Leaders 450 -> 217, Shop 433 -> 183,
   Glossary / Settings / Heroes 250 -> 133. What is left is mostly making the page's text.
+
+## UI UPGRADE (session 69 design, session 70 BUILT on branch `claude/awesome-lamport-acgma0`): a new look for ALL the UI
+- User asked for: NEW LOOK for all UI + BETTER LAYOUT + MORE MOTION; direction 'surprise me'; trial screens = CAMP + SQUAD.
+- ROUND 1 = 4 looks as animated HTML mock-ups over real screenshots with the buttons hidden, on the Skill Effects
+  page (https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN): A IRON AND EMBER (riveted iron plates on chains, glowing
+  ember main button, iron bottom bar), B PARCHMENT AND INK (cream scrolls, ribbon header, menus = bookmarks on the
+  right edge, red wax button), C ARCADE POP (thick black outlines, hard shadows, raised GO button in the bottom bar,
+  bottom sheet on the squad screen), D MOONGLASS (no boxes, see-through bands, thin lines, mint accent, cursor).
+- Source: `docs/proposals/skill-fx/make-ui-looks.py` + `ui-looks.html` (usage in the script's header). Pick + note in
+  the page's db, collection `uiLooks` (doc `look` {pick 'A'-'D', text}, doc `general` {text}): read with db_list.
+- ROUND 1 REJECTED (user: 'you already gave me these ideas weeks ago, just more beautiful': same families as the
+  session 43 concepts). User: 'find some reference yourself'. ROUND 2 = REFERENCE BOARD on the same page: store
+  screenshots of 13 pixel-art games with different UI styles (Shogun Showdown, Into the Breach, Slice and Dice,
+  Balatro, Peglin, Moonlighter, Backpack Hero, Wargroove, Dome Keeper, Loop Hero, Despots Game, Halls of Torment,
+  Dwarves); the user taps what they like. Source `make-ui-refs.py` + `ui-refs.html`; db collection `uiRefs` (doc per
+  game id {like}, doc `general` {text}). The environment now allows store.steampowered.com + steamstatic +
+  gameuidatabase.com (the user's Chrome is NOT reachable from a cloud session; use Playwright / curl here).
+- ROUND 3 (user: 'cant pick, based on these ref try make me 5 new looks'): 5 mock-up looks, each from one reference
+  game, on the same page: 1 GOLD LINE (Dome Keeper: navy + one gold line, eight-sided badges joined by a dotted line),
+  2 COLOUR BLOCKS (Balatro: one colour per button, number boxes, bottom dashboard), 3 CLASS COLOURS (Slice and Dice:
+  hero rows with a face + outline in the hero's colour, squad left / menus right, tick list on the squad screen),
+  4 CONTROL ROOM (Into the Breach: navy panels with a filled name tab, 20-cell bar to the next boss, squad list with
+  CHANGE), 5 LEATHER AND BRASS (Backpack Hero / Peglin: stitched leather, pocket menus, belt strap + buckle button).
+  Source `make-ui-looks2.py` + `ui-looks2.css` (reuses `ui-looks.html`); db collection `uiLooks2` (doc `look`
+  {pick '1'-'5', text}, doc `general` {text}).
+- USER LIKED 1 (GOLD LINE) AND 2 (COLOUR BLOCKS): 'we can try improvise these options'. ROUND 4 = 4 mixes on the
+  same page: A COLOUR BADGES (layout 1, one colour per badge, red main), B GOLD LINE JUICIER (layout 1, gold only,
+  raised buttons with a lip), C NAVY BLOCKS (layout 2 + colours on navy panels with a gold line), D GOLD DASHBOARD
+  (layout 2, square, navy + gold only). Source `make-ui-looks3.py` + `ui-looks3.css` (loads make-ui-looks2.py's
+  markup and build()); db collection `uiLooks3` (doc `look` {pick 'A'-'D', text}, doc `general` {text}).
+- USER ON ROUND 4 (screenshots): the DOTTED LINE joining badges / hero tiles 'feels misleading' (reads as a path:
+  never join buttons with a line), and one colour per button 'looks more playful and less adventuric' (NO rainbow
+  buttons). ROUND 5 = navy + gold only, no line: A GOLD BADGES, B the same + deep CRIMSON main button, C GOLD
+  DASHBOARD, D the same + crimson main. Source `make-ui-looks4.py` + `ui-looks4.css`; db `uiLooks4` (as before).
+- USER ON ROUND 5: 'i want the color blocks tho but less roundy and playful' (so colour per button is WANTED; what
+  was playful = round corners, wobble, bounce, candy-bright colours; the rule 'no rainbow buttons' above is WRONG).
+  ROUND 6 = the dashboard, SQUARE, calm motion, 3 takes: A BANNER COLOURS (deep blue / ochre / forest / plum with a
+  gold rim, crimson main), B COLOUR BANDS (navy blocks, colour only as a top band), C BRIGHT BUT SQUARE.
+  Source `make-ui-looks5.py` + `ui-looks5.css`; db `uiLooks5` (doc `look` {pick 'A'-'C', text}, `general` {text}).
+- USER ON ROUND 6: 'too desaturate, and following too much the shape' of the other options (the square blocks looked
+  like the gold takes A / B / C). Asked: colours = 'bright, a bit richer' (blue 2b7fd6, orange e08a1c, green 37a05c,
+  purple 7d50c4, red d8432f; each with a darker lip); shape = 'show me all three'. ROUND 7 = the dashboard in 3 button
+  shapes: A CUT CORNERS (pixel-stepped, lip painted inside), B SLIGHTLY ROUNDED (4px), C BANNERS (forked bottom, the 4
+  menus) + SHIELDS (hero tiles). Source `make-ui-looks6.py` + `ui-looks6.css`; db `uiLooks6` (as before).
+- AFTER ROUND 7 the user sent the ROUND 5 picture: 'can we go back to this?' -> the colour-block rounds (6, 7) are
+  DROPPED; the page shows ROUND 5 again (navy + gold: A gold badges, B + crimson main, C gold dashboard, D + crimson
+  main; `make-ui-looks4.py`, db `uiLooks4`). The user has not yet said WHICH of the four.
+- PICK: B OF ROUND 5 (user: 'pick b but need to tweak them') = GOLD BADGES + CRIMSON MAIN BUTTON: navy panels with one
+  gold line, thin top strip, 4 raised gold-rimmed eight-sided badges (no joining line), crimson main button with a gold
+  rim and lip. Mock-up = `make-ui-looks4.py` take B (classes `L1 vB nd cr`). The tweaks are not said yet.
+- PAGE BY PAGE (user: 'tackle each page one at a time'): order camp, squad, fight, reward, menu pages, pause /
+  defeat / game over; per page: tweak the mock-up bit by bit, then build that page in the real game, then the next.
+- CAMP, step 1 (user wants the TOP STRIP, BADGES and BOTTOM PANEL changed, the crimson main button stays; 'show me
+  options' for all three): the page shows 3 options per part as cropped mock-ups. TOP: 1 three boxes, 2 bar with a
+  crest, 3 tall bar. BADGES: 1 bigger, 2 plates with the name inside, 3 shields. PANEL: 1 low panel (button on the
+  line), 2 framed box, 3 no panel. Source `make-ui-camp.py` + `ui-camp.html` + `ui-camp.css`; db collection `uiCamp`
+  (docs `top` / `badges` / `panel` {pick '1'-'3'}, `general` {text}).
+- CAMP PICKS (db `uiCamp`): TOP 3 (tall bar: face badge, name in the big font, gems in a dark box, gear badge),
+  BADGES 2 (four tall raised plates, the name INSIDE the plate), PANEL 2 (framed box: gold line all round + a thin
+  inner line, gap to the screen sides). Step 2 = the three together on one full camp mock-up (`make-ui-camp2.py`;
+  db `uiCamp` doc `final` {pick 'ok'}, `general` {text}).
+- CAMP MOCK-UP ACCEPTED (user: 'next page', no change notes). NOT BUILT IN THE GAME YET: the user chose to keep going
+  with mock-ups page by page; the real-game build of the camp is still owed (offer it again, lesson of session 38).
+- SQUAD (page 2): first draft in the camp's style (tall top bar: back badge, SQUAD n/3, SOUND box; framed box with
+  CHOOSE 3 HEROES, RANDOM, tiles, crimson BEGIN DESCENT) + 3 options each: NAME LABELS (1 plain + gold line, 2
+  gold-lined boxes, 3 raised plates), HERO TILES (1 eight-sided badges, 2 plates with the name inside, 3 square
+  tiles). Source `make-ui-squad.py` + `ui-squad.css`; db collection `uiSquad` (docs `names` / `tiles` {pick},
+  `general` {text}).
+- NEXT: read `uiSquad`, combine the picks; then page 3 (fight screen) or the real-game build, as the user says on camp + squad only (lesson of session 38: a look that is fine
+  in a mock-up can fail in action) before the other screens. Keep the speed rules (no masks, texts made once).
+
+- Squad, full roster (user: 'show how it looks like full hero'): the squad draft and the 3 tile options now show ALL 10 heroes (5 x 2, 3 picked; heads cut from `squad-full.png`, a screenshot with 'unlock every hero' on). Plates option: 8 letters max, so BERSERK / NECRO / ALCHEM. Still waiting for the `uiSquad` picks.
+- Squad PICKS (db `uiSquad`): **names 1** (plain names + short gold line), **tiles 1** (eight-sided badges). Combined on one mock-up by `make-ui-squad2.py` (doc `final`). NEXT: user's OK / notes, then page 3 (fight screen) or the real-game build (camp + squad), as the user says.
+- Squad mock-up accepted ('next page'). REMEMBER for the build: the mock-up left out the **X beside each name** (send a hero back, as today); keep it, drawn in the new style (user asked 'how do you deselect').
+- PAGE 3 = FIGHT (`make-ui-fight.py` + `ui-fight.css`, shots `fight-bare.png` + `tex-fight.json`): draft + 3 options each for TOP (1 floating boxes, 2 tall bar, 3 hanging sign) and HERO DOCK (1 hero cards, 2 one framed box, 3 open floor). Skill buttons = raised badges, red inside attack / green support, grey + seconds while recharging. db `uiFight` (docs `top`, `dock`, `general`). NEXT: read the picks, combine; then page 4 (reward sheet; `shots/reward.png` already taken).
+- Fight PICKS (db `uiFight`): **top 1** (floating boxes), **dock 2** (one framed box for the squad). Combined by `make-ui-fight2.py` (doc `final`). NEXT: OK / notes, then page 4 (reward sheet).
+- User on the combined fight mock-up: 'is the skill button gonna hang just like that?' -> `make-ui-fight2.py` now shows A (buttons on the box) vs B (each hero's two buttons in a dark sunken tray, `.well`); db `uiFight` doc `final` pick A / B.
+- User: 'will there be animation for the skill box?' -> the mock-up's recharging skills are animated (`ui-fight.css` `.cv` dark cover drains bottom-up while the seconds count down, then `.fl` flash + icon pop = ready; loops). Planned for the real build too: press = push down, ready = flash + pop.
+- User on the combined fight mock-up: 'feels cluttered right now, and unnecessary yellow'; on the top (floor box + 1X box + round pause): 'feels very imbalance, we need to simplify'. RULE for the FIGHT HUD: it must recede: little or no gold, no extra frames / trays / dividers / empty slots, balanced top. `make-ui-fight3.py`: 3 calmer takes (1 quiet raised, 2 quiet flat, 3 quiet + one gold line), top = floor as plain text in the middle, speed left + pause right as two equal boxes; db `uiFight` doc `calm`.
+- Fight PICK: **calm take 1** (quiet, raised grey-blue rim, no gold), top = floor as plain text on the LEFT, **speed beside pause** on the right (two equal boxes). `make-ui-fight3.py` now builds this one final mock-up (doc `final`). NEXT: page 4 (reward sheet, `shots/reward.png`).
+- Fight dock ENTRANCE ORDER (user: 'these button appear first before the bar behind it animate'): 1 panel rises, 2 skill buttons pop up one by one left to right (small overshoot, `skIn`), 3 health bars fill from the left + names fade in. Rule for every screen: a panel comes in BEFORE what sits on it.
+- User on the quiet skill buttons: 'i dont understand what is this button, they have shadow or something?' (the dark lip read as a stray shadow). Now each skill button is ONE chunky key in its own colour (lighter top edge, clearly darker side under it); recharge cover stays inside the face.
+- Then: 'so why is the shadow still there?' -> the skill buttons are FLAT now (no raised side / lip at all; light edge only; press = shrink a little + darken). RULE: no lip / drop side on the fight skill buttons.
+- Then: 'i like the button how it looks just remove the shadow' -> FINAL skill button: grey-blue rim (#5a658f) + red / green face, FLAT (no band under it).
+- Clarified: 'i like the side button raise looks, but I dont want the shadow' -> FINAL skill button (replaces the two lines above): grey-blue rim, red / green face, raised SIDE = one thick band of the same grey-blue under the face; NO darker band under that (that was the 'shadow'). Press = moves down 4px.
+- User sent the picture: the pick is the **CHUNKY KEYS** (lighter edge + darker side in the button's own red / green; overrides the three lines above). The 'shadow' = the dark recharge cover squashed at the bottom of a recharging button. RECHARGE now: the whole face dimmed evenly + seconds count down, then flash + icon pop (no draining band).
+- ASKED which part is the 'shadow': the user's answer = **'Dark band under buttons'**. FINAL skill button (overrides all the lines above): lighter edge in the button's own red (#c8525e) / green (#52a892), face #8a2c38 / #24685a, FLAT (no darker band under it); press = shrink a little + darken; recharge = even dim + countdown, then flash + pop.
+- Corrected again (zoomed picture, 'just let the raise side button be, without the dark part'): FINAL skill button = light edge #c8525e / #52a892 all round WITH a thick band of that same light colour under the face (the raised side, face inset 2px 2px 8px); only the DARK band below it is removed. Press = moves down 4px. (Overrides the 'FLAT' line above.)
+- Colours SWAPPED (user: 'the side raise darker color, the middle brighter'): face #c8525e / #52a892 (bright), edge + raised side #8a2c38 / #24685a (darker). Shape as the line above. LESSON (user was annoyed, 5 rounds on this): when a note on a small detail can mean two things, ask ONCE with the parts named / a zoomed picture before changing.
+- TAP = CAST animation (user: 'when I clicked the button just lowered slightly with no extra animation'): push down, bounce back bigger with a bright flash + a ring spreading out in the button's colour, then even dim + countdown, then the ready flash + pop. In the mock-up a tap plays it with a 3 s countdown (`make-ui-fight3.py` CAST script, `ui-fight.css` `skCast` / `ring` / `skRdy`).
+- User: 'i want a different thing, try do several animation. also just post the skill bar without the full screen' -> `make-ui-fight3.py` now shows ONLY the skill bar (cropped) x 6 TAP animations (1 push and ring, 2 jelly, 3 spark burst, 4 flip, 5 pressed in = stays down while recharging, 6 icon launch); db `uiFight` doc `tap`. RULE: when only a small part is being tuned, show just that part, not the full screen.
+- TAP decided (user: 'no need extra animation'): a tap = the push down ONLY, then the even dim + countdown; no ring / bounce / sparks / ready pop. Skill ICONS centred on the button FACE (face = 2..46px of the 54px button, icon top 8px; they sat 3px high). Page now = the skill bar alone (doc `final`). FIGHT SCREEN DONE; NEXT: page 4 (reward sheet, `shots/reward.png`).
+- PAGE 4 = REWARD SHEET (`make-ui-reward.py` + `ui-reward.css`, icons cut from `shots/reward.png`): only the window, 3 layouts (1 one framed window + three rows with a rarity strip, 2 three cards with a rarity band on top, 3 short rows, tap to open + TAKE IT = changes how picking works). db `uiReward` doc `sheet`. NEXT: read the pick; then page 5 (menu pages).
+- Reward PICK (db `uiReward`): **layout 2** (three separate cards, rarity band on top with the name), no notes. NEXT: page 5 = menu pages (Heroes / Glossary / Leaders / Shop / Settings): ask which first.
+- User: 'which hero gets?' -> `make-ui-reward.py` now shows BOTH steps in the picked card style: 1 choose a reward (three cards), 2 WHO GETS IT? (BACK box, the item card, one row per hero: face badge, name + Lv, green change line, picked row lit + ticked, crimson GIVE TO <HERO>). Flow unchanged from today (`docs/systems/rewards.md`).
+- User note (db `uiReward` doc `general`): 'no red button, simpler button' -> GIVE is a plain flat box (navy, cream line, f20 text), no crimson, no glint. RULE: the crimson main button is for the big start actions (EXPEDITION, BEGIN DESCENT); in-run confirm buttons stay plain.
+- User (picture of the hero rows): 'remove the golden' -> the hero faces on 'Who gets it?' stand plain on the row, no gold badge. PATTERN so far: gold only on the camp / squad windows; in-run screens (fight, reward) stay quiet.
+- Reward page accepted ('Next page'). PAGE 5 = MENU PAGES (`make-ui-menus.py` + `ui-menus.css`; real screenshots of all six in scratchpad `shots/menu-*.png`, hero sprites cut from `menu-Heroes.png`): the six pages share one SHELL (back, title, tabs, boxes / rows); 3 looks shown on HEROES + SETTINGS: 1 camp style (tall bar, gold lines), 2 quiet (plain title, grey-blue lines, cream = selected), 3 quiet + gold title bar. db `uiMenus` doc `shell`. NEXT: read the pick; apply to the other four (Glossary, Leaders, Shop, Profile) only if the user wants to see them; then pause / defeat / game over.
+- User on the 3 menu looks (annoyed): 'too much gold actually and the button remove the shadow'. STANDING RULES NOW (apply to every new mock-up without being told again): (1) NO dark band / lip under any button (the 'shadow'): buttons are flat; (2) gold is the exception, not the frame colour. Menu page now = 2 looks: 1 quiet (no gold), 2 quiet + gold ONLY on the selected thing; flat '< CAMP' back box, no bar. OPEN QUESTION for the build: camp + squad mock-ups (picked earlier) still have gold frames and lipped badges / main button; ask before building whether those should follow the new rules.
+- Menu PICK: **look 2** (quiet + gold ONLY on the selected thing; flat '< CAMP' back box). NEXT: page 6 = pause / defeat (game over).
+- PAGE 6 = PAUSE + DEFEAT (`make-ui-pause.py` + `ui-pause.css`; real screens in scratchpad `shots/pause.png`, `gameover.png`): one mock-up each in menu look 2 (flat boxes, gold only on the main choice RESUME / CONTINUE, red for GIVE UP + SQUAD DEFEATED). db `uiPause` doc `general`. NOT drawn: the run summary (GameOver scene) after CONTINUE, title page, Glossary / Leaders / Shop / Profile (follow the menu look). ALL SIX PAGES ARE NOW MOCKED UP; next = the user's OK, then the real-game build (ask first about camp + squad gold / lips, see OPEN QUESTION above).
+- Pause + defeat accepted ('Pause page OK'). MOCK-UP PHASE DONE for 6 pages. Asked the user: should camp + squad be redrawn under the later rules (flat buttons, gold as exception) before the real-game build.
+- User: 'Redraw camp & squad'. `make-ui-flat.py` + `ui-flat.css` (phone class `fl`): the picked camp + squad layouts with flat buttons (no band), grey-blue lines (#46507a / #5a658f), gold only on the selected (3 picked hero tiles, squad count), X box beside each squad name (send back). Two takes of the MAIN button: A flat crimson, B plain box + gold line + gold text. db `uiFlat` doc `main`. NEXT: read the pick, then the real-game build, one page per fresh session, camp first.
+- Main button PICK: **A** (flat crimson). MOCK-UP PHASE COMPLETE.
+
+### UI UPGRADE: THE FINAL SPEC (read THIS for the build; the bullets above are only the history)
+Nothing is in the real game yet. Mock-up sources: `docs/proposals/skill-fx/make-ui-*.py` + `ui-*.css` (colours and sizes are in the CSS).
+- **Rules for every screen:** navy boxes (#141a2e, lit #1b2240 / #24305a), grey-blue lines (#46507a, lighter #5a658f), cream text (#f4e6c4).
+  Buttons are FLAT: never a darker band / lip under a button. Gold (#e8b84e) only marks what is SELECTED or the one main choice.
+  A panel comes in BEFORE what sits on it. Never join buttons with a line. When tuning a small part, show only that part.
+- **Camp** (`make-ui-flat.py`, take A): tall top bar (face, name big, gems in a dark box, gear), framed box at the bottom with the flat crimson
+  EXPEDITION button (#a32e2e, edge #d2606a) and four plates with the name inside (HEROES, GLOSSARY, LEADERS, SHOP).
+- **Squad** (same file): tall top bar (back, SQUAD 3/3, SOUND), plain hero names with a short line + a small X box beside each (send back),
+  box with all 10 heroes as eight-sided tiles 5 x 2 (picked = gold rim), RANDOM, flat crimson BEGIN DESCENT.
+- **Fight** (`make-ui-fight3.py`, `ui-fight.css`): top = FLOOR N as plain text on the left, speed + pause as two equal boxes on the right.
+  Bottom = one plain navy panel; per hero two skill buttons, health bar, small passive icon (no frame), name, health number; item slots only
+  when the hero has items. Skill button: bright face (#c8525e attack / #52a892 support), darker edge + raised side in the same colour
+  (#8a2c38 / #24685a, side = thick band under the face, NO darker band below it), icon centred on the face. Tap = push down only.
+  Recharging = face dimmed evenly + seconds; ready = flash + icon pop. Entrance: panel, then buttons one by one, then bars + names.
+- **Reward** (`make-ui-reward.py`): step 1 three separate cards, rarity band on top with the name; step 2 'Who gets it?': BACK box, the item
+  card, one row per hero (plain face, name + Lv, green change line, picked row lit + ticked), plain flat GIVE button (no red).
+- **Menu pages** (`make-ui-menus.py`, look 2): flat '< CAMP' back box, plain big title, boxes with grey-blue lines; gold ONLY on the selected
+  tab / setting names / value bars. Glossary, Leaders, Shop, Profile follow it (not drawn).
+- **Pause + defeat** (`make-ui-pause.py`): menu look; RESUME / CONTINUE gold (main choice), GIVE UP + SQUAD DEFEATED red.
+- **Not designed yet:** run summary after CONTINUE (GameOver scene), title page, special rooms, boss HUD, status chips.
+- **Build plan:** one page per fresh session, camp first; colours / sizes into `src/config.js` + JSON, drawing through `entities/uiKit.js`.
+
+### UI UPGRADE: WHAT IS BUILT (session 70, branch `claude/awesome-lamport-acgma0`, NOT on `main` yet)
+User: 'build all the new UIs on a different build, on a new artifact'. Preview: https://claude.ai/artifact/91sfBMSgd7rhbN8zm4MpwY
+(the normal game page is untouched). Waiting for the user's OK before `main` gets it.
+- **Theme**: `UI` + `UI.goldTheme` in `config.js` are the navy palette; `UI.oct` = corner cut. `SKILL_COLORS` = face + edge.
+- **Kit (`uiKit.js`)**: `drawBox` (flat box: lit / sel = gold line / off / pressed), `drawOct` (cut corners), `backBox`
+  (the small '< BACK' box) + `titleX`, `drawBandCard` (rarity band card), `squareButton` is flat (no lip).
+- **Built per the spec**: camp (`BaseScene.drawUi`, `camp.json` ui), squad (`SquadScene`, `squad/squadGrid.js`: all 10 tiles,
+  locked = dim '?'), fight HUD (`battle/hud.js`, numbers in `battle/shared.js` `SKILL_BTN` / `SLOT_HUD`, `pause.json` buttons),
+  reward + 'Who gets it?' (`RewardScene`, band colours in `rarities.json` / `skillBooks.json` `frame.band`), Heroes list +
+  Settings (menu look 2), pause window (`PauseScene`, `pause.json` window), defeat (`results.js` `showDefeat`, `defeat.json`).
+- **Only the theme + the small back box** (not designed yet, ask the user): Glossary, Leaders, Shop, Profile, the hero page /
+  Armoury inside Heroes (still a gold frame round the hero showcase; Shop / Leaders keep some old gold lines and red tags).
+- **Untouched, not designed**: run summary (GameOver), title page, special rooms, boss HUD, status chips.
+- Choices made while building (tell the user, easy to change): reward hero rows keep the item icons; the squad sound box says
+  SOUND / MUTED; GIVE UP? keeps a red title.
+
+### BEVEL (session 70, the user's pick A of 5 pressable samples: 'buttons and boxes need a tactile feel')
+Every box, window and button is a RAISED TILE: a dark outline, a light edge on top + left, a dark edge on bottom + right
+(`UI.bevel` in `config.js`; `bevelRect` in `uiKit.js`, used by `drawBox`, square `drawWindow`, `squareButton`; `drawOct`
+bevels its face too). Pressed = the edges swap, the face darkens, and the label drops AND darkens (`UI.press.textAlpha`,
+user: 'the text also needs to darken'). Disabled / `off` boxes and quiet windows stay flat. Gold (selected) and explicit
+line colours replace the dark outline. Still no lip under a button. Samples: `docs/proposals/skill-fx/ui_button_samples.py`.
+- Square corners everywhere (user, session 70): `UI.oct.cut` is 0, so camp and squad (EXPEDITION, the four plates, badges, hero tiles, BEGIN DESCENT) are square like the rest. Only the fight skill buttons keep cut corners (`SKILL_BTN.cut`).
+- Squad screen (user, session 70): the hero row is back to 'the heroes you own + one ? tile' (it grows as heroes unlock; NOT all 10 tiles), and the names are back on their dark plate with the X button (the plain name + short line was dropped).
+- BREATHING ROOM (user, session 70: 'not compact on one spot'): pages whose content sat bunched at the top now use the screen.
+  Squad hero card: its boxes are measured once, then the free room above the button is shared out between them (`SQUAD_VIEW.card.spreadMax`).
+  Glossary: chapter rows (`glossary.json` `chapters`), basics rows, bosses and statuses fit the page. Shop gem packs, Profile stats and
+  hero picker, Settings card gap: bigger numbers in their JSON. Reward: `CARD_GAP` / `CARD_PAD` in `RewardScene.js`, 'Who gets it?' rows
+  show the WHOLE hero again (not the face), and the confirm button is 72 tall (`BTN_H`).
+- Fight HUD (user, session 70): NO navy bar behind the skill buttons (they sit on the floor), NO one-by-one entrance each floor (`showSlots` = the old plain 250ms fade), and deeper skill button colours (`SKILL_COLORS`: a23644 / 2f7d6a).
+- **Reward with 4 cards** (3 items + Shared Potion): `showPick` makes the cards at the roomy spacing and, only when they
+  would run off the screen, remakes them at the next tighter step of `CARD_FITS` (RewardScene.js).
+- **Special room hint** ("Tap the fountain..."): plain outlined words on a faint dark strip, NO bevelled window (it read
+  as a button; the thing to tap is the prop under the gold arrow). One place for all rooms: `startRoom` in roomMethods.js.
+- **Squad screen, round 2:** the bottom box is only as tall as what is in it (`SquadScene.placeDock`, run after every
+  `buildGrid`): tiles right under the hint, BEGIN DESCENT `beginGap` under them, so it moves up with one row and down
+  with two. The SOUND word is now a square box with a pixel speaker (`SPEAKER` / `SPEAKER_MUTED`, X = muted), the twin
+  of the back badge. No round shadow under the squad heroes (empty slots keep their faint ring and "+").
+- **Glossary Basics:** 5 basics a page (3 pages), so an open basic never runs into the pager.
+- **Squad screen, round 3 (no empty floor):** the bottom box sits on the screen's foot, as tall as its contents
+  (`SquadScene.squadLayout` / `placeDock`); the squad + name plates stand `DOCK.nameGap` above it, and the back wall
+  grows down so the gate stays `WALL_GAP` above the middle hero (a wall other than 200px gets its own floor texture,
+  `floorTexture.js` key `-w<h>`). The test toggle (1 row <-> 2 rows) rebuilds the screen.
+- **Run summary (Squad Defeated):** title lower (`gameOver.json` title.y 44, run card 92); hero heads smaller
+  (headScale 3, fit the 56px box) and still (`freeze()`).
+- **Camp + squad top bars lower:** `camp.json` ui.header and SquadScene `TOP`: h 90 (was 70), everything in them 18px lower (room above on phones;
+  the TEST tab no longer covers the name).

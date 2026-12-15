@@ -10,7 +10,7 @@
 // row is centred in the space between the names and BEGIN DESCENT.
 // Mixed into SquadScene.prototype (like roomMethods.js into BattleScene).
 import { GAME_WIDTH, UI } from '../../config.js';
-import { drawFlatButton, buttonTextColor, pressable } from '../../entities/uiKit.js';
+import { drawFlatButton, buttonTextColor, pressable, drawOct, drawBox, uiText, hexNum } from '../../entities/uiKit.js';
 import Character from '../../entities/Character.js';
 import heroDefs from '../../data/heroes.json';
 import unlocks from '../../data/unlocks.json';
@@ -34,13 +34,15 @@ export const SQUAD_VIEW = {
   // inner padding / gap between boxes, the tip's colour.
   // Body text = the user's pick A (session 47: 'more space between text, not bold'): 1px between letters, more between
   // lines, a softer cream.
-  card: { get body() { return UI.goldTheme.body; }, lineGap: 8, letterGap: 1, get fill() { return UI.goldTheme.tileFill; }, get edge() { return UI.goldTheme.tileEdge; }, pad: 8, gap: 6, tip: '#ffd88a',
+  card: { get body() { return UI.goldTheme.body; }, lineGap: 8, letterGap: 1, get fill() { return UI.goldTheme.tileFill; }, get edge() { return UI.goldTheme.tileEdge; }, pad: 10, gap: 8, spreadMax: 26, tip: '#ffd88a',
     portraitH: 100, heroScale: 3 }, // the portrait (an open hero) and the hero's size in it
   // HEAD TILES (session 54, user: 'just show the characters' heads', picked B of a row / grid trial): every hero as a
   // small tile with only its HEAD picture (headScale), in rows of `cols` (5 x 2 = all 10 heroes, nothing hidden). Was a
   // swiping row of big standing tiles (session 48); the swipe, arrow tabs and scroll bar stay for a row wider than the
   // screen (not with 5 per row). rowGap = between the rows.
-    grid: { bottom: 638, w: 60, h: 62, gap: 10, rowGap: 10, cols: 5, headScale: 4, side: 24, dragPx: 8,
+  // Session 70 (the navy look): ALL 10 heroes as eight-sided tiles 5 x 2 in the bottom box, from `top` down; a locked
+  // hero is a dim '?' tile.
+    grid: { tilesDy: 42, w: 56, h: 56, gap: 14, rowGap: 12, cols: 5, headScale: 3, side: 24, dragPx: 8,
     bar: { w: 120, h: 4, gap: 12 }, // bar = the scroll bar under the row (gap = from the row)
     // SCROLL HINTS (user: 'not clear how people will know to scroll'): arrow tabs on the row's ends (only where more is
     // hidden; tap = one tile along), darker edges there, and a nudge when the screen opens (the row slides nudgePx
@@ -54,7 +56,8 @@ export const SQUAD_VIEW = {
 // (following the V of the heroes), the outer ones kept on the screen, a small X button beside each = send back.
 // Session 48 (user's pick of 4, 'not neat yet'): each name in CAPITALS (squadLabel: the small font at 2x) on a dark plate
 // like the tiles, with the X inside the plate.
-export const NAMES = { middleY: 352, outerY: 388, h: 30, pad: 8, xSize: 22, xGap: 6, gridTop: 420 };
+// (Session 70 tried a plain name with a short line under it; the user wanted the plate + X back.)
+export const NAMES = { middleY: 352, outerY: 388, h: 30, pad: 8, xSize: 22, xGap: 6 };
 
 // The squad screen's labels (names, title, dock buttons; session 48, user's pick): CAPITALS in the small font at 2x
 // (crisp: its 8px grid doubled), so they match the small text. BEGIN DESCENT stays Ironslab.
@@ -75,6 +78,8 @@ export const squadGrid = {
     // The starting heroes first (Knight, Rogue, Archer: unlocks.json start), then the others in heroes.json order
     // (user: Berserker next to Archer, not next to Knight).
     const order = [...unlocks.start, ...heroDefs.map((h) => h.id).filter((id) => !unlocks.start.includes(id))];
+    // the heroes you own + ONE '?' tile for the next one to unlock: the row grows as you unlock (user, session 70:
+    // 'start with four and expand, not all 10 slots all the time')
     const open = order.filter((id) => this.unlocked(id));
     const locked = heroDefs.length - open.length;
     const next = nextUnlock(heroDefs, this.progress, unlocks);
@@ -97,8 +102,7 @@ export const squadGrid = {
     const perRow = Math.min(ids.length, M.cols), rows = Math.ceil(ids.length / perRow);
     const rowW = perRow * M.w + (perRow - 1) * M.gap, areaH = rows * M.h + (rows - 1) * M.rowGap;
     this.gridMax = Math.max(0, rowW - viewW); // how far the row can scroll
-    const blockH = areaH + B.gap + B.h + (hidden > 0 ? 20 : 0);
-    const top = NAMES.gridTop + Math.max(0, Math.round((G.bottom - NAMES.gridTop - blockH) / 2));
+    const top = this.dockTop + G.tilesDy; // right under the box's hint line (the box grows with the rows: SquadScene.placeDock)
     this.gridTopY = top;
     const x0 = this.gridMax ? G.side : Math.round((GAME_WIDTH - rowW) / 2);
     const box = (this.gridBox = this.add.container(0, 0).setDepth(D.ui));
@@ -108,6 +112,7 @@ export const squadGrid = {
       box.add(this.makeTile(id, rx + c * (M.w + M.gap), top + r * (M.h + M.rowGap), M.w, M.h));
     });
     this.gridAreaH = areaH;
+    this.gridHidden = hidden;
     // The mask only when the row is wider than the screen and scrolls (never with 5 head tiles a row: everything
     // fits). A Phaser 4 mask is a filter: full-screen buffers made on the first frame and the whole row drawn through
     // them every frame, a cost on phones during the slide in (session 68).
@@ -211,25 +216,24 @@ export const squadGrid = {
     const mark = this.add.graphics().setDepth(D.ui + 1); // the check mark of a picked hero
     const out = [g, ch, mark];
     if (!open) { // the '?' tile: a big gold '?' over the grey head (its goal is on the card a tap opens)
-      out.push(this.add.text(x + w / 2, y + h / 2, '?', { fontFamily: FONT, fontSize: '16px', color: UI.gold, stroke: '#000000', strokeThickness: 4 }).setOrigin(0.5).setDepth(D.ui + 1));
+      out.push(this.add.text(x + w / 2, y + h / 2, '?', { fontFamily: FONT, fontSize: '16px', color: UI.dim, stroke: '#000000', strokeThickness: 4 }).setOrigin(0.5).setDepth(D.ui + 1));
     }
     // NEW: a green tag drawn behind black text (a text backgroundColor is lost to the small font's pixel snapping).
-    const tag = this.add.container(x + w / 2, y + h - 16).setDepth(D.ui + 1); // the NEW tag at the tile's foot
-    tag.add([this.add.graphics().fillStyle(0x6ee07a, 1).fillRect(-16, 0, 32, 14), text(this, 1, 8, 'NEW', '#000000').setOrigin(0.5)]);
+    const tag = this.add.container(x + w / 2, y + h - 12).setDepth(D.ui + 1); // the NEW tag at the tile's foot
+    tag.add([this.add.graphics().fillStyle(hexNum(UI.green), 1).fillRect(-16, 0, 32, 14), text(this, 1, 8, 'NEW', '#000000').setOrigin(0.5)]);
     out.push(tag);
     const tile = { id, g, ch, mark, tag, x, y, w, h, pressed: false, hit: null };
     tile.draw = () => {
       const picked = this.slots.includes(id);
       const C = SQUAD_VIEW.tile, T = UI.goldTheme;
-      g.clear().fillStyle(T.outline, 1).fillRect(x - 2, y - 2, w + 4, h + 4); // the quiet tile: outline, edge, fill
-      g.fillStyle(picked ? C.picked : open ? C.edge : C.locked, 1).fillRect(x, y, w, h);
-      g.fillStyle(tile.pressed ? C.pressed : C.fill, 1).fillRect(x + 2, y + 2, w - 4, h - 4);
+      // an eight-sided tile; a picked hero's has the gold rim and a lit fill (the only gold on the screen)
+      drawOct(g.clear(), x, y, w, h, picked ? C.picked : open ? C.edge : C.locked, tile.pressed ? C.pressed : picked ? T.pickedFill : open ? C.fill : T.offFill);
       mark.clear();
-      if (picked) { // a gold check mark in the top right corner (2px pixels) on a dark square
-        const mx = x + w - 18, my = y + 2; // tucked in the corner
-        mark.fillStyle(0x000000, 1).fillRect(mx, my, 16, 14);
-        mark.fillStyle(0xffd84a, 1);
-        [[0, 4], [2, 6], [4, 4], [6, 2], [8, 0]].forEach(([dx, dy]) => mark.fillRect(mx + 3 + dx, my + 2 + dy, 2, 4));
+      if (picked) { // a gold check mark on a dark square over the top right corner (2px pixels)
+        const mx = x + w - 14, my = y - 4;
+        mark.fillStyle(T.outline, 1).fillRect(mx, my, 16, 12);
+        mark.fillStyle(C.picked, 1);
+        [[0, 4], [2, 6], [4, 4], [6, 2], [8, 0]].forEach(([dx, dy]) => mark.fillRect(mx + 3 + dx, my + 1 + dy, 2, 4));
       }
       tag.setVisible(open && !picked && this.isNew(id));
     };
@@ -245,7 +249,7 @@ export const squadGrid = {
   // the hero back (it pushes in: pressable). Returns their parts.
   buildLabels() {
     const out = [];
-    this.labels = SQUAD_VIEW.slots.map((s, i) => {
+    this.labels = this.L.slots.map((s, i) => {
       const big = squadLabel(this, 0, 0, '', UI.goldTheme.title).setOrigin(0.5).setDepth(D.ui + 1);
       const g = this.add.graphics().setDepth(D.ui);
       const hit = this.add.zone(0, 0, 10, 10).setInteractive().setDepth(D.ui + 1);
@@ -269,14 +273,14 @@ export const squadGrid = {
 
   // One slot's label (hidden while its hero walks, or with nobody there): the name on a dark plate with the X inside.
   drawLabel(i) {
-    const L = this.labels[i], s = SQUAD_VIEW.slots[i], id = this.slots[i], N = NAMES;
+    const L = this.labels[i], s = this.L.slots[i], id = this.slots[i], N = NAMES;
     const show = !!id && !this.walkers.has(id) && !this.descending;
     L.g.clear();
     L.big.setVisible(show);
     if (!show) { L.hit.setPosition(-50, -50); return; }
     const ink = Number('0x' + buttonTextColor().slice(1)), sink = L.pressed ? UI.press.sinkPx : 0, edge = SQUAD_VIEW.edge;
     L.big.setText(heroDefs.find((h) => h.id === id).name.toUpperCase());
-    const y = i === 1 ? N.middleY : N.outerY, xs = N.xSize;
+    const y = (i === 1 ? N.middleY : N.outerY) + (this.nameDy || 0), xs = N.xSize;
     const w = Math.ceil(L.big.width) + N.xGap + xs + N.pad * 2 - 2;
     const left = clamp(s.x - w / 2, edge, GAME_WIDTH - edge - w), top = y - N.h / 2;
     this.drawPlate(L.g, left, top, w, N.h);

@@ -9,7 +9,9 @@
 //   - shapes: straight sides, square corners, 45 degree cuts (round 3 was 'way clearer but still roundish',
 //     shapes and shading both; this is round 4, db `iconStyle4`).
 // The frame shown for NEW has its light line on all 4 sides (inside exactly 16x16).
-// Round 6 (now): 'still not it; draw everything differently, like another version / variation of the old icons, but
+// Round 7 (now): the user picked the COLOUR EDGE row of round 6 ('colour edge is good, make some slimmer, bomb and
+// coin real circles'): only row E is shown, coin + bomb are true circles, heart / vest / skull narrower. db `iconStyle7`.
+// Round 6: 'still not it; draw everything differently, like another version / variation of the old icons, but
 // balanced'. Each old icon redrawn with its own subject, 14x14 incl. an edge ring; rows: P = no outline, E = colour edge.
 // db collection `iconStyle6`: doc `pick` { pick: 'P' | 'E' }, `general` { text }.
 // Round 5 (in git history): round 4 was 'very squarish, straight edges pushed too far'. The page shows 3 rows to point at:
@@ -38,13 +40,13 @@ const PAL = {
 };
 const DEEP = [['Ssz', '444c66'], ['Ggj', '7a4a12'], ['Wwv', '482a14'], ['Llm', '573821'], ['Rre', '6a1424'], ['Nnb', '1a5a2e'], ['CcxX', '1d4f78'], ['Kkq', '2e3348'], ['YA', '7e2f10']];
 const deepOf = (ch) => (DEEP.find(([set]) => set.includes(ch)) || [])[1];
-const NEW = { // round 6: each old icon's own subject and character, redrawn balanced (14x14 with its edge ring)
+const NEW = { // round 7: each old icon's own subject, redrawn balanced, with its edge ring ('#')
   sharp_edge: ['................', '............##..', '...........#sz#.', '..........#sSz#.', '.........#sSz#..', '........#sSz#...', '.......#sSz#....', '......#sSz#.....', '...#.#sSz#......', '..#G#sSz#.......', '..#ggsz#........', '...#gj#.........', '..#wvgj#........', '.#wv##j#........', '.###..#.........', '................'],
-  heart_charm: ['................', '......####......', '...####Gg####...', '..#rrr#gj#rrr#..', '.#rRRrr##rrrre#.', '.#rRrrrrrrrrre#.', '.#rrrrrrrrrrre#.', '.#rrrrrrrrrrre#.', '.#rrrrrrrrrree#.', '..#rrrrrrrree#..', '...#rrrrrree#...', '....#rrrree#....', '.....#rree#.....', '......#ee#......', '.......##.......', '................'],
-  lucky_coin: ['................', '.....######.....', '...##GGgggg##...', '...#Gggggggg#...', '..#Gggggggggj#..', '.#Ggggnggngggj#.', '.#gggnnnnnngjj#.', '.#ggggnnnbggjj#.', '.#ggggnnbbggjj#.', '.#gggnnnnbbgjj#.', '.#ggggnggbgjjj#.', '..#ggggggjjjj#..', '...#ggjjjjjj#...', '...##jjjjjj##...', '.....######.....', '................'],
-  padded_vest: ['................', '...##......##...', '..#Ll#....#lm#..', '..#Lll#..#llm#..', '.##llll##lllm##.', '.#lllllllllllm#.', '.#lllllllllllm#.', '.#llvllllllvlm#.', '.#lllllllllllm#.', '.#llvllllllvlm#.', '.#lllllllllllm#.', '.#llvllGgllvlm#.', '.#lllllgjllllm#.', '.#mmmmmmmmmmmm#.', '..############..', '................'],
-  fire_bombs: ['................', '..........##....', '........##YA#...', '.....###wwY#....', '...##kKKkkk##...', '..#kKKkkkkkkq#..', '..#kKkkkkkkkq#..', '..#kkkkkkkkkq#..', '..#kkkkkkkkkq#..', '..#kkkkkkkkkq#..', '..#kkkkkkkkkq#..', '..#kkkkkkkkqq#..', '..#kkkkkkkqqq#..', '...##qqqqqq##...', '.....######.....', '................'],
-  ice_curse: ['................', '....########....', '...#cCCccccc#...', '..#cCcccccccx#..', '..#cccccccccx#..', '..#cccccccccx#..', '..#cXXccccXXx#..', '..#cXXccccXXx#..', '..#ccccXXcccx#..', '..##cccccccx##..', '...#ccXccXcx#...', '...#ccXccXcx#...', '...#x######x#...', '...#x#....#x#...', '....#......#....', '................'],
+  heart_charm: ['................', '......####......', '....###Gg###....', '...#rr#gj#rr#...', '..#rRrr##rrre#..', '..#rRrrrrrrre#..', '..#rrrrrrrrre#..', '..#rrrrrrrrre#..', '..#rrrrrrrree#..', '...#rrrrrree#...', '...#rrrrrree#...', '....#rrrree#....', '.....#rree#.....', '......#ee#......', '.......##.......', '................'],
+  lucky_coin: ['................', '.....######.....', '....##GGgg##....', '...#GGgggggg#...', '..#Gggggggggg#..', '..#gggnggnggj#..', '.#gggnnnnnnggj#.', '.#ggggnnnbgggj#.', '.#ggggnnbbgggj#.', '.#gggnnnnbbgjj#.', '..#gggnggbgjj#..', '..#gggggggjjj#..', '...#ggggjjjj#...', '....##jjjj##....', '.....######.....', '................'],
+  padded_vest: ['................', '...##......##...', '..#Ll#....#lm#..', '..#Lll#..#llm#..', '..#llll##lllm#..', '..#lllllllllm#..', '..#lvllllllvm#..', '..#lllllllllm#..', '..#lvllllllvm#..', '..#lllllllllm#..', '..#lvllGgllvm#..', '..#llllgjlllm#..', '..#lllllllllm#..', '..#mmmmmmmmmm#..', '...##########...', '................'],
+  fire_bombs: ['................', '..........##....', '........##YA#...', '......##wwY#....', '....##kKKk##....', '...##KKkkkk##...', '...#kKkkkkkk#...', '..#kkkkkkkkkq#..', '..#kkkkkkkkkq#..', '..#kkkkkkkkkq#..', '..#kkkkkkkkqq#..', '...#kkkkkkqq#...', '...##kkqqqq##...', '....##qqqq##....', '......####......', '................'],
+  ice_curse: ['................', '.....######.....', '....#CCcccc#....', '...#cCcccccx#...', '...#cccccccx#...', '...#cccccccx#...', '...#cXXccXXx#...', '...#cXXccXXx#...', '...#cccXXccx#...', '...##cccccx##...', '....#cXccXx#....', '....#cXccXx#....', '....#x####x#....', '....#x#..#x#....', '.....#....#.....', '................'],
 };
 const ids = Object.keys(NEW);
 function pixels(m, edge) {
@@ -68,12 +70,9 @@ for (const id of ids) if (NEW[id].length !== 16 || NEW[id].some((r) => r.length 
 const tryPixels = (id, edge) => { try { return pixels(NEW[id], edge); } catch (e) { console.error(id + ': ' + e.message); process.exitCode = 1; return []; } };
 const data = {
   frames: Object.fromEntries(Object.entries(rarities).map(([k, v]) => [k, v.frame])),
-  icons: ids.map((id) => ({ id, name: items[id].name, rarity: items[id].rarity, today: today[id], P: tryPixels(id, false), E: tryPixels(id, true) })),
+  icons: ids.map((id) => ({ id, name: items[id].name, rarity: items[id].rarity, today: today[id], E: tryPixels(id, true) })),
 };
-const STYLES = [
-  ['P', '1: NO OUTLINE', 'The new drawings with nothing around them.'],
-  ['E', '2: COLOUR EDGE', 'The same drawings with a thin dark edge in each part\'s OWN colour (dark red around red, dark gold around gold). Not black, but it keeps the crisp look of the old icons.'],
-];
+const STYLES = [['E', 'NEW', 'Balanced versions of the old icons, each with a thin dark edge in its own colour.']];
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Soldia item icons: style trial</title>
@@ -98,12 +97,11 @@ const html = `<!DOCTYPE html>
   .status, .saved { font-size: 13px; color: #9aa3c0; min-height: 18px; margin: 4px 0 0; } .ok { color: #5fe36a; } .bad { color: #f25a4a; }
 </style></head><body><main>
 <h1>Item icons: style trial</h1>
-<p class="lead">Round 6. You asked for another version of the OLD icons: a variation of each, but balanced. So each one below is the old icon's own idea, drawn again:</p>
+<p class="lead">Round 7. You said the colour edge is good, some should be slimmer, and the bomb and the coin should be real circles. Changed:</p>
 <ul class="lead">
-<li><b>Same subject and character</b> as the old icon (the sword with its gold guard, the heart with its clasp, the coin with its clover, the vest with studs and buckle, the bomb with its fuse, the ice skull).</li>
-<li><b>Balanced:</b> every drawing is exactly centred, left = right and top = bottom gap. Lopsided parts are evened out (the heart's sparkle is gone, its clasp sits in the middle, the skull is symmetric).</li>
-<li><b>One colour set and the same amount of shading</b> on every icon: colour, one shadow, one highlight.</li>
-<li>Two rows: without any outline, and with a thin dark edge in the part's own colour. Neither has a black outline.</li>
+<li><b>Coin and bomb:</b> now true circles (before they had flat sides, like an octagon).</li>
+<li><b>Slimmer:</b> the heart, the vest and the skull are narrower. The sword was already slim, so it is unchanged.</li>
+<li><b>Kept:</b> the colour edge (a thin dark edge in each part's own colour, never black), exact centring, one colour set, the same amount of shading on every icon.</li>
 </ul>
 <p class="status" id="status" aria-live="polite">Connecting…</p>
 <h2 style="color:#9aa3c0">TODAY</h2>
@@ -114,7 +112,7 @@ const html = `<!DOCTYPE html>
 </main>
 <script>
 const DATA = ${JSON.stringify(data)}, STYLES = ${JSON.stringify(STYLES)};
-const COL = 'iconStyle6', KEY = 'soldia-icon-style6';
+const COL = 'iconStyle7', KEY = 'soldia-icon-style7';
 let pick = '', note = '', db = null;
 function local(v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(KEY) || 'null'); localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { return null; } }
 function frame(f, even) {
@@ -148,7 +146,7 @@ for (const [k, title, text] of STYLES) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.addEventListener('click', () => setPick(k)); box.appendChild(b); btn[k] = b;
 }
 const ta = document.getElementById('general'), saved = document.getElementById('saved'), st = document.getElementById('status');
-function render() { for (const k in btn) { btn[k].className = 'pick' + (pick === k ? ' on' : ''); btn[k].textContent = pick === k ? 'PICKED' : 'I PICK THIS ONE'; btn[k].setAttribute('aria-pressed', String(pick === k)); } if (document.activeElement !== ta) ta.value = note; }
+function render() { for (const k in btn) { btn[k].className = 'pick' + (pick === k ? ' on' : ''); btn[k].textContent = pick === k ? 'YES, REDO ALL LIKE THIS (picked)' : 'YES, REDO ALL LIKE THIS'; btn[k].setAttribute('aria-pressed', String(pick === k)); } if (document.activeElement !== ta) ta.value = note; }
 const keep = () => local({ pick, note });
 async function put(id, value, el) {
   keep();

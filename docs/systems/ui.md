@@ -356,7 +356,7 @@ Nothing is in the real game yet. Mock-up sources: `docs/proposals/skill-fx/make-
 - **Build plan:** one page per fresh session, camp first; colours / sizes into `src/config.js` + JSON, drawing through `entities/uiKit.js`.
 
 ### UI UPGRADE: WHAT IS BUILT (session 70, branch `claude/awesome-lamport-acgma0`, NOT on `main` yet)
-User: 'build all the new UIs on a different build, on a new artifact'. Preview: https://claude.ai/artifact/91sfBMSgd7rhbN8zm4MpwY
+User: 'build all the new UIs on a different build, on a new artifact'. Preview: (trial page deleted 2026-12-16; the main game page has this UI)
 (the normal game page is untouched). Waiting for the user's OK before `main` gets it.
 - **Theme**: `UI` + `UI.goldTheme` in `config.js` are the navy palette; `UI.oct` = corner cut. `SKILL_COLORS` = face + edge.
 - **Kit (`uiKit.js`)**: `drawBox` (flat box: lit / sel = gold line / off / pressed), `drawOct` (cut corners), `backBox`

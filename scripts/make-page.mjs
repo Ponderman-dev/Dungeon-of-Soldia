@@ -32,6 +32,8 @@ if (builtHtml) {
 
   html = `<meta charset="utf-8">
 <title>Dungeon of Soldia</title>
+<meta name="claude:search" content="Dungeon of Soldia is a pixel-art mobile auto-battler roguelike played in portrait. You pick a squad of three heroes, climb dungeon floors, tap skills and enemies during fights, and choose item rewards after each floor, with a boss every 20 floors. Dark night-forest title screen with a gold logo; also called a dungeon crawler or auto battler game.">
+<link rel="artifact-thumbnail" href="thumb.png">
 <style>
   :root { color-scheme: dark; }
   html, body { height: 100%; margin: 0; overflow: hidden; background: #000; }

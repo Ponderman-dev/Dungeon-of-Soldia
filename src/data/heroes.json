@@ -176,7 +176,7 @@
     },
     "growthPercent": {
       "health": 6,
-      "attack": 3,
+      "attack": 8,
       "mana": 2
     },
     "growthFlat": {
@@ -2794,7 +2794,7 @@
     },
     "growthPercent": {
       "health": 4,
-      "attack": 5,
+      "attack": 10,
       "mana": 2
     },
     "growthFlat": {
@@ -4756,7 +4756,7 @@
     },
     "growthPercent": {
       "health": 3,
-      "attack": 4,
+      "attack": 9,
       "mana": 2
     },
     "growthFlat": {
@@ -6921,7 +6921,7 @@
     },
     "growthPercent": {
       "health": 3,
-      "attack": 5,
+      "attack": 10,
       "mana": 2
     },
     "growthFlat": {
@@ -8711,7 +8711,7 @@
     },
     "growthPercent": {
       "health": 3,
-      "attack": 5
+      "attack": 10
     },
     "growthFlat": {
       "crit": 0.4
@@ -10573,7 +10573,7 @@
     },
     "growthPercent": {
       "health": 3,
-      "attack": 5
+      "attack": 10
     },
     "growthFlat": {
       "resist": 0.5
@@ -12515,7 +12515,7 @@
     },
     "growthPercent": {
       "health": 3,
-      "attack": 3
+      "attack": 8
     },
     "growthFlat": {
       "resist": 0.5
@@ -14463,7 +14463,7 @@
     },
     "growthPercent": {
       "health": 3,
-      "attack": 4
+      "attack": 9
     },
     "growthFlat": {
       "resist": 0.4
@@ -16348,7 +16348,7 @@
     },
     "growthPercent": {
       "health": 5,
-      "attack": 3
+      "attack": 8
     },
     "growthFlat": {
       "defense": 0.5,
@@ -18369,7 +18369,7 @@
     },
     "growthPercent": {
       "health": 3,
-      "attack": 4
+      "attack": 9
     },
     "growthFlat": {
       "crit": 0.2

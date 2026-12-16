@@ -20,7 +20,7 @@ const HOLDER = {
   necromancer: ['shadow_charm', 'plague_flask', 'bone_charm', 'overseers_whistle', 'grave_dust', 'necro_crown'],
   bard: ['conductors_baton'],
   knight: ['provokers_horn', 'spite_mail', 'martyrs_shield', 'bulwark_plate', 'padded_vest', 'spiked_aegis', 'warding_charm', 'shield_totem', 'tough_skin', 'heart_charm', 'gag_rune', 'mage_cloak', 'fire_heart'],
-  cleric: ['lost_clerics_grimoire', 'overheal_ring'],
+  cleric: ['lost_clerics_grimoire', 'heart_charm'],
 };
 const holderOf = (id) => Object.keys(HOLDER).find((h) => HOLDER[h].includes(id)) || 'berserker';
 const squadFor = (h) => [h, ...['berserker', 'cleric', 'knight'].filter((x) => x !== h)].slice(0, 3);

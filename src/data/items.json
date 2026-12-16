@@ -974,21 +974,6 @@
     "needs": "poison",
     "perStack": "+28% poison damage, +15% Poison, +1 enemy"
   },
-  "exploiters_lens": {
-    "name": "Exploiter's Lens",
-    "rarity": "epic",
-    "type": "special",
-    "scope": "self",
-    "description": "+42% damage to enemies with 3 or more different debuffs.",
-    "effects": [
-      {
-        "special": "exploiter",
-        "percent": 42
-      }
-    ],
-    "dropWeight": 80,
-    "perStack": "+42% damage"
-  },
   "hunters_sigil": {
     "name": "Hunter's Sigil",
     "rarity": "epic",
@@ -1095,20 +1080,6 @@
     "dropWeight": 80,
     "needs": "shield",
     "perStack": "+20% shield size"
-  },
-  "overheal_ring": {
-    "name": "Vital Band",
-    "rarity": "common",
-    "type": "special",
-    "scope": "self",
-    "description": "Heals 0.35% of max health per second in fights.",
-    "effects": [
-      {
-        "special": "regen",
-        "percent": 0.35
-      }
-    ],
-    "perStack": "+0.35% regen"
   },
   "spiked_aegis": {
     "name": "Spiked Aegis",
@@ -2107,42 +2078,6 @@
       }
     ],
     "perStack": "+8% of crit damage healed"
-  },
-  "hunters_badge": {
-    "name": "Hunter's Badge",
-    "rarity": "common",
-    "type": "special",
-    "scope": "self",
-    "description": "+20% damage to elites.",
-    "effects": [
-      {
-        "special": "eliteDamage",
-        "percent": 20
-      }
-    ],
-    "dropWeight": 90,
-    "perStack": "+20% damage"
-  },
-  "elites_badge": {
-    "name": "Elite's Badge",
-    "rarity": "rare",
-    "type": "special",
-    "scope": "self",
-    "description": "When an elite dies, the squad heals 10% max health and gets +50% XP from it.",
-    "effects": [
-      {
-        "special": "bounty",
-        "percent": 10,
-        "perExtra": 5
-      },
-      {
-        "special": "bountyXp",
-        "percent": 50,
-        "perExtra": 25
-      }
-    ],
-    "dropWeight": 90,
-    "perStack": "+5% heal, +25% XP"
   },
   "swarm_swatter": {
     "name": "Swarm Swatter",

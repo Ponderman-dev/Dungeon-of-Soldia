@@ -613,3 +613,18 @@ Strong rares left alone: Chill Band, Gargoyle Idol, Feather Boots, Provoker's Ho
 - [built session 69] NEW EPIC: MENDING BELL (user: 8% heal, with a drawback for the holder): every 8s in a fight every living hero heals 8% max health (+3% per extra bell); the holder has 20% less max health (once, not per bell; the drawback was my pick). `tickMendingBell()` in itemAttacks.js. Not run through the balance bot.
   Then (user): renamed MOURNING BELL (id mourning_bell, special mourningBell, tickMourningBell()); the 20% max health drawback stays.
 - [built session 69] NEW LEGENDARY: GRAVEDIGGER'S SPADE (user's 'spade' idea, like Risk of Rain 2's Happiest Mask): 12% on the holder's kill (+6% per extra copy) the enemy rises as a SHADOW minion on the hero side for 15s, at most 3 per holder (oldest fades); never bosses or objects. The shadow has the enemy's body drawn as one purple see-through silhouette (a dark one could not be seen on the floor), 40% of its max health and 300% of its attack, none of its traits/elite powers, no upkeep, outside the other minion caps. Rarity legendary and all numbers were my picks. `raiseGhost()` / `tickGhosts()` in minions.js (item effect `graveSpade` + `spec`), tint in effects.js `drawStatusFx`, alpha in `showMinion()`; test in items-s.test.mjs. Not run through the balance bot.
+
+## 2026-12-16: 4 items CUT (user), 117 -> 113
+- CUT: Hunter's Badge, Elite's Badge, Vital Band (`overheal_ring`), Exploiter's Lens ('we have two lens'; Spotter's Lens stays).
+  Reason: weak for reasons that have nothing to do with builds (plain elite damage / elite-kill heal / tiny regen), and another
+  item does the job (Giantslayer's Brand, Heart Charm). Removed from items.json only: their engine code (`eliteDamage`, `bounty`,
+  `bountyXp`, `exploiter`), icons and frozen-fixture tests stay (harmless; reuse the specials for new items). Demo squads and the
+  fake leaderboard had their copies swapped for kept items.
+- USER RULE for cuts: situational / build items are NOT cut on ranking numbers (Overseer's Whistle, Hex Doll, Sucker Punch Glove,
+  Reaper's Bell, Iron Will Talisman stay). `rankitems.mjs` puts one item on one hero in a random-pick run, so it undersells
+  build items; judge those inside the build they were made for.
+- Ranking with the new balance (4 runs/squad, scratch only): survival items add the most floors (Guardian's Banner, Heart of the
+  Beast, Soul Lantern, Phoenix Feather, Rally Flag); most damage items add 0-3.
+- PLANNED, not built (user asked for 4 new items): Powder Pouch (common, on-kill burst), Whittling Knife (rare, % max health per
+  hit), Killing Spree (common, attack speed after a kill), Overkill Gauntlet (epic, overkill carries over); a new heal item to
+  replace Vital Band; maybe an Emergency Buckler buff.

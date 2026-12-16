@@ -3,40 +3,69 @@
   "bookChancePerScreen": 0.0667,
   "_tiers": "PAGE TIERS (user, session 45): every modifier page has a tier: common, rare, legendary or hero (a hero-only page, `hero` = that hero's id; only offered when that hero is alive in the squad). tierOdds[book] = weights for each modifier page's tier. specials[book] = chances that ONE modifier page of that book is upgraded to a legendary / a hero page (rolled separately, both can happen in one book). An empty tier falls back to the next lower one (hero > legendary > rare > common).",
   "tierOdds": {
-    "blue": { "common": 80, "rare": 20 },
-    "dealer": { "common": 80, "rare": 20 },
-    "golden": { "rare": 100 }
+    "blue": {
+      "common": 80,
+      "rare": 20
+    },
+    "dealer": {
+      "common": 80,
+      "rare": 20
+    },
+    "golden": {
+      "rare": 100
+    }
   },
   "_heroFrame": "The card frame of a hero-only page on the reward screen (the other tiers use rarities.json; stat pages the common frame).",
   "heroFrame": {
     "label": "HERO",
     "color": "0xe0405a",
-    "frame": { "edge": "0xe0405a", "band": "0x8f2438", "fill": "0x3a1220", "hi": "0xff9aa8", "stud": "0xf2b632" }
+    "frame": {
+      "edge": "0xe0405a",
+      "band": "0x8f2438",
+      "fill": "0x3a1220",
+      "hi": "0xff9aa8",
+      "stud": "0xf2b632"
+    }
   },
   "specials": {
-    "golden": { "legendary": 0.2, "hero": 0.05 }
+    "golden": {
+      "legendary": 0.2,
+      "hero": 0.05
+    }
   },
   "_specialsByBoss": "THE BOSS PRIZE GROWS (user, session 46): the golden book after the Nth boss uses entry N (the last entry for every later boss) instead of specials.golden. 1st boss: rares only; 2nd: 1 legendary for sure + 5% hero page; 3rd: legendary + 15% hero; 4th and later: legendary + 25% hero.",
   "specialsByBoss": {
     "golden": [
-      { "legendary": 0, "hero": 0 },
-      { "legendary": 1, "hero": 0.05 },
-      { "legendary": 1, "hero": 0.15 },
-      { "legendary": 1, "hero": 0.25 }
+      {
+        "legendary": 0,
+        "hero": 0
+      },
+      {
+        "legendary": 1,
+        "hero": 0.05
+      },
+      {
+        "legendary": 1,
+        "hero": 0.15
+      },
+      {
+        "legendary": 1,
+        "hero": 0.25
+      }
     ]
   },
   "pages": {
     "sharpen": {
       "kind": "stat",
       "name": "Sharpen",
-      "text": "+15% skill power (damage, healing, shield or buff size).",
-      "power": 15
+      "text": "+25% skill power (damage, healing, shield or buff size).",
+      "power": 25
     },
     "swift": {
       "kind": "stat",
       "name": "Swift",
-      "text": "Cooldown 8% shorter.",
-      "cooldown": 8
+      "text": "Cooldown 15% shorter.",
+      "cooldown": 15
     },
     "steady": {
       "kind": "stat",
@@ -120,20 +149,20 @@
       "tier": "common",
       "tag": "Heal",
       "name": "Siphon",
-      "text": "8% of the damage it deals heals the caster (support skill: heals the caster 3% of max health).",
-      "siphonPercent": 8,
-      "supportHealPercent": 3
+      "text": "12% of the damage it deals heals the caster (support skill: heals the caster 4% of max health).",
+      "siphonPercent": 12,
+      "supportHealPercent": 4
     },
     "bulwark": {
       "kind": "modifier",
       "tier": "common",
       "tag": "Defense",
       "name": "Bulwark",
-      "text": "Casting gives the caster a shield of 8% of its max health for 4s.",
+      "text": "Casting gives the caster a shield of 15% of its max health for 4s.",
       "selfApply": [
         {
           "status": "shield",
-          "percentMaxHp": 8,
+          "percentMaxHp": 15,
           "durationMs": 4000
         }
       ]
@@ -143,15 +172,15 @@
       "tier": "common",
       "tag": "Team",
       "name": "Rally",
-      "text": "Casting gives the whole squad +10% attack speed for 3s.",
+      "text": "Casting gives the whole squad +20% attack speed for 4s.",
       "squadApply": [
         {
           "status": "buff",
-          "durationMs": 3000,
+          "durationMs": 4000,
           "mods": [
             {
               "stat": "attackEfficiency",
-              "percent": 10
+              "percent": 20
             }
           ]
         }
@@ -171,8 +200,8 @@
       "tier": "common",
       "tag": "Damage",
       "name": "Keen",
-      "text": "+20% crit chance on the skill's hits.",
-      "critBonus": 20
+      "text": "+35% crit chance on the skill's hits.",
+      "critBonus": 35
     },
     "heavy": {
       "kind": "modifier",
@@ -188,8 +217,8 @@
       "tier": "common",
       "tag": "Tempo",
       "name": "Quick Draw",
-      "text": "Every fight starts with the skill 35% charged (35% of its cooldown already done).",
-      "fightStartCharge": 35
+      "text": "Every fight starts with the skill 50% charged (50% of its cooldown already done).",
+      "fightStartCharge": 50
     },
     "piercing": {
       "kind": "modifier",
@@ -845,7 +874,7 @@
       "tier": "common",
       "tag": "Heal",
       "name": "Mend",
-            "selfHealPercent": 15,
+      "selfHealPercent": 15,
       "text": "Casting heals the caster 15% of its own max health."
     },
     "greaterMend": {

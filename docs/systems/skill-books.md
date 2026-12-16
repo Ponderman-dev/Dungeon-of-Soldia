@@ -122,3 +122,8 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
     Kept apart from the Chain Spark page (a small jump AFTER the normal cast).
   Build order idea: Nova + Frost Lance first (sets up the spell group), then the three legendaries one by one.
   Numbers are first drafts: run `pageruns.mjs` after building.
+- **FEWER, STRONGER PAGES (2026-12-16, user: 'books are rare, the commons need to be stronger'):** BUFFS (done): Sharpen
+  15 -> 25, Swift 8 -> 15, Siphon 8 -> 12 (support 3 -> 4), Bulwark 8 -> 15%, Rally +10% 3s -> +20% 4s, Keen 20 -> 35,
+  Quick Draw 35 -> 50. Inks and Mend unchanged (user). First guesses: not yet checked with `pageruns.mjs` / the curve.
+  CUTS (agreed list, waiting for the user's OK): Steady Hands, Lasting; Heavy (same as Sharpen), Hasty, Purify, Momentum,
+  Finisher, Giant Slayer, Piercing; Reckless, Desperate, Aftershock, Roar, Tempo, Guardian.

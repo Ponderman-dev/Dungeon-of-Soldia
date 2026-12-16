@@ -48,3 +48,27 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - `bodyWidth` (enemies.json, sprite pixels; session 66, user: the new Brood Mother's 'hit is too far'): a fighter whose sprite is much wider than its solid body (her spread legs: 65 px wide, body ~42) sets this, and `bodySize()` uses it instead of the full sprite width, so reach and push-apart are measured from her body, not from her leg tips.
 - NOBODY BEHIND A BOSS (session 66, user's pick 'Block the way'): bosses are drawn facing down, so a hero or hero minion above a living boss's feet line (`movement.bossFrontPx`, 0) is walked back down to that line at 1.5x walking pace, every update (end of `move()`); it is let through only for a non-boss target that stands well behind the boss (more than 0.7 x reachY above the line). Normal enemies are unchanged. Test in `movement.test.mjs`.
 - UP/DOWN GAP FROM THE LOWER FIGHTER ONLY (session 66, user screenshot: the Frost Warden 'is hitting the mage, but he's so far, same as other bosses'): positions are feet and a body only sticks up from them, so the vertical part of the push-apart oval and of melee reach now grows with the size of the LOWER fighter only (`tallY(a, b)` in movement.js; sideways still grows with both sizes). A hero below a boss stands ~82-94 px under its feet like under any enemy (was ~130-160 px under the Warden).
+- **GETTING THERE (session 72, user: 'enemies or heroes could not reach their target most of the time; the no-push fix
+  misfired'):** cause: since NO SHOVING a standing fighter was a solid wall as wide as its whole push-apart oval (108 px,
+  two bodies), so a front row closed the floor: a melee hero sent at a back-row archer never arrived in 7 of 20 tries,
+  and in fights with 8+ melee enemies one enemy per fight never reached a hero. Three rules now (all in `move()`,
+  numbers in combat.json `movement`; each has a switch-off value):
+  (1) SQUEEZE PAST (`walkBodyShare` 0.5, 1 = off): a walker only bumps into the MIDDLE half of a fighter that stands,
+  so it slips through the gap between two standing fighters (bosses and objects keep their full body).
+  (2) FREE SPOT (`spotRing` 0.96, remove = off; `freeSpot()`): a melee hero or enemy walks to the nearest FREE place
+  around its target (20 places on a ring at 0.96 of its reach; free = on the floor, not behind a boss, outside the body
+  of every fighter that stands) instead of at the target's middle. An ENEMY that finds no free place (`crowded()`)
+  goes for the nearest hero that has one (also in `pickTarget`), else it waits `waitMs` where it is. About 6 fit
+  around a hero in the open, 2-4 when it stands at the bottom or a side wall (ranged heroes always do).
+  (3) FIRST COME, FIRST SERVED (`seniorMs` 300, 0 = off; `u.stood`): of two fighters of the SAME side that both stand
+  too close, the one that stood there longer keeps its spot and the newcomer does all the moving; it is slid AROUND
+  the fighter it is hitting, never out of its reach (pushed straight out it walked back in, again and again).
+  A hero and an enemy still drift apart together, gently, as before.
+  MEASURED (`scripts/dev/reach.mjs`, `scripts/dev/focus-reach.mjs`, `scripts/dev/push-drift.mjs`): hero sent at a far
+  enemy: never arrives 7 of 20 -> 0, worst 11 s -> 1.8 s. 8 melee enemies: target out of reach 13-16% of the time ->
+  0.1%, 'never reached anyone' 8 -> 0, swings per enemy 15.6 -> 17.7, shoved 6 px -> 8 px (the old pushing: ~50).
+  Crowd of 12 on 2 heroes: still about a third wait (there is no room), shoved 29-36 -> 24-39. Real runs (random bot):
+  enemy blocked 1.4-3.5% of the fight -> 0.2-0.7%. Smart curve 360 runs: median 40 -> 40, bosses 20 / 40 / 60 at
+  90% / 79% / 55% (before 91 / 72 / 49). Tests: `movement.test.mjs` (last two blocks). NOT yet seen by eye on screen.
+  KNOWN LIMITS: a walker squeezing past overlaps a standing body for a moment; attackers do not shuffle to pack a ring
+  tighter, so sometimes only 2 stand on a hero at the wall while others wait.

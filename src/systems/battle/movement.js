@@ -81,7 +81,39 @@ export const movementMethods = {
     // A melee enemy with a ranged minion in its reach picks at random among everyone in reach (not always the minion).
     const close = this.hasPositions(unit) && foes.some((u) => this.backMinion(u) && this.inReach(unit, u)) ? foes.filter((u) => this.inReach(unit, u)) : [];
     if (close.length) return this.setFoe(unit, this.pickWeighted(close));
-    return this.setFoe(unit, this.nearest(unit, this.frontDefenders()));
+    // ROOM (crowded()): it goes for the nearest hero that still has room around it, not for one that is full up.
+    const front = this.frontDefenders(), free = front.filter((h) => !this.crowded(unit, h));
+    return this.setFoe(unit, this.nearest(unit, free.length ? free : front));
+  },
+
+  // A FREE SPOT TO STAND (user, session 72: 'enemies or heroes could not reach their target'): the places a melee
+  // fighter can hit `target` from lie on a ring around it (movement.spotRing x its reach). Returns the nearest place
+  // on that ring that is on the floor and not taken by a fighter who stands there, or null when the ring is full.
+  // Walkers aim for that spot instead of the target's middle, so they go round to where there is room.
+  freeSpot(unit, target) {
+    const M = this.rules.movement, L = M.layout;
+    const big = (target.size || 1) + (unit.size || 1) - 2, N = 20;
+    const others = this.allUnits().filter((o) => o !== unit && o !== target && o.alive && this.hasPositions(o) && !o.minion && !(o.speed > 0) && !o.dust && !o.burrowed);
+    let best = null, bestDist = Infinity;
+    for (let i = 0; i < N; i++) {
+      const cos = Math.cos((i * 2 * Math.PI) / N), sin = Math.sin((i * 2 * Math.PI) / N);
+      const tall = 1 + (((sin >= 0 ? unit : target).size || 1) - 1) * 0.25; // tallY(): the lower one's size counts
+      const p = { x: target.x + M.reachX * (1 + big * 0.5) * M.spotRing * cos, y: target.y + M.reachY * (1 + (tall - 1) * 1.2) * M.spotRing * sin, size: unit.size };
+      if (p.x < L.marginX || p.x > L.width - L.marginX || p.y < L.enemyY + L.topMarginY || p.y > L.heroY) continue;
+      if (unit.side === 'hero' && target.def.boss && M.bossFrontPx !== undefined && p.y < target.y - M.bossFrontPx) continue; // nobody behind a boss
+      const dist = Math.hypot(p.x - unit.x, p.y - unit.y);
+      if (dist >= bestDist) continue;
+      if (others.some((o) => Math.hypot((p.x - o.x) / (M.separateX * (((unit.size || 1) + (o.size || 1)) / 2)), (p.y - o.y) / (M.separateY * this.tallY(p, o))) < 1)) continue;
+      best = p; bestDist = dist;
+    }
+    return best;
+  },
+
+  // NO ROOM LEFT around `target` for this enemy: it is not in reach and every spot to hit it from is taken.
+  crowded(unit, target) {
+    const M = this.rules.movement;
+    if (!M || !M.spotRing || unit.side !== 'enemy' || unit.minion || unit.damageType !== 'melee' || !this.hasPositions(unit) || !this.hasPositions(target)) return false;
+    return !this.inReach(unit, target) && !this.freeSpot(unit, target);
   },
 
   // Who a unit is taunted by: the most recent taunter that is still alive (an older taunt takes over
@@ -220,9 +252,14 @@ export const movementMethods = {
       else if (u.damageType === 'melee') {
         // WAITING for a gap (below): it stands where it is, like everyone else who stands (so nobody is shoved).
         if (u.wait > 0) { u.wait -= dt; continue; }
-        const target = this.pickTarget(u);
+        let target = this.pickTarget(u);
+        // No room left around its target: it goes for a hero that still has room, or it waits where it is.
+        if (target && !this.inReach(u, target) && this.crowded(u, target)) {
+          if (!this.tauntedBy(u) && !this.has(u, 'charm')) { u.foe = null; target = this.pickTarget(u); }
+          if (!this.inReach(u, target) && this.crowded(u, target)) { u.wait = M.waitMs; u.chase = null; continue; }
+        }
         if (target && !this.inReach(u, target)) {
-          goal = { x: target.x, y: target.y };
+          goal = (M.spotRing && !u.minion && this.freeSpot(u, target)) || { x: target.x, y: target.y };
           // Is it getting any closer? (blockedTarget: a hero stuck behind a wall of enemies hits what is in its way.)
           const far = Math.hypot(target.x - u.x, target.y - u.y);
           if (!u.chase || u.chase.uid !== target.uid) u.chase = { uid: target.uid, best: far, stall: 0 };
@@ -254,6 +291,8 @@ export const movementMethods = {
     const push = (M.separatePushPerSec * dt) / 1000;
     const L = M.layout;
     const settled = M.settledPushShare ?? 1;
+    const slim = M.walkBodyShare ?? 1;
+    const byUid = new Map(units.map((u) => [u.uid, u]));
     const share = (u, other) => {
       if (u.def.object) return 0; // objects (War Drum, eggs) never budge
       if (u.bossCast && u.bossCast.lane) return 0; // Rask on top of his Gang Charge lane stays put
@@ -282,6 +321,12 @@ export const movementMethods = {
         const k = ((a.size || 1) + (b.size || 1)) / 2; // big bodies (bosses) keep others further away
         const d = Math.hypot((b.x - a.x) / (M.separateX * k), (b.y - a.y) / (M.separateY * this.tallY(a, b))); // < 1 = too close
         if (d >= 1) continue;
+        // SQUEEZE PAST (movement.walkBodyShare): a walker only bumps into the MIDDLE of someone who stands, so it can
+        // slip through the gap between two standing fighters instead of being walled off by them.
+        if (M.walkersYield && d >= slim && walking.has(a) !== walking.has(b) && !a.knock && !b.knock) {
+          const [w, o] = walking.has(a) ? [a, b] : [b, a];
+          if (share(o, w) === 0 && !o.def.object && (o.size || 1) < (w.size || 1) * M.bigHoldRatio) continue;
+        }
         let nx = b.x - a.x;
         let ny = b.y - a.y;
         let len = Math.hypot(nx, ny);
@@ -292,9 +337,17 @@ export const movementMethods = {
         }
         let wa = share(a, b);
         let wb = share(b, a);
+        let junior = null;
         if (wa + wb === 0) {
           if (a.def.object !== b.def.object) continue; // a boss next to its own object (eggs): neither budges
           wa = wb = 1;
+        }
+        // FIRST COME, FIRST SERVED (movement.seniorMs): of two fighters of the SAME side that both stand, the one that
+        // has stood there longer keeps its spot and the newcomer does all the moving (so squeezing in next to the ones
+        // who already fight never shoves them). A hero and an enemy still drift apart together, gently.
+        if (M.seniorMs && a.side === b.side && wa === settled && wb === settled && !walking.has(a) && !walking.has(b)) {
+          const older = (a.stood || 0) - (b.stood || 0);
+          if (Math.abs(older) >= M.seniorMs) { wa = older > 0 ? 0 : 1; wb = 1 - wa; junior = wa ? a : b; }
         }
         // A walker against someone who does not give way: it is put back outside that body at once (it never
         // wades in), and the walking it lost becomes a step SIDEWAYS along the body, so it goes around.
@@ -303,7 +356,7 @@ export const movementMethods = {
           const h = heading.get(walker);
           const s = walker === a ? -1 : 1; // (nx, ny) * s points from the blocker to the walker
           const ox = (nx / len) * s, oy = (ny / len) * s;
-          const out = Math.min(len * (1 / Math.max(d, 0.05) - 1), push + h.d);
+          const out = Math.min(len * (slim / Math.max(d, 0.05) - 1), push + h.d);
           walker.x += ox * out * wallFactor(walker, ox);
           walker.y += oy * out;
           if (ox * h.x + oy * h.y < 0 && h.slide > 0) { // the body is in its way
@@ -323,9 +376,28 @@ export const movementMethods = {
         }
         const amount = Math.min(push, (1 - d) * M.separateX * k);
         // Two fighters both standing still only drift apart slowly (no jostling while they swing).
-        const calm = wa < 1 && wb < 1 ? M.settledPairPush ?? 1 : 1;
+        const calm = !walking.has(a) && !walking.has(b) && !a.knock && !b.knock && wa + wb < 2 ? M.settledPairPush ?? 1 : 1;
         const fa = (amount * calm * wa) / (wa + wb);
         const fb = (amount * calm * wb) / (wa + wb);
+        if (junior) {
+          // The newcomer is moved AROUND the fighter it is hitting, never away from it: it slides along its reach to
+          // a free spot (pushed straight out it would walk back in, be pushed out again, and so on).
+          const s = junior === a ? -1 : 1, f = junior === a ? fa : fb;
+          let vx = (nx / len) * s, vy = (ny / len) * s;
+          const foe = junior.damageType === 'melee' && junior.foe ? byUid.get(junior.foe) : null;
+          if (foe && foe !== (junior === a ? b : a) && this.inReach(junior, foe)) {
+            let ox = (junior.x - foe.x) / (M.reachX * M.reachX), oy = (junior.y - foe.y) / (M.reachY * M.reachY);
+            const ol = Math.hypot(ox, oy);
+            if (ol > 0) {
+              ox /= ol; oy /= ol;
+              const away = vx * ox + vy * oy;
+              if (away > 0) { vx -= ox * away; vy -= oy * away; }
+            }
+          }
+          junior.x += vx * f * wallFactor(junior, vx);
+          junior.y += vy * f;
+          continue;
+        }
         a.x -= (nx / len) * fa * wallFactor(a, -nx);
         a.y -= (ny / len) * fa;
         b.x += (nx / len) * fb * wallFactor(b, nx);
@@ -355,6 +427,7 @@ export const movementMethods = {
       if (!walking.has(u)) u.speed = 0; // its OWN walking pace (px/s); being shoved is not a step, so the scene doesn't hop it
       else if (dt > 0) u.speed = Math.min(u.speed, (moved * 1000) / dt); // held up by a body: no walking on the spot
       u.walked += moved;
+      u.stood = walking.has(u) || u.knock ? 0 : (u.stood || 0) + dt; // how long it has been standing (seniorMs above)
     }
   },
 

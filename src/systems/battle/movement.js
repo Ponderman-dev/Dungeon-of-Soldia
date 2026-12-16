@@ -223,11 +223,13 @@ export const movementMethods = {
     const before = new Map(units.map((u) => [u, { x: u.x, y: u.y }]));
     const step = (M.walkSpeedPxPerSec * dt) / 1000;
     const walking = new Set();
+    const knocked = new Set(); // knocked back / pulled this update (a knock can also END in this update)
     const heading = new Map(); // walker -> { x, y } its walking direction, d = px walked this update, slide = px it may still sidestep
     for (const u of units) {
       if (u.sidestep && (u.sidestep.left -= dt) <= 0) u.sidestep = null;
       if (u.knock && u.knock.delay > 0) { u.knock.delay -= dt; continue; } // Chain Hook: held until the hook bites
       if (u.knock) {
+        knocked.add(u);
         const t = Math.min(dt, u.knock.remaining);
         u.x += u.knock.vx * t;
         u.y += u.knock.vy * t;
@@ -258,8 +260,21 @@ export const movementMethods = {
           if (!this.tauntedBy(u) && !this.has(u, 'charm')) { u.foe = null; target = this.pickTarget(u); }
           if (!this.inReach(u, target) && this.crowded(u, target)) { u.wait = M.waitMs; u.chase = null; continue; }
         }
-        if (target && !this.inReach(u, target)) {
+        // ALL THE WAY TO ITS SPOT (user: 'walking around an enemy looks glitchy'): a walker used to stop the moment
+        // its target came into reach, at the very edge, often half inside a neighbour; that one nudged it out of
+        // reach again, it stepped back in, and so on (a stutter). Now it keeps walking to its free spot for up to
+        // spotKeepMs after the target came into reach (it still swings on the way: a swing stops it as always).
+        const reach = target && this.inReach(u, target);
+        let spot = null;
+        if (reach && u.toSpot > 0 && M.spotArrivePx) {
+          u.toSpot -= dt;
+          spot = this.freeSpot(u, target);
+          if (!spot || Math.hypot(spot.x - u.x, spot.y - u.y) <= M.spotArrivePx) { spot = null; u.toSpot = 0; }
+        } else if (reach) u.toSpot = 0;
+        if (spot) { goal = spot; u.chase = null; }
+        else if (target && !reach) {
           goal = (M.spotRing && !u.minion && this.freeSpot(u, target)) || { x: target.x, y: target.y };
+          u.toSpot = goal.size !== undefined ? M.spotKeepMs || 0 : 0; // only towards a real free spot
           // Is it getting any closer? (blockedTarget: a hero stuck behind a wall of enemies hits what is in its way.)
           const far = Math.hypot(target.x - u.x, target.y - u.y);
           if (!u.chase || u.chase.uid !== target.uid) u.chase = { uid: target.uid, best: far, stall: 0 };
@@ -306,6 +321,9 @@ export const movementMethods = {
       if (M.walkersYield && walking.has(other)) return 0;
       return settled;
     };
+    // Who a walker can NOT squeeze past (it bumps into the whole body, not just the middle): objects and big BOSSES.
+    // Big normal enemies (Orc Brute, Giant Spider) can be squeezed past like anyone else.
+    const fullBody = (o, w) => !!o.def.object || (!!o.def.boss && (o.size || 1) >= (w.size || 1) * M.bigHoldRatio);
     // How much of a sideways push towards the nearest side wall a fighter still takes (1 far away, 0 at the wall).
     const wallFactor = (u, dirX) => {
       if (!M.wallSoftPx || !L) return 1;
@@ -325,7 +343,7 @@ export const movementMethods = {
         // slip through the gap between two standing fighters instead of being walled off by them.
         if (M.walkersYield && d >= slim && walking.has(a) !== walking.has(b) && !a.knock && !b.knock) {
           const [w, o] = walking.has(a) ? [a, b] : [b, a];
-          if (share(o, w) === 0 && !o.def.object && (o.size || 1) < (w.size || 1) * M.bigHoldRatio) continue;
+          if (share(o, w) === 0 && !fullBody(o, w)) continue;
         }
         let nx = b.x - a.x;
         let ny = b.y - a.y;
@@ -356,7 +374,12 @@ export const movementMethods = {
           const h = heading.get(walker);
           const s = walker === a ? -1 : 1; // (nx, ny) * s points from the blocker to the walker
           const ox = (nx / len) * s, oy = (ny / len) * s;
-          const out = Math.min(len * (slim / Math.max(d, 0.05) - 1), push + h.d);
+          // The edge it is put back to: the slim middle of a fighter it may squeeze past, the FULL body of one it may
+          // not (a big enemy, an object). BUG (user: 'walking around an enemy looks glitchy'): the slim edge was used
+          // for big bodies too, so `out` went negative and the walker was yanked up to 30 px INTO the body in one step.
+          const blocker = walker === a ? b : a;
+          const edge = fullBody(blocker, walker) ? 1 : slim;
+          const out = Math.max(0, Math.min(len * (edge / Math.max(d, 0.05) - 1), push + h.d));
           walker.x += ox * out * wallFactor(walker, ox);
           walker.y += oy * out;
           if (ox * h.x + oy * h.y < 0 && h.slide > 0) { // the body is in its way
@@ -422,7 +445,24 @@ export const movementMethods = {
         u.y = Math.min(L.heroY, Math.max(L.enemyY + L.topMarginY, u.y));
       }
       const b = before.get(u);
-      const moved = Math.hypot(u.x - b.x, u.y - b.y);
+      // NOT NUDGED OUT OF REACH (movement.holdInReach; user: 'walking around an enemy looks glitchy'): a melee fighter
+      // that stands with its opponent in reach is not pushed out of that reach by its neighbours (it stepped back
+      // in, was nudged out again, and so on: a stutter at the edge of its reach).
+      if (M.holdInReach && !walking.has(u) && !knocked.has(u) && u.damageType === 'melee' && u.foe != null && (u.x !== b.x || u.y !== b.y)) {
+        const foe = byUid.get(u.foe);
+        if (foe && foe.alive && foe.side !== u.side && !this.inReach(u, foe) && this.inReach({ x: b.x, y: b.y, size: u.size }, foe)) {
+          u.x = b.x; u.y = b.y; // it keeps its place this update
+        }
+      }
+      let moved = Math.hypot(u.x - b.x, u.y - b.y);
+      // A walker sliding round a body got its own step PLUS the push out PLUS the sidestep: up to 2x walking pace for
+      // a moment (it looked like a dart). One update never moves a walker more than walkMaxStep x its normal step.
+      const cap = step * (M.walkMaxStep || Infinity);
+      if (walking.has(u) && !u.knock && moved > cap) {
+        u.x = b.x + ((u.x - b.x) * cap) / moved;
+        u.y = b.y + ((u.y - b.y) * cap) / moved;
+        moved = cap;
+      }
       u.moving = moved > 0.05;
       if (!walking.has(u)) u.speed = 0; // its OWN walking pace (px/s); being shoved is not a step, so the scene doesn't hop it
       else if (dt > 0) u.speed = Math.min(u.speed, (moved * 1000) / dt); // held up by a body: no walking on the spot

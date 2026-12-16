@@ -239,4 +239,6 @@ for (const bossId of ['grukk', 'frost_warden', 'ignatius']) {
   let overlap = 0;
   for (let i = 0; i < es.length; i++) for (let j = i + 1; j < es.length; j++) overlap = Math.max(overlap, 1 - Math.hypot((es[i].x - es[j].x) / M.separateX, (es[i].y - es[j].y) / M.separateY));
   ok('enemies with no room around their hero go for one that has room', on(knight) >= 2 && on(zerk) >= 2, `${on(knight)} on the knight, ${on(zerk)} on the other hero`);
-  ok('...and once settled nobody stands on top of someone else', overlap < 0.25, `overlap ${overlap.toFixed(2)}`); }
+  // 0.4 (was 0.25): since holdInReach a fighter is not nudged out of its opponent's reach, so two that hit the same
+  // hero at the wall may stay a third inside each other's room (standing still), instead of stuttering in and out.
+  ok('...and once settled nobody stands on top of someone else', overlap < 0.4, `overlap ${overlap.toFixed(2)}`); }

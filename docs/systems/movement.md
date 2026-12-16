@@ -72,3 +72,24 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   90% / 79% / 55% (before 91 / 72 / 49). Tests: `movement.test.mjs` (last two blocks). NOT yet seen by eye on screen.
   KNOWN LIMITS: a walker squeezing past overlaps a standing body for a moment; attackers do not shuffle to pack a ring
   tighter, so sometimes only 2 stand on a hero at the wall while others wait.
+- **NO STUTTER WHEN WALKING AROUND (2026-12-16, user: 'when an enemy is between them and their target they walk around
+  it, but it looks glitchy'):** measured with a per-update trace (16 ms; sharp turns, stand/walk flicker, jumps). Four
+  causes, four fixes (all in `move()`, numbers in combat.json `movement`):
+  (1) BUG, the 30 px dart: against a BIG body (Giant Spider, Orc Brute) the 'put the walker back outside' step used
+  the slim squeeze-past edge, so the amount went negative and the walker was yanked INTO the body in one update. The
+  edge is now the full body for `fullBody()` blockers, slim for the rest, never negative.
+  (2) Only OBJECTS and big BOSSES keep their full body (`fullBody(o, w)`); big normal enemies can be squeezed past.
+  (3) ALL THE WAY TO ITS SPOT (`spotKeepMs` 600, 0 = off; `spotArrivePx` 3; `u.toSpot`): a walker no longer stops at
+  the very edge of its reach; it keeps walking to its free spot for up to 0.6 s (a swing still stops it).
+  (4) NOT NUDGED OUT OF REACH (`holdInReach`, false = off): a melee fighter that stands with its opponent (`foe`) in
+  reach keeps its place when a push would move it out of that reach (it used to step back in, be nudged out, ...).
+  Knockback / pulls are never held (`knocked` set).
+  (5) `walkMaxStep` 1.25 (0 = off): a walker never moves more than 1.25 x its normal step in one update (own step +
+  push out + sidestep added up to 2 x pace: a dart).
+  MEASURED, 8 melee enemies, 10 fights (enemies / heroes): sharp turns 1546 / 1576 -> 397 / 101, stand-walk flicker
+  322 / 11 -> 16 / 12, jumps 458 / 207 -> 0 / 0. 3 enemies: turns 191 -> 39, flicker 17 -> 2. `scripts/dev/reach.mjs`:
+  8 melee out of reach 0.1% -> 0.0%, crowd of 12 23-30% -> 21-25%; hero sent at a far enemy still always arrives
+  (worst 2.1 s). Shoved px about the same (8 -> 7-10); 'drift' in 8 melee is up (11 -> 45: they walk on to their
+  spot). Smart curve 360 runs: median 40 -> 40. COST: two attackers on one hero at a wall may stand a third inside
+  each other's room (test limit 0.25 -> 0.4). Trace script: not in the repo (scratchpad `jitter.mjs`). NOT yet seen
+  by eye on screen.

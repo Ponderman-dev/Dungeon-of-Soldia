@@ -134,3 +134,10 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   CHECK (pageruns 12, 72 runs each, noisy): Bulwark +6.4, Mend +6.0, Siphon +5.6, Roar +1.5, Finisher +1.0, Keen +0.5,
   Quick Draw +0.3, Desperate +0.2, Rally 0.0, Swift -0.1, Aftershock -0.5, Sharpen -0.9 (damage pages still ~0, the old
   finding: skills are a small share of damage). Smart curve (360 runs): median 40 (unchanged).
+- **RARE TWEAKS (2026-12-16, user: 'go ahead with the 8 tweaks'):** Hunter's Ink Mark 15% 4s -> 20% 6s, Chain Spark
+  2 jumps 30% -> 3 jumps 60%, Overcharge +80% / 2x wind-up -> +120% / 1.5x, War Cry +12% 4s -> +25% 5s, Detonate
+  0.5 -> 0.8 per stack, Aftershock 60% -> 100%, Concussive 30% 0.6s +15% cooldown -> 40% 1s no cost, Sunder -30% 6s ->
+  -50% 8s. pageruns 16 (96 runs, noise about 1.5): before / after Concussive -0.8 / +2.7, War Cry -0.1 / +1.7,
+  Aftershock -0.6 / +1.0, Overcharge +0.1 / +0.1, Sunder -2.2 / -0.5, Chain Spark +0.4 / -0.6, Detonate -0.3 / -0.8,
+  Hunter's Ink +1.3 / -1.0 (the last five = noise: skill damage pages still do not move a run). Smart curve median 40.
+  USER WANTS AOE DAMAGE from pages: open (ideas: build the planned Nova spell page, a common area page).

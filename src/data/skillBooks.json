@@ -206,21 +206,21 @@
       "tier": "rare",
       "tag": "Risk",
       "name": "Overcharge",
-      "text": "+80% skill power, but the wind-up is twice as long.",
-      "power": 80,
-      "windupMultiplier": 2
+      "text": "+120% skill power, but the wind-up is 50% longer.",
+      "power": 120,
+      "windupMultiplier": 1.5
     },
     "huntersInk": {
       "kind": "modifier",
       "tier": "rare",
       "tag": "Debuff",
       "name": "Hunter's Ink",
-      "text": "Every enemy the skill hits is Marked for 4s (+15% damage taken from everyone).",
+      "text": "Every enemy the skill hits is Marked for 6s (+20% damage taken from everyone).",
       "ink": [
         {
           "status": "mark",
-          "durationMs": 4000,
-          "damageTakenPercent": 15
+          "durationMs": 6000,
+          "damageTakenPercent": 20
         }
       ],
       "group": "ink"
@@ -256,13 +256,13 @@
       "tier": "rare",
       "tag": "Debuff",
       "name": "Sunder",
-      "text": "Every enemy the skill hits loses 30% of its defense for 6s.",
+      "text": "Every enemy the skill hits loses 50% of its defense for 8s.",
       "ink": [
         {
           "status": "armorBreak",
-          "durationMs": 6000,
+          "durationMs": 8000,
           "defenseFlat": 0,
-          "defensePercent": -30
+          "defensePercent": -50
         }
       ]
     },
@@ -278,7 +278,7 @@
           "bleed",
           "burn"
         ],
-        "perStack": 0.5,
+        "perStack": 0.8,
         "maxStacks": 20
       }
     },
@@ -287,10 +287,10 @@
       "tier": "rare",
       "tag": "Area",
       "name": "Chain Spark",
-      "text": "A spark jumps from the enemy hit to 2 more enemies for 30% (electric).",
+      "text": "A spark jumps from the enemy hit to 3 more enemies for 60% (electric).",
       "chainSpark": {
-        "jumps": 2,
-        "power": 0.3,
+        "jumps": 3,
+        "power": 0.6,
         "damageType": "electric"
       }
     },
@@ -299,15 +299,15 @@
       "tier": "rare",
       "tag": "Team",
       "name": "War Cry",
-      "text": "Casting gives the whole squad +12% attack for 4s.",
+      "text": "Casting gives the whole squad +25% attack for 5s.",
       "squadApply": [
         {
           "status": "buff",
-          "durationMs": 4000,
+          "durationMs": 5000,
           "mods": [
             {
               "stat": "attack",
-              "percent": 12
+              "percent": 25
             }
           ]
         }
@@ -362,10 +362,10 @@
       "tier": "rare",
       "tag": "Area",
       "name": "Aftershock",
-      "text": "1 second later a second pulse hits the same targets for 60% (a heal pulses again at 60%).",
+      "text": "1 second later a second pulse hits the same targets again at full power (a heal pulses again too).",
       "aftershock": {
         "delayMs": 1000,
-        "power": 0.6
+        "power": 1
       }
     },
     "echo": {
@@ -682,17 +682,16 @@
       "tier": "rare",
       "tag": "Control",
       "name": "Concussive",
-      "text": "Each hit has a 30% chance to Stun for 0.6s (bosses: half as long). Cooldown 15% longer.",
+      "text": "Each hit has a 40% chance to Stun for 1s (bosses: half as long).",
       "onHitChance": {
-        "chance": 30,
+        "chance": 40,
         "apply": [
           {
             "status": "stun",
-            "durationMs": 600
+            "durationMs": 1000
           }
         ]
-      },
-      "cooldown": -15
+      }
     },
     "desperate": {
       "kind": "modifier",

@@ -49,7 +49,7 @@ ok('every page has a kind, name and text', Object.values(books).every((p) => ['s
   ok('Swift: cooldown shorter by its number', Math.abs(t.h[0].skills[0].cooldownLeft / cd0 - (1 - books.swift.cooldown / 100)) < 0.001);
   ok('Steady Hands: wind-up shorter by its number', Math.abs(t.h[0].casting.total / w0 - (1 - books.steady.windup / 100)) < 0.001);
   const o = mk(['knight']); o.s.addPage(o.h[0].uid, 0, page('overcharge')); o.s.castSkill(o.h[0].uid, 0);
-  ok('Overcharge: wind-up twice as long', Math.abs(o.h[0].casting.total / w0 - 2) < 0.001);
+  ok('Overcharge: wind-up longer by its number', Math.abs(o.h[0].casting.total / w0 - books.overcharge.windupMultiplier) < 0.001);
   const hs = mk(['knight']); hs.s.addPage(hs.h[0].uid, 0, page('hasty')); hs.s.castSkill(hs.h[0].uid, 0);
   ok('Hasty: cooldown 25% shorter', Math.abs(hs.h[0].skills[0].cooldownLeft / cd0 - 0.75) < 0.001); }
 { const a = mk(['knight'], 0), b = mk(['knight'], 0);
@@ -222,7 +222,7 @@ import { pageIconArt } from '../../src/systems/pageIcon.js';
   const hitEnemy = b.es.find((e, i) => e.hp < a.es[i].hp);
   ok('Detonate: the stacks go off for bonus damage and are used up', hitEnemy && b.s.stacks(hitEnemy, 'poison') === 0 && ev.some((e) => e.type === 'proc' && /Detonate x4/.test(e.label))); }
 { const { s, es, h } = withPage('chainSpark', 0, ['knight']); s.placeLines(); const before = es.map((e) => e.hp); s.castSkill(h[0].uid, 0);
-  ok('Chain Spark: 2 more enemies are hit', es.filter((e, i) => e.hp < before[i]).length === 1 + books.chainSpark.chainSpark.jumps); }
+  ok('Chain Spark: its jumps hit more enemies (as many as there are)', es.filter((e, i) => e.hp < before[i]).length === Math.min(es.length, 1 + books.chainSpark.chainSpark.jumps)); }
 { const { s, h } = withPage('guardian', 0); h[2].hp = 10000; s.castSkill(h[0].uid, 0);
   const sh = h[2].statuses.find((x) => x.type === 'shield');
   ok('Guardian: the most hurt ally gets a 10% shield', sh && Math.abs(sh.amount - h[2].maxHp * books.guardian.allyShield.percentMaxHp / 100) <= 1 && !h[1].statuses.some((x) => x.type === 'shield')); }

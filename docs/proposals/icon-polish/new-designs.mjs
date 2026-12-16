@@ -31,7 +31,24 @@ export const NEW = {
   bandage_roll: ['..dddd......', '.dffffd.....', 'dfddddfd....', 'dfdffdfd....', 'dfdffdfd....', 'dfddddfd....', '.dffffdddddd', '..dddddddddf'], // 'new look', then 'look like a minion' (the standing roll): a lying roll with the strip unrolling
   sharpest_blade: ['.......P..ad', '....P..P.ad.', '.....P.Pad..', '......Pdd...', 'PPPPdddddPPP', '.....addP...', '....ad.P.P..', '..cad..P..P.', '..cc...P....', '.nncc..P....', 'nc..........', 'H...........'], // katana + long shine cross, then 'more shine lines' (diagonal arms)
   hunters_badge: ['aiiaaaaaaaaa', 'ajjjjlljjjja', 'ajljjjjjjlja', 'ajllllllllja', 'ajlllkklllja', 'ajllllllllja', 'ajjjjjjjjjja', '.aaaaaaaaaa.', '..aaaaaaaa..', '...aaaaaa...', '....aaaa....', '.....aa.....'], // 'badge is imbalance': the same badge, drawn symmetric
+  fire_bombs: ['......wz..', '.....g....', '...hhhh...', '..hhhhhh..', '.haahhhhh.', 'hhahhhhhhh', 'hhhhhhhhhh', 'hhhhhhhhhh', 'hhhhhhhhhh', '.hhhhhhhh.', '..hhhhhh..', '...hhhh...'], // the shared round bomb (BOMB in auto-polish.mjs) in the old fire bomb colours
 };
+// The 6 icons that were in style v2 (the user, round 10: 'go back old drawing polished'): the OLD drawing (commit 3f76a07)
+// as a FULL map with its own outline, fitted to 14x14 by hand: Sharp Edge's pommel is one step shorter, Padded Vest has its
+// hem line doubled (a doubled middle line made the buttons uneven), Ice Curse loses one of its three equal eye lines; Heart Charm and Lucky Coin fit as they were.
+// Fire Bombs takes the shared round bomb (NEW.fire_bombs) like the other four bombs.
+export const OLD6 = {
+  sharp_edge: ['...........oo.', '..........oaao', '.........oadao', '........oadao.', '.......oadao..', '......oadao...', '.....oadao....', '..o.oadao.....', '.ocoadao......', '.occaao.......', '..occo........', '.ogucco.......', 'oguooco.......', '.oo..o........'],
+  heart_charm: ['.....o..o...o.', '....ocooco.odo', '..ooooccooooo.', '.obbboccobbbo.', 'obUUbboobbbbbo', 'obUbbbbbbbbbno', 'obbbbbbbbbbbno', 'obbbbbbbbbbnno', '.obbbbbbbbnno.', '..obbbbbbnno..', '...obbbbnno...', '....obbnno....', '.....onno.....', '......oo......'],
+  lucky_coin: ['....oooooo....', '...occcccco...', '..ocUUccccHo..', '.ocUccscsccHo.', 'ocUccsssssccHo', 'ocUcccsOscccHo', 'occcsssOssscHo', 'occcssOsOsscHo', 'occccccOccccHo', 'occccccOcccHHo', '.occccccccHHo.', '..oHcccccHHo..', '...oHHHHHHo...', '....oooooo....'],
+  padded_vest: ['...oo....oo...', '..oggo..oggo..', '.ogrgo..ogrgo.', '.ogrrgoogrrgo.', 'ogrrrrggrrrrgo', 'ogrurrrrrurrgo', 'ogrrrrrrrrrrgo', 'ogrurrrrrurrgo', 'ogrrrrrrrrrrgo', 'ogrurrcrrurrgo', 'ogrrrrrrrrrrgo', 'oguuuuuuuuuugo', 'oguuuuuuuuuugo', '.oooooooooooo.'],
+  ice_curse: ['.....oooo.....', '....oieeeo....', '...oieeeeeo...', '..oieeeeeeeo..', '..oeooeeooeo..', '..oeooeeooeo..', '..oeeeIIeeeo..', '...oeeeeeeo...', '...oeeeeeeo...', '..oIeoeoeoIo..', '.ooIo.ooooIoo.', 'oeIo.oieo.oIeo', '.oIo.oieo.oIo.', '..o..oieo..o..'],
+};
+export function centre16(rows) { // a full map (even size, 14 at most) -> 16x16, exactly centred
+  const w = rows[0].length, h = rows.length; if (rows.some((r) => r.length !== w) || w % 2 || h % 2 || w > 14 || h > 14) throw new Error('bad size');
+  const pad = '.'.repeat((16 - w) / 2), blank = '.'.repeat(16), n = (16 - h) / 2;
+  return [...Array(n).fill(blank), ...rows.map((r) => pad + r + pad), ...Array(n).fill(blank)];
+}
 // PROPOSALS after the user's fix notes on the full page (round 7), not in the game until OK'd (then move them into NEW + PICKED).
 export const TRY = {
 };

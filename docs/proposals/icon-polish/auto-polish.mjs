@@ -10,7 +10,7 @@ const root = new URL('../../../', import.meta.url).pathname;
 const style = JSON.parse(fs.readFileSync(root + 'scripts/art/item-icon-maps.json', 'utf8'));
 const OLD_COMMIT = '7d2a95d';
 const old = JSON.parse(execSync(`git -C ${root} show ${OLD_COMMIT}:src/data/itemIcons.json`, { maxBuffer: 1e8 }));
-const skip = Object.keys(style.maps);
+const skip = ['sharp_edge', 'heart_charm', 'lucky_coin', 'padded_vest', 'fire_bombs', 'ice_curse']; // were style v2 at OLD_COMMIT; their old drawings live in new-designs.mjs (OLD6)
 const T = 14; // old colours closer than this (RGB distance) become one: the more used colour wins
 const rgb = (h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
 const dist = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));

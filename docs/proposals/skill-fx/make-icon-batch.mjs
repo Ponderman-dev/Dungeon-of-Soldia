@@ -5,17 +5,19 @@
 // the old ones from git. Published over the review page (CLAUDE.md: reuse).
 // Usage: node docs/proposals/skill-fx/make-icon-batch.mjs <out.html> <round number> <id> <id> ...
 //        add --new <file.json> ({ id: { palette, rows } }) to show trial icons that are not in the game yet.
+//        add --old <commit> for icons whose old drawing is older (the 6 style v2 icons: 3f76a07).
 import fs from 'node:fs';
 import { execSync } from 'node:child_process';
 import { buildAll } from '../../../scripts/art/item-icons.mjs';
 
 const argv = process.argv.slice(2); const at = argv.indexOf('--new');
 const trial = at < 0 ? {} : JSON.parse(fs.readFileSync(argv.splice(at, 2)[1], 'utf8'));
+const oc = argv.indexOf('--old'); const oldArg = oc < 0 ? null : argv.splice(oc, 2)[1]; // --old <commit>: take the old drawings from another commit
 const [out, batch, ...ids] = argv;
 const root = new URL('../../../', import.meta.url).pathname;
 const read = (f) => JSON.parse(fs.readFileSync(root + 'src/data/' + f, 'utf8'));
 const items = read('items.json'), rarities = read('rarities.json'), built = { ...read('itemIcons.json'), ...buildAll(), ...trial };
-const OLD_COMMIT = '7d2a95d'; // session 71's end: 114 icons still in the old style
+const OLD_COMMIT = oldArg || '7d2a95d'; // session 71's end: 114 icons still in the old style
 const old = JSON.parse(execSync(`git -C ${root} show ${OLD_COMMIT}:src/data/itemIcons.json`, { maxBuffer: 1e8 }));
 const data = {
   frames: Object.fromEntries(Object.entries(rarities).map(([k, v]) => [k, v.frame])),

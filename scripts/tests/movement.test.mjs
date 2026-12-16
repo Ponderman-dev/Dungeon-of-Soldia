@@ -169,7 +169,7 @@ for (const bossId of ['grukk', 'frost_warden', 'ignatius']) {
     let x = seed >>> 0; // mulberry32: a fixed seed = the same fight every time, and different seeds really differ
     const rng = () => { x = (x + 0x6d2b79f5) >>> 0; let t = x; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     Math.random = rng; // some rolls use Math.random directly: seed those too
-    const s = new BattleState({ heroDefs: [all.find((h) => h.id === 'knight')], enemyDefs: r('enemies.json'), itemDefs: {}, skillDefs: r('skills.json'), statusDefs: r('statuses.json'), rules: { ...rules, movement: { ...M, walkersYield: yieldOn } }, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });
+    const s = new BattleState({ heroDefs: [all.find((h) => h.id === 'knight')], enemyDefs: r('enemies.json'), itemDefs: {}, skillDefs: r('skills.json'), statusDefs: r('statuses.json'), rules: { ...rules, movement: yieldOn ? M : { ...M, walkersYield: false, walkBodyShare: 1, spotRing: 0, seniorMs: 0 } }, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });
     const es = s.spawnEnemies(Array(10).fill('goblin'), 1);
     for (const u of [...s.heroes, ...es]) { u.hp = u.maxHp = 1e9; u.stats.evasion = 0; }
     s.placeLines();
@@ -201,3 +201,42 @@ for (const bossId of ['grukk', 'frost_warden', 'ignatius']) {
   run(s, 2500);
   ok('a hero behind a boss is walked back to her front line', hero.y >= boss.y - M.bossFrontPx - 1, `hero ${Math.round(hero.y)} boss ${Math.round(boss.y)}`); }
 
+
+// SESSION 72 (user: 'enemies or heroes could not reach their target; the no-push fix misfired'): standing fighters were
+// solid walls two bodies wide. Now a walker squeezes through the gap between them (walkBodyShare), walks to a FREE SPOT
+// around its target (spotRing), and a newcomer never shoves the ones who already fight (seniorMs).
+{ const lineup = ['goblin', 'goblin', 'orcBrute', 'bandit', 'skeletonArcher', 'skeletonArcher'];
+  const fight = (movement, seed) => {
+    const rng = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+    const s = new BattleState({ heroDefs: ['knight', 'berserker'].map((id) => all.find((h) => h.id === id)), enemyDefs: r('enemies.json'), itemDefs: {}, skillDefs: r('skills.json'), statusDefs: r('statuses.json'), rules: { ...rules, movement }, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });
+    const es = s.spawnEnemies(lineup, 5);
+    for (const u of [...s.heroes, ...es]) { u.hp = u.maxHp = 1e9; u.stats.evasion = 0; }
+    s.placeLines();
+    run(s, 6000); // everyone is fighting: the front row stands between the heroes and the archers
+    const far = [...es].sort((a, b) => s.distance(b, s.heroes[1]) - s.distance(a, s.heroes[1]))[0];
+    s.setFocus(far.uid);
+    const got = new Set(), last = new Map();
+    let shoved = 0;
+    run(s, 6000, () => {
+      for (const h of s.heroes) if (s.inReach(h, far)) got.add(h);
+      for (const e of es) { const p = last.get(e); if (p && !e.speed && !e.knock) shoved += Math.hypot(e.x - p.x, e.y - p.y); last.set(e, { x: e.x, y: e.y }); } });
+    return { reached: got.size, shoved: shoved / es.length };
+  };
+  const sum = (movement) => [100, 101, 102, 103, 104, 105].map((seed) => fight(movement, seed)).reduce((a, c) => ({ reached: a.reached + c.reached, shoved: a.shoved + c.shoved / 6 }), { reached: 0, shoved: 0 });
+  const now = sum(M), walls = sum({ ...M, walkBodyShare: 1, spotRing: 0, seniorMs: 0 });
+  ok('melee heroes sent at an enemy behind the front row always get there', now.reached === 12, `${now.reached} of 12 (solid walls: ${walls.reached} of 12)`);
+  ok('...solid walls kept some of them out (the new rules are what lets them through)', walls.reached < 12);
+  ok('...and the enemies are hardly shoved for it', now.shoved < M.separateX / 4, `${now.shoved.toFixed(1)}px each`); }
+
+{ // Heroes with their backs to the bottom wall: only a few enemies fit around one. The others go for the hero that has room.
+  const { s, es, h } = mk(['knight', 'berserker'], Array(8).fill('goblin'));
+  const [knight, zerk] = h;
+  knight.damageType = zerk.damageType = 'ranged'; // both stay where they are
+  s.place(knight, 100, M.layout.heroY); s.place(zerk, 300, M.layout.heroY);
+  es.forEach((e, i) => s.place(e, 40 + i * 12, 420)); // all of them start above the knight
+  run(s, 10000);
+  const on = (hero) => es.filter((e) => e.foe === hero.uid && s.inReach(e, hero)).length;
+  let overlap = 0;
+  for (let i = 0; i < es.length; i++) for (let j = i + 1; j < es.length; j++) overlap = Math.max(overlap, 1 - Math.hypot((es[i].x - es[j].x) / M.separateX, (es[i].y - es[j].y) / M.separateY));
+  ok('enemies with no room around their hero go for one that has room', on(knight) >= 2 && on(zerk) >= 2, `${on(knight)} on the knight, ${on(zerk)} on the other hero`);
+  ok('...and once settled nobody stands on top of someone else', overlap < 0.25, `overlap ${overlap.toFixed(2)}`); }

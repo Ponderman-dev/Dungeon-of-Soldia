@@ -230,10 +230,10 @@
       "tier": "rare",
       "tag": "Heal",
       "name": "Blood Price",
-      "text": "Also heals the 2 most hurt allies for 8% of their max health, but costs the caster 6% of its health.",
+      "text": "Also heals the 2 most hurt allies for 15% of their max health, but costs the caster 6% of its health.",
       "allyHeal": {
         "count": 2,
-        "percentMaxHp": 8
+        "percentMaxHp": 15
       },
       "selfCostPercent": 6
     },
@@ -313,27 +313,6 @@
         }
       ]
     },
-    "glassCannon": {
-      "kind": "modifier",
-      "tier": "rare",
-      "tag": "Risk",
-      "name": "Glass Cannon",
-      "text": "+60% skill power, but after casting the caster has 10% less max health until the fight ends.",
-      "power": 60,
-      "selfApply": [
-        {
-          "status": "buff",
-          "durationMs": 600000,
-          "untilFightEnd": true,
-          "mods": [
-            {
-              "stat": "health",
-              "percent": -10
-            }
-          ]
-        }
-      ]
-    },
     "cyclone": {
       "kind": "modifier",
       "tier": "legendary",
@@ -385,18 +364,6 @@
       "name": "Time Warp",
       "text": "Casting makes the caster's other skill ready again at once.",
       "resetOther": true
-    },
-    "executioner": {
-      "kind": "modifier",
-      "tier": "legendary",
-      "tag": "Damage",
-      "name": "Executioner",
-      "text": "A normal enemy (not elite or boss) the skill leaves under 25% health dies, and the caster heals 5% of max health. A kill gives back 50% of the cooldown.",
-      "executioner": {
-        "belowPercent": 25,
-        "cooldownBackPercent": 50,
-        "healPercent": 5
-      }
     },
     "phoenixPage": {
       "kind": "modifier",
@@ -675,22 +642,6 @@
       "summon": {
         "minion": "skeleton",
         "max": 2
-      }
-    },
-    "concussive": {
-      "kind": "modifier",
-      "tier": "rare",
-      "tag": "Control",
-      "name": "Concussive",
-      "text": "Each hit has a 40% chance to Stun for 1s (bosses: half as long).",
-      "onHitChance": {
-        "chance": 40,
-        "apply": [
-          {
-            "status": "stun",
-            "durationMs": 1000
-          }
-        ]
       }
     },
     "desperate": {

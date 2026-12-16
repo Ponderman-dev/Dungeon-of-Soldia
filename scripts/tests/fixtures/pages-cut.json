@@ -108,5 +108,54 @@
       "percentMaxHp": 5,
       "durationMs": 4000
     }
+  },
+  "concussive": {
+    "kind": "modifier",
+    "tier": "rare",
+    "tag": "Control",
+    "name": "Concussive",
+    "text": "Each hit has a 40% chance to Stun for 1s (bosses: half as long).",
+    "onHitChance": {
+      "chance": 40,
+      "apply": [
+        {
+          "status": "stun",
+          "durationMs": 1000
+        }
+      ]
+    }
+  },
+  "glassCannon": {
+    "kind": "modifier",
+    "tier": "rare",
+    "tag": "Risk",
+    "name": "Glass Cannon",
+    "text": "+60% skill power, but after casting the caster has 10% less max health until the fight ends.",
+    "power": 60,
+    "selfApply": [
+      {
+        "status": "buff",
+        "durationMs": 600000,
+        "untilFightEnd": true,
+        "mods": [
+          {
+            "stat": "health",
+            "percent": -10
+          }
+        ]
+      }
+    ]
+  },
+  "executioner": {
+    "kind": "modifier",
+    "tier": "legendary",
+    "tag": "Damage",
+    "name": "Executioner",
+    "text": "A normal enemy (not elite or boss) the skill leaves under 25% health dies, and the caster heals 5% of max health. A kill gives back 50% of the cooldown.",
+    "executioner": {
+      "belowPercent": 25,
+      "cooldownBackPercent": 50,
+      "healPercent": 5
+    }
   }
 }

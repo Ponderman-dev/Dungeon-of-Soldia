@@ -141,3 +141,6 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   Aftershock -0.6 / +1.0, Overcharge +0.1 / +0.1, Sunder -2.2 / -0.5, Chain Spark +0.4 / -0.6, Detonate -0.3 / -0.8,
   Hunter's Ink +1.3 / -1.0 (the last five = noise: skill damage pages still do not move a run). Smart curve median 40.
   USER WANTS AOE DAMAGE from pages: open (ideas: build the planned Nova spell page, a common area page).
+- **3 MORE CUTS + BLOOD PRICE (2026-12-16, user):** Concussive, Glass Cannon, Executioner removed (data in
+  `pages-cut.json`, icons deleted; 51 pages: 2 stat, 11 common, 19 rare, 6 legendary, 13 hero). Blood Price ally heal
+  8% -> 15% (cost still 6%): pageruns 16 +4.9 -> +6.3 (Greater Mend +6.6, Mend +5.6). Smart curve median 40.

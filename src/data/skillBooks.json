@@ -195,10 +195,10 @@
       "tier": "common",
       "tag": "Damage",
       "name": "Finisher",
-      "text": "+60% skill power against enemies under 50% health.",
+      "text": "+75% skill power against enemies under 40% health.",
       "vsLow": {
-        "belowPercent": 50,
-        "power": 60
+        "belowPercent": 40,
+        "power": 75
       }
     },
     "overcharge": {

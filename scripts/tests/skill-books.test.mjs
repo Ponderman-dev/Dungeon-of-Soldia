@@ -4,7 +4,9 @@ import BattleState from '../../src/systems/BattleState.js';
 import { loadItems } from '../../src/systems/items.js';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
-const books = r('skillBooks.json').pages;
+const livePages = r('skillBooks.json').pages;
+const cutPages = JSON.parse(fs.readFileSync(new URL('./fixtures/pages-cut.json', import.meta.url))); delete cutPages._about;
+const books = { ...cutPages, ...livePages }; // live pages + the cut ones (mechanics still checked)
 const page = (id) => ({ id, ...books[id] });
 const heroes = r('heroes.json');
 const capped = { ...r('combat.json'), books: { maxStatPages: 3, modifierSlots: 2 } }; // the old caps: limits still work when set
@@ -91,7 +93,7 @@ import { rollBookPages, pageFit, maybeAddBook, pageOf } from '../../src/systems/
   const { s, h } = mk(undefined, null, capped); const lim = capped.books;
   ok('pageFit: ok on an empty skill', pageFit(h[0], 0, pageOf(data, 'rally'), lim) === 'ok');
   s.addPage(h[0].uid, 0, pageOf(data, 'rally')); s.addPage(h[0].uid, 0, pageOf(data, 'siphon'));
-  ok('...duplicate / replace on a full skill', pageFit(h[0], 0, pageOf(data, 'rally'), lim) === 'duplicate' && pageFit(h[0], 0, pageOf(data, 'hasty'), lim) === 'replace');
+  ok('...duplicate / replace on a full skill', pageFit(h[0], 0, pageOf(data, 'rally'), lim) === 'duplicate' && pageFit(h[0], 0, pageOf(data, 'keen'), lim) === 'replace');
   h[1].alive = false; ok('...dead heroes cannot read', pageFit(h[1], 0, pageOf(data, 'swift'), lim) === 'dead');
   let seen = 0; for (let i = 0; i < 3000; i++) if (maybeAddBook([1, 2, 3], data, h, data.bookChancePerScreen).some((c) => c.kind === 'book')) seen++;
   ok('a book card shows up about 1 in 15 reward screens', seen > 140 && seen < 270, seen); }

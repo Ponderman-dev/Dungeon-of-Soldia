@@ -1,0 +1,112 @@
+{
+  "_about": "Skill book pages CUT from the game on 2026-12-16 (fewer, stronger pages). Kept here so skill-books.test.mjs still checks their mechanics (the code stays).",
+  "steady": {
+    "kind": "stat",
+    "name": "Steady Hands",
+    "text": "Wind-up 25% shorter.",
+    "windup": 25
+  },
+  "lasting": {
+    "kind": "stat",
+    "name": "Lasting",
+    "text": "What the skill gives lasts 15% longer.",
+    "duration": 15
+  },
+  "heavy": {
+    "kind": "modifier",
+    "tier": "common",
+    "tag": "Damage",
+    "name": "Heavy",
+    "text": "+30% skill power, but the cooldown is 8% longer.",
+    "power": 30,
+    "cooldown": -8
+  },
+  "hasty": {
+    "kind": "modifier",
+    "tier": "common",
+    "tag": "Tempo",
+    "name": "Hasty",
+    "text": "Cooldown 25% shorter, but skill power 20% lower.",
+    "cooldown": 25,
+    "power": -20
+  },
+  "purify": {
+    "kind": "modifier",
+    "tier": "common",
+    "tag": "Defense",
+    "name": "Purify",
+    "text": "Casting removes 1 debuff from the caster (a support skill cleans every ally it touches instead).",
+    "purify": 1
+  },
+  "momentum": {
+    "kind": "modifier",
+    "tier": "common",
+    "tag": "Self",
+    "name": "Momentum",
+    "text": "After casting, the caster's next 3 basic attacks deal +20% damage.",
+    "momentum": {
+      "attacks": 3,
+      "damagePercent": 20
+    }
+  },
+  "giantSlayer": {
+    "kind": "modifier",
+    "tier": "common",
+    "tag": "Damage",
+    "name": "Giant Slayer",
+    "text": "+60% skill power against elites and bosses, and they are Marked for 4s (+15% damage taken from everyone).",
+    "vsBig": {
+      "power": 60,
+      "apply": [
+        {
+          "status": "mark",
+          "durationMs": 4000,
+          "damageTakenPercent": 15
+        }
+      ]
+    }
+  },
+  "piercing": {
+    "kind": "modifier",
+    "tier": "common",
+    "tag": "Damage",
+    "name": "Piercing",
+    "text": "The skill's hits ignore 40% of the enemy's defense and resist.",
+    "armorPierce": 40
+  },
+  "reckless": {
+    "kind": "modifier",
+    "tier": "rare",
+    "tag": "Risk",
+    "name": "Reckless",
+    "text": "+45% skill power, but for 4s after casting the caster takes 15% more damage.",
+    "power": 45,
+    "selfApply": [
+      {
+        "status": "mark",
+        "durationMs": 4000,
+        "damageTakenPercent": 15
+      }
+    ]
+  },
+  "tempo": {
+    "kind": "modifier",
+    "tier": "rare",
+    "tag": "Tempo",
+    "name": "Tempo",
+    "text": "Casting takes 1.5s off the caster's other skill's cooldown.",
+    "otherCooldownMs": 1500
+  },
+  "guardian": {
+    "kind": "modifier",
+    "tier": "rare",
+    "tag": "Defense",
+    "name": "Guardian",
+    "text": "Casting shields the most hurt ally for 5% of its max health for 4s.",
+    "allyShield": {
+      "status": "shield",
+      "percentMaxHp": 5,
+      "durationMs": 4000
+    }
+  }
+}

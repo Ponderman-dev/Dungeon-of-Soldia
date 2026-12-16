@@ -67,18 +67,6 @@
       "text": "Cooldown 15% shorter.",
       "cooldown": 15
     },
-    "steady": {
-      "kind": "stat",
-      "name": "Steady Hands",
-      "text": "Wind-up 25% shorter.",
-      "windup": 25
-    },
-    "lasting": {
-      "kind": "stat",
-      "name": "Lasting",
-      "text": "What the skill gives lasts 15% longer.",
-      "duration": 15
-    },
     "venomInk": {
       "kind": "modifier",
       "tier": "common",
@@ -186,15 +174,6 @@
         }
       ]
     },
-    "hasty": {
-      "kind": "modifier",
-      "tier": "common",
-      "tag": "Tempo",
-      "name": "Hasty",
-      "text": "Cooldown 25% shorter, but skill power 20% lower.",
-      "cooldown": 25,
-      "power": -20
-    },
     "keen": {
       "kind": "modifier",
       "tier": "common",
@@ -202,15 +181,6 @@
       "name": "Keen",
       "text": "+35% crit chance on the skill's hits.",
       "critBonus": 35
-    },
-    "heavy": {
-      "kind": "modifier",
-      "tier": "common",
-      "tag": "Damage",
-      "name": "Heavy",
-      "text": "+30% skill power, but the cooldown is 8% longer.",
-      "power": 30,
-      "cooldown": -8
     },
     "quickDraw": {
       "kind": "modifier",
@@ -220,51 +190,15 @@
       "text": "Every fight starts with the skill 50% charged (50% of its cooldown already done).",
       "fightStartCharge": 50
     },
-    "piercing": {
-      "kind": "modifier",
-      "tier": "common",
-      "tag": "Damage",
-      "name": "Piercing",
-      "text": "The skill's hits ignore 40% of the enemy's defense and resist.",
-      "armorPierce": 40
-    },
-    "momentum": {
-      "kind": "modifier",
-      "tier": "common",
-      "tag": "Self",
-      "name": "Momentum",
-      "text": "After casting, the caster's next 3 basic attacks deal +20% damage.",
-      "momentum": {
-        "attacks": 3,
-        "damagePercent": 20
-      }
-    },
     "finisher": {
       "kind": "modifier",
       "tier": "common",
       "tag": "Damage",
       "name": "Finisher",
-      "text": "+40% skill power against enemies under 30% health.",
+      "text": "+60% skill power against enemies under 50% health.",
       "vsLow": {
-        "belowPercent": 30,
-        "power": 40
-      }
-    },
-    "giantSlayer": {
-      "kind": "modifier",
-      "tier": "common",
-      "tag": "Damage",
-      "name": "Giant Slayer",
-      "text": "+60% skill power against elites and bosses, and they are Marked for 4s (+15% damage taken from everyone).",
-      "vsBig": {
-        "power": 60,
-        "apply": [
-          {
-            "status": "mark",
-            "durationMs": 4000,
-            "damageTakenPercent": 15
-          }
-        ]
+        "belowPercent": 50,
+        "power": 60
       }
     },
     "overcharge": {
@@ -360,18 +294,6 @@
         "damageType": "electric"
       }
     },
-    "guardian": {
-      "kind": "modifier",
-      "tier": "rare",
-      "tag": "Defense",
-      "name": "Guardian",
-      "text": "Casting shields the most hurt ally for 5% of its max health for 4s.",
-      "allyShield": {
-        "status": "shield",
-        "percentMaxHp": 5,
-        "durationMs": 4000
-      }
-    },
     "warCry": {
       "kind": "modifier",
       "tier": "rare",
@@ -390,14 +312,6 @@
           ]
         }
       ]
-    },
-    "tempo": {
-      "kind": "modifier",
-      "tier": "rare",
-      "tag": "Tempo",
-      "name": "Tempo",
-      "text": "Casting takes 1.5s off the caster's other skill's cooldown.",
-      "otherCooldownMs": 1500
     },
     "glassCannon": {
       "kind": "modifier",
@@ -448,10 +362,10 @@
       "tier": "rare",
       "tag": "Area",
       "name": "Aftershock",
-      "text": "1 second later a second pulse hits the same targets for 35% (a heal pulses again at 35%).",
+      "text": "1 second later a second pulse hits the same targets for 60% (a heal pulses again at 60%).",
       "aftershock": {
         "delayMs": 1000,
-        "power": 0.35
+        "power": 0.6
       }
     },
     "echo": {
@@ -728,33 +642,25 @@
       },
       "cooldown": 20
     },
-    "purify": {
-      "kind": "modifier",
-      "tier": "common",
-      "tag": "Defense",
-      "name": "Purify",
-      "text": "Casting removes 1 debuff from the caster (a support skill cleans every ally it touches instead).",
-      "purify": 1
-    },
     "roar": {
       "kind": "modifier",
       "tier": "rare",
       "tag": "Defense",
       "name": "Roar",
-      "text": "Enemies near the caster are Taunted for 2s and the caster gets +10 defense for 2s. The caster takes those hits.",
+      "text": "Enemies near the caster are Taunted for 3s and the caster gets +20 defense for 3s. The caster takes those hits.",
       "roar": {
         "radius": 140,
         "taunt": {
           "status": "taunt",
-          "durationMs": 2000
+          "durationMs": 3000
         },
         "self": {
           "status": "buff",
-          "durationMs": 2000,
+          "durationMs": 3000,
           "mods": [
             {
               "stat": "defense",
-              "flat": 10
+              "flat": 20
             }
           ]
         }
@@ -788,30 +694,15 @@
       },
       "cooldown": -15
     },
-    "reckless": {
-      "kind": "modifier",
-      "tier": "rare",
-      "tag": "Risk",
-      "name": "Reckless",
-      "text": "+45% skill power, but for 4s after casting the caster takes 15% more damage.",
-      "power": 45,
-      "selfApply": [
-        {
-          "status": "mark",
-          "durationMs": 4000,
-          "damageTakenPercent": 15
-        }
-      ]
-    },
     "desperate": {
       "kind": "modifier",
       "tier": "rare",
       "tag": "Risk",
       "name": "Desperate",
-      "text": "+75% skill power while the caster is under 40% health.",
+      "text": "+100% skill power while the caster is under 50% health.",
       "desperate": {
-        "belowPercent": 40,
-        "power": 75
+        "belowPercent": 50,
+        "power": 100
       }
     },
     "fireRune": {

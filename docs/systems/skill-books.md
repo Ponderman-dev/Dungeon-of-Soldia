@@ -125,5 +125,12 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - **FEWER, STRONGER PAGES (2026-12-16, user: 'books are rare, the commons need to be stronger'):** BUFFS (done): Sharpen
   15 -> 25, Swift 8 -> 15, Siphon 8 -> 12 (support 3 -> 4), Bulwark 8 -> 15%, Rally +10% 3s -> +20% 4s, Keen 20 -> 35,
   Quick Draw 35 -> 50. Inks and Mend unchanged (user). First guesses: not yet checked with `pageruns.mjs` / the curve.
-  CUTS (agreed list, waiting for the user's OK): Steady Hands, Lasting; Heavy (same as Sharpen), Hasty, Purify, Momentum,
-  Finisher, Giant Slayer, Piercing; Reckless, Desperate, Aftershock, Roar, Tempo, Guardian.
+  CUTS (done, 65 -> 54 pages): Steady Hands, Lasting; Heavy (same as Sharpen), Hasty, Purify, Momentum, Giant Slayer,
+  Piercing; Reckless, Tempo, Guardian. Their data lives on in `scripts/tests/fixtures/pages-cut.json` (skill-books.test.mjs
+  still checks the mechanics; the rules code stays). Icons removed from pageIcons.json. Only 2 stat pages left (Sharpen,
+  Swift): a blue book's 2 stat pages are often exactly those (open question: 1 stat + 2 modifiers?).
+  KEPT + TWEAKED (user): Finisher +40% under 30% -> +60% under 50%, Desperate +75% under 40% -> +100% under 50%,
+  Aftershock 35% -> 60%, Roar 2s / +10 defense -> 3s / +20.
+  CHECK (pageruns 12, 72 runs each, noisy): Bulwark +6.4, Mend +6.0, Siphon +5.6, Roar +1.5, Finisher +1.0, Keen +0.5,
+  Quick Draw +0.3, Desperate +0.2, Rally 0.0, Swift -0.1, Aftershock -0.5, Sharpen -0.9 (damage pages still ~0, the old
+  finding: skills are a small share of damage). Smart curve (360 runs): median 40 (unchanged).

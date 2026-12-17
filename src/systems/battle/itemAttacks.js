@@ -289,6 +289,44 @@ export const itemAttacksMethods = {
     this.bonfires = [];
   },
 
+  // ECLIPSE IDOL black hole: opens on the enemy with the most other enemies within `eclipseRadius` (bosses can be the
+  // centre). For `eclipsePullMs` it pulls every enemy within `eclipseReach` towards it at `eclipsePullPx` px/s (bosses
+  // and objects are not moved), then it bursts: `eclipse`% of the holder's attack as dark to every enemy within
+  // `eclipseRadius` (item damage, it never refills the idol). Without positions (old tests) it bursts on all enemies.
+  openBlackHole(hero, foes, events) {
+    const sp = hero.specials, R = sp.eclipseRadius || 90;
+    const near = (a, b) => !this.hasPositions(a) || Math.hypot(a.x - b.x, a.y - b.y) <= R;
+    const centre = foes.reduce((best, u) => { const n = foes.filter((o) => near(o, u)).length; return !best || n > best.n ? { u, n } : best; }, null).u;
+    const b = { id: this.nextUid++, holder: hero, x: centre.x, y: centre.y, left: sp.eclipsePullMs || 2000 };
+    this.blackHoles.push(b);
+    events.push({ type: 'proc', unit: hero, label: 'Black hole!', itemId: 'eclipse_idol', target: centre });
+    events.push({ type: 'deathBurst', unit: { uid: -b.id, x: b.x, y: b.y }, radius: R, color: '#2a0f4a', targets: [], explosive: false }); // TEMPORARY look until the user picks one
+  },
+
+  tickBlackHoles(dt, events) {
+    if (!this.blackHoles.length) return;
+    for (const b of [...this.blackHoles]) {
+      const h = b.holder, sp = h.specials, reach = sp.eclipseReach || 160, pull = ((sp.eclipsePullPx || 60) * dt) / 1000;
+      b.left -= dt;
+      for (const e of this.enemies) {
+        if (!e.alive || e.def.boss || e.def.object || !this.hasPositions(e)) continue;
+        const d = Math.hypot(e.x - b.x, e.y - b.y);
+        if (d > reach || d < 4) continue;
+        const step = Math.min(pull, d - 4);
+        e.x += ((b.x - e.x) / d) * step; e.y += ((b.y - e.y) / d) * step;
+      }
+      if (b.left > 0) continue;
+      this.blackHoles = this.blackHoles.filter((x) => x !== b);
+      if (!h.alive) continue;
+      const R = sp.eclipseRadius || 90;
+      events.push({ type: 'deathBurst', unit: { uid: -b.id, x: b.x, y: b.y }, radius: R, color: '#a070e8', targets: [], explosive: true }); // TEMPORARY look
+      for (const e of this.targetableEnemies()) {
+        if (this.hasPositions(e) && Math.hypot(e.x - b.x, e.y - b.y) > R) continue;
+        this.strike(h, e, events, { multiplier: sp.eclipse / 100, damageType: 'dark', item: true, burst: true, blackHole: true });
+      }
+    }
+  },
+
   tickBonfires(dt, events) {
     if (!this.bonfires.length) return;
     for (const b of [...this.bonfires]) {

@@ -1,4 +1,4 @@
-// Dark items (session 17): Eclipse Idol stores the holder's dark damage, then Dooms 2-3 enemies.
+// Dark items: Eclipse Idol stores the holder's dark damage, then a BLACK HOLE pulls the biggest enemy group in and bursts (session 74).
 import fs from 'fs';
 import { noPerks, frozenItems } from './util.mjs';
 import BattleState from '../../src/systems/BattleState.js';
@@ -21,29 +21,34 @@ const dmg = (s, a, t, opts = {}) => s.strike(a, t, [], opts).amount;
 const near = (v, t, tol = 0.04) => Math.abs(v / t - 1) < tol;
 
 const fx = Object.fromEntries(itemDefs.eclipse_idol.effects.map((e) => [e.special, e.percent]));
-const doomed = (es) => es.filter((e) => e.statuses.some((x) => x.type === 'doom'));
-// Charging: dark hits fill it, other hits do not; it is cast at eclipseCharge% of attack
+const run = (s, ms) => { const ev = []; for (let t = 0; t < ms; t += 50) s.tickBlackHoles(50, ev); return ev; };
+// Charging: dark hits fill it, other hits do not; at eclipseCharge% of attack a hole opens on the biggest group
 { const { s, es, k } = mk(['goblin', 'goblin', 'goblin', 'goblin']); give(s, k, 'eclipse_idol');
   s.strike(k, es[0], [], { damageType: 'fire', multiplier: 5 }); ok('Eclipse Idol: a fire hit stores nothing', !k.voidStore);
-  s.strike(k, es[0], [], { damageType: 'dark', multiplier: 1 }); ok('...a dark hit is stored', near(k.voidStore, k.stats.attack, 0.05), `${k.voidStore}`);
+  // Spread them: 3 enemies in a group on the left, 1 alone far right.
+  [[60, 300], [80, 310], [100, 295], [330, 300]].forEach(([x, y], i) => { es[i].x = x; es[i].y = y; });
   const ev = []; s.strike(k, es[0], ev, { damageType: 'dark', multiplier: fx.eclipseCharge / 100 });
-  ok('...when full it is cast (proc) and the store empties', ev.some((e) => e.type === 'proc' && e.itemId === 'eclipse_idol') && k.voidStore === 0);
-  ok('...nothing is Doomed before the orb arrives', doomed(es).length === 0);
-  s.tickDelays(1000, []); const d = doomed(es);
-  ok('...then 2-3 random enemies are Doomed', d.length >= 2 && d.length <= 3, `${d.length}`);
-  const st = d[0].statuses.find((x) => x.type === 'doom');
-  ok(`...Doom: ${fx.eclipse}% of attack per tick, ${fx.eclipseMs}ms, ${fx.eclipseSlow}% slower attacks`, near(st.damage, k.stats.attack * fx.eclipse / 100, 0.05) && st.total === fx.eclipseMs && st.attackSpeedPercent === -fx.eclipseSlow, JSON.stringify({ d: st.damage, t: st.total, a: st.attackSpeedPercent }));
-  const plain = s.interval(es.find((e) => !d.includes(e)) || es[0]), slow = s.interval(d[0]);
-  ok('...a Doomed enemy attacks at half speed', near(slow / plain, 1 / (1 - fx.eclipseSlow / 100), 0.05), `${plain} ${slow}`);
-  const hp = d[0].hp; s.tickDots(d[0], 1000, []);
-  ok('...it ticks dark damage every second', d[0].hp < hp);
-  ok('...and Doom never refills the idol', !k.voidStore);
-  const t = d[0]; t.stats.resist = 40; const doomedHit = s.strike(s.heroes[1], t, [], { damageType: 'fire' }).amount;
-  t.statuses = t.statuses.filter((x) => x.type !== 'doom'); t.stats.resist = 40 * (1 - fx.eclipseResistCut / 100); const cutHit = s.strike(s.heroes[1], t, [], { damageType: 'fire' }).amount;
-  ok('...a Doomed enemy has ' + fx.eclipseResistCut + '% less resist', doomedHit === cutHit && doomedHit > 0, `${doomedHit} ${cutHit}`); }
+  ok('...when full a black hole opens (proc) and the store empties', ev.some((e) => e.type === 'proc' && e.itemId === 'eclipse_idol') && k.voidStore === 0 && s.blackHoles.length === 1);
+  const b = s.blackHoles[0];
+  ok('...on the biggest enemy group', Math.abs(b.x - 80) <= 20, `${b.x}`);
+  const hp = es.map((e) => e.hp), far = Math.hypot(es[0].x - b.x, es[0].y - b.y) || 1, alone = es[3].x;
+  run(s, fx.eclipsePullMs / 2);
+  ok('...it pulls enemies in reach towards it, and nobody is hurt yet', es.every((e, i) => e.hp === hp[i]) && (Math.hypot(es[0].x - b.x, es[0].y - b.y) < far || far < 5));
+  ok('...an enemy out of reach is not pulled', es[3].x === alone);
+  const ev2 = run(s, fx.eclipsePullMs);
+  const hurt = es.filter((e, i) => e.hp < hp[i]);
+  ok('...then it bursts: the group is hurt, the far enemy is not', hurt.length === 3 && es[3].hp === hp[3], `${hurt.length}`);
+  const loss = hp[1] - es[1].hp;
+  ok(`...for ${fx.eclipse}% of attack as dark`, near(loss, k.stats.attack * fx.eclipse / 100, 0.1), `${loss}`);
+  ok('...the burst never refills the idol, and the hole is gone', !k.voidStore && s.blackHoles.length === 0 && ev2.some((e) => e.type === 'deathBurst')); }
+// One hole per holder: a full gauge waits while a hole is open
+{ const { s, es, k } = mk(['goblin', 'goblin']); give(s, k, 'eclipse_idol');
+  s.strike(k, es[0], [], { damageType: 'dark', multiplier: fx.eclipseCharge / 100 });
+  s.strike(k, es[0], [], { damageType: 'dark', multiplier: fx.eclipseCharge / 100 });
+  ok('...one black hole at a time per holder', s.blackHoles.length === 1); }
 // Poison is its own type now (not dark, user): its ticks do NOT fill it
 { const { s, es, k } = mk(['goblin']); give(s, k, 'eclipse_idol');
   s.applyStatus(es[0], { status: 'poison', durationMs: 5000, damageMultiplier: 0.5 }, k, 'p', []); s.tickDots(es[0], 1000, []);
   ok('...Poison ticks are not dark: nothing stored', !k.voidStore, `${k.voidStore}`); }
 // Without the idol nothing is stored
-{ const { s, es, k } = mk(['goblin']); s.strike(k, es[0], [], { damageType: 'dark', multiplier: 50 }); ok('...no idol: nothing happens', !k.voidStore && doomed(es).length === 0); }
+{ const { s, es, k } = mk(['goblin']); s.strike(k, es[0], [], { damageType: 'dark', multiplier: 50 }); ok('...no idol: nothing happens', !k.voidStore && s.blackHoles.length === 0); }

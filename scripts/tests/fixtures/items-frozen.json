@@ -1862,11 +1862,12 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "Stores this hero's dark damage. When full, 2-3 random enemies are Doomed for 4s: 50% slower attacks, 35% less resist and 350% dark damage every second.",
+    "description": "Fills with this hero's dark damage. When full: a BLACK HOLE opens on the biggest enemy group, pulls enemies in for 2s, then bursts for 500% dark.",
     "effects": [
       {
         "special": "eclipse",
-        "percent": 350
+        "percent": 500,
+        "perExtra": 250
       },
       {
         "special": "eclipseCharge",
@@ -1874,18 +1875,23 @@
         "unique": true
       },
       {
-        "special": "eclipseSlow",
-        "percent": 50,
+        "special": "eclipsePullMs",
+        "percent": 2000,
         "unique": true
       },
       {
-        "special": "eclipseMs",
-        "percent": 4000,
+        "special": "eclipseRadius",
+        "percent": 90,
         "unique": true
       },
       {
-        "special": "eclipseResistCut",
-        "percent": 35,
+        "special": "eclipseReach",
+        "percent": 160,
+        "unique": true
+      },
+      {
+        "special": "eclipsePullPx",
+        "percent": 60,
         "unique": true
       }
     ],
@@ -1894,7 +1900,7 @@
       "dark",
       "cc"
     ],
-    "perStack": "+350% Doom damage per second",
+    "perStack": "+250% burst damage",
     "dropWeight": 90
   },
   "thunderstruck": {

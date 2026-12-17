@@ -61,6 +61,7 @@ export default class BattleState {
     this.enemies = [];
     this.tornados = []; // Excalibur tornadoes { holder, remaining, tick, hops, target, spec }
     this.bonfires = []; // Soothing Bonfire (itemAttacks.js lightBonfire / tickBonfires)
+    this.blackHoles = []; // Eclipse Idol black holes (itemAttacks.js openBlackHole / tickBlackHoles)
     this.minions = []; // extra fighters on the hero side (minions.json); never part of the squad
     this.minionDefs = minionDefs;
     this.morale = 'full';
@@ -209,6 +210,7 @@ export default class BattleState {
     this.teamElementsMs = 0;
     this.tornados = [];
     this.bonfires = []; // Soothing Bonfire fires on the floor { id, holder, x, y, left, clock }
+    this.blackHoles = []; // Eclipse Idol black holes { id, holder, x, y, left }
     this.bombs = []; // Kobold Sapper bombs on the floor
     this.thunders = []; // Thunderstruck circles growing under enemies
     this.spirits = []; // Reaper's Bell haunting spirits
@@ -424,6 +426,7 @@ export default class BattleState {
     this.move(dt);
     this.tickTornados(dt, events);
     this.tickBonfires(dt, events); // Soothing Bonfire: heroes near a fire heal
+    this.tickBlackHoles(dt, events); // Eclipse Idol: pull, then burst
     this.tickDelays(dt, events); // Flame Spirit / Moonlight Twinblade hits on their way
     this.tickThunders(dt, events); // Thunderstruck circles, then the bolt
     if (this.spirits && this.spirits.length) this.spirits = this.spirits.filter((x) => (x.remaining -= dt) > 0 && x.target.alive); // Reaper's Bell spirits fade
@@ -721,7 +724,7 @@ export default class BattleState {
     events.push({ type: 'attack', attacker, target, result, skill: opts.skill, damageType: opts.damageType || attacker.damageType, basic: !!opts.basic, ghastly: !!opts.ghastly, noImpact: !!opts.noImpact }); // noImpact: the scene draws its own look (Thunderstruck)
     if (dealt) this.breakEffects(target, dealt.broken, events, attacker);
     if (!result.dodged) this.afterItemHit(attacker, target, opts, events);
-    if (!result.dodged && (opts.damageType || attacker.hitType || attacker.damageType) === 'dark') this.storeDark(attacker, result.amount - (result.absorbed || 0), events);
+    if (!result.dodged && !opts.blackHole && (opts.damageType || attacker.hitType || attacker.damageType) === 'dark') this.storeDark(attacker, result.amount - (result.absorbed || 0), events);
     // Frozen Demon Head: the holder's ice damage (the hit's own or its ice riders) fills the Head (not the spikes).
     if (!result.dodged && !opts.spikes) this.storeIce(attacker, (opts.damageType || attacker.hitType || attacker.damageType) === 'ice' ? result.amount - (result.absorbed || 0) : ((result.riders || []).filter((rd) => rd.damageType === 'ice').reduce((t, rd) => t + rd.amount, 0)), events);
     if (!result.dodged && !opts.item) this.euclid(attacker, target, opts, events, result.amount - (result.absorbed || 0)); // Euclid of Elements: 2+ element hits fill the prism

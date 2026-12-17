@@ -210,9 +210,9 @@ export const itemReactionsMethods = {
     this.applyStatus(target, { status: 'armorBreak', durationMs: ms, stackEach: true }, killer, 'haunt', events);
   },
 
-  // Eclipse Idol: the holder's DARK damage (hits, Dark Spirit orbs, Poison and other dark ticks; not Doom itself) is
-  // stored. At `eclipseCharge`% of its attack it is cast: 2-3 random enemies get DOOM for `eclipseMs` (a dark DoT of
-  // `eclipse`% attack per second and `eclipseSlow`% slower attacks). Doom is item damage (it never refills the idol).
+  // Eclipse Idol (session 74 rework, user: 'black hole', 'pull, then explode', keep the gauge): the holder's DARK
+  // damage (hits, orbs, dark ticks; not the hole's own burst) is stored. At `eclipseCharge`% of its attack a BLACK HOLE
+  // opens on the biggest enemy group (openBlackHole / tickBlackHoles in itemAttacks.js).
   // Frozen Demon Head: true when `type` is an element its holder may not deal (fire, electric, dark).
   demonHeadBlocks(unit, type) {
     return !!(unit.side === 'hero' && !unit.minion && unit.specials && unit.specials.demonHead && (type === 'fire' || type === 'electric' || type === 'dark'));
@@ -265,18 +265,11 @@ export const itemReactionsMethods = {
     if (!sp || !sp.eclipse || unit.side !== 'hero' || unit.minion || !unit.alive || !(amount > 0)) return;
     unit.voidStore = (unit.voidStore || 0) + amount;
     if (unit.voidStore < (unit.stats.attack * (sp.eclipseCharge || 1000)) / 100) return;
+    if ((this.blackHoles || []).some((b) => b.holder === unit)) return; // one hole per holder; the gauge stays full
     const foes = this.targetableEnemies();
     if (!foes.length) return;
     unit.voidStore = 0;
-    const picks = [...foes].sort(() => this.rng() - 0.5).slice(0, 2 + Math.floor(this.rng() * 2));
-    events.push({ type: 'proc', unit, label: 'Eclipse!', itemId: 'eclipse_idol', target: picks[0] });
-    for (const t of picks) {
-      events.push({ type: 'projectile', from: unit, to: t, kind: 'spiritfire' }); // the Dark Spirit orb flies to it
-      this.later(900, (ev) => {
-        if (!t.alive || !unit.alive) return;
-        this.applyStatus(t, { status: 'doom', durationMs: sp.eclipseMs || 4000, damageMultiplier: sp.eclipse / 100, damageType: 'dark', attackSpeedPercent: -(sp.eclipseSlow || 50), resistCutPercent: sp.eclipseResistCut || 0 }, unit, `doom_${unit.uid}`, ev);
-      });
-    }
+    this.openBlackHole(unit, foes, events);
   },
 
   // All enemies in a chain order: from `first`, always to the nearest one not yet hit.

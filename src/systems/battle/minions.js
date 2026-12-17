@@ -112,6 +112,7 @@ export const minionsMethods = {
     for (const b of this.bombs || []) events.push({ type: 'bombFizzle', bomb: b }); // a Sapper bomb still lit when the floor is won goes out
     this.bombs = [];
     this.thunders = []; // a Thunderstruck circle still growing when the floor is won just goes away
+    this.blackHoles = []; // an Eclipse Idol hole still pulling when the floor is won just closes
     this.spirits = [];
     for (const m of [...this.minions]) {
       if (m.def.object) {

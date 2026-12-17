@@ -637,10 +637,13 @@ Strong rares left alone: Chill Band, Gargoyle Idol, Feather Boots, Provoker's Ho
   it fell, 7s, heroes within 130 px heal 3% max health per second (+1% per extra copy). One fire per holder. A fire still
   burning when the floor ends pays out the rest at once (the elite is often the last enemy). `bonfire` / `bonfireMs` /
   `bonfireRadius`; `lightBonfire()`, `tickBonfires()`, `bonfirePayout()` (itemAttacks.js), `state.bonfires`; event `bonfire`,
-  scene `showBonfire()` / `drawBonfires()` (effects.js: pixel fire + a faint ring = its reach).
+  scene `showBonfire()` / `drawBonfires()` (effects.js), look in `src/systems/bonfireFx.js` (user's pick from 4: orange fire
+  on crossed logs, small green + signs rising, a warm breathing light pool on the floor out to its reach).
 - [built] BUCKLER REWORK (name stays 'Buckler'): 5% block per copy, +5% more per copy while the holder is below 50% health
   (`lowBlock` / `lowBlockBelow`, in `computeDamage()`; the 60% block cap still holds).
-- Icons for the 3 new items: hand-made placeholders in itemIcons.json (old format, not letter maps). Tests:
+- Icons (user's picks from 3 options each, review page db `healItemPicks`): Campfire Kit = travel pack with a flame badge,
+  Field Rations = drumstick (bone redrawn per the user's note), Soothing Bonfire = orange fire with a green + spark; polished
+  letter maps in item-icon-maps.json. Tests:
   `items-heal2.test.mjs` (fixture ids `campfire_kit`, `field_rations`, `soothing_bonfire`, `emergency_buckler_v2`).
 - Smart curve 360 runs after: median 40 (same), bosses 20 / 40 / 60 at 92 / 84 / 51%.
 - STILL PLANNED (not approved yet): Powder Pouch, Whittling Knife, Killing Spree, Overkill Gauntlet.

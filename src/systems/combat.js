@@ -62,7 +62,10 @@ export function computeDamage(attacker, defender, rules, damageTypes, rng, opts 
 
   // Block (Shield Totem): a hit is stopped completely.
   // While the totems recharge (a 'blockCooldown' status) nothing is blocked.
-  const block = (defender.specials && defender.specials.block) || 0;
+  let block = (defender.specials && defender.specials.block) || 0;
+  // Emergency Buckler: `lowBlock`% more block while its holder is below `lowBlockBelow`% health (same cap as all block).
+  const lowBlock = (defender.specials && defender.specials.lowBlock) || 0;
+  if (lowBlock > 0 && defender.hp < (defender.maxHp * (defender.specials.lowBlockBelow || 50)) / 100) block = Math.min(rules.blockCapPercent || 60, block + lowBlock);
   const recharging = defender.statuses && defender.statuses.some((st) => st.type === 'blockCooldown');
   if (block > 0 && !recharging && rng() * 100 < block) return { dodged: true, blocked: true, crit: false, amount: 0, mult: 1 };
 

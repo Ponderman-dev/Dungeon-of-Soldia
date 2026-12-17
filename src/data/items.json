@@ -2170,16 +2170,25 @@
     "rarity": "common",
     "type": "special",
     "scope": "self",
-    "description": "5% chance to block a hit completely. Block from all items stops at 60%.",
+    "description": "5% chance to block a hit completely, 10% while this hero is below 50% health. Block from all items stops at 60%.",
     "effects": [
       {
         "special": "block",
         "percent": 5,
         "cap": 60
+      },
+      {
+        "special": "lowBlock",
+        "percent": 5
+      },
+      {
+        "special": "lowBlockBelow",
+        "percent": 50,
+        "unique": true
       }
     ],
     "dropWeight": 90,
-    "perStack": "+5% block (max 60%)"
+    "perStack": "+5% block, +5% more below 50% health (max 60%)"
   },
   "rally_flag": {
     "name": "Cautious Banner",
@@ -2705,5 +2714,76 @@
       "heal"
     ],
     "perStack": "+5% heal"
+  },
+  "campfire_kit": {
+    "name": "Campfire Kit",
+    "rarity": "common",
+    "type": "special",
+    "scope": "self",
+    "description": "After every won floor, the whole squad heals 5% more (while this hero lives).",
+    "effects": [
+      {
+        "special": "campfire",
+        "percent": 5,
+        "perExtra": 3
+      }
+    ],
+    "dropWeight": 90,
+    "provides": [
+      "heal"
+    ],
+    "perStack": "+3% floor heal"
+  },
+  "field_rations": {
+    "name": "Field Rations",
+    "rarity": "common",
+    "type": "special",
+    "scope": "self",
+    "description": "Every 5th enemy that dies: this hero heals 10% of max health.",
+    "effects": [
+      {
+        "special": "rations",
+        "percent": 10,
+        "perExtra": 5
+      },
+      {
+        "special": "rationsEvery",
+        "percent": 5,
+        "unique": true
+      }
+    ],
+    "dropWeight": 90,
+    "provides": [
+      "heal"
+    ],
+    "perStack": "+5% heal"
+  },
+  "soothing_bonfire": {
+    "name": "Soothing Bonfire",
+    "rarity": "epic",
+    "type": "special",
+    "scope": "self",
+    "description": "When an elite dies, a bonfire burns there for 7s: heroes near it heal 3% of max health per second. One bonfire at a time.",
+    "effects": [
+      {
+        "special": "bonfire",
+        "percent": 3,
+        "perExtra": 1
+      },
+      {
+        "special": "bonfireMs",
+        "percent": 7000,
+        "unique": true
+      },
+      {
+        "special": "bonfireRadius",
+        "percent": 130,
+        "unique": true
+      }
+    ],
+    "provides": [
+      "heal"
+    ],
+    "perStack": "+1% per second"
   }
 }

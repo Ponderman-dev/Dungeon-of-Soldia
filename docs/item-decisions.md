@@ -626,5 +626,21 @@ Strong rares left alone: Chill Band, Gargoyle Idol, Feather Boots, Provoker's Ho
 - Ranking with the new balance (4 runs/squad, scratch only): survival items add the most floors (Guardian's Banner, Heart of the
   Beast, Soul Lantern, Phoenix Feather, Rally Flag); most damage items add 0-3.
 - PLANNED, not built (user asked for 4 new items): Powder Pouch (common, on-kill burst), Whittling Knife (rare, % max health per
-  hit), Killing Spree (common, attack speed after a kill), Overkill Gauntlet (epic, overkill carries over); a new heal item to
-  replace Vital Band; maybe an Emergency Buckler buff.
+  hit), Killing Spree (common, attack speed after a kill), Overkill Gauntlet (epic, overkill carries over).
+
+## 2026-12-17: 3 heal items + Buckler rework (user's picks), 113 -> 116
+- [built] CAMPFIRE KIT (common): after every won floor the WHOLE squad heals 5% more (+3% per extra kit), while the holder
+  lives. `campfire` in `winHeal()` (stats.js).
+- [built] FIELD RATIONS (common; user: 'after 4-5 enemies die then heal'): every 5th enemy death (any killer; the count
+  `hero.rationCount` carries over floors) heals the holder 10% max health (+5% per extra). `rations` / `rationsEvery` in `onKill()`.
+- [built] SOOTHING BONFIRE (epic; user's design, 'for the deeper floors'): an ELITE dying (any killer) lights a bonfire where
+  it fell, 7s, heroes within 130 px heal 3% max health per second (+1% per extra copy). One fire per holder. A fire still
+  burning when the floor ends pays out the rest at once (the elite is often the last enemy). `bonfire` / `bonfireMs` /
+  `bonfireRadius`; `lightBonfire()`, `tickBonfires()`, `bonfirePayout()` (itemAttacks.js), `state.bonfires`; event `bonfire`,
+  scene `showBonfire()` / `drawBonfires()` (effects.js: pixel fire + a faint ring = its reach).
+- [built] BUCKLER REWORK (name stays 'Buckler'): 5% block per copy, +5% more per copy while the holder is below 50% health
+  (`lowBlock` / `lowBlockBelow`, in `computeDamage()`; the 60% block cap still holds).
+- Icons for the 3 new items: hand-made placeholders in itemIcons.json (old format, not letter maps). Tests:
+  `items-heal2.test.mjs` (fixture ids `campfire_kit`, `field_rations`, `soothing_bonfire`, `emergency_buckler_v2`).
+- Smart curve 360 runs after: median 40 (same), bosses 20 / 40 / 60 at 92 / 84 / 51%.
+- STILL PLANNED (not approved yet): Powder Pouch, Whittling Knife, Killing Spree, Overkill Gauntlet.

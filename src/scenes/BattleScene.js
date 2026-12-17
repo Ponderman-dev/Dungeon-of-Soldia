@@ -439,6 +439,7 @@ export default class BattleScene extends Phaser.Scene {
     this.showEvents(events);
     this.followPositions();
     this.drawTornados();
+    this.drawBonfires();
     this.drawCastBars();
     this.drawTauntLines();
     this.drawBossHud();

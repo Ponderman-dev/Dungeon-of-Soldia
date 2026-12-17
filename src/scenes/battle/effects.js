@@ -669,6 +669,49 @@ export const effectsMethods = {
     }
   },
 
+  // SOOTHING BONFIRE (item): a small pixel campfire on the floor where the enemy died, with a faint warm ring that
+  // shows how far it heals. The rules own it (state.bonfires); a fire that is no longer in that list fades out.
+  showBonfire(b, radius) {
+    if (b.x === undefined) return;
+    this.bonfireViews = this.bonfireViews || new Map();
+    const c = this.add.container(Math.round(b.x), Math.round(b.y)).setDepth(DEPTH.hero - 0.5); // above the dead enemy's grave, under the fighters
+    const ring = this.add.graphics();
+    if (radius > 0) { ring.fillStyle(0xffb347, 0.07); ring.fillCircle(0, 0, radius); ring.lineStyle(1, 0xffb347, 0.25); ring.strokeCircle(0, 0, radius); }
+    const fire = this.add.graphics().setPosition(0, 5 * CHAR_SCALE); // a little in front of the grave
+    c.add([ring, fire]);
+    c.setAlpha(0);
+    this.tweens.add({ targets: c, alpha: 1, duration: 200 });
+    this.bonfireViews.set(b.id, { c, fire, b, next: 0 });
+    this.puff(c.x, c.y - 6, 0xff9a3c, 5);
+  },
+
+  drawBonfires() {
+    if (!this.bonfireViews || !this.bonfireViews.size) return;
+    const P = CHAR_SCALE, now = this.time.now;
+    for (const [id, v] of this.bonfireViews) {
+      if (!v.c.active) { this.bonfireViews.delete(id); continue; } // the scene was rebuilt under it
+      if (!this.state.bonfires || !this.state.bonfires.includes(v.b)) {
+        this.bonfireViews.delete(id);
+        this.tweens.add({ targets: v.c, alpha: 0, duration: 300, onComplete: () => v.c.destroy() });
+        continue;
+      }
+      if (now < v.next) continue;
+      v.next = now + 110; // the flames flicker about 9 times a second
+      const g = v.fire;
+      g.clear();
+      // two crossed logs, then five flame columns (hot yellow at the bottom, orange, red tips)
+      g.fillStyle(0x3a2416, 1); g.fillRect(-4 * P, -P, 8 * P, P);
+      g.fillStyle(0x6b4226, 1); g.fillRect(-3 * P, -2 * P, 6 * P, P);
+      [2, 4, 5, 4, 2].forEach((h0, i) => {
+        const h = Math.max(1, h0 + Math.floor(Math.random() * 3) - 1);
+        for (let j = 0; j < h; j++) {
+          g.fillStyle(j < h * 0.35 ? 0xffe27a : j < h * 0.7 ? 0xff9a3c : 0xe0453a, 1);
+          g.fillRect((i - 2.5) * P, -(3 + j) * P, P, P);
+        }
+      });
+    }
+  },
+
   // The big smoke cloud a fallen hero turns into (combat.json heroDanger poof*): puffs burst out in a ring and up.
   heroPoof(x, y) {
     const D = combatRules.heroDanger, n = D.poofCount, color = Phaser.Display.Color.HexStringToColor(D.poofColor).color;

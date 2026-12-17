@@ -60,6 +60,7 @@ export default class BattleState {
     this.heroes = heroDefs.map((d) => this.makeUnit({ ...d, counter: d.counter ?? (d.passive && d.passive.counter), spawner: d.spawner ?? (d.passive && d.passive.spawner) }, 'hero', 1));
     this.enemies = [];
     this.tornados = []; // Excalibur tornadoes { holder, remaining, tick, hops, target, spec }
+    this.bonfires = []; // Soothing Bonfire (itemAttacks.js lightBonfire / tickBonfires)
     this.minions = []; // extra fighters on the hero side (minions.json); never part of the squad
     this.minionDefs = minionDefs;
     this.morale = 'full';
@@ -207,6 +208,7 @@ export default class BattleState {
     this.focusUid = null;
     this.teamElementsMs = 0;
     this.tornados = [];
+    this.bonfires = []; // Soothing Bonfire fires on the floor { id, holder, x, y, left, clock }
     this.bombs = []; // Kobold Sapper bombs on the floor
     this.thunders = []; // Thunderstruck circles growing under enemies
     this.spirits = []; // Reaper's Bell haunting spirits
@@ -421,6 +423,7 @@ export default class BattleState {
     this.tickStatuses(dt, events);
     this.move(dt);
     this.tickTornados(dt, events);
+    this.tickBonfires(dt, events); // Soothing Bonfire: heroes near a fire heal
     this.tickDelays(dt, events); // Flame Spirit / Moonlight Twinblade hits on their way
     this.tickThunders(dt, events); // Thunderstruck circles, then the bolt
     if (this.spirits && this.spirits.length) this.spirits = this.spirits.filter((x) => (x.remaining -= dt) > 0 && x.target.alive); // Reaper's Bell spirits fade
@@ -913,6 +916,19 @@ export default class BattleState {
       if (killer.specials.graveSpade) this.raiseGhost(killer, victim, events);
       // Ice Curse (session 69): the cold jumps from the dead enemy to the enemies nearest it.
       if (killer.specials.iceCurse && !victim.def.object) this.iceCurse(killer, victim, events);
+    }
+    // Soothing Bonfire (user, 2026-12-17): an ELITE dying (any killer) lights a bonfire where it fell, one per living
+    // holder (lightBonfire()). 'Killing elite spawns bonfire, this is for the deeper floors.'
+    if (victim.elite && !victim.def.object) for (const h of this.heroes) if (h.alive && h.specials.bonfire) this.lightBonfire(h, victim, events);
+    // Field Rations (user, 2026-12-17): every living holder counts enemy deaths (any killer, the count is kept between
+    // floors); on every `rationsEvery`th (5) it heals `rations`% (10, +5 per extra) of its max health.
+    if (!victim.def.object) for (const h of this.heroes) {
+      if (!h.alive || !h.specials.rations) continue;
+      h.rationCount = (h.rationCount || 0) + 1;
+      if (h.rationCount < (h.specials.rationsEvery || 5)) continue;
+      h.rationCount = 0;
+      events.push({ type: 'proc', unit: h, label: 'Rations!', itemId: 'field_rations' });
+      this.healUnit(h, (h.maxHp * h.specials.rations) / 100 / this.regenAura().factor, events, { by: h });
     }
     // Life Crystal (session 69, user): when ANY enemy dies, ONE roll for the whole squad: `lifeCrystal`% of the first
     // crystal (30) + `perExtra` (5) for every other crystal the living heroes hold. A hit drops ONE green orb that heals

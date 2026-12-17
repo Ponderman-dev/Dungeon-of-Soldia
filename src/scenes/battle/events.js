@@ -242,6 +242,8 @@ export const eventsMethods = {
       else this.showFlask(this.views.get(e.unit.uid), this.views.get(e.target.uid), Number(e.flask.color), e.flask.look);
     } else if (e.type === 'minionSpawn') {
       this.showMinion(e.unit);
+    } else if (e.type === 'bonfire') {
+      this.showBonfire(e.bonfire, e.radius); // Soothing Bonfire (effects.js)
     } else if (e.type === 'tornadoSpawn') {
       this.tornadoViews = this.tornadoViews || new Map();
       // It appears ON the enemy it was made on (then glides from enemy to enemy). The container only carries

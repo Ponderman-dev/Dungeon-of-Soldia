@@ -260,6 +260,45 @@ export const itemAttacksMethods = {
     return bonus;
   },
 
+  // SOOTHING BONFIRE (epic; user, 2026-12-17: 'a bonfire that regen 3% health per sec for 7s', 'killing elite spawns
+  // bonfire, this for the deeper floor items'): an ELITE dying lights a fire where it fell. It burns `bonfireMs` (7s);
+  // once a second every living hero within `bonfireRadius` px of it (without positions: every hero) heals `bonfire`%
+  // (3, +1 per extra copy) of max health. ONE fire per holder. An elite is often the last enemy, so a fire still
+  // burning when the floor ends pays out the seconds it had left at once (bonfirePayout(), called by endFloor()).
+  lightBonfire(hero, victim, events) {
+    if (this.bonfires.some((b) => b.holder === hero)) return;
+    const b = { id: this.nextUid++, holder: hero, x: victim.x, y: victim.y, left: hero.specials.bonfireMs || 7000, clock: 0 };
+    this.bonfires.push(b);
+    events.push({ type: 'proc', unit: hero, label: 'Bonfire!', itemId: 'soothing_bonfire' });
+    events.push({ type: 'bonfire', bonfire: b, radius: hero.specials.bonfireRadius || 0 });
+  },
+
+  bonfireHeal(b, seconds, events) {
+    const h = b.holder, pct = (h.alive && h.specials.bonfire) || 0, radius = h.specials.bonfireRadius || 0;
+    if (pct <= 0 || seconds <= 0) return;
+    for (const u of this.heroes) {
+      if (!u.alive || u.hp >= u.maxHp) continue;
+      if (b.x !== undefined && this.hasPositions(u) && radius > 0 && Math.hypot(u.x - b.x, u.y - b.y) > radius) continue;
+      this.healUnit(u, (u.maxHp * pct * seconds) / 100 / this.regenAura().factor, events, { by: h });
+    }
+  },
+
+  // The floor is over: every fire pays out the rest of its time, then goes out.
+  bonfirePayout(events) {
+    for (const b of this.bonfires) this.bonfireHeal(b, Math.max(0, b.left) / 1000, events);
+    this.bonfires = [];
+  },
+
+  tickBonfires(dt, events) {
+    if (!this.bonfires.length) return;
+    for (const b of [...this.bonfires]) {
+      const h = b.holder;
+      b.left -= dt; b.clock += dt;
+      while (b.clock >= 1000) { b.clock -= 1000; this.bonfireHeal(b, 1, events); }
+      if (b.left <= 0 || !h.alive) this.bonfires = this.bonfires.filter((x) => x !== b);
+    }
+  },
+
   // Mourning Bell (session 69): every `mourningBellEveryMs` (8s) of a fight the holder's bell heals EVERY living hero
   // `mourningBell`% (8, +3 per extra copy) of their max health. Its price is in the item data: the holder's max health -20%.
   tickMourningBell(hero, dt, events) {

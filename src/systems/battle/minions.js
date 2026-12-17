@@ -106,6 +106,7 @@ export const minionsMethods = {
     // Excalibur tornadoes die out with the floor (they must not follow the squad to the next one).
     for (const t of this.tornados) events.push({ type: 'tornadoEnd', tornado: t });
     this.tornados = [];
+    this.bonfirePayout(events); // Soothing Bonfire: the rest of each fire's healing at once, then they go out
     this.bookTimers = []; // Aftershock pulses do not follow the squad to the next floor
     this.delays = []; // nor do fireballs / crescents still on their way
     for (const b of this.bombs || []) events.push({ type: 'bombFizzle', bomb: b }); // a Sapper bomb still lit when the floor is won goes out

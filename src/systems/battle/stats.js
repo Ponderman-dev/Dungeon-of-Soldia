@@ -162,6 +162,8 @@ export const statsMethods = {
   // The heal after a won floor: the normal % plus each hero's own Aid Kits.
   winHeal(percent) {
     const healed = [];
+    // Campfire Kit: every living holder adds `campfire`% (5, +3 per extra kit) to the WHOLE squad's floor heal.
+    percent += this.heroes.reduce((n, h) => n + ((h.alive && h.specials && h.specials.campfire) || 0), 0);
     for (const h of this.heroes) {
       if (!h.alive) continue;
       const bonus = (h.specials && h.specials.clearHealFlat) || 0; // (old Aid Kit: flat health per kit)

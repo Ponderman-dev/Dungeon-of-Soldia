@@ -172,6 +172,12 @@
     "color": "#f2b632",
     "textColor": "#000000"
   },
+  "darkBlessing": {
+    "label": "DARK",
+    "color": "#a070e8",
+    "textColor": "#ffffff",
+    "_about": "Dark Spirit blessing: the hero hits deal rider x attack as extra dark (status.rider), folded into the hit like the element charms (riders())."
+  },
   "blockCooldown": {
     "label": "BLOCK CD",
     "color": "#6b6b80",

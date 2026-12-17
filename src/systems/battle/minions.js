@@ -306,7 +306,7 @@ export const minionsMethods = {
     if (m.greater && holder) {
       const st = this.sourceState(holder, m.sourceKey);
       if (m.def.respawnMs) { st.respawnMs = m.def.respawnMs; st.hitsTaken = 0; } // Shield Totem: back after 30 s of fighting, whole again
-      else st.wait = this.rules.minions.revivalFloors;
+      else st.wait = m.def.revivalFloors ?? this.rules.minions.revivalFloors; // Dark Spirit: back after 1 floor
     }
     this.refreshStats();
   },
@@ -366,6 +366,37 @@ export const minionsMethods = {
   // A minion's stats: its minions.json stats scaled by copies of its item (copyStatBonus per extra copy), growth per
   // survived floor (Spirit Knight) and the squad's Bone Charms (health and attack); weak minions also attack faster with
   // Overseer's Whistles; plus any buff the squad gave it. Its health keeps the same % when the scale changes.
+  // DARK SPIRIT (minions.json dark_spirit `volley`): every attack also throws dark orbs at extraMin-extraMax OTHER
+  // random enemies (damageMultiplier x its attack each; they land when the orb arrives).
+  spiritVolley(m, target, events) {
+    const V = m.def.volley;
+    if (!V) return;
+    const others = this.targetableEnemies().filter((e) => e !== target);
+    const n = Math.min(others.length, V.extraMin + Math.floor(this.rng() * (V.extraMax - V.extraMin + 1)));
+    for (let i = 0; i < n; i++) {
+      const t = others.splice(Math.floor(this.rng() * others.length), 1)[0];
+      events.push({ type: 'projectile', from: m, to: t, kind: 'spiritfire' });
+      this.later(this.rules.spiritVolleyMs ?? 600, (ev) => { if (t.alive && m.alive) this.strike(m, t, ev, { multiplier: V.damageMultiplier, damageType: 'dark' }); });
+    }
+  },
+
+  // DARK SPIRIT blessing (`blessing`): every everyMs of fight time each living hero rolls chance% (+chancePerCopy per
+  // extra copy of the item); at least one hero always gets it (user: 'random numbers of people each time').
+  tickBlessing(m, dt, events) {
+    const B = m.def.blessing;
+    if (!B || !m.alive) return;
+    m.blessTimer = (m.blessTimer || 0) + dt;
+    if (m.blessTimer < B.everyMs) return;
+    m.blessTimer = 0;
+    const living = this.heroes.filter((h) => h.alive);
+    if (!living.length) return;
+    const chance = B.chance + (B.chancePerCopy || 0) * ((m.copies || 1) - 1);
+    let picked = living.filter(() => this.rng() * 100 < chance);
+    if (!picked.length) picked = [living[Math.floor(this.rng() * living.length)]];
+    for (const h of picked) this.applyStatus(h, { status: 'darkBlessing', durationMs: B.durationMs, rider: B.rider }, m, `darkSpirit_${m.uid}`, events);
+    events.push({ type: 'proc', unit: m, label: 'Dark blessing!', itemId: 'flame_spirit' });
+  },
+
   refreshMinionStats(m) {
     const raw = m.rawStats || m.baseStats;
     const boost = this.minionBoost();

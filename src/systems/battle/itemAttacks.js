@@ -440,7 +440,11 @@ export const itemAttacksMethods = {
   // [{ damageType, multiplier }], folded into the hit itself (computeDamage riders).
   riders(unit) {
     if (unit.side !== 'hero' || !unit.procs) return [];
-    return unit.procs.filter((p) => p.proc === 'onAttack' && p.mergeCopies && p.strike).map((p) => ({ damageType: p.strike.damageType, multiplier: p.strike.damageMultiplier }));
+    const out = unit.procs.filter((p) => p.proc === 'onAttack' && p.mergeCopies && p.strike).map((p) => ({ damageType: p.strike.damageType, multiplier: p.strike.damageMultiplier }));
+    // Dark Spirit's blessing (status darkBlessing): the strongest one adds `rider` x attack as extra dark.
+    const bless = Math.max(0, ...unit.statuses.filter((st) => st.type === 'darkBlessing').map((st) => st.rider || 0));
+    if (bless > 0) out.push({ damageType: 'dark', multiplier: bless });
+    return out;
   },
 
   rollProcs(hero, trigger, events, ctx = {}) {

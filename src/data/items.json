@@ -1784,25 +1784,19 @@
   "flame_spirit": {
     "name": "Dark Spirit",
     "rarity": "legendary",
-    "type": "onhit",
+    "type": "minion",
     "scope": "self",
-    "description": "8% on attack: 3-5 dark spirit orbs strike random enemies (500% each).",
+    "description": "Summons a Dark Spirit: it shoots 2-3 enemies at once, shrugs off physical hits but magic hurts it. Every 8s it blesses random heroes: +30% dark on hits for 4s.",
     "effects": [
       {
-        "proc": "onAttack",
-        "chance": 8,
-        "label": "Dark Spirit!",
-        "silent": true,
-        "targets": "self",
-        "flameSpirit": true,
-        "damageMultiplier": 5
+        "greaterMinion": "dark_spirit"
       }
     ],
     "dropWeight": 90,
     "provides": [
       "dark"
     ],
-    "perStack": "+8% chance"
+    "perStack": "+25% spirit health and attack, +15% blessing chance"
   },
   "spirit_axe": {
     "name": "Spirit Axe",

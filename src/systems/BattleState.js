@@ -433,6 +433,7 @@ export default class BattleState {
     if (this.teamElementsMs > 0) this.teamElementsMs -= dt; // Arcane Ward's Team Elements
 
     // Minions with their own regen (Phoenix: `regenPercent` of max health per second).
+    for (const m of this.minions) if (m.def.blessing) this.tickBlessing(m, dt, events); // Dark Spirit's blessing
     for (const m of this.minions) if (m.alive && m.def.regenPercent && m.hp < m.maxHp) m.hp = Math.min(m.maxHp, m.hp + (m.maxHp * m.def.regenPercent * dt) / 100000);
     // Health regenerates (Heart Charm) and skill cooldowns run down.
     for (const hero of this.heroes) {
@@ -596,6 +597,7 @@ export default class BattleState {
     if (unit.elite) this.eliteAfterAttack(unit, target, hit, events); // Storm: every 4th hit jumps
     this.cycleElement(unit); // Mage: the next basic attack is the next element
     if (!hit.dodged) this.addCombo(unit, target, 1, events);
+    if (unit.minion && unit.def.volley) this.spiritVolley(unit, target, events); // Dark Spirit: orbs at 1-2 more enemies
     if (unit.minion && unit.chain && !hit.dodged) this.chainHit(unit, target, unit.chain, events); // Wisp Lantern copies: the bolt jumps on // Rogue: a combo point on this enemy
     this.pierce(unit, target, hit, events); // Archer: a shot on a Marked enemy goes through to the one behind
     this.lobbedShot(unit, target, hit, events); // Alchemist: the flask splashes and poisons

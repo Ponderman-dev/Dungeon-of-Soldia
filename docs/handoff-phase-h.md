@@ -1,34 +1,33 @@
 # Handoff (phase H). Short on purpose: only the current state. Old sessions: `docs/handoff-archive.md` (search it).
 
-## START HERE (session 71 done): NEXT = REDRAW THE ITEM ICONS IN BATCHES (style agreed, 6 of 120 done)
-- BRANCH: `main` has EVERYTHING (session 71 brought it up). Start the next branch from `main`. Version 0.2.4.
-- READ FIRST: `docs/systems/art.md` section 'ITEM ICON STYLE v2' (the look, the rules, what the user rejected in 10
-  trial rounds: do NOT reopen the style). Scope = ITEM icons only (skill icons / book page icons: not now).
-- THE STYLE IN ONE LINE: a balanced, tidier VERSION OF THE OLD ICON (same subject), black outline, flat colour +
-  one 1-pixel shadow + one small straight highlight, exactly centred, one shared palette.
-- HOW TO DRAW ONE: add a 16x16 letter map for the item id in `scripts/art/item-icon-maps.json` `maps` (only the parts'
-  colours + the highlight; never type shadow or outline letters), run `node scripts/art/item-icons.mjs`, then
-  `node scripts/tests/item-icons.test.mjs`. The script adds shadow + outline, centres, and STOPS when the body
-  (without outline) is not an even width and height (12x12 body is typical, 14x14 the most). A new material =
-  add its 3 letters to `palette` (+ `shadow`). Look at the OLD icon's rows first (`itemIcons.json`) and keep its idea.
-- DONE (6): sharp_edge, heart_charm, lucky_coin, padded_vest, fire_bombs, ice_curse. The other 114 are still old.
-  The frame's light line is now on all four sides (`framedIconPixels`), also for passive / book page frames.
-- BATCH PLAN (about 20 per batch, show each batch before the next; suggested order): 1 weapons + armour,
-  2 charms / rings / trinkets, 3 bombs / flasks / potions / books, 4 banners / flags / bells / horns,
-  5 minion items + creatures, 6 legendaries + the rest. Same subject twice (hearts, bombs, banners) must stay
-  easy to tell apart: vary colour and ONE detail, not the amount of shading.
-- HOW TO SHOW A BATCH: reuse the review page (https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN): old next to new at
-  x3 in the rarity frame + small, one note box (db). ALWAYS check your own render at big zoom (20px canvas shown at
-  400px, Playwright) before publishing: the user zooms in on the phone and counts pixels ('missing or extra pixel').
-  The page's PICK button did not save in session 71 (notes did): rely on the note box + chat, or fix the button.
-  The last trial script `docs/proposals/skill-fx/make-icon-styles.mjs` has its OWN copy of the rules: for batches
-  write a small page that imports `buildIcon` from `scripts/art/item-icons.mjs` instead.
-- NOT DONE: the game page is NOT republished with the new icons / frame (only on 'show me'). Known nits the user was
-  told about: the coin's clover reads a bit like an X; thin outline leaves small notches on round shapes.
-- SESSION 71 ALSO: merged the user's new items from main (Ice Curse, Twin Soul Locket, Mourning Bell,
-  Gravedigger's Spade; the 4 element collars are gone): still 120 icons.
-- OPEN UI QUESTIONS (from session 70, not urgent): Glossary / Leaders / Shop / Profile only got the theme + spacing;
-  title page, special rooms, boss HUD, status chips never redesigned. Speed on the user's phone not checked.
+## START HERE (session 73 done): NEXT = ASK THE USER (likely: the 4 damage items, or a 'best build' item test)
+- BRANCH: `main` has EVERYTHING (session 73 brought it up). Start the next branch from `main`. Version 0.2.4.
+  Item icons: all 123 are polished letter maps now (`scripts/art/item-icon-maps.json` `polished`).
+- SESSION 73 DID (details: commits + the docs named):
+  1. STONE GOLEM health 700 -> 350 (was a 30 s hit sponge). enemies.md.
+  2. MOVEMENT: no stutter walking around a fighter (big-body 30 px dart bug, walk on to the free spot `spotKeepMs`,
+     a melee fighter is not nudged out of its foe's reach `holdInReach`, `walkMaxStep`). movement.md 'NO STUTTER'.
+  3. HIT SPONGE FIX (TRIAL, keep unless the user says otherwise): every hero attack growth +5% per level, enemy floor
+     scaling `hpPerStep` 0.5 -> 0.4, `attackPerStep` 0.42 -> 0.53. Floors 51-60: hits to kill a normal enemy 23 -> 14,
+     fights 12 s -> 9 s; smart median floor 40 (same), random drafter 28 -> 36. balance-tools.md 'HIT SPONGE FIX'.
+  4. ITEMS (item-decisions.md 2026-12-17): CUT Hunter's Badge, Elite's Badge, Vital Band, Exploiter's Lens (engine code
+     + icons kept). NEW Campfire Kit (squad +5% win heal), Field Rations (every 5th death heals 10%), Soothing Bonfire
+     (epic: an elite's death lights a 7 s healing fire, `bonfireFx.js`), BUCKLER rework (more block below 50% health).
+     116 items. Bosses 20/40/60 at 92/84/51%.
+  5. ART for those 3 items: the USER PICKED from options (review page db `healItemPicks`): icons + the fire look.
+- USER RULES LEARNED THIS SESSION:
+  - NEVER put art in the game unreviewed ('u didnt ask me to review before putting in game'): icons, effects, sprites
+    = draw 3+ options, show them (live animation + real fight frames for effects) on the review page with PICK
+    buttons, apply the pick, delete the rest.
+  - Situational / build items are NOT cut on ranking numbers (whistle, hex doll, sucker punch glove, reaper bell,
+    iron will talisman): the bot drafts at random, so build items always rank low.
+- OPEN / NEXT:
+  - 4 DAMAGE ITEMS proposed, NOT approved: Powder Pouch, Whittling Knife, Killing Spree (on-kill crowd clearing),
+    Overkill Gauntlet. Gaps found: no on-kill area damage, no %-max-health damage (all item damage = % of attack).
+  - Idea offered (not asked for): a 'best build' ranking test so situational items are judged inside their build.
+  - movement.test 'once settled ... overlap' was already flaky before session 73 (limit now 0.4).
+- PAGES: game page updated at the end of session 73. REVIEW PAGE (reuse it) https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN
+  now holds the heal-items pick page (its builder was deleted after the pick; rebuild a page per round).
 
 ## STILL OPEN (session 66): CONTINUE ANIMATION: REGULAR ENEMIES (apply the new art + new animations)
 - READ FIRST for this task: `docs/systems/art.md` (the boss rounds) + `scripts/art/boss-anims.mjs` (the Powder Bandit

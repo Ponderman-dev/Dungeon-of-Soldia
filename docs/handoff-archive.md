@@ -1,5 +1,35 @@
-# Handoff ARCHIVE (sessions 2-70, newest first). Old notes only: SEARCH it (grep) for a detail, don't read it whole.
+# Handoff ARCHIVE (sessions 2-71, newest first). Old notes only: SEARCH it (grep) for a detail, don't read it whole.
 The current handoff is `docs/handoff-phase-h.md`.
+
+## SESSION 71 (archived; started as): START HERE (session 71 done): NEXT = REDRAW THE ITEM ICONS IN BATCHES (style agreed, 6 of 120 done)
+- BRANCH: `main` has EVERYTHING (session 71 brought it up). Start the next branch from `main`. Version 0.2.4.
+- READ FIRST: `docs/systems/art.md` section 'ITEM ICON STYLE v2' (the look, the rules, what the user rejected in 10
+  trial rounds: do NOT reopen the style). Scope = ITEM icons only (skill icons / book page icons: not now).
+- THE STYLE IN ONE LINE: a balanced, tidier VERSION OF THE OLD ICON (same subject), black outline, flat colour +
+  one 1-pixel shadow + one small straight highlight, exactly centred, one shared palette.
+- HOW TO DRAW ONE: add a 16x16 letter map for the item id in `scripts/art/item-icon-maps.json` `maps` (only the parts'
+  colours + the highlight; never type shadow or outline letters), run `node scripts/art/item-icons.mjs`, then
+  `node scripts/tests/item-icons.test.mjs`. The script adds shadow + outline, centres, and STOPS when the body
+  (without outline) is not an even width and height (12x12 body is typical, 14x14 the most). A new material =
+  add its 3 letters to `palette` (+ `shadow`). Look at the OLD icon's rows first (`itemIcons.json`) and keep its idea.
+- DONE (6): sharp_edge, heart_charm, lucky_coin, padded_vest, fire_bombs, ice_curse. The other 114 are still old.
+  The frame's light line is now on all four sides (`framedIconPixels`), also for passive / book page frames.
+- BATCH PLAN (about 20 per batch, show each batch before the next; suggested order): 1 weapons + armour,
+  2 charms / rings / trinkets, 3 bombs / flasks / potions / books, 4 banners / flags / bells / horns,
+  5 minion items + creatures, 6 legendaries + the rest. Same subject twice (hearts, bombs, banners) must stay
+  easy to tell apart: vary colour and ONE detail, not the amount of shading.
+- HOW TO SHOW A BATCH: reuse the review page (https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN): old next to new at
+  x3 in the rarity frame + small, one note box (db). ALWAYS check your own render at big zoom (20px canvas shown at
+  400px, Playwright) before publishing: the user zooms in on the phone and counts pixels ('missing or extra pixel').
+  The page's PICK button did not save in session 71 (notes did): rely on the note box + chat, or fix the button.
+  The last trial script `docs/proposals/skill-fx/make-icon-styles.mjs` has its OWN copy of the rules: for batches
+  write a small page that imports `buildIcon` from `scripts/art/item-icons.mjs` instead.
+- NOT DONE: the game page is NOT republished with the new icons / frame (only on 'show me'). Known nits the user was
+  told about: the coin's clover reads a bit like an X; thin outline leaves small notches on round shapes.
+- SESSION 71 ALSO: merged the user's new items from main (Ice Curse, Twin Soul Locket, Mourning Bell,
+  Gravedigger's Spade; the 4 element collars are gone): still 120 icons.
+- OPEN UI QUESTIONS (from session 70, not urgent): Glossary / Leaders / Shop / Profile only got the theme + spacing;
+  title page, special rooms, boss HUD, status chips never redesigned. Speed on the user's phone not checked.
 
 ## SESSION 70 (archived; started as): START HERE (session 70 done): NEXT = REMAKE THE SKILL ICONS AND THE ITEM ICONS (one art style)
 - BRANCH: `main` has EVERYTHING (session 70 brought it up). Start the next branch from `main`. Version 0.2.4.

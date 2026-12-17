@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soldia item list</title>
+<meta name="claude:search" content="A searchable catalogue of every item in the pixel-art roguelike Dungeon of Soldia. Each card shows the item's framed pixel icon, its rarity, its type, what it does and what an extra copy adds. Filter by rarity or type, or search by name or effect, like a game wiki's item index.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14121b;--band:#1e1b29;--card:#221f2e;--line:#363149;--ink:#ece8f5;--dim:#a49dbb;--acc:#f0a35e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);border-bottom:2px solid var(--line);padding:24px 16px 18px}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,6vw,46px)/1.05 'Pixelify Sans',monospace;margin:0 0 6px;color:var(--acc)}
+.sub{color:var(--dim);margin:0 0 16px;font-size:15px}
+.bar{display:flex;height:14px;border:2px solid var(--line);margin-bottom:8px}
+.bar span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--dim)}
+.legend b{font-family:'Pixelify Sans',monospace;font-weight:700}
+.tools{background:var(--bg);border-bottom:2px solid var(--line);padding:12px 16px}
+.tools .wrap{display:flex;flex-direction:column;gap:10px}
+input{width:100%;font:16px Inter,sans-serif;padding:11px 14px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:0}
+input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 14px Inter,sans-serif;min-height:40px;padding:6px 12px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:0;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{padding:16px}
+@media(min-width:900px){.tools{position:sticky;top:0;z-index:2}}
+.count{color:var(--dim);font-size:14px;margin:0 0 12px}
+h2{font:700 24px/1.1 'Pixelify Sans',monospace;margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+h2 small{font:400 14px Inter,sans-serif;color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px}
+.it{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;background:var(--card);border:2px solid var(--line);padding:12px}
+canvas{width:64px;height:64px;image-rendering:pixelated}
+.nm{font:700 19px/1.15 'Pixelify Sans',monospace;margin:0 0 4px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;font-size:13px}
+.tags span{padding:1px 7px;border:1px solid var(--line);color:var(--dim)}
+.d{margin:0;font-size:15px}
+.s{margin:6px 0 0;font-size:13px;color:var(--dim)}
+.s b{color:var(--ink);font-weight:600}
+.none{color:var(--dim);padding:30px 0}
+footer{color:var(--dim);font-size:13px;padding:20px 16px 40px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Soldia item list</h1>
+<p class="sub" id="sub">Every item in the game.</p>
+<div class="bar" id="bar"></div>
+<div class="legend" id="legend"></div>
+</div></header>
+<div class="tools"><div class="wrap">
+<input id="q" type="search" placeholder="Search name or effect (e.g. burn, heal, crit)" aria-label="Search items">
+<div class="chips" id="rf"></div>
+<div class="chips" id="tf"></div>
+</div></div>
+<main><div class="wrap">
+<p class="count" id="count"></p>
+<div id="list"></div>
+</div></main>
+<footer><div class="wrap" id="foot"></div></footer>
+<script>
+{
+const D = /*DATA*/null;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const R = Object.keys(D.rar);
+const counts = Object.fromEntries(R.map((r) => [r, D.items.filter((x) => x.r === r).length]));
+const real = D.items.filter((x) => x.r !== 'potion').length;
+document.getElementById('sub').textContent = `${real} items you can find in a run, plus the Shared Potion. Game version ${D.version}, list made ${D.date}.`;
+document.getElementById('bar').innerHTML = R.map((r) => `<span style="width:${counts[r] / D.items.length * 100}%;background:${D.rar[r].c}"></span>`).join('');
+document.getElementById('legend').innerHTML = R.map((r) => `<span><b style="color:${D.rar[r].c}">${esc(D.rar[r].l)}</b> ${counts[r]}</span>`).join('');
+document.getElementById('foot').textContent = 'Made from the game files (items.json). Rebuild: node docs/proposals/item-list/make-item-list.mjs <out.html>';
+
+let rSel = 'all', tSel = 'all';
+try { const s = JSON.parse(localStorage.getItem('soldiaItemFilter') || '{}'); rSel = s.r || 'all'; tSel = s.t || 'all'; document.getElementById('q').value = s.q || ''; } catch (e) {}
+const types = Object.keys(D.types).filter((t) => D.items.some((x) => x.t === t));
+function chips(el, opts, sel, label) {
+  el.innerHTML = [['all', 'All ' + label]].concat(opts).map(([k, l]) => `<button data-k="${k}" aria-pressed="${k === sel}">${esc(l)}</button>`).join('');
+}
+function drawChips() {
+  chips(document.getElementById('rf'), R.map((r) => [r, D.rar[r].l[0] + D.rar[r].l.slice(1).toLowerCase()]), rSel, 'rarities');
+  chips(document.getElementById('tf'), types.map((t) => [t, D.types[t]]), tSel, 'types');
+}
+function icon(c, ic) {
+  if (!ic) return;
+  const h = ic.r.length, w = ic.r[0].length;
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  ic.r.forEach((row, y) => { for (let x = 0; x < w; x++) { const k = row[x]; if (k !== '.') { g.fillStyle = ic.p['abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.indexOf(k)]; g.fillRect(x, y, 1, 1); } } });
+}
+function render() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  try { localStorage.setItem('soldiaItemFilter', JSON.stringify({ r: rSel, t: tSel, q })); } catch (e) {}
+  const shown = D.items.filter((x) => (rSel === 'all' || x.r === rSel) && (tSel === 'all' || x.t === tSel)
+    && (!q || (x.n + ' ' + x.d + ' ' + x.s).toLowerCase().includes(q)));
+  document.getElementById('count').textContent = `Showing ${shown.length} of ${D.items.length}`;
+  const html = R.map((r) => {
+    const g = shown.filter((x) => x.r === r);
+    if (!g.length) return '';
+    return `<h2 style="color:${D.rar[r].c}">${esc(D.rar[r].l)} <small>${g.length}</small></h2><div class="grid">` + g.map((x) => `<div class="it">
+<canvas data-id="${esc(x.id)}" width="1" height="1" aria-hidden="true"></canvas>
+<div><p class="nm" style="color:${D.rar[r].c}">${esc(x.n)}</p>
+<div class="tags"><span>${esc(D.types[x.t] || x.t)}</span></div>
+<p class="d">${esc(x.d)}</p>${x.s ? `<p class="s"><b>Each extra copy:</b> ${esc(x.s)}</p>` : ''}</div></div>`).join('') + '</div>';
+  }).join('');
+  const list = document.getElementById('list');
+  list.innerHTML = html || '<p class="none">No item matches.</p>';
+  const byId = Object.fromEntries(D.items.map((x) => [x.id, x]));
+  list.querySelectorAll('canvas').forEach((c) => icon(c, byId[c.dataset.id].i));
+}
+document.getElementById('rf').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { rSel = b.dataset.k; drawChips(); render(); } });
+document.getElementById('tf').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { tSel = b.dataset.k; drawChips(); render(); } });
+document.getElementById('q').addEventListener('input', render);
+addEventListener('claude:export', (e) => e.detail.setRows('#list', D.items.map((x) => ({ Name: x.n, Rarity: D.rar[x.r].l, Type: D.types[x.t] || x.t, Effect: x.d, 'Each extra copy': x.s }))));
+drawChips(); render();
+}
+</script>
+</body>
+</html>

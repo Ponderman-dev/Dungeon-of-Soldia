@@ -99,6 +99,7 @@ and suggest a fresh session per task.
 - Squad screen demo (session 47, starts like a new player): `npm run build:squad-demo`, copy `squad-demo-page.html` as `squad-screen-demo.html`, https://claude.ai/artifact/91YYyyPt6hFqW5TwJewZQ2
 - Animation simulator (session 66: the squads in `src/data/demoSquadSim.json` take turns fighting one floor on repeat, no rewards / menus): `npm run build:sim-demo`, copy `sim-demo-page.html` as `soldia-animation-simulator.html`, https://claude.ai/artifact/KEKqqs4wz1as6dXkF7yPZx
 - Item review page (user notes in db `notes4` this round; rebuild: `node docs/proposals/item-review/make-item-review.mjs <out>`): https://claude.ai/artifact/S7cbuLJoStsdi5hpg2SBef
+- ITEM LIST (session 74, every item with icon + text, search/filters; user checks it anytime: rebuild + republish when items change): `node docs/proposals/item-list/make-item-list.mjs <out>`, https://claude.ai/artifact/5xfdK22jeYKe1EEJB2gzyN
 - Old proposal pages (kept, not updated any more): `docs/proposals/README.md`.
 
 ## Layout

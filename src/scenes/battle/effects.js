@@ -9,6 +9,7 @@ import * as sfx from '../../audio/sfx.js';
 import { itemIconKey } from '../../entities/itemIconTexture.js';
 import itemFxData from '../../data/itemFx.json';
 import * as itemFx from '../../systems/itemFx.js';
+import { BONFIRE_LOOK, BONFIRE_FRAME_MS, bonfireFrame, bonfireRisers, bonfireFloor } from '../../systems/bonfireFx.js';
 import { statusLook, iceBreak, bodyBox } from '../../systems/statusFx.js';
 import { eliteGlow, crownPixels, eliteSprite, eliteBodyColor, eliteOverlay, ELITE_FRAME_MS, ELITE_FRAMES } from '../../systems/eliteFx.js';
 import { artPixels, partArt } from '../../systems/pixelArt.js';
@@ -669,20 +670,32 @@ export const effectsMethods = {
     }
   },
 
-  // SOOTHING BONFIRE (item): a small pixel campfire on the floor where the enemy died, with a faint warm ring that
-  // shows how far it heals. The rules own it (state.bonfires); a fire that is no longer in that list fades out.
+  // SOOTHING BONFIRE (item): a pixel campfire on the floor where the elite died. The look (bonfireFx.js) comes in
+  // several styles for the user to pick from (`this.bonfireLook` overrides the default for the review screenshots).
+  // The rules own the fire (state.bonfires); a fire that is no longer in that list fades out.
   showBonfire(b, radius) {
     if (b.x === undefined) return;
     this.bonfireViews = this.bonfireViews || new Map();
+    const look = this.bonfireLook || BONFIRE_LOOK, P = CHAR_SCALE;
     const c = this.add.container(Math.round(b.x), Math.round(b.y)).setDepth(DEPTH.hero - 0.5); // above the dead enemy's grave, under the fighters
-    const ring = this.add.graphics();
-    if (radius > 0) { ring.fillStyle(0xffb347, 0.07); ring.fillCircle(0, 0, radius); ring.lineStyle(1, 0xffb347, 0.25); ring.strokeCircle(0, 0, radius); }
-    const fire = this.add.graphics().setPosition(0, 5 * CHAR_SCALE); // a little in front of the grave
-    c.add([ring, fire]);
+    const floor = this.add.graphics(), F = bonfireFloor(look, radius);
+    const snap = (v) => Math.round(v / P) * P;
+    for (const d of F.discs || []) { // a filled disc in whole pixels (no smooth edge)
+      floor.fillStyle(d.colour, d.alpha);
+      for (let y = -snap(d.r); y < snap(d.r); y += P) { const w = snap(Math.sqrt(Math.max(0, d.r * d.r - (y + P / 2) ** 2))); if (w > 0) floor.fillRect(-w, y, w * 2, P); }
+    }
+    if (F.dots) { // a ring of single pixels
+      floor.fillStyle(F.dots.colour, F.dots.alpha);
+      const n = Math.max(12, Math.round((2 * Math.PI * F.dots.r) / F.dots.gap));
+      for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; floor.fillRect(snap(Math.cos(a) * F.dots.r), snap(Math.sin(a) * F.dots.r), P, P); }
+    }
+    if (F.breathe) this.tweens.add({ targets: floor, alpha: 0.55, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const fire = this.add.graphics().setPosition(0, 5 * P); // a little in front of the grave
+    c.add([floor, fire]);
     c.setAlpha(0);
     this.tweens.add({ targets: c, alpha: 1, duration: 200 });
-    this.bonfireViews.set(b.id, { c, fire, b, next: 0 });
-    this.puff(c.x, c.y - 6, 0xff9a3c, 5);
+    this.bonfireViews.set(b.id, { c, fire, b, look, next: 0, frame: 0 });
+    this.puff(c.x, c.y, look === 'healing' ? 0x5ddf6a : 0xff9a3c, 5);
   },
 
   drawBonfires() {
@@ -696,19 +709,11 @@ export const effectsMethods = {
         continue;
       }
       if (now < v.next) continue;
-      v.next = now + 110; // the flames flicker about 9 times a second
+      v.next = now + BONFIRE_FRAME_MS / 2;
+      if ((v.tick = (v.tick || 0) + 1) % 2 === 0) v.frame++;
       const g = v.fire;
       g.clear();
-      // two crossed logs, then five flame columns (hot yellow at the bottom, orange, red tips)
-      g.fillStyle(0x3a2416, 1); g.fillRect(-4 * P, -P, 8 * P, P);
-      g.fillStyle(0x6b4226, 1); g.fillRect(-3 * P, -2 * P, 6 * P, P);
-      [2, 4, 5, 4, 2].forEach((h0, i) => {
-        const h = Math.max(1, h0 + Math.floor(Math.random() * 3) - 1);
-        for (let j = 0; j < h; j++) {
-          g.fillStyle(j < h * 0.35 ? 0xffe27a : j < h * 0.7 ? 0xff9a3c : 0xe0453a, 1);
-          g.fillRect((i - 2.5) * P, -(3 + j) * P, P, P);
-        }
-      });
+      for (const p of [...bonfireFrame(v.look, v.frame), ...bonfireRisers(v.look, now)]) { g.fillStyle(p.c, p.a ?? 1); g.fillRect(p.x * P, p.y * P, P, P); }
     }
   },
 

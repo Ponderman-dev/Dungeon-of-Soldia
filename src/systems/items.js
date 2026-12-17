@@ -19,8 +19,8 @@ export function canReceive(unit, item) {
 // the % cut on that hero's element damage (`penaltyPerExtraPercent` per element past the first; 0 for a hero in
 // `exemptHeroes`). Minion items never count (session 31). FUSED PAIRS: an item with `fuses` (Ghastly Fire: fire + dark,
 // Frozen Thunderbolt: electric + ice) makes its two elements count as ONE while the hero holds both.
-// Euclid of Elements (special `euclid`, session 31): instead of a cut, +`euclid`% element damage per element past the
-// first, +`perExtra` more per element for every extra copy (a NEGATIVE cut = a bonus; the Mage gets it too).
+// Euclid of Elements (special `euclid`, session 31; session 74: per element HELD): instead of a cut, +`euclid`% element
+// damage per element, +`perExtra` more per element for every extra copy (a NEGATIVE cut = a bonus; the Mage gets it too).
 export function elementMix(hero, itemDefs, mixRules) {
   const list = (mixRules && mixRules.elements) || [];
   const isMinion = (def) => (def.effects || []).some((e) => e.minionSpawner || e.greaterMinion || e.minionOnHit);
@@ -39,7 +39,7 @@ export function elementMix(hero, itemDefs, mixRules) {
   if (euclidIds.length) {
     const e = itemDefs[euclidIds[0]].effects.find((x) => x.special === 'euclid');
     const per = e.percent + (e.perExtra || 0) * (euclidIds.length - 1);
-    return { elements, count, cut: -Math.max(0, count - 1) * per };
+    return { elements, count, cut: -count * per }; // session 74 (user): +X% per element the hero HAS (not past the first)
   }
   const exempt = ((mixRules && mixRules.exemptHeroes) || []).includes(hero.def && hero.def.id);
   const cut = exempt ? 0 : Math.min(100, Math.max(0, count - 1) * ((mixRules && mixRules.penaltyPerExtraPercent) || 0));

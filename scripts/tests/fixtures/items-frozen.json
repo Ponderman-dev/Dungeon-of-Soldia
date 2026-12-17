@@ -2482,23 +2482,31 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "Hits with 2 or more elements: 15% chance to cast 3 more times at 60% damage.",
+    "description": "No MIXING penalty, +18% element damage per element you have. Your element damage fills it: when full, one ball per element hits 3 enemies (220% + its status).",
     "effects": [
       {
         "special": "euclid",
-        "percent": 15,
-        "perExtra": 5,
-        "count": 3,
-        "staggerMs": 150
+        "percent": 18,
+        "perExtra": 8
       },
       {
-        "special": "euclidPower",
-        "percent": 60,
-        "perExtra": 20
+        "special": "prism",
+        "percent": 220,
+        "perExtra": 110
+      },
+      {
+        "special": "prismFill",
+        "percent": 1000,
+        "unique": true
+      },
+      {
+        "special": "euclidBallTargets",
+        "percent": 3,
+        "unique": true
       }
     ],
     "dropWeight": 90,
-    "perStack": "+5% chance, +20% damage"
+    "perStack": "+8% per element, +110% ball damage"
   },
   "frozen_demon_head": {
     "name": "Frozen Demon Head",

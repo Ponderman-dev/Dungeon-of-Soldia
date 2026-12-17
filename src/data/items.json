@@ -2624,26 +2624,31 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "Each extra element in your items: +15% element damage, no MIXING penalty. Mixed hits fill a prism: 300% to all.",
+    "description": "No MIXING penalty, +18% element damage per element you have. Your element damage fills it: when full, one ball per element hits 3 enemies (220% + its status).",
     "effects": [
       {
         "special": "euclid",
-        "percent": 15,
-        "perExtra": 10
+        "percent": 18,
+        "perExtra": 8
       },
       {
         "special": "prism",
-        "percent": 300,
-        "perExtra": 150
+        "percent": 220,
+        "perExtra": 110
       },
       {
         "special": "prismFill",
         "percent": 1000,
         "unique": true
+      },
+      {
+        "special": "euclidBallTargets",
+        "percent": 3,
+        "unique": true
       }
     ],
     "dropWeight": 90,
-    "perStack": "+10% per element, +50% burst damage"
+    "perStack": "+8% per element, +110% ball damage"
   },
   "frozen_demon_head": {
     "name": "Frozen Demon Head",

@@ -1,3 +1,4 @@
+import { elementMix } from '../items.js';
 // Part of BattleState (mixed into its prototype at the bottom of ../BattleState.js; `this` is the BattleState).
 // Item effects that react to being hit, to damage, to kills and to heals: saves, shields, stored damage (docs/systems/items.md).
 
@@ -235,28 +236,44 @@ export const itemReactionsMethods = {
     if (!hit.dodged && target.alive) this.applyStatus(target, sp.demonHeadSpec || { status: 'freeze', durationMs: 5000 }, unit, `spikes_${unit.uid}`, events);
   },
 
-  // Euclid of Elements (PRISM BURST, session 31): the damage of the holder's hits (not item damage) carrying 2+ different
-  // ELEMENTS (magical types: its own + its riders) fills a prism. At `prismFill`% (1000) of its attack the prism bursts:
-  // every enemy is hit by fire, ice, electric and dark, together `prism`% (300, +150 per extra copy) of its attack
-  // (item hits). The +% element damage part is in items.js elementMix (a negative cut).
+  // EUCLID OF ELEMENTS (session 74 rework, user: 'fill gauge like grimoire and idol', 'elemental barrage'): the
+  // holder's ELEMENT damage (any hit whose type, or rider, is fire / ice / electric / dark; not item damage) fills a
+  // gauge. At `prismFill`% (1000) of its attack: one ball per element the hero HAS (elementMix: its items' elements,
+  // plus its own attack element), each ball hits `euclidBallTargets` (3) random enemies for `prism`% of attack as that
+  // element and adds that element's status (`euclidStatus` in combat.json). The +% element damage part is in items.js
+  // elementMix (a negative cut).
+  euclidElements(unit) {
+    const mix = elementMix(unit, this.itemDefs, this.rules.elementMix);
+    const own = unit.hitType || unit.damageType;
+    const list = (this.rules.elementMix && this.rules.elementMix.elements) || [];
+    return [...new Set([...mix.elements, ...(list.includes(own) ? [own] : [])])].sort((x, y) => list.indexOf(x) - list.indexOf(y));
+  },
+
   euclid(unit, target, opts, events, amount = 0) {
     const sp = unit.side === 'hero' && !unit.minion ? unit.specials : null;
     if (!sp || !sp.prism || !(amount > 0)) return;
-    const magic = (t) => this.damageTypes[t] && this.damageTypes[t].category === 'magical';
+    const list = (this.rules.elementMix && this.rules.elementMix.elements) || [];
     const own = opts.damageType || unit.hitType || unit.damageType;
-    const elements = new Set([own, ...(opts.riders || []).map((rd) => rd.damageType)].filter(magic));
-    if (elements.size < 2) return;
+    if (!list.includes(own) && !(opts.riders || []).some((rd) => list.includes(rd.damageType))) return;
     unit.prismStore = (unit.prismStore || 0) + amount;
     if (unit.prismStore < (unit.stats.attack * (sp.prismFill || 1000)) / 100) return;
+    const elements = this.euclidElements(unit);
+    if (!elements.length || !this.targetableEnemies().length) return;
     unit.prismStore = 0;
-    const foes = this.targetableEnemies();
-    if (!foes.length) return;
-    const colors = ['fire', 'ice', 'electric', 'dark'];
-    events.push({ type: 'proc', unit, label: 'Prism burst!', itemId: 'euclid_of_elements', target, elements: colors, staggerMs: 80, count: colors.length });
-    for (const e of foes) events.push({ type: 'deathBurst', unit: e, radius: 40, color: '#ffffff', targets: [], explosive: false });
-    colors.forEach((type, i) => this.later(80 * (i + 1), (ev) => {
+    const B = this.rules.euclidBarrage || {};
+    events.push({ type: 'proc', unit, label: 'Elemental barrage!', itemId: 'euclid_of_elements', target, elements, count: elements.length });
+    elements.forEach((type, i) => this.later((B.staggerMs ?? 150) * i, (ev) => {
       if (!unit.alive) return;
-      for (const e of this.targetableEnemies()) this.strike(unit, e, ev, { multiplier: sp.prism / 100 / colors.length, damageType: type, item: true, burst: true });
+      const foes = [...this.targetableEnemies()].sort(() => this.rng() - 0.5).slice(0, sp.euclidBallTargets || 3);
+      for (const t of foes) {
+        ev.push({ type: 'projectile', from: unit, to: t, kind: (B.projectile || {})[type] || 'fireball' });
+        this.later(B.flightMs ?? 600, (ev2) => {
+          if (!t.alive || !unit.alive) return;
+          const hit = this.strike(unit, t, ev2, { multiplier: sp.prism / 100, damageType: type, item: true, burst: true });
+          const st = (B.status || {})[type];
+          if (st && !hit.dodged && t.alive) this.applyStatus(t, st, unit, `euclid_${type}_${unit.uid}`, ev2);
+        });
+      }
     }));
   },
 

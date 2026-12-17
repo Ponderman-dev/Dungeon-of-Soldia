@@ -217,17 +217,20 @@ const per = r('combat.json').elementMix.penaltyPerExtraPercent;
   ok('...+ Frost Charm = 2 elements (-' + per + '%)', cut(['ember_charm', 'ghastly_fire', 'frost_charm']) === per);
   ok('...Storm Charm + Frozen Thunderbolt = 1 element', cut(['storm_charm', 'frozen_thunderbolt']) === 0);
   ok('...minion items never count', cut(['ember_charm', 'wisp_lantern']) === 0 && cut(['ember_charm', 'fire_imp_brazier', 'frost_charm']) === per); }
-// Euclid of Elements: +X% per element past the first (negative cut), +perExtra per element per extra copy.
+// Euclid of Elements (session 74): +X% per element the hero HAS (negative cut), +perExtra per element per extra copy.
 { const eu = eff('euclid_of_elements', 'euclid'); const c = (n) => { const { s, k } = mk(); for (const id of ['ember_charm', 'frost_charm', 'storm_charm', 'shadow_charm']) give(s, k, id); give(s, k, 'euclid_of_elements', n); return -k.elementCut; };
-  ok('Euclid: 4 elements, 1 copy = +' + 3 * eu.percent + '%, 2 copies = +' + 3 * (eu.percent + eu.perExtra) + '%', c(1) === 3 * eu.percent && c(2) === 3 * (eu.percent + eu.perExtra), `${c(1)} ${c(2)}`); }
-{ const fill = eff('euclid_of_elements', 'prismFill').percent, pr = eff('euclid_of_elements', 'prism');
+  ok('Euclid: 4 elements, 1 copy = +' + 4 * eu.percent + '%, 2 copies = +' + 4 * (eu.percent + eu.perExtra) + '%', c(1) === 4 * eu.percent && c(2) === 4 * (eu.percent + eu.perExtra), `${c(1)} ${c(2)}`); }
+// ...element damage fills a gauge; full = ELEMENTAL BARRAGE: one ball per element the hero has, each hits up to 3 enemies + its status.
+{ const fill = eff('euclid_of_elements', 'prismFill').percent;
   const { s, es, k } = mk(['goblin', 'goblin'], () => 0.5); give(s, k, 'ember_charm'); give(s, k, 'frost_charm'); give(s, k, 'euclid_of_elements');
-  const ev = []; let n = 0; while (!ev.some((x) => x.label === 'Prism burst!') && n++ < 200) s.landAttack(k, es[0], ev);
+  const ev = []; let n = 0; while (!ev.some((x) => x.label === 'Elemental barrage!') && n++ < 200) s.landAttack(k, es[0], ev);
+  const proc = ev.find((x) => x.label === 'Elemental barrage!');
+  ok('Euclid: element hits fill the gauge (' + fill + '% of attack), then a barrage of fire + ice balls (the hero\'s elements)', n < 200 && proc && proc.elements.join() === 'fire,ice' && k.prismStore === 0, `${n} ${proc && proc.elements}`);
   const before = lost(es[1]); const ev2 = flush(s);
   const types = new Set(ev2.filter((x) => x.type === 'attack' && x.target === es[1]).map((x) => x.damageType));
-  ok('Euclid PRISM BURST: 2-element hits fill the prism (' + fill + '% of attack), then fire+ice+electric+dark hit EVERY enemy', n < 200 && lost(es[1]) > before && ['fire', 'ice', 'electric', 'dark'].every((t) => types.has(t)), `${n} ${[...types]}`);
-  const { s: s2, e: e2, k: k2 } = mk(); give(s2, k2, 'ember_charm'); give(s2, k2, 'euclid_of_elements'); for (let i = 0; i < 50; i++) s2.landAttack(k2, e2, []);
-  ok('...one element never fills it', !k2.prismStore); }
+  ok('...each ball hits several enemies (the other goblin too) with its element and status', lost(es[1]) > before && types.has('fire') && types.has('ice') && es[1].statuses.some((x) => x.type === 'burn') && es[1].statuses.some((x) => x.type === 'chill'), `${[...types]}`);
+  const { s: s2, e: e2, k: k2 } = mk(); give(s2, k2, 'euclid_of_elements'); for (let i = 0; i < 50; i++) s2.landAttack(k2, e2, []);
+  ok('...a hero with no element damage never fills it', !k2.prismStore); }
 // Cinder Cloak (BURNING SKIN): + resist, melee attackers burn.
 { const { s, e, k } = mk(); const r0 = k.stats.resist; give(s, k, 'cinder_cloak'); e.damageType = 'melee'; s.strike(e, k, [], {});
   ok('Cinder Cloak: +' + itemDefs.cinder_cloak.effects[0].flat + ' resist, a melee attacker is Burned', k.stats.resist - r0 === itemDefs.cinder_cloak.effects[0].flat && e.statuses.some((x) => x.type === 'burn'));

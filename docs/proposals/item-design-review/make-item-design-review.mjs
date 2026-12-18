@@ -81,9 +81,9 @@ textarea{width:100%;box-sizing:border-box;min-height:60px;background:#15121c;col
 <p class="sub">These 9 are built and playable. Numbers get tuned together in the balance pass; the battle looks (black hole, balls, lightning...) are temporary
 (they get their own art pick round). Tap OK or CHANGE on each, and write what to change. Below the items: the battle effects, 3 looks each to PICK from.</p>
 <div id="list"></div>
-<h1 id="fxh">Battle effects, round 2: your notes</h1>
-<p class="sub">Final picks (going into the game): Dark Spirit shots + blessing A, Euclid balls B, Storm Furnace B, Chain of Night A, Turncoat no effect.
-Below: only what your notes asked to change. PICK (or OK the single one) and note what to change.</p>
+<h1 id="fxh">Battle effects, round 3: your notes</h1>
+<p class="sub">Final picks (going into the game): Dark Spirit shots + blessing A, Grave Frost round patch C, Euclid balls B, Storm Furnace B, Chain of Night A, Turncoat no effect.
+Grave Frost: C (round). Below, round 3: only what your notes asked to change. PICK (or tap the single one if it's right) and note what to change.</p>
 <div id="fx"></div>
 </main>
 <script>${FXJS}</script>

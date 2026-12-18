@@ -8,7 +8,7 @@ import minions from '../../../src/data/minions.json';
 import { artPixels, partArt } from '../../../src/systems/pixelArt.js';
 import { bodyBox, pen, rnd, FX_COLORS as C } from '../../../src/systems/statusFx.js';
 import { projectileFx, impactFx, deathPuffFx } from '../../../src/systems/hitFx.js';
-import { build } from './icon-draft.mjs';
+import { PAL } from './icon-draft.mjs';
 
 export const Z = 3, W = 150, H = 92;
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
@@ -58,18 +58,29 @@ function paint(ctx, draws) {
 }
 const hero = (id) => heroes.find((h) => h.id === id);
 // Round 2 (user: 'a different design of dark spirit'): 3 new spirit bodies, outline added by icon-draft build().
-const SPIRIT_BODIES = {
-  A: { note: 'Hooded wraith: dark hood, two glowing eyes, ragged tail', map: [
-    "....ppp....", "...pvvvp...", "..pvvvvvp..", "..pvnnnvp..", ".pvnlnlnvp.", ".pvnnnnnvp.", ".pvvnnnvvp.", "pvvvvvvvvvp",
-    "pvlvvvvvlvp", "pvvvvvvvvvp", ".pvvvvvvvp.", ".pvvpvvpvp.", "..pv.pv.p..", "..p..p..p.."] },
-  B: { note: 'Shadow eye: a floating dark orb with one big glowing eye and little horns', map: [
-    "..v.....v..", "..vv...vv..", "...vpppv...", "..ppvvvpp..", ".pvvvvvvvp.", "pvvlllllvvp", "pvlWWnWWlvp", "pvvlllllvvp",
-    ".pvvvvvvvp.", "..ppvvvpp..", "...ppppp...", "....p.p....", "...p...p..."] },
-  C: { note: 'Skull flame: a pale skull with glowing eyes inside a purple flame', map: [
-    ".....l.....", "....lv..l..", "..l.lvv.lv.", ".lv.vvvlvv.", ".vvvvpvvvv.", "..vSSSSSv..", ".vSSSSSSSv.", ".SSnlSnlSS.",
-    ".SSnnSnnSS.", ".SSSSnSSSS.", "..SSSSSSS..", "..SnSnSnS..", "...SSSSS..."] },
+const SPIRIT_BODIES = { // round 3 (user: 'make a bigger design spirit'): about 15 x 19, shown at full size (no 0.8 scale)
+  A: { note: 'Hooded wraith (bigger): dark hood, two glowing eyes, glowing claws, ragged tail', map: [
+    "......ppp......", ".....pvvvp.....", "....pvvvvvp....", "...pvvvvvvvp...", "...pvnnnnnvp...", "..pvnnnnnnnvp..",
+    "..pvnllnllnvp..", "..pvnllnllnvp..", "..pvnnnnnnnvp..", "..pvvnnnnnvvp..", ".pvvvvnnnvvvvp.", "pvvlvvvvvvvlvvp",
+    "pvllvvvvvvvllvp", ".pvvvvvvvvvvvp.", ".pvvvvvvvvvvvp.", "..pvvpvvvpvvp..", "..pvp.pvp.pvp..", "...p..pvp..p...", ".......p......."] },
+  B: { note: 'Shadow eye (bigger): a dark orb with one big glowing eye, horns and wisp tails', map: [
+    "...v.......v...", "...vv.....vv...", "....vv...vv....", ".....vpppv.....", "...ppvvvvvpp...", "..pvvvvvvvvvp..",
+    ".pvvvlllllvvvp.", ".pvvlWWWWWlvvp.", ".pvlWWnnnWWlvp.", ".pvlWWnlnWWlvp.", ".pvlWWnnnWWlvp.", ".pvvlWWWWWlvvp.",
+    ".pvvvlllllvvvp.", "..pvvvvvvvvvp..", "...ppvvvvvpp...", ".....ppppp.....", "....p..p..p....", "...p...p...p..."] },
+  C: { note: 'Skull flame (bigger): a pale skull with glowing eyes inside a tall purple flame', map: [
+    ".......l.......", "......lv...l...", "..l...lvv..lv..", "..lv.lvvv.lvv..", ".lvvlvvvvvlvv..", ".lvvvvvpvvvvvl.",
+    "..vvvvpppvvvv..", "...vSSSSSSSv...", "..vSSSSSSSSSv..", "..SSSSSSSSSSS..", "..SSnnnSnnnSS..", "..SSnlnSnlnSS..",
+    "..SSnnnSnnnSS..", "..SSSSSnSSSSS..", "...SSSSSSSSS...", "...SnSnSnSnS...", "....SSSSSSS...."] },
 };
-const spiritDef = (key) => ({ ...minions.dark_spirit, parts: { body: { x: 0, y: -8, art: build(SPIRIT_BODIES[key].map) } } });
+function outlined(map) { // any size: the 1-pixel outline round the drawing (like icon-draft build, no 16x16 box)
+  const h = map.length, w = map[0].length, at = (x, y) => (map[y] && map[y][x] && map[y][x] !== '.' ? map[y][x] : null);
+  const palette = ['0x1a1020'], rows = [], D = '0123456789abcdefghijklmnopqrstuvwxyz';
+  for (let y = -1; y <= h; y++) { let r = ''; for (let x = -1; x <= w; x++) { const ch = at(x, y);
+    if (ch) { const c = '0x' + PAL[ch]; let k = palette.indexOf(c); if (k < 0) { palette.push(c); k = palette.length - 1; } r += D[k]; }
+    else r += at(x + 1, y) || at(x - 1, y) || at(x, y + 1) || at(x, y - 1) ? '0' : '.'; } rows.push(r); }
+  return { palette, rows };
+}
+const spiritDef = (key) => { const art = outlined(SPIRIT_BODIES[key].map); return { ...minions.dark_spirit, parts: { body: { x: 0, y: -art.rows.length / 2, art } } }; };
 let CAST = null;
 function cast() {
   if (CAST) return CAST;
@@ -413,20 +424,29 @@ const TURN = {
 };
 
 // ---- ROUND 2 (user notes on the picks) ----
-const ECLIPSE2 = { C: { note: 'Your pick C, pull faster: the enemies are dragged in within about half a second, then held swirling in it until the burst', fn(k, s, t) {
-  pull(k, s, 300, 2300, 550); s.en.forEach((st, i) => { if (on(k, 850, 2300)) { const an = t / 120 + i * 1.6; st.dx += Math.round(Math.cos(an) * 1.5); st.dy += Math.round(Math.sin(an) * 1); } });
-  const o = ECLIPSE.C; o.fn( k, { ...s, en: s.en.map(() => ({})) }, t); // draw the vortex + burst only
-  burstHit(k, s, 2300, 2800, C.dark);
+const ECLIPSE2 = { C: { note: 'Faster pull + a dramatic burst: the vortex collapses inward, a white flash, then a big double shock ring, dark shards and the enemies thrown back', fn(k, s, t) {
+  pull(k, s, 300, 2300, 550); s.en.forEach((st, i) => { if (on(k, 850, 2200)) { const an = t / 120 + i * 1.6; st.dx += Math.round(Math.cos(an) * 1.5); st.dy += Math.round(Math.sin(an) * 1); } });
+  const shown = { ...s, en: s.en.map(() => ({})) };
+  if (k < 2200) ECLIPSE.C.fn(Math.min(k, 2240), shown, t); // the vortex
+  if (on(k, 2000, 2250)) { const p = ph(k, 2000, 2250); for (let arm = 0; arm < 3; arm++) for (let j = 0; j < 12; j++) { const d = j * 1.3 * (1 - p), an = -t / 90 + arm * 2.09 + j * 0.42; s.g.px(HOLE.x + Math.cos(an) * d, HOLE.y + Math.sin(an) * d * 0.75, j < 6 ? C.dark : X.lilac, 1); } s.g.disc(HOLE.x, HOLE.y, 2 + p * 2, X.void); }
+  if (on(k, 2250, 2330)) s.g.disc(HOLE.x, HOLE.y, 12, C.white, 1);
+  if (on(k, 2250, 3100)) { const q = ph(k, 2250, 3100), r1 = 4 + easeOut(q) * 40, r2 = 2 + easeOut(ph(q, 0.12, 1)) * 30;
+    s.g.disc(HOLE.x, HOLE.y, 9 * (1 - q), C.dark2, 1 - q);
+    for (const [r, c, a] of [[r1, C.dark, 1 - q], [r1 - 1, X.lilac, (1 - q) * 0.8], [r2, X.lilac, 1 - q], [r2 - 1, C.white, (1 - q) * 0.6]]) if (r > 0) s.g.ring(HOLE.x, HOLE.y, r, c, a, r * 0.6);
+    for (let i = 0; i < 16; i++) { const an = (i / 16) * Math.PI * 2 + rnd(i) * 0.3, d = easeOut(q) * (22 + rnd(i * 3) * 16); s.g.line(HOLE.x + Math.cos(an) * d, HOLE.y + Math.sin(an) * d * 0.7, HOLE.x + Math.cos(an) * (d + 4), HOLE.y + Math.sin(an) * (d + 4) * 0.7, i % 3 ? C.dark : X.black, 1 - q); }
+    sparks(s.g, HOLE.x, HOLE.y, 16, [X.lilac, C.dark, C.white], q, 30, 21);
+    s.en.forEach((st, i) => { const a = s.base[i], bx = HOLE.x + (a.x - HOLE.x) * 0.38, push = easeOut(Math.min(1, q * 2.5)) * 12 * (1 - ph(q, 0.6, 1)), dir = Math.sign(a.x - HOLE.x) || 1;
+      st.dx = (bx - a.x) * (1 - ph(q, 0.3, 1)) + dir * push; st.dy = -Math.round(Math.sin(Math.min(1, q * 2) * Math.PI) * 4); st.tint = [q < 0.15 ? C.white : C.dark, 0.7 * (1 - q)]; }); }
 } } };
-const FROSTFIRE2 = { C: { note: 'Your pick C with a much bigger burst: a white flash, a pop twice as wide, flying fire and ice shards and the enemy knocked back', fn(k, s, t) {
+const FROSTFIRE2 = { C: { note: 'Bigger burst, scaled a bit down (about two thirds of round 2)', fn(k, s, t) {
   chillUp(k, s, t, 0, 1000); const u = s.u(0), x = u.x, y = u.mid;
-  if (on(k, 750, 1100)) { const p = ph(k, 750, 1100); for (let i = 0; i < 16; i++) { const an = i * 0.39 + p * 7, d = (1 - p) * 22; s.g.px(x + Math.cos(an) * d, y + Math.sin(an) * d, i % 2 ? C.fire : C.ice, 1); s.g.px(x + Math.cos(an - 0.15) * (d + 1), y + Math.sin(an - 0.15) * (d + 1), i % 2 ? C.fire2 : C.white, 0.6); } }
-  if (on(k, 1100, 1200)) s.g.disc(x, y, 9, C.white, 1);
-  if (on(k, 1100, 1900)) { const q = ph(k, 1100, 1900), r = 4 + easeOut(q) * 20;
+  if (on(k, 750, 1100)) { const p = ph(k, 750, 1100); for (let i = 0; i < 16; i++) { const an = i * 0.39 + p * 7, d = (1 - p) * 16; s.g.px(x + Math.cos(an) * d, y + Math.sin(an) * d, i % 2 ? C.fire : C.ice, 1); s.g.px(x + Math.cos(an - 0.15) * (d + 1), y + Math.sin(an - 0.15) * (d + 1), i % 2 ? C.fire2 : C.white, 0.6); } }
+  if (on(k, 1100, 1200)) s.g.disc(x, y, 6, C.white, 1);
+  if (on(k, 1100, 1900)) { const q = ph(k, 1100, 1900), r = 3 + easeOut(q) * 13;
     for (let yy = -Math.ceil(r); yy <= r; yy++) for (let xx = -Math.ceil(r); xx <= r; xx++) { const d = Math.hypot(xx, yy) / r; if (d > 1 || d < q * 0.95) continue; s.g.px(x + xx, y + yy * 0.85, d > 0.85 ? (xx < 0 ? 0xc8361e : 0x3b8ee0) : d > 0.6 ? (xx < 0 ? C.fire : C.ice) : (xx < 0 ? C.fire2 : C.white), (1 - q) * 0.95); }
-    for (let i = 0; i < 14; i++) { const an = (i / 14) * Math.PI * 2 + rnd(i) * 0.3, d = 6 + easeOut(q) * (26 + rnd(i * 3) * 8), left = Math.cos(an) < 0; s.g.line(x + Math.cos(an) * d, y + Math.sin(an) * d * 0.85, x + Math.cos(an) * (d + 3), y + Math.sin(an) * (d + 3) * 0.85, left ? C.fire : C.ice, 1 - q); }
-    sparks(s.g, x, y, 14, [C.fire2, C.white, C.fire, C.ice], q, 24, 11, 0.5);
-    s.en[0].tint = [C.white, 0.6 * (1 - q)]; s.en[0].dx = Math.round(easeOut(Math.min(1, q * 3)) * 5 * (1 - ph(q, 0.5, 1))); s.en[1].dx = Math.round(Math.sin(q * 40) * (1 - q) * 2); s.en[2].dx = Math.round(Math.sin(q * 40 + 1) * (1 - q) * 2); }
+    for (let i = 0; i < 14; i++) { const an = (i / 14) * Math.PI * 2 + rnd(i) * 0.3, d = 4 + easeOut(q) * (16 + rnd(i * 3) * 5), left = Math.cos(an) < 0; s.g.line(x + Math.cos(an) * d, y + Math.sin(an) * d * 0.85, x + Math.cos(an) * (d + 2), y + Math.sin(an) * (d + 2) * 0.85, left ? C.fire : C.ice, 1 - q); }
+    sparks(s.g, x, y, 12, [C.fire2, C.white, C.fire, C.ice], q, 16, 11, 0.5);
+    s.en[0].tint = [C.white, 0.6 * (1 - q)]; s.en[0].dx = Math.round(easeOut(Math.min(1, q * 3)) * 3 * (1 - ph(q, 0.5, 1))); s.en[1].dx = Math.round(Math.sin(q * 40) * (1 - q) * 2); s.en[2].dx = Math.round(Math.sin(q * 40 + 1) * (1 - q) * 2); }
   armorBreak(k, s, 0, 1700);
 } } };
 const PR = 17; // round patch radius (char px)
@@ -465,13 +485,12 @@ export const EFFECTS_ROUND1 = [
   { id: 'turncoat_charm', title: 'Turncoat Charm: the turn', desc: 'Below 50% health the +25% damage turns into +25% defense. This is the moment it turns.', loop: 3200, opts: TURN },
 ];
 // What the page shows now (round 2: only what the user's notes asked to change; the other picks are final).
-export const EFFECTS = [
-  { id: 'spirit_body', title: 'Dark Spirit: new spirit design', desc: 'Three new looks for the spirit itself, each doing your picked volley + blessing (A).', loop: 3200, spirit: true, opts: SPIRIT2 },
-  { id: 'eclipse_idol2', title: 'Eclipse Idol: C with a faster pull', desc: 'Your pick C. Your note: the pull should be faster.', loop: 3400, opts: ECLIPSE2 },
-  { id: 'frostfire_core2', title: 'Frostfire Core: C with more burst', desc: 'Your pick C. Your note: needs more burst.', loop: 2800, opts: FROSTFIRE2 },
-  { id: 'grave_frost2', title: 'Grave Frost: round cold patch', desc: 'Your note: round instead of the flat oval. All three are true circles now.', loop: 3600, opts: GRAVE2 },
+export const EFFECTS = [ // round 3 (Grave Frost C picked; the rest from the round 2 notes)
+  { id: 'spirit_body3', title: 'Dark Spirit: bigger designs', desc: 'Your note: make a bigger design. All 3 redrawn bigger (about 15 x 19, shown at full size); close-up in the corner.', loop: 3200, spirit: true, opts: SPIRIT2 },
+  { id: 'eclipse_idol3', title: 'Eclipse Idol: more dramatic burst', desc: 'Your note: nice but more dramatic burst. Faster pull kept.', loop: 3600, opts: ECLIPSE2 },
+  { id: 'frostfire_core3', title: 'Frostfire Core: scaled a bit down', desc: 'Your note: just scale it a bit down.', loop: 2800, opts: FROSTFIRE2 },
 ];
-const ALL = [...EFFECTS, ...EFFECTS_ROUND1];
+const ALL = [...EFFECTS, ...EFFECTS_ROUND1, { id: 'grave_frost2', loop: 3600, opts: GRAVE2 }];
 
 export function drawEffect(ctx, id, key, t) {
   const e = ALL.find((x) => x.id === id), o = e.opts[key], c = cast(), k = t % e.loop;
@@ -485,8 +504,8 @@ export function drawEffect(ctx, id, key, t) {
   c.en.forEach((a, i) => drawActor(ctx, a, s.en[i]));
   paint(ctx, s.g.out);
   if (o.body) { // a big copy of the new spirit (x2) in the free top-right corner, to judge the design
-    const art = c.spirits[o.body].parts[0].px, ox = W - 36, oy = 4;
-    ctx.fillStyle = '#15121c'; ctx.fillRect((ox - 2) * Z, (oy - 2) * Z, 36 * Z, 36 * Z);
+    const art = c.spirits[o.body].parts[0].px, ox = 66, oy = 2;
+    ctx.fillStyle = '#15121c'; ctx.fillRect((ox - 2) * Z, (oy - 2) * Z, 38 * Z, 46 * Z);
     art.forEach((row, y) => row.forEach((col, x) => { if (col === null) return; ctx.fillStyle = hex(col); ctx.fillRect((ox + x * 2) * Z, (oy + y * 2 + Math.round(Math.sin(t / 300) * 1.5)) * Z, 2 * Z, 2 * Z); }));
   }
 }

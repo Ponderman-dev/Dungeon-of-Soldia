@@ -1031,7 +1031,7 @@
     "rarity": "legendary",
     "type": "onhit",
     "scope": "self",
-    "description": "Electric hits add 30% ice and 1 CHILL. At 2 CHILL the enemy shatters: 250% ice around it. Electric + ice = one element (MIXING).",
+    "description": "Electric hits add 30% ice and 1 CHILL. At 2 CHILL the enemy shatters: 250% ice around it. Electric and ice count as ONE element, so no mixing penalty.",
     "effects": [
       {
         "special": "frozenThunderbolt",
@@ -1882,7 +1882,7 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "Fire hits and BURNS also deal 40% as dark. Burning enemies attack 8% slower. Fire + dark = one element (MIXING).",
+    "description": "Fire hits and BURNS also deal 40% as dark. Burning enemies attack 8% slower. Fire and dark count as ONE element, so no mixing penalty.",
     "effects": [
       {
         "special": "ghastly",
@@ -2796,7 +2796,7 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "+35% fire and ice damage. Your Chill also Burns, your Burn also Chills. A freeze you cause bursts instead: 400% fire + ice and Armor Break.",
+    "description": "+35% fire and ice damage. Your Chill also Burns, your Burn also Chills. A freeze you cause bursts instead: 400% fire + ice and Armor Break. Fire and ice count as ONE element, so no mixing penalty.",
     "effects": [
       {
         "damageBonus": "fire",
@@ -2830,7 +2830,7 @@
     "rarity": "legendary",
     "type": "onhit",
     "scope": "self",
-    "description": "Electric hits add 30% fire and Burn. When a burning enemy dies, its burn jumps to the 2 nearest enemies. Fire + electric = one element (MIXING).",
+    "description": "Electric hits add 30% fire and Burn. When a burning enemy dies, its burn jumps to the 2 nearest enemies. Fire and electric count as ONE element, so no mixing penalty.",
     "effects": [
       {
         "special": "stormFurnace",
@@ -2859,7 +2859,7 @@
     "rarity": "legendary",
     "type": "onhit",
     "scope": "self",
-    "description": "Ice hits add 30% dark. Frozen enemies take +35% damage from everything. An enemy that dies frozen leaves a cold patch that chills enemies. Ice + dark = one element (MIXING).",
+    "description": "Ice hits add 30% dark. Frozen enemies take +35% damage from everything. An enemy that dies frozen leaves a cold patch that chills enemies. Ice and dark count as ONE element, so no mixing penalty.",
     "effects": [
       {
         "special": "graveFrost",
@@ -2889,7 +2889,7 @@
     "rarity": "legendary",
     "type": "onhit",
     "scope": "self",
-    "description": "Every 4th electric or dark hit sends black lightning through 4 enemies: 150% dark each and Weaken. Electric + dark = one element (MIXING).",
+    "description": "Every 4th electric or dark hit sends black lightning through 4 enemies: 150% dark each and Weaken. Electric and dark count as ONE element, so no mixing penalty.",
     "effects": [
       {
         "special": "chainOfNight",

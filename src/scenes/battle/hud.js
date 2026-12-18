@@ -9,6 +9,7 @@ import statusInfo from '../../data/statuses.json';
 import * as sfx from '../../audio/sfx.js';
 import { statusIconKey, stackNumberKey } from '../../entities/statusIconTexture.js';
 import { itemIconKey } from '../../entities/itemIconTexture.js';
+import { smallFontKey, SMALL_TEXT_PAD } from '../../entities/popFont.js';
 import { skillIconKey } from '../../entities/skillIconTexture.js';
 import itemFxData from '../../data/itemFx.json';
 import statusIcons from '../../data/statusIcons.json';
@@ -406,14 +407,13 @@ export const hudMethods = {
     const n = kinds.length + (more ? 1 : 0);
     const gap = Math.min(22, SLOT_HUD.itemsW / Math.max(1, n - 1));
     const at = (i) => { const row = Math.floor(i / perRow), inRow = Math.min(perRow, n - row * perRow); return [Math.round(((i % perRow) - (inRow - 1) / 2) * gap), row * rowH]; };
-    const style = { fontFamily: UI.font, fontSize: '8px', color: '#ffffff', stroke: '#000000', strokeThickness: 3 };
     kinds.forEach(([id, count], i) => {
       const def = itemDefs[id];
       const [x, y] = at(i);
       view.dots.add(this.add.image(x, y, itemIconKey(this, id, def.rarity)));
-      if (count > 1) view.dots.add(this.add.text(x + 11, y + 11, String(count), style).setOrigin(1, 1));
+      if (count > 1) view.dots.add(this.add.bitmapText(x + 11 - SMALL_TEXT_PAD, y + 11, smallFontKey(this), String(count)).setOrigin(1, 1)); // bitmap (popFont.js): nothing new is drawn or uploaded
     });
-    if (more) { const [x, y] = at(kinds.length); view.dots.add(this.add.text(x, y, `+${more}`, { ...style, fontSize: '8px' }).setOrigin(0.5)); }
+    if (more) { const [x, y] = at(kinds.length); view.dots.add(this.add.bitmapText(x - SMALL_TEXT_PAD / 2, y, smallFontKey(this), `+${more}`).setOrigin(0.5)); }
   },
 
   // PAUSE and BATTLE SPEED (user, session 42; data/pause.json): two small buttons top right (on the floor counter's row). Pause =

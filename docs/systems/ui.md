@@ -230,6 +230,15 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   builds in play (measured over 5 floors). Check: count `gl.linkProgram` calls / `renderer.shaderProgramFactory.programs`
   keys during a run (scratch probe: hook `game.step`, CPU throttle 4x, auto-pick rewards).
 
+- Session 75 GIVE-TO FREEZE (user: 'every time the reward screen ends, a tiny freeze after I press Give to'; NOT a
+  first-time thing, so not the shaders). Measured: the frame the reward sheet is gone (`applyReward` -> `giveItem`) made
+  new small Texts every time: the item name over the hero (`gainText`) + every count number beside the item icons
+  (`drawDots` rebuilds them all) = ~30 text draws, 8 canvas read-backs (uiKit's pixel snap, `getImageData`: slow on
+  Android, slower in Brave) and 12 uploads in ONE frame. Now both are BITMAP texts of `smallFontKey` (popFont.js: every
+  letter drawn once by a real small Text, so the same snapped look; made at loading; `SMALL_TEXT_PAD` = where it sits
+  vs a Text): that frame draws / reads / uploads NOTHING. Not confirmed on the phone yet. If it still freezes: the
+  frame also runs the Reward scene's shutdown (~30 texts destroyed) and `applySettings` (reads the save).
+
 ## Page open smoothness (session 58)
 - `pageEnter` starts the slide only after the page has been DRAWN TWICE (like RewardScene): building a page = one long
   frame on a phone; before, the slide jumped (Heroes: 794 of 844 px in one frame). Now 5-7 even steps (4x slow CPU).

@@ -14,6 +14,7 @@ import { loadProgress, unlockedIds } from '../systems/progress.js';
 import profileData from '../data/profile.json';
 import * as sfx from '../audio/sfx.js';
 import * as music from '../audio/music.js';
+import { showTips } from './TutorialScene.js';
 
 // The Base: a campfire camp on the dungeon's flagstones (docs/systems/title-base.md). Pixel art: systems/campArt.js,
 // camp.json. A mobile-game hub: a top bar (profile, gems, settings), 3 heroes idle round the fire in the middle, a box
@@ -49,6 +50,13 @@ export default class BaseScene extends Phaser.Scene {
     if (this.fromTitle) this.cameras.main.fadeIn(UI.motion.slow, 0, 0, 0);
     this.nextScreen = null; // the squad screen built early (uiKit prepareScreen)
     if (this.fromSquad) this.leaving = true; // the buttons come in when the slide down has ended (arrive); no taps before that
+    else this.campTips();
+  }
+
+  // HOW TO PLAY (first run): the camp's tip, its arrow on EXPEDITION.
+  campTips() {
+    const E = U.expedition;
+    showTips(this, 'camp', 'open', { pointAt: () => ({ x: E.x + E.w / 2, y: E.y }), stillOk: () => !this.leaving && !this.modal });
   }
 
   // The slide from the squad screen has ended (uiKit slideToScreen): the heroes walk down from the top to their spots
@@ -57,7 +65,7 @@ export default class BaseScene extends Phaser.Scene {
     this.heroesWalk(false, () => {
       for (const ch of this.heroes) ch.wanderTimer = this.time.delayedCall(Phaser.Math.Between(...camp.hero.pauseMs) * 0.5, () => this.wander(ch, ch.home.x, ch.home.y));
     });
-    uiShift(this, this.uiParts, true, { onDone: () => { this.leaving = false; } });
+    uiShift(this, this.uiParts, true, { onDone: () => { this.leaving = false; this.campTips(); } });
   }
 
   // The camp's heroes walk straight up off the top of the screen (out = true; one after another), or come back down

@@ -16,6 +16,7 @@ export function emptyProgress() {
     revealed: [], // heroes whose 'NEW HERO' reveal has played on the squad screen (unlockReveals)
     unlockAll: false, // the "unlock every hero" toggle
     lastSquad: null,
+    tutorial: { done: false, seen: [] }, // HOW TO PLAY tips (systems/tutorial.js): done = finished or skipped, seen = tip ids shown
     settings: { muted: false }, // player settings: sound on/off + the Settings screen's (systems/settings.js)
   };
 }
@@ -67,6 +68,9 @@ export function cleanProgress(data) {
   for (const [k, v] of Object.entries(isObj(data.settings) ? data.settings : {})) if (['number', 'boolean', 'string'].includes(typeof v)) settings[k] = v;
   if (typeof settings.muted !== 'boolean') settings.muted = false;
   const squad = strings(data.lastSquad);
+  // The tutorial: a save from before it existed (no `tutorial`) that has played a run counts as done (not a new player).
+  const tut = isObj(data.tutorial) ? data.tutorial : null;
+  const tutorial = tut ? { done: tut.done === true, seen: strings(tut.seen) } : { done: stats.runs > 0, seen: [] };
   return {
     ...fresh,
     stats,
@@ -79,6 +83,7 @@ export function cleanProgress(data) {
     revealed: strings(data.revealed),
     unlockAll: data.unlockAll === true,
     lastSquad: squad.length ? squad.slice(0, 3) : null,
+    tutorial,
     settings,
   };
 }

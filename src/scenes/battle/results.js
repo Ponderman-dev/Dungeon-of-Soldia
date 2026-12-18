@@ -14,6 +14,7 @@ import { rollChoices } from '../../systems/rewards.js';
 import bookData from '../../data/skillBooks.json';
 import { maybeAddBook, bossNumber } from '../../systems/books.js';
 import { loadProgress, saveProgress, recordRun, unlockedIds } from '../../systems/progress.js';
+import { endTutorialRun } from '../../systems/tutorial.js';
 import { newRunStats, finishRun } from '../../systems/runStats.js';
 import profileData from '../../data/profile.json';
 import { checkAchievements } from '../../systems/achievements.js';
@@ -122,7 +123,9 @@ export const resultsMethods = {
   },
 
   // Shows the reward screen. When it is done, the hero gets the item and `next` runs.
-  showReward(next) {
+  showReward(next, tipsDone = false) {
+    // HOW TO PLAY: the tutorial's last tip comes before the reward screen (first run, floor 5).
+    if (!tipsDone && this.tutorialAt('clear', () => this.showReward(next, true))) return;
     // A beaten Mimic (special room) gives a rare/epic pick instead of the normal reward.
     const room = this.layer.room;
     if (room && room.kind === 'mimic') return this.itemPick('MIMIC DEFEATED', next, room.rules.rewardOdds);
@@ -218,6 +221,7 @@ export const resultsMethods = {
     // Achievements (profile.json): kept in the save; the run's new ones ride along in the summary.
     mergeSeen(progress, this.seenBuf, { enemies: this.state.enemies, heroes: this.state.heroes });
     summary.achievements = checkAchievements(progress, profileData.achievements, { summary, itemDefs, heroesUnlocked: unlockedIds(allHeroDefs, { ...progress, unlockAll: false }, unlocks).length }); // the test toggle does not count
+    endTutorialRun(progress); // HOW TO PLAY runs on the first run only (user): a lost run ends it too
     saveProgress(progress);
     const lastRun = { floor: this.floor, kills: this.state.kills || 0, newly };
     this.showDefeat(() => this.scene.start('GameOver', { summary, lastRun }));

@@ -23,6 +23,7 @@ const TESTER = import.meta.env.VITE_TESTER === '1'; // the playtest build for it
 import { loadProgress, saveProgress, isUnlocked, unlockedIds, newHeroes, unlockReveals, describeRequirement, describeProgress, randomSquad, requirementProgress } from '../systems/progress.js';
 import * as sfx from '../audio/sfx.js';
 import * as music from '../audio/music.js';
+import { showTips } from './TutorialScene.js';
 import { slotsFrom, addToSlots, removeFromSlots, isFull, squadOrder } from '../systems/squadSlots.js';
 import { squadGrid, SQUAD_VIEW, SQUAD_DEPTH, NAMES } from './squad/squadGrid.js';
 import { unlockReveal, REVEAL } from './squad/unlockReveal.js';
@@ -132,7 +133,7 @@ export default class SquadScene extends Phaser.Scene {
     this.setupInput();
     // A hero unlocked since the last visit: its 'NEW HERO' reveal (squad/unlockReveal.js); from the camp after the walk-in.
     this.pendingReveals = DEMO ? [] : unlockReveals(heroDefs, this.progress, unlocks);
-    if (!this.fromCamp) this.time.delayedCall(REVEAL.startDelayMs, () => this.startReveals());
+    if (!this.fromCamp) { this.time.delayedCall(REVEAL.startDelayMs, () => this.startReveals()); this.squadTips(); }
     this.events.once('shutdown', () => {
       this.input.off('pointerdown');
       this.input.off('pointermove');
@@ -583,7 +584,13 @@ export default class SquadScene extends Phaser.Scene {
   // The slide from the camp has ended (uiKit slideToScreen): the squad walks in from the left and right (user, session
   // 55), then the buttons come in.
   arrive() {
-    this.squadWalk(false, () => uiShift(this, this.uiParts, true, { onDone: () => { this.leaving = this.shifting = false; this.refresh(); this.startReveals(); } }));
+    this.squadWalk(false, () => uiShift(this, this.uiParts, true, { onDone: () => { this.leaving = this.shifting = false; this.refresh(); this.startReveals(); this.squadTips(); } }));
+  }
+
+  // HOW TO PLAY (first run): the squad tips, the last one's arrow on BEGIN DESCENT. Not while a NEW HERO reveal plays.
+  squadTips() {
+    if (SQUAD_DEMO) return;
+    showTips(this, 'squad', 'open', { pointAt: () => (this.begin ? { x: GAME_WIDTH / 2, y: this.begin.y - BEGIN.h / 2 } : null), stillOk: () => !this.leaving && !this.panel });
   }
 
   startReveals() {

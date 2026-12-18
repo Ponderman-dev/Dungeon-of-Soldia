@@ -42,6 +42,8 @@ export const roomMethods = {
     const forced = import.meta.env.DEV && new URLSearchParams(location.search).get('room');
     if (forced && roomRules.kinds[forced]) return n % 2 ? forced : null;
     if (import.meta.env.VITE_DEMO) return null; // the demo pages: fights only
+    const tut = this.tutorialRoom(n); // HOW TO PLAY run: floor 4 is always a special room (tutorial.json rules.room)
+    if (tut && roomRules.kinds[tut]) return tut;
     return roomForFloor(roomRules, this.dungeon, n, prev);
   },
 
@@ -130,6 +132,7 @@ export const roomMethods = {
     if (this.mode === 'lost') return; // GIVE UP during the walk-in (see startFighting)
     this.mode = 'room';
     this.showSlots(true);
+    this.tutorialAt('roomStart'); // HOW TO PLAY tips (first run)
     const room = this.layer.room;
     this.banner.setText(room.rules.name);
     // The hint: plain outlined words, NO box (user, session 70: the bevelled box read as a button to press; the thing

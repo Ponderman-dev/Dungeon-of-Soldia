@@ -64,6 +64,7 @@ and suggest a fresh session per task.
 - `docs/systems/sound.md`: `sfx.js`, cues, sound board and applying picks (sound is ON HOLD).
 - `docs/systems/art.md`: pixel-art parts, sprites, keyframe animation clips.
 - `docs/systems/title-base.md`: title page (forest from above) + Base camp hub (NPCs, walk-in, To dungeon).
+- `docs/systems/tutorial.md`: HOW TO PLAY tips on the first run (`tutorial.json`, `TutorialScene`, `systems/tutorial.js`).
 - `docs/systems/ui.md`: interface look (the DUSK look: square windows, flat salmon / maroon buttons; `onPress`), `entities/uiKit.js`.
 - `docs/systems/studio.md`: Character Studio page (draw, animate, effects editor, applying studio designs).
 - `docs/transition-plan.md`: screen/page/window transitions plan (motion tokens, helpers, phases).

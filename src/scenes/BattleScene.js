@@ -37,6 +37,7 @@ import { motionMethods } from './battle/motion.js';
 import { bossViewMethods } from './battle/bossView.js';
 import { resultsMethods } from './battle/results.js';
 import { aimMethods } from './battle/aim.js';
+import { tutorialMethods } from './battle/tutorialHooks.js';
 
 // The battle screen: enemies at the top, the squad (3 heroes) at the bottom, everyone auto-attacks.
 // After a win the heroes walk through the door, the floor slides down, and they walk in
@@ -236,6 +237,9 @@ export default class BattleScene extends Phaser.Scene {
     else for (const v of this.views.values()) if (v.unit.elite && v.unit.alive) this.eliteName(v); // "Burning Vampiric Bandit"
     if (this.state.enemies.some((u) => u.def.boss)) sfx.play('bossIntro'); // a deep gong when the boss fight starts (after the roar)
     for (const e of this.state.startFloor()) this.showEvent(e); // floor-start minions rise (Necromancer)
+    // HOW TO PLAY tips (battle/tutorialHooks.js): a first run's floors 1-5. The 'skill ready' tip waits for these.
+    this.tutSkill = false;
+    if (!this.tutorialAt('fightStart', () => this.tutorialWatch())) this.tutorialWatch();
   }
 
   // TEST tools (testPanel.js): start floor `floor` again with this squad (`room`: null = the game picks, 'fight', or a room kind).
@@ -437,6 +441,7 @@ export default class BattleScene extends Phaser.Scene {
     // Cap the step so switching browser tabs doesn't cause a huge jump.
     const events = this.state.update(Math.min(delta, 100) * this.speed);
     this.showEvents(events);
+    this.tutorialTick(); // the 'skill ready' tip (first run)
     this.followPositions();
     this.drawTornados();
     this.drawBonfires();
@@ -474,4 +479,4 @@ export default class BattleScene extends Phaser.Scene {
 }
 
 // The other method files (see the note above the class).
-Object.assign(BattleScene.prototype, aimMethods, hudMethods, ordersMethods, effectsMethods, walkMethods, eventsMethods, motionMethods, bossViewMethods, resultsMethods, roomMethods);
+Object.assign(BattleScene.prototype, aimMethods, hudMethods, ordersMethods, effectsMethods, walkMethods, eventsMethods, motionMethods, bossViewMethods, resultsMethods, roomMethods, tutorialMethods);

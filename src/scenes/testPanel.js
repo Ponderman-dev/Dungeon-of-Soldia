@@ -4,6 +4,8 @@
 import rawItems from '../data/items.json';
 import rarities from '../data/rarities.json';
 import roomRules from '../data/rooms.json';
+import { loadProgress, saveProgress } from '../systems/progress.js';
+import { resetTutorial } from '../systems/tutorial.js';
 
 const RARITY_ORDER = ['common', 'rare', 'epic', 'legendary'];
 let panel = null;
@@ -35,6 +37,7 @@ export function toggleTestPanel(game) {
     </div>
     <div style="margin-bottom:10px"><button data-a="level" style="${btn}">All heroes +1 level</button>
       <button data-a="heal" style="${btn}">Heal all</button></div>
+    <div style="margin-bottom:10px"><button data-a="tutorial" style="${btn}">Replay HOW TO PLAY (back to camp)</button></div>
     <div style="margin-bottom:6px">Give to <select data-r="hero" style="${field}"></select>
       <input data-r="find" placeholder="search item" style="${field}width:120px"></div>
     <div data-r="items"></div>`;
@@ -73,6 +76,14 @@ export function toggleTestPanel(game) {
     const a = ev.target.dataset.a;
     if (a === 'close') return toggleTestPanel(game);
     if (!a) return;
+    if (a === 'tutorial') { // the first-run tips again: the save's tutorial is reset, the run (if any) is dropped, the camp opens
+      const p = loadProgress();
+      resetTutorial(p);
+      saveProgress(p);
+      for (const k of ['Battle', 'Reward', 'Puzzle', 'Pause', 'Tutorial', 'Squad', 'GameOver', 'Settings', 'Base', 'Title']) game.scene.stop(k);
+      game.scene.start('Base', { fromTitle: true });
+      return toggleTestPanel(game);
+    }
     if (!s) return say('Start a run first', true);
     if (a === 'jump') {
       const floor = Math.max(1, Math.floor(Number($('floor').value) || 1));

@@ -17,6 +17,7 @@ import HeroesScene from './scenes/HeroesScene.js';
 import GlossaryScene from './scenes/GlossaryScene.js';
 import LeadersScene from './scenes/LeadersScene.js';
 import ShopScene from './scenes/ShopScene.js';
+import TutorialScene from './scenes/TutorialScene.js';
 
 // The store / playtest builds (VITE_TESTER=1) leave the TEST buttons out: DebugScene and its test panel are not packed.
 const TESTER = import.meta.env.VITE_TESTER === '1';
@@ -33,7 +34,7 @@ const game = new Phaser.Game({
     mode: Phaser.Scale.FIT, // scale the 390x844 screen to fit any phone/window
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, TitleScene, BaseScene, SquadScene, BattleScene, RewardScene, PuzzleScene, PauseScene, SettingsScene, GameOverScene, ProfileScene, HeroesScene, GlossaryScene, LeadersScene, ShopScene, ...(TESTER ? [] : [DebugScene])],
+  scene: [BootScene, TitleScene, BaseScene, SquadScene, BattleScene, RewardScene, PuzzleScene, PauseScene, SettingsScene, GameOverScene, ProfileScene, HeroesScene, GlossaryScene, LeadersScene, ShopScene, TutorialScene, ...(TESTER ? [] : [DebugScene])],
 });
 
 // Dev server only (never in the built page): browser checks drive the game through this.

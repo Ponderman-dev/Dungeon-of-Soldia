@@ -12,6 +12,7 @@ import * as sfx from '../audio/sfx.js';
 import bookData from '../data/skillBooks.json';
 import { rollBookPages, pageFit, groupMate } from '../systems/books.js';
 import { SKILL_COLORS } from '../config.js';
+import { showTips } from './TutorialScene.js';
 
 // The interface look (config.js UI, entities/uiKit.js; session 70, mock-up docs/proposals/skill-fx/make-ui-reward.py):
 // no sheet window, the cards stand alone on a dark scrim; a rarity band on top of each card; gold = chosen.
@@ -109,6 +110,7 @@ export default class RewardScene extends Phaser.Scene {
       this.bookPages = rollBookPages(bookData, this.chosen.book, Math.random, this.squadIds(), { bossNo: this.chosen.bossNo });
       this.showPages();
     } else this.showPick(true);
+    showTips(this, 'reward', 'pick', { floor: this.payload.floor }); // HOW TO PLAY (first run)
   }
 
   // ---- helpers -----------------------------------------------------------------------
@@ -272,6 +274,7 @@ export default class RewardScene extends Phaser.Scene {
       return this.showPages();
     }
     this.showAssign();
+    showTips(this, 'reward', 'assign', { floor: this.payload.floor, stillOk: () => this.step === 'assign' });
   }
 
   // ---- skill book: pick a page, then the hero's skill (then, on a full skill, which modifier it replaces) -------

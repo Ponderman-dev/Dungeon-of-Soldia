@@ -202,18 +202,18 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "Skills deal +110% damage. 20% chance a skill also hits nearby enemies.",
+    "description": "Skills deal +150% damage. 40% chance a skill also hits nearby enemies.",
     "effects": [
       {
         "special": "skillDamage",
-        "percent": 110
+        "percent": 150
       },
       {
         "special": "skillSplash",
-        "percent": 20
+        "percent": 40
       }
     ],
-    "perStack": "+110% skill damage, +20% splash chance"
+    "perStack": "+150% skill damage, +40% splash chance"
   },
   "bloodlust_mask": {
     "name": "Bloodlust Mask",

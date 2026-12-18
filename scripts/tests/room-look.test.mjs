@@ -27,3 +27,9 @@ const bad = [];
 for (const [name, def] of Object.entries(P)) if (def && def.parts) for (const [pn, p] of Object.entries(softenDef(def, LOOK).parts)) if (p.art && darkEdge(p.art)) bad.push(`${name}.${pn}`);
 for (const [name, art] of Object.entries(P.decor.sprites)) if (darkEdge(softenArt(art, LOOK))) bad.push(name);
 ok('every room prop and decoration ends up with no dark outline', !bad.length, bad.join());
+
+// Room themes (session 77): every decoration a room lists exists; the Mimic room looks like the treasure room.
+const missing = [];
+for (const [kind, R] of Object.entries(P.decor.rooms)) for (const [name] of R.items || []) if (!P.decor.sprites[name]) missing.push(`${kind}:${name}`);
+ok('every room decoration is a drawn sprite', !missing.length, missing.join());
+ok('the Mimic room uses the treasure room look (a surprise)', P.decor.rooms.mimic && P.decor.rooms.mimic._same === 'treasure');

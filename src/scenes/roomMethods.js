@@ -95,7 +95,8 @@ export const roomMethods = {
   // all on the room's floor container (they slide away with it).
   decorateRoom(kind, container) {
     const D = roomProps.decor;
-    const R = D && D.rooms[kind];
+    let R = D && D.rooms[kind];
+    if (R && R._same) R = D.rooms[R._same]; // the Mimic room looks exactly like a treasure room
     if (!R) return;
     const g = this.add.graphics();
     container.add(g);

@@ -62,5 +62,6 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   -> enemy 2 -> enemy 3 (combat.json `euclidBarrage` flightMs / hopMs, status per element). Siege Cannon = skillDamage +
   skillSplash chance. Pair legendaries: Frostfire Core (chill adds burn and back; a freeze turns into a burst + Armor
   Break, statuses.js), Storm Furnace (electric hits burn; a burning enemy's death jumps the burn, `furnaceJump`), Grave
-  Frost (ice hits add a dark hit; a frozen OR chilled death leaves a cold patch, `coldPatch`), Chain of Night (every 4th electric /
+  Frost (ice hits add a dark hit; chilled or frozen enemies take +`graveFrostTaken`% (status field `coldTaken`, counted once in combat.js markMultiplier); a frozen OR chilled death leaves a cold patch, `coldPatch`, that chills and deals `poolDamage`% dark per second), Chain of Night (every 4th electric /
   dark hit: black chain through 4 enemies + Weaken). Turncoat Charm. Looks: effects.md (session 74 item looks).
+- **Shatter Hammer rework (session 74, user):** `afterItemHit`: a non-burst hit on a FROZEN enemy ends the freeze and SHATTERS it: `shatterHammer`% (200) of attack as ice to it and every enemy within combat.json `shatterHammer.radius` (70); the old +85% on that hit is gone; +`shatterChill`% vs chilled stays. Look = itemFx `shatter`.

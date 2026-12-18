@@ -271,14 +271,19 @@ ok('all 9 G4 items exist', ['executioners_axe', 'magma_core', 'shatter_hammer', 
   const b0 = burnDmg(0); ok('...burns deal +' + burnPct + '% per core', near(burnDmg(1) / b0, 1 + burnPct / 100, 0.03) && near(burnDmg(2) / b0, 1 + (2 * burnPct) / 100, 0.03), `${b0} ${burnDmg(1)} ${burnDmg(2)}`);
   const { s: s2, es: e2, k: k2 } = mk(); give(s2, k2, 'magma_core'); give(s2, k2, 'kindling'); const ev2 = []; s2.rollProcs(k2, 'onAttack', ev2, { target: e2[0], hit: true });
   ok('...its fire hit MERGES with Kindling\'s (one number)', ev2.filter((e) => e.type === 'attack' && e.attacker === k2 && e.damageType === 'fire').length === 1); }
-// Shatter Hammer
-{ const { s, es, k } = mk(); give(s, k, 'shatter_hammer'); const clean = dmg(s, k, es[0]);
-  s.applyStatus(es[0], { status: 'freeze', durationMs: 5000 }, k, 'f', []); const ev = []; const hit = s.strike(k, es[0], ev, {});
-  ok('Shatter Hammer: +85% damage on a frozen enemy', near(hit.amount / clean, 1.85), `${clean} -> ${hit.amount}`);
-  ok('...and the hit breaks the freeze', !es[0].statuses.some((x) => x.type === 'freeze') && ev.some((e) => e.type === 'proc' && e.label === 'Shatter!'));
-  const again = dmg(s, k, es[0]); ok('...so the next hit is normal damage', near(again / clean, 1)); }
-{ const { s, es, k } = mk(); give(s, k, 'shatter_hammer'); give(s, k, 'chill_band'); for (let i = 0; i < 5; i++) s.applyStatus(es[0], { status: 'chill', durationMs: 5000 }, k, 'c', []);
-  ok('(Chill reaching 5 stacks freezes, so Chill sources feed it)', es[0].statuses.some((x) => x.type === 'freeze')); }
+// Shatter Hammer (session 74 rework): a hit on a FROZEN enemy shatters it = shatterHammer% ice to it and enemies within
+// combat.json shatterHammer.radius, and the freeze ends. Chilled enemies take +shatterChill%.
+{ const { s, es, k } = mk(['goblin', 'goblin', 'goblin']); give(s, k, 'shatter_hammer');
+  const pct = itemDefs.shatter_hammer.effects.find((x) => x.special === 'shatterHammer').percent, R = rules.shatterHammer.radius;
+  es[1].x = es[0].x + R - 10; es[1].y = es[0].y; es[2].x = es[0].x + R + 150; es[2].y = es[0].y;
+  s.applyStatus(es[0], { status: 'freeze', durationMs: 5000 }, k, 'f', []); const ev = []; s.strike(k, es[0], ev, {});
+  const ice = (e) => ev.filter((x) => x.type === 'attack' && x.target === e && x.damageType === 'ice');
+  ok(`Shatter Hammer: hitting a frozen enemy SHATTERS it: ${pct}% ice to it and the enemy near it, not the far one`, ice(es[0]).length === 1 && ice(es[1]).length === 1 && ice(es[2]).length === 0 && near(ice(es[1])[0].result.amount / (k.stats.attack * pct / 100), 1, 0.2), `${ice(es[1]).map((x) => x.result.amount)} vs ${k.stats.attack * pct / 100}`);
+  ok('...and the freeze ends', !es[0].statuses.some((x) => x.type === 'freeze') && ev.some((e) => e.type === 'proc' && e.label === 'Shatter!'));
+  const ev2 = []; s.strike(k, es[0], ev2, {}); ok('...a hit on an enemy that is not frozen does not shatter', !ev2.some((e) => e.label === 'Shatter!')); }
+{ const { s, es, k } = mk(); give(s, k, 'shatter_hammer'); const clean = dmg(s, k, es[0]); s.applyStatus(es[0], { status: 'chill', durationMs: 5000 }, k, 'c', []);
+  const chillPct = itemDefs.shatter_hammer.effects.find((x) => x.special === 'shatterChill').percent;
+  ok(`...chilled enemies take +${chillPct}%`, near(dmg(s, k, es[0]) / clean, 1 + chillPct / 100, 0.03)); }
 // Blood Chalice
 { const { s, es, k } = mk(['goblin', 'goblin']); give(s, k, 'blood_chalice'); const clean = dmg(s, k, es[0]); bleed(s, es[0], k);
   ok('Blood Chalice: bleeding enemies take +28% damage', near(dmg(s, k, es[0]) / clean, 1.28));

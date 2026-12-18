@@ -914,11 +914,11 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "+85% damage to frozen enemies (breaks the freeze), +24% to chilled ones.",
+    "description": "Hitting a FROZEN enemy shatters it: 200% ice to it and enemies near it (the freeze ends). +24% damage to chilled enemies.",
     "effects": [
       {
         "special": "shatterHammer",
-        "percent": 85
+        "percent": 200
       },
       {
         "special": "shatterChill",
@@ -927,7 +927,7 @@
     ],
     "dropWeight": 90,
     "needs": "freeze",
-    "perStack": "+85% / +24%"
+    "perStack": "+200% shatter, +24% vs chilled"
   },
   "blood_chalice": {
     "name": "Blood Chalice",
@@ -2859,7 +2859,7 @@
     "rarity": "legendary",
     "type": "onhit",
     "scope": "self",
-    "description": "Ice hits add 30% dark. Frozen enemies take +35% damage from everything. An enemy that dies frozen or chilled leaves a cold patch that chills enemies. Ice and dark count as ONE element.",
+    "description": "Ice hits add 30% dark. Chilled and frozen enemies take +35% damage from everything. An enemy that dies chilled or frozen leaves a cold patch that chills and deals 30% dark every second. Ice and dark count as ONE element.",
     "effects": [
       {
         "special": "graveFrost",
@@ -2882,7 +2882,7 @@
       "ice",
       "dark"
     ],
-    "perStack": "+20% dark hit, +10% damage to frozen"
+    "perStack": "+20% dark hit, +10% damage to chilled and frozen"
   },
   "chain_of_night": {
     "name": "Chain of Night",

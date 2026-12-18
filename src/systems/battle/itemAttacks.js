@@ -344,7 +344,7 @@ export const itemAttacksMethods = {
     }
   },
 
-  // GRAVE FROST: an enemy that dies while FROZEN or CHILLED (session 74, user) leaves a cold patch (one per death, while a holder lives): for
+  // GRAVE FROST: an enemy that dies while FROZEN or CHILLED (session 74, user) leaves a cold patch (chill + poolDamage% dark per second) (one per death, while a holder lives): for
   // combat.json graveFrost.patchMs it chills every enemy within patchRadius once per second.
   coldPatch(victim, lastStatuses, events) {
     if (!lastStatuses.some((st) => st.type === 'freeze' || st.type === 'chill')) return;
@@ -366,7 +366,8 @@ export const itemAttacksMethods = {
         if (!p.holder.alive) break;
         for (const e of this.targetableEnemies()) {
           if (this.hasPositions(e) && p.x !== undefined && Math.hypot(e.x - p.x, e.y - p.y) > R) continue;
-          this.applyStatus(e, G.chill || { status: 'chill', durationMs: 3000 }, p.holder, `coldPatch_${p.id}`, events);
+          this.applyStatus(e, G.chill || { status: 'chill', durationMs: 5000 }, p.holder, `coldPatch_${p.id}`, events);
+          if (G.poolDamage && e.alive) this.strike(p.holder, e, events, { multiplier: G.poolDamage / 100, damageType: 'dark', item: true, burst: true }); // (session 74, user) the pool also hurts
         }
       }
       if (p.left <= 0 || !p.holder.alive) this.coldPatches = this.coldPatches.filter((x) => x !== p);
@@ -443,12 +444,17 @@ export const itemAttacksMethods = {
   afterItemHit(attacker, target, opts, events) {
     const sp = attacker.specials;
     if (!sp || attacker.side !== 'hero' || attacker.minion || !target.alive) return;
-    if (sp.shatterHammer) {
+    if (sp.shatterHammer && !opts.burst) {
+      // SHATTER (session 74, user): a hit on a FROZEN enemy breaks the freeze and bursts: `shatterHammer`% of attack as ice
+      // to it and every enemy within combat.json shatterHammer.radius.
       const freeze = target.statuses.find((st) => st.type === 'freeze');
       if (freeze) {
         target.statuses.splice(target.statuses.indexOf(freeze), 1);
         events.push({ type: 'status', unit: target, change: 'expire', status: freeze });
         events.push({ type: 'proc', unit: attacker, label: 'Shatter!', itemId: 'shatter_hammer', target });
+        const R = (this.rules.shatterHammer || {}).radius || 70;
+        const near = this.targetableEnemies().filter((e) => e === target || !this.hasPositions(e) || !this.hasPositions(target) || Math.hypot(e.x - target.x, e.y - target.y) <= R);
+        for (const e of near) if (e.alive) this.strike(attacker, e, events, { multiplier: sp.shatterHammer / 100, damageType: 'ice', item: true, burst: true });
       }
     }
     if (sp.hunterSigil && !attacker.sigilHits.has(target.uid) && target.side === 'enemy') {
@@ -528,8 +534,7 @@ export const itemAttacksMethods = {
     // Bonuses against what the target is suffering from or how hurt it is.
     const kinds = new Set(target.statuses.filter((st) => this.statusDefs[st.type] && this.statusDefs[st.type].debuff).map((st) => st.type));
     if (sp.bloodChalice && kinds.has('bleed')) bonus += sp.bloodChalice; // Blood Chalice
-    if (sp.shatterHammer && kinds.has('freeze')) bonus += sp.shatterHammer; // Shatter Hammer (the freeze is broken after the hit)
-    else if (sp.shatterChill && kinds.has('chill')) bonus += sp.shatterChill; // ...and a smaller bonus vs chilled enemies
+    if (sp.shatterChill && kinds.has('chill')) bonus += sp.shatterChill; // Shatter Hammer: + vs chilled enemies (a frozen one SHATTERS instead, afterItemHit)
     if (sp.exploiter && kinds.size >= 3) bonus += sp.exploiter; // Exploiter's Lens
     if (sp.executioner && target.hp < (target.maxHp * (sp.executionerBelow ?? 25)) / 100) { bonus += sp.executioner; this.bonusItems.push(['executioners_axe', 'Execute!']); } // Executioner's Axe
     if (sp.hornDamage && this.has(target, 'taunt')) bonus += sp.hornDamage; // Provoker's Horn: taunted enemies take more

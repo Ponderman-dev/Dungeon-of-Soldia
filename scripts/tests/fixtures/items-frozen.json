@@ -888,11 +888,11 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "+85% damage to frozen enemies (breaks the freeze), +14% to chilled ones.",
+    "description": "Hitting a FROZEN enemy shatters it: 200% ice to it and enemies near it (the freeze ends). +24% damage to chilled enemies.",
     "effects": [
       {
         "special": "shatterHammer",
-        "percent": 85
+        "percent": 200
       },
       {
         "special": "shatterChill",

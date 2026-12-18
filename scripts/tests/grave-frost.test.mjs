@@ -26,7 +26,10 @@ const taken = rules && frozenItems().grave_frost.effects.find((x) => x.special =
   s.giveItem(k.uid, 'grave_frost');
   s.applyStatus(es[0], { status: 'freeze', durationMs: 1500 }, h, 't', []);
   const before = es[0].hp; s.strike(h, es[0], [], { damageType: 'melee' }); const frozen = before - es[0].hp;
-  ok(`...a frozen enemy takes +${taken}% from everything (another hero's hit too)`, Math.abs(frozen / plain - (1 + taken / 100)) < 0.03, `${plain} ${frozen}`); }
+  ok(`...a frozen enemy takes +${taken}% from everything (another hero's hit too)`, Math.abs(frozen / plain - (1 + taken / 100)) < 0.03, `${plain} ${frozen}`);
+  es[0].statuses = []; s.applyStatus(es[0], { status: 'chill', durationMs: 5000 }, h, 't', []); s.applyStatus(es[0], { status: 'chill', durationMs: 5000 }, h, 't2', []);
+  const b2 = es[0].hp; s.strike(h, es[0], [], { damageType: 'melee' }); const chilled = b2 - es[0].hp;
+  ok(`...a CHILLED enemy takes +${taken}% too (once, not per Chill stack)`, Math.abs(chilled / plain - (1 + taken / 100)) < 0.03, `${plain} ${chilled}`); }
 { const { s, es, k } = mk(); s.giveItem(k.uid, 'grave_frost');
   [[100, 100], [130, 100], [380, 400]].forEach(([x, y], i) => { es[i].x = x; es[i].y = y; });
   s.applyStatus(es[0], { status: 'freeze', durationMs: 1500 }, k, 't', []);
@@ -36,6 +39,10 @@ const taken = rules && frozenItems().grave_frost.effects.find((x) => x.special =
   ok('...it chills enemies near it, not far ones', es[1].statuses.some((x) => x.type === 'chill') && !es[2].statuses.some((x) => x.type === 'chill'));
   s.tickColdPatches(rules.graveFrost.patchMs, []);
   ok('...and melts after its time', s.coldPatches.length === 0); }
+{ const { s, es, k } = mk(); s.giveItem(k.uid, 'grave_frost'); [[100, 100], [130, 100]].forEach(([x, y], i) => { es[i].x = x; es[i].y = y; });
+  s.applyStatus(es[0], { status: 'freeze', durationMs: 1500 }, k, 't', []); es[0].hp = 1; s.strike(k, es[0], [], { damageType: 'melee', multiplier: 5 });
+  const ev = []; s.tickColdPatches(1000, ev);
+  ok(`...the pool deals ${rules.graveFrost.poolDamage}% dark every second to enemies in it`, ev.some((x) => x.type === 'attack' && x.target === es[1] && x.damageType === 'dark')); }
 { const { s, es, k } = mk(); s.giveItem(k.uid, 'grave_frost'); es[0].hp = 1; s.strike(k, es[0], [], { damageType: 'melee', multiplier: 5 });
   ok('...a kill that was not frozen or chilled leaves no patch', s.coldPatches.length === 0); }
 { const { s, es, k } = mk(); s.giveItem(k.uid, 'grave_frost'); s.applyStatus(es[0], { status: 'chill', durationMs: 5000 }, k, 't', []);

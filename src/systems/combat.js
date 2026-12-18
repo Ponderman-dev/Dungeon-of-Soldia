@@ -7,8 +7,10 @@ function statusSum(unit, type, field) {
 }
 
 // Mark: the unit takes more damage from everything (hits and damage over time).
+// Grave Frost: a frozen OR chilled enemy takes more too (`coldTaken` on its freeze / chill, counted once, not per stack).
 function markMultiplier(defender) {
-  return 1 + (statusSum(defender, 'mark', 'damageTakenPercent') + statusSum(defender, 'freeze', 'damageTakenPercent')) / 100; // Grave Frost: frozen enemies take more
+  const cold = (defender.statuses || []).reduce((m, s) => ((s.type === 'freeze' || s.type === 'chill') && s.coldTaken > m ? s.coldTaken : m), 0);
+  return 1 + (statusSum(defender, 'mark', 'damageTakenPercent') + cold) / 100;
 }
 
 // An enemy's `weak` / `resists` lists can name a damage type ("fire") or a whole category

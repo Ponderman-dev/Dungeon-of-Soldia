@@ -1,0 +1,75 @@
+{
+  "_note": "Tutorial touch-hand options (session 75, user: 'draw 3 hand options'). One letter = one art pixel, drawn at 2 screen px like the game art. tip = the fingertip pixel [x, y] (it sits on the target). Review page: make-hand-review.mjs. After the pick: keep the picked one, delete the rest.",
+  "A": {
+    "name": "A: White glove",
+    "about": "Big cartoon glove with a rolled cuff. Classic and very easy to see on the dark shade.",
+    "tip": [5, 0],
+    "colors": { "K": "#140c1c", "W": "#fbf6ec", "G": "#b9b2c6", "D": "#7e7690", "C": "#e8e2d4", "S": "#a49cb2" },
+    "rows": [
+      "....KKKK........",
+      "...KWWWGK.......",
+      "...KWWWGK.......",
+      "...KWWWGK.......",
+      "...KWWWGK.......",
+      "...KWWWGKKKK....",
+      "...KWWWGKWWGKKK.",
+      ".KKKWWWGKWWGKWGK",
+      "KWWKWWWGKWWGKWGK",
+      "KWWGKWWWWWWWWWGK",
+      "KWWWGWWWWWWWWWGK",
+      ".KWWWWWWWWWWWWGK",
+      "..KWWWWWWWWWWGDK",
+      "...KWWWWWWWWGDK.",
+      "...KKKKKKKKKKKK.",
+      "...KCCCCCCCCCSK.",
+      "...KCCCCCCCCSSK.",
+      "...KKKKKKKKKKKK."
+    ]
+  },
+  "B": {
+    "name": "B: Gold pointer",
+    "about": "Small crisp pointer in the game's gold and cream, like the interface. Covers the least of the screen.",
+    "tip": [3, 0],
+    "colors": { "K": "#140c1c", "W": "#f4e6c4", "Y": "#e8b84e", "O": "#a8742a" },
+    "rows": [
+      "...KK.......",
+      "..KWYK......",
+      "..KWYK......",
+      "..KWYKKK....",
+      "..KWYKWYKK..",
+      "KK.KWYKWYKYK",
+      "KWYKWYYYYYYK",
+      "KWYYWYYYYYYK",
+      ".KWYYYYYYYOK",
+      "..KYYYYYYYOK",
+      "..KKYYYYYOK.",
+      "...KKKKKKKK."
+    ]
+  },
+  "C": {
+    "name": "C: Knight's gauntlet",
+    "about": "Steel armoured hand with a gold cuff and rivets. Fits the dungeon, a bit darker than A.",
+    "tip": [5, 0],
+    "colors": { "K": "#140c1c", "L": "#eef2f8", "S": "#b4bfce", "M": "#7d8aa0", "D": "#4a5468", "Y": "#e8b84e", "O": "#9a6a22", "R": "#fff1b8" },
+    "rows": [
+      "....KKKK........",
+      "...KLSSMK.......",
+      "...KLSSMK.......",
+      "...KKKKKK.......",
+      "...KLSSMK.......",
+      "...KLSSMKKKK....",
+      "...KKKKKKLSMKKK.",
+      ".KKKLSSMKLSMKSMK",
+      "KLSKLSSMKKKKKSMK",
+      "KLSMKSSSSSSSSSMK",
+      "KKKKKSRSSSSRSSMK",
+      ".KLSSSSSSSSSSMDK",
+      "..KSSSSSSSSSMMDK",
+      "...KMMMMMMMMDDK.",
+      "...KKKKKKKKKKKK.",
+      "...KYYRYYYYRYOK.",
+      "...KOOOOOOOOOOK.",
+      "...KKKKKKKKKKKK."
+    ]
+  }
+}

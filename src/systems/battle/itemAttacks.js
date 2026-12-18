@@ -430,6 +430,30 @@ export const itemAttacksMethods = {
     if (!hero.specials.wardPulse) return;
     this.applyStatus(hero, { status: 'shield', percentMaxHp: hero.specials.wardPulse }, hero, 'warding', events);
   },
+  // Spiked Aegis (session 75, no dead items): a shield of `aegisShield`% max health at the start of every fight (once).
+  aegisShield(hero, events) {
+    if (!hero.specials.aegisShield) return;
+    this.applyStatus(hero, { status: 'shield', percentMaxHp: hero.specials.aegisShield }, hero, 'aegis', events);
+  },
+  // Spite Mail (session 75, no dead items): the holder taunts every enemy within `spiteTauntRadius` px for `spiteTauntMs`
+  // (3s), so its taunting bonuses switch on. It is READY at the start of every fight (it goes off as soon as an enemy
+  // comes that close), then needs `spiteTaunt` ms (15s) to be ready again. Returns true if it taunted anyone.
+  spiteTaunt(hero, events) {
+    const sp = hero.specials;
+    if (!sp.spiteTaunt) return false;
+    const R = sp.spiteTauntRadius || 160;
+    const near = this.targetableEnemies().filter((e) => !this.hasPositions(e) || !this.hasPositions(hero) || this.distance(e, hero) <= R);
+    if (!near.length) return false;
+    events.push({ type: 'proc', unit: hero, label: 'Taunt!', itemId: 'spite_mail' });
+    for (const e of near) this.applyStatus(e, { status: 'taunt', durationMs: sp.spiteTauntMs || 3000 }, hero, `spite_${hero.uid}`, events);
+    return true;
+  },
+  tickSpite(hero, dt, events) {
+    if (!hero.specials.spiteTaunt || !this.enemies.some((e) => e.alive)) return;
+    hero.spiteTimer = (hero.spiteTimer || 0) + dt;
+    if (hero.spiteTimer < hero.specials.spiteTaunt) return;
+    if (this.spiteTaunt(hero, events)) hero.spiteTimer = 0;
+  },
   tickWard(hero, dt, events) {
     if (!hero.specials.wardPulse || !this.enemies.some((e) => e.alive)) return;
     hero.wardTimer = (hero.wardTimer || 0) + dt;
@@ -463,11 +487,15 @@ export const itemAttacksMethods = {
       this.applyStatus(target, { status: 'mark', durationMs: 5000 + 2500 * (copies - 1), damageTakenPercent: sp.hunterSigil }, attacker, `sigil_${attacker.uid}`, events);
     }
     const nightType = opts.damageType || attacker.damageType;
-    if (sp.chainOfNight && (nightType === 'electric' || nightType === 'dark') && !opts.burst && !opts.item) {
+    const nightEl = (t) => t === 'electric' || t === 'dark';
+    // Session 75 (no dead items): an electric/dark hit (or a hit carrying an electric/dark rider, e.g. Storm Charm) counts
+    // as 1; any other BASIC attack counts as `chainOfNightPlain`% of one (50: alone, a chain every 8 attacks).
+    const nightStep = nightEl(nightType) || (opts.riders || []).some((rd) => nightEl(rd.damageType)) ? 1 : opts.basic ? (sp.chainOfNightPlain || 0) / 100 : 0;
+    if (sp.chainOfNight && nightStep > 0 && !opts.burst && !opts.item) {
       // Chain of Night (session 74): every `chainOfNightEvery` (4th) electric or dark hit sends a black lightning chain
       // through `chainOfNightTargets` (4) enemies, `chainOfNight`% of attack as dark each + Weaken (combat.json chainOfNight).
-      attacker.nightCount = (attacker.nightCount || 0) + 1;
-      if (attacker.nightCount >= (sp.chainOfNightEvery || 4)) {
+      attacker.nightCount = (attacker.nightCount || 0) + nightStep;
+      if (attacker.nightCount >= (sp.chainOfNightEvery || 4) - 1e-9) {
         attacker.nightCount = 0;
         const first = target.alive ? target : this.targetableEnemies()[0];
         if (first) {
@@ -576,7 +604,14 @@ export const itemAttacksMethods = {
       if (proc.rangedOnly && hero.damageType === 'melee') continue; // Moonlight Twinblade: ranged attacks only
       if (ctx.skipItem && proc.itemId === ctx.skipItem) continue; // Thunderstruck's bolt never calls another bolt
       if (proc.thunderstruck && (this.thunders || []).some((t) => t.holder === hero)) continue; // one circle at a time
-      if (proc.proc !== trigger || (!ctx.force && this.rng() * 100 >= chance)) continue; // ctx.force: every proc goes off
+      if (proc.proc !== trigger) continue;
+      if (proc.every) {
+        // `every` (session 75, no dead items): a sure proc on every Nth roll of its trigger (Frozen Thunderbolt's spark:
+        // every 3rd attack), counted per holder and item. ctx.force still sets it off.
+        hero.everyCount = hero.everyCount || {};
+        const c = (hero.everyCount[proc.itemId] = (hero.everyCount[proc.itemId] || 0) + 1);
+        if (!ctx.force && c % proc.every !== 0) continue;
+      } else if (!ctx.force && this.rng() * 100 >= chance) continue; // ctx.force: every proc goes off
       const enemy = ctx.target && ctx.target.alive ? ctx.target : null;
       let landed = ctx.hit !== false; // statuses on the target need the attack to have connected
       // Damage from a proc (extra hit, bomb, bolt, tornado) is never wasted: if the attack just killed its
@@ -624,7 +659,9 @@ export const itemAttacksMethods = {
       if (proc.thunderstruck && foe) this.markThunder(hero, proc.thunderstruck.damagePerExtra ? { ...proc.thunderstruck, damageMultiplier: proc.thunderstruck.damageMultiplier + proc.thunderstruck.damagePerExtra * extra } : proc.thunderstruck, events); // +350% per extra copy
       if (proc.moonlight && foe) this.moonCrescent(hero, foe, proc.copies || 1, events, proc.hitMultiplier);
       if (proc.tornado && foe) this.spawnTornado(hero, proc.tornado.damagePerExtraPercent ? { ...proc.tornado, damageMultiplier: proc.tornado.damageMultiplier * (1 + (proc.tornado.damagePerExtraPercent * extra) / 100) } : proc.tornado, foe, events);
-      for (const spec of proc.apply || []) {
+      // `applyOne` (Catalyst Vial): ONE random status from `apply` instead of all of them.
+      const specs = proc.applyOne && (proc.apply || []).length ? [proc.apply[Math.floor(this.rng() * proc.apply.length)]] : proc.apply || [];
+      for (const spec of specs) {
         // scalesWithCopies: the status gets stronger with every copy of the item held; `damagePerExtraPercent`:
         // +that % per extra copy (Ember Charm's burn +10% per extra charm).
         let real = spec.scalesWithCopies ? { ...spec, damageMultiplier: spec.damageMultiplier * (proc.copies || 1) } : spec;

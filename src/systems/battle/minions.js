@@ -78,6 +78,9 @@ export const minionsMethods = {
       this.bookFightStart(hero); // Quick Draw page
       hero.wardTimer = 0;
       this.wardShield(hero, events); // Warding Charm
+      this.aegisShield(hero, events); // Spiked Aegis
+      hero.spiteTimer = hero.specials.spiteTaunt || 0; // Spite Mail: ready at the start of every fight
+      if (this.spiteTaunt(hero, events)) hero.spiteTimer = 0;
       // Fire Heart: a fire shield at the start of every floor (20% max health per copy) that slowly regenerates and burns attackers.
       if (hero.specials.fireHeart) {
         const amount = (hero.maxHp * hero.specials.fireHeart) / 100 * (1 + (hero.specials.shieldBonus || 0) / 100);

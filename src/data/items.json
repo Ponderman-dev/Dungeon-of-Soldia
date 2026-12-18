@@ -836,7 +836,7 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "When a stun or freeze from this hero ends, the enemy takes 25% more damage for 3s.",
+    "description": "Every 6th attack stuns for 0.6s. When a stun or freeze from this hero ends, the enemy takes 25% more damage for 3s.",
     "effects": [
       {
         "special": "gagRune",
@@ -846,11 +846,28 @@
           "damageTakenPercent": 25,
           "perExtraMs": 1000
         }
+      },
+      {
+        "proc": "onAttack",
+        "chance": 100,
+        "every": 6,
+        "label": "Stun!",
+        "unique": true,
+        "targets": "target",
+        "apply": [
+          {
+            "status": "stun",
+            "durationMs": 600
+          }
+        ]
       }
     ],
     "dropWeight": 80,
     "needs": "cc",
-    "perStack": "+1s exposed"
+    "perStack": "+1s exposed",
+    "provides": [
+      "cc"
+    ]
   },
   "executioners_axe": {
     "name": "Executioner's Axe",
@@ -914,7 +931,7 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "Hitting a FROZEN enemy shatters it: 200% ice to it and enemies near it (the freeze ends). +24% damage to chilled enemies.",
+    "description": "15% on attack: 1 CHILL. Hitting a FROZEN enemy shatters it: 200% ice to it and enemies near it (the freeze ends). +24% damage to chilled enemies.",
     "effects": [
       {
         "special": "shatterHammer",
@@ -923,18 +940,35 @@
       {
         "special": "shatterChill",
         "percent": 24
+      },
+      {
+        "proc": "onAttack",
+        "chance": 15,
+        "label": "Chill",
+        "silent": true,
+        "unique": true,
+        "targets": "target",
+        "apply": [
+          {
+            "status": "chill",
+            "durationMs": 5000
+          }
+        ]
       }
     ],
     "dropWeight": 90,
     "needs": "freeze",
-    "perStack": "+200% shatter, +24% vs chilled"
+    "perStack": "+200% shatter, +24% vs chilled",
+    "provides": [
+      "freeze"
+    ]
   },
   "blood_chalice": {
     "name": "Blood Chalice",
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "+28% damage to bleeding enemies. Killing one heals 3%.",
+    "description": "10% on attack: Bleed. +28% damage to bleeding enemies. Killing one heals 3%.",
     "effects": [
       {
         "special": "bloodChalice",
@@ -944,18 +978,35 @@
       {
         "special": "chaliceHeal",
         "percent": 3
+      },
+      {
+        "proc": "onAttack",
+        "chance": 10,
+        "label": "Bleed!",
+        "unique": true,
+        "targets": "target",
+        "apply": [
+          {
+            "status": "bleed",
+            "durationMs": 4000,
+            "damageMultiplier": 0.3
+          }
+        ]
       }
     ],
     "dropWeight": 90,
     "needs": "bleed",
-    "perStack": "+14% damage, +3% heal"
+    "perStack": "+14% damage, +3% heal",
+    "provides": [
+      "bleed"
+    ]
   },
   "plague_flask": {
     "name": "Plague Flask",
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "Poison deals +28% damage. When a poisoned enemy dies, 15% of its Poison spreads to another enemy.",
+    "description": "10% on attack: Poison. Poison deals +28% damage. When a poisoned enemy dies, 15% of its Poison spreads to another enemy.",
     "effects": [
       {
         "special": "plagueFlask",
@@ -968,11 +1019,29 @@
       {
         "special": "plaguePoison",
         "percent": 28
+      },
+      {
+        "proc": "onAttack",
+        "chance": 10,
+        "label": "Poison!",
+        "unique": true,
+        "targets": "target",
+        "apply": [
+          {
+            "status": "poison",
+            "durationMs": 5000,
+            "damageMultiplier": 0.3,
+            "damageType": "poison"
+          }
+        ]
       }
     ],
     "dropWeight": 80,
     "needs": "poison",
-    "perStack": "+28% poison damage, +15% Poison, +1 enemy"
+    "perStack": "+28% poison damage, +15% Poison, +1 enemy",
+    "provides": [
+      "poison"
+    ]
   },
   "hunters_sigil": {
     "name": "Hunter's Sigil",
@@ -1031,7 +1100,7 @@
     "rarity": "legendary",
     "type": "onhit",
     "scope": "self",
-    "description": "Electric hits add 30% ice and 1 CHILL. At 2 CHILL the enemy shatters: 250% ice around it. Electric and ice count as ONE element.",
+    "description": "Every 3rd attack throws a 40% lightning spark. Electric hits add 30% ice and 1 CHILL. At 2 CHILL the enemy shatters: 250% ice around it. Electric and ice count as ONE element.",
     "effects": [
       {
         "special": "frozenThunderbolt",
@@ -1046,13 +1115,27 @@
         "special": "thunderShatterAt",
         "percent": 2,
         "unique": true
+      },
+      {
+        "proc": "onAttack",
+        "chance": 100,
+        "every": 3,
+        "label": "Spark",
+        "silent": true,
+        "unique": true,
+        "strike": {
+          "damageMultiplier": 0.4,
+          "damageType": "electric",
+          "projectile": "lightning"
+        }
       }
     ],
     "dropWeight": 70,
     "needs": "electric",
     "provides": [
       "ice",
-      "cc"
+      "cc",
+      "electric"
     ],
     "perStack": "+30% ice hit, +150% shatter",
     "fuses": [
@@ -1086,7 +1169,7 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "Shields on this hero are 10% bigger; melee attackers take 60% back while shielded. The enemy that breaks its shield takes 200% damage and is stunned 1s.",
+    "description": "Shield of 15% max health at the start of every fight. Shields on this hero are 10% bigger; melee attackers take 60% back while shielded. The enemy that breaks its shield takes 200% damage and is stunned 1s.",
     "effects": [
       {
         "special": "shieldThorns",
@@ -1104,11 +1187,19 @@
           "status": "stun",
           "durationMs": 1000
         }
+      },
+      {
+        "special": "aegisShield",
+        "percent": 15,
+        "unique": true
       }
     ],
     "dropWeight": 80,
     "needs": "shield",
-    "perStack": "+60% reflected, +10% shields, +100% burst damage"
+    "perStack": "+60% reflected, +10% shields, +100% burst damage",
+    "provides": [
+      "shield"
+    ]
   },
   "provokers_horn": {
     "name": "Provoker's Horn",
@@ -1147,7 +1238,7 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "While this hero is taunting: +30 defense, +30 resist, and every hit taken heals 1% max health.",
+    "description": "Start of every fight and every 15s: taunts nearby enemies for 3s. While this hero is taunting: +30 defense, +30 resist, and every hit taken heals 1% max health.",
     "effects": [
       {
         "special": "spiteMail",
@@ -1160,11 +1251,21 @@
       {
         "special": "spiteHeal",
         "percent": 1
+      },
+      {
+        "special": "spiteTaunt",
+        "percent": 15000,
+        "unique": true,
+        "durationMs": 3000,
+        "radius": 160
       }
     ],
     "dropWeight": 80,
     "needs": "taunt",
-    "perStack": "+30 defense, +30 resist, +1% heal"
+    "perStack": "+30 defense, +30 resist, +1% heal",
+    "provides": [
+      "taunt"
+    ]
   },
   "martyrs_shield": {
     "name": "Martyr's Shield",
@@ -1223,7 +1324,7 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "Healing on this hero is stored; at 7% of max health it bursts out as a green fireball (500%).",
+    "description": "Regenerates 0.5% max health per second. Healing on this hero is stored; at 7% of max health it bursts out as a green fireball (500%).",
     "effects": [
       {
         "special": "soulEnergy",
@@ -1237,6 +1338,11 @@
       {
         "special": "soulFill",
         "percent": 7,
+        "unique": true
+      },
+      {
+        "special": "regen",
+        "percent": 0.5,
         "unique": true
       }
     ],
@@ -1682,7 +1788,7 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "This hero's BURN, POISON and BLEED: +30% damage, ticks can CRIT, crits +25%.",
+    "description": "10% on attack: a random Burn, Poison or Bleed. This hero's BURN, POISON and BLEED: +30% damage, ticks can CRIT, crits +25%.",
     "effects": [
       {
         "special": "dotCrit",
@@ -1691,11 +1797,43 @@
       {
         "special": "dotDamage",
         "percent": 30
+      },
+      {
+        "proc": "onAttack",
+        "chance": 10,
+        "label": "Catalyst!",
+        "unique": true,
+        "targets": "target",
+        "applyOne": true,
+        "apply": [
+          {
+            "status": "burn",
+            "durationMs": 3000,
+            "damageMultiplier": 0.2,
+            "damageType": "fire"
+          },
+          {
+            "status": "poison",
+            "durationMs": 5000,
+            "damageMultiplier": 0.3,
+            "damageType": "poison"
+          },
+          {
+            "status": "bleed",
+            "durationMs": 4000,
+            "damageMultiplier": 0.3
+          }
+        ]
       }
     ],
     "dropWeight": 90,
     "perStack": "+30% DoT damage, +25% tick crit damage",
     "needs": [
+      "burn",
+      "poison",
+      "bleed"
+    ],
+    "provides": [
       "burn",
       "poison",
       "bleed"
@@ -1882,7 +2020,7 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "Fire hits and BURNS also deal 40% as dark. Burning enemies attack 8% slower. Fire and dark count as ONE element.",
+    "description": "20% on attack: Burn 3s. Fire hits and BURNS also deal 40% as dark. Burning enemies attack 8% slower. Fire and dark count as ONE element.",
     "effects": [
       {
         "special": "ghastly",
@@ -1892,12 +2030,28 @@
         "special": "ghastlySlow",
         "percent": 8,
         "perExtra": 2
+      },
+      {
+        "proc": "onAttack",
+        "chance": 20,
+        "label": "Burn!",
+        "unique": true,
+        "targets": "target",
+        "apply": [
+          {
+            "status": "burn",
+            "durationMs": 3000,
+            "damageMultiplier": 0.2,
+            "damageType": "fire"
+          }
+        ]
       }
     ],
     "dropWeight": 90,
     "needs": "fire",
     "provides": [
-      "dark"
+      "dark",
+      "burn"
     ],
     "perStack": "+40% dark, +2% slow",
     "fuses": [
@@ -1910,7 +2064,7 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "Fills with this hero's dark damage. When full: a BLACK HOLE opens on the biggest enemy group, pulls enemies in for 2s, then bursts for 500% dark.",
+    "description": "Attacks add 25% dark. Fills with this hero's dark damage. When full: a BLACK HOLE opens on the biggest enemy group, pulls enemies in for 2s, then bursts for 500% dark.",
     "effects": [
       {
         "special": "eclipse",
@@ -1941,6 +2095,18 @@
         "special": "eclipsePullPx",
         "percent": 150,
         "unique": true
+      },
+      {
+        "proc": "onAttack",
+        "chance": 100,
+        "label": "Dark hit",
+        "silent": true,
+        "unique": true,
+        "mergeCopies": true,
+        "strike": {
+          "damageMultiplier": 0.25,
+          "damageType": "dark"
+        }
       }
     ],
     "needs": "dark",
@@ -2624,7 +2790,7 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "No MIXING penalty, +18% element damage per element you have. Your element damage fills it: when full, one ball per element hits 3 enemies (220% + its status).",
+    "description": "Attacks add 28% fire. No MIXING penalty, +18% element damage per element you have. Your element damage fills it: when full, one ball per element hits 3 enemies (220% + its status).",
     "effects": [
       {
         "special": "euclid",
@@ -2645,17 +2811,38 @@
         "special": "euclidBallTargets",
         "percent": 3,
         "unique": true
+      },
+      {
+        "proc": "onAttack",
+        "chance": 100,
+        "label": "Fire hit",
+        "silent": true,
+        "unique": true,
+        "mergeCopies": true,
+        "strike": {
+          "damageMultiplier": 0.28,
+          "damageType": "fire"
+        }
       }
     ],
     "dropWeight": 90,
-    "perStack": "+8% per element, +110% ball damage"
+    "perStack": "+8% per element, +110% ball damage",
+    "provides": [
+      "fire"
+    ],
+    "needs": [
+      "fire",
+      "ice",
+      "electric",
+      "dark"
+    ]
   },
   "frozen_demon_head": {
     "name": "Frozen Demon Head",
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "+50% ice damage. Ice fills it: Ice Spikes hit the strongest for 700% and FREEZE 5s. Other elements turn to ice.",
+    "description": "+50% ice damage. Attacks add 25% ice. Ice fills it: Ice Spikes hit the strongest for 700% and FREEZE 5s. Other elements turn to ice.",
     "effects": [
       {
         "damageBonus": "ice",
@@ -2680,6 +2867,18 @@
         "special": "demonHeadItem",
         "percent": 50,
         "unique": true
+      },
+      {
+        "proc": "onAttack",
+        "chance": 100,
+        "label": "Ice hit",
+        "silent": true,
+        "unique": true,
+        "mergeCopies": true,
+        "strike": {
+          "damageMultiplier": 0.25,
+          "damageType": "ice"
+        }
       }
     ],
     "dropWeight": 90,
@@ -2796,7 +2995,7 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "+35% fire and ice damage. Your Chill also Burns, your Burn also Chills. A freeze you cause bursts instead: 400% fire + ice and Armor Break. Fire and ice count as ONE element.",
+    "description": "+35% fire and ice damage. 25% on attack: 1 CHILL. Your Chill also Burns, your Burn also Chills. A freeze you cause bursts instead: 400% fire + ice and Armor Break. Fire and ice count as ONE element.",
     "effects": [
       {
         "damageBonus": "fire",
@@ -2812,6 +3011,20 @@
         "special": "frostfire",
         "percent": 400,
         "perExtra": 200
+      },
+      {
+        "proc": "onAttack",
+        "chance": 25,
+        "label": "Chill",
+        "silent": true,
+        "unique": true,
+        "targets": "target",
+        "apply": [
+          {
+            "status": "chill",
+            "durationMs": 5000
+          }
+        ]
       }
     ],
     "dropWeight": 70,
@@ -2823,14 +3036,18 @@
       "fire",
       "ice"
     ],
-    "perStack": "+20% fire and ice, +200% burst"
+    "perStack": "+20% fire and ice, +200% burst",
+    "needs": [
+      "fire",
+      "ice"
+    ]
   },
   "storm_furnace": {
     "name": "Storm Furnace",
     "rarity": "legendary",
     "type": "onhit",
     "scope": "self",
-    "description": "Electric hits add 30% fire and Burn. When a burning enemy dies, its burn jumps to the 2 nearest enemies. Fire and electric count as ONE element.",
+    "description": "Every 3rd attack throws a 40% lightning spark. Electric hits add 30% fire and Burn. When a burning enemy dies, its burn jumps to the 2 nearest enemies. Fire and electric count as ONE element.",
     "effects": [
       {
         "special": "stormFurnace",
@@ -2841,12 +3058,26 @@
         "special": "stormFurnaceJumps",
         "percent": 2,
         "perExtra": 1
+      },
+      {
+        "proc": "onAttack",
+        "chance": 100,
+        "every": 3,
+        "label": "Spark",
+        "silent": true,
+        "unique": true,
+        "strike": {
+          "damageMultiplier": 0.4,
+          "damageType": "electric",
+          "projectile": "lightning"
+        }
       }
     ],
     "dropWeight": 70,
     "needs": "electric",
     "provides": [
-      "fire"
+      "fire",
+      "electric"
     ],
     "fuses": [
       "electric",
@@ -2859,7 +3090,7 @@
     "rarity": "legendary",
     "type": "onhit",
     "scope": "self",
-    "description": "Ice hits add 50% dark. Chilled and frozen enemies take +35% damage from everything. An enemy that dies chilled or frozen leaves a cold patch that chills and deals 60% dark every second. Ice and dark count as ONE element.",
+    "description": "25% on attack: 1 CHILL. Ice hits add 50% dark. Chilled and frozen enemies take +35% damage from everything. An enemy that dies chilled or frozen leaves a cold patch that chills and deals 60% dark every second. Ice and dark count as ONE element.",
     "effects": [
       {
         "special": "graveFrost",
@@ -2870,6 +3101,20 @@
         "special": "graveFrostTaken",
         "percent": 35,
         "perExtra": 10
+      },
+      {
+        "proc": "onAttack",
+        "chance": 25,
+        "label": "Chill",
+        "silent": true,
+        "unique": true,
+        "targets": "target",
+        "apply": [
+          {
+            "status": "chill",
+            "durationMs": 5000
+          }
+        ]
       }
     ],
     "dropWeight": 70,
@@ -2889,7 +3134,7 @@
     "rarity": "legendary",
     "type": "onhit",
     "scope": "self",
-    "description": "Every 4th electric or dark hit sends black lightning through 4 enemies: 150% dark each and Weaken. Electric and dark count as ONE element.",
+    "description": "Every 4th electric or dark hit sends black lightning through 4 enemies: 150% dark each and Weaken. Other attacks count as half a hit. Electric and dark count as ONE element.",
     "effects": [
       {
         "special": "chainOfNight",
@@ -2905,6 +3150,11 @@
         "special": "chainOfNightTargets",
         "percent": 4,
         "perExtra": 1
+      },
+      {
+        "special": "chainOfNightPlain",
+        "percent": 50,
+        "unique": true
       }
     ],
     "dropWeight": 70,
@@ -2916,7 +3166,11 @@
       "electric",
       "dark"
     ],
-    "perStack": "+75% chain damage, +1 enemy"
+    "perStack": "+75% chain damage, +1 enemy",
+    "needs": [
+      "electric",
+      "dark"
+    ]
   },
   "turncoat_charm": {
     "name": "Turncoat Charm",

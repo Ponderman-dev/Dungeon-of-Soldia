@@ -232,8 +232,9 @@ const per = r('combat.json').elementMix.penaltyPerExtraPercent;
   const shots = ev2.filter((x) => x.type === 'projectile' && String(x.kind).startsWith('comet_'));
   ok('...each comet ricochets: it flies from the hero to one enemy, then from that enemy to the next', shots.some((x) => x.from === k) && shots.some((x) => x.from !== k && es.includes(x.from)) && shots.every((x) => x.ms > 0), shots.map((x) => x.kind + ':' + (x.from === k ? 'hero' : 'foe')).join());
   ok('...each ball hits several enemies (the other goblin too) with its element and status', lost(es[1]) > before && types.has('fire') && types.has('ice') && es[1].statuses.some((x) => x.type === 'burn') && es[1].statuses.some((x) => x.type === 'chill'), `${[...types]}`);
-  const { s: s2, e: e2, k: k2 } = mk(); give(s2, k2, 'euclid_of_elements'); for (let i = 0; i < 50; i++) s2.landAttack(k2, e2, []);
-  ok('...a hero with no element damage never fills it', !k2.prismStore); }
+  const { s: s2, e: e2, k: k2 } = mk(); give(s2, k2, 'euclid_of_elements'); const ev3 = []; for (let i = 0; i < 50; i++) s2.landAttack(k2, e2, ev3);
+  const p3 = ev3.find((x) => x.label === 'Elemental barrage!');
+  ok('...a hero with no element still fills it with Euclid\'s own fire hit (session 75): a fire barrage', p3 && p3.elements.join() === 'fire', `${p3 && p3.elements}`); }
 // Cinder Cloak (BURNING SKIN): + resist, melee attackers burn.
 { const { s, e, k } = mk(); const r0 = k.stats.resist; give(s, k, 'cinder_cloak'); e.damageType = 'melee'; s.strike(e, k, [], {});
   ok('Cinder Cloak: +' + itemDefs.cinder_cloak.effects[0].flat + ' resist, a melee attacker is Burned', k.stats.resist - r0 === itemDefs.cinder_cloak.effects[0].flat && e.statuses.some((x) => x.type === 'burn'));

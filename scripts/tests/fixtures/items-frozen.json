@@ -833,11 +833,28 @@
           "damageTakenPercent": 25,
           "perExtraMs": 1000
         }
+      },
+      {
+        "proc": "onAttack",
+        "chance": 100,
+        "every": 6,
+        "label": "Stun!",
+        "unique": true,
+        "targets": "target",
+        "apply": [
+          {
+            "status": "stun",
+            "durationMs": 600
+          }
+        ]
       }
     ],
     "dropWeight": 80,
     "needs": "cc",
-    "perStack": "+1s exposed"
+    "perStack": "+1s exposed",
+    "provides": [
+      "cc"
+    ]
   },
   "executioners_axe": {
     "name": "Executioner's Axe",
@@ -897,11 +914,28 @@
       {
         "special": "shatterChill",
         "percent": 14
+      },
+      {
+        "proc": "onAttack",
+        "chance": 15,
+        "label": "Chill",
+        "silent": true,
+        "unique": true,
+        "targets": "target",
+        "apply": [
+          {
+            "status": "chill",
+            "durationMs": 5000
+          }
+        ]
       }
     ],
     "dropWeight": 90,
     "needs": "freeze",
-    "perStack": "+85% / +14%"
+    "perStack": "+85% / +14%",
+    "provides": [
+      "freeze"
+    ]
   },
   "blood_chalice": {
     "name": "Blood Chalice",
@@ -918,11 +952,28 @@
       {
         "special": "chaliceHeal",
         "percent": 3
+      },
+      {
+        "proc": "onAttack",
+        "chance": 10,
+        "label": "Bleed!",
+        "unique": true,
+        "targets": "target",
+        "apply": [
+          {
+            "status": "bleed",
+            "durationMs": 4000,
+            "damageMultiplier": 0.3
+          }
+        ]
       }
     ],
     "dropWeight": 90,
     "needs": "bleed",
-    "perStack": "+14% damage, +3% heal"
+    "perStack": "+14% damage, +3% heal",
+    "provides": [
+      "bleed"
+    ]
   },
   "plague_flask": {
     "name": "Plague Flask",
@@ -942,11 +993,29 @@
       {
         "special": "plaguePoison",
         "percent": 28
+      },
+      {
+        "proc": "onAttack",
+        "chance": 10,
+        "label": "Poison!",
+        "unique": true,
+        "targets": "target",
+        "apply": [
+          {
+            "status": "poison",
+            "durationMs": 5000,
+            "damageMultiplier": 0.3,
+            "damageType": "poison"
+          }
+        ]
       }
     ],
     "dropWeight": 80,
     "needs": "poison",
-    "perStack": "+28% poison damage, +15% Poison, +1 enemy"
+    "perStack": "+28% poison damage, +15% Poison, +1 enemy",
+    "provides": [
+      "poison"
+    ]
   },
   "exploiters_lens": {
     "name": "Exploiter's Lens",
@@ -1034,13 +1103,27 @@
         "special": "thunderShatterAt",
         "percent": 3,
         "unique": true
+      },
+      {
+        "proc": "onAttack",
+        "chance": 100,
+        "every": 3,
+        "label": "Spark",
+        "silent": true,
+        "unique": true,
+        "strike": {
+          "damageMultiplier": 0.4,
+          "damageType": "electric",
+          "projectile": "lightning"
+        }
       }
     ],
     "dropWeight": 70,
     "needs": "electric",
     "provides": [
       "ice",
-      "cc"
+      "cc",
+      "electric"
     ],
     "perStack": "+30% ice hit, +150% shatter"
   },
@@ -1089,11 +1172,19 @@
       {
         "special": "shieldThorns",
         "percent": 40
+      },
+      {
+        "special": "aegisShield",
+        "percent": 15,
+        "unique": true
       }
     ],
     "dropWeight": 80,
     "needs": "shield",
-    "perStack": "+40% reflected while shielded"
+    "perStack": "+40% reflected while shielded",
+    "provides": [
+      "shield"
+    ]
   },
   "provokers_horn": {
     "name": "Provoker's Horn",
@@ -1141,11 +1232,21 @@
       {
         "special": "spiteReflect",
         "percent": 25
+      },
+      {
+        "special": "spiteTaunt",
+        "percent": 15000,
+        "unique": true,
+        "durationMs": 3000,
+        "radius": 160
       }
     ],
     "dropWeight": 80,
     "needs": "taunt",
-    "perStack": "+30 defense, +25% reflect"
+    "perStack": "+30 defense, +25% reflect",
+    "provides": [
+      "taunt"
+    ]
   },
   "martyrs_shield": {
     "name": "Martyr's Shield",
@@ -1213,6 +1314,11 @@
       {
         "special": "soulDamage",
         "percent": 350,
+        "unique": true
+      },
+      {
+        "special": "regen",
+        "percent": 0.5,
         "unique": true
       }
     ],
@@ -1653,11 +1759,43 @@
       {
         "special": "dotCrit",
         "percent": 25
+      },
+      {
+        "proc": "onAttack",
+        "chance": 10,
+        "label": "Catalyst!",
+        "unique": true,
+        "targets": "target",
+        "applyOne": true,
+        "apply": [
+          {
+            "status": "burn",
+            "durationMs": 3000,
+            "damageMultiplier": 0.2,
+            "damageType": "fire"
+          },
+          {
+            "status": "poison",
+            "durationMs": 5000,
+            "damageMultiplier": 0.3,
+            "damageType": "poison"
+          },
+          {
+            "status": "bleed",
+            "durationMs": 4000,
+            "damageMultiplier": 0.3
+          }
+        ]
       }
     ],
     "dropWeight": 90,
     "perStack": "+25% tick crit damage",
     "needs": [
+      "burn",
+      "poison",
+      "bleed"
+    ],
+    "provides": [
       "burn",
       "poison",
       "bleed"
@@ -1848,12 +1986,28 @@
         "special": "ghastlySlow",
         "percent": 5,
         "perExtra": 2
+      },
+      {
+        "proc": "onAttack",
+        "chance": 20,
+        "label": "Burn!",
+        "unique": true,
+        "targets": "target",
+        "apply": [
+          {
+            "status": "burn",
+            "durationMs": 3000,
+            "damageMultiplier": 0.2,
+            "damageType": "fire"
+          }
+        ]
       }
     ],
     "dropWeight": 90,
     "needs": "fire",
     "provides": [
-      "dark"
+      "dark",
+      "burn"
     ],
     "perStack": "+28% dark, +2% slow"
   },
@@ -1893,6 +2047,18 @@
         "special": "eclipsePullPx",
         "percent": 60,
         "unique": true
+      },
+      {
+        "proc": "onAttack",
+        "chance": 100,
+        "label": "Dark hit",
+        "silent": true,
+        "unique": true,
+        "mergeCopies": true,
+        "strike": {
+          "damageMultiplier": 0.25,
+          "damageType": "dark"
+        }
       }
     ],
     "needs": "dark",
@@ -2503,10 +2669,31 @@
         "special": "euclidBallTargets",
         "percent": 3,
         "unique": true
+      },
+      {
+        "proc": "onAttack",
+        "chance": 100,
+        "label": "Fire hit",
+        "silent": true,
+        "unique": true,
+        "mergeCopies": true,
+        "strike": {
+          "damageMultiplier": 0.28,
+          "damageType": "fire"
+        }
       }
     ],
     "dropWeight": 90,
-    "perStack": "+8% per element, +110% ball damage"
+    "perStack": "+8% per element, +110% ball damage",
+    "provides": [
+      "fire"
+    ],
+    "needs": [
+      "fire",
+      "ice",
+      "electric",
+      "dark"
+    ]
   },
   "frozen_demon_head": {
     "name": "Frozen Demon Head",
@@ -2533,6 +2720,18 @@
         "special": "demonHeadFill",
         "percent": 800,
         "unique": true
+      },
+      {
+        "proc": "onAttack",
+        "chance": 100,
+        "label": "Ice hit",
+        "silent": true,
+        "unique": true,
+        "mergeCopies": true,
+        "strike": {
+          "damageMultiplier": 0.25,
+          "damageType": "ice"
+        }
       }
     ],
     "dropWeight": 90,
@@ -2661,6 +2860,20 @@
         "special": "frostfire",
         "percent": 400,
         "perExtra": 200
+      },
+      {
+        "proc": "onAttack",
+        "chance": 25,
+        "label": "Chill",
+        "silent": true,
+        "unique": true,
+        "targets": "target",
+        "apply": [
+          {
+            "status": "chill",
+            "durationMs": 5000
+          }
+        ]
       }
     ],
     "dropWeight": 70,
@@ -2672,7 +2885,11 @@
       "fire",
       "ice"
     ],
-    "perStack": "+20% fire and ice, +200% burst"
+    "perStack": "+20% fire and ice, +200% burst",
+    "needs": [
+      "fire",
+      "ice"
+    ]
   },
   "storm_furnace": {
     "name": "Storm Furnace",
@@ -2690,12 +2907,26 @@
         "special": "stormFurnaceJumps",
         "percent": 2,
         "perExtra": 1
+      },
+      {
+        "proc": "onAttack",
+        "chance": 100,
+        "every": 3,
+        "label": "Spark",
+        "silent": true,
+        "unique": true,
+        "strike": {
+          "damageMultiplier": 0.4,
+          "damageType": "electric",
+          "projectile": "lightning"
+        }
       }
     ],
     "dropWeight": 70,
     "needs": "electric",
     "provides": [
-      "fire"
+      "fire",
+      "electric"
     ],
     "fuses": [
       "electric",
@@ -2719,6 +2950,20 @@
         "special": "graveFrostTaken",
         "percent": 35,
         "perExtra": 10
+      },
+      {
+        "proc": "onAttack",
+        "chance": 25,
+        "label": "Chill",
+        "silent": true,
+        "unique": true,
+        "targets": "target",
+        "apply": [
+          {
+            "status": "chill",
+            "durationMs": 5000
+          }
+        ]
       }
     ],
     "dropWeight": 70,
@@ -2754,6 +2999,11 @@
         "special": "chainOfNightTargets",
         "percent": 4,
         "perExtra": 1
+      },
+      {
+        "special": "chainOfNightPlain",
+        "percent": 50,
+        "unique": true
       }
     ],
     "dropWeight": 70,
@@ -2765,7 +3015,11 @@
       "electric",
       "dark"
     ],
-    "perStack": "+75% chain damage, +1 enemy"
+    "perStack": "+75% chain damage, +1 enemy",
+    "needs": [
+      "electric",
+      "dark"
+    ]
   },
   "turncoat_charm": {
     "name": "Turncoat Charm",

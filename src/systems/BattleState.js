@@ -477,6 +477,7 @@ export default class BattleState {
       this.tickGrace(hero, dt, events);
       this.tickLute(hero, dt, events);
       this.tickWard(hero, dt, events);
+      this.tickSpite(hero, dt, events); // Spite Mail's taunt pulse
       this.tickSpawner(hero, dt, events);
       for (const slot of hero.skills) slot.cooldownLeft = Math.max(0, slot.cooldownLeft - dt);
       this.tickCasting(hero, dt, events);
@@ -727,7 +728,8 @@ export default class BattleState {
     events.push({ type: 'attack', attacker, target, result, skill: opts.skill, damageType: opts.damageType || attacker.damageType, basic: !!opts.basic, ghastly: !!opts.ghastly, noImpact: !!opts.noImpact }); // noImpact: the scene draws its own look (Thunderstruck)
     if (dealt) this.breakEffects(target, dealt.broken, events, attacker);
     if (!result.dodged) this.afterItemHit(attacker, target, opts, events);
-    if (!result.dodged && !opts.blackHole && (opts.damageType || attacker.hitType || attacker.damageType) === 'dark') this.storeDark(attacker, result.amount - (result.absorbed || 0), events);
+    // Eclipse Idol: the holder's dark damage (the hit's own, or its dark riders: Eclipse's own dark rider, Shadow Charm) fills it.
+    if (!result.dodged && !opts.blackHole) this.storeDark(attacker, (opts.damageType || attacker.hitType || attacker.damageType) === 'dark' ? result.amount - (result.absorbed || 0) : ((result.riders || []).filter((rd) => rd.damageType === 'dark').reduce((t, rd) => t + rd.amount, 0)), events);
     // Frozen Demon Head: the holder's ice damage (the hit's own or its ice riders) fills the Head (not the spikes).
     if (!result.dodged && !opts.spikes) this.storeIce(attacker, (opts.damageType || attacker.hitType || attacker.damageType) === 'ice' ? result.amount - (result.absorbed || 0) : ((result.riders || []).filter((rd) => rd.damageType === 'ice').reduce((t, rd) => t + rd.amount, 0)), events);
     if (!result.dodged && !opts.item) this.euclid(attacker, target, opts, events, result.amount - (result.absorbed || 0)); // Euclid of Elements: 2+ element hits fill the prism

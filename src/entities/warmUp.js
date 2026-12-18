@@ -81,7 +81,25 @@ export function warmUpSteps(scene) {
   }))));
   // Text: the font's letters in every text size, drawn once.
   steps.push(() => { for (const size of ['small', 'normal', 'big']) uiText(scene, -400, -400, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 +-%/>.,:!?()', size).destroy(); });
+  // The graphics card's drawing programs (shaders), one per texture count (below).
+  const r = scene.game.renderer;
+  for (let n = 1; n <= ((r && r.maxTextures) || 0); n++) steps.push(() => warmShader(scene.game, n));
   return steps;
+}
+
+// SHADERS (session 75, user: 'STUPIDLY FPS DROPS after the reward screen'): Phaser draws up to maxTextures (16 on
+// most phones) different pictures in one go, and it builds a separate shader for each NUMBER of pictures (1 to 16)
+// the first time that number comes up. On the walk through the door two floors are on screen at once, so new high
+// numbers (13, 14, 15) came up there, and the game stopped to build a shader (very slow on a phone). Building all of
+// them now, behind the loading bar, means none is built in play. (Phaser 4.2 internals: BatchHandlerQuad; skipped
+// safely if they change.)
+export function warmShader(game, n) {
+  try {
+    const node = game.renderer && game.renderer.renderNodes && game.renderer.renderNodes.getNode('BatchHandlerQuad');
+    if (!node || !node.programManager || typeof node.finalizeTextureCount !== 'function') return;
+    node.finalizeTextureCount(n);
+    node.programManager.getCurrentProgramSuite();
+  } catch (e) { /* a warm-up must never stop the game */ }
 }
 
 // Every picture made so far, drawn ONE time under the loading cover: the graphics card gets each picture now, not on

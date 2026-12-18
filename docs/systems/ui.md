@@ -221,6 +221,14 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   no text over the banner art; name + role under the card; YOUR RECORDS and LOOKS are SECTIONS (window + DUSK title
   strip, salmon title) with cells divided by thin lines. showArmoury (bigger try-on page) is unused for now.
 
+- Session 75 SHADER WARM-UP (user: 'STUPIDLY FPS DROPS after the reward screen finishes'): Phaser 4 draws up to
+  `renderer.maxTextures` (16) pictures per batch and builds ONE SHADER PER PICTURE COUNT (1..16) the first time that count
+  comes up (`BatchHandlerQuad.finalizeTextureCount`). The door walk + floor slide (two floors on screen) hit new high
+  counts (13, 14, 15) on floors 1-3, each a shader build mid-walk (~90 ms GPU stall headless at 4x; far worse on a phone).
+  Now `warmShader(game, n)` (warmUp.js, one loading step per count) builds them all behind the LOADING bar: 0 shader
+  builds in play (measured over 5 floors). Check: count `gl.linkProgram` calls / `renderer.shaderProgramFactory.programs`
+  keys during a run (scratch probe: hook `game.step`, CPU throttle 4x, auto-pick rewards).
+
 ## Page open smoothness (session 58)
 - `pageEnter` starts the slide only after the page has been DRAWN TWICE (like RewardScene): building a page = one long
   frame on a phone; before, the slide jumped (Heroes: 794 of 844 px in one frame). Now 5-7 even steps (4x slow CPU).

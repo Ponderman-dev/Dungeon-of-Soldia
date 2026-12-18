@@ -21,12 +21,16 @@ guide character). Teaches battle controls, rewards, run rules, camp and squad.
   (SquadScene saves its copy later). Never on demo pages (`VITE_DEMO`).
 - **SPOTLIGHT (user: 'highlight and show the drag; a skill tip should highlight that skill'):** each screen's
   `pointAt(kind)` returns a target `{ holes, arrow, tap, drag: { from, to } }`. The shade is cut around the holes
-  (`shadeBands`, plain rects, works on any renderer) with a pulsing gold frame; a white TOUCH DOT shows the move: it
+  (`shadeBands`, plain rects, works on any renderer) with a pulsing gold frame; a TOUCH HAND shows the move: it
   taps (`tap`: press + ripple ring) or drags (`drag`: presses the hero, slides along gold dashes onto the nearest enemy,
   lets go with a ripple), looping (`TutorialScene.update`). The window goes where it covers no target (`boxSpot`).
   Look numbers: `rules.highlight`. Targets: camp EXPEDITION (tap), squad tile grid + BEGIN DESCENT (tap), the enemy
   nearest the middle (tap), the READY skill button (tap), hero -> enemy (drag), a clear floor spot (tap), the 3
-  reward cards, the hero rows that can take the item. Plain shapes only (no hand sprite: art needs the user's pick).
+  reward cards, the hero rows that can take the item.
+- **THE HAND (user picked A: White glove, from 3 options + the old white dot on the review page):** a pixel map in
+  `tutorial.json rules.hand` (rows, colours, `tip` = the fingertip pixel that sits on the target), made into the
+  texture `tutHand` at 2 screen px per art px. It comes in from below-right (`highlight.comePx`), presses 2 px down,
+  a white ring ripples out. The other options were deleted after the pick.
 - **Hooks:** camp `BaseScene.campTips` (create / arrive); squad `SquadScene.squadTips` (create / arrive); battle
   `src/scenes/battle/tutorialHooks.js` (mixed into BattleScene): `startFighting` -> fightStart + `tutorialWatch`
   (arms the skill tip), `update` -> `tutorialTick` (first ready skill), `roomMethods.startRoom` -> roomStart,

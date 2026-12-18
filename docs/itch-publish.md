@@ -34,7 +34,8 @@ On itch.io: your profile menu -> **Upload new project**.
    old one), keep "played in the browser" ticked, Save.
 4. Optional: post a devlog (itch.io Devlog tab). Drafts live in `docs/devlog/` (one file per update).
 
-## What playtesters will see (current build, 0.2.5)
+## What playtesters will see (current build, 0.2.6)
+- 0.2.6: the tutorial's touch dot is now a pixel WHITE GLOVE (tapping and dragging).
 - 0.2.5: HOW TO PLAY tutorial on a new player's first run (camp, squad, floors 1-5; floor 4 is a Treasure Room):
   14 tips that spotlight what they explain and show the tap / drag with a touch dot, SKIP TUTORIAL on every tip.
 - 0.2.4: speed pass (fights, menus, loading makes more pictures up front), smaller music, pop-up words made

@@ -64,3 +64,8 @@ ok('tip numbers count from 1', tipNumber(data, data.steps[0].id).n === 1 && tipN
 { const y = boxSpot(844, 230, [{ x: 0, y: 200, w: 60, h: 80 }, { x: 0, y: 650, w: 60, h: 60 }], 120);
   ok('the tip window finds a spot that covers no target', y + 230 <= 650 && y >= 280, `y ${y}`);
   ok('...near where it would like to be when free', boxSpot(844, 230, [], 120) === 120); }
+
+// The touch hand (the user's pick, the white glove): a clean pixel map with its fingertip on a drawn pixel.
+{ const H = data.rules.hand, w = H.rows[0].length;
+  ok('the hand map has even rows and a colour for every letter', H.rows.every((r) => r.length === w && [...r].every((c) => c === '.' || H.colors[c])));
+  ok('the hand\'s fingertip pixel is inside the map and drawn', H.tip[0] < w && H.tip[1] < H.rows.length && H.rows[H.tip[1]][H.tip[0]] !== '.'); }

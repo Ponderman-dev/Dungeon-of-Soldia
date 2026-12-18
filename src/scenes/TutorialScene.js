@@ -10,7 +10,7 @@ import * as sfx from '../audio/sfx.js';
 // showTips() below: one tip window (title, text, 'TIP n / all', GOT IT + SKIP TUTORIAL) over a dark shade. When the
 // tip is about something on the screen it is SPOTLIGHTED (user: 'if u show the tutorial about skill u should
 // highlight that skill'): the shade has a hole there with a pulsing gold frame, a bobbing arrow points at it, and a
-// touch dot SHOWS the move: it taps the spot, or (drag tips) presses the hero, slides along a dotted line onto the
+// touch HAND (the white glove, user's pick) SHOWS the move: it taps the spot, or (drag tips) presses the hero, slides along a dotted line onto the
 // enemy and lets go, on repeat. The window finds a place that covers no spotlight. The tips of one moment show one
 // after another; then the screen under it is resumed (onDone). Each tip is saved as seen when it is closed;
 // SKIP TUTORIAL ends the whole tutorial.
@@ -40,6 +40,14 @@ export default class TutorialScene extends Phaser.Scene {
     this.shadeG = this.add.graphics().setDepth(DEPTH.shade);
     this.frameG = this.add.graphics().setDepth(DEPTH.frame);
     this.handG = this.add.graphics().setDepth(DEPTH.hand);
+    // The touch HAND (tutorial.json highlight.hand, the user's pick: the white glove), made into a texture once.
+    if (!this.textures.exists('tutHand')) {
+      const rows = R.hand.rows, tex = this.textures.createCanvas('tutHand', rows[0].length, rows.length), ctx = tex.getContext();
+      rows.forEach((r, y) => [...r].forEach((c, x) => { if (c !== '.') { ctx.fillStyle = R.hand.colors[c]; ctx.fillRect(x, y, 1, 1); } }));
+      tex.refresh();
+    }
+    const [tx, ty] = R.hand.tip;
+    this.hand = this.add.image(0, 0, 'tutHand').setScale(2).setOrigin(tx / R.hand.rows[0].length, ty / R.hand.rows.length).setDepth(DEPTH.hand).setVisible(false);
     this.tweens.add({ targets: this.frameG, alpha: 0.35, duration: HL.pulseMs, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.showTip();
   }
@@ -112,19 +120,15 @@ export default class TutorialScene extends Phaser.Scene {
     }
   }
 
-  // Every frame: the touch dot shows the move (tap: appear, press, a ring ripples out; drag: press the hero, slide
-  // along the dotted line, let go on the enemy). Loops while the tip is open.
+  // Every frame: the touch HAND shows the move (tap: comes in, presses, a ring ripples out, fades; drag: presses the
+  // hero, slides along the dotted line, lets go on the enemy). Loops while the tip is open. Its fingertip is the spot.
   update() {
     const g = this.handG.clear(), T = this.target;
+    this.hand.setVisible(false);
     if (!T || this.busy || !(T.tap || T.drag)) return;
-    const t = this.time.now - this.animFrom;
-    const r0 = HL.dotR;
-    // A round pixel disc (2 px rows, like uiKit pixelDisc) in colour c at alpha a.
-    const disc = (x, y, r, c, a) => {
-      g.fillStyle(c, a);
-      for (let dy = -r; dy < r; dy += 2) { const half = Math.round(Math.sqrt(Math.max(0, r * r - (dy + 1) * (dy + 1))) / 2) * 2; g.fillRect(Math.round(x - half), Math.round(y + dy), half * 2, 2); }
-    };
-    const dot = (x, y, r, a) => { r = Math.round(r / 2) * 2; disc(x, y, r + 2, 0x000000, a * 0.8); disc(x, y, r, HL.dotColor, a * 0.9); };
+    const t = this.time.now - this.animFrom, r0 = HL.dotR, [cx, cy] = HL.comePx;
+    // press 0..1 = pushed down 2 px; a = alpha.
+    const hand = (x, y, press, a) => { if (a > 0) this.hand.setVisible(true).setAlpha(a).setPosition(Math.round(x), Math.round(y + press * 2)); };
     const ring = (x, y, r, a) => { g.fillStyle(HL.dotColor, a); for (let k = 0; k < 40; k++) { const ang = (k / 40) * Math.PI * 2; g.fillRect(Math.round((x + Math.cos(ang) * r) / 2) * 2 - 1, Math.round((y + Math.sin(ang) * r) / 2) * 2 - 1, 2, 2); } };
     const ease = (v) => 0.5 - Math.cos(Math.PI * Math.max(0, Math.min(1, v))) / 2;
     if (T.drag) {
@@ -133,17 +137,17 @@ export default class TutorialScene extends Phaser.Scene {
       const len = Math.hypot(to.x - from.x, to.y - from.y), ux = (to.x - from.x) / len, uy = (to.y - from.y) / len;
       g.fillStyle(GOLD, 0.9);
       for (let d = 0; d < len; d += HL.dash + HL.gap) for (let q = 0; q < HL.dash && d + q < len; q += 2) g.fillRect(Math.round(from.x + ux * (d + q)) - 1, Math.round(from.y + uy * (d + q)) - 1, 3, 3);
-      if (P < 300) dot(from.x, from.y, r0 + 4 * (1 - P / 300), P / 300); // comes down on the hero
-      else if (P < 450) dot(from.x, from.y, r0 - 2 * ((P - 300) / 150), 1); // presses
-      else if (P < 1500) { const v = ease((P - 450) / 1050); dot(from.x + (to.x - from.x) * v, from.y + (to.y - from.y) * v, r0 - 2, 1); } // drags
-      else if (P < 1900) { const v = (P - 1500) / 400; ring(to.x, to.y, r0 + (HL.rippleR - r0) * v, 1 - v); dot(to.x, to.y, r0 - 2 + 2 * v, 1 - v); } // lets go: ripple
+      if (P < 300) hand(from.x + cx * (1 - P / 300), from.y + cy * (1 - P / 300), 0, P / 300); // comes in onto the hero
+      else if (P < 450) hand(from.x, from.y, (P - 300) / 150, 1); // presses
+      else if (P < 1500) { const v = ease((P - 450) / 1050); hand(from.x + (to.x - from.x) * v, from.y + (to.y - from.y) * v, 1, 1); } // drags
+      else if (P < 1900) { const v = (P - 1500) / 400; ring(to.x, to.y, r0 + (HL.rippleR - r0) * v, 1 - v); hand(to.x, to.y, 1 - v, 1 - v); } // lets go: ripple
       return;
     }
     const { x, y } = T.tap, P = t % HL.tapMs;
-    if (P < 200) dot(x, y, r0 + 4 * (1 - P / 200), P / 200);
-    else if (P < 350) dot(x, y, r0 - 3 * ((P - 200) / 150), 1);
-    else if (P < 850) { const v = (P - 350) / 500; ring(x, y, r0 + (HL.rippleR - r0) * v, 1 - v); dot(x, y, r0 - 3 + 3 * v, 1 - v * 0.8); }
-    else if (P < 1050) dot(x, y, r0, 0.2 * (1 - (P - 850) / 200));
+    if (P < 250) hand(x + cx * (1 - P / 250), y + cy * (1 - P / 250), 0, P / 250);
+    else if (P < 400) hand(x, y, (P - 250) / 150, 1);
+    else if (P < 900) { const v = (P - 400) / 500; ring(x, y, r0 + (HL.rippleR - r0) * v, 1 - v); hand(x, y, 1 - v, 1); }
+    else if (P < 1100) hand(x, y, 0, 1 - (P - 900) / 200);
   }
 
   save(fn) {
@@ -172,6 +176,7 @@ export default class TutorialScene extends Phaser.Scene {
     this.busy = true;
     if (this.arrow) this.arrow.setVisible(false);
     this.handG.clear();
+    this.hand.setVisible(false);
     this.tweens.killTweensOf(this.frameG);
     this.tweens.add({ targets: [this.shadeG, this.frameG], alpha: 0, duration: 200 });
     popOut(this, this.box.list.filter((o) => !(o instanceof Phaser.GameObjects.Zone)), [], () => {

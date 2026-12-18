@@ -5,6 +5,8 @@ import { GAME_WIDTH, CHAR_SCALE, UI } from '../../config.js';
 import combatRules from '../../data/combat.json';
 import * as sfx from '../../audio/sfx.js';
 import * as itemFx from '../../systems/itemFx.js';
+import * as newFx from '../../systems/newItemFx.js';
+import { projectileFx } from '../../systems/hitFx.js';
 import { castFx, shotFx, CAST_MS, SHOT_MS } from '../../systems/skillFx.js';
 import { M, FX, DASH_BY_NAME, SKILL_FX_BY_NAME, LOOK_BY_NAME, charScale, DEPTH } from './shared.js';
 
@@ -125,6 +127,21 @@ export const motionMethods = {
       let b = this.fxPoint(to);
       const seed = (this.impactSeed = (this.impactSeed || 0) + 1);
       this.addFx(itemFx.ITEM_MS.bomb, (q, now) => { if (to.ch.active) b = this.fxPoint(to); return itemFx.bombFx(q, a, b, now, seed, itemFx.BOMB_KINDS[kind]); }, ['item', 'bomb']);
+      return;
+    }
+    // Session-74 item looks (systems/newItemFx.js, user picks on the item design review page): Chain of Night's black
+    // lightning, Storm Furnace's plasma jump, Euclid's ricocheting comets, the Dark Spirit's extra shots (the game's own
+    // dark shot). They aim at where the target is NOW; `ms` = the flight time the rules gave (comets, spirit shots).
+    if (kind === 'nightBolt' || kind === 'plasma' || kind === 'darkShot' || String(kind).startsWith('comet_')) {
+      const a = this.fxPoint(from);
+      let b = this.fxPoint(to);
+      const seed = (this.impactSeed = (this.impactSeed || 0) + 1);
+      const el = kind.startsWith('comet_') ? kind.slice(6) : null;
+      const dur = el ? ms || newFx.NEW_FX_MS.comet : kind === 'darkShot' ? ms || 450 : newFx.NEW_FX_MS[kind];
+      const fn = el ? (q, now) => newFx.cometFx(q, a, b, now, el)
+        : kind === 'darkShot' ? (q, now) => projectileFx('dark', a, { x: a.x + (b.x - a.x) * q, y: a.y + (b.y - a.y) * q }, now)
+        : kind === 'plasma' ? (q, now) => newFx.plasmaFx(q, a, b, now, seed) : (q, now) => newFx.nightBoltFx(q, a, b, now, seed);
+      this.addFx(dur, (q, now) => { if (to.ch.active) b = this.fxPoint(to); return fn(q, now); }, ['item', el ? 'comet' : kind]);
       return;
     }
     if (kind === 'lightning' || kind === 'greenfire' || kind === 'moon' || kind === 'spiritfire') {

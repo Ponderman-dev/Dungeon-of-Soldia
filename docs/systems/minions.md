@@ -24,3 +24,7 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - Spawn spot (session 67, user: minions covered their hero at the start of a floor, the redrawn ones are bigger): combat.json `minions.spawnAheadPx` 36 -> 60 (weak) and new `greaterAheadPx` 76 (greater: a full hero height in front), `spawnSidePx`, `spawnAheadRandomPx`.
 - **Session 69:** the four element collars were REMOVED (older collar notes above are history); minions keep their own `hitType`.
 - **Gravedigger's Spade shadows (session 69):** `raiseGhost()` makes a hero-side minion from a dead ENEMY's def (look fields only, id `ghost_<enemy>`, `m.ghost`, capGroup 'ghost', timed by `tickGhosts()`, reason 'timeUp'); they are not in minions.json. Drawn as a purple silhouette (effects.js).
+- **Dark Spirit (session 74, item `flame_spirit`, minions.json `dark_spirit`):** a flying ranged greater minion: resists
+  physical, weak to magic; every attack also shoots `volley` 1-2 other enemies (`spiritVolley`, projectile `darkShot`);
+  every `blessing.everyMs` it gives random heroes `darkBlessing` (extra dark on hits). Art = the WRAITH KING (user pick):
+  one 16x20 body part that only bobs (no frames).

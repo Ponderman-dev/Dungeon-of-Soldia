@@ -300,7 +300,6 @@ export const itemAttacksMethods = {
     const b = { id: this.nextUid++, holder: hero, x: centre.x, y: centre.y, left: sp.eclipsePullMs || 2000 };
     this.blackHoles.push(b);
     events.push({ type: 'proc', unit: hero, label: 'Black hole!', itemId: 'eclipse_idol', target: centre });
-    events.push({ type: 'deathBurst', unit: { uid: -b.id, x: b.x, y: b.y }, radius: R, color: '#2a0f4a', targets: [], explosive: false }); // TEMPORARY look until the user picks one
   },
 
   tickBlackHoles(dt, events) {
@@ -319,7 +318,7 @@ export const itemAttacksMethods = {
       this.blackHoles = this.blackHoles.filter((x) => x !== b);
       if (!h.alive) continue;
       const R = sp.eclipseRadius || 90;
-      events.push({ type: 'deathBurst', unit: { uid: -b.id, x: b.x, y: b.y }, radius: R, color: '#a070e8', targets: [], explosive: true }); // TEMPORARY look
+      events.push({ type: 'blackHoleBurst', unit: h, x: b.x, y: b.y, radius: R }); // the vortex (drawn while it is in blackHoles) collapses and bursts
       for (const e of this.targetableEnemies()) {
         if (this.hasPositions(e) && Math.hypot(e.x - b.x, e.y - b.y) > R) continue;
         this.strike(h, e, events, { multiplier: sp.eclipse / 100, damageType: 'dark', item: true, burst: true, blackHole: true });
@@ -339,7 +338,7 @@ export const itemAttacksMethods = {
       if (!near.length) continue;
       events.push({ type: 'proc', unit: h, label: 'Plasma jump!', itemId: 'storm_furnace', target: near[0] });
       for (const e of near) {
-        events.push({ type: 'projectile', from: victim, to: e, kind: 'fireball' }); // TEMPORARY look
+        events.push({ type: 'projectile', from: victim, to: e, kind: 'plasma' }); // crackling plasma bolts (user pick B)
         this.applyStatus(e, (this.rules.stormFurnace || {}).burn || { status: 'burn', durationMs: 3000, damageMultiplier: 0.2, damageType: 'fire' }, h, `furnace_${h.uid}`, events);
       }
     }
@@ -355,7 +354,6 @@ export const itemAttacksMethods = {
     const p = { id: this.nextUid++, holder: h, x: victim.x, y: victim.y, left: G.patchMs || 4000, clock: 0 };
     this.coldPatches.push(p);
     events.push({ type: 'proc', unit: h, label: 'Grave frost!', itemId: 'grave_frost', target: victim });
-    events.push({ type: 'deathBurst', unit: { uid: -p.id, x: p.x, y: p.y }, radius: G.patchRadius || 70, color: '#5a7fb0', targets: [], explosive: false }); // TEMPORARY look
   },
 
   tickColdPatches(dt, events) {
@@ -471,7 +469,7 @@ export const itemAttacksMethods = {
           events.push({ type: 'proc', unit: attacker, label: 'Chain of Night!', itemId: 'chain_of_night', target: first });
           let from = attacker;
           for (const e of order) {
-            const hit = this.strike(attacker, e, events, { multiplier: sp.chainOfNight / 100, damageType: 'dark', item: true, burst: true, projectile: 'lightning', from }); // TEMPORARY look
+            const hit = this.strike(attacker, e, events, { multiplier: sp.chainOfNight / 100, damageType: 'dark', item: true, burst: true, projectile: 'nightBolt', from }); // black lightning (user pick A)
             if (!hit.dodged && e.alive) this.applyStatus(e, (this.rules.chainOfNight || {}).weaken || { status: 'weaken', attackPercent: -15, durationMs: 4000 }, attacker, `night_${attacker.uid}`, events);
             from = e;
           }

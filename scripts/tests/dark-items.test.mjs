@@ -40,7 +40,7 @@ const run = (s, ms) => { const ev = []; for (let t = 0; t < ms; t += 50) s.tickB
   ok('...then it bursts: the group is hurt, the far enemy is not', hurt.length === 3 && es[3].hp === hp[3], `${hurt.length}`);
   const loss = hp[1] - es[1].hp;
   ok(`...for ${fx.eclipse}% of attack as dark`, near(loss, k.stats.attack * fx.eclipse / 100, 0.1), `${loss}`);
-  ok('...the burst never refills the idol, and the hole is gone', !k.voidStore && s.blackHoles.length === 0 && ev2.some((e) => e.type === 'deathBurst')); }
+  ok('...the burst never refills the idol, and the hole is gone', !k.voidStore && s.blackHoles.length === 0 && ev2.some((e) => e.type === 'blackHoleBurst')); }
 // One hole per holder: a full gauge waits while a hole is open
 { const { s, es, k } = mk(['goblin', 'goblin']); give(s, k, 'eclipse_idol');
   s.strike(k, es[0], [], { damageType: 'dark', multiplier: fx.eclipseCharge / 100 });

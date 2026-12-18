@@ -6,6 +6,7 @@ import damageTypes from '../../data/damageTypes.json';
 import statusInfo from '../../data/statuses.json';
 import * as sfx from '../../audio/sfx.js';
 import * as itemFx from '../../systems/itemFx.js';
+import * as newFx from '../../systems/newItemFx.js';
 import * as bossFx from '../../systems/bossFx.js';
 import { ELEMENT_SLASH, MOMENT_MS } from '../../systems/hitFx.js';
 import { countEvents } from '../../systems/runStats.js';
@@ -303,6 +304,11 @@ export const eventsMethods = {
       }
       this.puff(c.x, c.y + 10, color, 6);
       this.cameras.main.shake(70, 0.002);
+    } else if (e.type === 'blackHoleBurst') {
+      // Eclipse Idol: the vortex has collapsed (drawItemZones); a white flash, a big double shock ring, dark shards.
+      const S = CHAR_SCALE, x = e.x / S, y = e.y / S - 8, R = Math.min(34, (e.radius || 90) / S);
+      this.addFx(newFx.NEW_FX_MS.blackHoleBurst, (q) => newFx.blackHoleBurstFx(q, x, y, R), ['item', 'blackHoleBurst']);
+      this.cameras.main.shake(180, 0.006);
     } else if (e.type === 'deathBurst') {
       // An enemy bursts when it dies (Puffshroom poison cloud): a cloud that spreads to its radius.
       const v = this.views.get(e.unit.uid);

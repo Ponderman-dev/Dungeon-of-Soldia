@@ -9,6 +9,7 @@ import * as sfx from '../../audio/sfx.js';
 import { itemIconKey } from '../../entities/itemIconTexture.js';
 import itemFxData from '../../data/itemFx.json';
 import * as itemFx from '../../systems/itemFx.js';
+import * as newFx from '../../systems/newItemFx.js';
 import { BONFIRE_FRAME_MS, bonfireFrame, bonfireRisers, bonfireFloor } from '../../systems/bonfireFx.js';
 import { statusLook, iceBreak, bodyBox } from '../../systems/statusFx.js';
 import { eliteGlow, crownPixels, eliteSprite, eliteBodyColor, eliteOverlay, ELITE_FRAME_MS, ELITE_FRAMES } from '../../systems/eliteFx.js';
@@ -400,7 +401,7 @@ export const effectsMethods = {
     }
     if (spec && spec.text) this.popText(v, spec.text, spec.textColor || '#cfe8ff'); // e.g. Mirror Buckler: 'Reflected!'
     if (!spec || !spec.effect) return;
-    const ms = itemFx.ITEM_MS[spec.effect];
+    const ms = itemFx.ITEM_MS[spec.effect] || newFx.NEW_FX_MS[spec.effect];
     const tag = ['item', spec.effect];
     const tv = e.target ? this.views.get(e.target.uid) : null;
     if (spec.effect === 'battleCry') {
@@ -437,6 +438,10 @@ export const effectsMethods = {
         if (tv.ch.active) to = this.fxPoint(tv);
         return itemFx.euclidFx(q, from, to, now, els, e.staggerMs, e.count);
       }, tag);
+    } else if (spec.effect === 'frostfireBurst' && tv) { // Frostfire Core: a freeze turned into a half fire / half ice pop
+      let at = this.fxBody(tv);
+      this.addFx(ms, (q) => { if (tv.ch.active) at = this.fxBody(tv); const o = newFx.frostfireBurstFx(q, at); return { draws: o.draws, tints: o.tint ? [[tv, o.tint]] : [] }; }, tag);
+      this.time.delayedCall(ms * 0.25, () => this.cameras.main.shake(110, 0.004));
     } else if (spec.effect === 'heartSlash' && tv) { // Sharpest Blade: a huge yellow slash through the enemy
       const at = this.fxBody(tv), side = v && v.ch.x < tv.ch.x ? -1 : 1;
       this.addFx(ms, (q) => itemFx.heartSlashFx(q, tv.ch.active ? this.fxBody(tv) : at, side), tag);
@@ -667,6 +672,38 @@ export const effectsMethods = {
       if (!v) continue;
       tv.g.x += (v.ch.x - tv.g.x) * 0.15;
       tv.g.y += (v.ch.y - tv.g.y) * 0.15;
+    }
+  },
+
+  // ECLIPSE IDOL vortex (while its black hole pulls) and GRAVE FROST cold pools (while the patch lasts), drawn every
+  // frame from the rules' lists (state.blackHoles, state.coldPatches) with systems/newItemFx.js. Pools lie on the floor
+  // under the fighters; the vortex spins over them. A pool that left the list fades out.
+  drawItemZones() {
+    const S = CHAR_SCALE, now = this.time.now;
+    if (!this.zoneFloorG) { this.zoneFloorG = this.add.graphics().setDepth(DEPTH.hero - 0.5); this.zoneTopG = this.add.graphics().setDepth(DEPTH.popup - 2); this.zoneSeen = new Map(); }
+    const fg = this.zoneFloorG, tg = this.zoneTopG;
+    fg.clear(); tg.clear();
+    const paint = (g, draws) => { for (const [x, y, w, h, c, a] of draws) { g.fillStyle(c, a); g.fillRect(x * S - S / 2, y * S, w * S, h * S); } };
+    const seen = this.zoneSeen, live = new Set();
+    const G = combatRules.graveFrost || {}, poolR = Math.min(20, (G.patchRadius || 70) / S);
+    for (const p of this.state.coldPatches || []) {
+      const key = `p${p.id}`; live.add(key);
+      if (!seen.has(key)) seen.set(key, { born: now, x: p.x / S, y: p.y / S, pool: true });
+      const z = seen.get(key);
+      paint(fg, newFx.coldPoolFx(z.x, z.y, poolR, now, Math.min(1, (now - z.born) / 250), p.id));
+    }
+    for (const b of this.state.blackHoles || []) {
+      const key = `b${b.id}`; live.add(key);
+      if (!seen.has(key)) seen.set(key, { born: now });
+      paint(tg, newFx.blackHoleFx(b.x / S, b.y / S - 8, now - seen.get(key).born, b.left, now));
+    }
+    for (const [key, z] of seen) {
+      if (live.has(key)) continue;
+      if (!z.pool) { seen.delete(key); continue; }
+      if (!z.gone) z.gone = now;
+      const a = 1 - (now - z.gone) / 300;
+      if (a <= 0) { seen.delete(key); continue; }
+      paint(fg, newFx.coldPoolFx(z.x, z.y, poolR, now, a));
     }
   },
 

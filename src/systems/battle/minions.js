@@ -377,7 +377,7 @@ export const minionsMethods = {
     const n = Math.min(others.length, V.extraMin + Math.floor(this.rng() * (V.extraMax - V.extraMin + 1)));
     for (let i = 0; i < n; i++) {
       const t = others.splice(Math.floor(this.rng() * others.length), 1)[0];
-      events.push({ type: 'projectile', from: m, to: t, kind: 'spiritfire' });
+      events.push({ type: 'projectile', from: m, to: t, kind: 'darkShot', ms: this.rules.spiritVolleyMs ?? 600 }); // the game's own dark shot (user pick A)
       this.later(this.rules.spiritVolleyMs ?? 600, (ev) => { if (t.alive && m.alive) this.strike(m, t, ev, { multiplier: V.damageMultiplier, damageType: 'dark' }); });
     }
   },

@@ -228,6 +228,8 @@ const per = r('combat.json').elementMix.penaltyPerExtraPercent;
   ok('Euclid: element hits fill the gauge (' + fill + '% of attack), then a barrage of fire + ice balls (the hero\'s elements)', n < 200 && proc && proc.elements.join() === 'fire,ice' && k.prismStore === 0, `${n} ${proc && proc.elements}`);
   const before = lost(es[1]); const ev2 = flush(s);
   const types = new Set(ev2.filter((x) => x.type === 'attack' && x.target === es[1]).map((x) => x.damageType));
+  const shots = ev2.filter((x) => x.type === 'projectile' && String(x.kind).startsWith('comet_'));
+  ok('...each comet ricochets: it flies from the hero to one enemy, then from that enemy to the next', shots.some((x) => x.from === k) && shots.some((x) => x.from !== k && es.includes(x.from)) && shots.every((x) => x.ms > 0), shots.map((x) => x.kind + ':' + (x.from === k ? 'hero' : 'foe')).join());
   ok('...each ball hits several enemies (the other goblin too) with its element and status', lost(es[1]) > before && types.has('fire') && types.has('ice') && es[1].statuses.some((x) => x.type === 'burn') && es[1].statuses.some((x) => x.type === 'chill'), `${[...types]}`);
   const { s: s2, e: e2, k: k2 } = mk(); give(s2, k2, 'euclid_of_elements'); for (let i = 0; i < 50; i++) s2.landAttack(k2, e2, []);
   ok('...a hero with no element damage never fills it', !k2.prismStore); }

@@ -54,8 +54,8 @@
     "effect": "heartSlash",
     "glint": "0xffe14a"
   },
-  "euclid_of_elements": {
-    "effect": "euclid"
+  "frostfire_core": {
+    "effect": "frostfireBurst"
   },
   "gamblers_dice": {
     "effect": "dice"

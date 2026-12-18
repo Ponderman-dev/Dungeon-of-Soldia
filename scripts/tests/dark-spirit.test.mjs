@@ -31,7 +31,7 @@ const spirit = (s) => s.minions.find((m) => m.def.id === 'dark_spirit' || m.id =
     s.rng = () => rv;
     const before = es.map((e) => e.hp);
     const ev = []; s.spiritVolley(m, es[0], ev);
-    const orbs = ev.filter((e) => e.type === 'projectile' && e.kind === 'spiritfire');
+    const orbs = ev.filter((e) => e.type === 'projectile' && e.kind === 'darkShot');
     const ev2 = []; s.tickDelays(5000, ev2);
     const hurt = es.filter((e, i) => e !== es[0] && e.hp < before[i]).length;
     const want = rv === 0 ? D.volley.extraMin : D.volley.extraMax;

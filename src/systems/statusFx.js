@@ -160,6 +160,13 @@ const LOOPS = {
       else { const p = (q - 0.85) / 0.15; for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + 0.6; g.px(x + Math.cos(a) * 3 * p, y + Math.sin(a) * 3 * p, C.poison, 1 - p); } }
     }
   },
+  // Dark Spirit's blessing (user pick A): a purple ring spreads at the feet when it lands, then lilac and purple
+  // motes keep rising round the hero.
+  darkBlessing(g, u, t, s) {
+    const q = ph(s.age, 0, 500);
+    if (q < 1) g.ring(0, 0, 3 + q * 32, C.dark, 1 - q, (3 + q * 32) * 0.35);
+    for (let i = 0; i < 4; i++) { const p = (t / 1500 + i / 4) % 1; g.px((rnd(i * 7) - 0.5) * u.hw * 2.4, -p * 18, i % 2 ? C.dark : 0xd9b8ff, Math.sin(p * Math.PI)); }
+  },
   buff(g, u, t) { for (let i = 0; i < 6; i++) { const q = (t / 1400 + i / 6) % 1; const a = q * Math.PI * 4 + i; g.px(Math.cos(a) * (u.hw + 4), -2 - q * 26, i % 2 ? C.gold : C.gold2, 1 - q); } },
   regenBoost(g, u, t) {
     for (let i = 0; i < 3; i++) { const q = (t / 1600 + i / 3) % 1; const x = (i - 1) * 6, y = -4 - q * 22; for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) g.px(x + a, y + b, C.heal, 1 - q); }
@@ -208,6 +215,7 @@ const TINTS = [
   ['curse', () => [C.dark2, 0.2]],
   ['chill', (t, s) => [C.ice, 0.1 * Math.min(5, s.stacks)]],
   ['parry', () => [0xffd27a, 0.2]],
+  ['darkBlessing', (t) => [C.dark, 0.18 + 0.1 * Math.sin(t / 120)]],
   ['buff', (t) => [C.gold, t % 1000 < 150 ? 0.35 : 0.08]],
 ];
 

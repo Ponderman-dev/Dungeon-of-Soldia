@@ -54,3 +54,13 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - **Life Crystal (session 69):** one roll per enemy death for the whole squad (`lifeCrystal` percent + `perExtra` per other crystal held by living heroes), one orb that heals the most hurt hero (`onKill()`; event `lifeOrb` with one target).
 - **Session 69 healing epics:** Twin Soul Locket (`twinSoul`, shared heal in `healUnit()` -> `twinSoul()`, opts.shared stops loops) and Mourning Bell (`mourningBell` + `mourningBellEveryMs`, `tickMourningBell()` beside `tickBandages()`, holder health -20% as a normal stat effect). Icons in new-item-icons.mjs, tests in items-s.test.mjs.
 - **Gravedigger's Spade (session 69, legendary):** see docs/systems/minions.md (shadows) and docs/item-decisions.md.
+- **Session 74 batch (item redo + pair legendaries; numbers in items.json / combat.json, balance pass still TO DO):**
+  Dark Spirit (`flame_spirit` -> greater minion `dark_spirit`, see minions.md). Eclipse Idol = black hole: dark damage
+  fills `voidStore` (`storeDark`), `openBlackHole` / `tickBlackHoles` pull enemies (`eclipsePullPx`, `eclipseReach`) for
+  `eclipsePullMs`, then burst (`eclipse`% dark within `eclipseRadius`, event `blackHoleBurst`). Euclid = no mixing cut +
+  % per element, and a gauge (`prismStore`, `prismFill`) that fires one COMET per element; each ricochets hero -> enemy 1
+  -> enemy 2 -> enemy 3 (combat.json `euclidBarrage` flightMs / hopMs, status per element). Siege Cannon = skillDamage +
+  skillSplash chance. Pair legendaries: Frostfire Core (chill adds burn and back; a freeze turns into a burst + Armor
+  Break, statuses.js), Storm Furnace (electric hits burn; a burning enemy's death jumps the burn, `furnaceJump`), Grave
+  Frost (ice hits add a dark hit; a frozen death leaves a cold patch, `coldPatch`), Chain of Night (every 4th electric /
+  dark hit: black chain through 4 enemies + Weaken). Turncoat Charm. Looks: effects.md (session 74 item looks).

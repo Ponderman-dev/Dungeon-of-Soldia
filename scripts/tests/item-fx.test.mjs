@@ -2,13 +2,15 @@
 import fs from 'fs';
 import * as fx from '../../src/systems/itemFx.js';
 import * as hit from '../../src/systems/hitFx.js';
+import * as newFx from '../../src/systems/newItemFx.js';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const items = r('items.json'), data = r('itemFx.json');
 const listed = Object.keys(data).filter((k) => !k.startsWith('_') && k !== 'iconPop');
 ok('itemFx.json only names real items', listed.every((id) => items[id]), listed.filter((id) => !items[id]).join());
 const withFx = listed.filter((id) => data[id].effect); // an entry may only switch the icon pop off (noPop)
-ok('every named effect exists', withFx.every((id) => fx.ITEM_MS[data[id].effect] > 0), withFx.filter((id) => !fx.ITEM_MS[data[id].effect]).join());
+const fxMs = (e) => fx.ITEM_MS[e] || newFx.NEW_FX_MS[e];
+ok('every named effect exists', withFx.every((id) => fxMs(data[id].effect) > 0), withFx.filter((id) => !fxMs(data[id].effect)).join());
 ok('entries without an effect are only switches (noPop), a popup text or a sound', listed.filter((id) => !data[id].effect).every((id) => data[id].noPop === true || typeof data[id].text === 'string' || typeof data[id].sound === 'string'));
 ok('every item sound is a real cue', listed.filter((id) => data[id].sound).every((id) => JSON.parse(fs.readFileSync(new URL('../../src/data/sounds.json', import.meta.url))).cues[data[id].sound]));
 ok('every item has an icon to pop', Object.keys(items).filter((k) => !k.startsWith('_')).every((id) => r('itemIcons.json')[id]));
@@ -37,3 +39,14 @@ const nearB = (d) => d.filter((p) => Math.hypot(p[0] - b.x, p[1] - b.y) < 8).len
 ok('the bomb flies first, then explodes on the target', nearB(fx.bombFx(0.3, a, b, 0)) === 0 && nearB(fx.bombFx(0.75, a, b, 0)) > 10);
 ok('effects are over when they end', Object.entries(calls).filter(([k]) => k !== 'lightning').every(([, fn]) => fn(1, 0).length === 0));
 ok('the tornado draws a big funnel', fx.tornadoFx(50, 50, 100).length > 70 && clean(fx.tornadoFx(50, 50, 100)) && Math.min(...fx.tornadoFx(50, 50, 100).map((d) => d[1])) <= 27);
+// Session-74 item looks (systems/newItemFx.js): clean pixels at any moment, something drawn while they play.
+const newCalls = {
+  nightBolt: (q, t) => newFx.nightBoltFx(q, a, b, t, 2), plasma: (q, t) => newFx.plasmaFx(q, a, b, t, 2),
+  ...Object.fromEntries(['fire', 'ice', 'electric', 'dark'].map((el) => [`comet_${el}`, (q, t) => newFx.cometFx(q, a, b, t, el)])),
+  frostfireBurst: (q) => newFx.frostfireBurstFx(q, u).draws, blackHoleBurst: (q) => newFx.blackHoleBurstFx(q, 50, 40, 30),
+  blackHole: (q, t) => newFx.blackHoleFx(50, 40, q * 2000, 2000 - q * 2000 + 1, t), coldPool: (q, t) => newFx.coldPoolFx(50, 50, 17, t, 1 - q * 0.9, 3),
+};
+const bad2 = [];
+for (const [k, fn] of Object.entries(newCalls)) for (const q of [0, 0.1, 0.3, 0.5, 0.7, 0.95]) for (const t of [0, 61, 500]) { try { if (!clean(fn(q, t))) bad2.push(k); } catch (e) { bad2.push(k + ': ' + e.message); } }
+ok('the new item looks draw clean pixels', bad2.length === 0, [...new Set(bad2)].join('; '));
+ok('the new item looks show something while they play', Object.entries(newCalls).every(([, fn]) => [0.2, 0.4, 0.65].some((q) => fn(q, 61).length > 0)), Object.entries(newCalls).filter(([, fn]) => ![0.2, 0.4, 0.65].some((q) => fn(q, 61).length > 0)).map(([k]) => k).join());

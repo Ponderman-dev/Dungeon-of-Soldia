@@ -440,6 +440,7 @@ export default class BattleScene extends Phaser.Scene {
     this.followPositions();
     this.drawTornados();
     this.drawBonfires();
+    this.drawItemZones(); // Eclipse Idol vortex, Grave Frost pools
     this.drawCastBars();
     this.drawTauntLines();
     this.drawBossHud();

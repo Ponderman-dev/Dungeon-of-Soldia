@@ -265,15 +265,24 @@ export const itemReactionsMethods = {
     elements.forEach((type, i) => this.later((B.staggerMs ?? 150) * i, (ev) => {
       if (!unit.alive) return;
       const foes = [...this.targetableEnemies()].sort(() => this.rng() - 0.5).slice(0, sp.euclidBallTargets || 3);
-      for (const t of foes) {
-        ev.push({ type: 'projectile', from: unit, to: t, kind: (B.projectile || {})[type] || 'fireball' });
-        this.later(B.flightMs ?? 600, (ev2) => {
-          if (!t.alive || !unit.alive) return;
-          const hit = this.strike(unit, t, ev2, { multiplier: sp.prism / 100, damageType: type, item: true, burst: true });
-          const st = (B.status || {})[type];
-          if (st && !hit.dodged && t.alive) this.applyStatus(t, st, unit, `euclid_${type}_${unit.uid}`, ev2);
+      // (user pick B, session 74) one comet per element RICOCHETS: hero -> 1st enemy (flightMs) -> 2nd (hopMs) -> 3rd.
+      const kind = (B.projectile || {})[type] || `comet_${type}`;
+      const leg = (i2, from, ev1) => {
+        const t = foes[i2];
+        if (!t) return;
+        const ms = i2 === 0 ? (B.flightMs ?? 330) : (B.hopMs ?? 230);
+        ev1.push({ type: 'projectile', from, to: t, kind, ms });
+        this.later(ms, (ev2) => {
+          if (!unit.alive) return;
+          if (t.alive) {
+            const hit = this.strike(unit, t, ev2, { multiplier: sp.prism / 100, damageType: type, item: true, burst: true });
+            const st = (B.status || {})[type];
+            if (st && !hit.dodged && t.alive) this.applyStatus(t, st, unit, `euclid_${type}_${unit.uid}`, ev2);
+          }
+          leg(i2 + 1, t, ev2);
         });
-      }
+      };
+      leg(0, unit, ev);
     }));
   },
 

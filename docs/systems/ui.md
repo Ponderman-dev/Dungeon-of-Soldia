@@ -239,6 +239,17 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   vs a Text): that frame draws / reads / uploads NOTHING. Not confirmed on the phone yet. If it still freezes: the
   frame also runs the Reward scene's shutdown (~30 texts destroyed) and `applySettings` (reads the save).
 
+- Session 75 REWARD SCREEN pass 2 (user after the Give fix: 'still some fps drops during reward screen'). Measured the
+  two build frames: sheet open (~17 texts: 30 read-backs, 51 uploads) and 'Who gets it?' (22 read-backs, 44 uploads).
+  (1) NO READ-BACK FOR A NEW TEXT (uiKit `add.text` factory): Phaser's CanvasTexture reads the empty canvas back
+  (`getImageData`) as every Text is made; while a Text is built the read gets an empty ImageData. Read-backs 30 -> 13,
+  22 -> 8 (what is left = the pixel snap of small texts); this is for EVERY text in the game. (2) RewardScene
+  `holdTweens()`: every step change (fitSheet: Who gets it?, pages, Back) holds the tweens until 2 draws, like the
+  sheet coming up did, so the resize + fade-in no longer start inside the long build frame. LEFT: each new Text still
+  uploads 3 times (TextureSource.init, setTextureFilter re-upload, the real one): Phaser internals, not touched.
+  (3) TEST 'speed (fps)' readout lists the last 6 SLOW MOMENTS (frames over 50 ms: ms, the game's own share, screens
+  open + fight mode + reward step): ask the user for a screenshot of it before guessing again.
+
 ## Page open smoothness (session 58)
 - `pageEnter` starts the slide only after the page has been DRAWN TWICE (like RewardScene): building a page = one long
   frame on a phone; before, the slide jumped (Heroes: 794 of 844 px in one frame). Now 5-7 even steps (4x slow CPU).

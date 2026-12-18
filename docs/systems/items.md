@@ -65,3 +65,13 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   Frost (ice hits add a dark hit; chilled or frozen enemies take +`graveFrostTaken`% (status field `coldTaken`, counted once in combat.js markMultiplier); a frozen OR chilled death leaves a cold patch, `coldPatch`, that chills and deals `poolDamage`% dark per second), Chain of Night (every 4th electric /
   dark hit: black chain through 4 enemies + Weaken). Turncoat Charm. Looks: effects.md (session 74 item looks).
 - **Shatter Hammer rework (session 74, user):** `afterItemHit`: a non-burst hit on a FROZEN enemy ends the freeze and SHATTERS it: `shatterHammer`% (200) of attack as ice to it and every enemy within combat.json `shatterHammer.radius` (70); the old +85% on that hit is gone; +`shatterChill`% vs chilled stays. Look = itemFx `shatter`.
+- **NO DEAD ITEMS (session 75, user: 'every run is not wasted'; picks in `docs/item-decisions.md` Session 75):** items that
+  needed an element / status / shield / taunt switch themselves on with a small built-in effect. New proc fields:
+  `every: N` (a sure proc on every Nth roll of its trigger, counter `hero.everyCount[itemId]`; Frozen Thunderbolt /
+  Storm Furnace lightning spark every 3rd attack, Gag Rune stun every 6th) and `applyOne` (ONE random status from
+  `apply`: Catalyst Vial). Built-in riders (`mergeCopies` strikes): Eclipse Idol dark, Frozen Demon Head ice, Euclid
+  fire. `storeDark()` now also counts dark RIDERS (Shadow Charm too). Chain of Night: `chainOfNightPlain` (other basic
+  attacks count as 50% of a hit; a hit carrying an electric/dark rider counts fully). Spiked Aegis `aegisShield()`
+  (shield at fight start). Spite Mail `spiteTaunt()` / `tickSpite()` (special `spiteTaunt` = ms between pulses,
+  `spiteTauntMs`, `spiteTauntRadius`; ready at fight start, goes off when an enemy is in reach). Grimoire `regen`.
+  Tests: `no-dead-items.test.mjs`.

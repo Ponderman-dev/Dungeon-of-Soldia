@@ -648,7 +648,7 @@ Strong rares left alone: Chill Band, Gargoyle Idol, Feather Boots, Provoker's Ho
 - Smart curve 360 runs after: median 40 (same), bosses 20 / 40 / 60 at 92 / 84 / 51%.
 - STILL PLANNED (not approved yet): Powder Pouch, Whittling Knife, Killing Spree, Overkill Gauntlet.
 
-## Session 75: NO DEAD ITEMS (user: 'every run is not wasted'; picked one by one, NOT BUILT YET)
+## Session 75: NO DEAD ITEMS (user: 'every run is not wasted'; picked one by one) [built session 75]
 Rule: an item that needs an element / status must turn itself on with a small built-in effect; matching
 charms, heroes and items still make it much stronger. Numbers are first guesses, tune in ONE balance pass at the end.
 - Eclipse Idol: every attack adds a 25% DARK hit (fills the black hole).

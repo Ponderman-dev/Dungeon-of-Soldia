@@ -250,6 +250,7 @@ export default class BattleScene extends Phaser.Scene {
     this.scene.stop('Reward');
     this.scene.stop('Puzzle');
     this.scene.stop('Merchant');
+    this.scene.stop('Gamble');
     this.scene.restart();
   }
 

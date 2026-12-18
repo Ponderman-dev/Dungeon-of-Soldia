@@ -10,6 +10,7 @@ import bookData from '../data/skillBooks.json';
 import rewardRules from '../data/rewards.json';
 import { itemDefs } from './battle/shared.js';
 import { roomForFloor } from '../systems/rooms.js';
+import { flipWins, wheelStop } from '../systems/gamble.js';
 import { softenArt, softenDef, shadowCells } from '../systems/roomLook.js';
 
 // SPECIAL ROOMS (user's choice): from floor 4 about 1 floor in 4 is not a fight but a room (rooms.json):
@@ -79,7 +80,7 @@ export const roomMethods = {
     const room = { kind, rules, props: [], busy: false };
     const xs =
       kind === 'treasure' ? (Math.random() < rules.twoChestChance ? [GAME_WIDTH / 3, (GAME_WIDTH * 2) / 3] : [GAME_WIDTH / 2]) : [rules.x ?? GAME_WIDTH / 2];
-    const def = { treasure: 'chest', mimic: 'chest', fountain: 'fountain', dealer: 'dealer', puzzle: 'tablet', merchant: 'merchant' }[kind];
+    const def = { treasure: 'chest', mimic: 'chest', fountain: 'fountain', dealer: 'dealer', puzzle: 'tablet', merchant: 'merchant', altar: 'wheel' }[kind];
     this.decorateRoom(kind, container); // under the props
     for (const x of xs) {
       const look = softDef(def);
@@ -88,7 +89,10 @@ export const roomMethods = {
       if (body) container.add(this.add.rectangle(x, PROP_Y, Math.round(body.w * scale), scale, 0x000000, LOOK.shadowAlpha).setOrigin(0.5, 0));
       const ch = new Character(this, x, PROP_Y, look);
       container.add(ch);
-      room.props.push({ ch, x, done: false });
+      const prop = { ch, x, done: false };
+      // the Gamble Altar's wheel turns slowly until the bet
+      if (kind === 'altar') prop.idleSpin = this.tweens.add({ targets: ch.parts.wheel, angle: 360, duration: rules.idleTurnMs, repeat: -1 });
+      room.props.push(prop);
     }
     return room;
   },
@@ -189,7 +193,7 @@ export const roomMethods = {
       if (room.props.every((p) => p.done)) this.leaveRoom();
     };
     // (the dealer stands left of the path, so he stays put after the visit: user)
-    ({ treasure: () => this.openChest(prop, () => this.vanishProp(prop, after)), mimic: () => this.wakeMimic(prop), fountain: () => this.drinkFountain(prop), dealer: () => this.visitDealer(after), merchant: () => this.visitMerchant(after), puzzle: () => this.startPuzzle(() => this.vanishProp(prop, after)) })[room.kind]();
+    ({ treasure: () => this.openChest(prop, () => this.vanishProp(prop, after)), mimic: () => this.wakeMimic(prop), fountain: () => this.drinkFountain(prop), dealer: () => this.visitDealer(after), merchant: () => this.visitMerchant(after), altar: () => this.visitAltar(prop, after), puzzle: () => this.startPuzzle(() => this.vanishProp(prop, after)) })[room.kind]();
   },
 
   // A used prop (an emptied chest, the solved tablet) sinks into the floor in a puff, so the squad does not walk
@@ -280,6 +284,63 @@ export const roomMethods = {
       },
     });
     this.scene.pause();
+  },
+
+  // The Gamble Altar (GambleScene: pick a bet, session 77). The flip is decided first (systems/gamble.js), then the
+  // wheel spins and stops on gold (win: pick 1 of 3 items of the bet's rarity) or red (lose: EVERY living hero loses
+  // the bet's share of max health, never dies). Walking away ends the visit too.
+  visitAltar(prop, after) {
+    const rules = this.layer.room.rules;
+    this.scene.launch('Gamble', {
+      onDone: ({ bet } = {}) => {
+        this.scene.stop('Gamble');
+        this.scene.resume();
+        if (!bet) return after();
+        const win = flipWins(rules);
+        const wheel = prop.ch.parts.wheel;
+        if (prop.idleSpin) prop.idleSpin.remove();
+        const from = ((wheel.angle % 360) + 360) % 360;
+        wheel.angle = from;
+        sfx.play('puzzleSlide');
+        this.tweens.add({
+          targets: wheel,
+          angle: from + rules.spinTurns * 360 + ((wheelStop(win, rules) - from + 360) % 360),
+          duration: rules.spinMs,
+          ease: 'Cubic.easeOut',
+          onComplete: () => (win ? this.altarWin(prop, bet, after) : this.altarLose(prop, bet, after)),
+        });
+      },
+    });
+    this.scene.pause();
+  },
+
+  // A big word over the room for a moment (the wheel's result).
+  roomShout(str, color) {
+    const t = this.add.text(GAME_WIDTH / 2, PROP_Y - 150, str, { fontFamily: UI.font, fontSize: '24px', color, stroke: '#000000', strokeThickness: 6 }).setOrigin(0.5).setDepth(25).setScale(0.6);
+    this.tweens.add({ targets: t, scale: 1, duration: 260, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: t, alpha: 0, y: t.y - 20, delay: 1100, duration: 400, onComplete: () => t.destroy() });
+  },
+
+  altarWin(prop, bet, after) {
+    this.roomShout('YOU WIN!', UI.gold);
+    sfx.play('puzzleSolved');
+    this.puff(prop.x, PROP_Y - 60, 0xf2c544, 12);
+    this.time.delayedCall(1000, () => {
+      const choices = this.rollItems(null, 0, Array(rewardRules.choices).fill(bet.rarity));
+      if (!choices.length) return after();
+      this.openRewardSheet(choices, after, 'THE WHEEL PAYS OUT');
+    });
+  },
+
+  altarLose(prop, bet, after) {
+    this.roomShout('YOU LOSE', UI.red);
+    sfx.play('bossWarn');
+    this.cameras.main.shake(260, 0.006);
+    for (const { unit, amount } of this.state.betLoss(bet.losePercent)) {
+      const v = this.views.get(unit.uid);
+      if (v) { this.setBar(v); this.popText(v, `-${amount}`, UI.red, true); }
+    }
+    this.time.delayedCall(1300, after);
   },
 
   // The puzzle sheet (PuzzleScene: one of the 5 kept puzzles, harder deeper down); solved = an item pick, given

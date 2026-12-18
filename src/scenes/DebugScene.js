@@ -32,6 +32,7 @@ export default class DebugScene extends Phaser.Scene {
       this.scene.stop('Reward');
       this.scene.stop('Puzzle');
       this.scene.stop('Merchant');
+      this.scene.stop('Gamble');
       this.scene.stop('Battle');
       this.scene.run('Squad'); // run, not start: start would also stop this debug scene
     });

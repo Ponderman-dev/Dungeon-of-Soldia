@@ -239,6 +239,38 @@
         }
       ],
       "swapMax": 3
+    },
+    "altar": {
+      "_about": "GAMBLE ALTAR (session 77, user's design): the main prop is a WHEEL OF FORTUNE (user's pick). ONE bet per visit, a coin flip (winChance). Win = pick 1 of 3 items of the bet's rarity. Lose = EVERY living hero loses losePercent of max health (never kills). The wheel spins spinTurns times in spinMs and stops on gold (win) or red (lose), wheelWobble degrees off centre at most. Rules: src/systems/gamble.js; scene: GambleScene.js.",
+      "weight": 15,
+      "name": "Gamble Altar",
+      "hint": "Tap the wheel to place a bet",
+      "x": 118,
+      "winChance": 0.5,
+      "bets": [
+        {
+          "id": "small",
+          "name": "SMALL BET",
+          "rarity": "rare",
+          "losePercent": 20
+        },
+        {
+          "id": "big",
+          "name": "BIG BET",
+          "rarity": "epic",
+          "losePercent": 40
+        },
+        {
+          "id": "allin",
+          "name": "ALL-IN",
+          "rarity": "legendary",
+          "losePercent": 60
+        }
+      ],
+      "spinTurns": 5,
+      "spinMs": 2600,
+      "wheelWobble": 30,
+      "idleTurnMs": 7000
     }
   }
 }

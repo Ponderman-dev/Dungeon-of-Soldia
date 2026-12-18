@@ -15,6 +15,8 @@ import { rollChoices, squadSources } from '../../src/systems/rewards.js';
 import { enemiesForFloor } from '../../src/systems/dungeon.js';
 import { maybeAddBook, rollBookPages, pageFit, bossNumber } from '../../src/systems/books.js';
 import { roomForFloor } from '../../src/systems/rooms.js';
+import { squadItemCount, merchantItem } from '../../src/systems/merchant.js';
+import { flipWins } from '../../src/systems/gamble.js';
 
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 export const DATA = {
@@ -164,6 +166,22 @@ export function playRun(squad, opts = {}) {
       else if (room === 'puzzle') reward();
       else if (room === 'fountain') { s.healHeroes(k.healPercent); s.bless(k.regenPercentPerSec, k.fights); }
       else if (room === 'dealer') takeReward(s, [DATA.bookData.cards.dealer], opts, out.log);
+      else if (room === 'merchant') { // trades its 3 cheapest items (commons only) for an epic once it owns 6+ (no swaps)
+        const t = k.trades.find((x) => x.rarity === 'epic');
+        const commons = s.heroes.flatMap((h) => h.items.map((id, index) => ({ uid: h.uid, index, id }))).filter((p) => DATA.itemDefs[p.id].rarity === 'common');
+        if (squadItemCount(s.heroes) >= 6 && commons.length >= t.cost) {
+          s.takeItems(commons.slice(0, t.cost));
+          const item = merchantItem({ itemDefs: DATA.itemDefs, heroes: s.heroes, rewardRules: DATA.rw, rarity: t.rarity, rng, offered: s.offeredOnce });
+          if (item) takeReward(s, [item], opts, out.log);
+        }
+      }
+      else if (room === 'altar') { // the small bet, only when every living hero has half health or more
+        const bet = k.bets[0];
+        if (s.heroes.filter((h) => h.alive).every((h) => h.hp >= h.maxHp / 2)) {
+          if (flipWins(k, rng)) reward(DATA.rw.choices, null, Array(DATA.rw.choices).fill(bet.rarity));
+          else s.betLoss(bet.losePercent);
+        }
+      }
       else if (room === 'mimic') {
         s.spawnEnemies([k.enemy], floor);
         const res = fight(s, out, floor);

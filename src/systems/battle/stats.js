@@ -169,6 +169,18 @@ export const statsMethods = {
     return { unit, amount };
   },
 
+  // The Gamble Altar's lost bet (session 77): EVERY living hero loses `percent` of max health, never below 1 HP.
+  betLoss(percent) {
+    const hit = [];
+    for (const h of this.heroes) {
+      if (!h.alive) continue;
+      const amount = Math.max(0, Math.min(Math.round((h.maxHp * percent) / 100), h.hp - 1));
+      h.hp -= amount;
+      hit.push({ unit: h, amount });
+    }
+    return hit;
+  },
+
   healHeroes(percent) {
     const healed = [];
     for (const h of this.heroes) {

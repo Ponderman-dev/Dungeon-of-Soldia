@@ -127,3 +127,17 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
       for 6s. review.mjs 3 all (x2): avg floor ~28 -> 27.3 / 27.0 (mid-pack).
     - ALL 10 v3 KITS BUILT (session 6). Last review (x2): rogue ~31.4, samurai ~28.4, cleric ~28.4, knight ~27.7,
       necromancer ~27.2, berserker ~26.8, mage ~26.6, alchemist ~25.4, bard ~25, archer ~23.5; mean floor ~27.
+  - **HERO PASSIVES v4 (user, 2026-12-18: "some passives are too complex"; tests `heroes-v3.test.mjs`, real data).** Old v3
+    passives frozen in `scripts/tests/fixtures/heroes-v3-passives.json` (`passivesV3()` in util.mjs, used by
+    `heroes-v2.test.mjs`); their engine code stays. Rogue, Samurai, Berserker, Archer, Warden, Alchemist unchanged.
+    - **Mage SPLASH SURGE** (`passive.surge {attacks 3, splashMultiplier 0.5, splashRadius 80}`): every skill she casts
+      (attack or support) sets `hero.surge` = 3 (popup 'Surge!', in skills.js next to teamElements); each basic attack
+      uses one, and if it lands, every other enemy within 80px of the target takes 50% (`splashSurge()` in heroes.js,
+      called from landAttack; on-hit items do not roll on the splash). REPLACES Element Cycle + Reactions: her shots are
+      plain fire now. Arcane Ward lost Team Elements (shield + resist only).
+    - **Knight GRUDGE** (`grudge {fromHitsTaken, perStackPercent 5, maxStacks 20}`): every enemy hit that LANDS on him
+      (not dodged) is a charge (`addGrudge(target, events, 'hit')` in strike()); reflects no longer count (they used to be
+      the only source, so without reflect items it did nothing). Next Defense Bash +5% per charge, max +100%.
+    - **Cleric GRACE**: the self-buff after healing others is gone (heal items +10% and the 7s heal stay).
+    - **Necromage LEGION**: skeletons + Souls only. The level growth moved onto the minion (`holderLevelPercent` 3 on the
+      skeleton in minions.json, read by `refreshMinionStats()`, same strength); minion items no longer count x2 for him.

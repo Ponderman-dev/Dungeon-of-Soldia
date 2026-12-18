@@ -62,9 +62,9 @@ const hero = (id) => heroes.find((h) => h.id === id);
 // game's creature style (like the Shade Wisp: outline in a dark shade of its own colour, flat colour, one highlight, simple face).
 const SP_PAL = { o: '0x30243d', d: '0x4a2e80', m: '0x7a4fc0', h: '0xa884e0', w: '0xf4f2ea', g: '0xe8d8ff', k: '0x1a1020', s: '0xc8bfd8' };
 const SPIRIT_BODIES = {
-  A: { note: 'Wraith king (your note: dark face, glowing eyes): a hooded cloak with only darkness inside and two glowing eyes, a purple flame crown and two little claws, trailing a wisp tail', map: [
+  A: { note: 'Wraith king (your notes: dark face, glowing eyes; smaller, meaner eyes = small slanted slits): a hooded cloak with only darkness inside and two glowing eyes, a purple flame crown and two little claws, trailing a wisp tail', map: [
     ".......o........", "......oho...o...", "...o..ogho.oho..", "..oho.oghhooho..", "..ohhoohghhhho..", "...ohhhhhhhho...",
-    "...odmmmmmmdo...", "..odmkkkkkkmdo..", "..odkkkkkkkkdo..", "..odkgwkkwgkdo..", "..odkggkkggkdo..", "..odkkkkkkkkdo..",
+    "...odmmmmmmdo...", "..odmkkkkkkmdo..", "..odkkkkkkkkdo..", "..odkgkkkkgkdo..", "..odkkwkkwkkdo..", "..odkkkkkkkkdo..",
     ".odmmkkkkkkmmdo.", "oho.ommmmmmo.oho", ".ooommmmmmmmooo.", "...ommmmmmmdo...", "....ommmmmdo....", ".....ommmdo.....",
     ".......omdo.....", "........ooo....."] },
   B: { note: 'Horned eye bat: a shadow orb with one big glowing eye, two horns and bat wings, trailing a wisp tail', map: [
@@ -503,7 +503,7 @@ export const EFFECTS_ROUND1 = [
 ];
 // What the page shows now (round 2: only what the user's notes asked to change; the other picks are final).
 export const EFFECTS = [ // round 4 (Eclipse dramatic burst + Frostfire scaled down: no notes = OK)
-  { id: 'spirit_body7', title: 'Dark Spirit: Wraith king', desc: 'Your pick A, with your note: dark face and glowing eyes. Close-up at the top.', loop: 3200, spirit: true, opts: SPIRIT2 },
+  { id: 'spirit_body8', title: 'Dark Spirit: Wraith king', desc: 'Your note: smaller eyes, it looked cute. Now two small slanted glowing slits (angry look). Close-up at the top.', loop: 3200, spirit: true, opts: SPIRIT2 },
 ];
 const ALL = [...EFFECTS, ...EFFECTS_ROUND1, { id: 'eclipse_idol3', loop: 3600, opts: ECLIPSE2 }, { id: 'frostfire_core3', loop: 2800, opts: FROSTFIRE2 }, { id: 'grave_frost2', loop: 3600, opts: GRAVE2 }];
 

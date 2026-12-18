@@ -58,21 +58,55 @@ function paint(ctx, draws) {
 }
 const hero = (id) => heroes.find((h) => h.id === id);
 // Round 2 (user: 'a different design of dark spirit'): 3 new spirit bodies, outline added by icon-draft build().
-const SPIRIT_BODIES = { // round 3 (user: 'make a bigger design spirit'): about 15 x 19, shown at full size (no 0.8 scale)
-  A: { note: 'Hooded wraith (bigger): dark hood, two glowing eyes, glowing claws, ragged tail', map: [
-    "......ppp......", ".....pvvvp.....", "....pvvvvvp....", "...pvvvvvvvp...", "...pvnnnnnvp...", "..pvnnnnnnnvp..",
-    "..pvnllnllnvp..", "..pvnllnllnvp..", "..pvnnnnnnnvp..", "..pvvnnnnnvvp..", ".pvvvvnnnvvvvp.", "pvvlvvvvvvvlvvp",
-    "pvllvvvvvvvllvp", ".pvvvvvvvvvvvp.", ".pvvvvvvvvvvvp.", "..pvvpvvvpvvp..", "..pvp.pvp.pvp..", "...p..pvp..p...", ".......p......."] },
-  B: { note: 'Shadow eye (bigger): a dark orb with one big glowing eye, horns and wisp tails', map: [
-    "...v.......v...", "...vv.....vv...", "....vv...vv....", ".....vpppv.....", "...ppvvvvvpp...", "..pvvvvvvvvvp..",
-    ".pvvvlllllvvvp.", ".pvvlWWWWWlvvp.", ".pvlWWnnnWWlvp.", ".pvlWWnlnWWlvp.", ".pvlWWnnnWWlvp.", ".pvvlWWWWWlvvp.",
-    ".pvvvlllllvvvp.", "..pvvvvvvvvvp..", "...ppvvvvvpp...", ".....ppppp.....", "....p..p..p....", "...p...p...p..."] },
-  C: { note: 'Skull flame (bigger): a pale skull with glowing eyes inside a tall purple flame', map: [
-    ".......l.......", "......lv...l...", "..l...lvv..lv..", "..lv.lvvv.lvv..", ".lvvlvvvvvlvv..", ".lvvvvvpvvvvvl.",
-    "..vvvvpppvvvv..", "...vSSSSSSSv...", "..vSSSSSSSSSv..", "..SSSSSSSSSSS..", "..SSnnnSnnnSS..", "..SSnlnSnlnSS..",
-    "..SSnnnSnnnSS..", "..SSSSSnSSSSS..", "...SSSSSSSSS...", "...SnSnSnSnS...", "....SSSSSSS...."] },
+const SPIRIT_BODIES = { // round 4 (user: not a floating small spirit -> 'Night beast'): a shadow animal on the ground, facing the enemies
+  A: { note: 'Shadow wolf: pointed ears, glowing eye, smoky tail, glowing purple stripes', map: [
+    "...............p.p....",
+    "..............pvpvp...",
+    "..............pvvvvp..",
+    "..l...........pvWlvvpp",
+    ".lv..........pvvvvvvvv",
+    ".vl.ppppppppppvvvvvnn.",
+    "..vpvvvvvvvvvvvvvvp...",
+    "...vvvvvvvvvvvvvvvp...",
+    "...pvvvvvvvvvvvvvvp...",
+    "....pvvvlvvvvvvlvp....",
+    "....pvvpp....pvvpp....",
+    "....pvp.pv...pvp.pv...",
+    "....pvp.pv...pvp.pv...",
+    "...ppp.pp...ppp.pp...."] },
+  B: { note: 'Shadow panther: low and sleek, slit eye, long curling smoky tail', map: [
+    "...v............p..p..",
+    "..vl...........pvppvp.",
+    "..v............pvvvvvp",
+    "..vv...........pvlWvvp",
+    "...vv.........pvvvvvvp",
+    "....vvppppppppvvvvvvp.",
+    ".....pvvvvvvvvvvvvvp..",
+    "....pvvvvvvvvvvvvvvp..",
+    "....pvlvvvlvvvlvvvp...",
+    "....pvvvvvvvvvvvvp....",
+    "....pvvp.......pvvp...",
+    "...pvvp.........pvvp..",
+    "...pvp...........pvp..",
+    "..ppp...........ppp..."] },
+  C: { note: 'Horned smoke hound: big horned head, glowing eye and teeth, back half fading into smoke', map: [
+    "............l.....l...",
+    "............vl...lv...",
+    ".............vpppv....",
+    "............pvvvvvp...",
+    "...........pvvvvWlvpp.",
+    "...........pvvvvvvvvvp",
+    "..l........pvvvvvnWnWp",
+    ".lv.ppppppppvvvvvnnnp.",
+    "lv.pvvvvvvvvvvvvvp....",
+    "v.pvvvvvvvvvvvvvvp....",
+    "..vvvvvvvvvvvvvvp.....",
+    "..lvvvvpvvvvpvvvp.....",
+    ".l.vlv.pvvp.pvvp......",
+    "...l.l..pvp..pvp......",
+    "........ppp..ppp......"] },
 };
-function outlined(map) { // any size: the 1-pixel outline round the drawing (like icon-draft build, no 16x16 box)
+function outlined(map0) { const W0 = Math.max(...map0.map((r) => r.length)), map = map0.map((r) => r.padEnd(W0, '.')); // any size: the 1-pixel outline round the drawing (like icon-draft build, no 16x16 box)
   const h = map.length, w = map[0].length, at = (x, y) => (map[y] && map[y][x] && map[y][x] !== '.' ? map[y][x] : null);
   const palette = ['0x1a1020'], rows = [], D = '0123456789abcdefghijklmnopqrstuvwxyz';
   for (let y = -1; y <= h; y++) { let r = ''; for (let x = -1; x <= w; x++) { const ch = at(x, y);
@@ -80,7 +114,18 @@ function outlined(map) { // any size: the 1-pixel outline round the drawing (lik
     else r += at(x + 1, y) || at(x - 1, y) || at(x, y + 1) || at(x, y - 1) ? '0' : '.'; } rows.push(r); }
   return { palette, rows };
 }
-const spiritDef = (key) => { const art = outlined(SPIRIT_BODIES[key].map); return { ...minions.dark_spirit, parts: { body: { x: 0, y: -art.rows.length / 2, art } } }; };
+function shadeBeast(map0) { // dark body by rule: 'v' with open air above = light rim, open air below = deepest shade, else dark body; drawn 'p' = shade
+  const W0 = Math.max(...map0.map((r) => r.length)), m = map0.map((r) => r.padEnd(W0, '.'));
+  const filled = (x, y) => m[y] && m[y][x] && m[y][x] !== '.';
+  return m.map((row, y) => [...row].map((ch, x) => {
+    if (ch === 'p') return 'n';
+    if (ch !== 'v') return ch;
+    if (!filled(x, y - 1)) return 'v';
+    if (!filled(x, y + 1)) return 'n';
+    return 'p';
+  }).join(''));
+}
+const spiritDef = (key) => { const art = outlined(shadeBeast(SPIRIT_BODIES[key].map)); return { ...minions.dark_spirit, parts: { body: { x: 0, y: -art.rows.length / 2, art } } }; };
 let CAST = null;
 function cast() {
   if (CAST) return CAST;
@@ -88,7 +133,7 @@ function cast() {
     he: [actor(hero('knight'), 34, 80, false), actor(hero('mage'), 52, 64, false)],
     en: [[96, 60], [112, 80], [126, 56], [140, 76]].map(([x, y]) => actor(enemies.goblin, x, y, true)),
     spirit: actor(minions.dark_spirit, 16, 46, false),
-    spirits: Object.fromEntries(Object.keys(SPIRIT_BODIES).map((k) => [k, actor(spiritDef(k), 16, 46, false)])),
+    spirits: Object.fromEntries(Object.keys(SPIRIT_BODIES).map((k) => [k, actor(spiritDef(k), 14, 70, false)])),
   };
   return CAST;
 }
@@ -485,27 +530,26 @@ export const EFFECTS_ROUND1 = [
   { id: 'turncoat_charm', title: 'Turncoat Charm: the turn', desc: 'Below 50% health the +25% damage turns into +25% defense. This is the moment it turns.', loop: 3200, opts: TURN },
 ];
 // What the page shows now (round 2: only what the user's notes asked to change; the other picks are final).
-export const EFFECTS = [ // round 3 (Grave Frost C picked; the rest from the round 2 notes)
-  { id: 'spirit_body3', title: 'Dark Spirit: bigger designs', desc: 'Your note: make a bigger design. All 3 redrawn bigger (about 15 x 19, shown at full size); close-up in the corner.', loop: 3200, spirit: true, opts: SPIRIT2 },
-  { id: 'eclipse_idol3', title: 'Eclipse Idol: more dramatic burst', desc: 'Your note: nice but more dramatic burst. Faster pull kept.', loop: 3600, opts: ECLIPSE2 },
-  { id: 'frostfire_core3', title: 'Frostfire Core: scaled a bit down', desc: 'Your note: just scale it a bit down.', loop: 2800, opts: FROSTFIRE2 },
+export const EFFECTS = [ // round 4 (Eclipse dramatic burst + Frostfire scaled down: no notes = OK)
+  { id: 'spirit_body4', title: 'Dark Spirit: Night beast', desc: 'Your pick: a night beast instead of a floating spirit. 3 versions, each standing behind the squad, doing your picked shots + blessing (A); close-up at the top.', loop: 3200, spirit: true, opts: SPIRIT2 },
 ];
-const ALL = [...EFFECTS, ...EFFECTS_ROUND1, { id: 'grave_frost2', loop: 3600, opts: GRAVE2 }];
+const ALL = [...EFFECTS, ...EFFECTS_ROUND1, { id: 'eclipse_idol3', loop: 3600, opts: ECLIPSE2 }, { id: 'frostfire_core3', loop: 2800, opts: FROSTFIRE2 }, { id: 'grave_frost2', loop: 3600, opts: GRAVE2 }];
 
 export function drawEffect(ctx, id, key, t) {
   const e = ALL.find((x) => x.id === id), o = e.opts[key], c = cast(), k = t % e.loop;
   ctx.imageSmoothingEnabled = false; room(ctx);
   const s = { g: pen(), en: c.en.map(() => ({})), he: c.he.map(() => ({})), base: c.en.map((a) => body(a)) };
   s.u = (i) => body(c.en[i], s.en[i]); s.h = (i) => body(c.he[i], s.he[i]);
-  const bob = Math.round(Math.sin(t / 300) * 1.5); s.sp = body(o.body ? c.spirits[o.body] : c.spirit, { dy: bob });
+  const bob = o.body ? 0 : Math.round(Math.sin(t / 300) * 1.5); s.sp = body(o.body ? c.spirits[o.body] : c.spirit, { dy: bob });
   o.fn(k, s, t);
+  if (o.body) { const b = c.spirits[o.body]; for (let i = 0; i < 6; i++) { const p = ((t / 1400 + i / 6) % 1); s.g.px(b.fx - 6 + (i * 5) % 20 + Math.sin(t / 300 + i) * 1.5, b.fy - 4 - p * 16, i % 2 ? C.dark : C.dark2, 0.7 * Math.sin(p * Math.PI)); } }
   if (e.spirit) drawActor(ctx, o.body ? c.spirits[o.body] : c.spirit, { dy: bob });
   c.he.forEach((a, i) => drawActor(ctx, a, s.he[i]));
   c.en.forEach((a, i) => drawActor(ctx, a, s.en[i]));
   paint(ctx, s.g.out);
   if (o.body) { // a big copy of the new spirit (x2) in the free top-right corner, to judge the design
-    const art = c.spirits[o.body].parts[0].px, ox = 66, oy = 2;
-    ctx.fillStyle = '#15121c'; ctx.fillRect((ox - 2) * Z, (oy - 2) * Z, 38 * Z, 46 * Z);
-    art.forEach((row, y) => row.forEach((col, x) => { if (col === null) return; ctx.fillStyle = hex(col); ctx.fillRect((ox + x * 2) * Z, (oy + y * 2 + Math.round(Math.sin(t / 300) * 1.5)) * Z, 2 * Z, 2 * Z); }));
+    const art = c.spirits[o.body].parts[0].px, ox = 64, oy = 2;
+    ctx.fillStyle = '#15121c'; ctx.fillRect((ox - 2) * Z, (oy - 2) * Z, 52 * Z, 38 * Z);
+    art.forEach((row, y) => row.forEach((col, x) => { if (col === null) return; ctx.fillStyle = hex(col); ctx.fillRect((ox + x * 2) * Z, (oy + y * 2) * Z, 2 * Z, 2 * Z); }));
   }
 }

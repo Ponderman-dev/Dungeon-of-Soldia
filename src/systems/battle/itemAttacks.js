@@ -458,6 +458,26 @@ export const itemAttacksMethods = {
       const copies = Math.max(1, attacker.items.filter((id) => id === 'hunters_sigil').length);
       this.applyStatus(target, { status: 'mark', durationMs: 5000 + 2500 * (copies - 1), damageTakenPercent: sp.hunterSigil }, attacker, `sigil_${attacker.uid}`, events);
     }
+    const nightType = opts.damageType || attacker.damageType;
+    if (sp.chainOfNight && (nightType === 'electric' || nightType === 'dark') && !opts.burst && !opts.item) {
+      // Chain of Night (session 74): every `chainOfNightEvery` (4th) electric or dark hit sends a black lightning chain
+      // through `chainOfNightTargets` (4) enemies, `chainOfNight`% of attack as dark each + Weaken (combat.json chainOfNight).
+      attacker.nightCount = (attacker.nightCount || 0) + 1;
+      if (attacker.nightCount >= (sp.chainOfNightEvery || 4)) {
+        attacker.nightCount = 0;
+        const first = target.alive ? target : this.targetableEnemies()[0];
+        if (first) {
+          const order = this.chainOrder(first).filter((e) => !e.def.object || e === first).slice(0, sp.chainOfNightTargets || 4);
+          events.push({ type: 'proc', unit: attacker, label: 'Chain of Night!', itemId: 'chain_of_night', target: first });
+          let from = attacker;
+          for (const e of order) {
+            const hit = this.strike(attacker, e, events, { multiplier: sp.chainOfNight / 100, damageType: 'dark', item: true, burst: true, projectile: 'lightning', from }); // TEMPORARY look
+            if (!hit.dodged && e.alive) this.applyStatus(e, (this.rules.chainOfNight || {}).weaken || { status: 'weaken', attackPercent: -15, durationMs: 4000 }, attacker, `night_${attacker.uid}`, events);
+            from = e;
+          }
+        }
+      }
+    }
     if (sp.graveFrost && (opts.damageType || attacker.damageType) === 'ice' && !opts.burst && target.alive) {
       // Grave Frost (session 74): every ice hit adds a DARK hit (`graveFrost`% of attack).
       this.strike(attacker, target, events, { multiplier: sp.graveFrost / 100, damageType: 'dark', item: true, burst: true });

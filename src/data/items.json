@@ -2883,5 +2883,39 @@
       "dark"
     ],
     "perStack": "+20% dark hit, +10% damage to frozen"
+  },
+  "chain_of_night": {
+    "name": "Chain of Night",
+    "rarity": "legendary",
+    "type": "onhit",
+    "scope": "self",
+    "description": "Every 4th electric or dark hit sends black lightning through 4 enemies: 150% dark each and Weaken. Electric + dark = one element (MIXING).",
+    "effects": [
+      {
+        "special": "chainOfNight",
+        "percent": 150,
+        "perExtra": 75
+      },
+      {
+        "special": "chainOfNightEvery",
+        "percent": 4,
+        "unique": true
+      },
+      {
+        "special": "chainOfNightTargets",
+        "percent": 4,
+        "perExtra": 1
+      }
+    ],
+    "dropWeight": 70,
+    "provides": [
+      "electric",
+      "dark"
+    ],
+    "fuses": [
+      "electric",
+      "dark"
+    ],
+    "perStack": "+75% chain damage, +1 enemy"
   }
 }

@@ -34,7 +34,9 @@ On itch.io: your profile menu -> **Upload new project**.
    old one), keep "played in the browser" ticked, Save.
 4. Optional: post a devlog (itch.io Devlog tab). Drafts live in `docs/devlog/` (one file per update).
 
-## What playtesters will see (current build, 0.2.4)
+## What playtesters will see (current build, 0.2.5)
+- 0.2.5: no freezes around the reward screen (shaders built at loading, the item name + count numbers reuse a
+  ready-made font, lighter new texts), the session 74 items (Dark Spirit, Eclipse Idol, Grave Frost...).
 - 0.2.4: speed pass (fights, menus, loading makes more pictures up front), smaller music, pop-up words made
   consistent (Miss! / Immune! / Revived! ...), the store / itch builds no longer carry the test tools.
 - 0.2.3: new GAME OVER screen (one page: damage share, a card per hero with head portrait, stats, items with copies,

@@ -111,14 +111,20 @@ const V = hero('archer').passive.volley;
   const procs = ev.filter((e) => e.type === 'proc' && e.itemId === 'fire_bombs' && e.unit === a).length;
   ok('...every wave rolls her on-hit items on each enemy hit', procs >= skills.arrow_rain.channel.waves.length * 2, procs); }
 
-// ================= MAGE: ELEMENTALIST
-const CYC = hero('mage').passive.elementCycle;
-{ const { s, es, a } = mk(['mage']); const types = [];
-  for (let i = 0; i < 6; i++) { const ev = []; s.landAttack(a, es[0], ev); types.push(hits(ev, a).find((e) => e.target === es[0] && e.basic).damageType); }
-  ok(`Element Cycle: her basic attacks go ${CYC.join(' > ')} in turn`, types.join() === [...CYC, ...CYC].join(), types.join());
-  const { s: s2, es: es2, a: a2 } = mk(['mage']); let reacts = 0;
-  for (let i = 0; i < 6; i++) { const ev = []; s2.landAttack(a2, es2[0], ev); reacts += ev.filter((e) => e.type === 'reaction').length; }
-  ok('...so her own attacks set off a reaction every 2nd attack (each one uses up the mark)', reacts === 3, reacts); }
+// ================= MAGE: SPLASH SURGE (v4, replaced Element Cycle + Reactions)
+const SG = hero('mage').passive.surge;
+{ const { s, es, a } = mk(['mage']); const [g, near, far] = es;
+  near.x = g.x + SG.splashRadius - 10; near.y = g.y; far.x = g.x + SG.splashRadius + 60; far.y = g.y;
+  const splashes = () => { const ev = []; s.landAttack(a, g, ev); return hits(ev, a).filter((e) => e.target !== g); };
+  ok('Splash Surge: no splash before she casts a skill', splashes().length === 0);
+  a.surge = 0; s.focusUid = g.uid; cast(s, a, 'support'); a.stats.crit = 0; // (the cast refreshes her stats)
+  ok(`...a skill charges ${SG.attacks} attacks`, a.surge === SG.attacks, a.surge);
+  const per = []; for (let i = 0; i < SG.attacks; i++) per.push(splashes());
+  ok('...each one splashes the enemy next to the target (not the far one)', per.every((x) => x.length === 1 && x[0].target === near), per.map((x) => x.length).join());
+  const ev = []; s.landAttack(a, g, ev); const main = hits(ev, a).find((e) => e.target === g);
+  a.surge = 1; const ev2 = []; s.landAttack(a, g, ev2); const sp = hits(ev2, a).find((e) => e.target === near), m2 = hits(ev2, a).find((e) => e.target === g);
+  ok(`...for ${SG.splashMultiplier * 100}% of the hit`, sp && m2 && Math.abs(sp.result.amount / m2.result.amount - SG.splashMultiplier) < 0.08, sp && `${m2.result.amount} / ${sp.result.amount}`);
+  ok('...then it stops', splashes().length === 0 && !hits(ev, a).some((e) => e.target !== g)); }
 const ROT = skills[hero('mage').skills.attack].rotation;
 const spellAt = (s, a, i) => { a.skills[0].rotation = i; return s.currentSpell(a, 0); };
 { const { s, a } = mk(['mage']); const plain = [0, 1, 2].map((i) => spellAt(s, a, i));
@@ -134,13 +140,9 @@ const spellAt = (s, a, i) => { a.skills[0].rotation = i; return s.currentSpell(a
   s.giveItem(a.uid, 'storm_charm'); a.skills[0].rotation = 2; a.skills[0].cooldownLeft = 0;
   const n1 = chainHits();
   ok(`...Chain Lightning really hits 1 + ${ROT[2].chainJumps} enemies, +${ROT[2].charm.jumps} with a Storm Charm`, n0 === 1 + ROT[2].chainJumps && n1 === n0 + ROT[2].charm.jumps, `${n0} -> ${n1}`); }
-{ const W = skills[hero('mage').skills.support]; const { s, es, h } = mk(['mage', 'knight']); const [m, k] = h;
-  const plainHit = () => { es[0].statuses = es[0].statuses.filter((x) => x.type !== 'element'); s.strike(k, es[0], [], {}); return es[0].statuses.find((x) => x.type === 'element'); };
-  ok('Team Elements: a Knight (melee) hit leaves no element normally', !plainHit());
-  cast(s, m, 'support');
+{ const { s, h } = mk(['mage', 'knight']); const [m] = h; cast(s, m, 'support');
   ok('Arcane Ward: shield + resist on the squad', h.every((x) => x.statuses.some((st) => st.type === 'shield')));
-  const el = plainHit(); ok(`...and for ${W.teamElements.durationMs / 1000}s every squad hit leaves a random element`, el && CYC.includes(el.element), el && el.element);
-  run(s, W.teamElements.durationMs + 100); ok('...then it stops', !plainHit()); }
+  ok('...no random elements any more', !skills[hero('mage').skills.support].teamElements && !s.teamElementsMs); }
 
 // ================= KNIGHT: IRON WALL
 const G = hero('knight').passive.grudge, DB = skills[hero('knight').skills.attack];
@@ -148,15 +150,15 @@ const G = hero('knight').passive.grudge, DB = skills[hero('knight').skills.attac
   const dmg = hits(cast(s, a, 'attack'), a).find((e) => e.skill).result.amount;
   ok(`Defense Bash: ${DB.damageMultiplier * 100}% attack + ${DB.defenseMultiplier * 100}% defense`, Math.abs(dmg - (20 * DB.damageMultiplier + 30 * DB.defenseMultiplier)) <= 2, `${dmg} vs ${20 + 90}`);
   ok('...and stuns', es[0].statuses.some((x) => x.type === 'stun')); }
-{ const { s, es, a } = mk(['knight'], ['goblin']); a.stats.attack = 20; a.stats.defense = 0; a.specials.thorns = 50; s.focusUid = es[0].uid;
+{ const { s, es, a } = mk(['knight'], ['goblin']); a.stats.attack = 20; a.stats.defense = 0; s.focusUid = es[0].uid;
   for (let i = 0; i < 3; i++) s.strike(es[0], a, [], {});
-  ok('Grudge: every reflected hit adds a charge', a.grudge === 3, a.grudge);
+  ok('Grudge: every hit he takes adds a charge (no items needed)', a.grudge === 3, a.grudge);
   const dmg = hits(cast(s, a, 'attack'), a).find((e) => e.skill).result.amount;
-  ok(`...his next Bash is +${G.perReflectPercent}% per charge`, Math.abs(dmg - 20 * (1 + 3 * G.perReflectPercent / 100)) <= 2, dmg);
+  ok(`...his next Bash is +${G.perStackPercent}% per charge`, Math.abs(dmg - 20 * (1 + 3 * G.perStackPercent / 100)) <= 2, dmg);
   ok('...and the charge is used up', a.grudge === 0);
   for (let i = 0; i < G.maxStacks + 5; i++) s.strike(es[0], a, [], {});
   ok(`...up to ${G.maxStacks} charges`, a.grudge === G.maxStacks); }
-{ const { s, es, a } = mk(['knight'], ['goblin']); s.strike(es[0], a, [], {}); ok('...no reflect items = no charge', !a.grudge); }
+{ const { s, es, a } = mk(['knight'], ['goblin']); a.specials.thorns = 50; s.strike(es[0], a, [], {}); ok('...a reflected hit still counts once', a.grudge === 1, a.grudge); }
 { const { s, es, h } = mk(['knight', 'rogue', 'archer']); const k = h[0];
   for (const e of es) { e.x = k.x + 40; e.y = k.y - 60; } es[2].x = k.x + 330; es[2].y = 200;
   const d0 = k.stats.defense; cast(s, k, 'support');
@@ -230,7 +232,7 @@ const GR = hero('cleric').passive.grace, HN = skills[hero('cleric').skills.attac
 { const { s, es, h } = mk(['cleric', 'knight']); calm(s, es); const [c, k] = h; s.refreshStats(); k.hp = k.maxHp * 0.5; c.hp = c.maxHp; const atk0 = c.stats.attack, spd0 = c.stats.attackEfficiency; const hp0 = k.hp;
   const ev = run(s, GR.everyMs + 50);
   ok(`Grace: every ${GR.everyMs / 1000}s she heals the most hurt hero`, k.hp > hp0 && ev.filter((e) => e.type === 'heal' && e.unit === k).length >= 1);
-  ok(`...healing someone else gives HER +${GR.selfBuff.mods[0].percent}% attack and +${GR.selfBuff.mods[1].percent}% attack speed`, Math.abs(c.stats.attack / atk0 - (1 + GR.selfBuff.mods[0].percent / 100)) < 0.02 && c.stats.attackEfficiency > spd0, `${atk0} -> ${c.stats.attack}`); }
+  ok('...and no self-buff any more (v4)', !GR.selfBuff && c.stats.attack === atk0 && c.stats.attackEfficiency === spd0, `${atk0} -> ${c.stats.attack}`); }
 { const { s, es, h } = mk(['cleric', 'knight']); calm(s, es); const [c, k] = h; s.refreshStats(); k.hp = k.maxHp; c.hp = c.maxHp * 0.5; const atk0 = c.stats.attack;
   run(s, GR.everyMs + 50); ok('...healing HERSELF gives no buff', c.hp > c.maxHp * 0.5 && c.stats.attack === atk0); }
 { const { s, es, h } = mk(['cleric', 'knight']); calm(s, es); s.refreshStats(); for (const x of h) x.hp = x.maxHp; const ev = run(s, GR.everyMs + 50);
@@ -238,7 +240,7 @@ const GR = hero('cleric').passive.grace, HN = skills[hero('cleric').skills.attac
 { const { s, es, h } = mk(['cleric', 'knight'], ['goblin', 'goblin', 'goblin']); const [c, k] = h; s.refreshStats(); c.hp = c.maxHp; k.hp = k.maxHp * 0.4;
   es[0].x = k.x; es[0].y = k.y - 40; es[1].x = k.x + 40; es[1].y = k.y - 50; es[2].x = k.x; es[2].y = k.y - 400; s.giveItem(c.uid, 'fire_bombs');
   const hp0 = k.hp, atk0 = c.stats.attack; const ev = cast(s, c, 'attack'); const sk = hits(ev, c).filter((e) => e.skill);
-  const healed = k.hp - hp0, expect = k.maxHp * HN.heal.percentMaxHp / 100 + atk0 * HN.heal.attackMultiplier; // (Grace then buffs her attack)
+  const healed = k.hp - hp0, expect = k.maxHp * HN.heal.percentMaxHp / 100 + atk0 * HN.heal.attackMultiplier; 
   ok('Holy Nova: heals the most hurt hero', Math.abs(healed - expect * s.regenAura().factor) <= 2, `${Math.round(healed)} vs ${Math.round(expect * s.regenAura().factor)}`);
   ok('...and hits every enemy around THAT hero (not the far one)', sk.length === 2 && !sk.some((e) => e.target === es[2]), sk.length);
   const per = c.stats.attack * HN.damageMultiplier + (HN.healSharePercent / 100) * expect * s.regenAura().factor;
@@ -254,10 +256,11 @@ const LG = hero('necromancer').passive.legion, DC = skills[hero('necromancer').s
 const raise = (s, n, k = 1) => { for (let i = 0; i < k; i++) s.spawnMinion(n, { kind: 'weak', key: 'hero', capGroup: 'hero', spec: { minion: 'skeleton', cap: 5 } }, []); return s.minions.filter((m) => m.holderUid === n.uid); };
 { const { s, a } = mk(['necromancer']); s.minions = []; const [m] = raise(s, a); const hp1 = m.maxHp;
   a.level = 11; s.refreshStats(); s.refreshMinionStats(m);
-  ok(`Legion: his skeletons get +${LG.perLevelPercent}% per Necromancer level`, Math.abs(m.maxHp / hp1 - (1 + LG.perLevelPercent * 10 / 100)) < 0.05, `${hp1} -> ${m.maxHp}`); }
+  const PL = r('minions.json').skeleton.holderLevelPercent;
+  ok(`Skeletons get +${PL}% per Necromancer level (skeleton's own rule)`, Math.abs(m.maxHp / hp1 - (1 + PL * 10 / 100)) < 0.05, `${hp1} -> ${m.maxHp}`); }
 { const withN = mk(['necromancer', 'knight']), withK = mk(['rogue', 'knight']);
   withN.s.giveItem(withN.h[0].uid, 'bone_charm'); withK.s.giveItem(withK.h[0].uid, 'bone_charm');
-  ok(`...minion items count x${LG.minionItemMultiplier} for him (Bone Charm)`, withN.s.minionBoost().bone === withK.s.minionBoost().bone * LG.minionItemMultiplier, `${withK.s.minionBoost().bone} -> ${withN.s.minionBoost().bone}`); }
+  ok('Legion v4: minion items count the same for him as for anyone (Bone Charm)', withN.s.minionBoost().bone === withK.s.minionBoost().bone, `${withK.s.minionBoost().bone} -> ${withN.s.minionBoost().bone}`); }
 { const { s, a } = mk(['necromancer']); s.minions = []; const bones = raise(s, a, 3);
   for (const m of bones) { m.hp = 0; s.killUnit(m, []); }
   ok('...every minion that dies gives a Soul', a.souls === 3, a.souls);

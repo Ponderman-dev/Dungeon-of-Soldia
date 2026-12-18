@@ -7,8 +7,8 @@
     "summary": "The iron wall: enemies crash into him, and his defense becomes damage.",
     "tips": [
       "Defense Bash hits for his attack PLUS 3x his defense, and stuns: defense items are damage items for him.",
-      "Grudge: every hit he reflects (thorns, Spite Mail, Mirror Buckler) makes his next Bash 10% stronger.",
-      "Challenge pulls every enemy around him onto himself: great with thorns."
+      "Grudge: every hit he takes makes his next Defense Bash 5% stronger (up to +100%).",
+      "Challenge pulls every enemy around him onto himself: more hits taken, a bigger Bash."
     ],
     "damageType": "melee",
     "hitLook": "steelArc",
@@ -204,9 +204,10 @@
     },
     "passive": {
       "name": "Grudge",
-      "description": "Each hit he REFLECTS adds +10% to his next Defense Bash (up to +200%).",
+      "description": "Every hit he takes adds +5% to his next Defense Bash (up to +100%).",
       "grudge": {
-        "perReflectPercent": 10,
+        "fromHitsTaken": true,
+        "perStackPercent": 5,
         "maxStacks": 20
       }
     },
@@ -10554,11 +10555,11 @@
     "name": "Mage",
     "role": "Elementalist",
     "color": "0x3a6ae0",
-    "summary": "Mixes fire, ice and lightning into chain reactions.",
+    "summary": "Casts fire, ice and lightning; every spell makes her next shots splash.",
     "tips": [
-      "Element Cycle: her attacks go fire > ice > lightning, so they keep setting off reactions.",
+      "Splash Surge: after every skill, her next 3 attacks splash 50% onto the enemies around the target.",
       "Ember Charm makes Fireball bigger, Frost Charm makes Frost Nova bigger, Storm Charm adds Chain Lightning jumps.",
-      "Arcane Ward shields the squad, and for 5s everyone's hits leave an element: the whole team sets off reactions."
+      "Arcane Ward shields the squad and adds resist; it also charges Splash Surge."
     ],
     "damageType": "fire",
     "height": 21,
@@ -10593,26 +10594,12 @@
       ]
     },
     "passive": {
-      "name": "Element Cycle",
-      "description": "Her attacks cycle fire > ice > electric. Two elements on one enemy set off a REACTION. Item hits count too.",
-      "elementCycle": [
-        "fire",
-        "ice",
-        "electric"
-      ],
-      "reactions": {
-        "markMs": 4000,
-        "steam": [
-          {
-            "status": "blind",
-            "durationMs": 3000
-          }
-        ],
-        "shatterPercent": 50,
-        "overload": {
-          "radius": 110,
-          "damageMultiplier": 0.6
-        }
+      "name": "Splash Surge",
+      "description": "After each skill she casts, her next 3 attacks also hit enemies near the target for 50%.",
+      "surge": {
+        "attacks": 3,
+        "splashMultiplier": 0.5,
+        "splashRadius": 80
       }
     },
     "parts": {
@@ -12498,7 +12485,7 @@
     "color": "0xe8c050",
     "summary": "Holy battle-healer: her healing turns into holy damage.",
     "tips": [
-      "Grace: every 7s she heals the most hurt hero; healing someone else gives her +20% attack and attack speed for 4s.",
+      "Grace: every 7s she heals the most hurt hero.",
       "Holy Nova heals the most hurt hero and burns every enemy around them; bigger heals = bigger nova.",
       "Heal items work 10% stronger with her. Sanctuary: a shield plus strong regen on the most hurt hero."
     ],
@@ -12536,7 +12523,7 @@
     },
     "passive": {
       "name": "Grace",
-      "description": "Heal items +10%. Every 7s she heals the most hurt hero (8% health + attack). Healing others: +20% attack and speed 4s.",
+      "description": "Heal items +10%. Every 7s she heals the most hurt hero (8% health + attack).",
       "regenAura": {
         "baseRegenPercentPerSec": 0,
         "healMultiplierPercent": 10
@@ -12546,19 +12533,6 @@
         "heal": {
           "percentMaxHp": 8,
           "attackMultiplier": 1
-        },
-        "selfBuff": {
-          "durationMs": 4000,
-          "mods": [
-            {
-              "stat": "attack",
-              "percent": 20
-            },
-            {
-              "stat": "attackEfficiency",
-              "percent": 20
-            }
-          ]
         }
       }
     },
@@ -14446,7 +14420,7 @@
     "color": "0x3ab8a0",
     "summary": "Commands an army of the dead: more minions, more power.",
     "tips": [
-      "Legion: skeletons rise all fight and grow 3% stronger per Necromage level; minion items count double for him.",
+      "Legion: skeletons rise all fight, and they grow stronger as the Necromage levels up.",
       "Every minion that dies gives a Soul; Death Coil spends them all (+20% each). A Death Coil kill raises a skeleton.",
       "Bone Sacrifice turns his skeletons into squad shields (bigger per skeleton); with Grave Dust they explode on the way."
     ],
@@ -14484,7 +14458,7 @@
     },
     "passive": {
       "name": "Legion",
-      "description": "Raises a skeleton every 5-6s (max 5; 2 at floor start). Skeletons grow with his level, minion items count double. Dead minions give SOULS (max 10).",
+      "description": "Raises a skeleton every 5-6s (max 5; 2 at floor start). Dead minions give SOULS (max 10) for Death Coil.",
       "spawner": {
         "minion": "skeleton",
         "minMs": 5000,
@@ -14494,8 +14468,6 @@
       },
       "legion": {
         "minion": "skeleton",
-        "perLevelPercent": 3,
-        "minionItemMultiplier": 2,
         "maxSouls": 10
       }
     },

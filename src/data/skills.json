@@ -639,10 +639,7 @@
         ]
       }
     ],
-    "description": "Squad SHIELD (250% attack) and +10 resist for 4s. For 5s, squad hits add a random element (REACTIONS).",
-    "teamElements": {
-      "durationMs": 5000
-    }
+    "description": "Squad SHIELD (250% attack) and +10 resist for 4s."
   },
   "smite": {
     "name": "Smite",

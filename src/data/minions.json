@@ -925,7 +925,8 @@
           }
         }
       }
-    }
+    },
+    "holderLevelPercent": 3
   },
   "gargoyle": {
     "name": "Gargoyle",

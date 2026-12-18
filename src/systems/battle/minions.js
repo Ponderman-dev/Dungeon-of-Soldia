@@ -409,7 +409,10 @@ export const minionsMethods = {
     const growth = m.def.growthPerFloor ? 1 + Math.min(m.def.growthMax ?? 1, m.def.growthPerFloor * (m.floors || 0)) : 1;
     const holder = this.heroes.find((h) => h.uid === m.holderUid);
     const legion = holder && holder.def.passive && holder.def.passive.legion;
-    const lvl = legion && m.def.id === legion.minion ? 1 + ((legion.perLevelPercent || 0) * ((holder.level || 1) - 1)) / 100 : 1; // Legion: his skeletons level up with him
+    // The minion levels up with its holder: `holderLevelPercent` on the minion (skeleton, v4: moved out of the Necromage's
+    // passive text), or the old Legion `perLevelPercent` for his own minion kind.
+    const perLvl = m.def.holderLevelPercent || (legion && m.def.id === legion.minion ? legion.perLevelPercent || 0 : 0);
+    const lvl = holder && perLvl ? 1 + (perLvl * ((holder.level || 1) - 1)) / 100 : 1;
     const scale = (1 + bonus * ((m.copies || 1) - 1)) * growth * (1 + boost.bone / 100) * lvl;
     const ratio = m.maxHp > 0 ? m.hp / m.maxHp : 1;
     const hpScale = m.greater ? 1 : 1 + (boost.weakHealth || 0) / 100; // Overseer's Whistle: weak minions are tougher

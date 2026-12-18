@@ -219,6 +219,8 @@ export const skillsMethods = {
     }
     for (const spec of skill.selfApply || []) this.applyStatus(hero, spec, hero, `${slot.id}_self`, events); // Challenge: +defense for himself
     if (skill.songSwitch) this.switchSong(hero, events); // Bard's Change Song
+    // Mage's SPLASH SURGE (passive.surge): every skill she casts charges her next `attacks` basic attacks with a splash.
+    if (hero.def.passive && hero.def.passive.surge) { hero.surge = hero.def.passive.surge.attacks; events.push({ type: 'proc', unit: hero, label: 'Surge!' }); }
     if (skill.teamElements) { this.teamElementsMs = skill.teamElements.durationMs; events.push({ type: 'proc', unit: hero, label: 'Team Elements!' }); } // Arcane Ward v3
     // `cleanse: N`: every target loses N debuffs (a whole kind each, the oldest first).
     if (skill.cleanse) for (const t of targets) this.cleanse(t, skill.cleanse, events);
@@ -399,7 +401,7 @@ export const skillsMethods = {
     }
     // Knight's Grudge: the charge from reflected hits makes this skill stronger, then it is used up.
     if (skill.grudgeCharged && hero.grudge) {
-      base *= 1 + (hero.grudge * hero.def.passive.grudge.perReflectPercent) / 100;
+      base *= 1 + (hero.grudge * (hero.def.passive.grudge.perStackPercent ?? hero.def.passive.grudge.perReflectPercent)) / 100;
       events.push({ type: 'proc', unit: hero, label: `Grudge x${hero.grudge}!` });
       hero.grudge = 0;
       events.push({ type: 'grudge', unit: hero, stacks: 0 });

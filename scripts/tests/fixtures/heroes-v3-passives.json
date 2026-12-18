@@ -1,0 +1,87 @@
+{
+  "_about": "The v3 hero passives replaced by the v4 passives (2026-12-18): Mage Element Cycle + Reactions, Knight Grudge from reflects, Cleric Grace with self-buff, Necromage Legion with level growth + minion items x2. Old mechanic tests use them via passivesV3() in util.mjs; the engine code stays.",
+  "mage": {
+    "passive": {
+      "name": "Element Cycle",
+      "description": "Her attacks cycle fire > ice > electric. Two elements on one enemy set off a REACTION. Item hits count too.",
+      "elementCycle": [
+        "fire",
+        "ice",
+        "electric"
+      ],
+      "reactions": {
+        "markMs": 4000,
+        "steam": [
+          {
+            "status": "blind",
+            "durationMs": 3000
+          }
+        ],
+        "shatterPercent": 50,
+        "overload": {
+          "radius": 110,
+          "damageMultiplier": 0.6
+        }
+      }
+    }
+  },
+  "knight": {
+    "passive": {
+      "name": "Grudge",
+      "description": "Each hit he REFLECTS adds +10% to his next Defense Bash (up to +200%).",
+      "grudge": {
+        "perReflectPercent": 10,
+        "maxStacks": 20
+      }
+    }
+  },
+  "cleric": {
+    "passive": {
+      "name": "Grace",
+      "description": "Heal items +10%. Every 7s she heals the most hurt hero (8% health + attack). Healing others: +20% attack and speed 4s.",
+      "regenAura": {
+        "baseRegenPercentPerSec": 0,
+        "healMultiplierPercent": 10
+      },
+      "grace": {
+        "everyMs": 7000,
+        "heal": {
+          "percentMaxHp": 8,
+          "attackMultiplier": 1
+        },
+        "selfBuff": {
+          "durationMs": 4000,
+          "mods": [
+            {
+              "stat": "attack",
+              "percent": 20
+            },
+            {
+              "stat": "attackEfficiency",
+              "percent": 20
+            }
+          ]
+        }
+      }
+    }
+  },
+  "necromancer": {
+    "passive": {
+      "name": "Legion",
+      "description": "Raises a skeleton every 5-6s (max 5; 2 at floor start). Skeletons grow with his level, minion items count double. Dead minions give SOULS (max 10).",
+      "spawner": {
+        "minion": "skeleton",
+        "minMs": 5000,
+        "maxMs": 6000,
+        "cap": 5,
+        "atFloorStart": 2
+      },
+      "legion": {
+        "minion": "skeleton",
+        "perLevelPercent": 3,
+        "minionItemMultiplier": 2,
+        "maxSouls": 10
+      }
+    }
+  }
+}

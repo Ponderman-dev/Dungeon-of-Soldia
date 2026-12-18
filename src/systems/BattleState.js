@@ -608,6 +608,7 @@ export default class BattleState {
     if (unit.minion && unit.chain && !hit.dodged) this.chainHit(unit, target, unit.chain, events); // Wisp Lantern copies: the bolt jumps on // Rogue: a combo point on this enemy
     this.pierce(unit, target, hit, events); // Archer: a shot on a Marked enemy goes through to the one behind
     this.lobbedShot(unit, target, hit, events); // Alchemist: the flask splashes and poisons
+    this.splashSurge(unit, target, hit, events); // Mage: after a skill, her next attacks splash
     // Minion hits that put a status on the target (Imp burns, Gargoyle taunts).
     if (unit.minion && unit.def.onAttackApply && target.alive && !hit.dodged) {
       for (const spec of unit.def.onAttackApply) this.applyStatus(target, spec, unit, `minion_${unit.def.id}`, events);
@@ -698,6 +699,7 @@ export default class BattleState {
       : opts.fixedAmount ? { dodged: false, crit: false, amount: Math.max(1, Math.round(opts.fixedAmount)), mult: 1 }
         : computeDamage(attacker, target, this.rules, this.damageTypes, this.rng, shred ? { ...opts, defenseShred: shred } : opts);
     if (!result.dodged && attacker.side === 'enemy' && target.side === 'hero') result.amount = this.interceptHit(attacker, target, result.amount, events); // Knight takes his share
+    if (!result.dodged && attacker.side === 'enemy' && target.side === 'hero') this.addGrudge(target, events, 'hit'); // Knight v4: every hit he takes charges Grudge
     if (!result.dodged && target.side === 'enemy' && !opts.fixedAmount) {
       result.amount = this.plateHit(target, result.amount, opts.damageType || attacker.damageType, events); // Frost Warden's ice plates
       this.heatFromHit(target, opts.damageType || attacker.damageType, events); // Ignatius: fire heats him, ice cools him

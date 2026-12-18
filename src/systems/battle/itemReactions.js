@@ -16,11 +16,14 @@ export const itemReactionsMethods = {
     if (attacker.hp <= 0 && attacker.alive) this.killUnit(attacker, events);
   },
 
-  // Knight's GRUDGE (passive.grudge): every hit he reflects (thorns, Spite Mail, Mirror Buckler) charges his next
-  // Shield Bash by `perReflectPercent`, up to `maxStacks`; the Bash uses the charge up (skillHit, `grudgeCharged`).
-  addGrudge(holder, events) {
+  // Knight's GRUDGE (passive.grudge): each charge makes his next Defense Bash `perStackPercent` stronger, up to
+  // `maxStacks`; the Bash uses the charge up (skillHit, `grudgeCharged`). `fromHitsTaken` (v4, user 2026-12-18): every
+  // enemy hit that lands on him charges it (source 'hit', from strike()); old kit: every hit he REFLECTS (thorns, Spite
+  // Mail, Mirror Buckler; source 'reflect').
+  addGrudge(holder, events, source = 'reflect') {
     const g = holder.def && holder.def.passive && holder.def.passive.grudge;
     if (!g || !holder.alive) return;
+    if (source !== (g.fromHitsTaken ? 'hit' : 'reflect')) return;
     const was = holder.grudge || 0;
     holder.grudge = Math.min(g.maxStacks, was + 1);
     if (holder.grudge !== was) events.push({ type: 'grudge', unit: holder, stacks: holder.grudge });

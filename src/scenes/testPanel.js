@@ -80,7 +80,7 @@ export function toggleTestPanel(game) {
       const p = loadProgress();
       resetTutorial(p);
       saveProgress(p);
-      for (const k of ['Battle', 'Reward', 'Puzzle', 'Pause', 'Tutorial', 'Squad', 'GameOver', 'Settings', 'Base', 'Title']) game.scene.stop(k);
+      for (const k of ['Battle', 'Reward', 'Puzzle', 'Merchant', 'Pause', 'Tutorial', 'Squad', 'GameOver', 'Settings', 'Base', 'Title']) game.scene.stop(k);
       game.scene.start('Base', { fromTitle: true });
       return toggleTestPanel(game);
     }

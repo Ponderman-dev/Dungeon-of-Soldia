@@ -7,6 +7,8 @@ import * as music from '../audio/music.js';
 import roomRules from '../data/rooms.json';
 import roomProps from '../data/roomProps.json';
 import bookData from '../data/skillBooks.json';
+import rewardRules from '../data/rewards.json';
+import { itemDefs } from './battle/shared.js';
 import { roomForFloor } from '../systems/rooms.js';
 import { softenArt, softenDef, shadowCells } from '../systems/roomLook.js';
 
@@ -77,7 +79,7 @@ export const roomMethods = {
     const room = { kind, rules, props: [], busy: false };
     const xs =
       kind === 'treasure' ? (Math.random() < rules.twoChestChance ? [GAME_WIDTH / 3, (GAME_WIDTH * 2) / 3] : [GAME_WIDTH / 2]) : [rules.x ?? GAME_WIDTH / 2];
-    const def = { treasure: 'chest', mimic: 'chest', fountain: 'fountain', dealer: 'dealer', puzzle: 'tablet' }[kind];
+    const def = { treasure: 'chest', mimic: 'chest', fountain: 'fountain', dealer: 'dealer', puzzle: 'tablet', merchant: 'merchant' }[kind];
     this.decorateRoom(kind, container); // under the props
     for (const x of xs) {
       const look = softDef(def);
@@ -187,7 +189,7 @@ export const roomMethods = {
       if (room.props.every((p) => p.done)) this.leaveRoom();
     };
     // (the dealer stands left of the path, so he stays put after the visit: user)
-    ({ treasure: () => this.openChest(prop, () => this.vanishProp(prop, after)), mimic: () => this.wakeMimic(prop), fountain: () => this.drinkFountain(prop), dealer: () => this.visitDealer(after), puzzle: () => this.startPuzzle(() => this.vanishProp(prop, after)) })[room.kind]();
+    ({ treasure: () => this.openChest(prop, () => this.vanishProp(prop, after)), mimic: () => this.wakeMimic(prop), fountain: () => this.drinkFountain(prop), dealer: () => this.visitDealer(after), merchant: () => this.visitMerchant(after), puzzle: () => this.startPuzzle(() => this.vanishProp(prop, after)) })[room.kind]();
   },
 
   // A used prop (an emptied chest, the solved tablet) sinks into the floor in a puff, so the squad does not walk
@@ -255,6 +257,29 @@ export const roomMethods = {
   visitDealer(after) {
     if (!this.state.heroes.some((h) => h.alive)) return after();
     this.openRewardSheet([bookData.cards.dealer], after, 'THE SKILL DEALER');
+  },
+
+  // The Merchant sheet (MerchantScene: one trade + one swap, session 77). A trade gives back a random item: it goes on
+  // the reward sheet (pick who gets it), then the Merchant opens again for the swap (if it is still free).
+  visitMerchant(after, done = {}) {
+    this.scene.launch('Merchant', {
+      state: this.state,
+      itemDefs,
+      rewardRules,
+      traded: !!done.traded,
+      swapped: !!done.swapped,
+      onChange: () => this.state.heroes.forEach((h) => { const v = this.views.get(h.uid); if (v) this.drawDots(v); }),
+      onDone: (res) => {
+        const ms = this.scene.get('Merchant');
+        const swapped = !!(ms && ms.swapped);
+        this.scene.stop('Merchant');
+        this.scene.resume();
+        if (!res.item) return after();
+        if (swapped) return this.openRewardSheet([res.item], after, 'MERCHANT');
+        this.openRewardSheet([res.item], () => this.visitMerchant(after, { traded: true }), 'MERCHANT');
+      },
+    });
+    this.scene.pause();
   },
 
   // The puzzle sheet (PuzzleScene: one of the 5 kept puzzles, harder deeper down); solved = an item pick, given

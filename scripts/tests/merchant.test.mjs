@@ -45,3 +45,10 @@ ok('trades: an epic for 3 items, a legendary for 5', tradeFor(M, 'epic').cost ==
   }
   ok('no Merchant before its fromFloor, and it comes after', before === 0 && after > 0, `${before} / ${after}`);
 }
+
+// The room's look: the Merchant prop and every decoration sprite of its room exist (roomProps.json).
+{
+  const RP = r('roomProps.json');
+  const missing = (RP.decor.rooms.merchant.items || []).filter(([name]) => !RP.decor.sprites[name]).map(([n]) => n);
+  ok('the Merchant prop and its room decorations exist', !!RP.merchant && !!RP.merchant.parts.body && missing.length === 0, missing.join(','));
+}

@@ -223,7 +223,7 @@
     },
     "merchant": {
       "_about": "MERCHANT (session 77, user's design): one visit = one trade + one swap. trades: give up `cost` items (picked by the player, from any heroes) for ONE random item of `rarity`, then pick who gets it. swap: up to swapMax items from one hero to another living hero. Only from floor `fromFloor` (enough items to trade). Rules: src/systems/merchant.js; scene: MerchantScene.js.",
-      "weight": 0,
+      "weight": 15,
       "fromFloor": 10,
       "name": "Merchant",
       "hint": "Tap the merchant to trade",

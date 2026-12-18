@@ -249,6 +249,7 @@ export default class BattleScene extends Phaser.Scene {
     this.registry.set('testJump', { floor, room, heroes });
     this.scene.stop('Reward');
     this.scene.stop('Puzzle');
+    this.scene.stop('Merchant');
     this.scene.restart();
   }
 

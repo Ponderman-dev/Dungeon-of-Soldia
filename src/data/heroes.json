@@ -10557,7 +10557,7 @@
     "color": "0x3a6ae0",
     "summary": "Casts fire, ice and lightning; every spell makes her stronger for the rest of the floor.",
     "tips": [
-      "Arcane Power: every skill she casts gives her +10% attack until the floor ends (up to +50%).",
+      "Arcane Power: every skill she casts gives her +15% attack until the floor ends (up to +75%).",
       "Ember Charm makes Fireball bigger, Frost Charm makes Frost Nova bigger, Storm Charm adds Chain Lightning jumps.",
       "Arcane Ward shields the squad and adds resist; it also counts for Arcane Power."
     ],
@@ -10595,9 +10595,9 @@
     },
     "passive": {
       "name": "Arcane Power",
-      "description": "Each skill she casts: +10% attack for the rest of the floor (stacks up to +50%).",
+      "description": "Each skill she casts: +15% attack for the rest of the floor (stacks up to +75%).",
       "arcanePower": {
-        "attackPercent": 10,
+        "attackPercent": 15,
         "maxStacks": 5
       }
     },

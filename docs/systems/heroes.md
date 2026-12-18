@@ -130,7 +130,7 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   - **HERO PASSIVES v4 (user, 2026-12-18: "some passives are too complex"; tests `heroes-v3.test.mjs`, real data).** Old v3
     passives frozen in `scripts/tests/fixtures/heroes-v3-passives.json` (`passivesV3()` in util.mjs, used by
     `heroes-v2.test.mjs`); their engine code stays. Rogue, Samurai, Berserker, Archer, Warden, Alchemist unchanged.
-    - **Mage ARCANE POWER** (`passive.arcanePower {attackPercent 10, maxStacks 5}`; user, after Splash Surge tested weak:
+    - **Mage ARCANE POWER** (`passive.arcanePower {attackPercent 15, maxStacks 5}`, TRIAL: 10 -> 15 tested 32.0 -> 31.5 = no change, fights are too short to build stacks; user, after Splash Surge tested weak:
       'a reward from casting skills'): every skill she casts (attack or support) adds a stack, `hero.floor.arcane`, read by
       `statUpkeep()` (+10% attack each, max +50%); popup 'Arcane xN!'; the stacks end with the floor (BattleState
       spawnEnemies refreshes her stats). REPLACES Element Cycle + Reactions: her shots are plain fire now. Arcane Ward

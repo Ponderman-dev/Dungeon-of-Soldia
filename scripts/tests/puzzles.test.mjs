@@ -1,13 +1,13 @@
-// Puzzle Room (systems/puzzles.js): the 5 puzzles the user kept. Every generated level must be solvable.
+// Puzzle Room (systems/puzzles.js): the 4 puzzles the user kept (Picture removed, session 77). Every generated level must be solvable.
 import fs from 'fs';
 import BattleState from '../../src/systems/BattleState.js';
-import { pickPuzzle, puzzleSettings, mimicPlan, runePlan, traceBeam, flipMirror, makeBeamLevel, slideKey, iceDistances, makeIceLevel, shufflePieces, swapPieces, pictureDone } from '../../src/systems/puzzles.js';
+import { pickPuzzle, puzzleSettings, mimicPlan, runePlan, traceBeam, flipMirror, makeBeamLevel, slideKey, iceDistances, makeIceLevel } from '../../src/systems/puzzles.js';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const R = r('rooms.json').kinds.puzzle;
 
-ok('the 5 kept puzzles, each with a name, a how-to and 3 depth tiers', R.puzzles.join() === 'mimic,runes,beam,ice,picture' && R.puzzles.every((k) => R.names[k] && R.howTo[k] && R.tiers[k].length === 3));
-{ const seen = new Set(); for (let i = 0; i < 500; i++) seen.add(pickPuzzle(R)); ok('a room picks any of the 5', seen.size === 5); }
+ok('the 4 kept puzzles, each with a name, a how-to and 3 depth tiers', R.puzzles.join() === 'mimic,runes,beam,ice' && R.puzzles.every((k) => R.names[k] && R.howTo[k] && R.tiers[k].length === 3));
+{ const seen = new Set(); for (let i = 0; i < 500; i++) seen.add(pickPuzzle(R)); ok('a room picks any of the 4', seen.size === 4); }
 ok('deeper floors use harder tiers', puzzleSettings(R, 'ice', 4) === R.tiers.ice[0] && puzzleSettings(R, 'ice', R.tiers.ice[1].fromFloor) === R.tiers.ice[1] && puzzleSettings(R, 'ice', 400) === R.tiers.ice[2]);
 
 // Mimic Shuffle
@@ -45,7 +45,3 @@ for (const P of R.tiers.ice) {
 }
 { const level = { n: 4, rocks: ['3,0'] }; ok('...the key slides until a rock or the wall', slideKey(level, [0, 0], [1, 0]).join() === '2,0' && slideKey(level, [0, 0], [0, 1]).join() === '0,3'); }
 
-// Picture Puzzle
-for (const P of R.tiers.picture) { const n = P.grid * P.grid; const o = shufflePieces(n);
-  ok(`Picture ${P.grid}x${P.grid}: every piece once, never already done`, o.length === n && new Set(o).size === n && !pictureDone(o)); }
-{ ok('...swapping two pieces back finishes it', pictureDone(swapPieces([1, 0, 2, 3], 0, 1)) && !pictureDone(swapPieces([0, 1, 2, 3], 2, 3))); }

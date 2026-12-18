@@ -1,5 +1,5 @@
 // Puzzle Room rules (no Phaser): the user kept 5 puzzles from the proposal page (docs/proposals/puzzles/): Mimic
-// Shuffle, Rune Lock, Mirror Beam, Ice Slide and Picture Puzzle. A Puzzle Room picks one at random; each gets harder
+// Shuffle, Rune Lock, Mirror Beam and Ice Slide (the Picture Puzzle was removed, session 77). A Puzzle Room picks one at random; each gets harder
 // deeper down (`tiers`). Every level a generator hands out can be solved (checked here, tested in puzzles.test.mjs).
 // Data: rooms.json `kinds.puzzle`. Drawing: src/scenes/PuzzleScene.js.
 
@@ -155,14 +155,3 @@ export function makeIceLevel(P, rng = Math.random) {
   }
   return null;
 }
-
-// ---- Picture Puzzle: a picture cut into g x g pieces; `order[spot]` = the piece shown there. Any two spots swap.
-export function shufflePieces(count, rng = Math.random) {
-  let order;
-  do order = shuffled([...Array(count).keys()], rng); while (order.every((v, i) => v === i));
-  return order;
-}
-
-export const swapPieces = (order, a, b) => order.map((v, i) => (i === a ? order[b] : i === b ? order[a] : v));
-
-export const pictureDone = (order) => order.every((v, i) => v === i);

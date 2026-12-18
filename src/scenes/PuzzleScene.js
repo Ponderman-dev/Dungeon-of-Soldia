@@ -2,14 +2,11 @@ import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
 import { drawWindow, uiButton } from '../entities/uiKit.js';
 import Character from '../entities/Character.js';
-import { partArt, artSize, artPixels } from '../systems/pixelArt.js';
 import * as sfx from '../audio/sfx.js';
 import rooms from '../data/rooms.json';
 import roomProps from '../data/roomProps.json';
-import heroDefs from '../data/heroes.json';
-import enemyDefs from '../data/enemies.json';
 import minionDefs from '../data/minions.json';
-import { pickPuzzle, puzzleSettings, mimicPlan, runePlan, traceBeam, flipMirror, makeBeamLevel, slideKey, makeIceLevel, shufflePieces, swapPieces, pictureDone } from '../systems/puzzles.js';
+import { pickPuzzle, puzzleSettings, mimicPlan, runePlan, traceBeam, flipMirror, makeBeamLevel, slideKey, makeIceLevel } from '../systems/puzzles.js';
 
 const R = rooms.kinds.puzzle;
 const FONT = UI.font;
@@ -50,7 +47,7 @@ export default class PuzzleScene extends Phaser.Scene {
     this.block.add(this.status);
     this.giveUp = uiButton(this, GAME_WIDTH / 2 - 80, BUTTON_Y, 160, 44, 'Give up', { onTap: () => this.finish(false) });
     this.sheet.add(this.giveUp.container);
-    const bottom = ({ mimic: this.makeMimic, runes: this.makeRunes, beam: this.makeBeam, ice: this.makeIce, picture: this.makePicture })[this.kind].call(this);
+    const bottom = ({ mimic: this.makeMimic, runes: this.makeRunes, beam: this.makeBeam, ice: this.makeIce })[this.kind].call(this);
     // Centre the block between the top of the sheet and the buttons (each make* returns where its puzzle ends).
     if (bottom) this.block.y = Math.round((SHEET_TOP + 40 + BUTTON_Y - 16) / 2 - (BLOCK_TOP + bottom) / 2);
     this.tweens.add({ targets: this.sheet, y: 0, duration: 420, ease: 'Cubic.easeOut' });
@@ -368,100 +365,5 @@ export default class PuzzleScene extends Phaser.Scene {
       move(Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)]);
     });
     return by + 46 + 40; // the arrow buttons
-  }
-
-  // ---- Picture Puzzle ----------------------------------------------------------------------------------------
-  // The picture (120x120 art pixels): the dungeon wall with the door and torches, a goblin, a slime and a chest,
-  // and four heroes, drawn from the game's own pixel data into one texture cut into grid x grid pieces.
-  pictureTexture(grid) {
-    const key = 'puzzle-picture';
-    if (this.textures.exists(key)) this.textures.remove(key);
-    const tex = this.textures.createCanvas(key, 120, 120);
-    const c = tex.context;
-    const px = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
-    px(0, 0, 120, 120, '#1f1830');
-    px(0, 0, 120, 46, '#120e1d');
-    for (let y = 0; y < 46; y += 8) { px(0, y, 120, 1, '#2a2240'); for (let x = (y / 8) % 2 ? 0 : 6; x < 120; x += 12) px(x, y, 1, 8, '#2a2240'); }
-    for (let y = 46; y < 120; y += 14) { px(0, y, 120, 1, '#2a2240'); for (let x = ((y - 46) / 14) % 2 ? 0 : 10; x < 120; x += 20) px(x, y, 1, 14, '#2a2240'); }
-    px(48, 18, 24, 28, '#5a2f8a'); px(50, 16, 20, 2, '#5a2f8a'); px(52, 14, 16, 2, '#5a2f8a'); px(52, 20, 16, 26, '#3a1a5e'); px(59, 30, 2, 2, '#ffd84a');
-    for (const x of [36, 82]) { px(x, 22, 2, 6, '#6b4a2a'); px(x - 1, 18, 4, 4, '#ff9a3c'); px(x, 17, 2, 2, '#ffe066'); }
-    // A character drawn from its parts with its feet at (fx, fy), like Character does in the game.
-    const drawDef = (def, fx, fy) => {
-      for (const p of Object.values(def.parts)) {
-        const art = partArt(p);
-        const { w, h } = artSize(art);
-        artPixels(art).forEach((row, y) => row.forEach((col, x) => {
-          if (col !== null) px(Math.round(fx + p.x - w / 2 + x), Math.round(fy + p.y - h / 2 + y), 1, 1, '#' + col.toString(16).padStart(6, '0'));
-        }));
-      }
-    };
-    const hero = (id) => heroDefs.find((h) => h.id === id);
-    drawDef(enemyDefs.goblin, 34, 68); drawDef(enemyDefs.slime, 84, 70); drawDef(roomProps.chest, 60, 61);
-    drawDef(hero('knight'), 21, 113); drawDef(hero('rogue'), 46, 114); drawDef(hero('archer'), 70, 114); drawDef(hero('mage'), 95, 113);
-    tex.refresh();
-    const piece = 120 / grid;
-    for (let i = 0; i < grid * grid; i++) tex.add(`p${i}`, 0, (i % grid) * piece, Math.floor(i / grid) * piece, piece, piece);
-    return key;
-  }
-
-  makePicture() {
-    const P = this.P;
-    const N = P.grid;
-    const key = this.pictureTexture(N);
-    const scale = 2;
-    const piece = (120 / N) * scale;
-    const gap = 2;
-    const W = N * piece + (N - 1) * gap;
-    const left = Math.round((GAME_WIDTH - W) / 2);
-    const top = STAGE_TOP + 30;
-    const frame = this.add.graphics();
-    this.block.add(frame);
-    const paintFrame = (gold) => { frame.clear(); drawWindow(frame, left - 8, top - 8, W + 16, W + 16, { line: gold ? gold() : UI.line }); };
-    paintFrame(false);
-    let order = shufflePieces(N * N);
-    let sel = -1;
-    let swaps = 0;
-    const spots = order.map((_, i) => {
-      const img = this.add.image(left + (i % N) * (piece + gap), top + Math.floor(i / N) * (piece + gap), key, `p${order[i]}`).setOrigin(0).setScale(scale).setInteractive();
-      this.block.add(img);
-      img.on('pointerdown', () => tap(i));
-      return img;
-    });
-    const mark = this.add.graphics();
-    this.block.add(mark);
-    const draw = () => {
-      spots.forEach((img, i) => img.setFrame(`p${order[i]}`));
-      mark.clear();
-      if (sel >= 0) mark.lineStyle(3, gold(), 1).strokeRect(spots[sel].x + 1, spots[sel].y + 1, piece - 2, piece - 2);
-    };
-    const tap = (i) => {
-      if (this.done) return;
-      if (sel < 0) sel = i;
-      else if (sel === i) sel = -1;
-      else {
-        order = swapPieces(order, sel, i);
-        sel = -1;
-        swaps++;
-        sfx.play('puzzleSlide');
-      }
-      draw();
-      if (pictureDone(order)) {
-        paintFrame(true);
-        this.win(`Done in ${swaps} swaps!`);
-      } else this.say(`Swaps: ${swaps}`);
-    };
-    this.say('Swaps: 0');
-    // Shallow floors: a PEEK button shows the whole picture while it is held (deeper: no peeking).
-    if (P.showExample) {
-      this.giveUp.container.x = GAME_WIDTH / 2 - 168;
-      const full = this.add.image(left + (W - 120 * scale) / 2, top + (W - 120 * scale) / 2, key).setOrigin(0).setScale(scale).setVisible(false); // whole-number scale: crisp
-      this.block.add(full);
-      const peek = uiButton(this, GAME_WIDTH / 2 + 8, BUTTON_Y, 160, 44, 'Peek');
-      peek.hit.on('pointerdown', () => full.setVisible(!this.done));
-      peek.hit.on('pointerup', () => full.setVisible(false));
-      peek.hit.on('pointerout', () => full.setVisible(false));
-      this.sheet.add(peek.container); // the buttons stay at the bottom
-    }
-    return top + W + 8;
   }
 }

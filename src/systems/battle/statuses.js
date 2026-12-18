@@ -69,6 +69,16 @@ export const statusesMethods = {
       events.push({ type: 'immuneStatus', unit: target, status: spec.status }); // Frost Warden: no Chill / Freeze
       return;
     }
+    // FROSTFIRE CORE (session 74, user's design): a freeze the holder would put on an enemy becomes a heavy fire + ice
+    // BURST instead (`frostfire`% of attack, half fire half ice, item damage) + Armor Break (combat.json frostfire).
+    const ff = source && source.side === 'hero' && source.specials ? source.specials.frostfire || 0 : 0;
+    if (ff && spec.status === 'freeze' && target.side === 'enemy' && target.alive) {
+      const F = this.rules.frostfire || {};
+      events.push({ type: 'proc', unit: source, label: 'Frostfire!', itemId: 'frostfire_core', target });
+      for (const type of ['fire', 'ice']) if (target.alive) this.strike(source, target, events, { multiplier: ff / 200, damageType: type, item: true, burst: true });
+      if (target.alive) this.applyStatus(target, F.armorBreak || { status: 'armorBreak', durationMs: 5000 }, source, `frostfire_${source.uid}`, events);
+      return;
+    }
     // BREAK-FREE (user, session 59: bosses got frozen / stunned again and again): a boss that was stunned or frozen
     // cannot be stunned or frozen again until combat.json bossBreakFree.ms after it ended (its own moves on itself
     // still work). 'Resist!' pops once per window.
@@ -178,6 +188,13 @@ export const statusesMethods = {
     if (spec.status === 'charm' && target.pending) {
       target.pending = null; // charmed: whatever it was swinging at, it now turns on its friends
       events.push({ type: 'attackCancel', unit: target, reason: 'charmed' });
+    }
+    // Frostfire Core: the holder's Chill also Burns, and its Burn also Chills (once: the extra one sets off nothing).
+    if (ff && !spec.frostfire && target.side === 'enemy' && target.alive && (spec.status === 'chill' || spec.status === 'burn')) {
+      const F = this.rules.frostfire || {};
+      const other = spec.status === 'chill' ? F.burn || { status: 'burn', durationMs: 3000, damageMultiplier: 0.2, damageType: 'fire' } : F.chill || { status: 'chill', durationMs: 3000 };
+      this.applyStatus(target, { ...other, frostfire: true }, source, `frostfire_${other.status}_${source.uid}`, events);
+      if (!target.alive) return;
     }
     // Thousand Cuts: whenever the holder applies Bleed it adds 1 EXTRA Bleed stack.
     if (spec.status === 'bleed' && source && source.specials && source.specials.thousandCuts && !spec.extra && source.side === 'hero') {

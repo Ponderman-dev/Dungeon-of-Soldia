@@ -2639,5 +2639,39 @@
     ],
     "dropWeight": 90,
     "perStack": "+5% block, +5% more below 50% health (max 60%)"
+  },
+  "frostfire_core": {
+    "name": "Frostfire Core",
+    "rarity": "legendary",
+    "type": "special",
+    "scope": "self",
+    "description": "+35% fire and ice damage. Your Chill also Burns, your Burn also Chills. A freeze you cause bursts instead: 400% fire + ice and Armor Break.",
+    "effects": [
+      {
+        "damageBonus": "fire",
+        "percent": 35,
+        "perExtra": 20
+      },
+      {
+        "damageBonus": "ice",
+        "percent": 35,
+        "perExtra": 20
+      },
+      {
+        "special": "frostfire",
+        "percent": 400,
+        "perExtra": 200
+      }
+    ],
+    "dropWeight": 70,
+    "provides": [
+      "fire",
+      "ice"
+    ],
+    "fuses": [
+      "fire",
+      "ice"
+    ],
+    "perStack": "+20% fire and ice, +200% burst"
   }
 }

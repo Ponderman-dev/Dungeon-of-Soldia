@@ -37,10 +37,11 @@ ok('trades: an epic for 3 items, a legendary for 5', tradeFor(M, 'epic').cost ==
   ok('the traded item is always of the bought rarity', good);
 }
 {
+  const R = { ...rooms, kinds: { ...rooms.kinds, merchant: { ...M, weight: M.weight || 15 } } }; // the check works while the room is switched off too
   let before = 0, after = 0;
   for (let i = 0; i < 4000; i++) {
-    if (roomForFloor(rooms, dungeon, 5) === 'merchant') before++;
-    if (roomForFloor(rooms, dungeon, M.fromFloor + 1) === 'merchant') after++;
+    if (roomForFloor(R, dungeon, 5) === 'merchant') before++;
+    if (roomForFloor(R, dungeon, M.fromFloor + 1) === 'merchant') after++;
   }
   ok('no Merchant before its fromFloor, and it comes after', before === 0 && after > 0, `${before} / ${after}`);
 }

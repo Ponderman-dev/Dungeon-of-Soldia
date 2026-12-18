@@ -1,13 +1,13 @@
 // HOW TO PLAY tutorial rules (src/systems/tutorial.js, src/data/tutorial.json, the save's `tutorial` in progress.js).
 import fs from 'fs';
 import { emptyProgress, cleanProgress } from '../../src/systems/progress.js';
-import { tutorialOn, tipsFor, markSeen, skipTutorial, endTutorialRun, resetTutorial, tipNumber } from '../../src/systems/tutorial.js';
+import { tutorialOn, tipsFor, markSeen, skipTutorial, endTutorialRun, resetTutorial, tipNumber, shadeBands, boxSpot } from '../../src/systems/tutorial.js';
 const data = JSON.parse(fs.readFileSync(new URL('../../src/data/tutorial.json', import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 
 const WHERE = ['camp', 'squad', 'battle', 'reward'];
 const WHEN = ['open', 'fightStart', 'roomStart', 'skillReady', 'pick', 'assign', 'clear'];
-const POINTS = ['none', 'expedition', 'begin', 'enemy', 'skill', 'hero', 'floor'];
+const POINTS = ['none', 'expedition', 'begin', 'grid', 'enemy', 'skill', 'hero', 'floor', 'cards', 'heroes'];
 const BAD = /[$;@\\^_{|}~]/; // missing from the font
 ok('every tip has a known screen, moment and arrow target', data.steps.every((s) => WHERE.includes(s.where) && s.when.split('|').every((w) => WHEN.includes(w)) && POINTS.includes(s.point)));
 ok('every tip has a title and text, no letters the font lacks', data.steps.every((s) => s.title && s.text && !BAD.test(s.title) && !BAD.test(s.text)));
@@ -49,3 +49,18 @@ ok('every moment has a wait', data.steps.every((s) => s.when.split('|').every((w
   ok('a damaged tutorial entry is cleaned', JSON.stringify(cleanProgress({ tutorial: { done: 'yes', seen: [1, 'camp', 'camp'] } }).tutorial) === '{"done":false,"seen":["camp"]}'); }
 
 ok('tip numbers count from 1', tipNumber(data, data.steps[0].id).n === 1 && tipNumber(data, data.steps[0].id).all === data.steps.length);
+
+// SPOTLIGHT geometry: the shade covers the screen exactly once, except the holes.
+{ const W = 390, H = 844, holes = [{ x: 20, y: 700, w: 60, h: 60 }, { x: 50, y: 720, w: 100, h: 30 }, { x: 300, y: 100, w: 200, h: 50 }];
+  const bands = shadeBands(W, H, holes);
+  const inHole = (x, y) => holes.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h && x < W);
+  let wrong = 0;
+  for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 3) {
+    const n = bands.filter((b) => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h).length;
+    if (n !== (inHole(x, y) ? 0 : 1)) wrong++;
+  }
+  ok('the spotlight shade covers everything once, the holes (overlapping, off the edge) not at all', wrong === 0, wrong ? `${wrong} wrong points` : '');
+  ok('no holes = one full-screen shade', JSON.stringify(shadeBands(W, H, [])) === JSON.stringify([{ x: 0, y: 0, w: W, h: H }])); }
+{ const y = boxSpot(844, 230, [{ x: 0, y: 200, w: 60, h: 80 }, { x: 0, y: 650, w: 60, h: 60 }], 120);
+  ok('the tip window finds a spot that covers no target', y + 230 <= 650 && y >= 280, `y ${y}`);
+  ok('...near where it would like to be when free', boxSpot(844, 230, [], 120) === 120); }

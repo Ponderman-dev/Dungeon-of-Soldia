@@ -110,7 +110,7 @@ export default class RewardScene extends Phaser.Scene {
       this.bookPages = rollBookPages(bookData, this.chosen.book, Math.random, this.squadIds(), { bossNo: this.chosen.bossNo });
       this.showPages();
     } else this.showPick(true);
-    showTips(this, 'reward', 'pick', { floor: this.payload.floor }); // HOW TO PLAY (first run)
+    showTips(this, 'reward', 'pick', { floor: this.payload.floor, pointAt: () => (this.tutCards ? { holes: this.tutCards } : null) }); // HOW TO PLAY (first run): the cards spotlighted
   }
 
   // ---- helpers -----------------------------------------------------------------------
@@ -246,8 +246,10 @@ export default class RewardScene extends Phaser.Scene {
     this.text(GAME_WIDTH / 2, top, 'CHOOSE A REWARD', 28, UI.text, true).setOrigin(0.5, 0);
 
     let y = top + TITLE_H + 8;
+    this.tutCards = []; // where the cards end up (HOW TO PLAY spotlight)
     this.payload.choices.forEach((item, i) => {
       const h = heights[i];
+      this.tutCards.push({ x: PAD, y, w: CARD_W, h });
       const card = cards[i].setY(y);
       const hit = this.track(this.add.zone(PAD + CARD_W / 2, y + h / 2, CARD_W, h).setInteractive());
       hit.on('pointerdown', () => {
@@ -274,7 +276,7 @@ export default class RewardScene extends Phaser.Scene {
       return this.showPages();
     }
     this.showAssign();
-    showTips(this, 'reward', 'assign', { floor: this.payload.floor, stillOk: () => this.step === 'assign' });
+    showTips(this, 'reward', 'assign', { floor: this.payload.floor, stillOk: () => this.step === 'assign', pointAt: () => ({ holes: (this.heroGraphics || []).filter((r) => canReceive(r.hero, this.chosen)).map(({ x, y, w, h }) => ({ x, y, w, h })) }) });
   }
 
   // ---- skill book: pick a page, then the hero's skill (then, on a full skill, which modifier it replaces) -------

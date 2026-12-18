@@ -587,10 +587,18 @@ export default class SquadScene extends Phaser.Scene {
     this.squadWalk(false, () => uiShift(this, this.uiParts, true, { onDone: () => { this.leaving = this.shifting = false; this.refresh(); this.startReveals(); this.squadTips(); } }));
   }
 
+  // What a HOW TO PLAY tip spotlights (TutorialScene asTarget): the hero tiles, or BEGIN DESCENT (tapped).
+  tutorialPoint(kind) {
+    if (kind === 'grid') return { holes: [{ x: DOCK.x + 6, y: this.gridTopY - 6, w: DOCK.w - 12, h: this.gridAreaH + 12 }] };
+    if (kind !== 'begin' || !this.begin) return null;
+    const y = this.begin.y - BEGIN.h / 2;
+    return { holes: [{ x: (GAME_WIDTH - BEGIN.w) / 2, y, w: BEGIN.w, h: BEGIN.h }], arrow: { x: GAME_WIDTH / 2, y: y - 4 }, tap: { x: GAME_WIDTH / 2, y: y + BEGIN.h / 2 } };
+  }
+
   // HOW TO PLAY (first run): the squad tips, the last one's arrow on BEGIN DESCENT. Not while a NEW HERO reveal plays.
   squadTips() {
     if (SQUAD_DEMO) return;
-    showTips(this, 'squad', 'open', { pointAt: () => (this.begin ? { x: GAME_WIDTH / 2, y: this.begin.y - BEGIN.h / 2 } : null), stillOk: () => !this.leaving && !this.panel });
+    showTips(this, 'squad', 'open', { pointAt: (kind) => this.tutorialPoint(kind), stillOk: () => !this.leaving && !this.panel });
   }
 
   startReveals() {

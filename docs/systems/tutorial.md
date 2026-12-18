@@ -5,8 +5,8 @@ guide character). Teaches battle controls, rewards, run rules, camp and squad.
 
 - **Tips:** `src/data/tutorial.json` `steps` (in order): `where` (camp / squad / battle / reward), `when` (open,
   fightStart, roomStart, skillReady, pick, assign, clear; `a|b` = either), `floor` (from this floor on, so a tip for a
-  floor that was a special room shows on the next fight), `point` (arrow target: expedition, begin, enemy, skill, hero,
-  floor, none), `title`, `text`. `rules`: the wait before each moment's tips (`delayMs`), the window sizes (`box`), the
+  floor that was a special room shows on the next fight), `point` (what it spotlights: expedition, begin, grid,
+  enemy, skill, hero, floor, cards, heroes, none), `title`, `text`. `rules`: the wait before each moment's tips (`delayMs`), the window sizes (`box`), the
   button words. Change the words there; no code change needed. `rules.room` (user): on the tutorial run floor 4 is
   ALWAYS a Treasure Room (`tutorialRoom`, asked first by `roomMethods.roomKindFor`), so the rooms tip shows on a real one.
 - **Rules (no Phaser):** `src/systems/tutorial.js`: `tipsFor` (unseen tips for a screen + moment + floor), `markSeen`
@@ -19,6 +19,14 @@ guide character). Teaches battle controls, rewards, run rules, camp and squad.
   `showTips(scene, where, when, { floor, pointAt, stillOk, then })` waits `delayMs`, PAUSES the screen under it, shows
   the tips, resumes it, then runs `then`. It also copies the new `tutorial` into the screen's own `progress` copy
   (SquadScene saves its copy later). Never on demo pages (`VITE_DEMO`).
+- **SPOTLIGHT (user: 'highlight and show the drag; a skill tip should highlight that skill'):** each screen's
+  `pointAt(kind)` returns a target `{ holes, arrow, tap, drag: { from, to } }`. The shade is cut around the holes
+  (`shadeBands`, plain rects, works on any renderer) with a pulsing gold frame; a white TOUCH DOT shows the move: it
+  taps (`tap`: press + ripple ring) or drags (`drag`: presses the hero, slides along gold dashes onto the nearest enemy,
+  lets go with a ripple), looping (`TutorialScene.update`). The window goes where it covers no target (`boxSpot`).
+  Look numbers: `rules.highlight`. Targets: camp EXPEDITION (tap), squad tile grid + BEGIN DESCENT (tap), the enemy
+  nearest the middle (tap), the READY skill button (tap), hero -> enemy (drag), a clear floor spot (tap), the 3
+  reward cards, the hero rows that can take the item. Plain shapes only (no hand sprite: art needs the user's pick).
 - **Hooks:** camp `BaseScene.campTips` (create / arrive); squad `SquadScene.squadTips` (create / arrive); battle
   `src/scenes/battle/tutorialHooks.js` (mixed into BattleScene): `startFighting` -> fightStart + `tutorialWatch`
   (arms the skill tip), `update` -> `tutorialTick` (first ready skill), `roomMethods.startRoom` -> roomStart,

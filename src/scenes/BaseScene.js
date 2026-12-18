@@ -56,7 +56,7 @@ export default class BaseScene extends Phaser.Scene {
   // HOW TO PLAY (first run): the camp's tip, its arrow on EXPEDITION.
   campTips() {
     const E = U.expedition;
-    showTips(this, 'camp', 'open', { pointAt: () => ({ x: E.x + E.w / 2, y: E.y }), stillOk: () => !this.leaving && !this.modal });
+    showTips(this, 'camp', 'open', { pointAt: () => ({ holes: [{ x: E.x, y: E.y, w: E.w, h: E.h }], arrow: { x: E.x + E.w / 2, y: E.y - 4 }, tap: { x: E.x + E.w / 2, y: E.y + E.h / 2 } }), stillOk: () => !this.leaving && !this.modal });
   }
 
   // The slide from the squad screen has ended (uiKit slideToScreen): the heroes walk down from the top to their spots

@@ -120,6 +120,27 @@ export const statsMethods = {
     this.refreshStats();
   },
 
+  // MERCHANT (session 77): items leave heroes. picks = [{ uid, index }] (index in that hero's `items`). Returns the
+  // item ids taken, in pick order.
+  takeItems(picks) {
+    const ids = picks.map(({ uid, index }) => this.heroes.find((h) => h.uid === uid).items[index]);
+    // remove from the back so the other indexes stay right
+    for (const { uid, index } of [...picks].sort((a, b) => b.index - a.index)) this.heroes.find((h) => h.uid === uid).items.splice(index, 1);
+    this.refreshStats();
+    return ids;
+  },
+
+  // MERCHANT swap: the items at these indexes move from one hero to another. Returns the item ids moved.
+  moveItems(fromUid, indexes, toUid) {
+    const from = this.heroes.find((h) => h.uid === fromUid);
+    const to = this.heroes.find((h) => h.uid === toUid);
+    const ids = indexes.map((i) => from.items[i]);
+    for (const i of [...indexes].sort((a, b) => b - a)) from.items.splice(i, 1);
+    to.items.push(...ids);
+    this.refreshStats();
+    return ids;
+  },
+
   // What a hero's stats WOULD be with one more copy of an item (nothing changes).
   previewStats(heroUid, itemId) {
     const hero = this.heroes.find((h) => h.uid === heroUid);

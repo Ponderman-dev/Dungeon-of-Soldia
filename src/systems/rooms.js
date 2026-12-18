@@ -7,7 +7,8 @@ export function roomForFloor(rules, dungeon, n, prev = null, rng = Math.random) 
   const bosses = (dungeon && dungeon.bosses) || {};
   if (n < rules.fromFloor || bosses[n] || bosses[n + 1] || prev) return null;
   if (rng() >= rules.chance) return null;
-  const kinds = Object.entries(rules.kinds).filter(([, k]) => (k.weight ?? 0) > 0);
+  // a kind with its own `fromFloor` (the Merchant: from floor 10, when the squad owns enough items) waits until then
+  const kinds = Object.entries(rules.kinds).filter(([, k]) => (k.weight ?? 0) > 0 && n >= (k.fromFloor ?? 0));
   const total = kinds.reduce((t, [, k]) => t + k.weight, 0);
   let roll = rng() * total;
   for (const [id, k] of kinds) if ((roll -= k.weight) < 0) return id;

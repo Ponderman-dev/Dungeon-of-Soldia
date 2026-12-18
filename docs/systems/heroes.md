@@ -130,16 +130,17 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   - **HERO PASSIVES v4 (user, 2026-12-18: "some passives are too complex"; tests `heroes-v3.test.mjs`, real data).** Old v3
     passives frozen in `scripts/tests/fixtures/heroes-v3-passives.json` (`passivesV3()` in util.mjs, used by
     `heroes-v2.test.mjs`); their engine code stays. Rogue, Samurai, Berserker, Archer, Warden, Alchemist unchanged.
-    - **Mage SPLASH SURGE** (`passive.surge {attacks 3, splashMultiplier 0.5, splashRadius 80}`): every skill she casts
-      (attack or support) sets `hero.surge` = 3 (popup 'Surge!', in skills.js next to teamElements); each basic attack
-      uses one, and if it lands, every other enemy within 80px of the target takes 50% (`splashSurge()` in heroes.js,
-      called from landAttack; on-hit items do not roll on the splash). REPLACES Element Cycle + Reactions: her shots are
-      plain fire now. Arcane Ward lost Team Elements (shield + resist only).
+    - **Mage ARCANE POWER** (`passive.arcanePower {attackPercent 10, maxStacks 5}`; user, after Splash Surge tested weak:
+      'a reward from casting skills'): every skill she casts (attack or support) adds a stack, `hero.floor.arcane`, read by
+      `statUpkeep()` (+10% attack each, max +50%); popup 'Arcane xN!'; the stacks end with the floor (BattleState
+      spawnEnemies refreshes her stats). REPLACES Element Cycle + Reactions: her shots are plain fire now. Arcane Ward
+      lost Team Elements (shield + resist only). SPLASH SURGE (first v4 try: next 3 attacks splash 50%) was built,
+      tested weak (mage 30.8) and removed.
     - **Knight GRUDGE** (`grudge {fromHitsTaken, perStackPercent 5, maxStacks 20}`): every enemy hit that LANDS on him
       (not dodged) is a charge (`addGrudge(target, events, 'hit')` in strike()); reflects no longer count (they used to be
       the only source, so without reflect items it did nothing). Next Defense Bash +5% per charge, max +100%.
     - **Cleric GRACE**: the self-buff after healing others is gone (heal items +10% and the 7s heal stay).
     - **Necromage LEGION**: skeletons + Souls only. The level growth moved onto the minion (`holderLevelPercent` 3 on the
       skeleton in minions.json, read by `refreshMinionStats()`, same strength); minion items no longer count x2 for him.
-    - Balance (review.mjs 4 all, before -> after): mean floor 34.6 -> 33.3; mage 35.3 -> 30.8 (9th of 10), cleric
-      37.2 -> 34.1, necromancer 36.2 -> 34.0, knight 36.9 -> 36.5. Not tuned yet (the Mage likely needs a buff).
+    - Balance (review.mjs 4 all, before -> after): mean floor 34.6 -> 33.3; mage 35.3 -> 30.8 with Splash Surge (9th of 10) -> 32.0 with Arcane Power (8th; same run: samurai 37.1, cleric 36.3, knight 35.0, mean 33.6), cleric
+      37.2 -> 34.1, necromancer 36.2 -> 34.0, knight 36.9 -> 36.5. Not tuned further yet.

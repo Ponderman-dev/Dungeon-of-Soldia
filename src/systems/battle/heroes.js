@@ -83,17 +83,6 @@ export const heroesMethods = {
     }
   },
 
-  // Mage's SPLASH SURGE (passive.surge): after a skill, her next `attacks` basic attacks also hit every other enemy
-  // within `splashRadius` of the target for `splashMultiplier` (on-hit items do not roll on the splash).
-  splashSurge(unit, target, hit, events) {
-    const S = unit.def.passive && unit.def.passive.surge;
-    if (!S || !(unit.surge > 0)) return;
-    unit.surge--;
-    if (hit.dodged || !this.hasPositions(target)) return;
-    const near = this.enemies.filter((e) => e.alive && e !== target && this.hasPositions(e) && this.distance(e, target) <= S.splashRadius);
-    for (const e of near) this.strike(unit, e, events, { multiplier: S.splashMultiplier });
-  },
-
   // Bard's SONGS (passive.songs): the song he plays helps the squad while he lives.
   bards() {
     return this.heroes.filter((h) => h.alive && h.def.passive && h.def.passive.songs);

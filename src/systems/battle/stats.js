@@ -103,6 +103,8 @@ export const statsMethods = {
     if (hero.lanternGain) upkeep.push({ stat: 'attack', percent: hero.lanternGain }, { stat: 'health', percent: hero.lanternGain }, { stat: 'attackEfficiency', percent: hero.lanternGain }, { stat: 'defense', flat: hero.lanternGain }); // Soul Lantern
     const sa = hero.def.passive && hero.def.passive.steadyAim;
     if (sa && hero.steady) upkeep.push({ stat: 'attackEfficiency', percent: sa.attackSpeedPercent }, { stat: 'crit', flat: sa.critFlat });
+    const ap = hero.def.passive && hero.def.passive.arcanePower;
+    if (ap && hero.floor && hero.floor.arcane) upkeep.push({ stat: 'attack', percent: ap.attackPercent * hero.floor.arcane }); // Mage's Arcane Power
     if (hero.thirst) upkeep.push({ stat: 'attack', percent: hero.def.passive.bloodthirst.attackPercent }); // Berserker's Bloodthirst
     const iai = hero.def.passive && hero.def.passive.iaido;
     if (iai && iai.evasionFlat) upkeep.push({ stat: 'evasion', flat: iai.evasionFlat }); // Samurai v3: built-in evasion

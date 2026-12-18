@@ -81,8 +81,9 @@ textarea{width:100%;box-sizing:border-box;min-height:60px;background:#15121c;col
 <p class="sub">These 9 are built and playable. Numbers get tuned together in the balance pass; the battle looks (black hole, balls, lightning...) are temporary
 (they get their own art pick round). Tap OK or CHANGE on each, and write what to change. Below the items: the battle effects, 3 looks each to PICK from.</p>
 <div id="list"></div>
-<h1 id="fxh">Battle effects: pick a look</h1>
-<p class="sub">Each effect drawn 3 ways (A / B / C) at game size with the game's own sprites. PICK one per effect, note what to change.</p>
+<h1 id="fxh">Battle effects, round 2: your notes</h1>
+<p class="sub">Final picks (going into the game): Dark Spirit shots + blessing A, Euclid balls B, Storm Furnace B, Chain of Night A, Turncoat no effect.
+Below: only what your notes asked to change. PICK (or OK the single one) and note what to change.</p>
 <div id="fx"></div>
 </main>
 <script>${FXJS}</script>
@@ -100,7 +101,7 @@ function bar() {
   const n = DATA.filter((d) => (state[d.id] || {}).pick).length, el = document.getElementById('bar');
   const io = DATA.filter((d) => d.o.length), ip = io.filter((d) => (state[d.id] || {}).icon).length;
   const fp = (window.SoldiaItemFx ? window.SoldiaItemFx.EFFECTS : []).filter((e) => (state['fx_' + e.id] || {}).icon).length;
-  el.textContent = 'Answered ' + n + ' of ' + DATA.length + ' · Effects picked ' + fp + ' of 8 · ';
+  el.textContent = 'Answered ' + n + ' of ' + DATA.length + ' · Effects picked ' + fp + ' of ' + (window.SoldiaItemFx ? window.SoldiaItemFx.EFFECTS.length : 0) + ' · ';
   const s = document.createElement('span'); s.textContent = online; if (/Could not|only/.test(online)) s.className = 'bad'; el.appendChild(s);
 }
 function render(id) {

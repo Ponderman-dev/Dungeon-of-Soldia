@@ -647,3 +647,26 @@ Strong rares left alone: Chill Band, Gargoyle Idol, Feather Boots, Provoker's Ho
   `items-heal2.test.mjs` (fixture ids `campfire_kit`, `field_rations`, `soothing_bonfire`, `emergency_buckler_v2`).
 - Smart curve 360 runs after: median 40 (same), bosses 20 / 40 / 60 at 92 / 84 / 51%.
 - STILL PLANNED (not approved yet): Powder Pouch, Whittling Knife, Killing Spree, Overkill Gauntlet.
+
+## Session 75: NO DEAD ITEMS (user: 'every run is not wasted'; picked one by one, NOT BUILT YET)
+Rule: an item that needs an element / status must turn itself on with a small built-in effect; matching
+charms, heroes and items still make it much stronger. Numbers are first guesses, tune in ONE balance pass at the end.
+- Eclipse Idol: every attack adds a 25% DARK hit (fills the black hole).
+- Frozen Thunderbolt: every 3rd attack is a 40% ELECTRIC spark (it triggers the ice hit + Chill + shatter).
+- Storm Furnace: every 3rd attack is a 40% ELECTRIC spark (fire hit + Burn, burns jump).
+- Chain of Night: plain (non electric/dark) attacks also count, as HALF a hit (alone: black lightning every 8 attacks).
+- Frozen Demon Head: every attack adds a 25% ICE hit (built-in Frost Charm; its +50% ice applies).
+- Grave Frost: 25% on attack: 1 Chill (no damage). The dark hit still needs ice.
+- Frostfire Core: 25% on attack: 1 Chill (which also Burns, so freezes/bursts follow).
+- Euclid of Elements: every attack adds a 28% FIRE hit (always: gives it at least 1 element to count and fill).
+- Ghastly Fire: 20% on attack: Burn 3s.
+- Lost Cleric's Grimoire: holder regenerates 0.5% max health per second in fights (fills it).
+- Shatter Hammer: 15% on attack: 1 Chill.
+- Blood Chalice: 10% on attack: Bleed.
+- Plague Flask: 10% on attack: Poison.
+- Catalyst Vial: 10% on attack: a random Burn, Poison or Bleed.
+- Gag Rune: every 6th attack Stuns 0.6s.
+- Spiked Aegis: a shield of 15% max health at the start of every fight (once).
+- Spite Mail: start of every floor and every 15s, the holder taunts nearby enemies for 3s.
+- UNCHANGED (user): Bombardier's Barrel ('bombs always show up'), Bone Charm, Overseer's Whistle, Grave Dust.
+- Data: add `needs` to Chain of Night, Frostfire Core, Euclid; `needsMissingFactor` stays 1 (off).

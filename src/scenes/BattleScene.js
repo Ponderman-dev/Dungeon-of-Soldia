@@ -57,6 +57,7 @@ export default class BattleScene extends Phaser.Scene {
     this.speech = null; // the speech bubble on screen (sayLine)
     this.speechMemory = {}; // who spoke last, lines already said (systems/dialogue.js), for the whole run
     this.saidStart = false; // the run's first floor gets a 'start' line (roomMethods.beginFloor)
+    this.rolledRoom = null; // roomMethods.roomKindFor: the random room roll kept per floor (new run = forget it)
     // Drawing layers made on first use: a new run (scene started again) must make new ones, the old ones were destroyed
     // with the last run (bug: on a second run status effects, hits, elites, bombs... were drawn on dead layers).
     for (const k of ['arrowG', 'bombG', 'bombTopG', 'castBars', 'crownG', 'eliteG', 'heroHud', 'hitG', 'orderG', 'statusG', 'tauntLines']) this[k] = null;
@@ -358,11 +359,12 @@ export default class BattleScene extends Phaser.Scene {
 
   // Floor n's pixel-art picture (made once per tile colour + variant, then kept). Making one takes a long frame,
   // so openRewardSheet makes the NEXT floor's while the reward screen stands still (stutter fix, session 51).
-  floorKey(n) {
+  // room = a special room's floor: drawn without the random floor props (session 77).
+  floorKey(n, room = false) {
     const colors = this.dungeon.tileColors;
     const tint = colors[(n - 1) % colors.length];
     const variant = Math.floor((n - 1) / colors.length) % floorArt.variants;
-    return floorTextureKey(this, tint, variant, WALL_H);
+    return floorTextureKey(this, tint, variant, WALL_H, FLOOR_PIXEL, { props: !room });
   }
 
   // Builds one floor: back wall, door, tiled ground and the enemies. yOffset places it off-screen.
@@ -370,15 +372,17 @@ export default class BattleScene extends Phaser.Scene {
     const container = this.add.container(0, yOffset).setDepth(DEPTH.floor);
     // (kept for the floor slide; the heroes now fade out in the doorway instead of being covered)
     const front = this.add.container(0, yOffset).setDepth(DEPTH.doorFront);
+    // A special room (treasure, Mimic, fountain, dealer, puzzle...) or a fight: decided first, since a room's floor
+    // picture has no random barrels / crates (its own decorations stand there).
+    const kind = this.roomKindFor(n);
     // The floor's pixel art (old flagstones, dirt, grass; a brick wall with pillars): entities/floorTexture.js.
-    container.add(this.add.image(0, 0, this.floorKey(n)).setOrigin(0).setScale(FLOOR_PIXEL));
+    container.add(this.add.image(0, 0, this.floorKey(n, !!kind)).setOrigin(0).setScale(FLOOR_PIXEL));
     if (floorArt.torches) drawWallTorches(this, WALL_H, (o) => { container.add(o); return o; }); // torches on the pillars (entities/wallTorches.js)
 
     // The door in the back wall: closed wooden doors that swing open when the floor is cleared.
     const door = new Door(this, container, DOOR_X, WALL_H);
 
-    // A special room (treasure, Mimic, fountain, dealer, puzzle) has props instead of enemies.
-    const kind = this.roomKindFor(n);
+    // A special room has props instead of enemies.
     const room = kind ? this.buildRoom(kind, container) : null;
     const lineUp = room ? [] : enemiesForFloor(this.dungeon, n, Math.random, this.director, enemyDefs);
     // Dev server only: `?house=1` makes every directed fight a Monster House.

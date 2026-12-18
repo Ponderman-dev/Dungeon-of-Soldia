@@ -8,6 +8,7 @@ import roomRules from '../data/rooms.json';
 import roomProps from '../data/roomProps.json';
 import bookData from '../data/skillBooks.json';
 import { roomForFloor } from '../systems/rooms.js';
+import { softenArt, softenDef, shadowCells } from '../systems/roomLook.js';
 
 // SPECIAL ROOMS (user's choice): from floor 4 about 1 floor in 4 is not a fight but a room (rooms.json):
 // TREASURE (1-2 chests, each = a 1-of-3 item pick), MIMIC (one chest that jumps up and fights; its prize is
@@ -17,6 +18,12 @@ import { roomForFloor } from '../systems/rooms.js';
 // squad walks on as after a fight.
 
 const PROP_Y = 360; // where the props stand (the enemies' line)
+// LOOK A (systems/roomLook.js, roomProps.json `look`): props and decorations without their outer outline, made once.
+const LOOK = roomProps.look;
+const softDefs = {};
+const softDef = (name) => (softDefs[name] = softDefs[name] || softenDef(roomProps[name], LOOK));
+const softSprites = {};
+const softSprite = (name) => (softSprites[name] = softSprites[name] || softenArt(roomProps.decor.sprites[name], LOOK));
 
 // A flat oval glow made of `steps` solid rings (r = radius in art pixels), as a texture made once per look.
 function glowTexture(scene, r, color, alpha, steps = 3) {
@@ -44,7 +51,11 @@ export const roomMethods = {
     if (import.meta.env.VITE_DEMO) return null; // the demo pages: fights only
     const tut = this.tutorialRoom(n); // HOW TO PLAY run: floor 4 is always a special room (tutorial.json rules.room)
     if (tut && roomRules.kinds[tut]) return tut;
-    return roomForFloor(roomRules, this.dungeon, n, prev);
+    // The random roll is kept per floor: the reward screen asks early (to make the right floor picture), the walk asks again.
+    if (this.rolledRoom && this.rolledRoom.floor === n) return this.rolledRoom.kind;
+    const kind = roomForFloor(roomRules, this.dungeon, n, prev);
+    this.rolledRoom = { floor: n, kind };
+    return kind;
   },
 
   // After the heroes walked in: a fight, or the room's props wake up.
@@ -69,7 +80,11 @@ export const roomMethods = {
     const def = { treasure: 'chest', mimic: 'chest', fountain: 'fountain', dealer: 'dealer', puzzle: 'tablet' }[kind];
     this.decorateRoom(kind, container); // under the props
     for (const x of xs) {
-      const ch = new Character(this, x, PROP_Y, roomProps[def]);
+      const look = softDef(def);
+      // its soft shadow on the floor, the width of its body (look A)
+      const body = look.parts.body, scale = look.drawScale ?? 3;
+      if (body) container.add(this.add.rectangle(x, PROP_Y, Math.round(body.w * scale), scale, 0x000000, LOOK.shadowAlpha).setOrigin(0.5, 0));
+      const ch = new Character(this, x, PROP_Y, look);
       container.add(ch);
       room.props.push({ ch, x, done: false });
     }
@@ -97,12 +112,15 @@ export const roomMethods = {
       }
     }
     for (const [name, x, y] of R.items || []) {
-      const art = D.sprites[name];
+      const art = softSprite(name); // look A
       const w = art.rows[0].length;
       const top = y - art.rows.length * p;
+      const left = Math.round(x - (w * p) / 2);
+      g.fillStyle(0x000000, LOOK.shadowAlpha);
+      for (const [k, r] of shadowCells(art.rows)) g.fillRect(left + k * p, top + r * p, p, p);
       art.rows.forEach((row, r) => [...row].forEach((c, k) => {
         if (c === '.') return;
-        g.fillStyle(Number(art.palette[Number(c)]), 1).fillRect(Math.round(x - (w * p) / 2 + k * p), top + r * p, p, p);
+        g.fillStyle(Number(art.palette[parseInt(c, 36)]), 1).fillRect(left + k * p, top + r * p, p, p);
       }));
     }
     for (const [x, y, radius, color, alpha] of R.glows || []) {

@@ -155,7 +155,7 @@ export const resultsMethods = {
     // The next floor's picture is made now, once the cards have landed and the sheet stands still (it used to be made
     // as the squad walked through the door: a long frame just as the camera slid; stutter fix, session 51).
     const nextFloor = this.floor + 1;
-    this.scene.get('Reward').events.once('create', (rs) => rs.time.delayedCall(rewardRules.prepareNextFloorMs, () => { if (this.dungeon) this.floorKey(nextFloor); }));
+    this.scene.get('Reward').events.once('create', (rs) => rs.time.delayedCall(rewardRules.prepareNextFloorMs, () => { if (this.dungeon) this.floorKey(nextFloor, !!this.roomKindFor(nextFloor)); }));
     this.scene.launch('Reward', {
       state: this.state,
       choices,

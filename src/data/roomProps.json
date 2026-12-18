@@ -1,5 +1,11 @@
 {
   "_about": "Pixel props for the special rooms (rooms.json). Same shape as a character def (parts with art), drawn with the Character class; drawScale = pixel size.",
+  "look": {
+    "_about": "ROOM PROP LOOK 'A' (session 77, user's pick of 4: the black outlines did not blend). src/systems/roomLook.js: the outer outline (palette colours with no channel above lineMax) is dropped, inside dark lines become softLine (the floor's dark), colours kept; shadowAlpha = the 1-pixel shadow under decorations and the strip under props (like the floor's own barrels and crates).",
+    "lineMax": "0x30",
+    "softLine": "0x1a1a1e",
+    "shadowAlpha": 0.35
+  },
   "chest": {
     "name": "Treasure Chest",
     "height": 13,

@@ -16,10 +16,13 @@ export function floorArtAt(pixel) {
     decor: { ...D, props: null } }; // no barrels / crates on the squad screen (user)
 }
 
-export function floorTextureKey(scene, tint, variant, wallH, pixel = floorArt.pixel) {
-  const art = floorArtAt(pixel);
+// props = false: no random barrels / crates / chest (SPECIAL ROOM floors, session 77, user: the room's own decorations
+// overlapped them; the room's props and decorations stand there instead).
+export function floorTextureKey(scene, tint, variant, wallH, pixel = floorArt.pixel, { props = true } = {}) {
+  const base = floorArtAt(pixel);
+  const art = props ? base : { ...base, decor: { ...base.decor, props: null } };
   // (a wall other than the usual 200px, e.g. the squad screen's taller one, gets its own texture)
-  const key = `floorArt-${tint}-${variant}${pixel === floorArt.pixel ? '' : `-x${pixel}`}${wallH === 200 ? '' : `-w${wallH}`}`;
+  const key = `floorArt-${tint}-${variant}${pixel === floorArt.pixel ? '' : `-x${pixel}`}${wallH === 200 ? '' : `-w${wallH}`}${props ? '' : '-np'}`;
   if (scene.textures.exists(key)) return key;
   const width = Math.ceil(GAME_WIDTH / pixel);
   const height = Math.ceil(GAME_HEIGHT / pixel);

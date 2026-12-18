@@ -16,7 +16,7 @@ const RED = 0xf25a4a;
 const rcss = (r) => '#' + Number(rarities[r].color).toString(16).padStart(6, '0');
 
 // The MERCHANT sheet (session 77, the user's design; rules in systems/merchant.js). One visit = ONE trade + ONE swap:
-// - menu: the trade cards (epic for 3 items, legendary for 5: a random item of that rarity), the swap box, Leave;
+// - menu: the trade cards (epic for 3 items, legendary for 5: ONE item of that rarity, rolled as the sheet opens and shown with its icon + text), the swap box, Leave;
 // - trade: tap the items to give up (any heroes, fallen ones too), then Trade. The scene takes them (BattleState.takeItems)
 //   and rolls the item; the room then shows it on the reward sheet (pick who gets it) and opens the Merchant again;
 // - swap: tap up to swapMax items of ONE hero, pick the living hero who gets them, Swap (BattleState.moveItems).
@@ -39,6 +39,8 @@ export default class MerchantScene extends Phaser.Scene {
     this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x05030a, 0.6).setInteractive();
     this.sheet = this.add.container(0, GAME_HEIGHT);
     this.sheet.add(drawWindow(this.add.graphics(), 4, SHEET_TOP, GAME_WIDTH - 8, GAME_HEIGHT - SHEET_TOP + 40));
+    // The items on sale, picked once as the squad walks in (user: show what you get, not a '?').
+    this.offers = M.trades.map((t) => merchantItem({ itemDefs: P.itemDefs, heroes: this.state.heroes, rewardRules: P.rewardRules, rarity: t.rarity, offered: this.state.offeredOnce }));
     this.view = this.add.container(0, 0);
     this.sheet.add(this.view);
     this.showMenu();
@@ -124,41 +126,56 @@ export default class MerchantScene extends Phaser.Scene {
     this.text(GAME_WIDTH / 2, 116, 'One trade and one swap', 'small', UI.soft);
     this.text(30, 150, 'TRADE', 'normal', UI.text, 0);
     this.text(GAME_WIDTH - 30, 150, 'give up items', 'small', UI.soft, 1);
+    // The trades: full-width rows (the item's band, icon, text; the cost and the Trade button at the bottom).
+    let y = 168;
     M.trades.forEach((t, i) => {
-      const w = 160, h = 236, x = 27 + i * (w + 16), y = 168;
+      const item = this.offers[i];
+      const x = 24, w = GAME_WIDTH - 48;
       const R = rarities[t.rarity];
-      const ok = !this.traded && canTrade(M, heroes, t.rarity);
+      const ok = !this.traded && !!item && canTrade(M, heroes, t.rarity);
+      const desc = uiText(this, x + 88, y + 36, item ? item.description : 'Nothing left to sell.', 'small', UI.goldTheme.body, { wordWrap: { width: w - 102, useAdvancedWrap: true }, lineSpacing: 4 });
+      const h = 36 + Math.max(60, desc.height) + 12 + 42;
       const card = this.add2(drawBandCard(this.add.graphics(), x, y, w, h, R, 26));
-      this.text(x + w / 2, y + 14, R.label, 'small', '#ffffff');
-      this.mystery(x + w / 2 - 30, y + 40, t.rarity, 3);
-      this.text(x + w / 2, y + 124, 'A random\n' + t.rarity + ' item', 'small', UI.text);
-      this.text(x + w / 2, y + 160, 'COST', 'small', UI.soft);
+      this.add2(desc);
+      this.text(x + 14, y + 14, item ? item.name : R.label, 'small', '#ffffff', 0);
+      this.text(x + w - 14, y + 14, R.label.toUpperCase(), 'small', '#ffffff', 1);
+      if (item) this.add2(this.add.image(x + 14, y + 36, itemIconKey(this, item.id, item.rarity)).setOrigin(0).setScale(3));
+      else this.mystery(x + 14, y + 36, t.rarity, 3);
+      const by = y + h - 38;
+      this.text(x + 14, by + 15, 'COST', 'small', UI.soft, 0);
       const g = this.add2(this.add.graphics());
       for (let k = 0; k < t.cost; k++) {
-        const bx = x + w / 2 - (t.cost * 22) / 2 + k * 22 + 2;
-        g.lineStyle(2, RED, 1).strokeRect(bx, y + 172, 18, 18);
-        g.lineStyle(2, RED, 1).lineBetween(bx + 5, y + 177, bx + 13, y + 185).lineBetween(bx + 13, y + 177, bx + 5, y + 185);
+        const bx = x + 56 + k * 22;
+        g.lineStyle(2, RED, 1).strokeRect(bx, by + 6, 18, 18);
+        g.lineStyle(2, RED, 1).lineBetween(bx + 5, by + 11, bx + 13, by + 19).lineBetween(bx + 13, by + 11, bx + 5, by + 19);
       }
-      const label = this.traded ? 'Traded' : ok ? 'Trade' : `Need ${t.cost}`;
-      this.button(x + 14, y + h - 42, w - 28, 32, label, () => this.showTrade(t), { enabled: ok, size: 'small' });
-      if (!ok) [card, g].forEach((o) => o.setAlpha(0.55));
+      const label = this.traded ? 'Traded' : !item ? 'Sold out' : ok ? 'Trade' : `Need ${t.cost}`;
+      this.button(x + w - 14 - 120, by, 120, 30, label, () => this.showTrade(t, item), { enabled: ok, size: 'small' });
+      if (!ok) [card, g, desc].forEach((o) => o.setAlpha(0.55));
+      y += h + 12;
     });
-    this.text(30, 440, 'SWAP', 'normal', UI.text, 0);
-    this.add2(drawWindow(this.add.graphics(), 27, 458, GAME_WIDTH - 54, 112, { quiet: true }));
-    this.text(GAME_WIDTH / 2, 488, `Move up to ${M.swapMax} items\nfrom one hero to another`, 'small', UI.text);
+    y += 8;
+    this.text(30, y, 'SWAP', 'normal', UI.text, 0);
+    this.add2(drawWindow(this.add.graphics(), 24, y + 18, GAME_WIDTH - 48, 64, { quiet: true }));
+    this.text(40, y + 50, `Move up to ${M.swapMax} items\nfrom one hero to another`, 'small', UI.text, 0);
     const canAnySwap = heroes.some((a) => heroes.some((b) => canSwap(M, a, b, 1)));
-    this.button(GAME_WIDTH / 2 - 85, 520, 170, 36, this.swapped ? 'Swapped' : 'Swap', () => this.showSwap(), { enabled: !this.swapped && canAnySwap, size: 'small' });
+    this.button(GAME_WIDTH - 38 - 120, y + 34, 120, 32, this.swapped ? 'Swapped' : 'Swap', () => this.showSwap(), { enabled: !this.swapped && canAnySwap, size: 'small' });
     this.button(GAME_WIDTH / 2 - 80, BUTTON_Y, 160, 44, 'Leave', () => this.finish());
   }
 
   // ---- trade: pick the items to give up -----------------------------------------------------------------------
-  showTrade(t) {
+  showTrade(t, item) {
     this.clear();
     const picks = []; // { uid, index }
     const key = (uid, i) => picks.findIndex((p) => p.uid === uid && p.index === i);
     this.text(GAME_WIDTH / 2, 84, `GIVE UP ${t.cost} ITEMS`, 'big', UI.gold);
-    this.text(GAME_WIDTH / 2 - 26, 122, 'for a random', 'small', UI.soft);
-    this.mystery(GAME_WIDTH / 2 + 50, 104, t.rarity, 2);
+    // what you get: 'for' + its icon + its name in the rarity's colour, centred together
+    const forT = this.text(0, 126, 'for', 'small', UI.soft, 0);
+    const nameT = this.text(0, 126, item.name, 'small', rcss(item.rarity), 0);
+    const left = Math.round(GAME_WIDTH / 2 - (forT.width + 8 + 40 + 8 + nameT.width) / 2);
+    forT.x = left;
+    this.add2(this.add.image(left + forT.width + 8, 106, itemIconKey(this, item.id, item.rarity)).setOrigin(0).setScale(2));
+    nameT.x = left + forT.width + 56;
     const count = this.text(GAME_WIDTH / 2, 166, '', 'small', UI.text);
     const marks = this.add.graphics();
     const { spots } = this.heroRows(184, BUTTON_Y - 40 - 184, (h, i) => {
@@ -172,7 +189,7 @@ export default class MerchantScene extends Phaser.Scene {
     this.add2(marks);
     this.info = this.text(GAME_WIDTH / 2, BUTTON_Y - 22, 'Tap the items to give up', 'small', UI.soft);
     this.button(24, BUTTON_Y, 140, 44, '< Back', () => this.showMenu());
-    const go = this.button(GAME_WIDTH - 24 - 180, BUTTON_Y, 180, 44, 'Trade', () => this.doTrade(t, picks), { enabled: false });
+    const go = this.button(GAME_WIDTH - 24 - 180, BUTTON_Y, 180, 44, 'Trade', () => this.doTrade(t, item, picks), { enabled: false });
     const redraw = () => {
       marks.clear();
       for (const { uid, index } of picks) {
@@ -188,12 +205,12 @@ export default class MerchantScene extends Phaser.Scene {
     redraw();
   }
 
-  doTrade(t, picks) {
+  doTrade(t, offer, picks) {
     if (this.traded || picks.length !== tradeFor(M, t.rarity).cost) return;
     const owners = picks.map((p) => this.state.heroes.find((h) => h.uid === p.uid));
     const given = this.state.takeItems(picks);
-    const item = merchantItem({ itemDefs: this.payload.itemDefs, heroes: this.state.heroes, rewardRules: this.payload.rewardRules, rarity: t.rarity, offered: this.state.offeredOnce });
-    if (!item) { // nothing of that rarity could be given: the items go back (very rare)
+    const item = offer;
+    if (!item || !this.state.heroes.some((h) => h.alive)) { // nobody left to take it (cannot happen in a room): the items go back
       given.forEach((id, k) => owners[k].items.push(id));
       this.state.refreshStats();
       return this.showMenu();

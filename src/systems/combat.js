@@ -87,7 +87,12 @@ export function computeDamage(attacker, defender, rules, damageTypes, rng, opts 
   const mult = weakResistMultiplier(defender, type, rules, damageTypes);
   amount *= mult;
   amount *= 1 + ((attacker.damageBonus && attacker.damageBonus[type]) || 0) / 100;
-  if (!opts.ignoreArmor) amount *= 1 - armourCut(defender, type, rules, damageTypes, opts.defenseShred || 0, opts.armorPierce || 0) / 100; // Headshot ignores defense
+  // Turncoat Charm (session 74): +`turnDamage`% damage while the holder is at or above `turnBelow`% health; below it,
+  // +`turnDefense`% defense instead.
+  const low = (u) => u.hp < (u.maxHp * ((u.specials && u.specials.turnBelow) || 50)) / 100;
+  if (attacker.specials && attacker.specials.turnDamage && !low(attacker)) amount *= 1 + attacker.specials.turnDamage / 100;
+  const tdef = defender.specials && defender.specials.turnDefense && low(defender) ? { ...defender, stats: { ...defender.stats, defense: defender.stats.defense * (1 + defender.specials.turnDefense / 100) } } : defender;
+  if (!opts.ignoreArmor) amount *= 1 - armourCut(tdef, type, rules, damageTypes, opts.defenseShred || 0, opts.armorPierce || 0) / 100; // Headshot ignores defense
   amount *= markMultiplier(defender);
   amount *= 1 + (opts.damagePercent || 0) / 100; // e.g. the Rogue's Opportunist vs debuffed enemies
   // Mixing elements (combat.json elementMix): a hero with items of several elements deals less element damage.

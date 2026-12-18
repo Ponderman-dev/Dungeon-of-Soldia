@@ -2917,5 +2917,28 @@
       "dark"
     ],
     "perStack": "+75% chain damage, +1 enemy"
+  },
+  "turncoat_charm": {
+    "name": "Turncoat Charm",
+    "rarity": "common",
+    "type": "stat",
+    "scope": "self",
+    "description": "+25% damage. Below 50% health it turns: +25% defense instead.",
+    "effects": [
+      {
+        "special": "turnDamage",
+        "percent": 25
+      },
+      {
+        "special": "turnDefense",
+        "percent": 25
+      },
+      {
+        "special": "turnBelow",
+        "percent": 50,
+        "unique": true
+      }
+    ],
+    "perStack": "+25% damage, +25% defense"
   }
 }

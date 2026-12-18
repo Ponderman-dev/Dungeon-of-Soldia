@@ -27,7 +27,7 @@ const run = (s, ms) => { const ev = []; for (let t = 0; t < ms; t += 50) s.tickB
   s.strike(k, es[0], [], { damageType: 'fire', multiplier: 5 }); ok('Eclipse Idol: a fire hit stores nothing', !k.voidStore);
   // Spread them: 3 enemies in a group on the left, 1 alone far right.
   [[60, 300], [80, 310], [100, 295], [330, 300]].forEach(([x, y], i) => { es[i].x = x; es[i].y = y; });
-  const ev = []; s.strike(k, es[0], ev, { damageType: 'dark', multiplier: fx.eclipseCharge / 100 });
+  const ev = []; for (let i = 0; i < 30 && !s.blackHoles.length; i++) s.strike(k, es[0], ev, { damageType: 'dark', multiplier: fx.eclipseCharge / 100 }); // one hit fills at most eclipseHitCap (session 75)
   ok('...when full a black hole opens (proc) and the store empties', ev.some((e) => e.type === 'proc' && e.itemId === 'eclipse_idol') && k.voidStore === 0 && s.blackHoles.length === 1);
   const b = s.blackHoles[0];
   ok('...on the biggest enemy group', Math.abs(b.x - 80) <= 20, `${b.x}`);
@@ -43,8 +43,7 @@ const run = (s, ms) => { const ev = []; for (let t = 0; t < ms; t += 50) s.tickB
   ok('...the burst never refills the idol, and the hole is gone', !k.voidStore && s.blackHoles.length === 0 && ev2.some((e) => e.type === 'blackHoleBurst')); }
 // One hole per holder: a full gauge waits while a hole is open
 { const { s, es, k } = mk(['goblin', 'goblin']); give(s, k, 'eclipse_idol');
-  s.strike(k, es[0], [], { damageType: 'dark', multiplier: fx.eclipseCharge / 100 });
-  s.strike(k, es[0], [], { damageType: 'dark', multiplier: fx.eclipseCharge / 100 });
+  for (let i = 0; i < 30; i++) s.strike(k, es[0], [], { damageType: 'dark', multiplier: fx.eclipseCharge / 100 }); // enough to fill it twice over
   ok('...one black hole at a time per holder', s.blackHoles.length === 1); }
 // Poison is its own type now (not dark, user): its ticks do NOT fill it
 { const { s, es, k } = mk(['goblin']); give(s, k, 'eclipse_idol');

@@ -2107,6 +2107,11 @@
           "damageMultiplier": 0.4,
           "damageType": "dark"
         }
+      },
+      {
+        "special": "eclipseHitCap",
+        "percent": 80,
+        "unique": true
       }
     ],
     "needs": "dark",
@@ -2790,7 +2795,7 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "Attacks add 28% fire. No MIXING penalty, +18% element damage per element you have. Your element damage fills it: when full, one ball per element hits 3 enemies (220% + its status).",
+    "description": "Attacks add 15% fire. No MIXING penalty, +18% element damage per element you have. Your element damage fills it: when full, one ball per element hits 3 enemies (220% + its status).",
     "effects": [
       {
         "special": "euclid",
@@ -2820,7 +2825,7 @@
         "unique": true,
         "mergeCopies": true,
         "strike": {
-          "damageMultiplier": 0.28,
+          "damageMultiplier": 0.15,
           "damageType": "fire"
         }
       }
@@ -3047,7 +3052,7 @@
     "rarity": "legendary",
     "type": "onhit",
     "scope": "self",
-    "description": "Every 3rd attack throws a 40% lightning spark. Electric hits add 30% fire and Burn. When a burning enemy dies, its burn jumps to the 2 nearest enemies. Fire and electric count as ONE element.",
+    "description": "Every 3rd attack throws a 80% lightning spark. Electric hits add 30% fire and Burn. When a burning enemy dies, its burn jumps to the 2 nearest enemies. Fire and electric count as ONE element.",
     "effects": [
       {
         "special": "stormFurnace",
@@ -3067,7 +3072,7 @@
         "silent": true,
         "unique": true,
         "strike": {
-          "damageMultiplier": 0.4,
+          "damageMultiplier": 0.8,
           "damageType": "electric",
           "projectile": "lightning"
         }

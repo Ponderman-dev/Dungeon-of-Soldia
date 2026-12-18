@@ -70,7 +70,7 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   `every: N` (a sure proc on every Nth roll of its trigger, counter `hero.everyCount[itemId]`; Frozen Thunderbolt /
   Storm Furnace lightning spark every 3rd attack, Gag Rune stun every 6th) and `applyOne` (ONE random status from
   `apply`: Catalyst Vial). Built-in riders (`mergeCopies` strikes): Eclipse Idol dark, Frozen Demon Head ice, Euclid
-  fire. `storeDark()` now also counts dark RIDERS (Shadow Charm too). Chain of Night: `chainOfNightPlain` (other basic
+  fire. `storeDark()` now also counts dark RIDERS (Shadow Charm too); `eclipseHitCap` = one hit fills at most that % of attack. Chain of Night: `chainOfNightPlain` (other basic
   attacks count as 50% of a hit; a hit carrying an electric/dark rider counts fully). Spiked Aegis `aegisShield()`
   (shield at fight start). Spite Mail `spiteTaunt()` / `tickSpite()` (special `spiteTaunt` = ms between pulses,
   `spiteTauntMs`, `spiteTauntRadius`; ready at fight start, goes off when an enemy is in reach). Grimoire `regen`.

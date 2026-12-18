@@ -81,3 +81,6 @@ for (const [id, status] of [['grave_frost', 'chill'], ['frostfire_core', 'chill'
   s.startFloor([]); const far = !es.some((x) => s.tauntedBy(x) === k);
   es[0].x = k.x + 50; s.tickSpite(k, 16, []);
   ok('...enemies out of reach at the start: it stays ready and taunts as soon as one comes close', far && s.tauntedBy(es[0]) === k); }
+{ const cap = eff('eclipse_idol', (x) => x.special === 'eclipseHitCap').percent;
+  const { s, k, e } = mk('eclipse_idol'); s.strike(k, e, [], { damageType: 'dark', multiplier: 5 });
+  ok(`Eclipse Idol: one big dark hit fills at most ${cap}% of attack (Necromage: 5-7 hits)`, Math.abs(k.voidStore - (k.stats.attack * cap) / 100) < 1e-6, `${k.voidStore}`); }

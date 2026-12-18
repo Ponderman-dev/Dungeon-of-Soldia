@@ -2059,6 +2059,11 @@
           "damageMultiplier": 0.25,
           "damageType": "dark"
         }
+      },
+      {
+        "special": "eclipseHitCap",
+        "percent": 80,
+        "unique": true
       }
     ],
     "needs": "dark",

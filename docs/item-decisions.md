@@ -651,14 +651,14 @@ Strong rares left alone: Chill Band, Gargoyle Idol, Feather Boots, Provoker's Ho
 ## Session 75: NO DEAD ITEMS (user: 'every run is not wasted'; picked one by one) [built session 75]
 Rule: an item that needs an element / status must turn itself on with a small built-in effect; matching
 charms, heroes and items still make it much stronger. Numbers are first guesses, tune in ONE balance pass at the end.
-- Eclipse Idol: every attack adds a 40% DARK hit (fills the black hole); gauge 600% -> 450% of attack (user: 10-13 hits alone).
+- Eclipse Idol: every attack adds a 40% DARK hit (fills the black hole); gauge 600% -> 450% of attack (user: 10-13 hits alone); one hit fills at most 80% of attack (`eclipseHitCap`, user: Necromage 5-7 hits; measured 6). Itemruns after: Euclid +7.6 (was +15.3), Storm Furnace +3.8 (was +0.9), Eclipse +1.5 (was 0).
 - Frozen Thunderbolt: every 3rd attack is a 40% ELECTRIC spark (it triggers the ice hit + Chill + shatter).
-- Storm Furnace: every 3rd attack is a 40% ELECTRIC spark (fire hit + Burn, burns jump).
+- Storm Furnace: every 3rd attack is an 80% ELECTRIC spark (was 40%, too weak) (fire hit + Burn, burns jump).
 - Chain of Night: plain (non electric/dark) attacks also count, as HALF a hit (alone: black lightning every 8 attacks).
 - Frozen Demon Head: every attack adds a 25% ICE hit (built-in Frost Charm; its +50% ice applies).
 - Grave Frost: 25% on attack: 1 Chill (no damage). The dark hit still needs ice.
 - Frostfire Core: 25% on attack: 1 Chill (which also Burns, so freezes/bursts follow).
-- Euclid of Elements: every attack adds a 28% FIRE hit (always: gives it at least 1 element to count and fill).
+- Euclid of Elements: every attack adds a 15% FIRE hit (was 28%, +15 floors in itemruns = too strong) (always: gives it at least 1 element to count and fill).
 - Ghastly Fire: 20% on attack: Burn 3s.
 - Lost Cleric's Grimoire: holder regenerates 0.5% max health per second in fights (fills it).
 - Shatter Hammer: 15% on attack: 1 Chill.

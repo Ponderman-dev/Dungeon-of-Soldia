@@ -289,7 +289,10 @@ export const itemReactionsMethods = {
   storeDark(unit, amount, events) {
     const sp = unit.specials;
     if (!sp || !sp.eclipse || unit.side !== 'hero' || unit.minion || !unit.alive || !(amount > 0)) return;
-    unit.voidStore = (unit.voidStore || 0) + amount;
+    // `eclipseHitCap` (session 75, user: Necromage 5-7 hits): one hit / tick fills at most this % of attack, so big dark
+    // hits (Necromage, dark skills) can't fill the gauge in 2-3 hits.
+    const cap = sp.eclipseHitCap ? (unit.stats.attack * sp.eclipseHitCap) / 100 : Infinity;
+    unit.voidStore = (unit.voidStore || 0) + Math.min(amount, cap);
     if (unit.voidStore < (unit.stats.attack * (sp.eclipseCharge || 1000)) / 100) return;
     if ((this.blackHoles || []).some((b) => b.holder === unit)) return; // one hole per holder; the gauge stays full
     const foes = this.targetableEnemies();

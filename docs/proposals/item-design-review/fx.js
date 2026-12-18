@@ -62,9 +62,9 @@ const hero = (id) => heroes.find((h) => h.id === id);
 // game's creature style (like the Shade Wisp: outline in a dark shade of its own colour, flat colour, one highlight, simple face).
 const SP_PAL = { o: '0x30243d', d: '0x4a2e80', m: '0x7a4fc0', h: '0xa884e0', w: '0xf4f2ea', g: '0xe8d8ff', k: '0x1a1020', s: '0xc8bfd8' };
 const SPIRIT_BODIES = {
-  A: { note: 'Wraith king: a hooded cloak with a skull face inside, a purple flame crown and two little claws, trailing a wisp tail', map: [
+  A: { note: 'Wraith king (your note: dark face, glowing eyes): a hooded cloak with only darkness inside and two glowing eyes, a purple flame crown and two little claws, trailing a wisp tail', map: [
     ".......o........", "......oho...o...", "...o..ogho.oho..", "..oho.oghhooho..", "..ohhoohghhhho..", "...ohhhhhhhho...",
-    "...odmmmmmmdo...", "..odmkkkkkkmdo..", "..odkwwwwwwkdo..", "..odkwgwwgwkdo..", "..odkwwwwwwkdo..", "..odkkwswskkdo..",
+    "...odmmmmmmdo...", "..odmkkkkkkmdo..", "..odkkkkkkkkdo..", "..odkgwkkwgkdo..", "..odkggkkggkdo..", "..odkkkkkkkkdo..",
     ".odmmkkkkkkmmdo.", "oho.ommmmmmo.oho", ".ooommmmmmmmooo.", "...ommmmmmmdo...", "....ommmmmdo....", ".....ommmdo.....",
     ".......omdo.....", "........ooo....."] },
   B: { note: 'Horned eye bat: a shadow orb with one big glowing eye, two horns and bat wings, trailing a wisp tail', map: [
@@ -489,7 +489,7 @@ const GRAVE2 = {
     for (let i = 0; i < 5; i++) { const p = ((t / 1300 + i / 5) % 1); s.g.px(u.x + (rnd(i * 5) - 0.5) * r * 1.4, u.y - 7 + r * 0.5 - p * r * 1.5, C.ice2, a * Math.sin(p * Math.PI)); }
   } },
 };
-const SPIRIT2 = Object.fromEntries(Object.entries(SPIRIT_BODIES).map(([k, b]) => [k, { note: b.note + ' (with your pick A: dark wisp shots + purple blessing)', body: k, fn: SPIRIT.A.fn }]));
+const SPIRIT2 = Object.fromEntries(Object.entries(SPIRIT_BODIES).filter(([k]) => k === 'A').map(([k, b]) => [k, { note: b.note + ' (with your pick A: dark wisp shots + purple blessing)', body: k, fn: SPIRIT.A.fn }]));
 
 export const EFFECTS_ROUND1 = [
   { id: 'flame_spirit', title: 'Dark Spirit: volley + dark blessing', desc: 'The spirit shoots 2-3 enemies at once, then blesses random heroes (+30% dark on hits for 4s).', loop: 3200, spirit: true, opts: SPIRIT },
@@ -503,7 +503,7 @@ export const EFFECTS_ROUND1 = [
 ];
 // What the page shows now (round 2: only what the user's notes asked to change; the other picks are final).
 export const EFFECTS = [ // round 4 (Eclipse dramatic burst + Frostfire scaled down: no notes = OK)
-  { id: 'spirit_body6', title: 'Dark Spirit: new spirit, mixed ideas', desc: 'Your note: a new spirit mixing ideas. 3 creatures drawn in the game\'s style, floating behind the squad, doing your picked shots + blessing (A); close-up at the top.', loop: 3200, spirit: true, opts: SPIRIT2 },
+  { id: 'spirit_body7', title: 'Dark Spirit: Wraith king', desc: 'Your pick A, with your note: dark face and glowing eyes. Close-up at the top.', loop: 3200, spirit: true, opts: SPIRIT2 },
 ];
 const ALL = [...EFFECTS, ...EFFECTS_ROUND1, { id: 'eclipse_idol3', loop: 3600, opts: ECLIPSE2 }, { id: 'frostfire_core3', loop: 2800, opts: FROSTFIRE2 }, { id: 'grave_frost2', loop: 3600, opts: GRAVE2 }];
 

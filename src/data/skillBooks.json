@@ -127,7 +127,7 @@
         {
           "status": "chill",
           "stacks": 2,
-          "durationMs": 3000
+          "durationMs": 5000
         }
       ],
       "group": "ink"
@@ -590,7 +590,7 @@
           {
             "status": "chill",
             "stacks": 4,
-            "durationMs": 4000
+            "durationMs": 5000
           }
         ]
       },

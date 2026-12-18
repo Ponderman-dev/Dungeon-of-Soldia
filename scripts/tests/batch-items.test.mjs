@@ -2,6 +2,7 @@ import fs from 'fs';
 import { noPerks, frozenItems, noChillHit } from './util.mjs';
 import BattleState from '../../src/systems/BattleState.js';
 import { loadItems } from '../../src/systems/items.js';
+const FREEZE_AT = JSON.parse(fs.readFileSync(new URL('../../src/data/statuses.json', import.meta.url))).chill.freezeAt;
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const itemDefs = loadItems(frozenItems());
 const ok = (n, c, x = '') => console.log(c ? 'PASS' : 'FAIL', n, x);
@@ -21,7 +22,7 @@ const attacks = (ev, who) => ev.filter((x) => x.type === 'attack' && x.attacker 
 { const s = mk(); const k = s.heroes[0]; s.giveItem(k.uid, 'fire_bombs'); const [e] = dummy(s); s.rng = () => 0.001; k.stats.crit = 0; const ev = []; s.rollProcs(k, 'onAttack', ev, { target: e });
   const a = attacks(ev, k)[0]; ok('bomb is fire, 300% of attack', a && a.damageType === 'fire' && a.result.amount === Math.round(k.stats.attack * 3), JSON.stringify(a && a.result));
   ok('bomb draws a projectile', ev.some((x) => x.type === 'projectile' && x.kind === 'bomb')); }
-// Chill Band: every attack adds a 10% ice hit per band (copies merge into one hit) AND 1 Chill stack (does not grow with more bands); 5 Chill = Freeze
+// Chill Band: every attack adds a 10% ice hit per band (copies merge into one hit) AND 1 Chill stack (does not grow with more bands); FREEZE_AT Chill = Freeze
 { const s = mk(); const k = s.heroes[0]; s.giveItem(k.uid, 'chill_band'); const [e] = dummy(s); s.rng = () => 0.001; k.stats.crit = 0;
   let ev = []; s.rollProcs(k, 'onAttack', ev, { target: e, hit: true });
   const ice = (x) => attacks(x, k).filter((a) => a.damageType === 'ice');
@@ -31,8 +32,8 @@ const attacks = (ev, who) => ev.filter((x) => x.type === 'attack' && x.attacker 
   s.giveItem(k.uid, 'chill_band'); k.stats.crit = 0; e.statuses = []; ev = []; s.rollProcs(k, 'onAttack', ev, { target: e, hit: true });
   ok('two bands: ONE ice hit of double size (copies merge, one number)', ice(ev).length === 1 && ice(ev)[0].result.amount === Math.max(1, Math.round(k.stats.attack * 0.2)), `${ice(ev).map((a) => a.result.amount)}`);
   ok('two bands: still ONE chill stack per attack', k.procs.filter((p) => p.unique).length === 1 && s.stacks(e, 'chill') === 1);
-  e.statuses = []; for (let i = 0; i < 5; i++) s.rollProcs(k, 'onAttack', [], { target: e, hit: true });
-  ok('5 attacks = 5 Chill = Freeze (chill used up)', s.isStunned(e) && e.statuses.some((x) => x.type === 'freeze') && s.stacks(e, 'chill') === 0);
+  e.statuses = []; for (let i = 0; i < FREEZE_AT; i++) s.rollProcs(k, 'onAttack', [], { target: e, hit: true });
+  ok(`${FREEZE_AT} attacks = ${FREEZE_AT} Chill = Freeze (chill used up)`, s.isStunned(e) && e.statuses.some((x) => x.type === 'freeze') && s.stacks(e, 'chill') === 0);
   e.statuses = []; s.rollProcs(k, 'onAttack', [], { target: e, hit: false });
   ok('no chill if the attack missed', s.stacks(e, 'chill') === 0); }
 // Static Crystal: hits 3 different enemies for 300% electric

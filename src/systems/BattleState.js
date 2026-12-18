@@ -881,7 +881,7 @@ export default class BattleState {
 
   onKill(killer, victim, events, lastStatuses = []) {
     this.furnaceJump(victim, lastStatuses, events); // Storm Furnace: a burning enemy's burn jumps on
-    this.coldPatch(victim, lastStatuses, events); // Grave Frost: died frozen -> a cold patch
+    this.coldPatch(victim, lastStatuses, events); // Grave Frost: died frozen or chilled -> a cold patch
     // Elite's Badge (BOUNTY): an elite dies = every living hero heals `bounty`% (10, +5 per extra badge) of max health.
     const bounty = victim.elite ? this.heroes.filter((h) => h.alive).reduce((n, h) => n + (h.specials.bounty || 0), 0) : 0;
     if (bounty > 0) {

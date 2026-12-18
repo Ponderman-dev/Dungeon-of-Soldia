@@ -131,7 +131,7 @@
         "stacks": 2
       }
     ],
-    "description": "Hit one enemy for 70% damage and add 2 Chill (slower attacks; 5 Chill = Freeze)."
+    "description": "Hit one enemy for 70% damage and add 2 Chill (slower attacks; 3 Chill = Freeze)."
   },
   "eagle_focus": {
     "name": "Eagle Focus",
@@ -1312,7 +1312,7 @@
       {
         "status": "chill",
         "stacks": 2,
-        "durationMs": 4000
+        "durationMs": 5000
       }
     ],
     "description": "Every enemy around him is WEAKENED (-30% damage) and gets 2 CHILL for 4s."

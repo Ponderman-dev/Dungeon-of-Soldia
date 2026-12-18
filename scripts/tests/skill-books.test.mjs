@@ -320,6 +320,7 @@ const s0has = (e) => e.statuses.some((x) => x.type === 'weaken');
   ok('Elemental Storm: an enemy hit with its weakness is Weakened (and only then)', b.es.some((e) => e.statuses.some((x) => x.type === 'weaken' && x.attackPercent === books.elementalStorm.elementalStorm.weakApply[0].attackPercent)) && !a.es.some((e) => s0has(e))); }
 // THE BOSS PRIZE GROWS (session 46): the golden book of the Nth boss uses specialsByBoss.golden[N-1] (the last for later).
 import { bossNumber } from '../../src/systems/books.js';
+const FREEZE_AT = JSON.parse(fs.readFileSync(new URL('../../src/data/statuses.json', import.meta.url))).chill.freezeAt;
 { const real = r('skillBooks.json'), table = real.specialsByBoss.golden, dung = r('dungeons.json').A;
   const bossFloors = Object.keys(dung.bosses).map(Number).sort((a, b) => a - b);
   ok('bossNumber: 1 for the first boss floor, 2 for the second, 0 for a normal floor', bossNumber(dung, bossFloors[0]) === 1 && bossNumber(dung, bossFloors[1]) === 2 && bossNumber(dung, bossFloors[0] + 1) === 0);
@@ -343,8 +344,8 @@ import { bossNumber } from '../../src/systems/books.js';
   const plain = R(mk(['bard'], 0)), paged = R(withPage('ironCircle', 1, ['bard']));
   ok(`Iron Circle: Lockdown reaches ${books.ironCircle.patch.areaRadiusPercent}% further (enemies 190px to the side: more of them hit)`, paged > plain, `${plain} -> ${paged}`); }
 { const { s, es, h } = withPage('coldIron', 0, ['bard']); s.placeLines(); s.castSkill(h[0].uid, 0);
-  const n = Math.max(...es.map((e) => e.statuses.filter((x) => x.type === 'chill').length));
-  ok(`Cold Iron: the hooked enemy gets ${books.coldIron.patch.addApply[0].stacks} Chill`, n === books.coldIron.patch.addApply[0].stacks, n); }
+  const n = Math.max(...es.map((e) => e.statuses.filter((x) => x.type === 'chill').length)), want = books.coldIron.patch.addApply[0].stacks;
+  ok(`Cold Iron: the hooked enemy gets ${want} Chill (enough Chill freezes it at once)`, want >= FREEZE_AT ? es.some((e) => e.statuses.some((x) => x.type === 'freeze')) : n === want, n); }
 // SESSION 56: one Ink / one element per skill (`group`), attack-only element runes, support-only Mend pages.
 { const data = r('skillBooks.json'); const { s, h } = mk(['knight']); const k = h[0];
   const inks = Object.keys(books).filter((id) => books[id].group === 'ink');

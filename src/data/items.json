@@ -256,7 +256,7 @@
         "debuffs": [
           {
             "status": "chill",
-            "durationMs": 3000
+            "durationMs": 5000
           },
           {
             "status": "poison",
@@ -319,7 +319,7 @@
     "rarity": "rare",
     "type": "onhit",
     "scope": "self",
-    "description": "+25% ice damage. 35% on attack: adds 1 Chill (an ice hit, slows attacks, 5 Chill = Freeze).",
+    "description": "+25% ice damage. 35% on attack: adds 1 Chill (an ice hit, slows attacks, 3 Chill = Freeze).",
     "effects": [
       {
         "proc": "onAttack",
@@ -2224,7 +2224,7 @@
         "unique": true,
         "spec": {
           "status": "chill",
-          "durationMs": 3000
+          "durationMs": 5000
         }
       }
     ],
@@ -2383,7 +2383,7 @@
           "apply": [
             {
               "status": "chill",
-              "durationMs": 3000
+              "durationMs": 5000
             }
           ]
         }
@@ -2859,7 +2859,7 @@
     "rarity": "legendary",
     "type": "onhit",
     "scope": "self",
-    "description": "Ice hits add 30% dark. Frozen enemies take +35% damage from everything. An enemy that dies frozen leaves a cold patch that chills enemies. Ice and dark count as ONE element, so no mixing penalty.",
+    "description": "Ice hits add 30% dark. Frozen enemies take +35% damage from everything. An enemy that dies frozen or chilled leaves a cold patch that chills enemies. Ice and dark count as ONE element, so no mixing penalty.",
     "effects": [
       {
         "special": "graveFrost",

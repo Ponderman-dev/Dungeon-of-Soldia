@@ -3,6 +3,7 @@
 import fs from 'fs';
 import { noPerks } from './util.mjs';
 import BattleState from '../../src/systems/BattleState.js';
+const FREEZE_AT = JSON.parse(fs.readFileSync(new URL('../../src/data/statuses.json', import.meta.url))).chill.freezeAt;
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const statusDefs = r('statuses.json');
@@ -17,11 +18,12 @@ const attacksBy = (s, unit, ms) => { let n = 0; for (let t = 0; t < ms; t += 50)
 
 // Chill
 { const { s, g, k } = mk(); const i0 = s.interval(g);
-  s.applyStatus(g, { status: 'chill', durationMs: 5000, stacks: 3 }, k, 'a', []);
-  ok('3 chill = 3 stacks', s.stacks(g, 'chill') === 3);
-  ok('3 chill = 30% slower attacks', Math.abs(s.interval(g) - i0 / 0.7) < 1, `${i0.toFixed(0)} -> ${s.interval(g).toFixed(0)}`);
-  const ev = []; s.applyStatus(g, { status: 'chill', durationMs: 5000, stacks: 2 }, k, 'b', ev);
-  ok('5 chill = FREEZE', s.has(g, 'freeze') && s.isStunned(g));
+  const below = FREEZE_AT - 1, slow = statusDefs.chill.slowPerStackPercent / 100;
+  s.applyStatus(g, { status: 'chill', durationMs: 5000, stacks: below }, k, 'a', []);
+  ok(`${below} chill = ${below} stacks`, s.stacks(g, 'chill') === below);
+  ok(`${below} chill = ${Math.round(below * slow * 100)}% slower attacks`, Math.abs(s.interval(g) - i0 / (1 - below * slow)) < 1, `${i0.toFixed(0)} -> ${s.interval(g).toFixed(0)}`);
+  const ev = []; s.applyStatus(g, { status: 'chill', durationMs: 5000, stacks: 1 }, k, 'b', ev);
+  ok(`${FREEZE_AT} chill = FREEZE`, s.has(g, 'freeze') && s.isStunned(g));
   ok('freezing uses up all the chill', s.stacks(g, 'chill') === 0);
   ok('freeze lasts freezeMs', g.statuses.find((x) => x.type === 'freeze').remaining === statusDefs.chill.freezeMs);
   ok('a freeze event is sent', ev.some((e) => e.type === 'status' && e.status.type === 'freeze')); }

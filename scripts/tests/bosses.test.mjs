@@ -3,6 +3,7 @@ import fs from 'fs';
 import BattleState from '../../src/systems/BattleState.js';
 import { loadItems } from '../../src/systems/items.js';
 import { enemiesForFloor } from '../../src/systems/dungeon.js';
+const FREEZE_AT = JSON.parse(fs.readFileSync(new URL('../../src/data/statuses.json', import.meta.url))).chill.freezeAt;
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const rules = { ...r('combat.json'), skillWindUp: { defaultCastMs: 0 } };
@@ -109,8 +110,8 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   ok('Hailstorm: the wind crosses left to right, hitting each hero as it passes', ev.some((e) => e.type === 'windSweep') && order.length === h.length && order.every((x, i) => i === 0 || order[i - 1].x <= x.x));
   ok('Hailstorm: every hero loses its % of max health and gets 1 Chill', h.every((x) => Math.abs(x.maxHp - x.hp - x.maxHp * hs.percentMaxHp / 100) <= x.maxHp * 0.002 && s.stacks(x, 'chill') === 1), h.map((x) => x.maxHp - x.hp).join(','));
   ok('...that Chill lasts a long time', h[0].statuses.find((x) => x.type === 'chill').remaining > hs.apply[0].durationMs - hs.sweep.ms - 200);
-  for (let i = 1; i < 5; i++) { s.releaseAbility(w, hs, []); run(s, hs.sweep.ms + 100); }
-  ok('...5 Hailstorms freeze a hero', h.every((x) => x.statuses.some((st) => st.type === 'freeze') && s.stacks(x, 'chill') === 0));
+  for (let i = 1; i < FREEZE_AT; i++) { s.releaseAbility(w, hs, []); run(s, hs.sweep.ms + 100); }
+  ok(`...${FREEZE_AT} Hailstorms freeze a hero`, h.every((x) => x.statuses.some((st) => st.type === 'freeze') && s.stacks(x, 'chill') === 0));
   // Ice Spikes: once below 50%
   const { s: s2, es: es2, h: h2 } = mk(['frost_warden'], 60); const w2 = es2[0]; w2.stats.attack = 0; s2.placeLines();
   const sp = w2.def.abilities.find((a) => a.id === 'ice_spikes').spikes;

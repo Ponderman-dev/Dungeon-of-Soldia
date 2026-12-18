@@ -18,10 +18,10 @@
     "linearUpTo": 50
   },
   "winHealPercent": 25,
-  "euclidBarrage": {"_about":"Euclid of Elements barrage (session 74): one comet per element, staggerMs apart; each ricochets hero -> enemy 1 (flightMs) -> enemy 2 (hopMs) -> enemy 3 (hopMs), hitting each; projectile look and status per element (looks: user pick B, comets).","staggerMs":150,"flightMs":330,"hopMs":230,"projectile":{"fire":"comet_fire","ice":"comet_ice","electric":"comet_electric","dark":"comet_dark"},"status":{"fire":{"status":"burn","durationMs":3000,"damageMultiplier":0.2,"damageType":"fire"},"ice":{"status":"chill","durationMs":3000},"electric":{"status":"shock","durationMs":3000},"dark":{"status":"weaken","attackPercent":-15,"durationMs":4000}}},
-  "frostfire": {"_about":"Frostfire Core (session 74): the extra status its Chill / Burn adds, and the Armor Break of its burst (a freeze turned into a burst).","burn":{"status":"burn","durationMs":3000,"damageMultiplier":0.2,"damageType":"fire"},"chill":{"status":"chill","durationMs":3000},"armorBreak":{"status":"armorBreak","durationMs":5000,"defenseFlat":-15}},
+  "euclidBarrage": {"_about":"Euclid of Elements barrage (session 74): one comet per element, staggerMs apart; each ricochets hero -> enemy 1 (flightMs) -> enemy 2 (hopMs) -> enemy 3 (hopMs), hitting each; projectile look and status per element (looks: user pick B, comets).","staggerMs":150,"flightMs":330,"hopMs":230,"projectile":{"fire":"comet_fire","ice":"comet_ice","electric":"comet_electric","dark":"comet_dark"},"status":{"fire":{"status":"burn","durationMs":3000,"damageMultiplier":0.2,"damageType":"fire"},"ice":{"status":"chill","durationMs":5000},"electric":{"status":"shock","durationMs":3000},"dark":{"status":"weaken","attackPercent":-15,"durationMs":4000}}},
+  "frostfire": {"_about":"Frostfire Core (session 74): the extra status its Chill / Burn adds, and the Armor Break of its burst (a freeze turned into a burst).","burn":{"status":"burn","durationMs":3000,"damageMultiplier":0.2,"damageType":"fire"},"chill":{"status":"chill","durationMs":5000},"armorBreak":{"status":"armorBreak","durationMs":5000,"defenseFlat":-15}},
   "stormFurnace": {"_about":"Storm Furnace (session 74): the Burn its electric hits add, and the Burn that jumps when a burning enemy dies.","burn":{"status":"burn","durationMs":3000,"damageMultiplier":0.2,"damageType":"fire"}},
-  "graveFrost": {"_about":"Grave Frost (session 74): an enemy that dies frozen leaves a cold patch: chill (spec) once per second on enemies within patchRadius for patchMs.","patchMs":4000,"patchRadius":70,"chill":{"status":"chill","durationMs":3000}},
+  "graveFrost": {"_about":"Grave Frost (session 74): an enemy that dies frozen or chilled leaves a cold patch: chill (spec) once per second on enemies within patchRadius for patchMs.","patchMs":4000,"patchRadius":70,"chill":{"status":"chill","durationMs":5000}},
   "chainOfNight": {"_about":"Chain of Night (session 74): the Weaken each chain hit adds.","weaken":{"status":"weaken","attackPercent":-15,"durationMs":4000}},
   "elementMix": {
     "_about": "Mixing elements (user, session 31): count the different elements among a hero's ITEMS (their `provides` tags in this list). Every element past the first cuts ALL of that hero's damage of these elements (hits, riders, item hits, burns) by penaltyPerExtraPercent. Euclid of Elements (special `euclid`) removes the cut, and heroes in exemptHeroes never have it (user: the Mage's kit is elemental). Physical damage is never cut. Session 31: 15 -> 10 (user: 45% for 4 elements was unfair).",
@@ -447,7 +447,7 @@
           {
             "status": "chill",
             "chance": 50,
-            "durationMs": 4000
+            "durationMs": 5000
           }
         ]
       },

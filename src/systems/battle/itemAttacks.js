@@ -344,10 +344,10 @@ export const itemAttacksMethods = {
     }
   },
 
-  // GRAVE FROST: an enemy that dies while FROZEN leaves a cold patch (one per death, while a holder lives): for
+  // GRAVE FROST: an enemy that dies while FROZEN or CHILLED (session 74, user) leaves a cold patch (one per death, while a holder lives): for
   // combat.json graveFrost.patchMs it chills every enemy within patchRadius once per second.
   coldPatch(victim, lastStatuses, events) {
-    if (!lastStatuses.some((st) => st.type === 'freeze')) return;
+    if (!lastStatuses.some((st) => st.type === 'freeze' || st.type === 'chill')) return;
     const h = this.heroes.find((x) => x.alive && x.specials && x.specials.graveFrost);
     if (!h) return;
     const G = this.rules.graveFrost || {};

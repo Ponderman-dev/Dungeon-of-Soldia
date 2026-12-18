@@ -9607,7 +9607,7 @@
       {
         "status": "chill",
         "chance": 50,
-        "durationMs": 4000
+        "durationMs": 5000
       }
     ],
     "xp": 16,

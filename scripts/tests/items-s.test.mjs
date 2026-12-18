@@ -3,6 +3,7 @@ import fs from 'fs';
 import { noPerks, frozenItems, plainRules } from './util.mjs';
 import BattleState from '../../src/systems/BattleState.js';
 import { loadItems } from '../../src/systems/items.js';
+const FREEZE_AT = JSON.parse(fs.readFileSync(new URL('../../src/data/statuses.json', import.meta.url))).chill.freezeAt;
 
 // ================= was items-s.test.mjs =================
 {
@@ -245,8 +246,8 @@ const per = r('combat.json').elementMix.penaltyPerExtraPercent;
   ok('...when the Burn ends the enemy ERUPTS and hits its neighbour', ev.some((x) => x.label === 'Eruption!') && lost(es[1]) > 0, `${lost(es[1])}`); }
 // Frost Mantle (FROST SKIN): + defense, EVERY melee attacker gets 1 Chill.
 { const { s, e, k } = mk(['goblin'], () => 0.99); const d0 = k.stats.defense; give(s, k, 'frost_mantle'); e.damageType = 'melee';
-  for (let i = 0; i < 3; i++) s.strike(e, k, [], {});
-  ok('Frost Mantle: +15 defense, every melee hit chills (no roll)', k.stats.defense - d0 === 15 && s.stacks(e, 'chill') === 3, `${s.stacks(e, 'chill')}`); }
+  for (let i = 0; i < FREEZE_AT - 1; i++) s.strike(e, k, [], {});
+  ok('Frost Mantle: +15 defense, every melee hit chills (no roll)', k.stats.defense - d0 === 15 && s.stacks(e, 'chill') === FREEZE_AT - 1, `${s.stacks(e, 'chill')}`); }
 // Frozen Demon Head: fire/electric/dark ITEM hits turn to ice at half damage.
 { const pct = eff('frozen_demon_head', 'demonHeadItem').percent;
   const hit = (dh) => { const { s, e, k } = mk(); if (dh) give(s, k, 'frozen_demon_head'); k.damageBonus = {}; e.resists = []; const ev = []; s.strike(k, e, ev, { damageType: 'fire', multiplier: 1, item: true }); return { lost: lost(e), type: (ev.find((x) => x.type === 'attack') || {}).damageType }; };

@@ -37,4 +37,7 @@ const taken = rules && frozenItems().grave_frost.effects.find((x) => x.special =
   s.tickColdPatches(rules.graveFrost.patchMs, []);
   ok('...and melts after its time', s.coldPatches.length === 0); }
 { const { s, es, k } = mk(); s.giveItem(k.uid, 'grave_frost'); es[0].hp = 1; s.strike(k, es[0], [], { damageType: 'melee', multiplier: 5 });
-  ok('...a kill that was not frozen leaves no patch', s.coldPatches.length === 0); }
+  ok('...a kill that was not frozen or chilled leaves no patch', s.coldPatches.length === 0); }
+{ const { s, es, k } = mk(); s.giveItem(k.uid, 'grave_frost'); s.applyStatus(es[0], { status: 'chill', durationMs: 5000 }, k, 't', []);
+  es[0].hp = 1; s.strike(k, es[0], [], { damageType: 'melee', multiplier: 5 });
+  ok('...an enemy that dies CHILLED leaves a cold patch too', !es[0].alive && s.coldPatches.length === 1); }

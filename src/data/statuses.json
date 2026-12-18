@@ -53,7 +53,7 @@
     "stacking": true,
     "control": true,
     "slowPerStackPercent": 10,
-    "freezeAt": 5,
+    "freezeAt": 3,
     "freezeMs": 1500,
     "applyHit": {
       "_about": "Session 69 (user): every time a hero's side puts Chill on an enemy, the enemy takes ONE ice hit of `damageMultiplier` x the applier's attack (boosted by ice damage bonuses, e.g. Chill Band).",

@@ -224,7 +224,8 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
 - Session 75 SHADER WARM-UP (user: 'STUPIDLY FPS DROPS after the reward screen finishes'): Phaser 4 draws up to
   `renderer.maxTextures` (16) pictures per batch and builds ONE SHADER PER PICTURE COUNT (1..16) the first time that count
   comes up (`BatchHandlerQuad.finalizeTextureCount`). The door walk + floor slide (two floors on screen) hit new high
-  counts (13, 14, 15) on floors 1-3, each a shader build mid-walk (~90 ms GPU stall headless at 4x; far worse on a phone).
+  counts on floors 1-3: one RIGHT AFTER the GIVE TO press (the sheet slides off + the item icon pops, ~30 frames after
+  the press = the "tiny freeze after Give to" the user felt), more mid-walk (13, 14, 15), each a shader build (~90 ms GPU stall headless at 4x; far worse on a phone).
   Now `warmShader(game, n)` (warmUp.js, one loading step per count) builds them all behind the LOADING bar: 0 shader
   builds in play (measured over 5 floors). Check: count `gl.linkProgram` calls / `renderer.shaderProgramFactory.programs`
   keys during a run (scratch probe: hook `game.step`, CPU throttle 4x, auto-pick rewards).

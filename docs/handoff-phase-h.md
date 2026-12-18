@@ -1,33 +1,25 @@
 # Handoff (phase H). Short on purpose: only the current state. Old sessions: `docs/handoff-archive.md` (search it).
 
-## START HERE (session 73 done): NEXT = ASK THE USER (likely: the 4 damage items, or a 'best build' item test)
-- BRANCH: `main` has EVERYTHING (session 73 brought it up). Start the next branch from `main`. Version 0.2.4.
-  Item icons: all 123 are polished letter maps now (`scripts/art/item-icon-maps.json` `polished`).
-- SESSION 73 DID (details: commits + the docs named):
-  1. STONE GOLEM health 700 -> 350 (was a 30 s hit sponge). enemies.md.
-  2. MOVEMENT: no stutter walking around a fighter (big-body 30 px dart bug, walk on to the free spot `spotKeepMs`,
-     a melee fighter is not nudged out of its foe's reach `holdInReach`, `walkMaxStep`). movement.md 'NO STUTTER'.
-  3. HIT SPONGE FIX (TRIAL, keep unless the user says otherwise): every hero attack growth +5% per level, enemy floor
-     scaling `hpPerStep` 0.5 -> 0.4, `attackPerStep` 0.42 -> 0.53. Floors 51-60: hits to kill a normal enemy 23 -> 14,
-     fights 12 s -> 9 s; smart median floor 40 (same), random drafter 28 -> 36. balance-tools.md 'HIT SPONGE FIX'.
-  4. ITEMS (item-decisions.md 2026-12-17): CUT Hunter's Badge, Elite's Badge, Vital Band, Exploiter's Lens (engine code
-     + icons kept). NEW Campfire Kit (squad +5% win heal), Field Rations (every 5th death heals 10%), Soothing Bonfire
-     (epic: an elite's death lights a 7 s healing fire, `bonfireFx.js`), BUCKLER rework (more block below 50% health).
-     116 items. Bosses 20/40/60 at 92/84/51%.
-  5. ART for those 3 items: the USER PICKED from options (review page db `healItemPicks`): icons + the fire look.
-- USER RULES LEARNED THIS SESSION:
-  - NEVER put art in the game unreviewed ('u didnt ask me to review before putting in game'): icons, effects, sprites
-    = draw 3+ options, show them (live animation + real fight frames for effects) on the review page with PICK
-    buttons, apply the pick, delete the rest.
-  - Situational / build items are NOT cut on ranking numbers (whistle, hex doll, sucker punch glove, reaper bell,
-    iron will talisman): the bot drafts at random, so build items always rank low.
-- OPEN / NEXT:
-  - 4 DAMAGE ITEMS proposed, NOT approved: Powder Pouch, Whittling Knife, Killing Spree (on-kill crowd clearing),
-    Overkill Gauntlet. Gaps found: no on-kill area damage, no %-max-health damage (all item damage = % of attack).
-  - Idea offered (not asked for): a 'best build' ranking test so situational items are judged inside their build.
-  - movement.test 'once settled ... overlap' was already flaky before session 73 (limit now 0.4).
-- PAGES: game page updated at the end of session 73. REVIEW PAGE (reuse it) https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN
-  now holds the heal-items pick page (its builder was deleted after the pick; rebuild a page per round).
+## START HERE (session 76 done): NEXT = SPECIAL ROOMS (user: "hand off for special room")
+- BRANCH: `main` has EVERYTHING (session 76 brought it up). Start the next branch from `main`. Version 0.2.7.
+- NEXT TASK = SPECIAL ROOMS. Read `docs/systems/floors-rooms.md` first. Today: `rooms.json` = from floor 4, 25% chance,
+  kinds treasure / mimic / fountain (Rest Fountain) / dealer (Skill Dealer) / puzzle; scenes `roomMethods.js`,
+  `PuzzleScene`. The user gave no detail yet: ASK FIRST what they want (new rooms? rework one? how often?) with the
+  question tool, one question at a time (they like "one by one" questions with options).
+- SESSION 76 DID: HERO PASSIVES v4 (user: "some passives are too complex, like the Mage"; picked one by one;
+  heroes.md 'HERO PASSIVES v4'): MAGE Splash Surge (after any skill her next 3 attacks splash 50% within 80px;
+  Element Cycle + Reactions + Arcane Ward's Team Elements gone), KNIGHT Grudge charges from every hit TAKEN (+5%, max
+  +100%; it did nothing without reflect items), CLERIC Grace without the self-buff, NECROMAGE Legion = skeletons +
+  Souls (level growth moved onto the skeleton, minion items no longer x2). Rogue / Samurai / the rest kept.
+  Old passives frozen in `scripts/tests/fixtures/heroes-v3-passives.json` (`passivesV3()`).
+- OPEN (tell the user): review.mjs 4 all before -> after: mean floor 34.6 -> 33.3; MAGE 35.3 -> 30.8 (6th -> 9th,
+  only the Archer 29.9 is lower), cleric 37.2 -> 34.1, necromancer 36.2 -> 34.0, knight 36.9 -> 36.5. The Mage
+  probably needs a buff (more surge attacks, bigger splash, or a stronger Fireball); NOT tuned, user not asked yet.
+  The Mage has no on-screen sign of a charged surge (only a 'Surge!' popup): offer a look if they want one.
+- STILL OPEN from session 73: 4 damage items proposed, not approved (Powder Pouch, Whittling Knife, Killing Spree,
+  Overkill Gauntlet); a 'best build' item ranking idea. Session 75 (no handoff written): NO DEAD ITEMS (17 items,
+  item-decisions.md 'Session 75'), HOW TO PLAY tutorial (tutorial.md), reward screen speed fixes.
+- PAGES: game page NOT republished this session. REVIEW PAGE (reuse it) https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN
 
 ## STILL OPEN (session 66): CONTINUE ANIMATION: REGULAR ENEMIES (apply the new art + new animations)
 - READ FIRST for this task: `docs/systems/art.md` (the boss rounds) + `scripts/art/boss-anims.mjs` (the Powder Bandit

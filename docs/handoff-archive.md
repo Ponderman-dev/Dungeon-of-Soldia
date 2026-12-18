@@ -1,5 +1,34 @@
-# Handoff ARCHIVE (sessions 2-71, newest first). Old notes only: SEARCH it (grep) for a detail, don't read it whole.
+# Handoff ARCHIVE (sessions 2-73, newest first). Old notes only: SEARCH it (grep) for a detail, don't read it whole.
 The current handoff is `docs/handoff-phase-h.md`.
+
+## SESSION 73 (archived; started as): START HERE (session 73 done): NEXT = ASK THE USER (likely: the 4 damage items, or a 'best build' item test)
+- BRANCH: `main` has EVERYTHING (session 73 brought it up). Start the next branch from `main`. Version 0.2.4.
+  Item icons: all 123 are polished letter maps now (`scripts/art/item-icon-maps.json` `polished`).
+- SESSION 73 DID (details: commits + the docs named):
+  1. STONE GOLEM health 700 -> 350 (was a 30 s hit sponge). enemies.md.
+  2. MOVEMENT: no stutter walking around a fighter (big-body 30 px dart bug, walk on to the free spot `spotKeepMs`,
+     a melee fighter is not nudged out of its foe's reach `holdInReach`, `walkMaxStep`). movement.md 'NO STUTTER'.
+  3. HIT SPONGE FIX (TRIAL, keep unless the user says otherwise): every hero attack growth +5% per level, enemy floor
+     scaling `hpPerStep` 0.5 -> 0.4, `attackPerStep` 0.42 -> 0.53. Floors 51-60: hits to kill a normal enemy 23 -> 14,
+     fights 12 s -> 9 s; smart median floor 40 (same), random drafter 28 -> 36. balance-tools.md 'HIT SPONGE FIX'.
+  4. ITEMS (item-decisions.md 2026-12-17): CUT Hunter's Badge, Elite's Badge, Vital Band, Exploiter's Lens (engine code
+     + icons kept). NEW Campfire Kit (squad +5% win heal), Field Rations (every 5th death heals 10%), Soothing Bonfire
+     (epic: an elite's death lights a 7 s healing fire, `bonfireFx.js`), BUCKLER rework (more block below 50% health).
+     116 items. Bosses 20/40/60 at 92/84/51%.
+  5. ART for those 3 items: the USER PICKED from options (review page db `healItemPicks`): icons + the fire look.
+- USER RULES LEARNED THIS SESSION:
+  - NEVER put art in the game unreviewed ('u didnt ask me to review before putting in game'): icons, effects, sprites
+    = draw 3+ options, show them (live animation + real fight frames for effects) on the review page with PICK
+    buttons, apply the pick, delete the rest.
+  - Situational / build items are NOT cut on ranking numbers (whistle, hex doll, sucker punch glove, reaper bell,
+    iron will talisman): the bot drafts at random, so build items always rank low.
+- OPEN / NEXT:
+  - 4 DAMAGE ITEMS proposed, NOT approved: Powder Pouch, Whittling Knife, Killing Spree (on-kill crowd clearing),
+    Overkill Gauntlet. Gaps found: no on-kill area damage, no %-max-health damage (all item damage = % of attack).
+  - Idea offered (not asked for): a 'best build' ranking test so situational items are judged inside their build.
+  - movement.test 'once settled ... overlap' was already flaky before session 73 (limit now 0.4).
+- PAGES: game page updated at the end of session 73. REVIEW PAGE (reuse it) https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN
+  now holds the heal-items pick page (its builder was deleted after the pick; rebuild a page per round).
 
 ## SESSION 71 (archived; started as): START HERE (session 71 done): NEXT = REDRAW THE ITEM ICONS IN BATCHES (style agreed, 6 of 120 done)
 - BRANCH: `main` has EVERYTHING (session 71 brought it up). Start the next branch from `main`. Version 0.2.4.

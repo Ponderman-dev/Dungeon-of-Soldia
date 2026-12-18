@@ -141,3 +141,5 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
     - **Cleric GRACE**: the self-buff after healing others is gone (heal items +10% and the 7s heal stay).
     - **Necromage LEGION**: skeletons + Souls only. The level growth moved onto the minion (`holderLevelPercent` 3 on the
       skeleton in minions.json, read by `refreshMinionStats()`, same strength); minion items no longer count x2 for him.
+    - Balance (review.mjs 4 all, before -> after): mean floor 34.6 -> 33.3; mage 35.3 -> 30.8 (9th of 10), cleric
+      37.2 -> 34.1, necromancer 36.2 -> 34.0, knight 36.9 -> 36.5. Not tuned yet (the Mage likely needs a buff).

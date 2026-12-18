@@ -1939,7 +1939,7 @@
       },
       {
         "special": "eclipsePullPx",
-        "percent": 60,
+        "percent": 150,
         "unique": true
       }
     ],

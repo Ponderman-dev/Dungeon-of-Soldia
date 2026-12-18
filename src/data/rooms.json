@@ -205,7 +205,21 @@
           "1...1",
           "11.11"
         ]
-      ]
+      ],
+      "iceLook": {
+        "_about": "Ice Slide colours (session 77, user: the old pale-blue board was too low-contrast and eye-straining): dark ice, light rocks with a dark edge, a gold-rimmed keyhole, the gold key with a dark outline.",
+        "ice": [
+          "0x1f4a66",
+          "0x24546f"
+        ],
+        "glint": "0x5f93b3",
+        "rock": "0x9a94a8",
+        "rockTop": "0xc4bed0",
+        "rockEdge": "0x14121c",
+        "hole": "0x0b0a12",
+        "holeRim": "0xe8b84e",
+        "keyEdge": "0x14121c"
+      }
     }
   }
 }

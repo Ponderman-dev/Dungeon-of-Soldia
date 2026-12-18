@@ -17,7 +17,7 @@ const BUTTON_Y = GAME_HEIGHT - 92;
 const hex = (c) => Number(c.replace('#', '0x'));
 const gold = () => hex(UI.gold); // read when drawn
 
-// The Puzzle Room sheet: one of the 5 puzzles the user kept (rooms.json `puzzles`), picked at random, harder deeper
+// The Puzzle Room sheet: one of the 4 puzzles the user kept (rooms.json `puzzles`), picked at random, harder deeper
 // down (`tiers`). The rules are in systems/puzzles.js; this scene only draws and takes taps. Reports through
 // payload.onDone(solved, { bite }) (bite: a Mimic bit, the room applies it).
 export default class PuzzleScene extends Phaser.Scene {
@@ -305,28 +305,36 @@ export default class PuzzleScene extends Phaser.Scene {
     const key = { x: pos[0] * cs, y: pos[1] * cs };
     const draw = () => {
       g.clear();
+      const L = R.iceLook, c = (k) => Number(L[k]);
       for (let y = 0; y < level.n; y++) {
         for (let x = 0; x < level.n; x++) {
-          g.fillStyle((x + y) % 2 ? 0xb6e4f6 : 0x9fd8f0, 1).fillRect(left + x * cs, top + y * cs, cs, cs);
-          g.fillStyle(0xe8f8ff, 1).fillRect(left + x * cs + 3, top + y * cs + 3, 4, 2);
+          g.fillStyle(Number(L.ice[(x + y) % 2]), 1).fillRect(left + x * cs, top + y * cs, cs, cs);
+          g.fillStyle(c('glint'), 1).fillRect(left + x * cs + 3, top + y * cs + 3, 4, 2);
         }
       }
       for (const k of level.rocks) {
         const [x, y] = k.split(',').map(Number);
-        g.fillStyle(0x5f5a6e, 1).fillRect(left + x * cs + 3, top + y * cs + 5, cs - 6, cs - 8);
-        g.fillStyle(0x8a849a, 1).fillRect(left + x * cs + 6, top + y * cs + 3, cs - 12, 4);
+        g.fillStyle(c('rockEdge'), 1).fillRect(left + x * cs + 2, top + y * cs + 2, cs - 4, cs - 4);
+        g.fillStyle(c('rock'), 1).fillRect(left + x * cs + 4, top + y * cs + 4, cs - 8, cs - 8);
+        g.fillStyle(c('rockTop'), 1).fillRect(left + x * cs + 4, top + y * cs + 4, cs - 8, 4);
       }
       const hx = left + goal[0] * cs;
       const hy = top + goal[1] * cs;
-      g.fillStyle(0x3a2a1a, 1).fillRect(hx + 4, hy + 4, cs - 8, cs - 8);
-      g.fillStyle(0x000000, 1).fillRect(hx + cs / 2 - 4, hy + 10, 8, 8).fillRect(hx + cs / 2 - 2, hy + 18, 4, cs - 26);
-      // The key, in gold: a ring, a shaft and a tooth.
+      g.fillStyle(c('holeRim'), 1).fillRect(hx + 3, hy + 3, cs - 6, cs - 6);
+      g.fillStyle(c('hole'), 1).fillRect(hx + 6, hy + 6, cs - 12, cs - 12);
+      g.fillStyle(c('holeRim'), 1).fillRect(hx + cs / 2 - 4, hy + 10, 8, 8).fillRect(hx + cs / 2 - 2, hy + 18, 4, cs - 26);
+      // The key, in gold with a dark outline: a ring, a shaft and a tooth.
       const s = Math.max(2, Math.floor(cs / 14));
       const kx = left + key.x + cs / 2;
       const ky = top + key.y;
+      const keyShape = (o) => {
+        g.fillRect(kx - 3 * s - o, ky + 3 * s - o, 6 * s + 2 * o, 2 * s + 2 * o).fillRect(kx - 3 * s - o, ky + 3 * s - o, 2 * s + 2 * o, 5 * s + 2 * o).fillRect(kx + s - o, ky + 3 * s - o, 2 * s + 2 * o, 5 * s + 2 * o).fillRect(kx - 3 * s - o, ky + 7 * s - o, 6 * s + 2 * o, 2 * s + 2 * o);
+        g.fillRect(kx - s - o, ky + 9 * s - o, 2 * s + 2 * o, 4 * s + 2 * o).fillRect(kx + s - o, ky + 10 * s - o, 2 * s + 2 * o, s + 2 * o);
+      };
+      g.fillStyle(c('keyEdge'), 1);
+      keyShape(2);
       g.fillStyle(gold(), 1);
-      g.fillRect(kx - 3 * s, ky + 3 * s, 6 * s, 2 * s).fillRect(kx - 3 * s, ky + 3 * s, 2 * s, 5 * s).fillRect(kx + s, ky + 3 * s, 2 * s, 5 * s).fillRect(kx - 3 * s, ky + 7 * s, 6 * s, 2 * s);
-      g.fillRect(kx - s, ky + 9 * s, 2 * s, 4 * s).fillRect(kx + s, ky + 10 * s, 2 * s, s);
+      keyShape(0);
     };
     const move = (d) => {
       if (this.done || sliding) return;

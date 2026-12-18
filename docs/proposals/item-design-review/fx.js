@@ -58,53 +58,22 @@ function paint(ctx, draws) {
 }
 const hero = (id) => heroes.find((h) => h.id === id);
 // Round 2 (user: 'a different design of dark spirit'): 3 new spirit bodies, outline added by icon-draft build().
-const SPIRIT_BODIES = { // round 4 (user: not a floating small spirit -> 'Night beast'): a shadow animal on the ground, facing the enemies
-  A: { note: 'Shadow wolf: pointed ears, glowing eye, smoky tail, glowing purple stripes', map: [
-    "...............p.p....",
-    "..............pvpvp...",
-    "..............pvvvvp..",
-    "..l...........pvWlvvpp",
-    ".lv..........pvvvvvvvv",
-    ".vl.ppppppppppvvvvvnn.",
-    "..vpvvvvvvvvvvvvvvp...",
-    "...vvvvvvvvvvvvvvvp...",
-    "...pvvvvvvvvvvvvvvp...",
-    "....pvvvlvvvvvvlvp....",
-    "....pvvpp....pvvpp....",
-    "....pvp.pv...pvp.pv...",
-    "....pvp.pv...pvp.pv...",
-    "...ppp.pp...ppp.pp...."] },
-  B: { note: 'Shadow panther: low and sleek, slit eye, long curling smoky tail', map: [
-    "...v............p..p..",
-    "..vl...........pvppvp.",
-    "..v............pvvvvvp",
-    "..vv...........pvlWvvp",
-    "...vv.........pvvvvvvp",
-    "....vvppppppppvvvvvvp.",
-    ".....pvvvvvvvvvvvvvp..",
-    "....pvvvvvvvvvvvvvvp..",
-    "....pvlvvvlvvvlvvvp...",
-    "....pvvvvvvvvvvvvp....",
-    "....pvvp.......pvvp...",
-    "...pvvp.........pvvp..",
-    "...pvp...........pvp..",
-    "..ppp...........ppp..."] },
-  C: { note: 'Horned smoke hound: big horned head, glowing eye and teeth, back half fading into smoke', map: [
-    "............l.....l...",
-    "............vl...lv...",
-    ".............vpppv....",
-    "............pvvvvvp...",
-    "...........pvvvvWlvpp.",
-    "...........pvvvvvvvvvp",
-    "..l........pvvvvvnWnWp",
-    ".lv.ppppppppvvvvvnnnp.",
-    "lv.pvvvvvvvvvvvvvp....",
-    "v.pvvvvvvvvvvvvvvp....",
-    "..vvvvvvvvvvvvvvp.....",
-    "..lvvvvpvvvvpvvvp.....",
-    ".l.vlv.pvvp.pvvp......",
-    "...l.l..pvp..pvp......",
-    "........ppp..ppp......"] },
+// Round 5 (user: 'make it floating, also let's not drift away from our artstyle'): built FROM THE GAME'S OWN CREATURE
+// PARTS (enemies.json hound / bat / shadeWisp) recoloured into shadow purples, so the drawing style is the game's.
+const SHADOW_HOUND = ['0x8a5ad0', '0xf0e4ff', '0x2a1a40', '0xc9a0ff', '0x6a44b0', '0x9a74d8', '0xf4f2ea', '0x2a1a40']; // hound palette order
+const recol = (part, palette, rows) => ({ x: part.x, y: part.y, art: { palette, rows: rows || part.art.rows } });
+const HB = enemies.hound.parts;
+const SPIRIT_BODIES = {
+  A: { note: 'Phantom hound: the game\'s hound in shadow colours, glowing mane and eye, its legs fade into a ghost tail', parts: () => ({
+    tail: recol(HB.tail, SHADOW_HOUND), head: recol(HB.head, SHADOW_HOUND),
+    body: recol(HB.body, SHADOW_HOUND, [...HB.body.art.rows.slice(0, 8), '2544444444444442', '2544444444444422', '.25444444444422.', '..225444444222..', '....2254422.....', '...22..22.......', '..2.............']) }) },
+  B: { note: 'Winged shadow hound: the hound in shadow colours with the bat\'s wings, legs tucked up as it flies', parts: () => {
+    const W = enemies.bat.parts, WP = ['0x2a1a40', '0xc2a7e3', '0xa884e0', '0x6a44b0', '0x1a1020', '0xf4f2ea'];
+    return { wingL: { ...recol(W.wingL, WP), x: -4, y: -15 }, tail: recol(HB.tail, SHADOW_HOUND), head: recol(HB.head, SHADOW_HOUND),
+      body: recol(HB.body, SHADOW_HOUND, [...HB.body.art.rows.slice(0, 9), '2222222222222222', '.22.22....22.22.']), wingR: { ...recol(W.wingR, WP), x: 3, y: -16 } }; } },
+  C: { note: 'Wisp hound: the hound\'s head on the Shade Wisp\'s ghost body, trailing smoke behind it', parts: () => {
+    const B = enemies.shadeWisp.parts.body; const rows = B.art.rows.map((r) => [...r.replace(/[23]/g, '1')].reverse().join(''));
+    return { body: { x: -2, y: -8, art: { palette: B.art.palette, rows } }, head: { ...recol(HB.head, SHADOW_HOUND), x: 3, y: -15 } }; } },
 };
 function outlined(map0) { const W0 = Math.max(...map0.map((r) => r.length)), map = map0.map((r) => r.padEnd(W0, '.')); // any size: the 1-pixel outline round the drawing (like icon-draft build, no 16x16 box)
   const h = map.length, w = map[0].length, at = (x, y) => (map[y] && map[y][x] && map[y][x] !== '.' ? map[y][x] : null);
@@ -125,7 +94,7 @@ function shadeBeast(map0) { // dark body by rule: 'v' with open air above = ligh
     return 'p';
   }).join(''));
 }
-const spiritDef = (key) => { const art = outlined(shadeBeast(SPIRIT_BODIES[key].map)); return { ...minions.dark_spirit, parts: { body: { x: 0, y: -art.rows.length / 2, art } } }; };
+const spiritDef = (key) => ({ ...minions.dark_spirit, parts: SPIRIT_BODIES[key].parts() });
 let CAST = null;
 function cast() {
   if (CAST) return CAST;
@@ -133,7 +102,7 @@ function cast() {
     he: [actor(hero('knight'), 34, 80, false), actor(hero('mage'), 52, 64, false)],
     en: [[96, 60], [112, 80], [126, 56], [140, 76]].map(([x, y]) => actor(enemies.goblin, x, y, true)),
     spirit: actor(minions.dark_spirit, 16, 46, false),
-    spirits: Object.fromEntries(Object.keys(SPIRIT_BODIES).map((k) => [k, actor(spiritDef(k), 14, 70, false)])),
+    spirits: Object.fromEntries(Object.keys(SPIRIT_BODIES).map((k) => [k, actor(spiritDef(k), 16, 50, false)])),
   };
   return CAST;
 }
@@ -531,7 +500,7 @@ export const EFFECTS_ROUND1 = [
 ];
 // What the page shows now (round 2: only what the user's notes asked to change; the other picks are final).
 export const EFFECTS = [ // round 4 (Eclipse dramatic burst + Frostfire scaled down: no notes = OK)
-  { id: 'spirit_body4', title: 'Dark Spirit: Night beast', desc: 'Your pick: a night beast instead of a floating spirit. 3 versions, each standing behind the squad, doing your picked shots + blessing (A); close-up at the top.', loop: 3200, spirit: true, opts: SPIRIT2 },
+  { id: 'spirit_body5', title: 'Dark Spirit: floating Night beast, game style', desc: 'Your note: make it floating, keep our art style. So these are built from the game\'s own creature parts (the Hound, the Bat\'s wings, the Shade Wisp) in shadow purples, floating behind the squad; close-up at the top.', loop: 3200, spirit: true, opts: SPIRIT2 },
 ];
 const ALL = [...EFFECTS, ...EFFECTS_ROUND1, { id: 'eclipse_idol3', loop: 3600, opts: ECLIPSE2 }, { id: 'frostfire_core3', loop: 2800, opts: FROSTFIRE2 }, { id: 'grave_frost2', loop: 3600, opts: GRAVE2 }];
 
@@ -540,16 +509,16 @@ export function drawEffect(ctx, id, key, t) {
   ctx.imageSmoothingEnabled = false; room(ctx);
   const s = { g: pen(), en: c.en.map(() => ({})), he: c.he.map(() => ({})), base: c.en.map((a) => body(a)) };
   s.u = (i) => body(c.en[i], s.en[i]); s.h = (i) => body(c.he[i], s.he[i]);
-  const bob = o.body ? 0 : Math.round(Math.sin(t / 300) * 1.5); s.sp = body(o.body ? c.spirits[o.body] : c.spirit, { dy: bob });
+  const bob = Math.round(Math.sin(t / 300) * 1.5); s.sp = body(o.body ? c.spirits[o.body] : c.spirit, { dy: bob });
   o.fn(k, s, t);
   if (o.body) { const b = c.spirits[o.body]; for (let i = 0; i < 6; i++) { const p = ((t / 1400 + i / 6) % 1); s.g.px(b.fx - 6 + (i * 5) % 20 + Math.sin(t / 300 + i) * 1.5, b.fy - 4 - p * 16, i % 2 ? C.dark : C.dark2, 0.7 * Math.sin(p * Math.PI)); } }
   if (e.spirit) drawActor(ctx, o.body ? c.spirits[o.body] : c.spirit, { dy: bob });
   c.he.forEach((a, i) => drawActor(ctx, a, s.he[i]));
   c.en.forEach((a, i) => drawActor(ctx, a, s.en[i]));
   paint(ctx, s.g.out);
-  if (o.body) { // a big copy of the new spirit (x2) in the free top-right corner, to judge the design
-    const art = c.spirits[o.body].parts[0].px, ox = 64, oy = 2;
-    ctx.fillStyle = '#15121c'; ctx.fillRect((ox - 2) * Z, (oy - 2) * Z, 52 * Z, 38 * Z);
-    art.forEach((row, y) => row.forEach((col, x) => { if (col === null) return; ctx.fillStyle = hex(col); ctx.fillRect((ox + x * 2) * Z, (oy + y * 2) * Z, 2 * Z, 2 * Z); }));
+  if (o.body) { // a big copy of the new spirit (x2) at the top, to judge the design
+    const sp = c.spirits[o.body], ox = 92, oy = 34;
+    ctx.fillStyle = '#15121c'; ctx.fillRect(62 * Z, 0, 50 * Z, 40 * Z);
+    for (const p of sp.parts) p.px.forEach((row, y) => row.forEach((col, x) => { if (col === null) return; ctx.fillStyle = hex(col); ctx.fillRect((ox - 4 + (p.left + x) * 2) * Z, (oy + (p.top + y) * 2 + bob) * Z, 2 * Z, 2 * Z); }));
   }
 }

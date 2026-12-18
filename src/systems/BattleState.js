@@ -62,6 +62,7 @@ export default class BattleState {
     this.tornados = []; // Excalibur tornadoes { holder, remaining, tick, hops, target, spec }
     this.bonfires = []; // Soothing Bonfire (itemAttacks.js lightBonfire / tickBonfires)
     this.blackHoles = []; // Eclipse Idol black holes (itemAttacks.js openBlackHole / tickBlackHoles)
+    this.coldPatches = []; // Grave Frost cold patches (itemAttacks.js coldPatch / tickColdPatches)
     this.minions = []; // extra fighters on the hero side (minions.json); never part of the squad
     this.minionDefs = minionDefs;
     this.morale = 'full';
@@ -211,6 +212,7 @@ export default class BattleState {
     this.tornados = [];
     this.bonfires = []; // Soothing Bonfire fires on the floor { id, holder, x, y, left, clock }
     this.blackHoles = []; // Eclipse Idol black holes { id, holder, x, y, left }
+    this.coldPatches = []; // Grave Frost cold patches { id, holder, x, y, left, clock }
     this.bombs = []; // Kobold Sapper bombs on the floor
     this.thunders = []; // Thunderstruck circles growing under enemies
     this.spirits = []; // Reaper's Bell haunting spirits
@@ -427,6 +429,7 @@ export default class BattleState {
     this.tickTornados(dt, events);
     this.tickBonfires(dt, events); // Soothing Bonfire: heroes near a fire heal
     this.tickBlackHoles(dt, events); // Eclipse Idol: pull, then burst
+    this.tickColdPatches(dt, events); // Grave Frost: patches chill enemies
     this.tickDelays(dt, events); // Flame Spirit / Moonlight Twinblade hits on their way
     this.tickThunders(dt, events); // Thunderstruck circles, then the bolt
     if (this.spirits && this.spirits.length) this.spirits = this.spirits.filter((x) => (x.remaining -= dt) > 0 && x.target.alive); // Reaper's Bell spirits fade
@@ -878,6 +881,7 @@ export default class BattleState {
 
   onKill(killer, victim, events, lastStatuses = []) {
     this.furnaceJump(victim, lastStatuses, events); // Storm Furnace: a burning enemy's burn jumps on
+    this.coldPatch(victim, lastStatuses, events); // Grave Frost: died frozen -> a cold patch
     // Elite's Badge (BOUNTY): an elite dies = every living hero heals `bounty`% (10, +5 per extra badge) of max health.
     const bounty = victim.elite ? this.heroes.filter((h) => h.alive).reduce((n, h) => n + (h.specials.bounty || 0), 0) : 0;
     if (bounty > 0) {

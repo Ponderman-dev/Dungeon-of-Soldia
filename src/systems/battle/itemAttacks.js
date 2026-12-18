@@ -345,6 +345,36 @@ export const itemAttacksMethods = {
     }
   },
 
+  // GRAVE FROST: an enemy that dies while FROZEN leaves a cold patch (one per death, while a holder lives): for
+  // combat.json graveFrost.patchMs it chills every enemy within patchRadius once per second.
+  coldPatch(victim, lastStatuses, events) {
+    if (!lastStatuses.some((st) => st.type === 'freeze')) return;
+    const h = this.heroes.find((x) => x.alive && x.specials && x.specials.graveFrost);
+    if (!h) return;
+    const G = this.rules.graveFrost || {};
+    const p = { id: this.nextUid++, holder: h, x: victim.x, y: victim.y, left: G.patchMs || 4000, clock: 0 };
+    this.coldPatches.push(p);
+    events.push({ type: 'proc', unit: h, label: 'Grave frost!', itemId: 'grave_frost', target: victim });
+    events.push({ type: 'deathBurst', unit: { uid: -p.id, x: p.x, y: p.y }, radius: G.patchRadius || 70, color: '#5a7fb0', targets: [], explosive: false }); // TEMPORARY look
+  },
+
+  tickColdPatches(dt, events) {
+    if (!this.coldPatches.length) return;
+    const G = this.rules.graveFrost || {}, R = G.patchRadius || 70;
+    for (const p of [...this.coldPatches]) {
+      p.left -= dt; p.clock += dt;
+      while (p.clock >= 1000) {
+        p.clock -= 1000;
+        if (!p.holder.alive) break;
+        for (const e of this.targetableEnemies()) {
+          if (this.hasPositions(e) && p.x !== undefined && Math.hypot(e.x - p.x, e.y - p.y) > R) continue;
+          this.applyStatus(e, G.chill || { status: 'chill', durationMs: 3000 }, p.holder, `coldPatch_${p.id}`, events);
+        }
+      }
+      if (p.left <= 0 || !p.holder.alive) this.coldPatches = this.coldPatches.filter((x) => x !== p);
+    }
+  },
+
   tickBonfires(dt, events) {
     if (!this.bonfires.length) return;
     for (const b of [...this.bonfires]) {
@@ -427,6 +457,10 @@ export const itemAttacksMethods = {
       attacker.sigilHits.add(target.uid);
       const copies = Math.max(1, attacker.items.filter((id) => id === 'hunters_sigil').length);
       this.applyStatus(target, { status: 'mark', durationMs: 5000 + 2500 * (copies - 1), damageTakenPercent: sp.hunterSigil }, attacker, `sigil_${attacker.uid}`, events);
+    }
+    if (sp.graveFrost && (opts.damageType || attacker.damageType) === 'ice' && !opts.burst && target.alive) {
+      // Grave Frost (session 74): every ice hit adds a DARK hit (`graveFrost`% of attack).
+      this.strike(attacker, target, events, { multiplier: sp.graveFrost / 100, damageType: 'dark', item: true, burst: true });
     }
     if (sp.stormFurnace && (opts.damageType || attacker.damageType) === 'electric' && !opts.burst && target.alive) {
       // Storm Furnace (session 74): every electric hit adds a FIRE hit (`stormFurnace`% of attack) and a Burn

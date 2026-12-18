@@ -113,6 +113,7 @@ export const minionsMethods = {
     this.bombs = [];
     this.thunders = []; // a Thunderstruck circle still growing when the floor is won just goes away
     this.blackHoles = []; // an Eclipse Idol hole still pulling when the floor is won just closes
+    this.coldPatches = []; // Grave Frost patches melt when the floor is won
     this.spirits = [];
     for (const m of [...this.minions]) {
       if (m.def.object) {

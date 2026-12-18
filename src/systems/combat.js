@@ -8,7 +8,7 @@ function statusSum(unit, type, field) {
 
 // Mark: the unit takes more damage from everything (hits and damage over time).
 function markMultiplier(defender) {
-  return 1 + statusSum(defender, 'mark', 'damageTakenPercent') / 100;
+  return 1 + (statusSum(defender, 'mark', 'damageTakenPercent') + statusSum(defender, 'freeze', 'damageTakenPercent')) / 100; // Grave Frost: frozen enemies take more
 }
 
 // An enemy's `weak` / `resists` lists can name a damage type ("fire") or a whole category

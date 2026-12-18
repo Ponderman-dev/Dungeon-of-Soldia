@@ -139,7 +139,8 @@ export const statusesMethods = {
       status.remaining = duration;
       status.total = duration;
       if (spec.status === 'buff') status.mods = spec.mods;
-      if (spec.status === 'darkBlessing') status.rider = spec.rider || 0; // Dark Spirit: extra dark on every hit (riders())
+      if (spec.status === 'darkBlessing') status.rider = spec.rider || 0;
+      if (spec.status === 'freeze' && target.side === 'enemy') status.damageTakenPercent = Math.max(0, ...this.heroes.filter((h) => h.alive && h.specials).map((h) => h.specials.graveFrostTaken || 0)); // Grave Frost // Dark Spirit: extra dark on every hit (riders())
       if (spec.untilFightEnd) status.fightOnly = true; // gone when the next floor's enemies come (Glass Cannon page)
       if (spec.status === 'taunt' || spec.status === 'guarded') status.sourceUid = source.uid; // who taunted / who guards
       if (spec.status === 'shield') {

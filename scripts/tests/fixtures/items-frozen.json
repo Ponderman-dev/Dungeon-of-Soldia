@@ -2702,5 +2702,35 @@
       "fire"
     ],
     "perStack": "+20% fire hit, +1 jump"
+  },
+  "grave_frost": {
+    "name": "Grave Frost",
+    "rarity": "legendary",
+    "type": "onhit",
+    "scope": "self",
+    "description": "Ice hits add 30% dark. Frozen enemies take +35% damage from everything. An enemy that dies frozen leaves a cold patch that chills enemies. Ice + dark = one element (MIXING).",
+    "effects": [
+      {
+        "special": "graveFrost",
+        "percent": 30,
+        "perExtra": 20
+      },
+      {
+        "special": "graveFrostTaken",
+        "percent": 35,
+        "perExtra": 10
+      }
+    ],
+    "dropWeight": 70,
+    "needs": "ice",
+    "provides": [
+      "dark",
+      "cc"
+    ],
+    "fuses": [
+      "ice",
+      "dark"
+    ],
+    "perStack": "+20% dark hit, +10% damage to frozen"
   }
 }

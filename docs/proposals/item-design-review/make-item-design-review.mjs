@@ -72,7 +72,7 @@ textarea{width:100%;box-sizing:border-box;min-height:60px;background:#15121c;col
 <main>
 <h1>New + redesigned items (batch review)</h1>
 <p class="sub">These 9 are built and playable. Numbers get tuned together in the balance pass; the battle looks (black hole, balls, lightning...) are temporary
-(they get their own art pick round). Tap OK or CHANGE on each, and write what to change. The 5 new items have 3 icon options each: PICK one.</p>
+(they get their own art pick round). Tap OK or CHANGE on each, and write what to change. The 5 new items have 3 NEW icon options each (round 2): PICK one.</p>
 <div id="list"></div>
 </main>
 <script>

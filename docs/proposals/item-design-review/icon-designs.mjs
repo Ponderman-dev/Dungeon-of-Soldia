@@ -1,3 +1,4 @@
+// Picked: frostfire F, storm D, grave D (tweaked), chain D, turncoat D (F and D trimmed to keep 1 px off the frame).
 // Icon options round 2 (round 1 A-C all rejected by the user: 'all of them no').
 export const DESIGNS = {
 frostfire_core: [
@@ -31,7 +32,6 @@ frostfire_core: [
  ]},
  { k:'F', note:'Blue frost-fire flame with a hot orange heart', map:[
   ".....cc.....",
-  ".....cic....",
   "..c..ciic.c.",
   ".cic.ciicccb",
   ".ciccciiiccb",
@@ -185,17 +185,17 @@ chain_of_night: [
 ],
 turncoat_charm: [
  { k:'D', note:'A turncoat, literally: coat half red, half blue', map:[
-  "..RRRR.qqqq..",
-  ".RRRRRaqqqqq.",
-  "RRRRRDaBqqqqq",
-  "RRRRRRaqqqqqq",
-  "RR.RRRaqqq.qq",
-  "RR.RRRaqqq.qq",
-  "RR.RRRaqqq.qq",
-  "DD.RRRaqqq.BB",
-  "...RRRaqqq...",
-  "...RRRaqqq...",
-  "...DDDaBBB...",
+  "..RRR..qqq..",
+  ".RRRRDBqqqq.",
+  "RRRRRaaqqqqq",
+  "RRRRRaaqqqqq",
+  "R.RRRaaqqq.q",
+  "R.RRRaaqqq.q",
+  "R.RRRaaqqq.q",
+  "D.RRRaaqqq.B",
+  "..RRRaaqqq..",
+  "..RRRaaqqq..",
+  "..DDDaaBBB..",
  ]},
  { k:'E', note:'Blue shield with a red-handled sword across it', map:[
   "..........SS",

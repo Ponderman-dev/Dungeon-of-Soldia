@@ -3,23 +3,22 @@
 // saved to the page's db (collection itemDesignNotes, localStorage fallback).
 // node docs/proposals/item-design-review/make-item-design-review.mjs <out.html>
 import fs from 'fs';
+import { execSync } from 'node:child_process';
 import { framedIconPixels } from '../../../src/systems/itemIcons.js';
-import { build } from './icon-draft.mjs';
-import { DESIGNS } from './icon-designs.mjs';
 
 const read = (f) => JSON.parse(fs.readFileSync(new URL(`../../../src/data/${f}`, import.meta.url)));
 const items = read('items.json'), icons = read('itemIcons.json'), rarities = read('rarities.json');
 
 const LIST = [
-  ['flame_spirit', 'Reworked', 'Spirit look = the Wisp recoloured purple (temporary).'],
-  ['eclipse_idol', 'Reworked', 'Black hole look is temporary.'],
-  ['euclid_of_elements', 'Reworked', 'Ball looks reuse the fireball / lightning / ice bomb / dark bolt shots (temporary).'],
+  ['flame_spirit', 'Reworked', 'Spirit body = the Wisp recoloured purple (temporary). Its shots and blessing: see the effects below.'],
+  ['eclipse_idol', 'Reworked', 'Black hole: pick its look in the effects below.'],
+  ['euclid_of_elements', 'Reworked', 'New balls: pick their look in the effects below.'],
   ['siege_cannon', 'Keep, tune later', 'Only its numbers change, in the balance pass.'],
-  ['frostfire_core', 'New (fire + ice)', 'Icon is temporary.'],
-  ['storm_furnace', 'New (fire + electric)', 'Icon is temporary.'],
-  ['grave_frost', 'New (ice + dark)', 'Icon and cold patch look are temporary.'],
-  ['chain_of_night', 'New (electric + dark)', 'Icon and black lightning look are temporary.'],
-  ['turncoat_charm', 'New common', 'Name is a working name: rename it if you like. The defense part looks weak in tests (a hit went 23 to 22): balance pass will check it.'],
+  ['frostfire_core', 'New (fire + ice)', 'Icon = your pick F (now 1 pixel off the frame).'],
+  ['storm_furnace', 'New (fire + electric)', 'Icon = your pick D.'],
+  ['grave_frost', 'New (ice + dark)', 'Icon = your pick D with your tweak: dark spots + glowing purple veins. Check it.'],
+  ['chain_of_night', 'New (electric + dark)', 'Icon = your pick D.'],
+  ['turncoat_charm', 'New common', 'Icon = your pick D (now 1 pixel off the frame). Name is a working name: rename it if you like. The defense part looks weak in tests (a hit went 23 to 22): balance pass will check it.'],
 ];
 
 const LETTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -38,8 +37,12 @@ const data = LIST.map(([id, tag, art]) => {
   const it = items[id], r = rarities[it.rarity];
   return { id, n: it.name, r: r.label, c: hex(r.color), d: it.description, s: it.perStack || '', tag, art,
     i: icons[id] ? packGrid(framedIconPixels(icons[id], r.frame)) : null,
-    o: (DESIGNS[id] || []).map((x) => ({ k: x.k, note: x.note, i: packGrid(framedIconPixels(build(x.map), r.frame)) })) };
+    o: [] }; // icon options: all picked (session 74), the picks are in itemIcons.json now
 });
+
+execSync('npx vite build --config docs/proposals/item-design-review/vite.fx.config.js', { cwd: new URL('../../../', import.meta.url), stdio: 'inherit' });
+const FXJS = fs.readFileSync(new URL('./dist-fx/fx.js', import.meta.url), 'utf8').replaceAll('</script', '<\\/script');
+fs.rmSync(new URL('./dist-fx', import.meta.url), { recursive: true, force: true });
 
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -66,15 +69,23 @@ textarea{width:100%;box-sizing:border-box;min-height:60px;background:#15121c;col
 .iconopt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;font-weight:400}
 .iconopt canvas{width:80px;height:80px}.it{font-size:12px;color:#c8bcd8;line-height:1.3}.pp{font-weight:700;font-size:13px}
 .iconopt.on{background:#2f6b45;border-color:#5fc28a}
+.fxopt{display:block;width:100%;padding:6px;margin:0 0 8px;text-align:left;font-weight:400}
+.fxopt canvas{width:100%;height:auto;image-rendering:pixelated;display:block;margin:0 0 6px}
+.fxopt.on{background:#2f6b45;border-color:#5fc28a}
+#fxh{margin-top:28px}
 .saved{font-size:12px;color:#8f84a0;margin:2px 0 0;min-height:16px}
 </style></head><body>
 <div class="bar" id="bar">Loading…</div>
 <main>
 <h1>New + redesigned items (batch review)</h1>
 <p class="sub">These 9 are built and playable. Numbers get tuned together in the balance pass; the battle looks (black hole, balls, lightning...) are temporary
-(they get their own art pick round). Tap OK or CHANGE on each, and write what to change. The 5 new items have 3 NEW icon options each (round 2): PICK one.</p>
+(they get their own art pick round). Tap OK or CHANGE on each, and write what to change. Below the items: the battle effects, 3 looks each to PICK from.</p>
 <div id="list"></div>
+<h1 id="fxh">Battle effects: pick a look</h1>
+<p class="sub">Each effect drawn 3 ways (A / B / C) at game size with the game's own sprites. PICK one per effect, note what to change.</p>
+<div id="fx"></div>
 </main>
+<script>${FXJS}</script>
 <script>
 const DATA = ${JSON.stringify(data).replaceAll('</', '<\\/')};
 const COL = 'itemDesignNotes', LS = 'soldia-itemDesignNotes';
@@ -88,7 +99,8 @@ function icon(i) {
 function bar() {
   const n = DATA.filter((d) => (state[d.id] || {}).pick).length, el = document.getElementById('bar');
   const io = DATA.filter((d) => d.o.length), ip = io.filter((d) => (state[d.id] || {}).icon).length;
-  el.textContent = 'Answered ' + n + ' of ' + DATA.length + ' · Icons picked ' + ip + ' of ' + io.length + ' · ';
+  const fp = (window.SoldiaItemFx ? window.SoldiaItemFx.EFFECTS : []).filter((e) => (state['fx_' + e.id] || {}).icon).length;
+  el.textContent = 'Answered ' + n + ' of ' + DATA.length + ' · Effects picked ' + fp + ' of 8 · ';
   const s = document.createElement('span'); s.textContent = online; if (/Could not|only/.test(online)) s.className = 'bad'; el.appendChild(s);
 }
 function render(id) {
@@ -140,8 +152,35 @@ for (const d of DATA) {
   ta.addEventListener('blur', () => { if (tm) { clearTimeout(tm); push(); } });
   list.appendChild(c);
 }
+const FX = window.SoldiaItemFx, live = [];
+const fxBox = document.getElementById('fx');
+for (const e of FX.EFFECTS) {
+  const id = 'fx_' + e.id, c = document.createElement('section'); c.className = 'card';
+  const nm = document.createElement('div'); nm.className = 'name'; nm.textContent = e.title; c.appendChild(nm);
+  const p = document.createElement('p'); p.className = 'd'; p.textContent = e.desc; c.appendChild(p);
+  const ib = {};
+  for (const [k, o] of Object.entries(e.opts)) {
+    const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'fxopt';
+    const cv = document.createElement('canvas'); cv.width = FX.W * FX.Z; cv.height = FX.H * FX.Z;
+    const tx = document.createElement('div'); tx.className = 'it'; tx.textContent = k + ': ' + o.note;
+    const pp = document.createElement('div'); pp.className = 'pp'; bt.append(cv, tx, pp); c.appendChild(bt); ib[k] = bt;
+    live.push({ cv, ctx: cv.getContext('2d'), id: e.id, k, vis: false });
+    bt.addEventListener('click', () => { const v = state[id] || {}; state[id] = { ...v, icon: v.icon === k ? '' : k }; render(id); save(id); });
+  }
+  const ta = document.createElement('textarea'); ta.placeholder = 'Note (optional): what to change…'; ta.setAttribute('aria-label', 'Note for ' + e.title);
+  const sv = document.createElement('p'); sv.className = 'saved'; c.append(ta, sv);
+  ui[id] = { ok: document.createElement('i'), ch: document.createElement('i'), ta, saved: sv, ib };
+  let tm = null; const push = () => { tm = null; state[id] = { ...(state[id] || {}), note: ta.value }; save(id); };
+  ta.addEventListener('input', () => { sv.textContent = 'Typing…'; clearTimeout(tm); tm = setTimeout(push, 900); });
+  ta.addEventListener('blur', () => { if (tm) { clearTimeout(tm); push(); } });
+  fxBox.appendChild(c);
+}
+const io = new IntersectionObserver((es) => es.forEach((x) => { const l = live.find((y) => y.cv === x.target); if (l) l.vis = x.isIntersecting; }));
+live.forEach((l) => io.observe(l.cv));
+const t0 = performance.now();
+(function frame() { const t = performance.now() - t0; for (const l of live) if (l.vis) FX.drawEffect(l.ctx, l.id, l.k, t); requestAnimationFrame(frame); })();
 try { Object.assign(state, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) {}
-DATA.forEach((d) => render(d.id)); bar();
+DATA.forEach((d) => render(d.id)); FX.EFFECTS.forEach((e) => render('fx_' + e.id)); bar();
 (async () => {
   try { db = window.claude ? await window.claude.use('db') : null; } catch (e) { db = null; }
   if (!db) { bar(); return; }

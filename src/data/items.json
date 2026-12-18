@@ -2064,7 +2064,7 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "Attacks add 25% dark. Fills with this hero's dark damage. When full: a BLACK HOLE opens on the biggest enemy group, pulls enemies in for 2s, then bursts for 500% dark.",
+    "description": "Attacks add 40% dark. Fills with this hero's dark damage. When full: a BLACK HOLE opens on the biggest enemy group, pulls enemies in for 2s, then bursts for 500% dark.",
     "effects": [
       {
         "special": "eclipse",
@@ -2073,7 +2073,7 @@
       },
       {
         "special": "eclipseCharge",
-        "percent": 600,
+        "percent": 450,
         "unique": true
       },
       {
@@ -2104,7 +2104,7 @@
         "unique": true,
         "mergeCopies": true,
         "strike": {
-          "damageMultiplier": 0.25,
+          "damageMultiplier": 0.4,
           "damageType": "dark"
         }
       }

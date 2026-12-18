@@ -651,7 +651,7 @@ Strong rares left alone: Chill Band, Gargoyle Idol, Feather Boots, Provoker's Ho
 ## Session 75: NO DEAD ITEMS (user: 'every run is not wasted'; picked one by one) [built session 75]
 Rule: an item that needs an element / status must turn itself on with a small built-in effect; matching
 charms, heroes and items still make it much stronger. Numbers are first guesses, tune in ONE balance pass at the end.
-- Eclipse Idol: every attack adds a 25% DARK hit (fills the black hole).
+- Eclipse Idol: every attack adds a 40% DARK hit (fills the black hole); gauge 600% -> 450% of attack (user: 10-13 hits alone).
 - Frozen Thunderbolt: every 3rd attack is a 40% ELECTRIC spark (it triggers the ice hit + Chill + shatter).
 - Storm Furnace: every 3rd attack is a 40% ELECTRIC spark (fire hit + Burn, burns jump).
 - Chain of Night: plain (non electric/dark) attacks also count, as HALF a hit (alone: black lightning every 8 attacks).

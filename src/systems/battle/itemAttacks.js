@@ -327,6 +327,24 @@ export const itemAttacksMethods = {
     }
   },
 
+  // STORM FURNACE: a BURNING enemy dies -> for each holder whose burn was on it, the burn jumps to the
+  // `stormFurnaceJumps` (2) nearest living enemies (a fresh Burn from that holder).
+  furnaceJump(victim, lastStatuses, events) {
+    const uids = new Set(lastStatuses.filter((st) => st.type === 'burn' && st.sourceUid !== undefined).map((st) => st.sourceUid));
+    for (const uid of uids) {
+      const h = this.heroes.find((x) => x.uid === uid);
+      if (!h || !h.alive || !h.specials || !h.specials.stormFurnace) continue;
+      const dist = (e) => (this.hasPositions(e) && this.hasPositions(victim) ? Math.hypot(e.x - victim.x, e.y - victim.y) : Math.abs(this.enemies.indexOf(e) - this.enemies.indexOf(victim)));
+      const near = this.targetableEnemies().filter((e) => e !== victim).sort((a, b) => dist(a) - dist(b)).slice(0, h.specials.stormFurnaceJumps || 2);
+      if (!near.length) continue;
+      events.push({ type: 'proc', unit: h, label: 'Plasma jump!', itemId: 'storm_furnace', target: near[0] });
+      for (const e of near) {
+        events.push({ type: 'projectile', from: victim, to: e, kind: 'fireball' }); // TEMPORARY look
+        this.applyStatus(e, (this.rules.stormFurnace || {}).burn || { status: 'burn', durationMs: 3000, damageMultiplier: 0.2, damageType: 'fire' }, h, `furnace_${h.uid}`, events);
+      }
+    }
+  },
+
   tickBonfires(dt, events) {
     if (!this.bonfires.length) return;
     for (const b of [...this.bonfires]) {
@@ -409,6 +427,12 @@ export const itemAttacksMethods = {
       attacker.sigilHits.add(target.uid);
       const copies = Math.max(1, attacker.items.filter((id) => id === 'hunters_sigil').length);
       this.applyStatus(target, { status: 'mark', durationMs: 5000 + 2500 * (copies - 1), damageTakenPercent: sp.hunterSigil }, attacker, `sigil_${attacker.uid}`, events);
+    }
+    if (sp.stormFurnace && (opts.damageType || attacker.damageType) === 'electric' && !opts.burst && target.alive) {
+      // Storm Furnace (session 74): every electric hit adds a FIRE hit (`stormFurnace`% of attack) and a Burn
+      // (combat.json stormFurnace.burn). When a burning enemy dies the burn jumps on (onKill -> furnaceJump).
+      this.strike(attacker, target, events, { multiplier: sp.stormFurnace / 100, damageType: 'fire', item: true, burst: true });
+      if (target.alive) this.applyStatus(target, (this.rules.stormFurnace || {}).burn || { status: 'burn', durationMs: 3000, damageMultiplier: 0.2, damageType: 'fire' }, attacker, `furnace_${attacker.uid}`, events);
     }
     if (sp.frozenThunderbolt && (opts.damageType || attacker.damageType) === 'electric' && !opts.burst) {
       // Frozen Thunderbolt: every electric hit adds a small ICE hit and 1 Chill; at `thunderShatterAt` Chill (or Frozen)

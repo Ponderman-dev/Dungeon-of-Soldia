@@ -2824,5 +2824,34 @@
       "ice"
     ],
     "perStack": "+20% fire and ice, +200% burst"
+  },
+  "storm_furnace": {
+    "name": "Storm Furnace",
+    "rarity": "legendary",
+    "type": "onhit",
+    "scope": "self",
+    "description": "Electric hits add 30% fire and Burn. When a burning enemy dies, its burn jumps to the 2 nearest enemies. Fire + electric = one element (MIXING).",
+    "effects": [
+      {
+        "special": "stormFurnace",
+        "percent": 30,
+        "perExtra": 20
+      },
+      {
+        "special": "stormFurnaceJumps",
+        "percent": 2,
+        "perExtra": 1
+      }
+    ],
+    "dropWeight": 70,
+    "needs": "electric",
+    "provides": [
+      "fire"
+    ],
+    "fuses": [
+      "electric",
+      "fire"
+    ],
+    "perStack": "+20% fire hit, +1 jump"
   }
 }

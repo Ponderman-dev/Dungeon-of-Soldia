@@ -56,3 +56,52 @@ export function popFontKey(scene, sizePx, stroke = 3) {
   scene.cache.bitmapFont.add(key, { data: { font: key, size: px, lineHeight: cellH, retroFont: false, chars }, texture: key, frame: null });
   return key;
 }
+
+// THE SMALL (8px) TEXT AS A BITMAP FONT (session 75, user: a freeze every time the reward screen ends): the item name
+// over a hero and the count numbers beside the item icons were new Phaser Texts on every reward (about 30 text draws,
+// 8 canvas read-backs for the pixel snap and 12 uploads in ONE frame: slow on a phone, worse in Brave). Each letter is
+// drawn ONCE here by a real small Text (so it gets uiKit's own pixel snap and looks the same), white with a black
+// outline, and a BitmapText of it is coloured by its tint. Made at loading (warmUp.js).
+// A Text is SMALL_TEXT_PAD px wider than the same BitmapText (its outline's room), so to stand exactly where the Text
+// stood a bitmap text sits that much further left at origin 1, half of it at origin 0.5.
+export const SMALL_TEXT_PAD = 4;
+export function smallFontKey(scene, stroke = 3) {
+  const key = `small-font-${stroke}`;
+  if (scene.cache.bitmapFont.has(key)) return key;
+  const style = { fontFamily: UI.font, fontSize: '8px', color: '#ffffff', stroke: '#000000', strokeThickness: stroke };
+  const probe = scene.make.text({ text: 'M', style }, false);
+  const widthOf = (str) => { probe.setText(str); return probe.canvas.width; };
+  const cellH = probe.canvas.height;
+  const glyphs = [];
+  for (let c = FIRST; c <= LAST; c++) {
+    const letter = String.fromCharCode(c);
+    // How far one letter moves the next: measured over 9 more of it (a text's width is rounded up, so one more letter
+    // alone can read 1px too wide). A space: the gap it adds between two letters.
+    const one = widthOf(letter === ' ' ? 'M M' : letter), ten = widthOf(letter === ' ' ? `M${' '.repeat(10)}M` : letter.repeat(10));
+    const adv = Math.round((ten - one) / 9);
+    const w = letter === ' ' ? adv : one;
+    const copy = document.createElement('canvas');
+    copy.width = Math.max(1, w); copy.height = cellH;
+    if (letter !== ' ') { probe.setText(letter); copy.getContext('2d').drawImage(probe.canvas, 0, 0); }
+    glyphs.push({ c, adv, w: copy.width, copy });
+  }
+  probe.destroy();
+  const cellW = Math.max(...glyphs.map((g) => g.w));
+  const canvas = document.createElement('canvas');
+  canvas.width = cellW * COLS;
+  canvas.height = cellH * Math.ceil(glyphs.length / COLS);
+  const ctx = canvas.getContext('2d');
+  const chars = {};
+  glyphs.forEach((g, i) => {
+    const x = (i % COLS) * cellW, y = Math.floor(i / COLS) * cellH;
+    ctx.drawImage(g.copy, x, y);
+    chars[g.c] = {
+      x, y, width: g.w, height: cellH, centerX: Math.floor(g.w / 2), centerY: Math.floor(cellH / 2),
+      xOffset: 0, yOffset: 0, xAdvance: g.adv, data: {}, kerning: {},
+      u0: x / canvas.width, v0: 1 - y / canvas.height, u1: (x + g.w) / canvas.width, v1: 1 - (y + cellH) / canvas.height,
+    };
+  });
+  scene.textures.addCanvas(key, canvas);
+  scene.cache.bitmapFont.add(key, { data: { font: key, size: 8, lineHeight: cellH, retroFont: false, chars }, texture: key, frame: null });
+  return key;
+}

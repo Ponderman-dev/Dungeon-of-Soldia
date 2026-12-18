@@ -16,7 +16,7 @@ import { eliteGlow, crownPixels, eliteSprite, eliteBodyColor, eliteOverlay, ELIT
 import { artPixels, partArt } from '../../systems/pixelArt.js';
 import * as bossFx from '../../systems/bossFx.js';
 import { projectileFx, impactFx, critFx, IMPACT_MS, ELEMENT_SLASH, CRIT_MS, MOMENT_MS, dodgeFx, blockFx, soakFx, shieldBreakFx, healFx, graceFx, deathPuffFx } from '../../systems/hitFx.js';
-import { popFontKey, popFontHas } from '../../entities/popFont.js';
+import { popFontKey, popFontHas, smallFontKey, SMALL_TEXT_PAD } from '../../entities/popFont.js';
 import { BAR_WIDTH, POP_REPEAT_MS, FX, itemDefs, TUNE, charScale, DEPTH } from './shared.js';
 
 export const effectsMethods = {
@@ -859,7 +859,13 @@ export const effectsMethods = {
   gainText(view, text, color) {
     if (!view || !view.ch.active) return;
     const G = combatRules.gainText;
-    const t = this.add.text(view.ch.x, view.bg.y, text, { fontFamily: UI.font, fontSize: `${G.sizePx}px`, color, stroke: '#000000', strokeThickness: 3 }).setOrigin(0.5).setDepth(DEPTH.popup + 1).setAlpha(0);
+    // A BITMAP text (popFont.js smallFontKey): no new canvas / upload on the frame the reward screen ends. A name with a
+    // letter the font lacks, or another size, keeps the Text way.
+    const bitmap = G.sizePx === 8 && popFontHas(text);
+    const t = bitmap
+      ? this.add.bitmapText(view.ch.x, view.bg.y, smallFontKey(this), text).setTint(Phaser.Display.Color.HexStringToColor(color).color)
+      : this.add.text(view.ch.x, view.bg.y, text, { fontFamily: UI.font, fontSize: `${G.sizePx}px`, color, stroke: '#000000', strokeThickness: 3 });
+    t.setOrigin(0.5).setDepth(DEPTH.popup + 1).setAlpha(0);
     // Names still showing on this hero (an item, then a boss's golden book page) stack upwards instead of piling up.
     view.gains = (view.gains || []).filter((o) => o.active);
     const row = view.gains.length;
@@ -867,8 +873,8 @@ export const effectsMethods = {
     // It FOLLOWS the hero (the squad may walk off to the door), above the health bar and the item's icon pop.
     const rise = { d: G.risePx };
     const follow = () => {
-      if (!view.ch.active) return;
-      t.x = Math.round(Phaser.Math.Clamp(view.ch.x, t.width / 2 + 6, GAME_WIDTH - t.width / 2 - 6));
+      if (!view.ch.active || !t.active) return; // (gone: a removed bitmap text cannot be measured)
+      t.x = Math.round(Phaser.Math.Clamp(view.ch.x, t.width / 2 + 6, GAME_WIDTH - t.width / 2 - 6)) - (bitmap ? SMALL_TEXT_PAD / 2 : 0);
       t.y = Math.round(view.bg.y - G.abovePx - row * (G.sizePx + 6) + rise.d);
     };
     follow();

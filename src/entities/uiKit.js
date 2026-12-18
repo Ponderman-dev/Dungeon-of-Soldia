@@ -38,6 +38,7 @@ const SMALL = UI.smallFont;
 const isSmall = (size) => parseFloat(size) <= SMALL.maxPx;
 let gridInstalled = false;
 const charWidths = new Map(); // ctx.font -> (letter -> whole-pixel width)
+const canMeasure = typeof TextMetrics !== 'undefined' && 'actualBoundingBoxAscent' in TextMetrics.prototype && typeof ImageData !== 'undefined';
 function installFontGrid() {
   if (gridInstalled) return;
   gridInstalled = true;
@@ -75,7 +76,14 @@ function installFontGrid() {
   Phaser.GameObjects.GameObjectFactory.prototype.text = function (x, y, text, style) { // (register() would not replace Phaser's own)
     let t;
     building = true;
-    try { t = new Phaser.GameObjects.Text(this.scene, x, y, text, style); } finally { building = false; }
+    // NO READ-BACK FOR A NEW TEXT (session 75, user: fps drops on the reward screen): Phaser gives every new Text a
+    // canvas picture that reads the (still empty) canvas's pixels back as it is made, and a Text never uses them. A
+    // read-back is slow on a phone (slower in Brave) and a page makes 20 texts in one frame, so while a Text is being
+    // built the read gets an empty picture of the same size instead. (Only where the browser measures fonts without
+    // pixels, i.e. every current one: the old way of measuring reads pixels too.)
+    const proto = canMeasure && CanvasRenderingContext2D.prototype, read = proto && proto.getImageData;
+    if (proto) proto.getImageData = function (sx, sy, w, h) { return new ImageData(Math.max(1, Math.abs(w)), Math.max(1, Math.abs(h))); };
+    try { t = new Phaser.GameObjects.Text(this.scene, x, y, text, style); } finally { building = false; if (proto) proto.getImageData = read; }
     t.updateText();
     return this.displayList.add(t);
   };

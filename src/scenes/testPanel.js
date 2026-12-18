@@ -116,12 +116,25 @@ export function toggleFps(game) {
   const device = `${game.renderer.gl ? 'webgl' : 'canvas'} ${screen.width}x${screen.height}@${window.devicePixelRatio} cores ${navigator.hardwareConcurrency || '?'}`;
   let frames = 0, slow = 0, last = performance.now(), mark = last, worstFps = 999;
   fpsBox = { el, step, raf: 0 };
+  // SLOW MOMENTS (session 75): the last few frames that took over 50 ms, each with WHERE the game was (the screens open,
+  // the fight's mode, the reward screen's step) and how much of the wait was the game's own work ('game'; the rest =
+  // the browser / graphics card). The user screenshots this after a stutter, so the slow step is known, not guessed.
+  const slowLog = [];
+  let frameWork = 0;
+  const timedLog = function (time, delta) { const a = performance.now(); step.call(game, time, delta); frameWork = performance.now() - a; work = Math.max(work, frameWork); };
+  game.step = timedLog; game.loop.callback = timedLog;
+  const where = () => {
+    const names = game.scene.getScenes(true).map((sc) => sc.scene.key);
+    const b = game.scene.getScene('Battle'), r = game.scene.getScene('Reward');
+    return `${names.join('+')}${b && b.mode ? ` ${b.mode}` : ''}${names.includes('Reward') && r.step ? ` ${r.step}${r.closing ? ' closing' : ''}` : ''}`;
+  };
   const tick = (now) => {
+    if (now - last > 50) { slowLog.push(`${(now - last).toFixed(0)}ms (game ${frameWork.toFixed(0)}) ${where()}`); if (slowLog.length > 6) slowLog.shift(); }
     frames++; slow = Math.max(slow, now - last); last = now;
     if (now - mark >= 1000) {
       const fps = Math.round((frames * 1000) / (now - mark));
       worstFps = Math.min(worstFps, fps);
-      el.textContent = `fps ${fps} (lowest ${worstFps})  slow ${slow.toFixed(0)}ms  game ${work.toFixed(0)}ms\n${device}`;
+      el.textContent = `fps ${fps} (lowest ${worstFps})  slow ${slow.toFixed(0)}ms  game ${work.toFixed(0)}ms\n${device}${slowLog.length ? `\nslow moments (newest last):\n${slowLog.join('\n')}` : ''}`;
       el.style.color = fps >= 50 ? '#6ee07a' : fps >= 30 ? '#ffe08a' : '#ff7a5a';
       frames = 0; slow = 0; work = 0; mark = now;
     }

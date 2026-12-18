@@ -221,6 +221,35 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   no text over the banner art; name + role under the card; YOUR RECORDS and LOOKS are SECTIONS (window + DUSK title
   strip, salmon title) with cells divided by thin lines. showArmoury (bigger try-on page) is unused for now.
 
+- Session 75 SHADER WARM-UP (user: 'STUPIDLY FPS DROPS after the reward screen finishes'): Phaser 4 draws up to
+  `renderer.maxTextures` (16) pictures per batch and builds ONE SHADER PER PICTURE COUNT (1..16) the first time that count
+  comes up (`BatchHandlerQuad.finalizeTextureCount`). The door walk + floor slide (two floors on screen) hit new high
+  counts on floors 1-3: one RIGHT AFTER the GIVE TO press (the sheet slides off + the item icon pops, ~30 frames after
+  the press = the "tiny freeze after Give to" the user felt), more mid-walk (13, 14, 15), each a shader build (~90 ms GPU stall headless at 4x; far worse on a phone).
+  Now `warmShader(game, n)` (warmUp.js, one loading step per count) builds them all behind the LOADING bar: 0 shader
+  builds in play (measured over 5 floors). Check: count `gl.linkProgram` calls / `renderer.shaderProgramFactory.programs`
+  keys during a run (scratch probe: hook `game.step`, CPU throttle 4x, auto-pick rewards).
+
+- Session 75 GIVE-TO FREEZE (user: 'every time the reward screen ends, a tiny freeze after I press Give to'; NOT a
+  first-time thing, so not the shaders). Measured: the frame the reward sheet is gone (`applyReward` -> `giveItem`) made
+  new small Texts every time: the item name over the hero (`gainText`) + every count number beside the item icons
+  (`drawDots` rebuilds them all) = ~30 text draws, 8 canvas read-backs (uiKit's pixel snap, `getImageData`: slow on
+  Android, slower in Brave) and 12 uploads in ONE frame. Now both are BITMAP texts of `smallFontKey` (popFont.js: every
+  letter drawn once by a real small Text, so the same snapped look; made at loading; `SMALL_TEXT_PAD` = where it sits
+  vs a Text): that frame draws / reads / uploads NOTHING. Not confirmed on the phone yet. If it still freezes: the
+  frame also runs the Reward scene's shutdown (~30 texts destroyed) and `applySettings` (reads the save).
+
+- Session 75 REWARD SCREEN pass 2 (user after the Give fix: 'still some fps drops during reward screen'). Measured the
+  two build frames: sheet open (~17 texts: 30 read-backs, 51 uploads) and 'Who gets it?' (22 read-backs, 44 uploads).
+  (1) NO READ-BACK FOR A NEW TEXT (uiKit `add.text` factory): Phaser's CanvasTexture reads the empty canvas back
+  (`getImageData`) as every Text is made; while a Text is built the read gets an empty ImageData. Read-backs 30 -> 13,
+  22 -> 8 (what is left = the pixel snap of small texts); this is for EVERY text in the game. (2) RewardScene
+  `holdTweens()`: every step change (fitSheet: Who gets it?, pages, Back) holds the tweens until 2 draws, like the
+  sheet coming up did, so the resize + fade-in no longer start inside the long build frame. LEFT: each new Text still
+  uploads 3 times (TextureSource.init, setTextureFilter re-upload, the real one): Phaser internals, not touched.
+  (3) TEST 'speed (fps)' readout lists the last 6 SLOW MOMENTS (frames over 50 ms: ms, the game's own share, screens
+  open + fight mode + reward step): ask the user for a screenshot of it before guessing again.
+
 ## Page open smoothness (session 58)
 - `pageEnter` starts the slide only after the page has been DRAWN TWICE (like RewardScene): building a page = one long
   frame on a phone; before, the slide jumped (Heroes: 794 of 844 px in one frame). Now 5-7 even steps (4x slow CPU).

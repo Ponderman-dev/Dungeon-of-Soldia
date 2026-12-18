@@ -34,10 +34,14 @@ On itch.io: your profile menu -> **Upload new project**.
    old one), keep "played in the browser" ticked, Save.
 4. Optional: post a devlog (itch.io Devlog tab). Drafts live in `docs/devlog/` (one file per update).
 
-## What playtesters will see (current build, 0.2.6)
-- 0.2.6: the tutorial's touch dot is now a pixel WHITE GLOVE (tapping and dragging).
-- 0.2.5: HOW TO PLAY tutorial on a new player's first run (camp, squad, floors 1-5; floor 4 is a Treasure Room):
-  14 tips that spotlight what they explain and show the tap / drag with a touch dot, SKIP TUTORIAL on every tip.
+## What playtesters will see (current build, 0.2.7)
+- 0.2.7: BOTH 0.2.5 branches together (two sessions each made a different 0.2.5 zip on 2026-12-18): the tutorial
+  (with the white glove) + the reward screen freeze fixes.
+- 0.2.6: the tutorial's touch dot is now a pixel WHITE GLOVE (tapping and dragging). (tutorial zip line)
+- 0.2.5 (tutorial zip): HOW TO PLAY tutorial on a new player's first run (camp, squad, floors 1-5; floor 4 is a Treasure
+  Room): 14 tips that spotlight what they explain and show the tap / drag, SKIP TUTORIAL on every tip.
+- 0.2.5 (speed zip): no freezes around the reward screen (shaders built at loading, the item name + count numbers reuse a
+  ready-made font, lighter new texts), the session 74 items (Dark Spirit, Eclipse Idol, Grave Frost...).
 - 0.2.4: speed pass (fights, menus, loading makes more pictures up front), smaller music, pop-up words made
   consistent (Miss! / Immune! / Revived! ...), the store / itch builds no longer carry the test tools.
 - 0.2.3: new GAME OVER screen (one page: damage share, a card per hero with head portrait, stats, items with copies,

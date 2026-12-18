@@ -79,11 +79,7 @@ export default class RewardScene extends Phaser.Scene {
     this.closing = false;
     // The animations wait until the sheet has drawn twice (session 50: building the cards takes one long frame on a
     // phone, and the slide then jumped to catch up = a stutter). timeScale 0 holds every tween at its start.
-    this.tweens.timeScale = 0;
-    this.events.once(Phaser.Scenes.Events.RENDER, () => this.events.once(Phaser.Scenes.Events.RENDER, () => {
-      this.tweens.timeScale = 1;
-      sfx.play('rewardUp');
-    }));
+    this.holdTweens(() => sfx.play('rewardUp'));
 
     // The dungeon behind gets darker; the sheet slides up from the bottom.
     this.dim = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, SCRIM[0], 0).setInteractive();
@@ -115,6 +111,19 @@ export default class RewardScene extends Phaser.Scene {
 
   // ---- helpers -----------------------------------------------------------------------
 
+  // Every tween waits (timeScale 0) until the sheet has been drawn twice, then `then` runs. Used when the sheet comes
+  // up AND at every step change ('Who gets it?', book pages, Back: session 75): building a step's texts is one long
+  // frame on a phone, and the sheet's resize + the fade-in started in that same frame, so they jumped.
+  holdTweens(then = null) {
+    this.tweens.timeScale = 0;
+    const token = (this.holdToken = {});
+    this.events.once(Phaser.Scenes.Events.RENDER, () => this.events.once(Phaser.Scenes.Events.RENDER, () => {
+      if (this.holdToken !== token) return; // a newer hold took over
+      this.tweens.timeScale = 1;
+      if (then) then();
+    }));
+  }
+
   // The sheet is only as tall as a step needs (`contentH` = the step's content under the top row) and sits in the
   // middle of the screen (user). Returns the sheet's new top edge (the step draws from there); this.btnY = where a
   // step's big bottom button goes. The window grows or shrinks to it in a short slide.
@@ -137,6 +146,7 @@ export default class RewardScene extends Phaser.Scene {
           this.tweens.add({ targets: o, alpha: a, delay: 160, duration: 120 });
         }
       });
+      this.holdTweens();
       const from = { t: this.top, b: this.bottom };
       this.sheetTween = this.tweens.add({ targets: from, t: top, b: bottom, duration: 160, ease: 'Quad.easeOut', onUpdate: () => draw(Math.round(from.t), Math.round(from.b)) });
     }

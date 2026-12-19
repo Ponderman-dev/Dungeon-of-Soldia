@@ -111,20 +111,15 @@ const V = hero('archer').passive.volley;
   const procs = ev.filter((e) => e.type === 'proc' && e.itemId === 'fire_bombs' && e.unit === a).length;
   ok('...every wave rolls her on-hit items on each enemy hit', procs >= skills.arrow_rain.channel.waves.length * 2, procs); }
 
-// ================= MAGE: SPLASH SURGE (v4, replaced Element Cycle + Reactions)
-const SG = hero('mage').passive.surge;
-{ const { s, es, a } = mk(['mage']); const [g, near, far] = es;
-  near.x = g.x + SG.splashRadius - 10; near.y = g.y; far.x = g.x + SG.splashRadius + 60; far.y = g.y;
-  const splashes = () => { const ev = []; s.landAttack(a, g, ev); return hits(ev, a).filter((e) => e.target !== g); };
-  ok('Splash Surge: no splash before she casts a skill', splashes().length === 0);
-  a.surge = 0; s.focusUid = g.uid; cast(s, a, 'support'); a.stats.crit = 0; // (the cast refreshes her stats)
-  ok(`...a skill charges ${SG.attacks} attacks`, a.surge === SG.attacks, a.surge);
-  const per = []; for (let i = 0; i < SG.attacks; i++) per.push(splashes());
-  ok('...each one splashes the enemy next to the target (not the far one)', per.every((x) => x.length === 1 && x[0].target === near), per.map((x) => x.length).join());
-  const ev = []; s.landAttack(a, g, ev); const main = hits(ev, a).find((e) => e.target === g);
-  a.surge = 1; const ev2 = []; s.landAttack(a, g, ev2); const sp = hits(ev2, a).find((e) => e.target === near), m2 = hits(ev2, a).find((e) => e.target === g);
-  ok(`...for ${SG.splashMultiplier * 100}% of the hit`, sp && m2 && Math.abs(sp.result.amount / m2.result.amount - SG.splashMultiplier) < 0.08, sp && `${m2.result.amount} / ${sp.result.amount}`);
-  ok('...then it stops', splashes().length === 0 && !hits(ev, a).some((e) => e.target !== g)); }
+// ================= MAGE: ARCANE POWER (v4, replaced Element Cycle + Reactions)
+const AP = hero('mage').passive.arcanePower;
+{ const { s, a } = mk(['mage']); s.refreshStats(); const atk0 = a.stats.attack;
+  cast(s, a, 'support');
+  ok(`Arcane Power: a skill gives +${AP.attackPercent}% attack`, Math.abs(a.stats.attack / atk0 - (1 + AP.attackPercent / 100)) < 0.02, `${atk0} -> ${a.stats.attack}`);
+  for (let i = 0; i < AP.maxStacks + 3; i++) { a.skills.forEach((k) => { k.cooldownLeft = 0; }); cast(s, a, 'support'); }
+  ok(`...stacking up to ${AP.maxStacks} (+${AP.attackPercent * AP.maxStacks}%)`, a.floor.arcane === AP.maxStacks && Math.abs(a.stats.attack / atk0 - (1 + AP.attackPercent * AP.maxStacks / 100)) < 0.02, `${a.floor.arcane}: ${a.stats.attack}`);
+  s.spawnEnemies(['goblin'], 2);
+  ok('...and the stacks end with the floor', !a.floor.arcane && Math.abs(a.stats.attack - atk0) < 0.5, a.stats.attack); }
 const ROT = skills[hero('mage').skills.attack].rotation;
 const spellAt = (s, a, i) => { a.skills[0].rotation = i; return s.currentSpell(a, 0); };
 { const { s, a } = mk(['mage']); const plain = [0, 1, 2].map((i) => spellAt(s, a, i));

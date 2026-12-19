@@ -219,8 +219,14 @@ export const skillsMethods = {
     }
     for (const spec of skill.selfApply || []) this.applyStatus(hero, spec, hero, `${slot.id}_self`, events); // Challenge: +defense for himself
     if (skill.songSwitch) this.switchSong(hero, events); // Bard's Change Song
-    // Mage's SPLASH SURGE (passive.surge): every skill she casts charges her next `attacks` basic attacks with a splash.
-    if (hero.def.passive && hero.def.passive.surge) { hero.surge = hero.def.passive.surge.attacks; events.push({ type: 'proc', unit: hero, label: 'Surge!' }); }
+    // Mage's ARCANE POWER (passive.arcanePower): every skill she casts is a stack of +`attackPercent`% attack for the
+    // rest of the floor (`hero.floor.arcane`, read by statUpkeep), up to `maxStacks`.
+    const AP = hero.def.passive && hero.def.passive.arcanePower;
+    if (AP && (hero.floor.arcane || 0) < AP.maxStacks) {
+      hero.floor.arcane = (hero.floor.arcane || 0) + 1;
+      this.refreshStats();
+      events.push({ type: 'proc', unit: hero, label: `Arcane x${hero.floor.arcane}!` });
+    }
     if (skill.teamElements) { this.teamElementsMs = skill.teamElements.durationMs; events.push({ type: 'proc', unit: hero, label: 'Team Elements!' }); } // Arcane Ward v3
     // `cleanse: N`: every target loses N debuffs (a whole kind each, the oldest first).
     if (skill.cleanse) for (const t of targets) this.cleanse(t, skill.cleanse, events);

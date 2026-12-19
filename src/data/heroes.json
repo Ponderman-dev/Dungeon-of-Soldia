@@ -10555,11 +10555,11 @@
     "name": "Mage",
     "role": "Elementalist",
     "color": "0x3a6ae0",
-    "summary": "Casts fire, ice and lightning; every spell makes her next shots splash.",
+    "summary": "Casts fire, ice and lightning; every spell makes her stronger for the rest of the floor.",
     "tips": [
-      "Splash Surge: after every skill, her next 3 attacks splash 50% onto the enemies around the target.",
+      "Arcane Power: every skill she casts gives her +15% attack until the floor ends (up to +75%).",
       "Ember Charm makes Fireball bigger, Frost Charm makes Frost Nova bigger, Storm Charm adds Chain Lightning jumps.",
-      "Arcane Ward shields the squad and adds resist; it also charges Splash Surge."
+      "Arcane Ward shields the squad and adds resist; it also counts for Arcane Power."
     ],
     "damageType": "fire",
     "height": 21,
@@ -10594,12 +10594,11 @@
       ]
     },
     "passive": {
-      "name": "Splash Surge",
-      "description": "After each skill she casts, her next 3 attacks also hit enemies near the target for 50%.",
-      "surge": {
-        "attacks": 3,
-        "splashMultiplier": 0.5,
-        "splashRadius": 80
+      "name": "Arcane Power",
+      "description": "Each skill she casts: +15% attack for the rest of the floor (stacks up to +75%).",
+      "arcanePower": {
+        "attackPercent": 15,
+        "maxStacks": 5
       }
     },
     "parts": {

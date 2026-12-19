@@ -7,15 +7,15 @@
   `PuzzleScene`. The user gave no detail yet: ASK FIRST what they want (new rooms? rework one? how often?) with the
   question tool, one question at a time (they like "one by one" questions with options).
 - SESSION 76 DID: HERO PASSIVES v4 (user: "some passives are too complex, like the Mage"; picked one by one;
-  heroes.md 'HERO PASSIVES v4'): MAGE Splash Surge (after any skill her next 3 attacks splash 50% within 80px;
-  Element Cycle + Reactions + Arcane Ward's Team Elements gone), KNIGHT Grudge charges from every hit TAKEN (+5%, max
+  heroes.md 'HERO PASSIVES v4'): MAGE Arcane Power (each skill = +15% attack for the floor, max +75%; Splash Surge
+  was tried first and was weak; Element Cycle + Reactions + Arcane Ward's Team Elements gone), KNIGHT Grudge charges from every hit TAKEN (+5%, max
   +100%; it did nothing without reflect items), CLERIC Grace without the self-buff, NECROMAGE Legion = skeletons +
   Souls (level growth moved onto the skeleton, minion items no longer x2). Rogue / Samurai / the rest kept.
   Old passives frozen in `scripts/tests/fixtures/heroes-v3-passives.json` (`passivesV3()`).
-- OPEN (tell the user): review.mjs 4 all before -> after: mean floor 34.6 -> 33.3; MAGE 35.3 -> 30.8 (6th -> 9th,
-  only the Archer 29.9 is lower), cleric 37.2 -> 34.1, necromancer 36.2 -> 34.0, knight 36.9 -> 36.5. The Mage
-  probably needs a buff (more surge attacks, bigger splash, or a stronger Fireball); NOT tuned, user not asked yet.
-  The Mage has no on-screen sign of a charged surge (only a 'Surge!' popup): offer a look if they want one.
+- Balance (review.mjs 4 all, before -> after): mean floor 34.6 -> 33.6; MAGE 35.3 -> 32.0 at +10% / 31.5 at +15% (8th-9th; was 6th), cleric 37.2
+  -> 36.3, necromancer 36.2 -> 33.0, knight 36.9 -> 35.0 (noise ~1-1.5). User KEPT the Mage at +15%: 'later floors she
+  will dominate' (later fights are longer, so more stacks). Ideas NOT taken: stacks carry across floors (too strong late),
+  2 stacks on the first cast, shorter cooldowns, base stat buff.
 - STILL OPEN from session 73: 4 damage items proposed, not approved (Powder Pouch, Whittling Knife, Killing Spree,
   Overkill Gauntlet); a 'best build' item ranking idea. Session 75 (no handoff written): NO DEAD ITEMS (17 items,
   item-decisions.md 'Session 75'), HOW TO PLAY tutorial (tutorial.md), reward screen speed fixes.

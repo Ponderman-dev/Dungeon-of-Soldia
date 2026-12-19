@@ -218,6 +218,7 @@ export default class BattleState {
     this.spirits = []; // Reaper's Bell haunting spirits
     let fightOnly = false;
     for (const h of this.heroes) {
+      if (h.floor && h.floor.arcane) fightOnly = true; // Mage's Arcane Power stacks end with the floor: refresh her stats
       h.floor = {}; // per-floor flags (Tough Skin used, Second Wind used...)
       h.sigilHits = new Set(); // enemies this hero has already marked (Hunter's Sigil)
       h.streak = { uid: null, count: 0 }; // Brawler's Streak
@@ -608,7 +609,6 @@ export default class BattleState {
     if (unit.minion && unit.chain && !hit.dodged) this.chainHit(unit, target, unit.chain, events); // Wisp Lantern copies: the bolt jumps on // Rogue: a combo point on this enemy
     this.pierce(unit, target, hit, events); // Archer: a shot on a Marked enemy goes through to the one behind
     this.lobbedShot(unit, target, hit, events); // Alchemist: the flask splashes and poisons
-    this.splashSurge(unit, target, hit, events); // Mage: after a skill, her next attacks splash
     // Minion hits that put a status on the target (Imp burns, Gargoyle taunts).
     if (unit.minion && unit.def.onAttackApply && target.alive && !hit.dodged) {
       for (const spec of unit.def.onAttackApply) this.applyStatus(target, spec, unit, `minion_${unit.def.id}`, events);

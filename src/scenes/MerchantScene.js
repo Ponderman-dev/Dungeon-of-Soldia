@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
-import { drawWindow, drawRarityFrame, drawBandCard, uiText, uiButton } from '../entities/uiKit.js';
+import { drawWindow, drawRarityFrame, drawBandCard, uiText, uiButton, hexNum } from '../entities/uiKit.js';
 import { itemIconKey } from '../entities/itemIconTexture.js';
 import { FRAMED_SIZE } from '../systems/itemIcons.js';
 import * as sfx from '../audio/sfx.js';
@@ -16,7 +16,8 @@ const RED = 0xf25a4a;
 const rcss = (r) => '#' + Number(rarities[r].color).toString(16).padStart(6, '0');
 
 // The MERCHANT sheet (session 77, the user's design; rules in systems/merchant.js). One visit = ONE trade + ONE swap:
-// - menu: the trade cards (pay items worth `cost` points, itemPoints by rarity: ONE item of that rarity, rolled as the sheet opens and shown with its icon + text), the swap box, Leave;
+// - menu: two big choices, TRADE (with the 2 items on sale shown small) and SWAP (user), then
+// - offers: the trade cards (pay items worth `cost` points, itemPoints by rarity: ONE item of that rarity, rolled as the sheet opens and shown with its icon + text), the swap box, Leave;
 // - trade: tap the items to give up (any heroes, fallen ones too), then Trade. The scene takes them (BattleState.takeItems)
 //   and rolls the item; the room then shows it on the reward sheet (pick who gets it) and opens the Merchant again;
 // - swap: tap up to swapMax items of ONE hero, pick the living hero who gets them, Swap (BattleState.moveItems).
@@ -126,17 +127,54 @@ export default class MerchantScene extends Phaser.Scene {
     for (const t of texts) { t.x = x; x += t.width + 8; }
   }
 
-  // ---- the menu -----------------------------------------------------------------------------------------------
+  // ---- the menu: TWO big choices first, TRADE or SWAP (user: highlight them first) --------------------------------
   showMenu() {
     this.clear();
     const heroes = this.state.heroes;
     this.text(GAME_WIDTH / 2, 86, 'MERCHANT', 'big', UI.gold);
     this.text(GAME_WIDTH / 2, 116, 'One trade and one swap', 'small', UI.soft);
-    this.text(30, 150, 'TRADE', 'normal', UI.text, 0);
-    this.text(GAME_WIDTH - 30, 150, 'pay with items', 'small', UI.soft, 1);
-    this.pointsLegend(176);
+    const canAnySwap = heroes.some((a) => heroes.some((b) => canSwap(M, a, b, 1)));
+    const canAnyTrade = M.trades.some((t, i) => this.offers[i] && canTrade(M, this.payload.itemDefs, heroes, t.rarity));
+    const tile = (y, h, title, line, status, enabled, onTap, extra) => {
+      const x = 24, w = GAME_WIDTH - 48;
+      const g = this.add2(this.add.graphics());
+      const paint = (pressed) => {
+        g.clear();
+        g.fillStyle(enabled ? hexNum(UI.gold) : UI.goldTheme.offEdge, 1).fillRect(x, y, w, h);
+        g.fillStyle(pressed ? UI.goldTheme.pressedFill : enabled ? UI.goldTheme.fill : UI.goldTheme.offFill, 1).fillRect(x + 4, y + 4, w - 8, h - 8);
+      };
+      paint(false);
+      this.text(GAME_WIDTH / 2, y + 34, title, 'huge', enabled ? UI.gold : UI.dim);
+      this.text(GAME_WIDTH / 2, y + 70, line, 'small', enabled ? UI.text : UI.dim);
+      if (extra) extra(x, y, w, h, enabled);
+      this.text(GAME_WIDTH / 2, y + h - 24, status, 'small', enabled ? UI.gold : UI.dim);
+      if (!enabled) return;
+      const zone = this.add2(this.add.zone(x, y, w, h).setOrigin(0).setInteractive({ useHandCursor: true }));
+      zone.on('pointerdown', () => { if (this.closing) return; paint(true); sfx.play('tap'); this.time.delayedCall(120, onTap); });
+    };
+    // TRADE: the two items on sale shown small inside it
+    tile(150, 250, 'TRADE', 'Pay with items for an epic\nor a legendary item', this.traded ? 'Traded' : canAnyTrade ? 'Tap to see the offers' : 'Not enough items', !this.traded && canAnyTrade, () => this.showOffers(), (x, y, w, h, on) => {
+      this.offers.forEach((item, i) => {
+        if (!item) return;
+        const ix = GAME_WIDTH / 2 - 70 + i * 90;
+        const icon = this.add2(this.add.image(ix, y + 104, itemIconKey(this, item.id, item.rarity)).setOrigin(0).setScale(2));
+        const lab = this.text(ix + 20, y + 158, rarities[item.rarity].label.toLowerCase(), 'small', rcss(item.rarity));
+        if (!on) [icon, lab].forEach((o) => o.setAlpha(0.5));
+      });
+    });
+    tile(420, 170, 'SWAP', `Move up to ${M.swapMax} items\nfrom one hero to another`, this.swapped ? 'Swapped' : canAnySwap ? 'Tap to swap' : 'Nothing to swap', !this.swapped && canAnySwap, () => this.showSwap());
+    this.button(GAME_WIDTH / 2 - 80, BUTTON_Y, 160, 44, 'Leave', () => this.finish());
+  }
+
+  // ---- the trade offers -----------------------------------------------------------------------------------------
+  showOffers() {
+    this.clear();
+    const heroes = this.state.heroes;
+    this.text(GAME_WIDTH / 2, 86, 'TRADE', 'big', UI.gold);
+    this.text(GAME_WIDTH / 2, 116, 'Pay with items: pick one offer', 'small', UI.soft);
+    this.pointsLegend(146);
     // The trades: full-width rows (the item's band, icon, text; the cost and the Trade button at the bottom).
-    let y = 194;
+    let y = 168;
     M.trades.forEach((t, i) => {
       const item = this.offers[i];
       const x = 24, w = GAME_WIDTH - 48;
@@ -158,13 +196,7 @@ export default class MerchantScene extends Phaser.Scene {
       if (!ok) [card, g, desc].forEach((o) => o.setAlpha(0.55));
       y += h + 12;
     });
-    y += 8;
-    this.text(30, y, 'SWAP', 'normal', UI.text, 0);
-    this.add2(drawWindow(this.add.graphics(), 24, y + 18, GAME_WIDTH - 48, 64, { quiet: true }));
-    this.text(40, y + 50, `Move up to ${M.swapMax} items\nfrom one hero to another`, 'small', UI.text, 0);
-    const canAnySwap = heroes.some((a) => heroes.some((b) => canSwap(M, a, b, 1)));
-    this.button(GAME_WIDTH - 38 - 120, y + 34, 120, 32, this.swapped ? 'Swapped' : 'Swap', () => this.showSwap(), { enabled: !this.swapped && canAnySwap, size: 'small' });
-    this.button(GAME_WIDTH / 2 - 80, BUTTON_Y, 160, 44, 'Leave', () => this.finish());
+    this.button(24, BUTTON_Y, 140, 44, '< Back', () => this.showMenu());
   }
 
   // ---- trade: pick the items to give up -----------------------------------------------------------------------
@@ -199,7 +231,7 @@ export default class MerchantScene extends Phaser.Scene {
       this.add2(uiText(this, sp.x + sp.size, sp.y + sp.size + 2, String(itemPoints(M, this.payload.itemDefs, id)), 'small', '#ffffff', { stroke: '#000000', strokeThickness: 3 }).setOrigin(1, 1));
     });
     this.info = this.text(GAME_WIDTH / 2, BUTTON_Y - 22, 'Tap the items to give up', 'small', UI.soft);
-    this.button(24, BUTTON_Y, 140, 44, '< Back', () => this.showMenu());
+    this.button(24, BUTTON_Y, 140, 44, '< Back', () => this.showOffers());
     const go = this.button(GAME_WIDTH - 24 - 180, BUTTON_Y, 180, 44, 'Trade', () => this.doTrade(t, item, picks), { enabled: false });
     const redraw = () => {
       marks.clear();

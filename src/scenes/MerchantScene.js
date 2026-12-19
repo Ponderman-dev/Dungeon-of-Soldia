@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
-import { drawWindow, drawRarityFrame, drawBandCard, uiText, uiButton, hexNum, rarityShine } from '../entities/uiKit.js';
+import { drawWindow, drawRarityFrame, drawBandCard, uiText, uiButton, hexNum, rarityShine, drawButton, buttonTextColor } from '../entities/uiKit.js';
 import { itemIconKey } from '../entities/itemIconTexture.js';
 import { FRAMED_SIZE } from '../systems/itemIcons.js';
 import * as sfx from '../audio/sfx.js';
@@ -143,35 +143,58 @@ export default class MerchantScene extends Phaser.Scene {
     this.text(GAME_WIDTH / 2, 116, 'One trade and one swap', 'small', UI.soft);
     const canAnySwap = heroes.some((a) => heroes.some((b) => canSwap(M, a, b, 1)));
     const canAnyTrade = M.trades.some((t, i) => this.offers[i] && canTrade(M, this.payload.itemDefs, heroes, t.rarity));
-    const tile = (y, h, title, line, status, enabled, onTap, extra) => {
+    // A big RAISED choice (user: make it look like a button that begs to be pressed): a dark gold lip under it, a
+    // light top edge, and a solid gold button inside; pressing pushes the whole tile down onto its lip.
+    const LIP = 6;
+    const tile = (y, h, title, line, status, enabled, onTap, extra, action) => {
       const x = 24, w = GAME_WIDTH - 48;
+      const lip = this.add2(this.add.graphics());
+      lip.fillStyle(0x05030a, 1).fillRect(x, y + LIP, w, h); // the edge it sits on
+      lip.fillStyle(enabled ? 0x8a6418 : UI.goldTheme.offEdge, 1).fillRect(x + 2, y + LIP, w - 4, h - 2);
+      const start = this.view.list.length;
       const g = this.add2(this.add.graphics());
+      const bw = 230, bx = GAME_WIDTH / 2 - bw / 2, bh = 36, by = y + h - bh - 12;
+      const bg = this.add2(this.add.graphics());
+      let label = null;
       const paint = (pressed) => {
         g.clear();
         g.fillStyle(enabled ? hexNum(UI.gold) : UI.goldTheme.offEdge, 1).fillRect(x, y, w, h);
-        g.fillStyle(pressed ? UI.goldTheme.pressedFill : enabled ? UI.goldTheme.fill : UI.goldTheme.offFill, 1).fillRect(x + 4, y + 4, w - 8, h - 8);
+        g.fillStyle(enabled ? 0xfff2b0 : UI.goldTheme.offEdge, 1).fillRect(x + 4, y + 4, w - 8, 2); // the lit top edge
+        g.fillStyle(pressed ? UI.goldTheme.pressedFill : enabled ? UI.goldTheme.fill : UI.goldTheme.offFill, 1).fillRect(x + 4, y + 6, w - 8, h - 10);
+        bg.clear();
+        if (enabled) drawButton(bg, bx, by, bw, bh, { primary: true, pressed });
+        if (label) label.setColor(buttonTextColor(true, pressed, true));
       };
-      paint(false);
-      this.text(GAME_WIDTH / 2, y + 34, title, 'huge', enabled ? UI.gold : UI.dim);
-      this.text(GAME_WIDTH / 2, y + 70, line, 'small', enabled ? UI.text : UI.dim);
+      this.text(GAME_WIDTH / 2, y + 32, title, 'huge', enabled ? UI.gold : UI.dim);
+      this.text(GAME_WIDTH / 2, y + 66, line, 'small', enabled ? UI.text : UI.dim);
       if (extra) extra(x, y, w, h, enabled);
-      this.text(GAME_WIDTH / 2, y + h - 24, status, 'small', enabled ? UI.gold : UI.dim);
+      if (enabled) label = this.text(GAME_WIDTH / 2, by + bh / 2, action, 'normal', buttonTextColor(true, false, true));
+      else this.text(GAME_WIDTH / 2, by + bh / 2, status, 'small', UI.dim);
+      paint(false);
       if (!enabled) return;
-      const zone = this.add2(this.add.zone(x, y, w, h).setOrigin(0).setInteractive({ useHandCursor: true }));
-      zone.on('pointerdown', () => { if (this.closing) return; paint(true); sfx.play('tap'); this.time.delayedCall(120, onTap); });
+      const parts = this.view.list.slice(start);
+      const zone = this.add2(this.add.zone(x, y, w, h + LIP).setOrigin(0).setInteractive({ useHandCursor: true }));
+      zone.on('pointerdown', () => {
+        if (this.closing || this.tilePressed) return;
+        this.tilePressed = true;
+        paint(true);
+        for (const o of parts) o.y += LIP - 2; // pushed down onto its lip
+        sfx.play('tap');
+        this.time.delayedCall(140, () => { this.tilePressed = false; onTap(); });
+      });
     };
     // TRADE: the two items on sale shown small inside it
-    tile(150, 250, 'TRADE', 'Pay with items for an epic\nor a legendary item', this.traded ? 'Traded' : canAnyTrade ? 'Tap to see the offers' : 'Not enough items', !this.traded && canAnyTrade, () => this.showOffers(), (x, y, w, h, on) => {
+    tile(150, 216, 'TRADE', 'Pay with items for an epic\nor a legendary item', this.traded ? 'Traded' : canAnyTrade ? 'Tap to see the offers' : 'Not enough items', !this.traded && canAnyTrade, () => this.showOffers(), (x, y, w, h, on) => {
       this.offers.forEach((item, i) => {
         if (!item) return;
         const ix = GAME_WIDTH / 2 - 70 + i * 90;
-        const icon = this.add2(this.add.image(ix, y + 104, itemIconKey(this, item.id, item.rarity)).setOrigin(0).setScale(2));
-        const lab = this.text(ix + 20, y + 158, rarities[item.rarity].label.toLowerCase(), 'small', rcss(item.rarity));
+        const icon = this.add2(this.add.image(ix, y + 92, itemIconKey(this, item.id, item.rarity)).setOrigin(0).setScale(2));
+        const lab = this.text(ix + 20, y + 146, rarities[item.rarity].label.toLowerCase(), 'small', rcss(item.rarity));
         if (!on) [icon, lab].forEach((o) => o.setAlpha(0.5));
       });
-    });
-    tile(424, 170, 'SWAP', `Move up to ${M.swapMax} items\nfrom one hero to another`, this.swapped ? 'Swapped' : canAnySwap ? 'Tap to swap' : 'Nothing to swap', !this.swapped && canAnySwap, () => this.showSwap());
-    this.centerBlock(74, 594);
+    }, 'See the offers');
+    tile(390, 140, 'SWAP', `Move up to ${M.swapMax} items\nfrom one hero to another`, this.swapped ? 'Swapped' : canAnySwap ? 'Tap to swap' : 'Nothing to swap', !this.swapped && canAnySwap, () => this.showSwap(), null, 'Swap items');
+    this.centerBlock(74, 536); // tiles fitted to their content (user: the gaps looked awkward)
     this.button(GAME_WIDTH / 2 - 80, BUTTON_Y, 160, 44, 'Leave', () => this.finish());
   }
 

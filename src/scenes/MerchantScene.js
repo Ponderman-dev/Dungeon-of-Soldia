@@ -6,7 +6,7 @@ import { FRAMED_SIZE } from '../systems/itemIcons.js';
 import * as sfx from '../audio/sfx.js';
 import rooms from '../data/rooms.json';
 import rarities from '../data/rarities.json';
-import { tradeFor, canTrade, merchantItem, canSwap } from '../systems/merchant.js';
+import { tradeFor, canTrade, merchantItem, canSwap, itemPoints, pointsOf, canAddPayment } from '../systems/merchant.js';
 
 const M = rooms.kinds.merchant;
 const SHEET_TOP = 44;
@@ -16,7 +16,7 @@ const RED = 0xf25a4a;
 const rcss = (r) => '#' + Number(rarities[r].color).toString(16).padStart(6, '0');
 
 // The MERCHANT sheet (session 77, the user's design; rules in systems/merchant.js). One visit = ONE trade + ONE swap:
-// - menu: the trade cards (epic for 3 items, legendary for 5: ONE item of that rarity, rolled as the sheet opens and shown with its icon + text), the swap box, Leave;
+// - menu: the trade cards (pay items worth `cost` points, itemPoints by rarity: ONE item of that rarity, rolled as the sheet opens and shown with its icon + text), the swap box, Leave;
 // - trade: tap the items to give up (any heroes, fallen ones too), then Trade. The scene takes them (BattleState.takeItems)
 //   and rolls the item; the room then shows it on the reward sheet (pick who gets it) and opens the Merchant again;
 // - swap: tap up to swapMax items of ONE hero, pick the living hero who gets them, Swap (BattleState.moveItems).
@@ -118,6 +118,14 @@ export default class MerchantScene extends Phaser.Scene {
     if (def && this.info) this.info.setText(def.name).setColor(rcss(def.rarity));
   }
 
+  // What items are worth, one small line at y: 'Worth: common 1  rare 2  epic 4  legendary 8', each in its colour.
+  pointsLegend(y) {
+    const parts = [['Worth:', UI.soft], ...Object.entries(M.itemPoints).map(([r, n]) => [`${rarities[r].label.toLowerCase()} ${n}`, rcss(r)])];
+    const texts = parts.map(([str, col]) => this.text(0, y, str, 'small', col, 0));
+    let x = Math.round(GAME_WIDTH / 2 - (texts.reduce((w, t) => w + t.width, 0) + 8 * (texts.length - 1)) / 2);
+    for (const t of texts) { t.x = x; x += t.width + 8; }
+  }
+
   // ---- the menu -----------------------------------------------------------------------------------------------
   showMenu() {
     this.clear();
@@ -125,14 +133,15 @@ export default class MerchantScene extends Phaser.Scene {
     this.text(GAME_WIDTH / 2, 86, 'MERCHANT', 'big', UI.gold);
     this.text(GAME_WIDTH / 2, 116, 'One trade and one swap', 'small', UI.soft);
     this.text(30, 150, 'TRADE', 'normal', UI.text, 0);
-    this.text(GAME_WIDTH - 30, 150, 'give up items', 'small', UI.soft, 1);
+    this.text(GAME_WIDTH - 30, 150, 'pay with items', 'small', UI.soft, 1);
+    this.pointsLegend(176);
     // The trades: full-width rows (the item's band, icon, text; the cost and the Trade button at the bottom).
-    let y = 168;
+    let y = 194;
     M.trades.forEach((t, i) => {
       const item = this.offers[i];
       const x = 24, w = GAME_WIDTH - 48;
       const R = rarities[t.rarity];
-      const ok = !this.traded && !!item && canTrade(M, heroes, t.rarity);
+      const ok = !this.traded && !!item && canTrade(M, this.payload.itemDefs, heroes, t.rarity);
       const desc = uiText(this, x + 88, y + 36, item ? item.description : 'Nothing left to sell.', 'small', UI.goldTheme.body, { wordWrap: { width: w - 102, useAdvancedWrap: true }, lineSpacing: 4 });
       const h = 36 + Math.max(60, desc.height) + 12 + 42;
       const card = this.add2(drawBandCard(this.add.graphics(), x, y, w, h, R, 26));
@@ -143,13 +152,8 @@ export default class MerchantScene extends Phaser.Scene {
       else this.mystery(x + 14, y + 36, t.rarity, 3);
       const by = y + h - 38;
       this.text(x + 14, by + 15, 'COST', 'small', UI.soft, 0);
-      const g = this.add2(this.add.graphics());
-      for (let k = 0; k < t.cost; k++) {
-        const bx = x + 56 + k * 22;
-        g.lineStyle(2, RED, 1).strokeRect(bx, by + 6, 18, 18);
-        g.lineStyle(2, RED, 1).lineBetween(bx + 5, by + 11, bx + 13, by + 19).lineBetween(bx + 13, by + 11, bx + 5, by + 19);
-      }
-      const label = this.traded ? 'Traded' : !item ? 'Sold out' : ok ? 'Trade' : `Need ${t.cost}`;
+      const g = this.text(x + 56, by + 15, `${t.cost} points`, 'normal', UI.red, 0);
+      const label = this.traded ? 'Traded' : !item ? 'Sold out' : ok ? 'Trade' : 'Not enough';
       this.button(x + w - 14 - 120, by, 120, 30, label, () => this.showTrade(t, item), { enabled: ok, size: 'small' });
       if (!ok) [card, g, desc].forEach((o) => o.setAlpha(0.55));
       y += h + 12;
@@ -168,7 +172,7 @@ export default class MerchantScene extends Phaser.Scene {
     this.clear();
     const picks = []; // { uid, index }
     const key = (uid, i) => picks.findIndex((p) => p.uid === uid && p.index === i);
-    this.text(GAME_WIDTH / 2, 84, `GIVE UP ${t.cost} ITEMS`, 'big', UI.gold);
+    this.text(GAME_WIDTH / 2, 84, `PAY ${t.cost} POINTS`, 'big', UI.gold);
     // what you get: 'for' + its icon + its name in the rarity's colour, centred together
     const forT = this.text(0, 126, 'for', 'small', UI.soft, 0);
     const nameT = this.text(0, 126, item.name, 'small', rcss(item.rarity), 0);
@@ -176,17 +180,24 @@ export default class MerchantScene extends Phaser.Scene {
     forT.x = left;
     this.add2(this.add.image(left + forT.width + 8, 106, itemIconKey(this, item.id, item.rarity)).setOrigin(0).setScale(2));
     nameT.x = left + forT.width + 56;
-    const count = this.text(GAME_WIDTH / 2, 166, '', 'small', UI.text);
+    this.pointsLegend(152);
+    const count = this.text(GAME_WIDTH / 2, 172, '', 'small', UI.text);
+    const chosenPoints = () => pointsOf(M, this.payload.itemDefs, picks.map((p) => this.state.heroes.find((h) => h.uid === p.uid).items[p.index]));
     const marks = this.add.graphics();
-    const { spots } = this.heroRows(184, BUTTON_Y - 40 - 184, (h, i) => {
+    const { spots } = this.heroRows(188, BUTTON_Y - 40 - 188, (h, i) => {
       const k = key(h.uid, i);
       if (k >= 0) picks.splice(k, 1);
-      else if (picks.length < t.cost) picks.push({ uid: h.uid, index: i });
+      else if (canAddPayment(M, chosenPoints(), t.rarity)) picks.push({ uid: h.uid, index: i });
       sfx.play('tap');
       this.showInfo(h.items[i]);
       redraw();
     });
     this.add2(marks);
+    // every item's worth, small in its icon's corner
+    for (const h of this.state.heroes) h.items.forEach((id, i) => {
+      const sp = spots[h.uid][i];
+      this.add2(uiText(this, sp.x + sp.size, sp.y + sp.size + 2, String(itemPoints(M, this.payload.itemDefs, id)), 'small', '#ffffff', { stroke: '#000000', strokeThickness: 3 }).setOrigin(1, 1));
+    });
     this.info = this.text(GAME_WIDTH / 2, BUTTON_Y - 22, 'Tap the items to give up', 'small', UI.soft);
     this.button(24, BUTTON_Y, 140, 44, '< Back', () => this.showMenu());
     const go = this.button(GAME_WIDTH - 24 - 180, BUTTON_Y, 180, 44, 'Trade', () => this.doTrade(t, item, picks), { enabled: false });
@@ -199,14 +210,16 @@ export default class MerchantScene extends Phaser.Scene {
         const c = s.size / 2, d = s.size / 4;
         marks.lineStyle(3, 0xffffff, 1).lineBetween(s.x + c - d, s.y + c - d, s.x + c + d, s.y + c + d).lineBetween(s.x + c + d, s.y + c - d, s.x + c - d, s.y + c + d);
       }
-      count.setText(`${picks.length} / ${t.cost} chosen`).setColor(picks.length === t.cost ? UI.red : UI.text);
-      go.setEnabled(picks.length === t.cost);
+      const pts = chosenPoints();
+      count.setText(`${pts} / ${t.cost} points`).setColor(pts >= t.cost ? UI.red : UI.text);
+      go.setEnabled(pts >= t.cost);
     };
     redraw();
   }
 
   doTrade(t, offer, picks) {
-    if (this.traded || picks.length !== tradeFor(M, t.rarity).cost) return;
+    const ids = picks.map((p) => this.state.heroes.find((h) => h.uid === p.uid).items[p.index]);
+    if (this.traded || pointsOf(M, this.payload.itemDefs, ids) < tradeFor(M, t.rarity).cost) return;
     const owners = picks.map((p) => this.state.heroes.find((h) => h.uid === p.uid));
     const given = this.state.takeItems(picks);
     const item = offer;

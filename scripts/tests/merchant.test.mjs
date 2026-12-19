@@ -5,7 +5,7 @@ import { noPerks, frozenItems } from './util.mjs';
 import BattleState from '../../src/systems/BattleState.js';
 import { loadItems } from '../../src/systems/items.js';
 import { roomForFloor } from '../../src/systems/rooms.js';
-import { squadItemCount, tradeFor, canTrade, merchantItem, canSwap } from '../../src/systems/merchant.js';
+import { squadItemCount, tradeFor, canTrade, merchantItem, canSwap, itemPoints, pointsOf, canAddPayment } from '../../src/systems/merchant.js';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const rooms = r('rooms.json'), M = rooms.kinds.merchant, dungeon = r('dungeons.json').A, rw = r('rewards.json');
@@ -13,13 +13,23 @@ const itemDefs = loadItems(frozenItems());
 const heroDefs = noPerks(r('heroes.json'));
 const mk = () => new BattleState({ heroDefs: ['knight', 'rogue', 'archer'].map((id) => heroDefs.find((h) => h.id === id)), enemyDefs: r('enemies.json'), itemDefs, statusDefs: r('statuses.json'), skillDefs: r('skills.json'), rules: r('combat.json'), damageTypes: r('damageTypes.json'), leveling: r('leveling.json') });
 
-ok('trades: an epic for 3 items, a legendary for 5', tradeFor(M, 'epic').cost === 3 && tradeFor(M, 'legendary').cost === 5);
+ok('trades cost points: the legendary costs more than the epic', tradeFor(M, 'epic').cost > 0 && tradeFor(M, 'legendary').cost > tradeFor(M, 'epic').cost);
+{
+  const byR = (r) => Object.values(itemDefs).find((it) => it.rarity === r).id;
+  const order = ['common', 'rare', 'epic', 'legendary'];
+  ok('an item is worth more the rarer it is', order.every((r, i) => i === 0 || itemPoints(M, itemDefs, byR(r)) > itemPoints(M, itemDefs, byR(order[i - 1]))));
+  const c = byR('common'), L = tradeFor(M, 'legendary').cost;
+  ok('commons alone need cost-many items for a legendary (no cheap dump)', pointsOf(M, itemDefs, Array(L - 1).fill(c)) < L && pointsOf(M, itemDefs, Array(L).fill(c)) >= L);
+  ok('payment stops once the cost is reached (the last item may go over)', canAddPayment(M, L - 1, 'legendary') && !canAddPayment(M, L, 'legendary'));
+}
 {
   const s = mk(); const [k, ro, ar] = s.heroes;
-  const stat = Object.values(itemDefs).find((it) => it.type === 'stat' && it.effects.some((e) => e.stat === 'attack'));
+  const stat = Object.values(itemDefs).find((it) => it.rarity === 'common' && it.type === 'stat' && it.effects.some((e) => e.stat === 'attack'));
   s.giveItem(k.uid, stat.id); s.giveItem(k.uid, stat.id); s.giveItem(ro.uid, stat.id);
   ok('the squad\'s item count', squadItemCount(s.heroes) === 3);
-  ok('3 items pay for an epic, not a legendary', canTrade(M, s.heroes, 'epic') && !canTrade(M, s.heroes, 'legendary'));
+  const need = tradeFor(M, 'epic').cost - 3; for (let i = 0; i < need; i++) s.giveItem(ro.uid, stat.id); // commons up to the epic's price
+  ok('commons worth the epic\'s price pay for it, not for the legendary', canTrade(M, itemDefs, s.heroes, 'epic') && !canTrade(M, itemDefs, s.heroes, 'legendary'));
+  ro.items.splice(1); s.refreshStats();
   const atk = k.stats.attack;
   const ids = s.takeItems([{ uid: k.uid, index: 0 }, { uid: ro.uid, index: 0 }]);
   ok('takeItems removes exactly the picked copies', ids.length === 2 && k.items.length === 1 && ro.items.length === 0);

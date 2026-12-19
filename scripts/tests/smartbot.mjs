@@ -166,11 +166,12 @@ export function playRun(squad, opts = {}) {
       else if (room === 'puzzle') reward();
       else if (room === 'fountain') { s.healHeroes(k.healPercent); s.bless(k.regenPercentPerSec, k.fights); }
       else if (room === 'dealer') takeReward(s, [DATA.bookData.cards.dealer], opts, out.log);
-      else if (room === 'merchant') { // trades its 3 cheapest items (commons only) for an epic once it owns 6+ (no swaps)
+      else if (room === 'merchant') { // pays for the epic with commons only, once it owns twice as many items as that takes (no swaps)
         const t = k.trades.find((x) => x.rarity === 'epic');
         const commons = s.heroes.flatMap((h) => h.items.map((id, index) => ({ uid: h.uid, index, id }))).filter((p) => DATA.itemDefs[p.id].rarity === 'common');
-        if (squadItemCount(s.heroes) >= 6 && commons.length >= t.cost) {
-          s.takeItems(commons.slice(0, t.cost));
+        const pay = Math.ceil(t.cost / k.itemPoints.common);
+        if (squadItemCount(s.heroes) >= pay * 2 && commons.length >= pay) {
+          s.takeItems(commons.slice(0, pay));
           const item = merchantItem({ itemDefs: DATA.itemDefs, heroes: s.heroes, rewardRules: DATA.rw, rarity: t.rarity, rng, offered: s.offeredOnce });
           if (item) takeReward(s, [item], opts, out.log);
         }

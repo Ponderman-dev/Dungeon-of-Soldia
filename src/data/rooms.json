@@ -222,20 +222,26 @@
       }
     },
     "merchant": {
-      "_about": "MERCHANT (session 77, user's design): one visit = one trade + one swap. trades: give up `cost` items (picked by the player, from any heroes) for ONE random item of `rarity`, then pick who gets it. swap: up to swapMax items from one hero to another living hero. Only from floor `fromFloor` (enough items to trade). Rules: src/systems/merchant.js; scene: MerchantScene.js.",
+      "_about": "MERCHANT (session 77, user's design): one visit = one trade + one swap. trades: give up items (picked by the player, from any heroes) worth at least `cost` POINTS (itemPoints by rarity; user, session 77: so junk commons alone do not buy a legendary) for the ONE item of `rarity` shown on the card, then pick who gets it. swap: up to swapMax items from one hero to another living hero. Only from floor `fromFloor` (enough items to trade). Rules: src/systems/merchant.js; scene: MerchantScene.js.",
       "weight": 15,
       "fromFloor": 10,
       "name": "Merchant",
       "hint": "Tap the merchant to trade",
       "x": 112,
+      "itemPoints": {
+        "common": 1,
+        "rare": 2,
+        "epic": 4,
+        "legendary": 8
+      },
       "trades": [
         {
           "rarity": "epic",
-          "cost": 3
+          "cost": 4
         },
         {
           "rarity": "legendary",
-          "cost": 5
+          "cost": 10
         }
       ],
       "swapMax": 3

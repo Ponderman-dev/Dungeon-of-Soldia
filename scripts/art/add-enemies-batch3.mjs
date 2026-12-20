@@ -55,7 +55,7 @@ export const RULES = {
     stats: { health: 480, attack: 12, defense: 12, attackEfficiency: 70 },
     onHit: [{ status: 'burn', chance: 30, durationMs: 3000, damageMultiplier: 0.2, damageType: 'fire' }],
     feed: { percent: 15, max: 5 } },
-  stormWyvern: { name: 'Storm Wyvern', from: 75, look: 'bat', hue: 205, xp: 30,
+  stormWyvern: { name: 'Storm Wyvern', from: 75, look: 'bat', hue: 205, art: 'own', xp: 30,
     damageType: 'melee', hitType: 'electric', weak: ['ice'], resists: ['electric'],
     stats: { health: 300, attack: 9, defense: 4, evasion: 10, attackEfficiency: 90 },
     onHit: [{ status: 'shock', chance: 25, durationMs: 2500 }],

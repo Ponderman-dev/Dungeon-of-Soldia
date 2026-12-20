@@ -36,6 +36,7 @@ main { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,520p
 @media (max-width:560px) { .cols { grid-template-columns:minmax(0,1fr); } }
 .tip { background:#0e0b16; border:1px solid var(--line); border-radius:4px; padding:10px 12px; font:13px/1.55 var(--mono); }
 .tip h3 { margin:0 0 6px; font:600 11px var(--body); letter-spacing:.06em; color:var(--muted); }
+.tip .ln + .ln { margin-top:7px; }
 .tip .ln { color:#dcd6e8; padding-left:1em; text-indent:-1em; } .tip .ps { color:var(--accent); margin-top:6px; } .tip .len { color:var(--muted); font:11px var(--body); margin-top:6px; }
 .tip.old .ln { color:#cfc6dd; }
 textarea { width:100%; font:14px/1.5 var(--mono); background:#0e0b16; color:var(--fg); border:1px solid var(--note); border-radius:4px; padding:8px; resize:vertical; }

@@ -120,6 +120,11 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   when the colour is already set (SquadScene `placeBench()` set name colours every frame = 10 texts redrawn + uploaded
   60 times a second: 20 uploads a frame -> 0, frame 7.7ms -> 2.7ms). CONFIRMED by the user: the lag on their Android
   phone is gone.
+- **HERO CARD OPENING (session 77, user: fps drop when a hero's card pops up on the squad screen):** the card built
+  its 4 skill boxes TWICE (a hidden measuring pass, thrown away) and set letter spacing / centring AFTER making each long
+  text (= a second draw + read-back each). Now one pass (boxes laid out, then moved down to share the free room, then
+  drawn) and `letterSpacing` / `align` go in the text's style. Card build on a 6x slowed CPU: ~140-220ms -> ~75-130ms.
+  RULE: give a new text its look in the style it is made with; any set... call after it is made draws it again.
   SPEED READOUT: TEST tab > 'TEST: speed (fps)' (`toggleFps` in testPanel.js): fps (+ lowest), slowest gap between
   frames, the game's own slowest frame, and the device line. Measuring scripts were scratch only (count gl draw /
   texImage2D calls per frame; time `game.step` under CDP `Emulation.setCPUThrottlingRate`).

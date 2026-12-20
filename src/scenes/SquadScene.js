@@ -452,54 +452,53 @@ export default class SquadScene extends Phaser.Scene {
     // tag (PASSIVE / ATTACK - 10s / SUPPORT - 12s: the cooldown lives in the tag, not the text), the description under
     // them; the tip in a box of its own when it fits. Sizes and colours: SQUAD_VIEW.card.
     const C = this.L.card;
-    const small = (x, y, str, color, wrap) => put(this.add.text(x, y, str, { fontFamily: FONT, fontSize: '8px', color, wordWrap: wrap ? { width: wrap, useAdvancedWrap: true } : undefined, lineSpacing: C.lineGap }));
-    const prose = (x, y, str, color, wrap) => small(x, y, str, color, wrap).setLetterSpacing(C.letterGap); // longer text: airier
+    // Letter spacing and centring go IN the style (session 77, user: fps drop as the card opens): set after the text is
+    // made, each one drew the whole text again.
+    const small = (x, y, str, color, wrap, more = {}) => put(this.add.text(x, y, str, { fontFamily: FONT, fontSize: '8px', color, wordWrap: wrap ? { width: wrap, useAdvancedWrap: true } : undefined, lineSpacing: C.lineGap, ...more }));
+    const prose = (x, y, str, color, wrap, more = {}) => small(x, y, str, color, wrap, { letterSpacing: C.letterGap, ...more }); // longer text: airier
     text(GAME_WIDTH / 2, Y + 122, def.name, 24, UI.text, true).setOrigin(0.5, 0);
     small(GAME_WIDTH / 2, Y + 160, `${def.role || ''} - ${def.damageType === 'melee' ? 'melee' : 'ranged'}${element}`.toUpperCase(), UI.gold).setOrigin(0.5, 0);
-    const sum = prose(GAME_WIDTH / 2, Y + 176, def.summary || '', C.body, W - 48).setOrigin(0.5, 0).setAlign('center');
+    const sum = prose(GAME_WIDTH / 2, Y + 176, def.summary || '', C.body, W - 48, { align: 'center' }).setOrigin(0.5, 0);
     const team = small(GAME_WIDTH / 2, sum.y + sum.height + 8, `TEAM BONUS: ${this.perkLine(def)}`, UI.gold).setOrigin(0.5, 0);
     const flowTop = team.y + team.height + 12;
-    let y = flowTop, dry = false, gap = C.gap; // dry = a measuring pass: nothing is drawn, its texts are removed again
-    const bx = X + 12, bw = W - 24;
-    const box = (top, h) => !dry && g.fillStyle(0x000000, 1).fillRect(bx - 2, top - 2, bw + 4, h + 4).fillStyle(C.edge, 1).fillRect(bx, top, bw, h).fillStyle(C.fill, 1).fillRect(bx + 2, top + 2, bw - 4, h - 4);
+    let y = flowTop;
+    const bx = X + 12, bw = W - 24, parts = []; // parts: each box as laid out ({ n0, n1 = its texts in card.list, top, h, frame })
+    const box = (top, h) => g.fillStyle(0x000000, 1).fillRect(bx - 2, top - 2, bw + 4, h + 4).fillStyle(C.edge, 1).fillRect(bx, top, bw, h).fillStyle(C.fill, 1).fillRect(bx + 2, top + 2, bw - 4, h - 4);
     const section = (iconId, tag, tagColor, name, body) => {
-      const top = y, P = C.pad;
+      const top = y, P = C.pad, n0 = card.list.length;
       const key = skillIconKey(this, iconId);
       const nm = text(bx + P + 44, top + P - 1, name, 16, UI.text, true, bw - 2 * P - 44);
       const tg = small(bx + P + 44, nm.y + nm.height + 4, tag, tagColor);
       const ds = prose(bx + P, Math.max(tg.y + tg.height, top + P + 36) + 8, body, C.body, bw - 2 * P);
       const h = ds.y + ds.height + P - top;
-      box(top, h); // drawn once its height is known (the card graphics sits under every text, so it stays behind)
-      if (!dry) drawWindow(g, bx + P, top + P, 36, 36, { line: tagColor === UI.gold ? 0xffd84a : UI.line });
       if (key) put(this.add.image(bx + P + 18, top + P + 18, key).setScale(2));
-      y = top + h + gap;
+      parts.push({ n0, n1: card.list.length, top, h, frame: tagColor === UI.gold ? 0xffd84a : UI.line });
+      y = top + h + C.gap;
     };
     const atk = skillDefs[def.skills.attack];
     const sup = skillDefs[def.skills.support];
     // The button at the bottom; the tip (one) in its own box above it, only when it fits.
     const BTN = 76, by = Y + H - 16 - BTN; // the card's main button: like the reward screen's confirm (user 2026-12-06; was 48)
-    // BREATHING ROOM (user, session 70: 'not compact on one spot'): the boxes are laid out once to measure them, then
-    // again with the free room above the button shared out between them (C.spreadMax at most per gap).
-    const flow = (extra) => {
-      const n0 = card.list.length;
-      y = flowTop + extra; gap = C.gap + extra;
-      section(`passive_${def.id}`, 'PASSIVE', UI.gold, def.passive.name, def.passive.description);
-      section(def.skills.attack, `ATTACK - ${atk.cooldownMs / 1000}s`, UI.red, atk.name, atk.description);
-      section(def.skills.support, `SUPPORT - ${sup.cooldownMs / 1000}s`, UI.green, sup.name, sup.description);
-      let end = y - gap;
-      if (def.tips && def.tips.length) {
-        const P = C.pad, tip = prose(bx + P, y + P, `TIP: ${def.tips[0]}`, C.tip, bw - 2 * P);
-        const h = tip.height + 2 * P;
-        if (y + h > by - 30) tip.destroy();
-        else { box(y, h); end = y + h; }
-      }
-      if (dry) card.list.slice(n0).forEach((o) => o.destroy());
-      return end;
-    };
-    dry = true;
-    const free = by - 30 - flow(0);
-    dry = false;
-    flow(Math.max(0, Math.min(C.spreadMax, Math.floor(free / 5))));
+    // BREATHING ROOM (user, session 70: 'not compact on one spot'): the boxes are laid out once, then moved down to share
+    // the free room above the button (C.spreadMax at most per gap: box k moves (k + 1) gaps) and only then drawn
+    // (session 77: they were built twice, once to measure, which made the card's opening frame long on a phone).
+    section(`passive_${def.id}`, 'PASSIVE', UI.gold, def.passive.name, def.passive.description);
+    section(def.skills.attack, `ATTACK - ${atk.cooldownMs / 1000}s`, UI.red, atk.name, atk.description);
+    section(def.skills.support, `SUPPORT - ${sup.cooldownMs / 1000}s`, UI.green, sup.name, sup.description);
+    let end = y - C.gap;
+    if (def.tips && def.tips.length) {
+      const P = C.pad, n0 = card.list.length, tip = prose(bx + P, y + P, `TIP: ${def.tips[0]}`, C.tip, bw - 2 * P);
+      const h = tip.height + 2 * P;
+      if (y + h > by - 30) tip.destroy();
+      else { parts.push({ n0, n1: card.list.length, top: y, h, frame: null }); end = y + h; }
+    }
+    const extra = Math.max(0, Math.min(C.spreadMax, Math.floor((by - 30 - end) / 5)));
+    parts.forEach((p, k) => {
+      const dy = extra * (k + 1), P = C.pad;
+      card.list.slice(p.n0, p.n1).forEach((o) => o.setY(o.y + dy));
+      box(p.top + dy, p.h); // the card graphics sits under every text, so the boxes stay behind
+      if (p.frame !== null) drawWindow(g, bx + P, p.top + dy + P, 36, 36, { line: p.frame });
+    });
     let label;
     let action = null;
     if (!open) {

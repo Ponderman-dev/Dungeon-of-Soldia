@@ -48,7 +48,9 @@ const CARD_GAP = 24; // room between two reward cards (user, session 70: 'more b
 const CARD_PAD = 20; // room inside a reward card, above and below its icon / text (was 14)
 // When the cards do not fit the screen at that spacing (4 cards: 3 items + the Shared Potion), the pick step tries
 // these tighter ones in turn (user, session 70: 'with shared potion it is too much to the bottom').
-const CARD_FITS = [{ gap: CARD_GAP, pad: CARD_PAD }, { gap: 16, pad: 16 }, { gap: 10, pad: 12 }, { gap: 6, pad: 8 }];
+// The last one (session 77, user: 4 wordy cards still ran off the screen): a 2x icon without the kind word under it, so
+// the text runs wider (fewer lines) and a short card is no taller than its icon.
+const CARD_FITS = [{ gap: CARD_GAP, pad: CARD_PAD }, { gap: 16, pad: 16 }, { gap: 10, pad: 12 }, { gap: 6, pad: 8 }, { gap: 6, pad: 8, small: true }];
 const STAT_LABEL = { attack: 'ATK', health: 'HP', defense: 'DEF', resist: 'RES', evasion: 'EVA', crit: 'CRIT', attackEfficiency: 'SPD' };
 const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
 
@@ -203,7 +205,7 @@ export default class RewardScene extends Phaser.Scene {
   // its text needs (its texts are made ONCE and measured, session 50: making them twice stuttered the sheet).
   // compact = the small card on 'Who gets it?': a smaller icon and only the description.
   drawCard(item, x, y, h = null, highlighted = false, compact = false) {
-    const CARD_PAD = this.cardPad ?? CARD_FITS[0].pad;
+    const CARD_PAD = this.cardPad ?? CARD_FITS[0].pad, small = !compact && this.cardSmall; // small: the last fit (CARD_FITS)
     const card = this.add.container(x, y);
     this.track(card);
     const g = this.add.graphics();
@@ -213,19 +215,19 @@ export default class RewardScene extends Phaser.Scene {
     // The name: 16px, or two 16px lines when it is long (never an in-between size: they blur); the band grows with it.
     const name = this.add.text(16, 9, item.name, { fontFamily: FONT, fontSize: '16px', color: UI.text, lineSpacing: 6, wordWrap: { width: CARD_W - 16 - 14 - rare.width - 10, useAdvancedWrap: true } });
     const band = Math.max(BAND_H, Math.ceil(name.height) + 16);
-    const scale = compact ? 2 : 3, icon = FRAMED_SIZE * scale, tx = compact ? 16 + icon + 14 : TEXT_X, top = band + (compact ? 12 : CARD_PAD);
+    const scale = compact || small ? 2 : 3, icon = FRAMED_SIZE * scale, tx = compact ? 16 + icon + 14 : small ? ICON_PAD + icon + 12 : TEXT_X, top = band + (compact ? 12 : CARD_PAD);
     const wrap = { width: CARD_W - tx - 14, useAdvancedWrap: true };
     const desc = this.add.text(tx, top, item.description, { fontFamily: FONT, fontSize: `${DESC_PX}px`, color: MUTE, lineSpacing: DESC_LINE_GAP, wordWrap: wrap });
     const per = item.perStack && !compact ? this.add.text(tx, desc.y + desc.height + BLOCK_GAP, `Per stack: ${item.perStack}`, this.perStackStyle()) : null;
     const textH = desc.height + (per ? BLOCK_GAP + per.height : 0);
-    const need = band + Math.max(compact ? icon + 24 : icon + CARD_PAD + 32, (compact ? 12 : CARD_PAD) + textH + (compact ? 12 : CARD_PAD));
+    const need = band + Math.max(compact ? icon + 24 : small ? icon + 2 * CARD_PAD : icon + CARD_PAD + 32, (compact ? 12 : CARD_PAD) + textH + (compact ? 12 : CARD_PAD));
     if (h == null) h = need;
     const paint = (lit) => drawBandCard(g.clear(), 0, 0, CARD_W, h, R, band, { lit }); // the card's line + band = its rarity (the tapped card lights up)
     paint(highlighted);
     if (item.rarity === 'legendary') rarityShine(this, card, CARD_W, h, R);
     const ix = (compact ? 16 : ICON_PAD) + icon / 2;
     card.add(this.add.image(ix, compact ? band + (h - band) / 2 : band + CARD_PAD + icon / 2, itemIconKey(this, item.id, item.rarity)).setScale(scale));
-    if (!compact) card.add(this.add.text(ix, band + CARD_PAD + icon + 14, itemTypes[item.type].label.toUpperCase(), { fontFamily: FONT, fontSize: '8px', color: SOFT }).setOrigin(0.5));
+    if (!compact && !small) card.add(this.add.text(ix, band + CARD_PAD + icon + 14, itemTypes[item.type].label.toUpperCase(), { fontFamily: FONT, fontSize: '8px', color: SOFT }).setOrigin(0.5));
     card.add([name, rare, desc]);
     if (per) card.add(per);
     card.paint = paint;
@@ -245,6 +247,7 @@ export default class RewardScene extends Phaser.Scene {
     for (const fit of CARD_FITS) {
       if (cards) for (const c of cards) { this.stepObjects.splice(this.stepObjects.indexOf(c), 1); c.destroy(); }
       this.cardPad = fit.pad;
+      this.cardSmall = !!fit.small;
       CARD_GAP = fit.gap;
       cards = this.payload.choices.map((item) => this.drawCard(item, PAD, 0)); // each as tall as it needs
       heights = cards.map((c) => c.h);
@@ -252,6 +255,7 @@ export default class RewardScene extends Phaser.Scene {
       if (total <= room) break;
     }
     this.cardPad = null;
+    this.cardSmall = false;
     const top = this.fitSheet(total + 16) + HEAD - 8;
     this.text(GAME_WIDTH / 2, top, 'CHOOSE A REWARD', 28, UI.text, true).setOrigin(0.5, 0);
 

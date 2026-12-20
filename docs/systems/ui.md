@@ -123,9 +123,9 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
 - **THUMB ROOM AT THE FOOT (session 77, user: BEGIN DESCENT 'too low, awkward to press'):** keep a main button's bottom
   edge about 50px or more above the screen foot (844). Lifted: squad box (`DOCK.bottom` 794, BEGIN 60 tall), hero card
   (`SQUAD_VIEW.card.footGap` 40, `btnH` 60), camp box (camp.json frame 580-798, plates 96 tall), game over
-  (gameOver.json `bottom.margin` 56, h 56), reward sheet (`SHEET_MAX_BOTTOM` 844-36, `BTN_H` 60). OPEN (older than this):
-  a 4-card reward with 3 very wordy items (e.g. Grave Frost + Spiked Aegis + Frostfire Core + potion) still runs off the
-  screen at the tightest card spacing.
+  (gameOver.json `bottom.margin` 56, h 56), reward sheet (`SHEET_MAX_BOTTOM` 844-36, `BTN_H` 60). A 4-card reward with 3 very wordy
+  items (Grave Frost + Spiked Aegis + Frostfire Core + potion) ran off the screen: RewardScene `CARD_FITS` got a last
+  'small' fit (2x icon, no kind word, wider text): it ends at 797.
 - **HERO CARD OPENING (session 77, user: fps drop when a hero's card pops up on the squad screen):** the card built
   its 4 skill boxes TWICE (a hidden measuring pass, thrown away) and set letter spacing / centring AFTER making each long
   text (= a second draw + read-back each). Now one pass (boxes laid out, then moved down to share the free room, then

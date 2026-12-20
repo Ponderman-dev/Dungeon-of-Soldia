@@ -442,3 +442,9 @@ line colours replace the dark outline. Still no lip under a button. Samples: `do
   (headScale 3, fit the 56px box) and still (`freeze()`).
 - **Camp + squad top bars lower:** `camp.json` ui.header and SquadScene `TOP`: h 90 (was 70), everything in them 18px lower (room above on phones;
   the TEST tab no longer covers the name).
+- **COLOURED WORDS IN ITEM TEXT (session 77, user: 'chill blue, heals green, colour coded on what they do, damage coloured too'):**
+  `src/data/textColors.json` = a colour per kind (ice, fire, electric, dark, poison, bleed, heal, shield, control, damage)
+  + word rules (regex, tried in order; '400% Fire' takes the element's colour); `systems/textColors.js` `colorRuns()`
+  splits a line; uiKit `colorStyle(str, style)` gives a SMALL text a `charColors` list: the text is still ONE picture
+  (small text is drawn letter by letter, each letter takes its colour; the pixel snap keeps the colours). Used on the
+  reward cards (RewardScene drawCard: description + per stack). The item review page colours with the same rules.

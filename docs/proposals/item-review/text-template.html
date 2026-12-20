@@ -36,7 +36,7 @@ main { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,520p
 @media (max-width:560px) { .cols { grid-template-columns:minmax(0,1fr); } }
 .tip { background:#0e0b16; border:1px solid var(--line); border-radius:4px; padding:10px 12px; font:13px/1.55 var(--mono); }
 .tip h3 { margin:0 0 6px; font:600 11px var(--body); letter-spacing:.06em; color:var(--muted); }
-.tip .ln { color:var(--stat); padding-left:1em; text-indent:-1em; } .tip .ps { color:var(--accent); margin-top:6px; } .tip .len { color:var(--muted); font:11px var(--body); margin-top:6px; }
+.tip .ln { color:#dcd6e8; padding-left:1em; text-indent:-1em; } .tip .ps { color:var(--accent); margin-top:6px; } .tip .len { color:var(--muted); font:11px var(--body); margin-top:6px; }
 .tip.old .ln { color:#cfc6dd; }
 textarea { width:100%; font:14px/1.5 var(--mono); background:#0e0b16; color:var(--fg); border:1px solid var(--note); border-radius:4px; padding:8px; resize:vertical; }
 label.l { font:600 11px var(--body); color:var(--muted); letter-spacing:.05em; }
@@ -53,7 +53,7 @@ button:focus-visible, .chip:focus-visible, textarea:focus-visible, input:focus-v
 <div class="wrap">
   <header>
     <h1>Item tooltips: new style</h1>
-    <p class="lede">Every item's text, rewritten one effect per line like Diablo or Last Epoch ("25% chance to Chill on hit", "+25% Ice Damage"). Same numbers and effects as now. For each item pick <b>Use new</b> or <b>Keep old</b>, or <b>Edit</b> to change the new text yourself. Add a note if you want me to change something. Everything saves by itself; the game is only changed after you tell me to apply the picks.</p>
+    <p class="lede"><b>Colours:</b> <span style="color:#7cc8ff">Ice / Chill / Freeze</span>, <span style="color:#ff9a4a">Fire / Burn</span>, <span style="color:#ffe25a">Electric / Shock</span>, <span style="color:#c39bff">Dark / Curse</span>, <span style="color:#a6e85c">Poison</span>, <span style="color:#ff6b6b">Bleed</span>, <span style="color:#5fe08a">Heals</span>, <span style="color:#bfe9ff">Shields / Block</span>, <span style="color:#ff9ed2">Stun / Fear / Taunt</span>, <span style="color:#ffffff">damage</span>. A damage number takes its element's colour.<br>Every item's text, rewritten one effect per line like Diablo or Last Epoch ("25% chance to Chill on hit", "+25% Ice Damage"). Same numbers and effects as now. For each item pick <b>Use new</b> or <b>Keep old</b>, or <b>Edit</b> to change the new text yourself. Add a note if you want me to change something. Everything saves by itself; the game is only changed after you tell me to apply the picks.</p>
   </header>
   <div class="prog" aria-hidden="true"><i id="progbar"></i></div>
   <div class="bar">
@@ -70,6 +70,7 @@ button:focus-visible, .chip:focus-visible, textarea:focus-visible, input:focus-v
 <script>
 {
 const DATA = /*DATA*/null;
+/*COLORFN*/
 const COL = 'text1';
 const st = {}; // id -> { pick, d, p, note }
 const cards = new Map();
@@ -87,8 +88,10 @@ function icon(it) {
 function tip(title, d, p, old) {
   const t = mk('div', 'tip' + (old ? ' old' : ''));
   t.append(mk('h3', '', title));
-  for (const line of String(d).split('\n')) t.append(mk('div', 'ln', line));
-  if (p) t.append(mk('div', 'ps', 'Per stack: ' + p));
+  // NEW text: the coloured words, as the game will show them (OLD stays plain).
+  const paint = (el, line) => { if (old) { el.textContent = line; return el; } for (const r of colorRuns(line, DATA.colors)) { const sp = mk('span', '', r.text); if (r.kind) sp.style.color = DATA.colors.colors[r.kind]; el.append(sp); } return el; };
+  for (const line of String(d).split('\n')) t.append(paint(mk('div', 'ln'), line));
+  if (p) { const ps = mk('div', 'ps'); ps.append('Per stack: '); paint(ps, p); t.append(ps); }
   t.append(mk('div', 'len', `${(d + p).length} letters`));
   return t;
 }

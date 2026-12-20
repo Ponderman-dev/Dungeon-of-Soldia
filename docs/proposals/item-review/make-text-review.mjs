@@ -38,6 +38,9 @@ const list = Object.entries(items)
   .sort((a, b) => ORDER.indexOf(a.rarity) - ORDER.indexOf(b.rarity) || a.name.localeCompare(b.name));
 const rar = Object.fromEntries(ORDER.map((r) => [r, { label: rarities[r].label, color: '#' + Number(rarities[r].color).toString(16).padStart(6, '0') }]));
 const template = fs.readFileSync(new URL('./text-template.html', import.meta.url), 'utf8');
-const data = JSON.stringify({ items: list, rarities: rar }).replaceAll('</', '<\\/');
-fs.writeFileSync(process.argv[2] || 'item-text-review.html', template.replace('/*DATA*/null', () => data));
+// The coloured words (session 77): the game's own rules (src/data/textColors.json + src/systems/textColors.js).
+const colors = read('textColors.json');
+const colorFn = fs.readFileSync(new URL('../../../src/systems/textColors.js', import.meta.url), 'utf8').replace('export function', 'function');
+const data = JSON.stringify({ items: list, rarities: rar, colors }).replaceAll('</', '<\\/');
+fs.writeFileSync(process.argv[2] || 'item-text-review.html', template.replace('/*DATA*/null', () => data).replace('/*COLORFN*/', () => colorFn.replaceAll('</', '<\\/')));
 console.log(`wrote ${process.argv[2]}: ${list.length} items`);

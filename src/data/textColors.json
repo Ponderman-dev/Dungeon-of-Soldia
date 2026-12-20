@@ -1,0 +1,39 @@
+{
+  "_about": "Coloured words in item tooltips (session 77, user: 'chill text blue, burn ..., heals green: colour coded on what their function is, and if it applies damage it's also coloured'). colors = the colour of each kind; rules = [regex source, kind], tried in order on each line, case-insensitive, whole words; an earlier rule wins where two overlap. A damage amount next to its element ('400% Fire', '300% Ice damage') takes the element's colour; plain damage ('+40% damage', 'for 120%') is 'damage'.",
+  "colors": {
+    "ice": "#7cc8ff",
+    "fire": "#ff9a4a",
+    "electric": "#ffe25a",
+    "dark": "#c39bff",
+    "poison": "#a6e85c",
+    "bleed": "#ff6b6b",
+    "heal": "#5fe08a",
+    "shield": "#bfe9ff",
+    "control": "#ff9ed2",
+    "damage": "#ffffff"
+  },
+  "rules": [
+    ["Black Hole|Black Lightning", "dark"],
+    ["[+-]?\\d+(\\.\\d+)?% (Fire and Ice|Fire \\+ Ice)( Damage| damage)?", "fire"],
+    ["[+-]?\\d+(\\.\\d+)?%( of damage)?( as)? Ice( Damage| damage)?", "ice"],
+    ["[+-]?\\d+(\\.\\d+)?%( of damage)?( as)? Fire( Damage| damage)?", "fire"],
+    ["[+-]?\\d+(\\.\\d+)?%( of damage)?( as)? Electric( Damage| damage)?", "electric"],
+    ["[+-]?\\d+(\\.\\d+)?%( of damage)?( as)? Dark( Damage| damage)?", "dark"],
+    ["[+-]?\\d+(\\.\\d+)?% Burn( Damage| damage)?", "fire"],
+    ["[+-]?\\d+(\\.\\d+)?% Poison( Damage| damage)?", "poison"],
+    ["[+-]?\\d+(\\.\\d+)?% Bleed( Damage| damage)?", "bleed"],
+    ["[+-]?\\d+(\\.\\d+)?% (Shatter|Spikes|Curse Damage)", "ice"],
+    ["\\d+(\\.\\d+)?% (Lightning( Strike| Damage)?|Spark)|Lightning: \\d+%|[+-]?\\d+(\\.\\d+)?% (Bolt|Lightning) Damage", "electric"],
+    ["[+-]?\\d+(\\.\\d+)?% (Chain Damage)", "dark"],
+    ["Chill(s|ed)?|Freezes?|Frozen|Shatter|Cold Patch|Ice Spikes|Ice Bomb|Ice Spirit Knight|Ice", "ice"],
+    ["Burn(s|ing)?|Fire Bomb|Fire Imp|Fire Shield|Fire", "fire"],
+    ["Shock( Bomb| bolts)?|Lightning|Spark|Thunderbolt|Electric", "electric"],
+    ["Black Hole|Black Lightning|Weaken|Curse|Haunt(ed|s)?|Dark Bomb|Dark Spirit|Shadow|Dark", "dark"],
+    ["Poison(ed|s)?( Bomb| stacks)?", "poison"],
+    ["Bleed(s|ing)?", "bleed"],
+    ["Lifesteal|Regen( \\d+(\\.\\d+)?% Max HP( per second)?)?|heal(s|ing)?( \\d+(\\.\\d+)?%( Max HP)?)?|[+-]?\\d+(\\.\\d+)?% (Heal|healed|Floor Heal|Regen|Lifesteal)|Heal|\\d+(\\.\\d+)?% HP per sec(ond)?|revives", "heal"],
+    ["Shield(ed|s)?( of \\d+% Max HP)?|blocks?( \\d+% of hits)?|[+-]?\\d+(\\.\\d+)?% Block( Chance)?|Block( Chance)?|Invulnerable|[+-]?\\d+(\\.\\d+)?% Shields?", "shield"],
+    ["Stun|Fear(ed)?|Taunt(s|ing|ed)?|Silence|Armor Break", "control"],
+    ["\\+?\\d+(\\.\\d+)?%( damage| Damage)|\\+?\\d+(\\.\\d+)?% (Burst|Explosion|Balls?|Strike|Echo|Reflect|melee reflect|Skill Damage|Bomb Damage|Tornado Damage|Cleave Damage|DoT Damage|Element Dmg)|\\+?\\d+(\\.\\d+)?%(?= to | vs | per hit| above | below )|for \\d+%|\\d+% \\+ \\d+% Max HP|\\d+%(?= \\(| explosion|, Stun)|\\d+% to all|3 hits of \\d+%|\\d+%(?= to the)|\\d+% \\+ status|\\d+% of their attack", "damage"]
+  ]
+}

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
-import { drawWindow, drawRarityFrame, drawBandCard, drawBox, hexNum, rarityShine, tintFrame } from '../entities/uiKit.js';
+import { drawWindow, drawRarityFrame, drawBandCard, drawBox, hexNum, rarityShine, tintFrame, colorStyle } from '../entities/uiKit.js';
 import Character, { headPortrait } from '../entities/Character.js';
 import itemTypes from '../data/itemTypes.json';
 import rarities from '../data/rarities.json';
@@ -217,8 +217,10 @@ export default class RewardScene extends Phaser.Scene {
     const band = Math.max(BAND_H, Math.ceil(name.height) + 16);
     const scale = compact || small ? 2 : 3, icon = FRAMED_SIZE * scale, tx = compact ? 16 + icon + 14 : small ? ICON_PAD + icon + 12 : TEXT_X, top = band + (compact ? 12 : CARD_PAD);
     const wrap = { width: CARD_W - tx - 14, useAdvancedWrap: true };
-    const desc = this.add.text(tx, top, item.description, { fontFamily: FONT, fontSize: `${DESC_PX}px`, color: MUTE, lineSpacing: DESC_LINE_GAP, wordWrap: wrap });
-    const per = item.perStack && !compact ? this.add.text(tx, desc.y + desc.height + BLOCK_GAP, `Per stack: ${item.perStack}`, this.perStackStyle()) : null;
+    // Coloured words (session 77: Chill blue, Burn orange, heals green...: uiKit colorStyle, data/textColors.json).
+    const desc = this.add.text(tx, top, item.description, colorStyle(item.description, { fontFamily: FONT, fontSize: `${DESC_PX}px`, color: MUTE, lineSpacing: DESC_LINE_GAP, wordWrap: wrap }));
+    const perStr = `Per stack: ${item.perStack}`;
+    const per = item.perStack && !compact ? this.add.text(tx, desc.y + desc.height + BLOCK_GAP, perStr, colorStyle(perStr, this.perStackStyle())) : null;
     const textH = desc.height + (per ? BLOCK_GAP + per.height : 0);
     const need = band + Math.max(compact ? icon + 24 : small ? icon + 2 * CARD_PAD : icon + CARD_PAD + 32, (compact ? 12 : CARD_PAD) + textH + (compact ? 12 : CARD_PAD));
     if (h == null) h = need;

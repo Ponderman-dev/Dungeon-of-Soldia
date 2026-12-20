@@ -429,7 +429,7 @@ export default class SquadScene extends Phaser.Scene {
     // A LOCKED hero's card shows nothing of its kit (user, session 47): a smaller card, centred, with only its grey
     // shape, '? ? ?', how to unlock it and a progress bar (SQUAD_VIEW.lockedCard).
     const LC = this.L.lockedCard;
-    const H = open ? GAME_HEIGHT - 40 - 16 : LC.h;
+    const H = open ? GAME_HEIGHT - 40 - this.L.card.footGap : LC.h;
     const Y = open ? 40 : Math.round((GAME_HEIGHT - LC.h) / 2);
     add(this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x05030a, 0.8)).setInteractive(); // blocks taps behind
     const card = this.add.container(0, 0).setDepth(DEPTH.panel);
@@ -478,7 +478,7 @@ export default class SquadScene extends Phaser.Scene {
     const atk = skillDefs[def.skills.attack];
     const sup = skillDefs[def.skills.support];
     // The button at the bottom; the tip (one) in its own box above it, only when it fits.
-    const BTN = 76, by = Y + H - 16 - BTN; // the card's main button: like the reward screen's confirm (user 2026-12-06; was 48)
+    const BTN = this.L.card.btnH, by = Y + H - 16 - BTN; // the card's main button (user 2026-12-06: was 48; session 77: 76 -> 60, higher)
     // BREATHING ROOM (user, session 70: 'not compact on one spot'): the boxes are laid out once, then moved down to share
     // the free room above the button (C.spreadMax at most per gap: box k moves (k + 1) gaps) and only then drawn
     // (session 77: they were built twice, once to measure, which made the card's opening frame long on a phone).

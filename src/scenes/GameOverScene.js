@@ -174,7 +174,9 @@ export default class GameOverScene extends Phaser.Scene {
     const fell = this.text(page, tx, y + P.fellY, `Fell on floor ${h.fellFloor}`, 'small', UI.dim);
     if (h.killer) {
       const by = this.text(page, fell.x + fell.width, y + P.fellY, ' to ', 'small', UI.dim);
-      this.text(page, by.x + by.width, y + P.fellY, h.killer.name.replace(/^The /, '').toUpperCase(), 'small', UI.red);
+      // The killer's name; too long for the card (user: 'GRUKK THE WAR DRUM' ran off it) = the short name ('GRUKK').
+      const k = this.text(page, by.x + by.width, y + P.fellY, h.killer.name.replace(/^The /, '').toUpperCase(), 'small', UI.red);
+      if (k.x + k.width > x + W - pad) k.setText(shortName(h.killer.name).toUpperCase());
     }
     // DAMAGE / HEALING / KILLS / TAKEN in 4 columns across the card (DAMAGE and HEALING get the wider ones).
     [['DAMAGE', h.damage], ['HEALING', h.healing], ['KILLS', h.kills], ['TAKEN', h.taken]].forEach(([label, v], k) => {

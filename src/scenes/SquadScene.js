@@ -48,8 +48,8 @@ const TOP = { h: 90, back: { x: 12, y: 30, s: 46 }, sound: { x: 332, y: 30, w: 4
 // Session 70 round 3 (user: 'these empty awkward spaces'): the box sits on the screen's foot (bottom), as tall as its
 // contents; the squad and their names stand nameGap above it (squadLayout), so no empty floor between them either.
 // Inside the box, from its top: hint at hintDy, RANDOM at randomDy, the tiles at tilesDy.
-const DOCK = { x: 10, w: 370, bottom: 834, hint: { x: 28, dy: 22 }, random: { x: 292, dy: 8, w: 76, h: 28 }, tilesDy: 42, moreH: 22, beginGap: 20, toolGap: 22, footPad: 16, nameGap: 26 };
-const BEGIN = { h: 72, w: 334 };
+const DOCK = { x: 10, w: 370, bottom: 794, hint: { x: 28, dy: 22 }, random: { x: 292, dy: 8, w: 76, h: 28 }, tilesDy: 42, moreH: 22, beginGap: 20, toolGap: 22, footPad: 16, nameGap: 26 };
+const BEGIN = { h: 60, w: 334 }; // session 77 (user: 'too low, awkward to press'): box lifted 40px off the foot, button 72 -> 60
 // Where the squad stands, how big, the names and the hero grid: squad/squadGrid.js (SQUAD_VIEW).
 const WALK = combatRules.movement.walkSpeedPxPerSec * 1.6; // a bit quicker than in fights
 const T = combatRules.transition;

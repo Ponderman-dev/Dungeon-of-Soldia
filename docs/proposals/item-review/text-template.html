@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soldia Item Review</title>
+<meta name="claude:search" content="A review sheet for the item tooltips of a pixel-art dungeon auto-battler. Each item shows its icon, the text it has now and a shorter proposed text written one effect per line like an action RPG tooltip; the reviewer picks the new or old text, edits it, or leaves a note. Dark dungeon look with pixel lettering.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* One deliberate dark look (the game's own palette), so no light theme. */
+:root { --bg:#120e1c; --panel:#1c1629; --panel2:#231b34; --line:#2e2542; --fg:#ece5f7; --muted:#a79cbd;
+  --accent:#f2b544; --stat:#8fb8ff; --ok:#7fe0a0; --warn:#ff8a6a; --note:#c9a8ff;
+  --display:"Silkscreen","Courier New",monospace; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace; color-scheme:dark; }
+* { box-sizing:border-box; min-width:0; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 var(--body); overflow-x:clip; }
+.wrap { max-width:1180px; margin:0 auto; padding:28px 16px 64px; display:flex; flex-direction:column; gap:20px; }
+h1 { font-family:var(--display); font-size:clamp(26px,5vw,38px); line-height:1.05; margin:0; }
+.lede { color:var(--muted); max-width:66ch; margin:6px 0 0; }
+.bar { position:sticky; top:0; z-index:5; background:var(--bg); padding:10px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; border-bottom:1px solid var(--line); }
+.chip { font:600 13px var(--body); color:var(--fg); background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:9px 14px; min-height:40px; cursor:pointer; }
+.chip[aria-pressed=true] { background:var(--accent); color:#1a1206; border-color:var(--accent); }
+.chip .n { opacity:.75; margin-left:4px; }
+input[type=search] { flex:1 1 180px; font:16px var(--body); background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:999px; padding:9px 14px; min-height:40px; }
+#status { font-size:13px; color:var(--muted); margin-left:auto; } #status.bad { color:var(--warn); }
+.prog { height:10px; background:var(--panel); border-radius:5px; overflow:hidden; } .prog i { display:block; height:100%; background:var(--ok); width:0; transition:width .3s; }
+main { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr)); gap:14px; }
+.card { background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--r); border-radius:6px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+.card.done-new { box-shadow:inset 0 0 0 1px #2f5d43; } .card.done-old { box-shadow:inset 0 0 0 1px #5d4a2f; }
+.head { display:flex; gap:12px; align-items:center; }
+.head canvas { width:48px; height:48px; image-rendering:pixelated; flex:none; }
+.head b { font-family:var(--display); font-size:18px; display:block; line-height:1.1; }
+.head small { color:var(--r); font:600 11px var(--body); letter-spacing:.04em; }
+.pick { margin-left:auto; font:600 12px var(--body); color:var(--muted); text-align:right; } .pick.new { color:var(--ok); } .pick.old { color:var(--accent); } .pick.edit { color:var(--note); }
+.cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+@media (max-width:560px) { .cols { grid-template-columns:minmax(0,1fr); } }
+.tip { background:#0e0b16; border:1px solid var(--line); border-radius:4px; padding:10px 12px; font:13px/1.55 var(--mono); }
+.tip h3 { margin:0 0 6px; font:600 11px var(--body); letter-spacing:.06em; color:var(--muted); }
+.tip .ln { color:var(--stat); padding-left:1em; text-indent:-1em; } .tip .ps { color:var(--accent); margin-top:6px; } .tip .len { color:var(--muted); font:11px var(--body); margin-top:6px; }
+.tip.old .ln { color:#cfc6dd; }
+textarea { width:100%; font:14px/1.5 var(--mono); background:#0e0b16; color:var(--fg); border:1px solid var(--note); border-radius:4px; padding:8px; resize:vertical; }
+label.l { font:600 11px var(--body); color:var(--muted); letter-spacing:.05em; }
+.btns { display:flex; flex-wrap:wrap; gap:8px; }
+.btns button { font:600 14px var(--body); min-height:44px; padding:0 16px; border-radius:4px; border:1px solid var(--line); background:var(--panel2); color:var(--fg); cursor:pointer; }
+.btns button.on { outline:2px solid var(--fg); }
+.btns .bn { background:#1f4a33; border-color:#2f7a52; } .btns .bo { background:#4a3a1f; border-color:#7a5f2f; }
+button:focus-visible, .chip:focus-visible, textarea:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.saved { font-size:12px; color:var(--muted); } .saved.ok { color:var(--ok); } .saved.bad { color:var(--warn); }
+.empty { color:var(--muted); grid-column:1/-1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Item tooltips: new style</h1>
+    <p class="lede">Every item's text, rewritten one effect per line like Diablo or Last Epoch ("25% chance to Chill on hit", "+25% Ice Damage"). Same numbers and effects as now. For each item pick <b>Use new</b> or <b>Keep old</b>, or <b>Edit</b> to change the new text yourself. Add a note if you want me to change something. Everything saves by itself; the game is only changed after you tell me to apply the picks.</p>
+  </header>
+  <div class="prog" aria-hidden="true"><i id="progbar"></i></div>
+  <div class="bar">
+    <button class="chip" data-f="todo" aria-pressed="true">To review <span class="n"></span></button>
+    <button class="chip" data-f="all" aria-pressed="false">All <span class="n"></span></button>
+    <button class="chip" data-f="new" aria-pressed="false">Use new <span class="n"></span></button>
+    <button class="chip" data-f="old" aria-pressed="false">Keep old <span class="n"></span></button>
+    <button class="chip" data-f="edit" aria-pressed="false">Edited <span class="n"></span></button>
+    <input type="search" id="q" placeholder="Search items" aria-label="Search items">
+    <span id="status">Connecting…</span>
+  </div>
+  <main id="list"></main>
+</div>
+<script>
+{
+const DATA = /*DATA*/null;
+const COL = 'text1';
+const st = {}; // id -> { pick, d, p, note }
+const cards = new Map();
+let db = null, filter = 'todo', q = '';
+const $ = (s, el = document) => el.querySelector(s);
+const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const local = (id, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('soldia-text1-' + id) || 'null'); localStorage.setItem('soldia-text1-' + id, JSON.stringify(v)); } catch (e) { return null; } };
+
+function icon(it) {
+  const c = document.createElement('canvas'), r = it.icon.r; c.width = r[0].length; c.height = r.length;
+  const g = c.getContext('2d');
+  r.forEach((row, y) => { for (let x = 0; x < row.length; x++) { const ch = row[x]; if (ch === '.') continue; g.fillStyle = it.icon.p['abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.indexOf(ch)]; g.fillRect(x, y, 1, 1); } });
+  return c;
+}
+function tip(title, d, p, old) {
+  const t = mk('div', 'tip' + (old ? ' old' : ''));
+  t.append(mk('h3', '', title));
+  for (const line of String(d).split('\n')) t.append(mk('div', 'ln', line));
+  if (p) t.append(mk('div', 'ps', 'Per stack: ' + p));
+  t.append(mk('div', 'len', `${(d + p).length} letters`));
+  return t;
+}
+function card(it) {
+  const el = mk('article', 'card'); el.style.setProperty('--r', DATA.rarities[it.rarity].color);
+  const head = mk('div', 'head'); head.append(icon(it));
+  const nm = mk('div'); nm.append(mk('b', '', it.name), mk('small', '', `${DATA.rarities[it.rarity].label.toUpperCase()} · ${it.type}`));
+  const pk = mk('div', 'pick'); head.append(nm, pk);
+  const cols = mk('div', 'cols');
+  const edit = mk('div'); edit.hidden = true;
+  const taD = mk('textarea'); taD.rows = 4; taD.id = 'd-' + it.id; const taP = mk('textarea'); taP.rows = 2; taP.id = 'p-' + it.id;
+  const lD = mk('label', 'l', 'NEW TEXT (one effect per line)'); lD.htmlFor = taD.id; const lP = mk('label', 'l', 'PER STACK'); lP.htmlFor = taP.id;
+  edit.append(lD, taD, lP, taP);
+  const btns = mk('div', 'btns'), bn = mk('button', 'bn', 'Use new'), bo = mk('button', 'bo', 'Keep old'), be = mk('button', '', 'Edit');
+  btns.append(bn, bo, be);
+  const taN = mk('textarea'); taN.rows = 1; taN.id = 'n-' + it.id; taN.placeholder = 'Note (optional)'; taN.setAttribute('aria-label', 'Note for ' + it.name);
+  const saved = mk('div', 'saved');
+  el.append(head, cols, edit, btns, taN, saved);
+  const s = () => st[it.id] || {};
+  const draw = () => {
+    const v = s(), d = v.pick === 'edit' ? v.d : it.nd, p = v.pick === 'edit' ? v.p : it.np;
+    cols.replaceChildren(tip('NOW', it.od, it.op, true), tip(v.pick === 'edit' ? 'NEW (YOUR EDIT)' : 'NEW', d ?? it.nd, p ?? it.np));
+    pk.textContent = v.pick === 'new' ? '✓ Use new' : v.pick === 'old' ? '✓ Keep old' : v.pick === 'edit' ? '✓ Edited' : '';
+    pk.className = 'pick ' + (v.pick || '');
+    el.classList.toggle('done-new', v.pick === 'new' || v.pick === 'edit'); el.classList.toggle('done-old', v.pick === 'old');
+    bn.classList.toggle('on', v.pick === 'new'); bo.classList.toggle('on', v.pick === 'old'); be.classList.toggle('on', v.pick === 'edit');
+    if (document.activeElement !== taN) taN.value = v.note || '';
+  };
+  let timer;
+  const put = (patch, now) => { st[it.id] = { ...s(), ...patch }; local(it.id, st[it.id]); draw(); counts(); clearTimeout(timer); saved.textContent = 'Saving…'; saved.className = 'saved'; timer = setTimeout(() => save(it, saved), now ? 0 : 800); };
+  bn.onclick = () => { edit.hidden = true; put({ pick: 'new' }, true); };
+  bo.onclick = () => { edit.hidden = true; put({ pick: 'old' }, true); };
+  be.onclick = () => { const v = s(); taD.value = v.pick === 'edit' ? v.d : it.nd; taP.value = v.pick === 'edit' ? v.p : it.np; edit.hidden = false; put({ pick: 'edit', d: taD.value, p: taP.value }, true); taD.focus(); };
+  taD.oninput = taP.oninput = () => put({ pick: 'edit', d: taD.value, p: taP.value });
+  taN.oninput = () => put({ note: taN.value });
+  cards.set(it.id, { el, draw, it });
+  draw();
+  return el;
+}
+async function save(it, saved) {
+  if (!db) { saved.textContent = 'Kept in this browser only'; saved.className = 'saved bad'; return; }
+  try { await db.collection(COL).doc(it.id).set({ ...st[it.id], name: it.name, updatedAt: new Date().toISOString() }); saved.textContent = 'Saved'; saved.className = 'saved ok'; }
+  catch (e) { saved.textContent = 'Could not save: ' + (e && e.message ? e.message : 'try again'); saved.className = 'saved bad'; }
+}
+const show = (it, f) => { const p = (st[it.id] || {}).pick; return f === 'all' || (f === 'todo' && !p) || f === p; };
+function counts() {
+  for (const b of document.querySelectorAll('.chip')) $('.n', b).textContent = DATA.items.filter((it) => show(it, b.dataset.f)).length;
+  const done = DATA.items.filter((it) => (st[it.id] || {}).pick).length;
+  $('#progbar').style.width = (100 * done / DATA.items.length) + '%';
+}
+function render() {
+  const main = $('#list'), keep = document.activeElement && main.contains(document.activeElement);
+  if (keep) return; // never pull a card away while it is being typed in
+  main.replaceChildren();
+  const list = DATA.items.filter((it) => show(it, filter) && (!q || it.name.toLowerCase().includes(q)));
+  for (const it of list) main.append(cards.get(it.id).el);
+  if (!list.length) main.append(mk('p', 'empty', filter === 'todo' ? 'All items reviewed. Tell Claude to apply your picks.' : 'Nothing here yet.'));
+}
+for (const it of DATA.items) { const v = local(it.id); if (v) st[it.id] = v; card(it); }
+for (const b of document.querySelectorAll('.chip')) b.onclick = () => { filter = b.dataset.f; for (const c of document.querySelectorAll('.chip')) c.setAttribute('aria-pressed', c === b); render(); };
+$('#q').oninput = (e) => { q = e.target.value.trim().toLowerCase(); render(); };
+counts(); render();
+(async () => {
+  const status = $('#status');
+  try { db = window.claude ? await window.claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) { status.textContent = 'Picks stay in this browser (open it on claude.ai to save them)'; status.classList.add('bad'); return; }
+  status.textContent = 'Picks save automatically';
+  db.collection(COL).onSnapshot((snap) => {
+    for (const d of snap.docs) { const c = cards.get(d.id); if (!c || c.el.contains(document.activeElement)) continue; const v = d.data() || {}; st[d.id] = { pick: v.pick, d: v.d, p: v.p, note: v.note }; local(d.id, st[d.id]); c.draw(); }
+    counts();
+  }, () => { status.textContent = 'Could not load saved picks'; status.classList.add('bad'); });
+})();
+}
+</script>
+</body>
+</html>

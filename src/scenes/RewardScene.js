@@ -24,7 +24,7 @@ const FONT = UI.font;
 const px = (size) => (size >= 16 ? 16 : 8);
 const SHEET_TOP = 44; // the highest the sheet ever goes; it is only as tall as each step needs and sits in the MIDDLE of the screen (screen review)
 const HEAD = 52; // the sheet's top row (FLOOR N CLEARED, the Back pill); a step's content starts this far down
-const SHEET_MAX_BOTTOM = GAME_HEIGHT - 8; // the lowest its bottom edge ever goes
+const SHEET_MAX_BOTTOM = GAME_HEIGHT - 36; // the lowest its bottom edge ever goes (session 77, user: buttons too low; was - 8)
 const PAD = 16;
 const CARD_W = GAME_WIDTH - PAD * 2;
 const ROW_ITEM_LINES = 3; // a hero row on 'Who gets it?' grows for up to this many lines of item icons
@@ -43,7 +43,7 @@ const BLOCK_GAP = 12; // room between the name, the description and the 'Per sta
 const BACK_W = 72; // the '< BACK' box (top left, on the FLOOR N CLEARED row)
 const BACK_H = 32;
 const TITLE_H = 42; // the step title above the cards
-const BTN_H = 72; // the confirm button at the bottom (Give / Enhance): a flat box (user, session 70: bigger; was 52)
+const BTN_H = 60; // the confirm button at the bottom (Give / Enhance): a flat box (user, session 70: bigger; was 52; session 77: 72 -> 60, with the sheet's foot higher)
 const CARD_GAP = 24; // room between two reward cards (user, session 70: 'more breathing space'; was 12)
 const CARD_PAD = 20; // room inside a reward card, above and below its icon / text (was 14)
 // When the cards do not fit the screen at that spacing (4 cards: 3 items + the Shared Potion), the pick step tries

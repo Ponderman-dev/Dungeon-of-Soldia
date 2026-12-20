@@ -124,6 +124,10 @@
         "from": 28
       },
       {
+        "id": "rimeArcher",
+        "from": 30
+      },
+      {
         "id": "cultist",
         "from": 31
       },
@@ -140,8 +144,16 @@
         "from": 38
       },
       {
+        "id": "bogHag",
+        "from": 40
+      },
+      {
         "id": "acolyte",
         "from": 42
+      },
+      {
+        "id": "coilCrawler",
+        "from": 45
       },
       {
         "id": "golem",
@@ -149,20 +161,67 @@
         "max": 1
       },
       {
+        "id": "abyssSpawn",
+        "from": 50
+      },
+      {
         "id": "blinkimp",
         "from": 52
+      },
+      {
+        "id": "wyvernWhelp",
+        "from": 55
       },
       {
         "id": "hound",
         "from": 58
       },
       {
+        "id": "fallenPaladin",
+        "from": 60,
+        "max": 1
+      },
+      {
+        "id": "voidEye",
+        "from": 60
+      },
+      {
         "id": "banshee",
         "from": 65
       },
       {
+        "id": "stormCaller",
+        "from": 65
+      },
+      {
+        "id": "glassWeaver",
+        "from": 70
+      },
+      {
+        "id": "pitFiend",
+        "from": 70,
+        "max": 1
+      },
+      {
         "id": "sentinel",
         "from": 75
+      },
+      {
+        "id": "stormWyvern",
+        "from": 75
+      },
+      {
+        "id": "soulLeech",
+        "from": 80
+      },
+      {
+        "id": "doomHerald",
+        "from": 85
+      },
+      {
+        "id": "frostRevenant",
+        "from": 90,
+        "max": 1
       }
     ],
     "bosses": {

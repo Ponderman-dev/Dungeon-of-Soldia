@@ -11,6 +11,7 @@ import { skillsMethods } from './battle/skills.js';
 import { skillBooksMethods } from './battle/skillBooks.js';
 import { statsMethods } from './battle/stats.js';
 import { SKILL_SLOTS } from './battle/constants.js';
+import { enemyTraitsMethods } from './battle/enemyTraits.js';
 
 export { SKILL_SLOTS }; // every hero's two skill slots, in order (battle/constants.js)
 
@@ -159,6 +160,7 @@ export default class BattleState {
       timer: 0,
     };
     unit.size = this.bodySize(def); // 1 = hero-sized; bosses are 2-3 (movement: push-apart and reach)
+    if (side === 'enemy' && def.hitType) unit.hitType = def.hitType; // moves like its damageType, hits with this type (Fallen Paladin: holy melee)
     if (side === 'enemy') this.initBoss(unit); // boss abilities, plates, heat... (bosses.js)
     unit.timer = this.rng() * this.interval(unit); // so attacks don't all land together
     return unit;
@@ -388,6 +390,7 @@ export default class BattleState {
       for (const spec of [].concat(target.def.onDeath || [])) this.deathBurst(target, spec, events); // a list: a Toxic elite Puffshroom has two
       if (target.elite) this.eliteDeath(target, events); // Explosive bursts, Splitting falls apart (elites.js)
       this.acolyteRaise(target, events); // a Bone Acolyte nearby raises it (bosses.js)
+      this.enemyTraitsOnDeath(target, events); // Abyss Spawn splits, Pit Fiends feed, a Herald's Dooms end (enemyTraits.js)
     }
     else {
       this.removeMinionsOf(target, 'holderDied', events); // minions vanish when their holder dies
@@ -620,6 +623,7 @@ export default class BattleState {
         if (this.rng() * 100 < (spec.chance ?? 100)) this.applyStatus(target, spec, unit, `enemy_${unit.name}`, events);
       }
     }
+    if (unit.side === 'enemy' && unit.def.leech && !hit.dodged) this.leechHeal(unit, hit, events); // Soul Leech heals a hurt friend
     // An empowered beat (Mage Spellweaver, Bard Rhythm): a free extra hit and debuffs on the target.
     for (const f of empower) {
       const c = f.counter;
@@ -990,4 +994,4 @@ export default class BattleState {
 }
 
 // The other rule files (see the note above the class). Bosses and elites go last.
-Object.assign(BattleState.prototype, movementMethods, minionsMethods, itemAttacksMethods, itemReactionsMethods, heroesMethods, statusesMethods, skillsMethods, skillBooksMethods, statsMethods, bossMethods, eliteMethods);
+Object.assign(BattleState.prototype, movementMethods, minionsMethods, itemAttacksMethods, itemReactionsMethods, heroesMethods, statusesMethods, skillsMethods, skillBooksMethods, statsMethods, bossMethods, eliteMethods, enemyTraitsMethods);

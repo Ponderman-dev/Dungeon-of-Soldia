@@ -33,6 +33,7 @@
 //     minor: true = a normal enemy's small move (a popup, no red banner); needsHurt: waits until an enemy is hurt;
 //     target also 'lowestAlly' (most hurt enemy) / 'lowestOtherAlly' (not itself) / 'otherAllies'; shield: { percentOwnHp, durationMs } on the target
 //     burrow: { ms, stunMs, damageMultiplier } (Cave Worm), blink: true (Blink Imp: appears next to its target first)
+//     target 'strongestHero' (highest attack: Bog Hag), chain: { jumps, ... } (Storm Caller; battle/enemyTraits.js)
 //   raise: { radius, into }                  Bone Acolyte: the first enemy dying near it comes back as `into`
 //   adapt: { ms }                            Crystal Sentinel: resists the last damage type that hit it, weak to the rest
 //   aura: { ids, attackSpeedPercent }        other enemies with these ids attack faster while it lives (War Drum)
@@ -322,6 +323,7 @@ export const bossMethods = {
         return out;
       }
       case 'lowestHero': return [heroes.reduce((a, b) => (b.hp / b.maxHp < a.hp / a.maxHp ? b : a))];
+      case 'strongestHero': return [heroes.reduce((a, b) => (b.stats.attack > a.stats.attack ? b : a))]; // Bog Hag's hex
       case 'allHeroes': return all;
       case 'meleeNear': return all.filter((h) => h.damageType === 'melee' && (!this.hasPositions(h) || dist(h) <= (radius || 100)));
       case 'self': return [u];
@@ -360,6 +362,7 @@ export const bossMethods = {
     }
     events.push({ type: 'bossAbility', unit: u, ability: a, targets: a.sweep ? [] : targets, minor: !!a.minor }); // a sweep marks each hero when it gets there
     if (a.spikes) this.startSpikes(u, a.spikes, events);
+    if (a.chain && targets[0]) return this.enemyChain(u, targets[0], a.chain, events); // Storm Caller (enemyTraits.js)
     if (a.sweep) return this.startSweep(u, a, targets, events);
     for (const t of targets) {
       if (!t.alive) continue;

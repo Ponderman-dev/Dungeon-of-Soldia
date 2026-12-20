@@ -141,6 +141,7 @@ export const statusesMethods = {
       if (spec.status === 'buff') status.mods = spec.mods;
       if (spec.status === 'darkBlessing') status.rider = spec.rider || 0;
       if ((spec.status === 'freeze' || spec.status === 'chill') && target.side === 'enemy') status.coldTaken = Math.max(0, ...this.heroes.filter((h) => h.alive && h.specials).map((h) => h.specials.graveFrostTaken || 0)); // Grave Frost (frozen or chilled) // Dark Spirit: extra dark on every hit (riders())
+      if (spec.fuse) status.fuse = spec.fuse; // Doom Herald: goes off when it runs out (doomFuse)
       if (spec.untilFightEnd) status.fightOnly = true; // gone when the next floor's enemies come (Glass Cannon page)
       if (spec.status === 'taunt' || spec.status === 'guarded') status.sourceUid = source.uid; // who taunted / who guards
       if (spec.status === 'shield') {
@@ -257,6 +258,7 @@ export const statusesMethods = {
         }
         if (status.type === 'buff') buffEnded = true;
         events.push({ type: 'status', unit, change: 'expire', status });
+        if (status.fuse) this.doomFuse(unit, status, events);
         if (status.type === 'invulnerable' && status.healPercentOnEnd > 0) {
           // Divine Shield: it heals when the invulnerability ends.
           this.healUnit(unit, (unit.maxHp * status.healPercentOnEnd) / 100, events, { aura: false });

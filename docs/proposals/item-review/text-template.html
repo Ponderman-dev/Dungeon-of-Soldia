@@ -36,7 +36,7 @@ main { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,520p
 @media (max-width:560px) { .cols { grid-template-columns:minmax(0,1fr); } }
 .tip { background:#0e0b16; border:1px solid var(--line); border-radius:4px; padding:10px 12px; font:13px/1.55 var(--mono); }
 .tip h3 { margin:0 0 6px; font:600 11px var(--body); letter-spacing:.06em; color:var(--muted); }
-.tip .ln + .ln { margin-top:7px; }
+.tip .xh { margin-top:8px; font:600 10px var(--body); letter-spacing:.06em; color:var(--muted); } .tip .x { color:#9a92ab; font-size:12px; }
 .tip .ln { color:#dcd6e8; padding-left:1em; text-indent:-1em; } .tip .ps { color:var(--accent); margin-top:6px; } .tip .len { color:var(--muted); font:11px var(--body); margin-top:6px; }
 .tip.old .ln { color:#cfc6dd; }
 textarea { width:100%; font:14px/1.5 var(--mono); background:#0e0b16; color:var(--fg); border:1px solid var(--note); border-radius:4px; padding:8px; resize:vertical; }
@@ -54,7 +54,7 @@ button:focus-visible, .chip:focus-visible, textarea:focus-visible, input:focus-v
 <div class="wrap">
   <header>
     <h1>Item tooltips: new style</h1>
-    <p class="lede"><b>Colours:</b> <span style="color:#7cc8ff">Ice / Chill / Freeze</span>, <span style="color:#ff9a4a">Fire / Burn</span>, <span style="color:#ffe25a">Electric / Shock</span>, <span style="color:#c39bff">Dark / Curse</span>, <span style="color:#a6e85c">Poison</span>, <span style="color:#ff6b6b">Bleed</span>, <span style="color:#5fe08a">Heals</span>, <span style="color:#bfe9ff">Shields / Block</span>, <span style="color:#ff9ed2">Stun / Fear / Taunt</span>, <span style="color:#ffffff">damage</span>. A damage number takes its element's colour.<br>Every item's text, rewritten one effect per line like Diablo or Last Epoch ("25% chance to Chill on hit", "+25% Ice Damage"). Same numbers and effects as now. For each item pick <b>Use new</b> or <b>Keep old</b>, or <b>Edit</b> to change the new text yourself. Add a note if you want me to change something. Everything saves by itself; the game is only changed after you tell me to apply the picks.</p>
+    <p class="lede"><b>Colours:</b> <span style="color:#7cc8ff">Ice / Chill / Freeze</span>, <span style="color:#ff9a4a">Fire / Burn</span>, <span style="color:#ffe25a">Electric / Shock</span>, <span style="color:#c39bff">Dark / Curse</span>, <span style="color:#a6e85c">Poison</span>, <span style="color:#ff6b6b">Bleed</span>, <span style="color:#5fe08a">Heals</span>, <span style="color:#bfe9ff">Shields / Block</span>, <span style="color:#ff9ed2">Stun / Fear / Taunt</span>, <span style="color:#ffffff">damage</span>. A damage number takes its element's colour.<br>Round 4: every item's text cut to SHORT lines, one effect each, like Diablo affixes ("25% Chill on hit", "+25% Ice Damage"). Small details are moved to a grey DETAILS part that only shows on the item list and hero screen, not on the reward card. Same numbers and effects as now. For each item pick <b>Use new</b> or <b>Keep old</b>, or <b>Edit</b> to change the new text yourself. Add a note if you want me to change something. Everything saves by itself; the game is only changed after you tell me to apply the picks.</p>
   </header>
   <div class="prog" aria-hidden="true"><i id="progbar"></i></div>
   <div class="bar">
@@ -86,14 +86,16 @@ function icon(it) {
   r.forEach((row, y) => { for (let x = 0; x < row.length; x++) { const ch = row[x]; if (ch === '.') continue; g.fillStyle = it.icon.p['abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.indexOf(ch)]; g.fillRect(x, y, 1, 1); } });
   return c;
 }
-function tip(title, d, p, old) {
+function tip(title, d, p, old, x) {
   const t = mk('div', 'tip' + (old ? ' old' : ''));
   t.append(mk('h3', '', title));
   // NEW text: the coloured words, as the game will show them (OLD stays plain).
   const paint = (el, line) => { if (old) { el.textContent = line; return el; } for (const r of colorRuns(line, DATA.colors)) { const sp = mk('span', '', r.text); if (r.kind) sp.style.color = DATA.colors.colors[r.kind]; el.append(sp); } return el; };
   for (const line of String(d).split('\n')) t.append(paint(mk('div', 'ln'), line));
   if (p) { const ps = mk('div', 'ps'); ps.append('Per stack: '); paint(ps, p); t.append(ps); }
-  t.append(mk('div', 'len', `${(d + p).length} letters`));
+  t.append(mk('div', 'len', `${(d + p).length} letters on the reward card`));
+  // Round 4 (user: 'short lines, extras hidden'): the small details, NOT on the reward card (item list / hero screen only).
+  if (x) { t.append(mk('div', 'xh', 'DETAILS (item list + hero screen only)')); for (const line of String(x).split('\n')) t.append(paint(mk('div', 'ln x'), line)); }
   return t;
 }
 function card(it) {
@@ -114,7 +116,7 @@ function card(it) {
   const s = () => st[it.id] || {};
   const draw = () => {
     const v = s(), d = v.pick === 'edit' ? v.d : it.nd, p = v.pick === 'edit' ? v.p : it.np;
-    cols.replaceChildren(tip('NOW', it.od, it.op, true), tip(v.pick === 'edit' ? 'NEW (YOUR EDIT)' : 'NEW', d ?? it.nd, p ?? it.np));
+    cols.replaceChildren(tip('NOW', it.od, it.op, true), tip(v.pick === 'edit' ? 'NEW (YOUR EDIT)' : 'NEW', d ?? it.nd, p ?? it.np, false, it.nx));
     pk.textContent = v.pick === 'new' ? '✓ Use new' : v.pick === 'old' ? '✓ Keep old' : v.pick === 'edit' ? '✓ Edited' : '';
     pk.className = 'pick ' + (v.pick || '');
     el.classList.toggle('done-new', v.pick === 'new' || v.pick === 'edit'); el.classList.toggle('done-old', v.pick === 'old');

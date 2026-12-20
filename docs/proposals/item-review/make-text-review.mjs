@@ -1,6 +1,6 @@
 // Builds the ITEM TEXT REVIEW (session 77, user: 'review all the tool tips', in the style of Diablo / Last Epoch:
 // '20% to chill on hit, 30% ice damage'): every item with its real framed icon, the text it has now, the proposed text
-// (text-proposals.json: d = lines joined by \n, p = the per stack line), and Use new / Keep old / Edit. Picks are saved
+// (text-proposals.json: d = short lines joined by \n, x = details for the item list / hero screen, p = the per stack line), and Use new / Keep old / Edit. Picks are saved
 // in the item review page's database: collection `text1`, doc id = item id: { pick: 'new'|'old'|'edit', d, p, note,
 // name, updatedAt }. Publish to the item review page (https://claude.ai/artifact/S7cbuLJoStsdi5hpg2SBef).
 // node docs/proposals/item-review/make-text-review.mjs <out.html>
@@ -32,7 +32,7 @@ const list = Object.entries(items)
   .filter(([, it]) => it.kind !== 'potion')
   .map(([id, it]) => ({
     id, name: it.name, rarity: it.rarity, type: (itemTypes[it.type] && itemTypes[it.type].label) || it.type || '',
-    od: it.description || '', op: it.perStack || '', nd: (PROP[id] && PROP[id].d) || it.description || '', np: (PROP[id] && PROP[id].p) || it.perStack || '',
+    od: it.description || '', op: it.perStack || '', nd: (PROP[id] && PROP[id].d) || it.description || '', np: (PROP[id] && PROP[id].p) || it.perStack || '', nx: (PROP[id] && PROP[id].x) || '',
     icon: packGrid(framedIconPixels(icons[id], rarities[it.rarity] && rarities[it.rarity].frame)),
   }))
   .sort((a, b) => ORDER.indexOf(a.rarity) - ORDER.indexOf(b.rarity) || a.name.localeCompare(b.name));

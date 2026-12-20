@@ -50,9 +50,8 @@ const CARD_PAD = 20; // room inside a reward card, above and below its icon / te
 // these tighter ones in turn (user, session 70: 'with shared potion it is too much to the bottom').
 // The last one (session 77, user: 4 wordy cards still ran off the screen): a 2x icon without the kind word under it, so
 // the text runs wider (fewer lines) and a short card is no taller than its icon.
-// flat (session 77): no blank row between an item's effects (only when the cards would not fit with them).
-const CARD_FITS = [{ gap: CARD_GAP, pad: CARD_PAD }, { gap: 16, pad: 16 }, { gap: 10, pad: 12 }, { gap: 6, pad: 8 }, { gap: 6, pad: 8, flat: true }, { gap: 6, pad: 8, flat: true, small: true }, { gap: 4, pad: 6, flat: true, small: true, line: 3 }];
-// line: a closer line gap for the very last fit (only the 3 longest texts + the potion need it).
+// line: a closer line gap for the very last fit (session 77, a safety net for the longest texts + the potion).
+const CARD_FITS = [{ gap: CARD_GAP, pad: CARD_PAD }, { gap: 16, pad: 16 }, { gap: 10, pad: 12 }, { gap: 6, pad: 8 }, { gap: 6, pad: 8, small: true }, { gap: 4, pad: 6, small: true, line: 3 }];
 const STAT_LABEL = { attack: 'ATK', health: 'HP', defense: 'DEF', resist: 'RES', evasion: 'EVA', crit: 'CRIT', attackEfficiency: 'SPD' };
 const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
 
@@ -220,8 +219,8 @@ export default class RewardScene extends Phaser.Scene {
     const scale = compact || small ? 2 : 3, icon = FRAMED_SIZE * scale, tx = compact ? 16 + icon + 14 : small ? ICON_PAD + icon + 12 : TEXT_X, top = band + (compact ? 12 : CARD_PAD);
     const wrap = { width: CARD_W - tx - 14, useAdvancedWrap: true };
     // Coloured words (session 77: Chill blue, Burn orange, heals green...: uiKit colorStyle, data/textColors.json).
-    // One effect per line in the data (session 77, user: 'full lines, gap between'): a blank row between two effects.
-    const descStr = this.cardFlat ? String(item.description) : String(item.description).replace(/\n/g, '\n\n');
+    // One short effect per line in the data (session 77, user: 'short lines, extras hidden'; details live elsewhere).
+    const descStr = String(item.description);
     const desc = this.add.text(tx, top, descStr, colorStyle(descStr, { fontFamily: FONT, fontSize: `${DESC_PX}px`, color: MUTE, lineSpacing: this.cardLine ?? DESC_LINE_GAP, wordWrap: wrap }));
     const perStr = `Per stack: ${item.perStack}`;
     const per = item.perStack && !compact ? this.add.text(tx, desc.y + desc.height + BLOCK_GAP, perStr, colorStyle(perStr, this.perStackStyle())) : null;
@@ -254,7 +253,6 @@ export default class RewardScene extends Phaser.Scene {
       if (cards) for (const c of cards) { this.stepObjects.splice(this.stepObjects.indexOf(c), 1); c.destroy(); }
       this.cardPad = fit.pad;
       this.cardSmall = !!fit.small;
-      this.cardFlat = !!fit.flat;
       this.cardLine = fit.line ?? null;
       CARD_GAP = fit.gap;
       cards = this.payload.choices.map((item) => this.drawCard(item, PAD, 0)); // each as tall as it needs
@@ -264,7 +262,6 @@ export default class RewardScene extends Phaser.Scene {
     }
     this.cardPad = null;
     this.cardSmall = false;
-    this.cardFlat = false;
     this.cardLine = null;
     const top = this.fitSheet(total + 16) + HEAD - 8;
     this.text(GAME_WIDTH / 2, top, 'CHOOSE A REWARD', 28, UI.text, true).setOrigin(0.5, 0);

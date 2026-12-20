@@ -448,6 +448,6 @@ line colours replace the dark outline. Still no lip under a button. Samples: `do
   splits a line; uiKit `colorStyle(str, style)` gives a SMALL text a `charColors` list: the text is still ONE picture
   (small text is drawn letter by letter, each letter takes its colour; the pixel snap keeps the colours). Used on the
   reward cards (RewardScene drawCard: description + per stack). The item review page colours with the same rules.
-- **ONE EFFECT PER LINE + GAP (session 77, user: 'full lines, gap between'):** item descriptions hold one complete
-  effect per `\n`; drawCard turns each `\n` into a blank row. When the cards do not fit, CARD_FITS gets tighter:
-  `flat` drops the blank rows, `small` = 2x icon, `line` = closer line gap (the last fit; 3 longest legendaries + potion).
+- **SHORT LINES, EXTRAS HIDDEN (session 77, user picked it after 'full lines' looked like MORE text):** item
+  descriptions = a few SHORT lines, one effect each (`\n`), no gaps; small details go to the item list / hero screen
+  only (proposal field `x`, not in the game yet). Last-resort CARD_FITS: `small` = 2x icon, `line` = closer line gap.

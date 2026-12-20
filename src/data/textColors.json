@@ -34,6 +34,6 @@
     ["Lifesteal|Regen( \\d+(\\.\\d+)?% Max HP( per second)?)?|heal(s|ing)?( \\d+(\\.\\d+)?%( Max HP)?)?|[+-]?\\d+(\\.\\d+)?% (Heal|healed|Floor Heal|Regen|Lifesteal)|Heal|\\d+(\\.\\d+)?% HP per sec(ond)?|revives", "heal"],
     ["Shield(ed|s)?( of \\d+% Max HP)?|blocks?( \\d+% of hits)?|[+-]?\\d+(\\.\\d+)?% Block( Chance)?|Block( Chance)?|Invulnerable|[+-]?\\d+(\\.\\d+)?% Shields?", "shield"],
     ["Stun|Fear(ed)?|Taunt(s|ing|ed)?|Silence|Armor Break", "control"],
-    ["\\+?\\d+(\\.\\d+)?%( damage| Damage)|\\+?\\d+(\\.\\d+)?% (Burst|Explosion|Balls?|Strike|Echo|Reflect|melee reflect|Skill Damage|Bomb Damage|Tornado Damage|Cleave Damage|DoT Damage|Element Dmg)|\\+?\\d+(\\.\\d+)?%(?= to | vs | per hit| above | below )|for \\d+%|\\d+% \\+ \\d+% Max HP|\\d+%(?= \\(| explosion|, Stun)|\\d+% to all|3 hits of \\d+%|\\d+%(?= to the)|\\d+% \\+ status|\\d+% of their attack", "damage"]
+    ["\\+?\\d+(\\.\\d+)?%( damage| Damage)|\\+?\\d+(\\.\\d+)?% (Burst|Explosion|Balls?|Orb Damage|Orbs?|Element Damage|Strike|Echo|Reflect|melee reflect|Skill Damage|Bomb Damage|Tornado Damage|Cleave Damage|DoT Damage|Element Dmg)|\\+?\\d+(\\.\\d+)?%(?= to | vs | per hit| above | below )|for \\d+%|\\d+% \\+ \\d+% Max HP|\\d+%(?= \\(| explosion|, Stun)|\\d+% to all|3 hits of \\d+%|\\d+%(?= to the)|\\d+% \\+ status|\\d+% of their attack", "damage"]
   ]
 }

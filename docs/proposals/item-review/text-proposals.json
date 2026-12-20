@@ -110,7 +110,7 @@
   "sweeping_strap": {"d": "Every 3rd melee: 70% cleave", "x": "Hits ALL enemies in front", "p": "+35% cleave"},
   "kinetic_coil": {"d": "3 dodges: Lightning strike, 400%", "x": "Electric damage", "p": "+200% Lightning"},
   "sharpest_blade": {"d": "No element: +40% damage\nEvery 5th attack: Heart Strike", "x": "Heart Strike: 500% + 15% Max HP, Stun 2.5s, -50% armor\nA kill readies the next one", "p": "+20% damage, stronger Heart Strike"},
-  "euclid_of_elements": {"d": "+15% damage as Fire\n+18% per element you have\nElements fill the book: balls, 220%", "x": "No element-mixing penalty\nOne ball per element, hits 3 enemies + its status", "p": "+8% per element, +110% ball"},
+  "euclid_of_elements": {"d": "+15% damage as Fire\n+18% Element Damage per element\nFull book: Element Orbs, 220% each", "x": "Your element damage fills the book\nOne Orb per element you have, each hits 3 enemies + its status\nNo element-mixing penalty", "p": "+8% per element, +110% Orb damage"},
   "frozen_demon_head": {"d": "+50% Ice Damage\n+25% damage as Ice\nIce fills the Head: Spikes 700%", "x": "Your other elements turn to Ice\nSpikes hit the strongest enemy, Freeze 5s", "p": "+35% Ice, +150% spikes"},
   "conquerors_flag": {"d": "Kills: heal others 10%\nSquad +10% Attack (max 50%)", "x": "Attack lasts the floor", "p": "+5% heal"},
   "campfire_kit": {"d": "Squad: +5% heal after floors", "x": "Only while this hero lives", "p": "+3% floor heal"},

@@ -670,3 +670,14 @@ charms, heroes and items still make it much stronger. Numbers are first guesses,
 - Spite Mail: start of every floor and every 15s, the holder taunts nearby enemies for 3s.
 - UNCHANGED (user): Bombardier's Barrel ('bombs always show up'), Bone Charm, Overseer's Whistle, Grave Dust.
 - Data: add `needs` to Chain of Night, Frostfire Core, Euclid; `needsMissingFactor` stays 1 (off).
+
+## Frozen Demon Head toned down (2026-12-21, user: 'fix Frozen Demon Head first')
+- Why: the item bench (same fights with / without the item, 4 squads, floors 22-24) showed ONE copy ending fights
+  41-46% faster and three copies 110% faster; every other legendary gives 10-18% with one copy.
+- Tested part by part: the 5s Freeze is NOT the cause (removing it changed nothing); the damage parts stack.
+- New numbers: +30% ice (was 50), +20% per extra copy (was 35); attacks add 15% ice (was 25); Ice Spikes 450%
+  (was 700), +100% per extra copy (was 150); the Head fills at 1200% of attack in ice damage (was 800).
+  Freeze 5s, 'other elements turn to ice' and the 50% item-hit rule are unchanged.
+- Result on the same bench (30 fights per squad and holder): one copy +18% faster fights, three copies +45%
+  (Euclid of Elements on the same fights: +15% / +53%). Full runs (360 smart runs): median floor 54 -> 53, unchanged.
+

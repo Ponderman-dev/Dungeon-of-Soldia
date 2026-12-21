@@ -2847,17 +2847,17 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "+50% ice damage. Attacks add 25% ice. Ice fills it: Ice Spikes hit the strongest for 700% and FREEZE 5s. Other elements turn to ice.",
+    "description": "+30% ice damage. Attacks add 15% ice. Ice fills it: Ice Spikes hit the strongest for 450% and FREEZE 5s. Other elements turn to ice.",
     "effects": [
       {
         "damageBonus": "ice",
-        "percent": 50,
-        "perExtra": 35
+        "percent": 30,
+        "perExtra": 20
       },
       {
         "special": "demonHead",
-        "percent": 700,
-        "perExtra": 150,
+        "percent": 450,
+        "perExtra": 100,
         "spec": {
           "status": "freeze",
           "durationMs": 5000
@@ -2865,7 +2865,7 @@
       },
       {
         "special": "demonHeadFill",
-        "percent": 800,
+        "percent": 1200,
         "unique": true
       },
       {
@@ -2881,7 +2881,7 @@
         "unique": true,
         "mergeCopies": true,
         "strike": {
-          "damageMultiplier": 0.25,
+          "damageMultiplier": 0.15,
           "damageType": "ice"
         }
       }
@@ -2893,7 +2893,7 @@
       "freeze",
       "cc"
     ],
-    "perStack": "+35% ice damage, +150% spikes"
+    "perStack": "+20% ice damage, +100% spikes"
   },
   "conquerors_flag": {
     "name": "Conqueror's Flag",

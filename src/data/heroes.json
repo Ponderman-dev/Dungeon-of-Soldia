@@ -18323,7 +18323,7 @@
     "color": "0xa8c83a",
     "summary": "Mad bomber: every shot is a splashing poison flask.",
     "tips": [
-      "Lobbed Shots: his attacks are flasks that splash 40% on nearby enemies and poison them all, but he attacks 25% slower.",
+      "Lobbed Shots: his attacks are flasks that splash 40% on nearby enemies and poison them all, but he attacks 25% slower. On-hit items go off on every enemy the splash hits.",
       "Flask Barrage throws 5 poison flasks that splash and poison.",
       "Mystery Brew throws 4 flasks at heroes: a 30% heal, speed or a shield."
     ],
@@ -18331,7 +18331,7 @@
     "height": 21,
     "stats": {
       "health": 90,
-      "attack": 15,
+      "attack": 22,
       "defense": 4,
       "resist": 8,
       "evasion": 8,
@@ -18361,13 +18361,15 @@
     },
     "passive": {
       "name": "Lobbed Shots",
-      "description": "His attacks are flasks: 40% splash around the target and POISON on every enemy hit. Attacks 25% slower.",
+      "description": "His attacks are flasks: 40% splash around the target and POISON on every enemy hit; on-hit items go off on each. His poison is +4% stronger per level. Attacks 25% slower.",
       "lobbed": {
         "splashRadius": 70,
         "splashMultiplier": 0.4,
         "attackSpeedPercent": -25,
         "color": "0x6bd16a",
         "flightMs": 450,
+        "splashOnHit": true,
+        "poisonPerLevelPercent": 4,
         "apply": [
           {
             "status": "poison",

@@ -34,6 +34,14 @@ const hits = (ev, attacker) => ev.filter((e) => e.type === 'attack' && e.attacke
   ok('...poison only (no other debuffs)', [g, near].every((e) => e.statuses.every((x) => x.type === 'poison')));
   const base = hero('alchemist').stats.attackEfficiency;
   ok('...in exchange he attacks slower', Math.abs(a.stats.attackEfficiency - base * (1 + L.attackSpeedPercent / 100)) < 1, `${a.stats.attackEfficiency} vs ${base}`); }
+{ const L = hero('alchemist').passive.lobbed; // splash sets off on-hit items, poison grows with level
+  const { s, es, a } = mk(['alchemist']); const [g, near] = es; near.x = g.x + 10; near.y = g.y;
+  const rolled = []; const roll = s.rollProcs.bind(s); s.rollProcs = (u, kind, ev, o) => { if (kind === 'onAttack' && o && o.target) rolled.push(o.target); return roll(u, kind, ev, o); };
+  s.landAttack(a, g, []);
+  ok('Lobbed Shots: on-hit items also roll on the splashed enemy', rolled.includes(near));
+  const dmg = (lvl) => { const t = mk(['alchemist']); t.a.level = lvl; t.s.applyStatus(t.es[0], L.apply[0], t.a, 'x', []); return t.es[0].statuses.find((x) => x.type === 'poison').damage / t.a.stats.attack; };
+  const d1 = dmg(1), d11 = dmg(11);
+  ok('...and his poison is stronger per level', Math.abs(d11 / d1 - (1 + L.poisonPerLevelPercent * 10 / 100)) < 0.15, `${d1.toFixed(3)} -> ${d11.toFixed(3)}`); }
 { const { s, es, a } = mk(['alchemist']); const n = skills[hero('alchemist').skills.attack].random.count;
   const gap = skills[hero('alchemist').skills.attack].random.intervalMs;
   const first = cast(s, a, 'attack').filter((e) => e.type === 'flask');

@@ -78,7 +78,8 @@ export const heroesMethods = {
     const poison = (e) => { for (const spec of L.apply || []) if (e.alive) this.applyStatus(e, spec, unit, 'passive_lobbed', events); };
     poison(target);
     for (const e of near) {
-      const h = this.strike(unit, e, events, { multiplier: L.splashMultiplier });
+      const h = this.strike(unit, e, events, { multiplier: L.splashMultiplier, ...(L.splashOnHit ? { riders: true } : {}) });
+      if (L.splashOnHit) this.rollProcs(unit, 'onAttack', events, { target: e, hit: !h.dodged, folded: true }); // on-hit items go off on every enemy the splash hits (like the Archer's volley arrows)
       if (!h.dodged) poison(e);
     }
   },

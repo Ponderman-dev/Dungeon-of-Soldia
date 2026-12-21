@@ -178,8 +178,10 @@ export const statusesMethods = {
         const bonus = info.typeBonus === false ? 0 : ((source.damageBonus && source.damageBonus[status.damageType]) || 0) / 100; // Poison: `typeBonus: false`
         const sp = source.side === 'hero' && source.specials ? source.specials : {};
         const magma = spec.status === 'burn' ? sp.magmaBurn || 0 : spec.status === 'poison' ? sp.plaguePoison || 0 : 0; // Magma Core: burns, Plague Flask: poison deal more damage
+        const lob = source.side === 'hero' && source.def && source.def.passive && source.def.passive.lobbed; // Alchemist: his poison grows with his level (`lobbed.poisonPerLevelPercent`)
+        const lobPoison = lob && spec.status === 'poison' ? (lob.poisonPerLevelPercent || 0) * ((source.level || 1) - 1) : 0;
         const mixCut = (source.elementCut && ((this.rules.elementMix && this.rules.elementMix.elements) || []).includes(status.damageType) ? source.elementCut : 0) / 100; // mixing elements cuts burns too
-        status.damage = Math.max(1, Math.round(source.stats.attack * spec.damageMultiplier * (1 + bonus) * (1 - mixCut) * cat.dot * (1 + ((source.side === 'hero' && source.specials && source.specials.dotDamage) || 0) / 100) * (1 + magma / 100)));
+        status.damage = Math.max(1, Math.round(source.stats.attack * spec.damageMultiplier * (1 + bonus) * (1 - mixCut) * cat.dot * (1 + ((source.side === 'hero' && source.specials && source.specials.dotDamage) || 0) / 100) * (1 + magma / 100) * (1 + lobPoison / 100)));
         if (!(spec.status in target.dotClocks)) target.dotClocks[spec.status] = 0; // first stack: start the tick clock
       }
     }

@@ -44,7 +44,9 @@
   animation verdicts (review page, tab 'New'). Pit Fiend APPROVED. DONE: fight check in the dev game (4 test line-ups at floor 60, all 15 draw and fight, no errors) and the
   end-of-batch `curve.mjs 3 smart`: same as before the new art up to floor 60 (median 40, alive after 50: 40%), a little
   harder after 60 (alive after 100: 5% vs 6%; 360 runs, within noise). OPEN: Storm Wyvern wing-beat verdict; flyers stand close together.
-- SHATTER DEATHS DONE (waiting for the user's verdict): War Drum breaks into 7 pieces, the Phylactery's crystal shatters and its base
+- USER OK'D EVERYTHING (2026-12-21): new enemy art, animations and shatter deaths are in the game, the game page is rebuilt,
+  `main` = the session branch. NEXT (user): talk about the new enemies' GIMMICKS.
+- SHATTER DEATHS DONE (approved): War Drum breaks into 7 pieces, the Phylactery's crystal shatters and its base
   stays: `node scripts/art/shatter-deaths.mjs` (run it again after any enemy-anims.mjs re-run of these two). The simulator
   (`demoSquadSim.json`) now starts with 4 line-ups of the new enemies (+ War Drum and Phylactery).
 - BANDIT KING (Rask) SHOULDERS (session 78, user: 'make his shoulders move with his hands, tastefully'; waiting for the

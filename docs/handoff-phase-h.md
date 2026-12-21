@@ -29,7 +29,8 @@
   redrawn with 4/3 the pixels, same screen size, clips kept (offsets x 4/3), `height` = old x 4/3 (formation.js spaces
   rows by it: the first try used the new drawing's height and broke a movement test). Round 1 notes: Orc 'looks lean'
   (arms / legs had kept their pixel count: now arms 4 wide, body 18 wide), worm 'head looks bad' (now the old wide maw
-  with two rows of teeth + a tall eye). NEVER re-run `enemy-anims.mjs orcBrute worm`.
+  with two rows of teeth + a tall eye). Round 2: worm 'detaches from the ground' when it attacks (tail now runs on down
+  behind a 1 px taller mound). NEVER re-run `enemy-anims.mjs orcBrute worm`.
 - BANDIT KING (Rask) SHOULDERS (session 78, user: 'make his shoulders move with his hands, tastefully'; waiting for the
   verdict): the one `shoulders` part is now `shoulderL` + `shoulderR`, each takes a small share of its arm's move
   (`plate()` in boss-anims.mjs rask()).

@@ -97,7 +97,7 @@ D.orcBrute = {
       '..0333333330.',
       '...00000000..',
     ], [6, 3]),
-    body: P(-13, -4, p, [
+    body: P(-13, -2, p, [
       '...........0000000.........',
       '........000111111100.......',
       '......0011333323333100.....',
@@ -112,14 +112,20 @@ D.orcBrute = {
       '0133330....................',
       '0132330....................',
       '0133330....................',
+      // the tail goes on DOWN into the hole, hidden behind the mound (user: 'when it attack it detaches from the ground':
+      // the body rears up to 4 pixels and its tail used to end 1 pixel under the mound's top). Not all the way to the
+      // floor: it also ducks 2 pixels, and must not poke out under the mound. The mound is 1 pixel taller for the same reason.
+      '0133330....................',
+      '0132330....................',
     ], [13, 17]),
     mound: P(-15, 0, p, [
-      '...66667........',
+      '....66667.......',
+      '..786666667.....',
       '..7866666666677.',
       '.77777777777777.',
       '7777777777777777',
       '.77777777777777.',
-    ], [15, 5]),
+    ], [15, 6]),
   }; }
 
 for (const [id, parts] of Object.entries(D)) {

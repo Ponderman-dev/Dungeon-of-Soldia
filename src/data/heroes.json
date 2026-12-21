@@ -14419,7 +14419,7 @@
     "color": "0x3ab8a0",
     "summary": "Commands an army of the dead: more minions, more power.",
     "tips": [
-      "Legion: skeletons rise all fight, and they grow stronger as the Necromage levels up.",
+      "Legion: his 2 skeletons become Warriors at level 5 and Knights at level 10, and he hits 10% harder for every minion alive.",
       "Every minion that dies gives a Soul; Death Coil spends them all (+20% each). A Death Coil kill raises a skeleton.",
       "Bone Sacrifice turns his skeletons into squad shields (bigger per skeleton); with Grave Dust they explode on the way."
     ],
@@ -14457,17 +14457,23 @@
     },
     "passive": {
       "name": "Legion",
-      "description": "Raises a skeleton every 5-6s (max 5; 2 at floor start). Dead minions give SOULS (max 10) for Death Coil.",
+      "description": "Commands 2 skeletons (back 5-6s after they fall) that become WARRIORS at level 5 and KNIGHTS at level 10. +10% attack per minion alive. Minion items are 20% stronger on him. Dead minions give SOULS (max 10) for Death Coil.",
       "spawner": {
         "minion": "skeleton",
         "minMs": 5000,
         "maxMs": 6000,
-        "cap": 5,
-        "atFloorStart": 2
+        "cap": 2,
+        "atFloorStart": 2,
+        "upgrades": [
+          { "level": 5, "minion": "skeleton_warrior" },
+          { "level": 10, "minion": "skeleton_knight" }
+        ]
       },
       "legion": {
         "minion": "skeleton",
-        "maxSouls": 10
+        "maxSouls": 10,
+        "attackPerMinionPercent": 10,
+        "minionItemMultiplier": 1.2
       }
     },
     "parts": {

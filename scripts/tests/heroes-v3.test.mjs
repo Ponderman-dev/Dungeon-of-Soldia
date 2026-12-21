@@ -263,7 +263,20 @@ const raise = (s, n, k = 1) => { for (let i = 0; i < k; i++) s.spawnMinion(n, { 
   ok(`Skeletons get +${PL}% per Necromancer level (skeleton's own rule)`, Math.abs(m.maxHp / hp1 - (1 + PL * 10 / 100)) < 0.05, `${hp1} -> ${m.maxHp}`); }
 { const withN = mk(['necromancer', 'knight']), withK = mk(['rogue', 'knight']);
   withN.s.giveItem(withN.h[0].uid, 'bone_charm'); withK.s.giveItem(withK.h[0].uid, 'bone_charm');
-  ok('Legion v4: minion items count the same for him as for anyone (Bone Charm)', withN.s.minionBoost().bone === withK.s.minionBoost().bone, `${withK.s.minionBoost().bone} -> ${withN.s.minionBoost().bone}`); }
+  const X = hero('necromancer').passive.legion.minionItemMultiplier;
+  ok('Legion: minion items are stronger on him (Bone Charm x minionItemMultiplier)', Math.abs(withN.s.minionBoost().bone - withK.s.minionBoost().bone * X) < 0.01, `${withK.s.minionBoost().bone} -> ${withN.s.minionBoost().bone}`); }
+{ const N = hero('necromancer').passive, ups = N.spawner.upgrades; // session 75: 2 skeletons that upgrade with his level, he hits harder per minion
+  const at = (lvl) => { const t = mk(['necromancer']); t.a.level = lvl; t.s.startFloor([]); return t; };
+  const lo = at(1), hi = at(ups[ups.length - 1].level);
+  const own = (t) => t.s.minions.filter((m) => m.holderUid === t.a.uid);
+  ok('Legion: he starts a floor with his skeletons, never more than the cap', own(lo).length === Math.min(N.spawner.cap, N.spawner.atFloorStart) && own(lo).every((m) => m.def.id === N.spawner.minion), `${own(lo).length}`);
+  ok('...at the upgrade level they are the stronger kind', own(hi).length > 0 && own(hi).every((m) => m.def.id === ups[ups.length - 1].minion), own(hi).map((m) => m.def.id).join());
+  const coil = hi.s.spawnMinion(hi.a, { kind: 'weak', key: 'hero', spec: { minion: 'skeleton', cap: 4 } }, []);
+  ok('...a skeleton raised by a skill stays a normal skeleton', coil.def.id === 'skeleton');
+  const n = own(lo).length, solo = mk(['necromancer']).a.stats.attack;
+  ok('...and he hits harder for every minion alive', Math.abs(lo.a.stats.attack / solo - (1 + N.legion.attackPerMinionPercent * n / 100)) < 0.06, `${solo} -> ${lo.a.stats.attack}`);
+  const sk = skills[hero('necromancer').skills.support]; const before = own(hi).length; cast(hi.s, hi.a, 'support');
+  ok('...Bone Sacrifice takes the upgraded skeletons too', before > 0 && own(hi).filter((m) => m.alive && m.def.family === sk.boneSacrifice.minion).length === 0); }
 { const { s, a } = mk(['necromancer']); s.minions = []; const bones = raise(s, a, 3);
   for (const m of bones) { m.hp = 0; s.killUnit(m, []); }
   ok('...every minion that dies gives a Soul', a.souls === 3, a.souls);

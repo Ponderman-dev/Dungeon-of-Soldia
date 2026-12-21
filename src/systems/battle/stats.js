@@ -98,6 +98,8 @@ export const statsMethods = {
     const upkeep = [];
     const paying = this.upkeepCount(hero);
     const mr = this.rules.minions || {};
+    const lg = hero.def.passive && hero.def.passive.legion; // Necromage: he hits harder for every minion of his alive
+    if (lg && lg.attackPerMinionPercent) { const n = (this.minions || []).filter((m) => m.alive && m.holderUid === hero.uid).length; if (n) upkeep.push({ stat: 'attack', percent: lg.attackPerMinionPercent * n }); }
     if (paying > 0) upkeep.push({ stat: 'attackEfficiency', percent: (mr.upkeepAttackSpeedPercent || 0) * paying }, { stat: 'defense', percent: (mr.upkeepDefensePercent || 0) * paying });
     if (hero.taunting && hero.specials && hero.specials.spiteMail) upkeep.push({ stat: 'defense', flat: hero.specials.spiteMail }, { stat: 'resist', flat: hero.specials.spiteResist || 0 }); // Spite Mail
     if (hero.lanternGain) upkeep.push({ stat: 'attack', percent: hero.lanternGain }, { stat: 'health', percent: hero.lanternGain }, { stat: 'attackEfficiency', percent: hero.lanternGain }, { stat: 'defense', flat: hero.lanternGain }); // Soul Lantern

@@ -14,7 +14,7 @@ const mk = (n) => {
   const [g] = s.spawnEnemies(['goblin'], 1); s.placeLines(); s.startFloor([]); return { s, k, g };
 };
 { const { s, k } = mk(1); const x = (k.def.passive && k.def.passive.legion && k.def.passive.legion.minionItemMultiplier) || 1;
-  ok('+1 weak minion allowed (x' + x + ' on the Necromancer: his Legion doubles minion items)', s.minionBoost().weakCap === x); }
+  ok('+1 weak minion allowed (the Necromancer\'s x' + x + ' never makes a part of a minion)', s.minionBoost().weakCap === Math.floor(x)); }
 { const { s, k } = mk(1); const proc = k.procs.find((p) => p.minionRally); ok('chance ' + P.chance + '% per attack (1 whistle)', proc && proc.chance === P.chance);
   const k3 = mk(3).k; ok('...+' + P.chancePerExtra + '% per extra whistle (3 = ' + (P.chance + 2 * P.chancePerExtra) + '%), one roll', k3.procs.filter((p) => p.minionRally).length === 1 && k3.procs.find((p) => p.minionRally).chance === P.chance + 2 * P.chancePerExtra); }
 { const { s, k, g } = mk(1); const ms = s.minions.filter((m) => m.alive); for (const m of ms) m.hp = Math.round(m.maxHp / 2);

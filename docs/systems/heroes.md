@@ -23,6 +23,12 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
       green flask lob instead of an arrow. Skills `alch_barrage` (Flask Barrage, 5 POISON flasks only, 90% + poison each; user: no random debuffs) and `alch_brew` (Mystery Brew,
       4 flasks, 9s, heal 30%); the old `flask_barrage` / `mystery_brew` / `catalyst()` stay for the v1 fixture tests. FLASKS ONE BY ONE (user): `random.intervalMs` 250 = the first flask flies at once, the next every 0.25s (`hero.casting.flasks`, `tickCasting()` -> `throwFlask()`); the hero is busy until the last one, a stun stops the rest (like a channel), no Echo. Without `intervalMs` all flasks go at once (old skills). Sound cue `flaskBreak` (Kenney glass, pitch 1.6) when a flask lands, skill flasks and his basic lobs.
       review.mjs 3 all: avg floor 24.3 (last) -> 28.8 (5th of 10); after poison-only Barrage 27.1 (7th, within noise).
+    - **NECROMAGE LEGION v5 (session 75, hero check, user's design):** his passive keeps only 2 skeletons (`spawner.cap` 2, back 5-6s after one falls)
+      that are a stronger KIND from set levels (`spawner.upgrades`: level 5 `skeleton_warrior`, level 10 `skeleton_knight`; picked in `spawnMinion()`,
+      so they change at the next raise). Death Coil / Necro Crown still raise NORMAL skeletons (own cap). `legion.attackPerMinionPercent` 10 = his attack
+      per minion of his alive (`statUpkeep()`); `legion.minionItemMultiplier` 1.2 = booster items he holds and the minions of his items are 20% stronger
+      (caps are rounded down, never a part of a minion). Bone Sacrifice takes every minion of `family` skeleton. Why: a skeleton had 6 attack +3% per level,
+      so the army did nothing deep. 120 smart runs, damage per floor (floors 1-10 / 11-25 / 26-45 / 46+): 191 / 486 / 886 / 1067 -> 236 / 775 / 1408 / 1924.
       HERO CHECK (session 75, user: 'some heroes hit too low'; he was the weakest attacker, 163 damage / floor on floors 1-10 vs 200-420):
       attack 15 -> 22 (slow kept, hits hurt more), `lobbed.splashOnHit` = on-hit items roll on every splashed enemy (like Volley arrows),
       `lobbed.poisonPerLevelPercent` 4 = ALL his poison +4% per level (statuses.js). 120 smart runs: per floor 163 / 401 / 625 / 987 -> 215 / 632 / 1169 / 1351 (floors 1-10 / 11-25 / 26-45 / 46+).

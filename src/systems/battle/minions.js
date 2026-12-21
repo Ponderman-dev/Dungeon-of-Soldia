@@ -45,7 +45,7 @@ export const minionsMethods = {
     for (const h of this.heroes) {
       if (!h.alive) continue;
       const sp = h.specials;
-      const x = (h.def.passive && h.def.passive.legion && h.def.passive.legion.minionItemMultiplier) || 1; // Legion: minion items count double for him
+      const x = (h.def.passive && h.def.passive.legion && h.def.passive.legion.minionItemMultiplier) || 1; // Legion: minion items are stronger on him (x1.2)
       sum.bone += (sp.boneCharm || 0) * x;
       sum.whistle += (sp.whistleCap || 0) * x;
       sum.speed += (sp.whistleSpeed || 0) * x;
@@ -55,7 +55,7 @@ export const minionsMethods = {
       sum.crownKill = sum.crownKill || !!sp.necroCrownKill;
       sum.spawnSpeed = Math.max(sum.spawnSpeed || 0, sp.necroCrownSpeed || 0); // does not grow with copies
     }
-    return { bone: sum.bone, weakCap: sum.whistle + Math.min(6, sum.crown), weakSpeed: sum.speed, weakHealth: sum.whistleHp, dust: sum.dust, crownKill: sum.crownKill, spawnSpeed: sum.spawnSpeed || 0 };
+    return { bone: sum.bone, weakCap: Math.floor(sum.whistle + 1e-9) + Math.min(6, Math.floor(sum.crown + 1e-9)), weakSpeed: sum.speed, weakHealth: sum.whistleHp, dust: sum.dust, crownKill: sum.crownKill, spawnSpeed: sum.spawnSpeed || 0 };
   },
 
   sourceState(hero, key) {
@@ -182,7 +182,9 @@ export const minionsMethods = {
   },
 
   spawnMinion(holder, src, events) {
-    const id = src.kind === 'weak' ? src.spec.minion : src.minion;
+    let id = src.kind === 'weak' ? src.spec.minion : src.minion;
+    // Necromage's Legion: his own skeletons are a stronger kind from set levels on (`spawner.upgrades`, highest level reached wins).
+    for (const up of (src.kind === 'weak' && src.spec.upgrades) || []) if ((holder.level || 1) >= up.level && this.minionDefs[up.minion]) id = up.minion;
     const def = this.minionDefs[id];
     if (!def) return null;
     if (src.kind === 'weak') {
@@ -332,7 +334,7 @@ export const minionsMethods = {
   // perMinionPercent per skeleton of their max health.
   boneSacrifice(hero, skill, slotId, events) {
     const B = skill.boneSacrifice;
-    const bones = this.minions.filter((m) => m.alive && m.holderUid === hero.uid && m.def.id === B.minion);
+    const bones = this.minions.filter((m) => m.alive && m.holderUid === hero.uid && (m.def.id === B.minion || m.def.family === B.minion)); // `family`: Skeleton Warriors / Knights are skeletons too
     for (const m of bones) {
       // no per-skeleton pop-up: they stand close and the words piled up (the skill name already shows)
       m.hp = 0;
@@ -413,7 +415,8 @@ export const minionsMethods = {
     // passive text), or the old Legion `perLevelPercent` for his own minion kind.
     const perLvl = m.def.holderLevelPercent || (legion && m.def.id === legion.minion ? legion.perLevelPercent || 0 : 0);
     const lvl = holder && perLvl ? 1 + (perLvl * ((holder.level || 1) - 1)) / 100 : 1;
-    const scale = (1 + bonus * ((m.copies || 1) - 1)) * growth * (1 + boost.bone / 100) * lvl;
+    const itemX = legion && legion.minionItemMultiplier && m.sourceKey !== 'hero' ? legion.minionItemMultiplier : 1; // Legion: the minions of his ITEMS are stronger
+    const scale = (1 + bonus * ((m.copies || 1) - 1)) * growth * (1 + boost.bone / 100) * lvl * itemX;
     const ratio = m.maxHp > 0 ? m.hp / m.maxHp : 1;
     const hpScale = m.greater ? 1 : 1 + (boost.weakHealth || 0) / 100; // Overseer's Whistle: weak minions are tougher
     if (m.def.hitsToKill) {

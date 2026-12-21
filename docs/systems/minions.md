@@ -28,3 +28,4 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   physical, weak to magic; every attack also shoots `volley` 1-2 other enemies (`spiritVolley`, projectile `darkShot`);
   every `blessing.everyMs` it gives random heroes `darkBlessing` (extra dark on hits). Art = the WRAITH KING (user pick):
   one 16x20 body part that only bobs (no frames).
+- **Skeleton Warrior / Knight (session 75):** `skeleton_warrior`, `skeleton_knight` in minions.json = the Necromage's own skeletons from level 5 / 10 (`family: 'skeleton'`, bigger stats and `holderLevelPercent` 8 / 10; the skeleton art with other colours, no new drawing yet). See heroes.md 'NECROMAGE LEGION v5'.

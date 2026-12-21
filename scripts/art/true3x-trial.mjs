@@ -209,8 +209,18 @@ D.egg_sac = { body: P(-6, 0, pal('egg_sac'), [
 { const p = pal('swarmling');
   D.swarmling = {
     // user: 'looks ugly compared to old': the old imp's wide round head (horns, dark brow, shaded side, 2 fangs)
-    body: P(-1, 0, p, ['111', '0.0'], [1.5, 2]),
-    head: P(-4, -2, pal('swarmling', 'head'), ['00.....00', '000000000', '011111100', '012111200', '012111200', '.0111100.', '..03030..'], [4.5, 7]),
+    // round 3 (user: 'still not good enough'): the old imp copied feature by feature: 3-wide triangle horns, dark
+    // brow band, tall eyes, two fangs INSIDE the face, the dark shaded right third, a body with the same shading
+    body: P(-2, 0, p, ['0110', '0..0'], [2, 2]),
+    head: P(-4, -2, pal('swarmling', 'head'), [
+      '.0....0.',
+      '00....00',
+      '00000000',
+      '01111100',
+      '01211200',
+      '01131300',
+      '.011100.',
+    ], [4, 7]),
   }; }
 
 // ---- BONE RAT: 0 outline, 1 bone, 2 red eye, 3 4 nose, 5 feet

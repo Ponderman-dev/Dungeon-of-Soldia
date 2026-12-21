@@ -199,10 +199,12 @@ D.egg_sac = { body: P(-6, 0, pal('egg_sac'), [
 ], [6, 12]) };
 
 // ---- SPIDERLING: 0 outline/legs, 1 body, 2 light, 4 red eyes
-{ const p = pal('spiderling'), LEG = ['..0', '.0.', '0..'], UP = ['0..', '.0.', '..0'], FOOT = ['00'];
+// user: the first one 'looks like a dying spider' (front legs pointed UP, back legs lay flat): now every leg starts
+// high on the body and arcs DOWN and out, like the old sprite and the big Spider
+{ const p = pal('spiderling'), L1 = ['..00', '.0..', '0...', '0...'], L2 = ['..00', '.0..', '0...'], L3 = ['.0', '0.'];
   D.spiderling = {
-    legL1: P(-5, -4, p, UP, [2.5, 2.5]), legL2: P(-5, -1, p, LEG, [2.5, 0.5]), legL3: P(-4, 0, p, FOOT, [1.5, 0.5]),
-    legR1: P(3, -4, p, mirror(UP), [0.5, 2.5]), legR2: P(3, -1, p, mirror(LEG), [0.5, 0.5]), legR3: P(3, 0, p, FOOT, [0.5, 0.5]),
+    legL1: P(-6, -2, p, L1, [3.5, 0.5]), legL2: P(-6, 0, p, L2, [3.5, 0.5]), legL3: P(-4, 0, p, L3, [1.5, 0.5]),
+    legR1: P(3, -2, p, mirror(L1), [0.5, 0.5]), legR2: P(3, 0, p, mirror(L2), [0.5, 0.5]), legR3: P(3, 0, p, mirror(L3), [0.5, 0.5]),
     body: P(-2, 0, p, ['.000.', '01210', '01110', '.010.', '01110', '04140', '.000.'], [2.5, 7]),
   }; }
 

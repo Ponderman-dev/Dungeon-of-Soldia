@@ -271,6 +271,11 @@ D.frostRevenant = { name: 'Frost Revenant', options: [
     ['A3', 'A2 with a proper right arm: a thick forearm raised from the shoulder and a big fist gripping the cleaver.', figure({ body: tall(brute, 4, 5, 6, 11, 12, 13),
       head: M(['qq........', 'qeq.......', 'qreq......', '.qreq.DDDD', '..qreDZzzz', '...qDZzzzz', '...DZzzzzz', '...DzDDDzz', '...Dzhh#zz', '...Dzzzzzz', '...Dzzzz##', '...Dz#O###', '...Dz#OO#O', '...DDz####', '....DDDDDD'], 'Zz re ew'),
       weapon: ['.SSSSSSS.', 'SdddaaaqS', 'SddaaaaqS', 'SdaaaaaqS', 'SdaaaaaqS', 'SdaaaaqqS', 'SdaaaqqqS', 'SSSSSaqqS', '..W..SSS.', '.DDDDD...', 'DZzzzD...', 'DzzzzD...', 'DDDDDD...', '.DZzzD...', '.DzzzD...', '.DzzzD...', '.DzzzD...', '.DDDD....'], hand: [2, 16], wx: 5, wy: 13 })],
+    // round 5 (user: 'right hand is still awkward'): a normal arm hanging from the shoulder (like its left one), the cleaver
+    // upright in the fist, its blade up beside the head. The picture turns at the SHOULDER, so the whole arm swings.
+    ['A4', 'A3 with a natural right arm: it hangs from the shoulder like the left one, the cleaver held upright in its fist with the blade up beside the head.', figure({ body: tall(brute, 4, 5, 6, 11, 12, 13).map((r, i) => (i === 2 || i === 3 ? r.slice(0, 16) + '....' : r)),
+      head: M(['qq........', 'qeq.......', 'qreq......', '.qreq.DDDD', '..qreDZzzz', '...qDZzzzz', '...DZzzzzz', '...DzDDDzz', '...Dzhh#zz', '...Dzzzzzz', '...Dzzzz##', '...Dz#O###', '...Dz#OO#O', '...DDz####', '....DDDDDD'], 'Zz re ew'),
+      weapon: ['.....WSSSSSS', '.....WddddaS', '.....WdddaaS', '.....WddaaqS', '.....WdaaaqS', '.....WdaaqqS', '.....WdaqqqS', '.....WSSSSSS', '.DDD.W......', 'DZzzDW......', 'DzzzDW......', 'DzzzDW......', 'DzzzDW......', 'DZzzDW......', 'DzzzDDD.....', 'DzzzzzD.....', '.DDDDD......', '.....W......'], hand: [2, 8], wx: 6, wy: 9 })],
     ['B', 'Chain fiend: thick ram horns curled at the sides of its head, a wide grin of teeth; it swings a heavy chain with an iron hook.', figure({ body: brute,
       head: M(['.....DDDDD', '.qqqqDZzzz', 'qreeeqzzzz', 'qrqqeqDDzz', 'qeq.qqh#zz', '.qeqqzzzzz', '..qqDzzzzz', '....Dzzzz#', '....DO#O#O', '....D#####', '....DzO#O#', '....DDzzzz', '.....DDDDD'], 'Zz re ew'),
       weapon: ['.DzzD..', '.DzzD..', '.DDDD..', '..SS...', '.S..S..', '..SS...', '.S..S..', '..SS...', '.S..S..', '..SS...', '.S..S..', '..SS...', '..SdS..', '...SdS.', 'S...SdS', 'Sd..SdS', 'SddSdS.', '.SdddS.', '..SSS..'], hand: [2, 1], wx: 4, wy: 0 })],
@@ -295,11 +300,18 @@ D.frostRevenant = { name: 'Frost Revenant', options: [
 { const wing = ['......BBB.......', '.....BnmmBB.....', '....BnmmmmnBB...', '...BnmmmmmmnnB..', '..BnmmmBmmmmnnB.', '.BnmmmmBmmmBmnnB', '.BnmmmBmmmmBmmnB', 'BnmmmmBmmmBmmmnB', 'BnmmBBnmmmBmmnB.', 'BnmB..BnmB.BnB..', 'BnB....BnB..BB..', 'BB......BB......'], far = swap(wing, 'mn nb bE BF');
   const bodyA = ['.......................B..B.....', '......................BnB.BnB...', '.....................BBnBBBnBB..', '....................BmmnnnnnnnB.', '....................BmnnO#nnnnnB', '....................BnnnnnnnnnBB', '...................BmnnbBBBhOhB.', '..................BmnnbB..BBBB..', 'h................BmnnbB.........', 'hh..............BmmnnbB.........', '.hg.......BBBBBBmmnnnbB.........', '..hg....BBmmnnnnnnnnnbB.........', '...gBBBBmnnnnnnnnnnnbbB.........', '....BbbnnnnnnnnnnnnbbB..........', '.....BBbbbnnhhhhhhhbB...........', '.......BBBbbhhhhhhBB............', '.........BnnB..BnnB.............', '.........BOOB..BOOB.............'];
   const teal = 'Bt by nu mi';
+  // round 5 (user: 'wings animation are weird'): the wing BEATS in three drawn pictures (up, level, down) on one tall canvas
+  // (the shoulder is at row 11), instead of one picture turning around its root.
+  const blank = '.'.repeat(16), pad = (rows, top) => [...Array(top).fill(blank), ...rows, ...Array(20 - top - rows.length).fill(blank)];
+  const beat = [pad(wing, 0), pad(['....BBBBBBBBB...', '..BBnmmmmmmmnBB.', '.BnmmmBmmmBmmmnB', 'BnmmBBnmmBBnmnB.', 'BBB...BBB..BB...'], 8),
+    pad(['.......BBBBBB...', '.....BBnmmmmnB..', '....BnmmmmmmnnB.', '...BnmmBmmmmnB..', '..BnmmmBmmmBnB..', '..BnmmBmmmBmnB..', '.BnmmmBmmBmmnB..', '.BnmBBnmmBnmB...', '.BnB..BnB.BnB...', '.BB...BB...BB...'], 9)];
+  const index = (rows, palette) => rows.map((r) => [...r].map((c) => { if (c === '.') return '.'; let k = palette.indexOf('0x' + LETTERS[c]); if (k < 0) k = palette.push('0x' + LETTERS[c]) - 1; return k.toString(36); }).join(''));
+  const beating = (left, bottom, pairs) => { const pics = pairs ? beat.map((b) => swap(b, pairs)) : beat, p = P(left, bottom, pics[0], [8, 11]); p.frames = pics.slice(1).map((r) => index(r, p.art.palette)); return p; };
   D.stormWyvern = { name: 'Storm Wyvern', options: [
     ['A', 'Classic: a big blue wyvern with a long neck, two horns, teeth, a yellow belly, great wings and a tail that ends in a lightning bolt.',
       { wingFar: P(-6, -9, far, [8, 12]), body: P(-16, 0, bodyA), wingNear: P(-12, -7, wing, [8, 12]) }],
     ['A2', 'A with long swept-back horns and proper clawed feet.',
-      { wingFar: P(-6, -10, far, [8, 12]), body: P(-16, 0, ['...................mm..mm.......', '....................mmB.mmB.....', '.....................BmB.BmB....', ...bodyA.slice(1, 16), '.........BnbB..BnbB.............', '.........BnnnB.BnnnB............', '.........BOBOB.BOBOB............']), wingNear: P(-12, -8, wing, [8, 12]) }],
+      { wingFar: beating(-6, -2, 'mn nb bE BF'), body: P(-16, 0, ['...................mm..mm.......', '....................mmB.mmB.....', '.....................BmB.BmB....', ...bodyA.slice(1, 16), '.........BnbB..BnbB.............', '.........BnnnB.BnnnB............', '.........BOBOB.BOBOB............']), wingNear: beating(-12, 0) }],
     ['B', 'Thunderhead: a grey-teal storm wyvern with a dark thundercloud wrapped around its neck, sparks dropping from it.',
       { wingFar: P(-6, -9, swap(far, 'Ft Ey by nu'), [8, 12]), body: P(-16, 0, swap(bodyA, teal)), mane: P(-2, -6, ['..RRR..RRR..', '.RfjjRRfjjR.', 'RfjjjjjjjjkR', 'RjjjjjjjjkkR', 'RjjkjjkjjkkR', '.RRkRRkRRkR.', '...h....h...']), wingNear: P(-12, -7, swap(wing, teal), [8, 12]) }],
     ['C', 'Sky serpent: no legs, a long body that coils through the air like a snake, yellow horns and a yellow bolt tail, smaller wings.', {
@@ -324,7 +336,7 @@ D.frostRevenant = { name: 'Frost Revenant', options: [
 
 // What the review page still shows per enemy (the user's picks + the open options); everything else stays in this file.
 const SHOW = { rimeArcher: ['B3'], bogHag: ['B3'], coilCrawler: ['B'], abyssSpawn: ['B'], abyssMite: ['B'], wyvernWhelp: ['A'], voidEye: ['A2'],
-  stormCaller: ['A2', 'A3'], pitFiend: ['A2', 'A3'], stormWyvern: ['A2'], soulLeech: ['C'], fallenPaladin: ['A'], frostRevenant: ['C'], doomHerald: ['B'], glassWeaver: ['A'] };
+  stormCaller: ['A3'], pitFiend: ['A4'], stormWyvern: ['A2'], soulLeech: ['C'], fallenPaladin: ['A'], frostRevenant: ['C'], doomHerald: ['B'], glassWeaver: ['A'] };
 for (const [id, keep] of Object.entries(SHOW)) D[id].options = D[id].options.filter((o) => keep.includes(o[0]));
 const asked = process.argv.slice(2);
 for (const [id, d] of Object.entries(D)) {

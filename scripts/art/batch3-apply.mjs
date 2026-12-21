@@ -10,7 +10,7 @@ import { grid, cut, part, build, REST } from './anim-kit.mjs';
 const FILE = new URL('../../src/data/enemies.json', import.meta.url);
 const OPT = new URL('../../docs/proposals/art-redraw/batch3-v5/', import.meta.url);
 const PICK = { rimeArcher: 'B3', bogHag: 'B3', coilCrawler: 'B', abyssSpawn: 'B', abyssMite: 'B', wyvernWhelp: 'A', voidEye: 'A2', stormCaller: 'A3',
-  pitFiend: 'A3', stormWyvern: 'A2', soulLeech: 'C', fallenPaladin: 'A', frostRevenant: 'C', doomHerald: 'B', glassWeaver: 'A' };
+  pitFiend: 'A4', stormWyvern: 'A2', soulLeech: 'C', fallenPaladin: 'A', frostRevenant: 'C', doomHerald: 'B', glassWeaver: 'A' };
 
 // ---- helpers --------------------------------------------------------------------------------------------------------
 // the whole enemy falls over on its side: every part turned `deg` around the feet (0, 0), lifted `up` so it lies ON the floor
@@ -75,6 +75,24 @@ function flyer(parts, def, wings) {
   return anims;
 }
 
+// ---- THE STORM WYVERN: its wings BEAT in drawn pictures (0 up, 1 level, 2 down), they do not turn --------------------
+function beater(parts, def) {
+  const f = (pic, Y = 0, turn = 0) => ({ Y, body: [turn, 0, 0], wingNear: [0, 0, 0, pic], wingFar: [0, 0, 0, pic] });
+  const drop = Math.round(((def.hover || 30) - 4) / 3);
+  const loop = (ms, lift) => ({ length: ms, keys: [[0, 'ease', f(0, lift * 0.6)], [ms * 0.25, 'ease', f(1, 0)], [ms * 0.5, 'ease', f(2, -lift)], [ms * 0.75, 'ease', f(1, 0)], [ms, 'ease', f(0, lift * 0.6)]] });
+  const anims = {
+    idle: loop(840, 1.5), walk: loop(520, 2),
+    // wings up and the head back, then one hard beat down as it bites
+    attack: { length: 520, hitAt: 310, keys: [[0, 'ease', f(1)], [180, 'easeOut', f(0, -3, -6)], [310, 'easeIn', f(2, 2, 6)], [410, 'ease', f(1, 0.5, 2)], [520, 'ease', f(1)]] },
+    hurt: { length: 260, keys: [[0, 'ease', REST], [60, 'ease', f(0, -1, 8)], [260, 'ease', REST]] },
+    stunned: { length: 1000, keys: [[0, 'ease', f(1, 2, 6)], [500, 'ease', f(2, 3, -6)], [1000, 'ease', f(1, 2, 6)]] },
+    death: { length: 900, keys: [[0, 'ease', f(0, -1, -6)], [260, 'ease', f(0, -2, -10)], [700, 'easeIn', f(0, drop, 20)], [780, 'ease', f(1, drop - 1.5, 22)], [900, 'ease', f(1, drop, 22)]] },
+  };
+  // the swoop: wings held high for the dive, then one huge beat
+  for (const m of moves(def)) anims[`release_${m.id}`] = { length: 620, keys: [[0, 'ease', f(0, -2, 6)], [200, 'easeOut', f(0, 2, 8)], [360, 'easeIn', f(2, -1, -4)], [500, 'ease', f(1)], [620, 'ease', f(0)]] };
+  return anims;
+}
+
 // ---- ONE-PIECE creatures (blobs, the Coil Crawler, the Void Eye): the body bobs, hops and melts into the floor -------
 function lump(parts, def, { hop = 3, quick = false, float = false } = {}) {
   const n = float ? 0 : sink(parts.body, 6, Math.ceil(parts.body.h / 6));
@@ -116,7 +134,7 @@ const KIND = {
   rimeArcher: (p, d) => person(p, d, 'bow'), bogHag: (p, d) => person(p, d, 'caster'), stormCaller: (p, d) => person(p, d, 'caster'), doomHerald: (p, d) => person(p, d, 'caster'),
   fallenPaladin: (p, d) => person(p, d, 'melee'), frostRevenant: (p, d) => person(p, d, 'melee'), pitFiend: (p, d) => person(p, d, 'melee'),
   abyssSpawn: (p, d) => lump(p, d), abyssMite: (p, d) => lump(p, d, { hop: 2 }), coilCrawler: (p, d) => lump(p, d, { hop: 1, quick: true }), voidEye: (p, d) => lump(p, d, { hop: 2, float: true }),
-  wyvernWhelp: (p, d) => flyer(p, d, { wingNear: 1, wingFar: 0.8 }), stormWyvern: (p, d) => flyer(p, d, { wingNear: 1, wingFar: 0.8 }), soulLeech: (p, d) => flyer(p, d, { wingL: 1, wingR: -1 }),
+  wyvernWhelp: (p, d) => flyer(p, d, { wingNear: 1, wingFar: 0.8 }), stormWyvern: (p, d) => beater(p, d), soulLeech: (p, d) => flyer(p, d, { wingL: 1, wingR: -1 }),
 };
 
 const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));

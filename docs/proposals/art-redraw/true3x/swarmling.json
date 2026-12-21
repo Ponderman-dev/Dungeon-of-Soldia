@@ -1,0 +1,61 @@
+{
+ "id": "swarmling",
+ "zoom": 3,
+ "options": [
+  {
+   "label": "New 3x",
+   "idea": "Redrawn with pixels the same size as the Knight, at about the size it has now.",
+   "parts": {
+    "body": {
+     "x": 0,
+     "y": -1,
+     "w": 4,
+     "h": 2,
+     "anchor": [
+      2,
+      2
+     ],
+     "art": {
+      "palette": [
+       "0x7a2030",
+       "0xc8403a",
+       "0x1a1020",
+       "0xf4f2ea"
+      ],
+      "rows": [
+       "0110",
+       "0..0"
+      ]
+     }
+    },
+    "head": {
+     "x": 0,
+     "y": -5.5,
+     "w": 8,
+     "h": 7,
+     "anchor": [
+      4,
+      7
+     ],
+     "art": {
+      "palette": [
+       "0x7a2030",
+       "0xc8403a",
+       "0x1a1020",
+       "0xf4f2ea"
+      ],
+      "rows": [
+       ".0....0.",
+       "00....00",
+       "00000000",
+       "01211200",
+       "01211200",
+       "01131300",
+       ".011100."
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

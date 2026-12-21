@@ -12,3 +12,20 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - **Sapper bomb v2 (session 17, user: 'the circle blocks people from walking, defeats the bomb'):** nobody walks around or out of a lit bomb any more (`bombEscape()` removed); whoever stands in it when it goes off is hit.
 - **Sapper bomb fix (user bug, 2026-10-18):** a bomb still lit when the floor is won (the Sapper was the last enemy) used to stay on the floor forever. `endFloor()` now clears `bombs` and sends `bombFizzle` (the scene shows a little grey smoke puff). Test in enemies-batch1.test.mjs.
 - **ENEMY ADJUSTMENT 2 (user, 2026-10-20: floors 25-35 hit too hard, one elite there ends the run):** measured (scratch script: biggest hit on a hero as % of its max health): a normal hit ~25-35% at floor 30, Orc Brute ~66%, an ELITE Orc Brute ~100%. Changes: enemy floor growth +50% health / +42% attack per 3 floors (was +35% / +52.5%, combat.json `floorScaling`), Orc Brute attack 12 -> 9 (a +1% hero health growth was tried and REMOVED, user: not easier overall). Smart curve: median 37 -> 40, mean 47.5 -> 58, alive after 20/40: 84%/41% -> 88%/48%; deaths at floors 21-35 31% -> 20% of runs (36-40 now 19%). Top killers: BOSS Brood Mother, BOSS Grukk, Monster House.
+- **NEW ENEMIES BATCH 3 (session 77, user: 'mostly deep, deep-dungeon creatures that each fill a missing role'; + 2 WYVERNS
+  that follow the final boss Vharox the Storm Wyrm):** rules in `scripts/art/add-enemies-batch3.mjs` (RULES; `node
+  scripts/art/add-enemies-batch3.mjs [ids]` rewrites them into enemies.json + roster), new rule code in
+  `src/systems/battle/enemyTraits.js`. Rimebone Archer 30+ (ice arrows: chill), Bog Hag 40+ (Hex: Weaken on the hero with
+  the HIGHEST attack, new target `strongestHero`), Coil Crawler 45+ (electric bites, dies in an electric shock burst),
+  Abyss Spawn 50+ fodder (NEW `split: { into, count }`: 2 Abyss Mites where it fell; the Mite is not in the roster),
+  Wyvern Whelp 55+ fodder (flying, shocks), Fallen Paladin 60+ strong max 1 (dark hits; Dark Aegis shields every OTHER
+  enemy), Void Eye 60+ (flying dark shooter, Marks), Storm Caller 65+ (NEW ability `chain: { jumps, ... }`: lightning
+  through 3 heroes + shock), Glass Weaver 70+ (bites web heroes in place), Pit Fiend 70+ strong max 1 (NEW `feed: {
+  percent, max }`: +15% attack per OTHER enemy that dies, max 5), Storm Wyvern 75+ (flying; Swoop = blink onto the BACK
+  hero, shock), Soul Leech 80+ (NEW `leech: { percentOfDamage, radius }`: its hits heal the most hurt other enemy
+  nearby), Doom Herald 85+ (NEW status field `fuse`: a Doom that runs out goes off for 300% dark; killing the Herald
+  first lifts its Dooms), Frost Revenant 90+ strong max 1 (ice hits, Grave Chill on melee heroes near it, freezes heroes
+  near it when it dies). NEW enemy field `hitType`: moves like its `damageType`, hits with this type (elites still
+  override it with their element). LOOK: PLACEHOLDER for now: each borrows another enemy's parts + clips recoloured
+  (`look`, `hue`; its move clips renamed to the new move); set `art: 'own'` in RULES once real art is written. Tests:
+  `enemies-batch3.test.mjs`. NO HOLY (user: only one hero uses holy and no item does): none of them hits with holy or is weak to it. Not balance-tuned yet (one balance pass at the end of the batch).

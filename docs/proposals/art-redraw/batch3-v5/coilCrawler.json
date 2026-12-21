@@ -1,0 +1,55 @@
+{
+ "id": "coilCrawler",
+ "name": "Coil Crawler",
+ "zoom": 3,
+ "options": [
+  {
+   "label": "B",
+   "idea": "Living spring: its whole body IS one big blue coil spring (you see through the rings) between a steel tail cap and a brass head with one big glass lens for an eye.",
+   "parts": {
+    "body": {
+     "x": 0.5,
+     "y": -5.5,
+     "w": 31,
+     "h": 11,
+     "anchor": [
+      15.5,
+      11
+     ],
+     "art": {
+      "palette": [
+       "0xffe880",
+       "0x24306e",
+       "0x3b5fc4",
+       "0x7a4e2e",
+       "0x3a2e4a",
+       "0x9ab8ea",
+       "0x6f9bea",
+       "0xc4cad8",
+       "0xf2b63c",
+       "0x8e96ac",
+       "0xf4f2ea",
+       "0xa4dfe4",
+       "0x1a1020",
+       "0x5a6078",
+       "0xb86a1e"
+      ],
+      "rows": [
+       "...........................0...",
+       "....12..12..12..12..12.....3...",
+       ".4.15621562156215621562.333333.",
+       "47416.216.216.216.216.230088883",
+       "49416.216.216.216.216.230444483",
+       "49416.216.216.216.216.2384abb43",
+       "49416.216.216.216.216.2384bcb43",
+       "4d416.216.216.216.216.2384bbb43",
+       ".4.1662166216621662166238e444e3",
+       "4.4.12..12..12..12..12..33a3a3.",
+       "........................4....4."
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

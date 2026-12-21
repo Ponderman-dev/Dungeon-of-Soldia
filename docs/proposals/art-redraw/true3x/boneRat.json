@@ -1,0 +1,67 @@
+{
+ "id": "boneRat",
+ "zoom": 3,
+ "options": [
+  {
+   "label": "New 3x",
+   "idea": "Redrawn with pixels the same size as the Knight, at about the size it has now.",
+   "parts": {
+    "tail": {
+     "x": -7,
+     "y": -5,
+     "w": 4,
+     "h": 4,
+     "anchor": [
+      4,
+      4
+     ],
+     "art": {
+      "palette": [
+       "0x5a6078",
+       "0xefe6cf",
+       "0xc8403a",
+       "0xf4f2ea",
+       "0x3a2e4a",
+       "0xb8ac90"
+      ],
+      "rows": [
+       "00..",
+       "010.",
+       ".010",
+       "..00"
+      ]
+     }
+    },
+    "body": {
+     "x": 1,
+     "y": -3.5,
+     "w": 14,
+     "h": 7,
+     "anchor": [
+      7,
+      7
+     ],
+     "art": {
+      "palette": [
+       "0x5a6078",
+       "0xefe6cf",
+       "0xc8403a",
+       "0xf4f2ea",
+       "0x3a2e4a",
+       "0xb8ac90"
+      ],
+      "rows": [
+       ".........00...",
+       "...0000001100.",
+       "..011111011210",
+       ".0101010111113",
+       "...0101010150.",
+       "...0100100....",
+       "...050.050...."
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

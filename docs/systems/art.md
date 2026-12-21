@@ -131,3 +131,42 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - Round 10: the 6 icons still in style v2 (Sharp Edge, Heart Charm, Lucky Coin, Padded Vest, Fire Bombs, Ice Curse) are on the review page next to their OLD drawings (`make-icon-batch.mjs ... --old 3f76a07`, the last commit before v2). OK = keep the simplified one; FIX / NEW = go back to the old drawing, polished (not decided yet).
 - Round 10 answer (user): 'go back old drawing polished' for all 6. Done: `OLD6` in new-designs.mjs (full maps of the old drawings, fitted to 14x14 by hand) + Fire Bombs on the shared round bomb. `maps` (style v2) is now EMPTY: all 120 icons are `polished`. `auto-polish.mjs` skips these 6 by name (a rerun gives the same letters).
 - **KOBOLD SAPPER REDRAWN SMALLER (art feedback, user: 'too big, redraw so its body looks smaller'; verdict: 'sapper good'):** it stood 24 tall with the keg, the tallest regular enemy. `SAPPER` in `enemy-anims.mjs` swaps in new rows (same palettes): head 15x9 -> 12x7, body 10x7 -> 8x6, keg 10x10 -> 8x8; now 19 tall (the kobold itself 12, under a goblin), still 3x. Rule size unchanged (under a hero's width before and after).
+- **OLD ENEMY STYLE (session 77, user: new enemies were 'overkill', 'dark outline', 'way more shading than our current art'):**
+  the old enemies are painted from fixed colour RAMPS (an outline colour, then 3-5 shades: blue = navy 24306e,
+  3b5fc4, 6f9bea, 9ab8ea; purple, green, olive, red, gold, wood, bone, steel, stone, robe, teal, pink), about 6-11
+  colours, coloured outlines, never near-black outlines (near-black 1a1020 only for pupils / mouths).
+  `node scripts/art/match-old-style.mjs <option file.json>` repaints a drawing in that style, keeping its shapes: each
+  colour joins the nearest ramp (dark-to-light order kept), dark edge / 1-pixel-line pixels become that ramp's outline,
+  and the outline must stay VISIBLY darker than the body it touches (user rule: >= 14 Lab lightness; else a darker
+  outline, else the touching body pixel is lifted a shade). Run it on every new enemy drawing (batch 3 options: done).
+- **BATCH-3 ROUND 3: FULL REDESIGN (user: the repaint 'looks worse, redesign wholly'):** drawn from scratch in the old
+  way by `scripts/art/batch3-draw/oldstyle.py <out dir> [ids]` (kit.py shapes + old ramps as [outline, shadow, base,
+  light], chibi sizes like the old relatives, fodder zoom 2). Trial of 3 (Rimebone Archer, Coil Crawler, Abyss Spawn)
+  in `docs/proposals/art-redraw/batch3-v3/`; review page built with `OPTIONS_DIR=... ONLY=ids COLLECTION=enemies3v3`.
+- **TRUE 3x PIXELS FOR EVERY ENEMY (session 77, user: 'the point is to make them the same size pixels'):** 15 enemies
+  are drawn at 2x (finer pixels than the heroes), 3 at 4x, the Ice Knight at 3.45x. Being redrawn at true 3x:
+  `scripts/art/true3x-trial.mjs` (the rule is in its header; user approved Slime / Bat / Spider: 'okay this is good,
+  finally'; a plain shrunk copy was 'ugly', a 1.5x bigger one too big). Review files `docs/proposals/art-redraw/true3x/`
+  (page: `TRIAL3X=<dir>`). IN THE GAME (user: 'animate this just like the old ones'): `node scripts/art/apply-true3x.mjs`
+  swaps the parts, keeps every old clip (x / y offsets x 2/3 = the same motion on screen), redraws the clips' extra
+  pictures, pins `bodyWidth` (rules unchanged) and sets `minZoom: 3` instead of `artScale` (`drawZoom()`: never finer
+  than 3x, also as fodder). See them: Animation Simulator, first 3 fights. STILL OPEN: the 3 chunky 4x ones (Orc Brute,
+  Mimic, Cave Worm), the Ice Knight 3.45x, elites (drawn +1 zoom = 4x). New enemies are drawn at 3x too.
+- **MIMIC = THE TREASURE CHEST (session 78, user: 'reskin it to look more of the current chest'):** `scripts/art/mimic-chest.mjs` builds the enemy Mimic from roomProps.json `chest` (same art, same size, true 3x; no `artScale` any more): the box's top edge = lower teeth, the lid's bottom edge = upper teeth, a `mouth` part behind the lid (dark, two glowing eyes, tongue). Part names and clips unchanged (idle peek -4 so the eyes show); `bodyWidth` (rules) untouched. Never re-run `enemy-anims.mjs mimic`. The minion Mimic is still the old chest.
+- **ORC BRUTE + CAVE WORM AT TRUE 3x (session 78):** `scripts/art/chunky-3x.mjs` (hand-drawn rows, 4/3 the pixels of the 4x art, same size on screen; clips kept with x / y x 4/3; `minZoom: 3`, no `artScale`; `height` = the old one x 4/3 because formation.js spaces enemy rows by height x zoom, so fights stay identical). When a 4x sprite goes to 3x, limbs must GAIN pixels (a 3-wide arm at 4x = 4 wide at 3x) or it 'looks lean'. Only the Ice Spirit Knight (3.45x) is left; elites stay +1 zoom on purpose (user).
+- **RASK'S SHOULDER PLATES FOLLOW HIS ARMS (session 78):** parts `shoulderL` / `shoulderR` (was one `shoulders` part that only bobbed); `plate()` in rask() gives each 30% of its arm's turn (max 9 degrees), 15% of the fist's sideways move (max 1 px) and 22% of its lift (max 2 px up).
+- **CAVE WORM BURROW (session 78):** `chunky-3x.mjs` gives the worm's body and head 8 extra pictures (each 2 px lower, cut at the floor) and the clips `windup_worm_burrow` (it sinks into the ground, the mound stays, then bossView.js fades the mound) and `release_worm_burrow` (it shoots out, overshoots, settles). A part must not be turned while it is cut at the floor (the turned picture pokes out under the line). bossView.js `burrow` / `surface` play them; an enemy without those clips keeps the old plain fade.
+
+## New enemies batch 3: the final look (session 78, round 5)
+- The 15 batch-3 enemies were redesigned from scratch BY HAND (no agents, no shape kit): `scripts/art/batch3-draw/hand.mjs`
+  (rows of letters, one letter per old-ramp colour) -> `docs/proposals/art-redraw/batch3-v5/<id>.json`. The user picked on
+  the review page (tab 'New designs'); `SHOW` in hand.mjs = what that tab still lists.
+- User rules learned this round: END-GAME enemies must be BIG and GRAND (tall headgear, big weapons, long robes / capes,
+  strong ones taller than the Orc Brute), NOT grey / robotic (dark or coloured armour, no grille faces), a creature's head
+  must read as part of the same creature.
+- `scripts/art/batch3-apply.mjs` (PICK map) gives the picked designs their clips by kind (person: melee / caster / bow;
+  flyer; one-piece lump that melts into the floor; the Glass Weaver with cut-off side legs) and writes enemies.json:
+  true 3x (`minZoom: 3`, no artScale / drawScale), `height` = the real art height. A melee swing raises the weapon UP
+  beside the head (never across the face). Never run enemy-anims.mjs / batch3-anims.mjs on these 15.
+- SHATTER DEATHS (War Drum, Phylactery; user): `scripts/art/shatter-deaths.mjs` cuts `body` into shard parts whose resting
+  picture is empty (picture 1 = the shard) + a `body` picture without the broken bit; only the death clip shows them.

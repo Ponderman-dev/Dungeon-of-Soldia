@@ -1,7 +1,43 @@
 # Handoff (phase H). Short on purpose: only the current state. Old sessions: `docs/handoff-archive.md` (search it).
 
-## START HERE (session 76 done): NEXT = SPECIAL ROOMS (user: "hand off for special room")
-- BRANCH: `main` has EVERYTHING (session 76 brought it up). Start the next branch from `main`. Version 0.2.7.
+## START HERE (session 78 done): NEXT = THE NEW ENEMIES' GIMMICKS (user: 'later we talk about these new enemies gimmick')
+- BRANCH: `main` has EVERYTHING (session 78 brought it up). Start the next branch from `main`. Version 0.2.7.
+- ROADMAP (user): 10-12 more enemies -> 5 mini-bosses for floor 61+ -> 3 skins per hero -> Seeker store.
+- THE TASK: a TALK first (the user wants to discuss, not have things changed unasked): go through the 15 batch-3 enemies'
+  gimmicks one by one in simple words, ask what should change, THEN change. NO holy (memory rule). Batch the design,
+  then ONE `node scripts/tests/curve.mjs 3 smart` at the end (baseline now: median floor 40, alive after 50: 40%, after 100: 5%).
+- THE GIMMICKS NOW (details `docs/systems/enemies.md` 'NEW ENEMIES BATCH 3'; rules in `scripts/art/add-enemies-batch3.mjs`
+  RULES, code `src/systems/battle/enemyTraits.js`, tests `enemies-batch3.test.mjs`):
+  Rimebone Archer 30+ ice arrows chill | Bog Hag 40+ Hex = Weaken on the highest-attack hero | Coil Crawler 45+ shock
+  bites, shock burst on death | Abyss Spawn 50+ fodder, splits into 2 Abyss Mites | Wyvern Whelp 55+ fodder flyer, shocks |
+  Fallen Paladin 60+ strong, dark hits, Dark Aegis shields the OTHER enemies | Void Eye 60+ flying dark shooter, Marks |
+  Storm Caller 65+ chain lightning through 3 heroes + shock (0.8 s cast) | Glass Weaver 70+ bites web heroes in place |
+  Pit Fiend 70+ strong, burn, +15% attack per other enemy that dies (max 5) | Storm Wyvern 75+ flyer, Swoop onto the back
+  hero | Soul Leech 80+ flyer, its hits heal the most hurt other enemy | Doom Herald 85+ Doom (a countdown: it goes off for 300% dark
+  when it runs out; killing the Herald first lifts it; 1 s cast) | Frost Revenant 90+ strong, Grave Chill, freezes on death.
+- HOW TO CHANGE A GIMMICK SAFELY: edit RULES, run `node scripts/art/add-enemies-batch3.mjs [ids]`: every entry is
+  `art: 'own'` now and LOOK_KEYS keeps `minZoom`, so the re-run keeps the art, clips and pixel size (checked: no real
+  diff). A NEW move id needs its clips: `node scripts/art/batch3-apply.mjs <id>` builds `release_<move>` (+ `windup_` with
+  a cast time) for every ability automatically. Clip names are tested (`anim-clips.test.mjs`).
+- SESSION 78 DID (all approved by the user, all in the game, game page + simulator rebuilt 2026-12-21):
+  1. NEW ENEMY ART, FINAL: all 15 redesigned by hand (`scripts/art/batch3-draw/hand.mjs` -> `batch3-v5/`), picked on the
+     review page, animated + applied by `scripts/art/batch3-apply.mjs` (PICK map). True 3x (`minZoom: 3`), `height` =
+     real art height. art.md 'New enemies batch 3: the final look' has the user's rules (BIG and GRAND, not grey /
+     robotic, a head must belong to its creature; Pit Fiend's arm is built LIKE GRUKK: own `armR` + cleaver in the fist;
+     Storm Wyvern wings beat in 3 drawn pictures). Agents were NOT used (rejected before); hand-drawn rows of letters work.
+  2. SHATTER DEATHS: War Drum and Phylactery break into pieces (`scripts/art/shatter-deaths.mjs`).
+  3. Spiderling legs + walk, chest-look MIMIC (`mimic-chest.mjs`), ORC BRUTE + CAVE WORM at true 3x + the worm's BURROW
+     clips (`chunky-3x.mjs`, bossView.js), Bandit King shoulder plates follow his arms (`boss-anims.mjs` rask()).
+  4. ANIMATION REVIEW PAGE (reuse it; user rule in memory: review page every time, the simulator only when asked):
+     https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN , builder `docs/proposals/skill-fx/make-anim-review.mjs <out>`
+     (every character's clips; tab 'New designs' = `SHOW` in hand.mjs; notes in db `anims1`, id `<group>_<id>`).
+- NEVER re-run `enemy-anims.mjs` / `batch3-anims.mjs` for: the 15 true-3x small enemies, mimic, orcBrute, worm, the 15
+  batch-3 enemies; after re-running it for war_drum / phylactery run `shatter-deaths.mjs` again.
+- SMALL OPEN THINGS (ask, do not just do): flyers stand close together in a row (bigger art, old rules width);
+  Ice Spirit Knight still 3.45x pixels; the big Spider's out-of-step walk; the MINION Mimic still has the old look;
+  the rest of the animation review (heroes, bosses, old enemies, minions) has no verdicts; elites stay +1 zoom (user).
+
+## STILL OPEN (session 76): SPECIAL ROOMS (user: "hand off for special room")
 - NEXT TASK = SPECIAL ROOMS. Read `docs/systems/floors-rooms.md` first. Today: `rooms.json` = from floor 4, 25% chance,
   kinds treasure / mimic / fountain (Rest Fountain) / dealer (Skill Dealer) / puzzle; scenes `roomMethods.js`,
   `PuzzleScene`. The user gave no detail yet: ASK FIRST what they want (new rooms? rework one? how often?) with the

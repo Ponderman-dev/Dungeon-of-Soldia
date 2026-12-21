@@ -147,5 +147,8 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   are drawn at 2x (finer pixels than the heroes), 3 at 4x, the Ice Knight at 3.45x. Being redrawn at true 3x:
   `scripts/art/true3x-trial.mjs` (the rule is in its header; user approved Slime / Bat / Spider: 'okay this is good,
   finally'; a plain shrunk copy was 'ugly', a 1.5x bigger one too big). Review files `docs/proposals/art-redraw/true3x/`
-  (page: `TRIAL3X=<dir>`). NOT in the game yet: after the user's OK, swap parts, drop `artScale`, convert the clips
-  (offsets x 2/3, redraw extra `frames`). New enemies are drawn at 3x too.
+  (page: `TRIAL3X=<dir>`). IN THE GAME (user: 'animate this just like the old ones'): `node scripts/art/apply-true3x.mjs`
+  swaps the parts, keeps every old clip (x / y offsets x 2/3 = the same motion on screen), redraws the clips' extra
+  pictures, pins `bodyWidth` (rules unchanged) and sets `minZoom: 3` instead of `artScale` (`drawZoom()`: never finer
+  than 3x, also as fodder). See them: Animation Simulator, first 3 fights. STILL OPEN: the 3 chunky 4x ones (Orc Brute,
+  Mimic, Cave Worm), the Ice Knight 3.45x, elites (drawn +1 zoom = 4x). New enemies are drawn at 3x too.

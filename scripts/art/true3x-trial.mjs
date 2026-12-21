@@ -168,17 +168,18 @@ D.frostWisp = { body: P(-4, 0, pal('frostWisp'), [
 
 // ---- STORM SPRITE: 0 navy, 1 blue, 2 pale, 3 light blue, 4 white face, 6 eyes
 // user: 'more spark like the old one': four spark crosses around the ball
+// (the spark arms are colour 5: the game's flash pictures turn 5 into white, like the old sprite's sparks)
 D.stormSprite = { body: P(-7, 0, pal('stormSprite'), [
-  '.............0.',
-  '.0...00000..040',
-  '010.0233310..0.',
-  '.0.023444310...',
+  '.............5.',
+  '.5...00000..545',
+  '515.0233310..5.',
+  '.5.023444310...',
   '...034646410...',
   '...034646410...',
-  '...034444410.0.',
-  '.0.013444110040',
-  '040.0111110..0.',
-  '.0...00000.....',
+  '...034444410.5.',
+  '.5.013444110545',
+  '545.0111110..5.',
+  '.5...00000.....',
 ], [7.5, 5]) };
 
 // ---- EGG SAC: 0 outline, 1 white, 2 shade, 3 purple veins, 5 red core, 6 web

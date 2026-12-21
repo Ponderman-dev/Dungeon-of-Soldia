@@ -33,19 +33,20 @@ const batPal = E.bat.parts.body.art.palette;        // 0 outline, 1 ear light, 2
 // tall pointed ears, 1x2 eyes set wide, cheeks, two fangs, the swept wing with its scalloped lower edge.
 const wingL = ['..00..', '.03300', '033333', '033333', '030333', '000303', '.0.000'];
 const bat = {
-  wingL: part(-6.5, -4.5, [6, 3], batPal, wingL),
-  wingR: part(6.5, -4.5, [0, 3], batPal, mirror(wingL)),
-  body: part(0, -5, [3.5, 5.5], batPal, [
-    '0.....0',
-    '010.020',
-    '0100020',
-    '0222220',
-    '3242423',
-    '3242423',
-    '3222223',
-    '0152530',
-    '.03330.',
-    '..000..',
+  wingL: part(-7.5, -4.5, [6, 3], batPal, wingL),
+  wingR: part(7.5, -4.5, [0, 3], batPal, mirror(wingL)),
+  // user: 'make the bat face a bit wider': the old bat's 9-wide face (eyes set wide apart), one row shorter
+  body: part(0, -5, [4.5, 5.5], batPal, [
+    '.0.....0.',
+    '010...020',
+    '012000220',
+    '022222220',
+    '324222423',
+    '324222423',
+    '322222223',
+    '015222530',
+    '.0333330.',
+    '..00000..',
   ]),
 };
 

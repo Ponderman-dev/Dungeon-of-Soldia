@@ -72,6 +72,6 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   (Euclid: a ball with a long tail, flying for the event's `ms`), `darkShot` (Dark Spirit's extra shots = hitFx 'dark').
   `drawItemZones()` (effects.js, every frame) draws the Eclipse Idol VORTEX while its hole is in `state.blackHoles` (it
   shrinks and spins faster in its last 250ms) and the Grave Frost ROUND dark pool with glowing ice cracks while the patch is
-  in `state.coldPatches` (fades in 250ms / out 300ms). Event `blackHoleBurst` = flash + double shock ring + shards + shake.
+  in `state.coldPatches` (fades in 250ms / out 300ms; `drawItemZones()` also runs when the fight is over, so a pool fades when the floor is won instead of staying painted). Event `blackHoleBurst` = flash + double shock ring + shards + shake.
   itemFx.json `frostfire_core` effect `frostfireBurst` = sparks spiral in, then a half fire / half ice pop. Status look
   `darkBlessing` (statusFx.js): a purple ring at the feet when it lands, rising lilac motes, purple tint. Turncoat: none.

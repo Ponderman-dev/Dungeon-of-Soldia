@@ -431,6 +431,7 @@ export default class BattleScene extends Phaser.Scene {
     this.drawDangerGlow();
     this.drawAim(); // tap-to-aim: rings + glowing button (ends itself when the skill can't go off)
     if (this.mode !== 'fighting') {
+      this.drawItemZones(); // keep drawing so a Grave Frost pool fades out when the floor is won (it stayed painted over the walk to the next floor)
       this.drawStatusFx();
       return;
     }

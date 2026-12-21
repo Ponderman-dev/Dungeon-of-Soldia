@@ -680,7 +680,7 @@ export const effectsMethods = {
   // under the fighters; the vortex spins over them. A pool that left the list fades out.
   drawItemZones() {
     const S = CHAR_SCALE, now = this.time.now;
-    if (!this.zoneFloorG) { this.zoneFloorG = this.add.graphics().setDepth(DEPTH.hero - 0.5); this.zoneTopG = this.add.graphics().setDepth(DEPTH.popup - 2); this.zoneSeen = new Map(); }
+    if (!this.zoneFloorG || !this.zoneFloorG.active) { this.zoneFloorG = this.add.graphics().setDepth(DEPTH.hero - 0.5); this.zoneTopG = this.add.graphics().setDepth(DEPTH.popup - 2); this.zoneSeen = new Map(); }
     const fg = this.zoneFloorG, tg = this.zoneTopG;
     fg.clear(); tg.clear();
     const paint = (g, draws) => { for (const [x, y, w, h, c, a] of draws) { g.fillStyle(c, a); g.fillRect(x * S - S / 2, y * S, w * S, h * S); } };

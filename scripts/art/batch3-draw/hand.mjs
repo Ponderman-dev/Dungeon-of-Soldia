@@ -212,6 +212,10 @@ D.fallenPaladin = { name: 'Fallen Paladin', options: [
     ['A2', 'A with a long robe and a smaller, human head (no goggles, no metal): white hair blown straight up by the static, glowing yellow eyes.', figure({ body: tall(robe, 7, 8, 9, 10),
       head: M(['..h...', '..O..h', 'h.Od.O', 'OdOOdO', '.WOOOO', 'Wvvvvv', 'Wvh#vv', 'Wvvvvv', 'Wvvvvc', '.Wvv##', '.Wcvvv', '..WWWW'], 'vc'),
       weapon: ['...h...', '.h.h.h.', '..hgh..', 'hhgOghh', '..hgh..', '.h.h.h.', '...h...', '...S...', '...a...', '...a...', '...a...', '..WvW..', '..WcW..', '...a...', '...a...', '...a...', '...a...', '...a...', '...a...', '...S...'], hand: [3, 11], wx: 5, wy: 0 })],
+    // round 4 (user: 'A2 but I dont want human head, i want armor face')
+    ['A3', 'A2 with an armour face: a small closed helm in deep-blue steel, a dark visor with two glowing yellow eyes, and a crest of lightning bolts standing up on top.', figure({ body: tall(robe, 7, 8, 9, 10),
+      head: swap(M(['..h...', '..hg.h', 'h.hghg', '.hghgh', '.SSSSS', 'Sddaaa', 'Sdaaaa', 'Sd####', 'Sd#hh#', 'Sd####', 'Sdaa#a', '.Sdaaa', '..SSSS'], 'da aq'), 'SF dn ab qE'),
+      weapon: ['...h...', '.h.h.h.', '..hgh..', 'hhgOghh', '..hgh..', '.h.h.h.', '...h...', '...S...', '...a...', '...a...', '...a...', '..FnF..', '..FbF..', '...a...', '...a...', '...a...', '...a...', '...a...', '...a...', '...S...'], hand: [3, 11], wx: 5, wy: 0 })],
     ['B', 'Cloud head: its head IS a big dark thundercloud with two yellow eyes, rain falling on its shoulders; it holds a lightning bolt as a staff.', figure({ body: swap(robe, 'hn dR aj'),
       head: M(['....RRRR.', '..RRfjjjR', '.Rfjjjjjj', 'Rfjjjjjjj', 'Rjjjhhhjj', 'Rjjjh#hjj', 'Rjjjhhhjj', 'Rjjjjjjjj', '.Rkjjkkjj', '..RRRkRRR', '....n...n', '......n..', '...n....n'], 'fj jk'),
       weapon: ['....hh.', '...hhg.', '..hhg..', '.hhg...', 'hhhhhh.', '...hhg.', '..hhg..', '.hhg...', '..hg...', '..h....', '..W....', '.RjR...', '.RkR...', '..W....', '..W....', '..W....', '..W....'], hand: [2, 11], wx: 5, wy: 0, headUp: -3 })],
@@ -263,6 +267,10 @@ D.frostRevenant = { name: 'Frost Revenant', options: [
     ['A2', 'A, much taller: it towers over the Orc Brute (longer chest, longer legs, a bigger cleaver held high).', figure({ body: tall(brute, 4, 5, 6, 11, 12, 13),
       head: M(['qq........', 'qeq.......', 'qreq......', '.qreq.DDDD', '..qreDZzzz', '...qDZzzzz', '...DZzzzzz', '...DzDDDzz', '...Dzhh#zz', '...Dzzzzzz', '...Dzzzz##', '...Dz#O###', '...Dz#OO#O', '...DDz####', '....DDDDDD'], 'Zz re ew'),
       weapon: ['.SSSSSSS.', 'SdddaaaqS', 'SddaaaaqS', 'SdaaaaaqS', 'SdaaaaaqS', 'SdaaaaqqS', 'SdaaaqqqS', 'SSSSSaqqS', '..W..SSS.', '..W......', '.DzD.....', '.DzD.....', '.DDD.....', '..W......', '..W......'], hand: [2, 11], wx: 4, wy: 11 })],
+    // round 4 (user: 'a2 but right hand needs tweak'): a real raised arm: thick forearm from the shoulder up to a big fist on the handle
+    ['A3', 'A2 with a proper right arm: a thick forearm raised from the shoulder and a big fist gripping the cleaver.', figure({ body: tall(brute, 4, 5, 6, 11, 12, 13),
+      head: M(['qq........', 'qeq.......', 'qreq......', '.qreq.DDDD', '..qreDZzzz', '...qDZzzzz', '...DZzzzzz', '...DzDDDzz', '...Dzhh#zz', '...Dzzzzzz', '...Dzzzz##', '...Dz#O###', '...Dz#OO#O', '...DDz####', '....DDDDDD'], 'Zz re ew'),
+      weapon: ['.SSSSSSS.', 'SdddaaaqS', 'SddaaaaqS', 'SdaaaaaqS', 'SdaaaaaqS', 'SdaaaaqqS', 'SdaaaqqqS', 'SSSSSaqqS', '..W..SSS.', '.DDDDD...', 'DZzzzD...', 'DzzzzD...', 'DDDDDD...', '.DZzzD...', '.DzzzD...', '.DzzzD...', '.DzzzD...', '.DDDD....'], hand: [2, 16], wx: 5, wy: 13 })],
     ['B', 'Chain fiend: thick ram horns curled at the sides of its head, a wide grin of teeth; it swings a heavy chain with an iron hook.', figure({ body: brute,
       head: M(['.....DDDDD', '.qqqqDZzzz', 'qreeeqzzzz', 'qrqqeqDDzz', 'qeq.qqh#zz', '.qeqqzzzzz', '..qqDzzzzz', '....Dzzzz#', '....DO#O#O', '....D#####', '....DzO#O#', '....DDzzzz', '.....DDDDD'], 'Zz re ew'),
       weapon: ['.DzzD..', '.DzzD..', '.DDDD..', '..SS...', '.S..S..', '..SS...', '.S..S..', '..SS...', '.S..S..', '..SS...', '.S..S..', '..SS...', '..SdS..', '...SdS.', 'S...SdS', 'Sd..SdS', 'SddSdS.', '.SdddS.', '..SSS..'], hand: [2, 1], wx: 4, wy: 0 })],
@@ -315,8 +323,8 @@ D.frostRevenant = { name: 'Frost Revenant', options: [
   ] }; }
 
 // What the review page still shows per enemy (the user's picks + the open options); everything else stays in this file.
-const SHOW = { rimeArcher: ['B2', 'B3'], bogHag: ['B2', 'B3'], coilCrawler: ['B'], abyssSpawn: ['B'], abyssMite: ['B'], wyvernWhelp: ['A'], voidEye: ['A', 'A2'],
-  stormCaller: ['A', 'A2'], pitFiend: ['A', 'A2'], stormWyvern: ['A', 'A2'], soulLeech: ['C'] };
+const SHOW = { rimeArcher: ['B3'], bogHag: ['B3'], coilCrawler: ['B'], abyssSpawn: ['B'], abyssMite: ['B'], wyvernWhelp: ['A'], voidEye: ['A2'],
+  stormCaller: ['A2', 'A3'], pitFiend: ['A2', 'A3'], stormWyvern: ['A2'], soulLeech: ['C'], fallenPaladin: ['A'], frostRevenant: ['C'], doomHerald: ['B'], glassWeaver: ['A'] };
 for (const [id, keep] of Object.entries(SHOW)) D[id].options = D[id].options.filter((o) => keep.includes(o[0]));
 const asked = process.argv.slice(2);
 for (const [id, d] of Object.entries(D)) {

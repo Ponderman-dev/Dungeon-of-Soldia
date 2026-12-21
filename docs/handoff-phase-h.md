@@ -36,7 +36,10 @@
 - Session 78: Orc Brute / Cave Worm burrow APPROVED ('good'). BATCH-3 REDESIGN ROUND 5 (user: 'ditch the current design,
   redesign everything again, same rule'): hand-drawn in `scripts/art/batch3-draw/hand.mjs` -> `docs/proposals/art-redraw/batch3-v5/`,
   3 options each, true 3x. TRIAL of 3 (Rimebone Archer, Bog Hag, Coil Crawler) is on the review page tab 'New designs'
-  (picks in db `anims1`, id `design_<id>`, verdict `pickA/B/C`); picks: Rimebone B2, Bog Hag B2, Coil Crawler B. The other 12 (3 options each) are on the page too, waiting for picks.
+  (picks in db `anims1`, id `design_<id>`, verdict `pickA/B/C`); PICKS so far (round 4): Rimebone B3, Bog Hag B3, Coil Crawler B, Abyss Spawn B, Abyss Mite B, Wyvern Whelp A, Void Eye A2,
+  Storm Wyvern A2, Soul Leech C, Fallen Paladin A, Frost Revenant C, Doom Herald B, Glass Weaver A; OPEN: Storm Caller A2 vs A3
+  (armour face), Pit Fiend A2 vs A3 (new right arm). User wants them BIG and GRAND (end-game enemies), nothing grey / robotic.
+  The page shows only `SHOW` in hand.mjs. NEXT: animate the picked ones, put them in enemies.json, one curve run at the end.
 - QUEUED (user notes): War Drum and Phylactery deaths should BREAK / SHATTER into pieces.
 - BANDIT KING (Rask) SHOULDERS (session 78, user: 'make his shoulders move with his hands, tastefully'; waiting for the
   verdict): the one `shoulders` part is now `shoulderL` + `shoulderR`, each takes a small share of its arm's move

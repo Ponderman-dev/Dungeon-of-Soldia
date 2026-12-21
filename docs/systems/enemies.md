@@ -18,7 +18,7 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   `src/systems/battle/enemyTraits.js`. Rimebone Archer 30+ (ice arrows: chill), Bog Hag 40+ (Hex: Weaken on the hero with
   the HIGHEST attack, new target `strongestHero`), Coil Crawler 45+ (electric bites, dies in an electric shock burst),
   Abyss Spawn 50+ fodder (NEW `split: { into, count }`: 2 Abyss Mites where it fell; the Mite is not in the roster),
-  Wyvern Whelp 55+ fodder (flying, shocks), Fallen Paladin 60+ strong max 1 (holy hits; Dark Aegis shields every OTHER
+  Wyvern Whelp 55+ fodder (flying, shocks), Fallen Paladin 60+ strong max 1 (dark hits; Dark Aegis shields every OTHER
   enemy), Void Eye 60+ (flying dark shooter, Marks), Storm Caller 65+ (NEW ability `chain: { jumps, ... }`: lightning
   through 3 heroes + shock), Glass Weaver 70+ (bites web heroes in place), Pit Fiend 70+ strong max 1 (NEW `feed: {
   percent, max }`: +15% attack per OTHER enemy that dies, max 5), Storm Wyvern 75+ (flying; Swoop = blink onto the BACK
@@ -28,4 +28,4 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   near it when it dies). NEW enemy field `hitType`: moves like its `damageType`, hits with this type (elites still
   override it with their element). LOOK: PLACEHOLDER for now: each borrows another enemy's parts + clips recoloured
   (`look`, `hue`; its move clips renamed to the new move); set `art: 'own'` in RULES once real art is written. Tests:
-  `enemies-batch3.test.mjs`. Not balance-tuned yet (one balance pass at the end of the batch).
+  `enemies-batch3.test.mjs`. NO HOLY (user: only one hero uses holy and no item does): none of them hits with holy or is weak to it. Not balance-tuned yet (one balance pass at the end of the batch).

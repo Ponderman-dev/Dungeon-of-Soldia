@@ -20,7 +20,7 @@ const DOES = {
   abyssSpawn: 'Small dark blob (fodder). When it dies it SPLITS into 2 Abyss Mites where it fell.',
   abyssMite: 'The tiny piece an Abyss Spawn splits into. Weak and fast, never splits again.',
   wyvernWhelp: 'A young storm wyvern (fodder, flies). Its bites can Shock.',
-  fallenPaladin: 'A strong dark knight (max 1 per fight). Its hits are HOLY damage. Every 9 s, Dark Aegis puts a shield on every OTHER enemy.',
+  fallenPaladin: 'A strong dark knight (max 1 per fight). Its hits are DARK damage. Every 9 s, Dark Aegis puts a shield on every OTHER enemy.',
   voidEye: 'A floating eye (flies) that shoots dark bolts. Its hits can MARK a hero: every enemy hits that hero harder for 4 s.',
   stormCaller: 'Electric caster. Every 9 s, after a short wind-up, Chain Lightning jumps through 3 heroes and Shocks them.',
   glassWeaver: 'A crystal spider. Its bites can WEB a hero in place for a moment (it can not move or attack). Weak to melee, tough to ice and electric.',

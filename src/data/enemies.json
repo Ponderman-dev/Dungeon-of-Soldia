@@ -57550,7 +57550,7 @@
     "damageType": "ranged",
     "weak": [
       "melee",
-      "holy"
+      "fire"
     ],
     "resists": [
       "ice"
@@ -60040,7 +60040,7 @@
     "damageType": "melee",
     "hitType": "dark",
     "weak": [
-      "holy"
+      "fire"
     ],
     "resists": [
       "dark"
@@ -60540,7 +60540,7 @@
     "damageType": "melee",
     "hitType": "dark",
     "weak": [
-      "holy"
+      "fire"
     ],
     "resists": [
       "dark"
@@ -61877,12 +61877,12 @@
     "tier": "strong",
     "xp": 36,
     "damageType": "melee",
-    "hitType": "holy",
+    "hitType": "dark",
     "weak": [
-      "dark"
+      "electric"
     ],
     "resists": [
-      "holy"
+      "dark"
     ],
     "stats": {
       "health": 520,
@@ -62824,7 +62824,7 @@
     "xp": 26,
     "damageType": "dark",
     "weak": [
-      "holy"
+      "ranged"
     ],
     "resists": [
       "dark"
@@ -70196,7 +70196,7 @@
     "xp": 32,
     "damageType": "dark",
     "weak": [
-      "holy"
+      "fire"
     ],
     "resists": [
       "dark"

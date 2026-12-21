@@ -28,7 +28,7 @@ ok('the strong ones come at most one per fight', ['fallenPaladin', 'pitFiend', '
 ok('the wyverns fly', defs.wyvernWhelp.flying && defs.stormWyvern.flying);
 {
   const { es } = mk(['fallenPaladin', 'goblin']);
-  ok('hitType: the Fallen Paladin walks in like melee but its hits are holy', es[0].damageType === 'melee' && es[0].hitType === 'holy' && !es[1].hitType);
+  ok('hitType: the Fallen Paladin walks in like melee but its hits are dark', es[0].damageType === 'melee' && es[0].hitType === 'dark' && !es[1].hitType);
 }
 {
   const { s, h } = mk(['bogHag']);

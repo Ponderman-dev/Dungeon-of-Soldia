@@ -63,6 +63,15 @@ export const statusesMethods = {
   //  - Anything else: the same status from the same source (skill/item) just restarts its timer.
   // Bosses have `statusDurationScale` (e.g. 0.5): CONTROL statuses (statuses.json `control`:
   // stun, freeze, chill, fear...) last less on them. Damage over time is never shortened.
+  // Warden's JAILER (`passive.jailer.lostControl`): control time of HIS that an enemy does not serve (a boss halves it,
+  // or resists it whole) hits that enemy instead: `attackPerSecond` x his attack per lost second.
+  jailerLost(source, target, spec, lostMs, events) {
+    const J = source && source.alive && source.side === 'hero' && source.def.passive && source.def.passive.jailer && source.def.passive.jailer.lostControl;
+    if (!J || lostMs <= 0 || !target.alive || target.side !== 'enemy' || !J.statuses.includes(spec.status)) return;
+    events.push({ type: 'proc', unit: source, label: 'Punish!', target });
+    this.strike(source, target, events, { multiplier: (lostMs / 1000) * J.attackPerSecond, item: true, burst: true });
+  },
+
   applyStatus(target, spec, source, skillId, events) {
     const info = this.statusDefs[spec.status] || {};
     if ((target.def.statusImmune || []).includes(spec.status)) {
@@ -86,6 +95,7 @@ export const statusesMethods = {
     if (BF && target.def.boss && source !== target && BF.statuses.includes(spec.status)) {
       const now = this.floorMs || 0;
       if (now < (target.breakFreeUntil ?? -Infinity)) {
+        this.jailerLost(source, target, spec, spec.durationMs || 0, events); // Warden: the whole control was shrugged off
         if (!target.resistShown) events.push({ type: 'immuneStatus', unit: target, status: spec.status, resist: true });
         target.resistShown = true;
         return;
@@ -97,6 +107,7 @@ export const statusesMethods = {
     if (info.debuff && target.side === 'enemy' && source && source.side === 'hero') (target.debuffedBy = target.debuffedBy || new Set()).add(source.uid); // who has debuffed it (Dirty Fighting)
     if (target.streak && ['stun', 'freeze', 'fear'].includes(spec.status)) target.streak = { uid: null, count: 0 }; // Brawler's Streak combo is lost
     const scale = info.control ? target.def.statusDurationScale ?? 1 : 1;
+    if (scale < 1) this.jailerLost(source, target, spec, (spec.durationMs || 0) * (1 - scale), events); // Warden: the part a boss cuts off becomes damage
     // A shield with no durationMs lasts until it is broken.
     // Catalyst (Alchemist): debuffs on ENEMIES last longer.
     const cat = target.side === 'enemy' && this.statusDefs[spec.status] && this.statusDefs[spec.status].debuff ? this.catalyst() : { dur: 1, dot: 1 };

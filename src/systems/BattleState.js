@@ -675,6 +675,8 @@ export default class BattleState {
     if (bonus) opts = { ...opts, damagePercent: (opts.damagePercent || 0) + bonus };
     const op = this.opportunist(attacker);
     if (op && this.isDebuffed(target)) opts = { ...opts, damagePercent: (opts.damagePercent || 0) + op.damagePercent, critBonus: (opts.critBonus || 0) + op.critFlat };
+    const jail = attacker.def.passive && attacker.def.passive.jailer; // Warden: he punishes locked-down enemies
+    if (jail && jail.damagePercent && target.statuses.some((st) => jail.statuses.includes(st.type))) opts = { ...opts, damagePercent: (opts.damagePercent || 0) + jail.damagePercent };
     // Mage's reactions: a different element on top of the last one.
     const react = this.reaction(attacker, target, opts.damageType || attacker.damageType, events);
     if (react.damagePercent) opts = { ...opts, damagePercent: (opts.damagePercent || 0) + react.damagePercent };

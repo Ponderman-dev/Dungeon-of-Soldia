@@ -16310,7 +16310,8 @@
       "Shackles: every 4th hit chains the enemy: it can't walk for 1.5s and deals 35% less damage for 4s.",
       "Chain Hook drags the farthest enemy (an archer or caster at the back) to him and stuns it. Tap an enemy to pick who he hooks.",
       "Lockdown weakens and chills every enemy around him.",
-      "Iron Grip: stuns, freezes, roots, chills and fears from the whole squad last longer."
+      "Iron Grip: stuns, freezes, roots, chills and fears from the whole squad last longer.",
+      "Jailer: he hits 50% harder on enemies that are stunned, frozen, chilled, rooted, weakened or feared. When a boss cuts his control short, the lost time hits it as damage instead."
     ],
     "damageType": "melee",
     "height": 20,
@@ -16325,7 +16326,7 @@
     },
     "growthPercent": {
       "health": 5,
-      "attack": 8
+      "attack": 10
     },
     "growthFlat": {
       "defense": 0.5,
@@ -16347,7 +16348,8 @@
     },
     "passive": {
       "name": "Shackles",
-      "description": "Every 4th hit chains the enemy: ROOTED 1.5s (can't walk) and it deals 35% less damage for 4s.",
+      "description": "Every 4th hit chains the enemy: ROOTED 1.5s (can't walk) and it deals 35% less damage for 4s. He deals +50% damage to stunned, frozen, chilled, rooted, weakened or feared enemies. Control a boss shrugs off becomes damage.",
+      "jailer": { "damagePercent": 50, "statuses": ["stun", "freeze", "chill", "rooted", "weaken", "fear"], "lostControl": { "statuses": ["stun", "freeze", "rooted", "fear"], "attackPerSecond": 1 } },
       "counter": {
         "id": "shackles",
         "label": "Shackles",

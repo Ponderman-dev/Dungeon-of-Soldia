@@ -86,3 +86,15 @@ ok('the Warden is a melee tank named Warden', W.name === 'Warden' && W.role === 
   ok('...not damage over time', st(on.es[0], 'poison').total === st(off.es[0], 'poison').total);
   for (const x of [on, off]) x.s.applyStatus(x.h[1], { status: 'stun', durationMs: 1000 }, x.es[0], 't', []);
   ok('...not control put on heroes', st(on.h[1], 'stun').total === st(off.h[1], 'stun').total); }
+
+// ================= JAILER (session 75): he punishes locked enemies; control a boss cuts short becomes damage
+{ const J = W.passive.jailer;
+  const amount = (locked) => { const { s, es, a } = mk(['bard']); if (locked) s.applyStatus(es[0], { status: J.statuses[0], durationMs: 5000 }, a, 'x', []); const ev = []; s.strike(a, es[0], ev, {}); return ev.find((e) => e.type === 'attack').result.amount; };
+  const plain = amount(false), locked = amount(true);
+  ok('Jailer: he hits harder on a locked enemy', Math.abs(locked / plain - (1 + J.damagePercent / 100)) < 0.05, `${plain} -> ${locked}`);
+  const { s, es, a } = mk(['bard', 'knight']); const [boss, free] = es; boss.def = { ...boss.def, statusDurationScale: 0.5 };
+  const st = J.lostControl.statuses[0], dmgOn = (src, e) => { const ev = []; s.applyStatus(e, { status: st, durationMs: 2000 }, src, 'y' + src.uid + e.uid, ev); return ev.filter((x) => x.type === 'attack' && x.target === e).reduce((n, x) => n + x.result.amount, 0); };
+  const lost = dmgOn(a, boss);
+  ok('...control an enemy cuts short hits it as damage', lost > 0 && Math.abs(lost / (a.stats.attack * J.lostControl.attackPerSecond) - 1) < 0.15, `${lost} vs attack ${a.stats.attack}`);
+  ok('...nothing when the control lasts its full time', dmgOn(a, free) === 0);
+  ok("...and only for the Warden's own control", dmgOn(s.heroes[1], boss) === 0); }

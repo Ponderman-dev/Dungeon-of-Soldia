@@ -21,7 +21,11 @@
   these 15 (it would overwrite them). To redo one: put its old def back (git show e52cc40~1), edit the trial script,
   run both. What worked: keep the old sprite's character and shapes, do not shrink evenly; show the user early.
 - ALL 15 TRUE-3x REDRAWS APPROVED (session 78, on the animation review page: 'the new 3x redraws are all okay now').
-- STILL A DIFFERENT PIXEL SIZE (not agreed in detail, ask): Orc Brute / Mimic / Cave Worm (4x), Ice Spirit Knight
+- MIMIC RESKINNED (session 78, user: 'reskin it to look more of the current chest'; waiting for the verdict): built from the
+  room chest art (`scripts/art/mimic-chest.mjs`, roomProps `chest`), chest size, TRUE 3x (was 4x, bigger); teeth on the
+  seam, eyes + tongue behind the lid; old clips kept; rules `bodyWidth` untouched. NEVER re-run `enemy-anims.mjs mimic`.
+  The MINION Mimic (item summon) still has the old look (ask). Not seen in the game yet (review page only).
+- STILL A DIFFERENT PIXEL SIZE (not agreed in detail, ask): Orc Brute / Cave Worm (4x), Ice Spirit Knight
   3.45x (Fallen Paladin / Frost Revenant borrow it), elites (+1 zoom).
 - PAGES: SIMULATOR updated (first 3 fights = the 15 redraws, `demoSquadSim.json`). REVIEW PAGE (reuse it)
   https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN : builder `docs/proposals/skill-fx/make-enemy-review.mjs` (env

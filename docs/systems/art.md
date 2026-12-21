@@ -152,3 +152,4 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   pictures, pins `bodyWidth` (rules unchanged) and sets `minZoom: 3` instead of `artScale` (`drawZoom()`: never finer
   than 3x, also as fodder). See them: Animation Simulator, first 3 fights. STILL OPEN: the 3 chunky 4x ones (Orc Brute,
   Mimic, Cave Worm), the Ice Knight 3.45x, elites (drawn +1 zoom = 4x). New enemies are drawn at 3x too.
+- **MIMIC = THE TREASURE CHEST (session 78, user: 'reskin it to look more of the current chest'):** `scripts/art/mimic-chest.mjs` builds the enemy Mimic from roomProps.json `chest` (same art, same size, true 3x; no `artScale` any more): the box's top edge = lower teeth, the lid's bottom edge = upper teeth, a `mouth` part behind the lid (dark, two glowing eyes, tongue). Part names and clips unchanged (idle peek -4 so the eyes show); `bodyWidth` (rules) untouched. Never re-run `enemy-anims.mjs mimic`. The minion Mimic is still the old chest.

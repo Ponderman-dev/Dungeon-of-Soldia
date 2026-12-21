@@ -55,7 +55,7 @@ Small differences (under about 5) are noise.
 ### 2.2 Items that do almost nothing in a normal fight (measured)
 | Item | Result | Why |
 |---|---|---|
-| Kinetic Coil (rare) | no change, 1 or 3 copies | needs dodges or blocks; a hero with no evasion never charges it |
+| Kinetic Coil (rare) | no change, 1 or 3 copies | only dodges charge it (`src/systems/BattleState.js:778`); a hero with no evasion never does |
 | Bombardier's Barrel (legendary) | no change at all | does nothing without a bomb item |
 | Scholar's Bookmark (rare) | no change at all | does nothing until the hero has book pages |
 | Conductor's Baton (rare) | no change, 1 or 3 copies | +25% to support skills is too small to see |
@@ -81,7 +81,6 @@ Not a bug; these are the items that feed the "easier after floor 80" snowball.
 | Hourglass, per copy | "5% of what is left" | 7% of what is left | `src/data/items.json` `hourglass` (`falloffRatio` 0.93) |
 | Echo Rune, per copy | "max 90%" | no limit: about 100% at 6 copies | `items.json` `echo_rune` |
 | Cinder Cloak, per copy | "+20% burn damage" | +4% | `items.json:529` |
-| Kinetic Coil | "each dodge stores a charge" | dodges and blocks both do | `src/systems/BattleState.js` (`spendCoil`) |
 | Cleric "heal items +10%" | all heal items | most item heals do not get it | see part 1 |
 
 All other item texts were checked by a script against the data (numbers in the text vs numbers in the item): they match.

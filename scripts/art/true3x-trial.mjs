@@ -76,16 +76,18 @@ D.slime = { body: P(-7, 0, pal('slime'), [
 // ---- CAVE RAT: 0 outline, 1 light fur, 2 fur, 4 nose, 5 tail, 6 eye, 7 tail light, 8 tooth, 9 belly
 { const p = pal('rat');
   D.rat = {
-    tail: P(-7, -2, p, ['.5.', '57.', '.55', '..5'], [3, 3]),
-    body: P(-5, 0, p, [
-      '.....00.00..',
-      '..000122220.',
-      '.01122226220',
-      '012222222224',
-      '.2222222228.',
-      '.999999999..',
-      '.00.0...0.0.',
-    ], [6, 7]),
+    tail: P(-8, -2, p, ['.5.', '57.', '.55', '..5'], [3, 3]),
+    // user: 'need ears': two round ears with a light inside, like the old rat
+    body: P(-6, 0, p, [
+      '.......0..0..',
+      '......040040.',
+      '..00012222220',
+      '.011222262220',
+      '0122222222224',
+      '.22222222228.',
+      '.9999999999..',
+      '.00.00..00.0.',
+    ], [6.5, 8]),
   }; }
 
 // ---- FIRE IMP: 0 dark red, 1 red, 2 eyes, 3 fangs, 4 5 6 flame
@@ -124,15 +126,17 @@ D.frostWisp = { body: P(-4, 0, pal('frostWisp'), [
 { const p = pal('puffshroom');
   D.puffshroom = {
     body: P(-4, 0, p, ['67444456', '67484856', '67484856', '67444456', '65555556', '.666666.'], [4, 6]),
-    head: P(-7, -5, pal('puffshroom', 'head'), [
-      '....000000....',
-      '..001222000...',
-      '.0122233200000',
-      '01332222203300',
-      '01222232200000',
-      '00000000000000',
-      '.000......000.',
-    ], [7, 7]),
+    // user: 'bigger head': the cap is twice as wide as the stalk, like the old one
+    head: P(-8, -5, pal('puffshroom', 'head'), [
+      '.....000000.....',
+      '...0012220000...',
+      '..012223332000..',
+      '.01333222220000.',
+      '0123332222033000',
+      '0122223222200000',
+      '0000000000000000',
+      '.0000......0000.',
+    ], [8, 8]),
   }; }
 
 // ---- ARMORED BEETLE: 0 navy, 1 dark, 2 blue shell, 3 grey head/horn, 4 5 shine, 6 shadow, 7 eye, 8 9 legs
@@ -163,18 +167,19 @@ D.frostWisp = { body: P(-4, 0, pal('frostWisp'), [
   }; }
 
 // ---- STORM SPRITE: 0 navy, 1 blue, 2 pale, 3 light blue, 4 white face, 6 eyes
-D.stormSprite = { body: P(-6, 0, pal('stormSprite'), [
-  '....00000..0.',
-  '.0.0233310010',
-  '..0234443100.',
-  '..034646410..',
-  '..034646410..',
-  '..034444410..',
-  '..013444110..',
-  '.0.0111110...',
-  '010.00000....',
-  '.0...........',
-], [6.5, 5]) };
+// user: 'more spark like the old one': four spark crosses around the ball
+D.stormSprite = { body: P(-7, 0, pal('stormSprite'), [
+  '.............0.',
+  '.0...00000..040',
+  '010.0233310..0.',
+  '.0.023444310...',
+  '...034646410...',
+  '...034646410...',
+  '...034444410.0.',
+  '.0.013444110040',
+  '040.0111110..0.',
+  '.0...00000.....',
+], [7.5, 5]) };
 
 // ---- EGG SAC: 0 outline, 1 white, 2 shade, 3 purple veins, 5 red core, 6 web
 D.egg_sac = { body: P(-6, 0, pal('egg_sac'), [
@@ -203,8 +208,9 @@ D.egg_sac = { body: P(-6, 0, pal('egg_sac'), [
 // ---- IMP SWARMLING: 0 dark red, 1 red, 2 eyes, 3 fangs
 { const p = pal('swarmling');
   D.swarmling = {
-    body: P(-2, 0, p, ['.111.', '01110', '.0.0.'], [2.5, 3]),
-    head: P(-3, -3, pal('swarmling', 'head'), ['0.....0', '.00000.', '0111110', '0121210', '0111110', '.03030.'], [3.5, 6]),
+    // user: 'looks ugly compared to old': the old imp's wide round head (horns, dark brow, shaded side, 2 fangs)
+    body: P(-1, 0, p, ['111', '0.0'], [1.5, 2]),
+    head: P(-4, -2, pal('swarmling', 'head'), ['00.....00', '000000000', '011111100', '012111200', '012111200', '.0111100.', '..03030..'], [4.5, 7]),
   }; }
 
 // ---- BONE RAT: 0 outline, 1 bone, 2 red eye, 3 4 nose, 5 feet

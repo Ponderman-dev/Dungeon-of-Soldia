@@ -685,10 +685,10 @@
         "attackMultiplier": 1
       },
       "radius": 110,
-      "damageMultiplier": 0.6,
-      "healSharePercent": 25
+      "damageMultiplier": 0,
+      "healSharePercent": 200
     },
-    "description": "Heal the most hurt hero (10% health + attack). Enemies around them take 60% holy + 25% of the heal."
+    "description": "Heal the most hurt hero (10% health + attack). Enemies around them take 200% of the heal as holy damage. Healing a hero at full health blesses them instead."
   },
   "sanctuary": {
     "name": "Sanctuary",

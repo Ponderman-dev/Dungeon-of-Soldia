@@ -305,3 +305,21 @@ const raise = (s, n, k = 1) => { for (let i = 0; i < k; i++) s.spawnMinion(n, { 
   ok('...and each sacrificed skeleton is a Soul', a.souls === 3); }
 { const { s, es, a } = mk(['necromancer']); s.minions = []; s.giveItem(a.uid, 'grave_dust'); const bones = raise(s, a, 2); for (const m of bones) { m.x = es[0].x; m.y = es[0].y + 20; }
   const ev = cast(s, a, 'support'); ok('...with Grave Dust they explode on the way', ev.filter((e) => e.type === 'minionExplode').length === 2); }
+
+// ================= CLERIC (session 75): heals grow with level, unneeded healing blesses, the nova is damage from the heal
+{ const G = hero('cleric').passive.grace, N = skills[hero('cleric').skills.attack].holyNova;
+  const blessed = (u) => u.statuses.some((x) => x.type === 'buff' && x.mods && x.mods.some((m) => m.stat === G.overhealBuff.mods[0].stat));
+  const { s, h, a } = mk(['cleric', 'knight']); const k = h[1];
+  s.clericHeal(a, k, 50, []);
+  ok('Cleric: healing a hero at full health blesses them', blessed(k));
+  const t = mk(['cleric', 'knight']); t.h[1].hp = 10;
+  t.s.clericHeal(t.a, t.h[1], 50, []);
+  ok('...a heal that was needed does not', !blessed(t.h[1]) && t.h[1].hp === 60);
+  const g = mk(['cleric', 'knight']); g.a.floor.grace = G.everyMs; g.s.tickGrace(g.a, 1, []);
+  ok('...Grace with nobody hurt blesses the strongest attacker', blessed(g.h.slice().sort((x, y) => y.stats.attack - x.stats.attack)[0]));
+  const lv = mk(['cleric']); const s1 = lv.s.clericHealScale(lv.a); lv.a.level = 11;
+  ok('...her heals grow with her level', s1 === 1 && Math.abs(lv.s.clericHealScale(lv.a) - (1 + G.healPerLevelPercent * 10 / 100)) < 0.001);
+  const nv = mk(['cleric', 'knight'], ['goblin']); const e = nv.es[0], ally = nv.h[1]; ally.hp = ally.maxHp - 1; e.x = ally.x; e.y = ally.y - 20;
+  const raw = nv.s.healAmount(nv.a, ally, N.heal) * nv.s.regenAura().factor; const ev = []; nv.s.holyNova(nv.a, { ...skills[hero('cleric').skills.attack] }, 'x', ally, ev);
+  const hit = ev.find((x) => x.type === 'attack' && x.target === e);
+  ok('...Holy Nova hits for its share of the heal', hit && Math.abs(hit.result.amount / (N.damageMultiplier * nv.a.stats.attack + raw * N.healSharePercent / 100) - 1) < 0.1, hit && `${hit.result.amount} vs heal ${raw}`); }

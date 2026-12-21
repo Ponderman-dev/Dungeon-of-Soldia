@@ -120,17 +120,30 @@ export const heroesMethods = {
     if (!G) return;
     hero.floor.grace = (hero.floor.grace || 0) + dt;
     if (hero.floor.grace < G.everyMs) return;
-    const ally = this.lowestHealthPercent();
-    if (!ally || ally.hp >= ally.maxHp) { hero.floor.grace = G.everyMs; return; } // nobody hurt: it waits, charged
+    let ally = this.lowestHealthPercent();
+    if (!ally) return;
+    if (ally.hp >= ally.maxHp) {
+      if (!G.overhealBuff) { hero.floor.grace = G.everyMs; return; } // nobody hurt: it waits, charged
+      ally = this.heroes.filter((h) => h.alive).sort((a, b) => b.stats.attack - a.stats.attack)[0]; // nobody hurt: she blesses the strongest attacker
+    }
     hero.floor.grace = 0;
     events.push({ type: 'flask', unit: hero, target: ally, flask: { color: '0xfff2a0' }, grace: true }); // a holy mote lobbed over (grace: she plays her bless motion)
-    this.clericHeal(hero, ally, this.healAmount(hero, ally, G.heal) * this.regenAura().factor, events);
+    this.clericHeal(hero, ally, this.healAmount(hero, ally, G.heal) * this.regenAura().factor * this.clericHealScale(hero), events);
+  },
+
+  // Her heals grow with her level (`grace.healPerLevelPercent`).
+  clericHealScale(cleric) {
+    const G = cleric.def.passive && cleric.def.passive.grace;
+    return 1 + (((G && G.healPerLevelPercent) || 0) * ((cleric.level || 1) - 1)) / 100;
   },
 
   // A heal from the Cleric: if it lands on SOMEONE ELSE she gets Grace's self buff. Returns the health restored.
   clericHeal(cleric, ally, amount, events) {
+    const room = Math.max(0, ally.maxHp - ally.hp);
     const got = this.healUnit(ally, amount, events, { aura: false, by: cleric });
     const G = cleric.def.passive && cleric.def.passive.grace;
+    // Healing the hero did not need (session 75): it BLESSES them (`grace.overhealBuff`).
+    if (G && G.overhealBuff && ally.alive && amount > room + 0.5) this.applyStatus(ally, { status: 'buff', durationMs: G.overhealBuff.durationMs, mods: G.overhealBuff.mods }, cleric, 'grace_bless', events);
     if (G && G.selfBuff && ally !== cleric && got > 0) this.applyStatus(cleric, { status: 'buff', durationMs: G.selfBuff.durationMs, mods: G.selfBuff.mods }, cleric, 'grace', events);
     return got;
   },
@@ -141,10 +154,10 @@ export const heroesMethods = {
   holyNova(hero, skill, slotId, ally, events) {
     const N = skill.holyNova;
     if (!ally) return;
-    const raw = this.healAmount(hero, ally, N.heal) * this.regenAura().factor;
+    const raw = this.healAmount(hero, ally, N.heal) * this.regenAura().factor * this.clericHealScale(hero);
     this.clericHeal(hero, ally, raw, events);
     // Radiance page (`extraHeals`): the next most hurt allies are healed the same way.
-    for (const other of this.heroes.filter((h) => h.alive && h !== ally).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp).slice(0, N.extraHeals || 0)) this.clericHeal(hero, other, this.healAmount(hero, other, N.heal) * this.regenAura().factor, events);
+    for (const other of this.heroes.filter((h) => h.alive && h !== ally).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp).slice(0, N.extraHeals || 0)) this.clericHeal(hero, other, this.healAmount(hero, other, N.heal) * this.regenAura().factor * this.clericHealScale(hero), events);
     const zone = { shape: 'circle', x: ally.x, y: ally.y, radius: N.radius, ySquash: 0.7 };
     const foes = this.enemies.filter((e) => e.alive && (!this.hasPositions(e) || !this.hasPositions(ally) || this.inZone(e, zone)));
     events.push({ type: 'wave', unit: hero, skill, wave: 0, waves: 1, targets: foes, zone: this.hasPositions(ally) ? zone : null });

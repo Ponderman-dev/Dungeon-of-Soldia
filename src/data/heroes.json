@@ -12484,15 +12484,15 @@
     "color": "0xe8c050",
     "summary": "Holy battle-healer: her healing turns into holy damage.",
     "tips": [
-      "Grace: every 7s she heals the most hurt hero.",
-      "Holy Nova heals the most hurt hero and burns every enemy around them; bigger heals = bigger nova.",
+      "Grace: every 7s she heals the most hurt hero. If nobody is hurt she BLESSES the strongest attacker instead (+15% attack for 5s).",
+      "Holy Nova heals the most hurt hero and hits every enemy around them for 200% of the heal. Her heals grow 4% per level, so the nova does too.",
       "Heal items work 10% stronger with her. Sanctuary: a shield plus strong regen on the most hurt hero."
     ],
     "damageType": "holy",
     "height": 22,
     "stats": {
       "health": 80,
-      "attack": 11,
+      "attack": 14,
       "defense": 2,
       "resist": 12,
       "evasion": 4,
@@ -12501,7 +12501,7 @@
     },
     "growthPercent": {
       "health": 3,
-      "attack": 8
+      "attack": 10
     },
     "growthFlat": {
       "resist": 0.5
@@ -12522,12 +12522,14 @@
     },
     "passive": {
       "name": "Grace",
-      "description": "Heal items +10%. Every 7s she heals the most hurt hero (8% health + attack).",
+      "description": "Heal items +10%. Every 7s she heals the most hurt hero (8% health + attack). Her heals are +4% stronger per level. Healing she gives a hero who does not need it BLESSES them: +15% attack for 5s.",
       "regenAura": {
         "baseRegenPercentPerSec": 0,
         "healMultiplierPercent": 10
       },
       "grace": {
+        "healPerLevelPercent": 4,
+        "overhealBuff": { "durationMs": 5000, "mods": [{ "stat": "attack", "percent": 15 }] },
         "everyMs": 7000,
         "heal": {
           "percentMaxHp": 8,

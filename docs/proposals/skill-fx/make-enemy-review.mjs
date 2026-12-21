@@ -33,12 +33,20 @@ const DOES = {
 const ORDER = Object.keys(RULES).sort((a, b) => (RULES[a].from ?? RULES.abyssSpawn.from + 0.5) - (RULES[b].from ?? RULES.abyssSpawn.from + 0.5));
 const TYPE = { melee: 'melee', ranged: 'arrows', fire: 'fire', ice: 'ice', electric: 'electric', dark: 'dark', holy: 'holy' };
 const slim = (d) => ({ parts: d.parts, anims: d.anims || {}, drawScale: d.drawScale, artScale: d.artScale, hover: d.flying ? d.hover || 30 : 0, alpha: d.alpha || 1 });
+// Art OPTIONS (round 1 of the batch-3 art): docs/proposals/art-redraw/batch3-options/<id>.json, picked per enemy.
+const optionsOf = (id) => {
+  const f = (process.env.OPTIONS_DIR || root + 'docs/proposals/art-redraw/batch3-options') + '/' + id + '.json'; // OPTIONS_DIR: a test folder
+  if (!fs.existsSync(f)) return null;
+  const o = JSON.parse(fs.readFileSync(f, 'utf8'));
+  return { zoom: o.zoom || 3, list: o.options.map((x) => ({ label: x.label, idea: x.idea || '', parts: x.parts })) };
+};
 const enemies = ORDER.map((id) => {
   const R = RULES[id], d = E[id];
   return {
     id, name: d.name, own: R.art === 'own', look: E[R.look] ? E[R.look].name : R.look,
     floors: R.from === null ? 'from an Abyss Spawn' : `floor ${R.from}+`, max: R.max || 0, tier: d.tier || 'normal',
     hits: TYPE[d.hitType || d.damageType] || d.damageType, weak: d.weak || [], resists: d.resists || [], does: DOES[id] || '', sprite: slim(d),
+    options: optionsOf(id),
   };
 });
 const data = { knight: slim(knight), enemies };
@@ -74,13 +82,16 @@ const html = `<!DOCTYPE html>
   .verdict { display: flex; gap: 8px; margin-bottom: 8px; }
   .verdict button { flex: 1; }
   .verdict button.good.on { background: #7fcf8a; border-color: #b4efbb; }
+  .ideas { margin: 0 0 10px; padding: 0; list-style: none; font-size: 14px; }
+  .ideas li { margin: 0 0 4px; }
+  .ideas b { color: #ffd27a; }
   textarea { width: 100%; min-height: 64px; font: inherit; font-size: 16px; color: #ece3d6; background: #1f1924; border: 2px solid #4a3a52; padding: 8px; resize: vertical; }
   .status { font-size: 12px; color: #a99d90; min-height: 16px; }
   .status.ok { color: #9fe0a6; }
   @media (prefers-reduced-motion: reduce) { canvas { animation: none; } }
 </style></head><body><main>
 <h1>New enemies: what do you think?</h1>
-<p class="lead">The 14 new deep-floor enemies (and the Abyss Mite). Each one plays its moves; tap a button to see another move. The Knight stands on the left for size. <b>Only the Storm Wyvern has its own art so far</b>; the others still borrow an old enemy's art, recoloured, until they are drawn. Tell me per enemy: <b>Good</b>, or <b>Change</b> with a note (its look, what it does, its floors...). Notes save by themselves.</p>
+<p class="lead"><b>Art round 1: pick a look.</b> Each new enemy has 3 design options, <b>A, B and C</b>, drawn at the size the game will show them, with the Knight on the left for size. Tap <b>Pick A / B / C</b> for the one you like and add a note if something should change (colours, size, a detail from another option...). The picked ones get their animations next. The <b>Storm Wyvern</b> already has its art (now drawn bigger): its card plays its moves, tell me Good or Change. Notes save by themselves.</p>
 <div id="list"></div>
 <div class="card"><div class="body"><h2 style="margin:0 0 6px;font-size:19px">Anything else?</h2>
 <textarea id="general" placeholder="General notes about the new enemies"></textarea><div class="status" id="st-general"></div></div></div>
@@ -133,9 +144,11 @@ function makeCard(en) {
   const clips = Object.keys(d.anims).filter((c) => c !== 'victory');
   const div = document.createElement('div'); div.className = 'card';
   const tags = [['Floors', en.floors + (en.max ? ', max 1 per fight' : '')], ['Kind', en.tier], ['Hits with', en.hits], ['Weak to', en.weak.join(', ') || 'nothing'], ['Resists', en.resists.join(', ') || 'nothing']];
+  const opts = en.options;
+  const choices = opts ? opts.list.map((o) => ['pick' + o.label, 'Pick ' + o.label]) : [['good', 'Good'], ['change', 'Change']];
   div.innerHTML = '<div class="top"><h2></h2><span class="floor"></span></div><div class="stage"><canvas height="' + H + '"></canvas></div><div class="clips"></div>'
-    + '<div class="body"><p class="does"></p><div class="facts"></div><p class="art"></p>'
-    + '<div class="verdict"><button class="good">Good</button><button class="change">Change</button></div>'
+    + '<div class="body"><p class="does"></p><div class="facts"></div><p class="art"></p><ul class="ideas"></ul>'
+    + '<div class="verdict">' + choices.map(([v, t]) => '<button data-v="' + v + '" class="' + (v === 'good' ? 'good' : '') + '">' + t + '</button>').join('') + '</div>'
     + '<textarea placeholder="What should change? (look, size, moves, what it does, floors)"></textarea><div class="status"></div></div>';
   div.querySelector('h2').textContent = en.name;
   div.querySelector('.floor').textContent = en.floors;
@@ -143,30 +156,47 @@ function makeCard(en) {
   div.querySelector('.facts').innerHTML = tags.map(() => '<span><b></b> <i></i></span>').join('');
   div.querySelectorAll('.facts span').forEach((sp, i) => { sp.querySelector('b').textContent = tags[i][0]; sp.querySelector('i').textContent = tags[i][1]; sp.querySelector('i').style.fontStyle = 'normal'; });
   const art = div.querySelector('.art');
-  art.textContent = en.own ? 'Own art (new drawing + animations)' : 'Placeholder art: a recoloured ' + en.look + ' (its own art comes later)';
+  art.textContent = opts ? 'Design options (still pictures; the picked one gets animations):' : en.own ? 'Own art (new drawing + animations)' : en.id === 'abyssMite' ? 'Gets a small version of the Abyss Spawn look you pick.' : 'Placeholder art: a recoloured ' + en.look;
   if (en.own) art.classList.add('own');
+  if (opts) div.querySelector('.ideas').innerHTML = opts.list.map(() => '<li><b></b> <span></span></li>').join('');
+  if (opts) div.querySelectorAll('.ideas li').forEach((li, i) => { li.querySelector('b').textContent = opts.list[i].label; li.querySelector('span').textContent = opts.list[i].idea; });
   const cv = div.querySelector('canvas');
   const state = { clip: 'idle', start: performance.now() };
   const row = div.querySelector('.clips');
-  for (const c of clips) {
+  if (opts) { row.remove(); cards.push({ en, opts: opts.list.map((o) => ({ label: o.label, parts: prepare({ parts: o.parts }), d: { parts: o.parts, alpha: 1 } })), z: opts.zoom, cv, still: true }); }
+  for (const c of opts ? [] : clips) {
     const b = document.createElement('button');
     b.textContent = CLIP_NAMES[c] || (c.startsWith('release_') ? 'Move' : c.startsWith('windup_') ? 'Move wind-up' : c);
     b.addEventListener('click', () => { state.clip = c; state.start = performance.now(); row.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); });
     if (c === 'idle') b.classList.add('on');
     row.appendChild(b);
   }
-  cards.push({ en, d, parts, s, cv, state });
+  if (!opts) cards.push({ en, d, parts, s, cv, state });
   // verdict + note
   const st = div.querySelector('.status'), ta = div.querySelector('textarea');
-  const set = (v) => { div.querySelector('.good').classList.toggle('on', v === 'good'); div.querySelector('.change').classList.toggle('on', v === 'change'); };
-  div.querySelector('.good').addEventListener('click', () => { notes[en.id] = { ...(notes[en.id] || {}), verdict: 'good' }; set('good'); save(en.id, st); });
-  div.querySelector('.change').addEventListener('click', () => { notes[en.id] = { ...(notes[en.id] || {}), verdict: 'change' }; set('change'); save(en.id, st); ta.focus(); });
+  const set = (v) => div.querySelectorAll('.verdict button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+  div.querySelectorAll('.verdict button').forEach((b) => b.addEventListener('click', () => { notes[en.id] = { ...(notes[en.id] || {}), verdict: b.dataset.v }; set(b.dataset.v); save(en.id, st); if (b.dataset.v === 'change') ta.focus(); }));
   let tm; ta.addEventListener('input', () => { notes[en.id] = { ...(notes[en.id] || {}), text: ta.value }; st.textContent = 'Typing...'; st.className = 'status'; clearTimeout(tm); tm = setTimeout(() => save(en.id, st), 700); });
   views[en.id] = { set, ta };
   return div;
 }
+// Options: the Knight, then A / B / C standing in a row at the zoom the game will use (one still picture each).
+function drawOptions(c, now) {
+  const { cv, opts, z } = c;
+  const size = (o) => { let x0 = 1e9, x1 = -1e9; for (const p of Object.values(o.d.parts)) { x0 = Math.min(x0, p.x - p.w / 2); x1 = Math.max(x1, p.x + p.w / 2); } return { x0, w: (x1 - x0) * z }; };
+  const need = 70 + opts.reduce((n, o) => n + size(o).w + 24, 0);
+  const w = Math.max(cv.clientWidth || 360, need); if (cv.width !== w) cv.width = w;
+  const k = cv.getContext('2d'); k.imageSmoothingEnabled = false; k.clearRect(0, 0, cv.width, H);
+  const ground = H - 14;
+  drawChar(k, knightParts, DATA.knight, 3, 34, ground, pose(DATA.knight.anims.idle, now % ((DATA.knight.anims.idle || {}).length || 1000)));
+  const gap = (cv.width - 70 - opts.reduce((n, o) => n + size(o).w, 0)) / opts.length;
+  let x = 70 + gap / 2;
+  k.font = 'bold 16px system-ui'; k.fillStyle = '#ffd27a'; k.textAlign = 'center';
+  for (const o of opts) { const sz = size(o); drawChar(k, o.parts, o.d, z, x - sz.x0 * z, ground, {}); k.fillText(o.label, x + sz.w / 2, 18); x += sz.w + gap; }
+}
 function frame(now) {
   for (const c of cards) {
+    if (c.still) { drawOptions(c, now); continue; }
     const { cv, d, parts, s, state } = c;
     const w = cv.clientWidth || 360; if (cv.width !== w) cv.width = w;
     const k = cv.getContext('2d'); k.imageSmoothingEnabled = false; k.clearRect(0, 0, cv.width, H);

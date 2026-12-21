@@ -680,4 +680,5 @@ charms, heroes and items still make it much stronger. Numbers are first guesses,
   Freeze 5s, 'other elements turn to ice' and the 50% item-hit rule are unchanged.
 - Result on the same bench (30 fights per squad and holder): one copy +18% faster fights, three copies +45%
   (Euclid of Elements on the same fights: +15% / +53%). Full runs (360 smart runs): median floor 54 -> 53, unchanged.
-
+- Same day, user: 'ice spikes needs 600% dmg': Ice Spikes 450 -> 600% (per extra copy stays +100%). Bench: one copy +21% faster fights, three copies +51%
+  (Euclid of Elements on the same fights: +15% / +53%).

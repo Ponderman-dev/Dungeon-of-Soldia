@@ -2847,7 +2847,7 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "+30% ice damage. Attacks add 15% ice. Ice fills it: Ice Spikes hit the strongest for 450% and FREEZE 5s. Other elements turn to ice.",
+    "description": "+30% ice damage. Attacks add 15% ice. Ice fills it: Ice Spikes hit the strongest for 600% and FREEZE 5s. Other elements turn to ice.",
     "effects": [
       {
         "damageBonus": "ice",
@@ -2856,7 +2856,7 @@
       },
       {
         "special": "demonHead",
-        "percent": 450,
+        "percent": 600,
         "perExtra": 100,
         "spec": {
           "status": "freeze",

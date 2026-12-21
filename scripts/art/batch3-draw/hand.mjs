@@ -18,6 +18,7 @@ export const LETTERS = {
   R: '2c2238', k: '44385f', j: '5a4c78', f: '8c809a', // robe / abyss
   D: '7a2030', z: 'c8403a', Z: 'f07850', // red
   N: '2c5a34', K: '4f8f3a', L: '8cc24a', M: 'c8e87a', // green
+  F: '161c48', E: '2a3f8e', // deep blue (darker outline + shade: the picked Rimebone hood)
   I: 'e0559a', '#': '1a1020', O: 'f4f2ea', // pink, pupil / mouth dark, white
 };
 // a part from its LEFT and BOTTOM edge in art pixels (0 = the middle / the ground), drawn in LETTERS
@@ -40,6 +41,8 @@ const bow = (o, f, arrow) => [
   '.d..qeq.', '.d' + arrow + 'qew' + arrow[1], '.d..qwq.',
   '.d..' + o + f + o + '.', '.d..' + o + f + o + '.', '.d.' + o + f + o + '..', '.d' + o + f + o + '...', '.' + o + f + o + '....', '..' + o + '.....'];
 const rep = (s, n) => s.repeat(n);
+// recolour rows: swap(rows, 'mn nb bE BF') = every m becomes n, n becomes b ... (all at once)
+const swap = (rows, pairs) => { const m = Object.fromEntries(pairs.split(' ').map((p) => [p[0], p[1]])); return rows.map((r) => [...r].map((c) => m[c] || c).join('')); };
 
 const D = {};
 // ================= RIMEBONE ARCHER (floor 30+): a frozen skeleton archer, ice arrows that chill =================
@@ -52,6 +55,11 @@ D.rimeArcher = { name: 'Rimebone Archer', options: [
     body: ['..BBBBBB..', '.BmnnnnbB.', 'BmnnnnnbbB', 'BmnneennbB', 'BnnnnnnbbB', 'BnnnnnnbbB', 'BnBnnnBbbB', '...qrqwq..', '...qrqwq..', '...qq.qq..'],
     head: ['.....BBBB.....', '...BBnnnbBB...', '..BmnnnnnbbB..', '.BmnnnnnnnbbB.', '.BnOOOOOOOObB.', 'BnOd######dObB', 'BnO#uu##uu#ObB', 'BnO#uu##uu#ObB', 'BnOd#qeeq#dObB', '.BnOdq#e#qdOB.', '.BbnOOddOOnbB.', '..BBBBBBBBBB..'],
     weapon: bow('W', 'c', 'ui'), hand: [5, 7], wx: 2, wy: 0 })],
+  // PICKED (user: 'B but darker blue, slightly taller, smaller eyes')
+  ['B2', 'Your pick B with your changes: a darker blue hood and cloak, two rows taller (longer cloak and legs), smaller eyes deeper in the hood.', figure({
+    body: swap(['..BBBBBB..', '.BmnnnnbB.', 'BmnnnnnbbB', 'BmnneennbB', 'BnnnnnnbbB', 'BnnnnnnbbB', 'BnnnnnnbbB', 'BnBnnnBbbB', '...qrqwq..', '...qrqwq..', '...qrqwq..', '...qq.qq..'], 'mn nb bE BF'),
+    head: swap(['.....BBBB.....', '...BBnnnbBB...', '..BmnnnnnbbB..', '.BmnnnnnnnbbB.', '.BnOOOOOOOObB.', 'BnOd######dObB', 'BnO########ObB', 'BnO#uu##uu#ObB', 'BnOd#qeeq#dObB', '.BnOdq#e#qdOB.', '.BbnOOddOOnbB.', '..BBBBBBBBBB..'], 'mn nb bE BF'),
+    weapon: bow('W', 'c', 'ui'), hand: [5, 7], wx: 2, wy: 1 })],
   ['C', 'Frozen in: it stands waist-deep in a block of ice (its leg bones show through), a frost cap and an ice shard on its skull, one eye dark, one glowing.', figure({
     body: ['....qqqq....', '...qrewwq...', '..qr##ewwq..', '..qrwrrwwq..', '.ttqr##wqtt.', 'tiuutrwtuuyt', 'tiuuuuuuuyyt', 'tuuuqeuuuyyt', 'tuuuqeuquyyt', 'tuyuuuuuyyyt', '.tttttttttt.'],
     head: ['..........ti.', '..qqqqqq.tut.', '.qOOOeeeqtuq.', 'qOOeeeeetuwwq', 'qreeeeeeewwwq', 'qr##eeeuuwwwq', 'qr##eeeuiwwwq', '.qree#eeewwq.', '..qreeeewwq..', '..q#e#e#ewq..', '..qwwwwwwwq..', '...qqqqqqq...'],
@@ -68,6 +76,11 @@ D.bogHag = { name: 'Bog Hag', options: [
     body: ['.WWWWWWWW.', 'WvccccxxxW', 'WccccxcxxW', 'NLcccccxxW', 'NNccccxxxW', '.WcccccxxW', 'WcWccWcxWW', '.W.WW.WW..'],
     head: ['....N....N....', '..N.NK..NK.N..', '..NKNKNNNKNK..', '.NKLLLLLLLKKN.', 'NKLLKLLLKLLKKN', 'NKLKLLLLLKLKKN', 'NKLh#KLKh#LKKN', 'NKLKKLLLKKLKKN', 'NKK#O#O#O#OKKN', 'NKLK######KKKN', 'NK.NKLNKLNK.KN', 'N..N.KN.KN...N', '...N..N..N....'],
     weapon: ['..WW...', '.WcxWW.', '.Wc..W.', '.Wc..S.', '.Wc.SSS', '.Wc.SMS', '.Wc.SLS', '.Wc.SSS', 'NLLK...', 'NLKK...', '.Wc....', '.Wc....', '.Wc....', '.Wc....', '..W....'], hand: [1, 8], wx: 4, wy: 0, headUp: -3 })],
+  // PICKED (user: 'b but taller')
+  ['B2', 'Your pick B, taller: two more rows of shawl so she stands as tall as the other casters.', figure({
+    body: ['.WWWWWWWW.', 'WvccccxxxW', 'WccccxcxxW', 'NLcccccxxW', 'NNccccxxxW', '.WccccxxxW', '.WcccccxxW', '.WccccxxxW', 'WcWccWcxWW', '.W.WW.WW..'],
+    head: ['....N....N....', '..N.NK..NK.N..', '..NKNKNNNKNK..', '.NKLLLLLLLKKN.', 'NKLLKLLLKLLKKN', 'NKLKLLLLLKLKKN', 'NKLh#KLKh#LKKN', 'NKLKKLLLKKLKKN', 'NKK#O#O#O#OKKN', 'NKLK######KKKN', 'NK.NKLNKLNK.KN', 'N..N.KN.KN...N', '...N..N..N....'],
+    weapon: ['..WW...', '.WcxWW.', '.Wc..W.', '.Wc..S.', '.Wc.SSS', '.Wc.SMS', '.Wc.SLS', '.Wc.SSS', '.Wc....', 'NLLK...', 'NLKK...', '.Wc....', '.Wc....', '.Wc....', '.Wc....', '.Wc....', '..W....'], hand: [1, 9], wx: 4, wy: 0, headUp: -3 })],
   ['C', 'Frog hood: she wears a frog skin as a hood, its two bulging eyes on top, her pale face with one tooth underneath; a purple dress, a bone necklace, a hex doll full of pins.', figure({
     body: ['.PPPPPPPP.', 'PloooopppP', 'PoeoeoeppP', 'tuoooopppP', 'ttoooopppP', '.PoooopppP', 'PooooooppP', 'PoPooPopPP', '.P.PP.PP..'],
     head: ['.NNN......NNN.', 'NhhhN....NhhhN', 'Nh#hNNNNNNh#hN', 'NLLLLLLLLLLLKN', 'NLLLLLLLLLLKKN', 'NLNNNNNNNNNNKN', 'NLNuuuuuuuyNKN', 'NLNu#uuuu#yNKN', 'NLNuuutuuuyNKN', 'NLNuy####yyNKN', '.NNtuuOuuytNN.', '...tttttttt...'],

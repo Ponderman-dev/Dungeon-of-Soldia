@@ -60,6 +60,11 @@ D.rimeArcher = { name: 'Rimebone Archer', options: [
     body: swap(['..BBBBBB..', '.BmnnnnbB.', 'BmnnnnnbbB', 'BmnneennbB', 'BnnnnnnbbB', 'BnnnnnnbbB', 'BnnnnnnbbB', 'BnBnnnBbbB', '...qrqwq..', '...qrqwq..', '...qrqwq..', '...qq.qq..'], 'mn nb bE BF'),
     head: swap(['.....BBBB.....', '...BBnnnbBB...', '..BmnnnnnbbB..', '.BmnnnnnnnbbB.', '.BnOOOOOOOObB.', 'BnOd######dObB', 'BnO########ObB', 'BnO#uu##uu#ObB', 'BnOd#qeeq#dObB', '.BnOdq#e#qdOB.', '.BbnOOddOOnbB.', '..BBBBBBBBBB..'], 'mn nb bE BF'),
     weapon: bow('W', 'c', 'ui'), hand: [5, 7], wx: 2, wy: 1 })],
+  // round 3 (user: 'longer cape, and remove the beak')
+  ['B3', 'B2 with a longer cape (down to its ankles, torn hem) and no jaw showing: only two cold eyes in the dark of the hood.', figure({
+    body: swap(['..BBBBBB..', '.BmnnnnbB.', 'BmnnnnnbbB', 'BmnneennbB', 'BnnnnnnbbB', 'BnnnnnnbbB', 'BnnnnnnbbB', 'BnnnnnnbbB', 'BnnnnnnbbB', 'BnnnnnnbbB', 'BnBnnnBbbB', 'B.BnBn.BbB', '...qrqwq..', '...qq.qq..'], 'mn nb bE BF'),
+    head: swap(['.....BBBB.....', '...BBnnnbBB...', '..BmnnnnnbbB..', '.BmnnnnnnnbbB.', '.BnOOOOOOOObB.', 'BnOd######dObB', 'BnO########ObB', 'BnO#uu##uu#ObB', 'BnOd######dObB', '.BnOd####dOB..', '.BbnOOddOOnbB.', '..BBBBBBBBBB..'].map((r) => r.padEnd(14, '.').slice(0, 14)), 'mn nb bE BF'),
+    weapon: bow('W', 'c', 'ui'), hand: [5, 7], wx: 2, wy: 2 })],
   ['C', 'Frozen in: it stands waist-deep in a block of ice (its leg bones show through), a frost cap and an ice shard on its skull, one eye dark, one glowing.', figure({
     body: ['....qqqq....', '...qrewwq...', '..qr##ewwq..', '..qrwrrwwq..', '.ttqr##wqtt.', 'tiuutrwtuuyt', 'tiuuuuuuuyyt', 'tuuuqeuuuyyt', 'tuuuqeuquyyt', 'tuyuuuuuyyyt', '.tttttttttt.'],
     head: ['..........ti.', '..qqqqqq.tut.', '.qOOOeeeqtuq.', 'qOOeeeeetuwwq', 'qreeeeeeewwwq', 'qr##eeeuuwwwq', 'qr##eeeuiwwwq', '.qree#eeewwq.', '..qreeeewwq..', '..q#e#e#ewq..', '..qwwwwwwwq..', '...qqqqqqq...'],
@@ -81,6 +86,11 @@ D.bogHag = { name: 'Bog Hag', options: [
     body: ['.WWWWWWWW.', 'WvccccxxxW', 'WccccxcxxW', 'NLcccccxxW', 'NNccccxxxW', '.WccccxxxW', '.WcccccxxW', '.WccccxxxW', 'WcWccWcxWW', '.W.WW.WW..'],
     head: ['....N....N....', '..N.NK..NK.N..', '..NKNKNNNKNK..', '.NKLLLLLLLKKN.', 'NKLLKLLLKLLKKN', 'NKLKLLLLLKLKKN', 'NKLh#KLKh#LKKN', 'NKLKKLLLKKLKKN', 'NKK#O#O#O#OKKN', 'NKLK######KKKN', 'NK.NKLNKLNK.KN', 'N..N.KN.KN...N', '...N..N..N....'],
     weapon: ['..WW...', '.WcxWW.', '.Wc..W.', '.Wc..S.', '.Wc.SSS', '.Wc.SMS', '.Wc.SLS', '.Wc.SSS', '.Wc....', 'NLLK...', 'NLKK...', '.Wc....', '.Wc....', '.Wc....', '.Wc....', '.Wc....', '..W....'], hand: [1, 9], wx: 4, wy: 0, headUp: -3 })],
+  // round 3 (user: 'b2 but taller')
+  ['B3', 'B2, taller again: a long shawl down to the ground and a taller staff.', figure({
+    body: ['.WWWWWWWW.', 'WvccccxxxW', 'WccccxcxxW', 'NLcccccxxW', 'NNccccxxxW', '.WccccxxxW', '.WcccccxxW', '.WccccxxxW', '.WcccccxxW', 'WvccccxxxW', 'WcccccxxxW', 'WcWccWcxWW', '.W.WW.WW..'],
+    head: ['....N....N....', '..N.NK..NK.N..', '..NKNKNNNKNK..', '.NKLLLLLLLKKN.', 'NKLLKLLLKLLKKN', 'NKLKLLLLLKLKKN', 'NKLh#KLKh#LKKN', 'NKLKKLLLKKLKKN', 'NKK#O#O#O#OKKN', 'NKLK######KKKN', 'NK.NKLNKLNK.KN', 'N..N.KN.KN...N', '...N..N..N....'],
+    weapon: ['..WW...', '.WcxWW.', '.Wc..W.', '.Wc..S.', '.Wc.SSS', '.Wc.SMS', '.Wc.SLS', '.Wc.SSS', '.Wc....', '.Wc....', 'NLLK...', 'NLKK...', '.Wc....', '.Wc....', '.Wc....', '.Wc....', '.Wc....', '.Wc....', '.Wc....', '..W....'], hand: [1, 10], wx: 4, wy: 0, headUp: -3 })],
   ['C', 'Frog hood: she wears a frog skin as a hood, its two bulging eyes on top, her pale face with one tooth underneath; a purple dress, a bone necklace, a hex doll full of pins.', figure({
     body: ['.PPPPPPPP.', 'PloooopppP', 'PoeoeoeppP', 'tuoooopppP', 'ttoooopppP', '.PoooopppP', 'PooooooppP', 'PoPooPopPP', '.P.PP.PP..'],
     head: ['.NNN......NNN.', 'NhhhN....NhhhN', 'Nh#hNNNNNNh#hN', 'NLLLLLLLLLLLKN', 'NLLLLLLLLLLKKN', 'NLNNNNNNNNNNKN', 'NLNuuuuuuuyNKN', 'NLNu#uuuu#yNKN', 'NLNuuutuuuyNKN', 'NLNuy####yyNKN', '.NNtuuOuuytNN.', '...tttttttt...'],
@@ -127,6 +137,8 @@ const times = (col, n) => Array.from({ length: n }, () => col);
 const flip = (rows) => rows.map((r) => [...r].reverse().join(''));
 // M(leftHalves, 'da aq') = a symmetric picture from its left half; the right half is shaded one step darker by the pairs
 const M = (half, dark = '') => half.map((r, i) => r + flip(dark ? swap([r], dark) : [r])[0]);
+// tall(rows, 4, 9) = rows 4 and 9 drawn twice (a longer chest, longer legs)
+const tall = (rows, ...at) => rows.flatMap((r, i) => (at.includes(i) ? [r, r] : [r]));
 const one = (rows, left) => ({ body: P(left ?? mid(rows), 0, rows) });
 const batBig = ['RR........', 'RkRR......', 'RjkkRR....', 'RjjkkkRR..', 'RjkjjkkkR.', '.RkRjjkkkR', '..R.RjkRkR', '.....RkR.R', '......R...'];
 
@@ -164,6 +176,8 @@ D.abyssMite = { name: 'Abyss Mite', options: [
 D.voidEye = { name: 'Void Eye', options: [
   ['A', 'Lidded orb: a big purple ball of flesh with heavy lids around one huge eye (pink iris), tentacles hanging below.',
     one(M(['.....PPPPP', '...PPllooo', '..Pllooooo', '.PlooooPPP', '.PlooPPOOO', 'PlooPOOOOO', 'PlooPOOOII', 'PooPOOOII#', 'PooPOOOII#', 'PooPOOOOII', 'PpooPOOOOO', '.PpoPPOOOO', '.PppooPPPP', '..PPpppppp', '...PPPPPPP', '...P.P..P.', '..P..P..P.', '..P...P..P', '......P...'], 'lo op'))],
+  ['A2', 'A with long tentacles trailing far below it.',
+    one(M(['.....PPPPP', '...PPllooo', '..Pllooooo', '.PlooooPPP', '.PlooPPOOO', 'PlooPOOOOO', 'PlooPOOOII', 'PooPOOOII#', 'PooPOOOII#', 'PooPOOOOII', 'PpooPOOOOO', '.PpoPPOOOO', '.PppooPPPP', '..PPpppppp', '...PPPPPPP', '...P.P..P.', '...P.P..P.', '..P..P..P.', '..P..P...P', '..P...P..P', '...P..P..P', '...P...P..', '....P..P..', '.......P..'], 'lo op'))],
   ['B', 'Winged eye: a bare white eyeball with a red iris, carried by two big dark bat wings, a nerve trailing below.', {
     wingL: P(-16, -6, batBig, [10, 6]), wingR: P(6, -6, flip(batBig), [0, 6]),
     body: P(-7, 0, M(['...RRRR', '.RROOOO', '.ROOOOO', 'ROOOOOz', 'ROOOOzZ', 'ROOOzZZ', 'ROOOzZ#', 'ROOOzZ#', 'ROOOzZZ', 'ROOOOzZ', '.ROOOOz', '.RdOOOO', '..RRddd', '....RRR', '......z', '......z'])) }],
@@ -173,17 +187,20 @@ D.voidEye = { name: 'Void Eye', options: [
 
 // ---- FALLEN PALADIN (60+, strong): a fallen dark knight, dark hits, shields its allies ----
 const knightBody = ['.S..............S.', 'SdS.SSSSSSSSSS.SdS', 'SdaSdaaaaaaaaqSaqS', 'SaaSaaaDDDDaaqSqqS', '.SSSaaaDzzDaaqSSS.', 'SdaSaaaDzzDaaqS...', 'SaaSaaaaDDaaaqS...', 'SaaSqqqqqqqqqqS...', 'SqqS.SDzzzzDS.....', '.SS..SDzzzzDS.....', '....SaDzzzzDqS....', '....SaaSDDSaqS....', '....SaaS..SaqS....', '....SdaS..SdqS....', '....SSSS..SSSS....'];
+// round 3 (user: 'looks too robotic, maybe dark armor'): black armour, a long torn cape, no grille faces
+const cape = (o, f) => swap(['....DDDDDDDDDDDD....', '...DzzzzzzzzzzzzD...', '...DzzzzzzzzzzzDD...', '..DzzzzzzzzzzzzzDD..', '..DzzzzzzzzzzzzzDD..', '..DzzzzzzzzzzzzzDD..', '.DzzzzzzzzzzzzzzzDD.', '.DzzzzzzzzzzzzzzzDD.', '.DzzzzzzzzzzzzzzzDD.', 'DzzzzzzzzzzzzzzzzzDD', 'DzzzzzzzzzzzzzzzzDDD', 'DzzDzzzDzzzDzzzDzDDD', 'DzD.DzD.DzD.DzD.DDD.', '.D...D...D...D...D..'], 'D' + o + ' z' + f);
+const BLACK = 'SR df aj qk';
 D.fallenPaladin = { name: 'Fallen Paladin', options: [
-  ['A', 'Horned helm: a dark steel great helm with two tall horns and a glowing red visor; spiked shoulders, a red tabard, a heavy mace.', figure({ body: knightBody,
-    head: M(['S.......', 'SS......', 'SdS.....', 'SdaS.SSS', '.SdaSdaa', '..SSdaaa', '..Sdaaaa', '..Sdaaaa', '..SzZZzz', '..Sdaaa#', '..Sdaa#a', '..Sdaaa#', '..Sdaa#a', '...Sdaaa', '....SSSS'], 'da aq Zz'),
-    weapon: ['..S.S..', '.SSSSS.', 'SddaaqS', 'SdaaaqS', 'SaaaqqS', '.SSSSS.', '..S.S..', '...a...', '...a...', '...a...', '..SdS..', '..SaS..', '..SqS..', '...a...', '...a...', '...S...'], hand: [3, 11], wx: 5, wy: 3 })],
-  ['B', 'Tower shield: it stands behind a huge dark shield with a red eye on it (it shields its allies); a flat helm with a red cross slit and a red crest, a greatsword held up.', figure({
-    body: ['........SSSSSSSS..', '.SSSSSSSSSdaaaaqS.', 'SddaaaaaaqSaaaaqqS', 'SdaaaaaaaqSaaaaqqS', 'SdaazzzaaqSaaaqqS.', 'Sdaz#O#zaqSaaaqS..', 'Sdaz###zaqSaaaqS..', 'SdaazzzaaqSqqqqS..', 'SdaaaaaaaqSzzzDS..', 'SdaaazaaaqSzzzDS..', '.SdaazaaqSSaqSaqS.', '.SdaaaaaqSSaqSaqS.', '..SdaaaqS.SaqSaqS.', '...SdaqS..SdqSdqS.', '....SSS...SSSSSSS.'],
-    head: M(['......D', '.....Dz', '.SSSSSS', 'Sddaaaa', 'Sdaaaaa', 'Sdaaaaz', 'Sdaaaaz', 'Szzzzzz', 'Sdaaaaz', 'Sdaaaaz', 'Sdaaaaz', 'Sdaaaaa', 'Sqaaaaa', '.SSSSSS'], 'da aq'),
-    weapon: ['...S...', ...Array(13).fill('..SdaS.'), 'SSSSSSS', '.SDzDS.', '..SaS..', '..SqS..', '...D...'], hand: [3, 16], wx: 6, wy: 4 })],
-  ['C', 'Skull knight: an open helm with a bare skull inside and a tall purple plume; purple tabard, a spiked flail on a chain.', figure({ body: swap(knightBody, 'DP zo'),
-    head: M(['.......P', '......Pl', '......Po', '...SSSSS', '..Sdaaaa', '.Sdaaaaa', '.Sdqqqqq', '.Sqreeee', '.Sqe##ee', '.Sqe##ee', '.Sqreee#', '.SaSqree', '..SS#e#e', '...Sqwww', '....SSSS'], 'da aq re ew lo'),
-    weapon: ['..S.S..', '.SSSSS.', 'SSdaqSS', '.SaaqS.', 'SSaqqSS', '.SSSSS.', '..S.S..', '...a...', '...S...', '...a...', '...S...', '...W...', '..SdS..', '..SaS..', '..SqS..', '...W...', '...W...'], hand: [3, 13], wx: 5, wy: 3 })],
+  ['A', 'Black knight: black armour with red trim, a tall horned helm with one glowing red visor slit, a long torn red cape, a heavy mace.', { cape: P(-10, 0, cape('D', 'z')), ...figure({ body: swap(knightBody, BLACK),
+    head: swap(M(['S.......', 'SS......', 'SdS.....', 'SdaS.SSS', '.SdaSdaa', '..SSdaaa', '..Sdaaaa', '..Sdaaaa', '..SzZZzz', '..Sdaaaa', '..Sdaaaa', '..Sdaaaa', '...Sdaaa', '....SSSS'], 'da aq Zz'), BLACK),
+    weapon: ['..S.S..', '.SSSSS.', 'SddaaqS', 'SdaaaqS', 'SaaaqqS', '.SSSSS.', '..S.S..', '...a...', '...a...', '...a...', '..RfR..', '..RjR..', '..RkR..', '...a...', '...a...', '...S...'], hand: [3, 11], wx: 5, wy: 3 }) }],
+  ['B', 'Black guard: black armour behind a huge black tower shield with a red eye on it (it shields its allies), a red crest, a greatsword held up.', { cape: P(-9, 0, cape('D', 'z')), ...figure({
+    body: swap(['........SSSSSSSS..', '.SSSSSSSSSdaaaaqS.', 'SddaaaaaaqSaaaaqqS', 'SdaaaaaaaqSaaaaqqS', 'SdaazzzaaqSaaaqqS.', 'Sdaz#O#zaqSaaaqS..', 'Sdaz###zaqSaaaqS..', 'SdaazzzaaqSqqqqS..', 'SdaaaaaaaqSzzzDS..', 'SdaaazaaaqSzzzDS..', '.SdaazaaqSSaqSaqS.', '.SdaaaaaqSSaqSaqS.', '..SdaaaqS.SaqSaqS.', '...SdaqS..SdqSdqS.', '....SSS...SSSSSSS.'], BLACK),
+    head: swap(M(['......D', '.....Dz', '.....Dz', '.SSSSSS', 'Sddaaaa', 'Sdaaaaa', 'Sdaaaaz', 'Szzzzzz', 'Sdaaaaz', 'Sdaaaaz', 'Sdaaaaa', 'Sqaaaaa', '.SSSSSS'], 'da aq'), BLACK),
+    weapon: ['...S...', ...Array(13).fill('..SdaS.'), 'SSSSSSS', '.SDzDS.', '..RjR..', '..RkR..', '...D...'], hand: [3, 16], wx: 6, wy: 4 }) }],
+  ['C', 'Hollow crown: black armour with purple trim and a purple cape, a broken steel crown on a closed helm with a glowing T-shaped visor, a spiked flail.', { cape: P(-10, 0, cape('P', 'o')), ...figure({ body: swap(swap(knightBody, 'DP zo'), BLACK),
+    head: M(['d..d..d', 'da.da.d', 'RRRRRRR', 'Rfjjjjj', 'Rjjjjjj', 'Rjzzzzz', 'Rjjjjjz', 'Rjjjjjz', 'Rjjjjjz', 'Rkjjjjz', '.Rkjjjj', '..RRRRR'], 'fj jk'),
+    weapon: ['..S.S..', '.SSSSS.', 'SSdaqSS', '.SaaqS.', 'SSaqqSS', '.SSSSS.', '..S.S..', '...a...', '...S...', '...a...', '...S...', '...W...', '..RfR..', '..RjR..', '..RkR..', '...W...', '...W...'], hand: [3, 13], wx: 5, wy: 3 }) }],
 ] };
 
 // ---- STORM CALLER (65+): an electric caster, chain lightning ----
@@ -192,6 +209,9 @@ D.fallenPaladin = { name: 'Fallen Paladin', options: [
     ['A', 'Lightning hair: grey skin, hair standing straight up like yellow bolts, big glowing goggles; a blue robe with a bolt on the chest, a rod with a crackling spark ball.', figure({ body: robe,
       head: M(['...h...h', '...hg..h', 'h..hg.hg', 'hg.hghgh', '.hghghgh', '..xggggg', '..SSSSSS', '.Sddaaaa', 'Sdaaaaaa', 'SdBBBBBa', 'SdBhhhBa', 'SdBhOhBa', 'SdBBBBBa', '.Sdaaaaa', '.Sda####', '.SdaOOOO', '..Sdaaaa', '...SSSSS'], 'da aq'),
       weapon: ['...h...', '.h.h.h.', '..hgh..', 'hhgOghh', '..hgh..', '.h.h.h.', '...h...', '...S...', '...a...', '...a...', '..SdS..', '..SaS..', '...a...', '...a...', '...a...', '...a...', '...S...'], hand: [3, 10], wx: 5, wy: 0 })],
+    ['A2', 'A with a long robe and a smaller, human head (no goggles, no metal): white hair blown straight up by the static, glowing yellow eyes.', figure({ body: tall(robe, 7, 8, 9, 10),
+      head: M(['..h...', '..O..h', 'h.Od.O', 'OdOOdO', '.WOOOO', 'Wvvvvv', 'Wvh#vv', 'Wvvvvv', 'Wvvvvc', '.Wvv##', '.Wcvvv', '..WWWW'], 'vc'),
+      weapon: ['...h...', '.h.h.h.', '..hgh..', 'hhgOghh', '..hgh..', '.h.h.h.', '...h...', '...S...', '...a...', '...a...', '...a...', '..WvW..', '..WcW..', '...a...', '...a...', '...a...', '...a...', '...a...', '...a...', '...S...'], hand: [3, 11], wx: 5, wy: 0 })],
     ['B', 'Cloud head: its head IS a big dark thundercloud with two yellow eyes, rain falling on its shoulders; it holds a lightning bolt as a staff.', figure({ body: swap(robe, 'hn dR aj'),
       head: M(['....RRRR.', '..RRfjjjR', '.Rfjjjjjj', 'Rfjjjjjjj', 'Rjjjhhhjj', 'Rjjjh#hjj', 'Rjjjhhhjj', 'Rjjjjjjjj', '.Rkjjkkjj', '..RRRkRRR', '....n...n', '......n..', '...n....n'], 'fj jk'),
       weapon: ['....hh.', '...hhg.', '..hhg..', '.hhg...', 'hhhhhh.', '...hhg.', '..hhg..', '.hhg...', '..hg...', '..h....', '..W....', '.RjR...', '.RkR...', '..W....', '..W....', '..W....', '..W....'], hand: [2, 11], wx: 5, wy: 0, headUp: -3 })],
@@ -202,32 +222,36 @@ D.fallenPaladin = { name: 'Fallen Paladin', options: [
   ] }; }
 
 // ---- DOOM HERALD (85+): a dark herald that dooms a hero (a countdown curse) ----
-{ const robe = ['..RRRRRRRR..', '.RfjjjjjjkR.', 'RfjjjjjjjkkR', 'RjjRjjjjjkkR', 'qejRjjjjjkkR', 'qwwRjjjjjkkR', '.RRRjjjjjkkR', '..RzzzzzzzzR', '..RjjjzjjkkR', '.RfjjjzjjkkR', '.RjjjjzjjkkR', 'RfjjjjjjjkkR', 'RjjjjjjjjkkR', 'RjRjjRjjRkRR', '.R.RR.RR.R..'];
+// round 3 (user: 'change all'): three new ideas, all on a long dark robe
+{ const robe = tall(['..RRRRRRRR..', '.RfjjjjjjkR.', 'RfjjjjjjjkkR', 'RjjRjjjjjkkR', 'qejRjjjjjkkR', 'qwwRjjjjjkkR', '.RRRjjjjjkkR', '..RzzzzzzzzR', '..RjjjzjjkkR', '.RfjjjzjjkkR', '.RjjjjzjjkkR', 'RfjjjjjjjkkR', 'RjjjjjjjjkkR', 'RjRjjRjjRkRR', '.R.RR.RR.R..'], 8, 9, 10);
+  const pole = (n) => Array(n).fill('.W...........');
   D.doomHerald = { name: 'Doom Herald', options: [
-    ['A', 'Bell ringer: a tall pointed dark hood, inside it only red eyes and a red mouth; a red sash, a bony hand, and a great bell that tolls the doom.', figure({ body: robe,
-      head: M(['.......R', '......Rf', '.....Rfj', '....Rfjj', '...Rfjjj', '..Rfjjjj', '.Rfjj###', '.Rjj####', 'Rfjj#zz#', 'Rjjj####', 'Rjjj###z', 'Rjjj####', '.RjjR###', '.RRjjRRR', '...RRRRR'], 'fj jk'),
-      weapon: ['....W....', '...qeq...', '...qwq...', '....W....', '...SSS...', '..SdaqS..', '..SdaqS..', '.SdaaaqS.', '.SdaaaqS.', 'SdaaaaaqS', 'SSSSSSSSS', '....z....', '....z....'], hand: [4, 1], wx: 4, wy: 2 })],
-    ['B', 'Alarm clock: its head is a big clock with two bells on top, the hands almost at midnight; a purple sash, a staff with an hourglass running out.', figure({ body: swap(robe, 'zo'),
-      head: ['.SSS......SSS.', 'SdaqS....SdaqS', '....SSSSSS....', '..SSOOOOOOSS..', '.SOOOO#OOOOdS.', '.SOOOO#OOOOdS.', 'SOOOOO#OOOOOdS', 'SO#OOO#OOOO#dS', 'SOOOOO#OOOOOdS', 'SOOOOOz####OdS', 'SOOOOOOOOOOOdS', 'SO#OOOOOOOO#dS', '.SOOOOOOOOOdS.', '.SOOOO#OOOOdS.', '..SSOOOOOdSS..', '....SSSSSS....'],
-      weapon: ['WWWWWWW', 'WuuuuuW', '.WuuuW.', '..WuW..', '...W...', '..WvW..', '.WvvvW.', 'WvvvvvW', 'WWWWWWW', '...W...', '...W...', '..qeq..', '..qwq..', '...W...', '...W...', '...W...', '...W...', '...W...'], hand: [3, 11], wx: 5, wy: 0 })],
-    ['C', 'Plague crow: a wide dark hat with a red band and a long bone beak mask (dark eye lenses, red eyes) hanging over its chest; it swings a censer of green plague smoke.', figure({ body: swap(robe, 'zk'),
-      head: M(['....RRR', '...Rfjj', '...Rjjj', '...Rzzz', 'RRRRjjj', 'Rfjjjjj', '.RRRRRR', '..qqqqq', '.qreeee', '.q###ee', '.q#z#ee', '.q###ee', '.qreeee', '..qreee', '...qree', '....qre', '.....qe', '......q'], 'fj jk re ew'),
-      weapon: ['..qeq..', '..qwq..', '...S...', '...a...', '...S...', '...a...', '..SSS..', '.SdLqS.', 'SdLMLqS', '.SdLqS.', '..SSS..'], hand: [3, 1], wx: 5, wy: 3, headUp: -5 })],
+    ['A', 'Reaper: a skull with one red eye glowing deep in a tall pointed hood, a long dark robe with a red sash, and a great scythe taller than itself.', figure({ body: robe,
+      head: M(['.......R', '......Rf', '.....Rfj', '....Rfjj', '...Rfjjj', '..Rfjqqq', '.Rfjqree', '.Rjjqr##', 'Rfjjqr#z', 'Rjjjqree', 'Rjjjjqe#', 'Rjjjjq#e', '.RjjRqww', '.RRjjRRR', '...RRRRR'], 'fj jk re ew'),
+      weapon: ['.WSSSSSS.....', '.WdddddaSS...', '.W.SSSdaaaS..', '.W....SSdaaS.', '.W......SdaS.', '.W.......SaS.', '.W........S..', ...pole(5), 'qeq..........', 'qwq..........', ...pole(12)], hand: [1, 12], wx: 5, wy: 0 })],
+    ['B', 'Banner bearer: a ram skull with big curled horns and red eye sockets for a head; it carries a tall war banner marked with an hourglass: whoever it points at is doomed.', figure({ body: swap(robe, 'zk'),
+      head: M(['.qqqq....', 'qreeeq.qq', 'qrqqeqqre', 'qeq.qqree', '.qeqqreee', '..qqre##e', '...qre#ze', '...qreeee', '....qree#', '....qre#e', '.....qeee', '.....q#e#', '......qqq'], 're ew'),
+      weapon: ['.S.......', 'SSSSSSSSS', '.WDzzzzzD', '.WDzOOOzD', '.WDzzOzzD', '.WDzOOOzD', '.WDzzzzzD', '.WDzzzzzD', '.WDzDzDzD', '.WD.D.D.D', '.W.......', '.W.......', 'qeq......', 'qwq......', ...Array(13).fill('.W.......')], hand: [1, 12], wx: 5, wy: 0 })],
+    ['C', 'Three-eyed seer: a pale bone mask with three red eyes under a dark cowl, bone antlers on top; a purple sash, a staff with an hourglass running out.', figure({ body: swap(robe, 'zo'),
+      head: M(['q..q...', 'qe.qe..', '.qeqe..', '..qeq..', '..RqRRR', '.Rfjjjj', 'Rfjqqqq', 'Rfqreee', 'Rjqreez', 'Rjqz#ee', 'Rjqreee', 'Rjqreee', '.Rjqree', '.RRjqqq', '...RRRR'], 'fj jk re ew'),
+      weapon: ['WWWWWWW', 'WuuuuuW', '.WuuuW.', '..WuW..', '...W...', '..WvW..', '.WvvvW.', 'WvvvvvW', 'WWWWWWW', '...W...', '...W...', '..qeq..', '..qwq..', ...Array(12).fill('...W...')], hand: [3, 11], wx: 5, wy: 0 })],
   ] }; }
 
 // ---- FROST REVENANT (90+, strong): a frozen undead knight, chills and freezes ----
+// round 3 (user: 'less grey robotic'): no grey steel: frozen deep-blue armour, ice, bone
+const FROZEN = 'SF dn ab qE', ICE = 'St di au qy';
 D.frostRevenant = { name: 'Frost Revenant', options: [
-  ['A', 'Ice-crusted: ice has grown over its shoulders and helm (two ice horns), a frozen blue skull stares out; an ice tabard, a huge greatsword of solid ice.', figure({
-    body: ['tit............tit', ...swap(knightBody.slice(1), 'Dt zu')],
-    head: M(['t.......', 'ti......', 'tut..SSS', '.tuSSdaa', '..Sdaaaa', '..Sdaaaa', '..Stuuuu', '..Stu##u', '..Stui#u', '..Stuuu#', '..Stuuuu', '...St#u#', '...Syyyy', '....SSSS'], 'da aq iu uy'),
-    weapon: ['...t...', '..tit..', ...Array(14).fill('.tiuyt.'), '..tut..', 'SSSSSSS', '.SdaqS.', '..SaS..', '..SqS..', '...t...'], hand: [3, 19], wx: 5, wy: 5 })],
-  ['B', 'Frozen king: a bare skull with a crown of icicles, glowing eyes and a long frozen beard down to its belt; a blue tabard, a great ice axe.', figure({ body: swap(knightBody, 'DB zn'),
+  ['A', 'Frozen knight: deep-blue frozen armour crusted with ice (ice horns, ice shoulders), a pale blue skull staring out of the helm, a huge greatsword of solid ice.', figure({
+    body: swap(['tit............tit', ...swap(knightBody.slice(1), 'Dt zu')], FROZEN),
+    head: swap(M(['t.......', 'ti......', 'tut..SSS', '.tuSSdaa', '..Sdaaaa', '..Sdaaaa', '..Stuuuu', '..Stu##u', '..Stui#u', '..Stuuu#', '..Stuuuu', '...St#u#', '...Syyyy', '....SSSS'], 'da aq iu uy'), FROZEN),
+    weapon: ['...t...', '..tit..', ...Array(14).fill('.tiuyt.'), '..tut..', 'FFFFFFF', '.FnbEF.', '..FbF..', '..FEF..', '...t...'], hand: [3, 19], wx: 5, wy: 5 })],
+  ['B', 'Frozen king: a bare skull with a crown of icicles, glowing eyes and a long frozen beard down to its belt; deep-blue armour, a white frost cape, a great ice axe.', { cape: P(-10, 0, cape('a', 'O')), ...figure({ body: swap(swap(knightBody, 'Dt zu'), FROZEN),
     head: M(['.t..t...', '.ti.ti.t', '.tuttuti', '.tuuuuuu', '..qqqqqq', '.qreeeee', 'qreeeeee', 'qre##eee', 'qreuieee', 'qreeeee#', '.qiuuuuu', '.tiuuuuu', '.tiuuuuu', '..tiuuuu', '..tuiuuu', '...tuuuu', '...tu.tu', '....t..t'], 're ew iu uy'),
-    weapon: ['.W........', '.W.tttt...', '.Wtiuuut..', '.Wtiuuuyt.', '.Wtiuuuuyt', '.Wtiuuuuyt', '.Wtiuuuyt.', '.Wtuuuyt..', '.W.tttt...', '.W........', '.W........', 'SdS.......', 'SaS.......', 'SqS.......', '.W........', '.W........', '.W........', '.W........', '.W........'], hand: [1, 12], wx: 5, wy: 0, headUp: -6 })],
-  ['C', 'Frost wraith: an empty crested helm with cold light inside, a cold core glowing in its chest, no legs: below the waist it trails away into a long icicle; an ice mace.', figure({
-    body: ['.ti............it.', 'tuut.SSSSSSSS.tuut', 'tuuySdaaaaaaqSyuut', '.tySdaaa##aaaqSyt.', 'SaSSdaa#ii#aaqSS..', 'SaS.Sdaa##aaaqS...', 'SaS.SdaaaaaaqqS...', 'SqS..SqqqqqqqS....', '.S...SdaaaaqqS....', '.....tSdaaqqSt....', '.....tutSqStyt....', '......tuuuuyt.....', '......tiuuyyt.....', '.......tiuyt......', '........tut.......', '.........t........'],
-    head: M(['......t', '......i', '..SSSSS', '.Sdaaaa', 'Sdaaaaa', 'Sdaaaaa', 'Sd#####', 'Sd#ii##', 'Sd#ii##', 'Sd#####', 'SdaS###', 'SdaS###', '.SaaSSS', '..SSS..'], 'da aq'),
-    weapon: ['..t.t..', '.ttttt.', 'tiuuuyt', 'ttiuytt', '.ttttt.', '..t.t..', '...S...', '...a...', '...a...', '..SdS..', '..SaS..', '..SqS..', '...a...', '...a...', '...S...'], hand: [3, 10], wx: 5, wy: 5 })],
+    weapon: ['.W........', '.W.tttt...', '.Wtiuuut..', '.Wtiuuuyt.', '.Wtiuuuuyt', '.Wtiuuuuyt', '.Wtiuuuyt.', '.Wtuuuyt..', '.W.tttt...', '.W........', '.W........', 'FnF.......', 'FbF.......', 'FEF.......', '.W........', '.W........', '.W........', '.W........', '.W........'], hand: [1, 12], wx: 5, wy: 0, headUp: -6 }) }],
+  ['C', 'Ice wraith: a knight made of clear ice with nothing inside: cold light in the helm and in its chest, no legs: below the waist it trails away into a long icicle; an ice mace.', figure({
+    body: swap(['.ti............it.', 'tuut.SSSSSSSS.tuut', 'tuuySdaaaaaaqSyuut', '.tySdaaa##aaaqSyt.', 'SaSSdaa#OO#aaqSS..', 'SaS.Sdaa##aaaqS...', 'SaS.SdaaaaaaqqS...', 'SqS..SqqqqqqqS....', '.S...SdaaaaqqS....', '.....tSdaaqqSt....', '.....tutSqStyt....', '......tuuuuyt.....', '......tiuuyyt.....', '.......tiuyt......', '........tut.......', '.........t........'], ICE),
+    head: swap(M(['......t', '......i', '..SSSSS', '.Sdaaaa', 'Sdaaaaa', 'Sdaaaaa', 'Sd#####', 'Sd#OO##', 'Sd#OO##', 'Sd#####', 'SdaS###', 'SdaS###', '.SaaSSS', '..SSS..'], 'da aq'), ICE),
+    weapon: ['..t.t..', '.ttttt.', 'tiuuuyt', 'ttiuytt', '.ttttt.', '..t.t..', '...t...', '...u...', '...u...', '..tit..', '..tut..', '..tyt..', '...u...', '...u...', '...t...'], hand: [3, 10], wx: 5, wy: 5 })],
 ] };
 
 // ---- PIT FIEND (70+, strong): a demon brute, burning hits, grows stronger as its allies die ----
@@ -236,6 +260,9 @@ D.frostRevenant = { name: 'Frost Revenant', options: [
     ['A', 'Horned brute: a huge red demon with two long bone horns, a heavy brow, yellow eyes and fangs; a thick arm and a giant cleaver.', figure({ body: brute,
       head: M(['qq........', 'qeq.......', 'qreq......', '.qreq.DDDD', '..qreDZzzz', '...qDZzzzz', '...DZzzzzz', '...DzDDDzz', '...Dzhh#zz', '...Dzzzzzz', '...Dzzzz##', '...Dz#O###', '...Dz#OO#O', '...DDz####', '....DDDDDD'], 'Zz re ew'),
       weapon: ['.SSSSSSS.', 'SdddaaaqS', 'SddaaaaqS', 'SdaaaaaqS', 'SdaaaaqqS', 'SdaaaqqqS', 'SSSSSaqqS', '..W..SSS.', '..W......', '.DzD.....', '.DzD.....', '.DDD.....', '..W......', '..W......'], hand: [2, 10], wx: 4, wy: 6 })],
+    ['A2', 'A, much taller: it towers over the Orc Brute (longer chest, longer legs, a bigger cleaver held high).', figure({ body: tall(brute, 4, 5, 6, 11, 12, 13),
+      head: M(['qq........', 'qeq.......', 'qreq......', '.qreq.DDDD', '..qreDZzzz', '...qDZzzzz', '...DZzzzzz', '...DzDDDzz', '...Dzhh#zz', '...Dzzzzzz', '...Dzzzz##', '...Dz#O###', '...Dz#OO#O', '...DDz####', '....DDDDDD'], 'Zz re ew'),
+      weapon: ['.SSSSSSS.', 'SdddaaaqS', 'SddaaaaqS', 'SdaaaaaqS', 'SdaaaaaqS', 'SdaaaaqqS', 'SdaaaqqqS', 'SSSSSaqqS', '..W..SSS.', '..W......', '.DzD.....', '.DzD.....', '.DDD.....', '..W......', '..W......'], hand: [2, 11], wx: 4, wy: 11 })],
     ['B', 'Chain fiend: thick ram horns curled at the sides of its head, a wide grin of teeth; it swings a heavy chain with an iron hook.', figure({ body: brute,
       head: M(['.....DDDDD', '.qqqqDZzzz', 'qreeeqzzzz', 'qrqqeqDDzz', 'qeq.qqh#zz', '.qeqqzzzzz', '..qqDzzzzz', '....Dzzzz#', '....DO#O#O', '....D#####', '....DzO#O#', '....DDzzzz', '.....DDDDD'], 'Zz re ew'),
       weapon: ['.DzzD..', '.DzzD..', '.DDDD..', '..SS...', '.S..S..', '..SS...', '.S..S..', '..SS...', '.S..S..', '..SS...', '.S..S..', '..SS...', '..SdS..', '...SdS.', 'S...SdS', 'Sd..SdS', 'SddSdS.', '.SdddS.', '..SSS..'], hand: [2, 1], wx: 4, wy: 0 })],
@@ -246,14 +273,14 @@ D.frostRevenant = { name: 'Frost Revenant', options: [
 
 // ---- GLASS WEAVER (70+): a crystal / glass spider that webs heroes (front view) ----
 // (user on the first try: 'need to look bigger and meaner' -> thick legs, front legs raised to strike, angry eyes, fangs)
-{ const legs = (r3, r4, r5, r6, r7, r8) => M(['...tt..........', '..tuut.........', r3, r4, r5, r6, r7, r8, 'tuut.tuu##uuuuu', 'tu.t.tuuI##uuuu', 'tu.tttuuuuuuuuu', 'tu.tuttuuuuu#uu', 'tu.tu.ttuuuuuuu', '.t.tu...tOtuutO', '.t..tu..tOt..tO', '....tu...t....t', '.....t.........'], 'iu uy Zz');
+{ const legs = (r3, r4, r5, r6, r7, r8) => M(['...tt..........', '..tuut.........', r3, r4, r5, r6, r7, r8, 'tuut.tuuuuuuuuu', 'tu.t.ttuuuuuuuu', 'tu.ttt.tttttttt', 'tu.tu.ttyyyyyyy', '.t.tu..tyI#yI#y', '.t.tu..tyyyyyyy', '.t..tu..tOtyytO', '....tu...t....t', '.....t.........'], 'iu uy Zz');
   const A = legs('.tut.tt......t.', '.tu...tt....tit', '.tu....tttt.tut', '.tut..ttiuutttu', '..t.tttiuuuuuuu', '.tttttiuuuuuuuu');
   const B = legs('.tut.tt........', '.tu...tt.......', '.tu....tttttttt', '.tut..ttiO.....', '..t.tttiO....DD', '.tttttiu.....Dz');
   const C = legs('.tut.tt.......t', '.tu...tt.....ti', '.tu....ttt..tiO', '.tut..ttiutttiu', '..t.tttiuuuuiuu', '.tttttiuuuuuuuu');
   D.glassWeaver = { name: 'Glass Weaver', options: [
-    ['A', 'Crystal back: a big teal glass spider, front legs raised to strike, angry pink eyes under dark brows, white fangs, crystal shards on its back.', one(A)],
-    ['B', 'Glass orb: the same mean spider, but its back is a see-through glass ball with a red heart beating inside.', one(B)],
-    ['C', 'Amethyst: the same mean spider cut from purple gem glass, a tall crystal spike with white glints on its back.', one(swap(C, 'tP yp uo il'))],
+    ['A', 'Crystal back: a big glass spider: a glass body with crystal shards on top, and below it a separate small darker spider head with four pink eyes and white fangs; front legs raised.', one(A)],
+    ['B', 'Glass orb: the same spider (separate dark head), but its body is a see-through glass ball with a red heart beating inside.', one(B)],
+    ['C', 'Amethyst: the same spider (separate dark head) cut from purple gem glass, a tall crystal spike with white glints on its back.', one(swap(C, 'tP yp uo il'))],
   ] }; }
 
 // ---- STORM WYVERN (75+, flies): the grown wyvern, side view facing right ----
@@ -263,6 +290,8 @@ D.frostRevenant = { name: 'Frost Revenant', options: [
   D.stormWyvern = { name: 'Storm Wyvern', options: [
     ['A', 'Classic: a big blue wyvern with a long neck, two horns, teeth, a yellow belly, great wings and a tail that ends in a lightning bolt.',
       { wingFar: P(-6, -9, far, [8, 12]), body: P(-16, 0, bodyA), wingNear: P(-12, -7, wing, [8, 12]) }],
+    ['A2', 'A with long swept-back horns and proper clawed feet.',
+      { wingFar: P(-6, -10, far, [8, 12]), body: P(-16, 0, ['...................mm..mm.......', '....................mmB.mmB.....', '.....................BmB.BmB....', ...bodyA.slice(1, 16), '.........BnbB..BnbB.............', '.........BnnnB.BnnnB............', '.........BOBOB.BOBOB............']), wingNear: P(-12, -8, wing, [8, 12]) }],
     ['B', 'Thunderhead: a grey-teal storm wyvern with a dark thundercloud wrapped around its neck, sparks dropping from it.',
       { wingFar: P(-6, -9, swap(far, 'Ft Ey by nu'), [8, 12]), body: P(-16, 0, swap(bodyA, teal)), mane: P(-2, -6, ['..RRR..RRR..', '.RfjjRRfjjR.', 'RfjjjjjjjjkR', 'RjjjjjjjjkkR', 'RjjkjjkjjkkR', '.RRkRRkRRkR.', '...h....h...']), wingNear: P(-12, -7, swap(wing, teal), [8, 12]) }],
     ['C', 'Sky serpent: no legs, a long body that coils through the air like a snake, yellow horns and a yellow bolt tail, smaller wings.', {
@@ -285,6 +314,10 @@ D.frostRevenant = { name: 'Frost Revenant', options: [
       body: P(-9, 0, M(['....DDDDD', '..DDZzzzz', '.DZzzO#O#', 'DZzzO####', 'DZzO###II', 'Dzz###III', 'DzO##IIII', 'Dzz##IIII', 'DzO##IIII', 'Dzz###III', 'DzzO###II', 'DzzzO####', '.DzzzO#O#', '..DDzzzzz', '....DDDDD'], 'Zz')) }],
   ] }; }
 
+// What the review page still shows per enemy (the user's picks + the open options); everything else stays in this file.
+const SHOW = { rimeArcher: ['B2', 'B3'], bogHag: ['B2', 'B3'], coilCrawler: ['B'], abyssSpawn: ['B'], abyssMite: ['B'], wyvernWhelp: ['A'], voidEye: ['A', 'A2'],
+  stormCaller: ['A', 'A2'], pitFiend: ['A', 'A2'], stormWyvern: ['A', 'A2'], soulLeech: ['C'] };
+for (const [id, keep] of Object.entries(SHOW)) D[id].options = D[id].options.filter((o) => keep.includes(o[0]));
 const asked = process.argv.slice(2);
 for (const [id, d] of Object.entries(D)) {
   if (asked.length && !asked.includes(id)) continue;

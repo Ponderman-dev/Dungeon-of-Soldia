@@ -4,53 +4,6 @@
  "zoom": 3,
  "options": [
   {
-   "label": "A",
-   "idea": "Brass segments: three round brass shells in a row, a tall glowing blue coil with a spark between each, a steel head with a yellow eye and white pincers.",
-   "parts": {
-    "body": {
-     "x": 0,
-     "y": -5.5,
-     "w": 32,
-     "h": 11,
-     "anchor": [
-      16,
-      11
-     ],
-     "art": {
-      "palette": [
-       "0xffe880",
-       "0x24306e",
-       "0x9ab8ea",
-       "0x6f9bea",
-       "0x3a2e4a",
-       "0x7a4e2e",
-       "0x3b5fc4",
-       "0xf2b63c",
-       "0xc4cad8",
-       "0x8e96ac",
-       "0x5a6078",
-       "0x1a1020",
-       "0xb86a1e",
-       "0xf4f2ea"
-      ],
-      "rows": [
-       ".......0.......0.......0........",
-       "......11......11......11....0..0",
-       "......23......23......23....4..4",
-       ".5555.36.5555.36.5555.36.444444.",
-       "500775115007751150077511488999a4",
-       "50777523507775235077752348990ba4",
-       "57777536577775365777753649990ba4",
-       "57ccc51157ccc51157ccc51149aaa4dd",
-       ".5555....5555....5555....4444.4d",
-       ".4..4....4..4....4..4....4..4...",
-       ".4..4....4..4....4..4....4..4..."
-      ]
-     }
-    }
-   }
-  },
-  {
    "label": "B",
    "idea": "Living spring: its whole body IS one big blue coil spring (you see through the rings) between a steel tail cap and a brass head with one big glass lens for an eye.",
    "parts": {
@@ -93,56 +46,6 @@
        ".4.1662166216621662166238e444e3",
        "4.4.12..12..12..12..12..33a3a3.",
        "........................4....4."
-      ]
-     }
-    }
-   }
-  },
-  {
-   "label": "C",
-   "idea": "Tesla back: a low armoured steel crawler carrying two big blue tesla balls on brass rods, a yellow arc jumping between them; a glowing eye and a white pincer.",
-   "parts": {
-    "body": {
-     "x": 0,
-     "y": -7.5,
-     "w": 26,
-     "h": 15,
-     "anchor": [
-      13,
-      15
-     ],
-     "art": {
-      "palette": [
-       "0x24306e",
-       "0x9ab8ea",
-       "0x6f9bea",
-       "0xffe880",
-       "0x3b5fc4",
-       "0xf2b63c",
-       "0xb86a1e",
-       "0x3a2e4a",
-       "0xc4cad8",
-       "0x8e96ac",
-       "0x5a6078",
-       "0x1a1020",
-       "0xf4f2ea"
-      ],
-      "rows": [
-       "...000.........000........",
-       "..01120..3....01120.......",
-       "..0122033.33.301220.......",
-       "..02240....3..02240.......",
-       "...000.........000........",
-       "....5...........5.........",
-       "....6...........6.........",
-       ".77777777777777777....7.7.",
-       "78899978899978899a7.77777.",
-       "78999978999978999a778999a7",
-       "7999997999997999aa77933ba7",
-       "7999aa7999aa79aaaa77933ba7",
-       "7aaaaa7aaaaa7aaaaa77aaa7cc",
-       ".77777777777777777..777..c",
-       "..7..7..7..7..7..7........"
       ]
      }
     }

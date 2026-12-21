@@ -21,7 +21,7 @@
   these 15 (it would overwrite them). To redo one: put its old def back (git show e52cc40~1), edit the trial script,
   run both. What worked: keep the old sprite's character and shapes, do not shrink evenly; show the user early.
 - ALL 15 TRUE-3x REDRAWS APPROVED (session 78, on the animation review page: 'the new 3x redraws are all okay now').
-- MIMIC RESKINNED (session 78, user: 'reskin it to look more of the current chest'; waiting for the verdict): built from the
+- MIMIC RESKINNED (session 78, user: 'reskin it to look more of the current chest'; APPROVED: 'Mimic is good'): built from the
   room chest art (`scripts/art/mimic-chest.mjs`, roomProps `chest`), chest size, TRUE 3x (was 4x, bigger); teeth on the
   seam, eyes + tongue behind the lid; old clips kept; rules `bodyWidth` untouched. NEVER re-run `enemy-anims.mjs mimic`.
   The MINION Mimic (item summon) still has the old look (ask). Not seen in the game yet (review page only).

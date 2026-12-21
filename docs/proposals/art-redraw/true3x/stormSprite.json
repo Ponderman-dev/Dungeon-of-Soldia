@@ -1,0 +1,45 @@
+{
+ "id": "stormSprite",
+ "zoom": 3,
+ "options": [
+  {
+   "label": "New 3x",
+   "idea": "Redrawn with pixels the same size as the Knight, at about the size it has now.",
+   "parts": {
+    "body": {
+     "x": 0.5,
+     "y": -5,
+     "w": 13,
+     "h": 10,
+     "anchor": [
+      6.5,
+      5
+     ],
+     "art": {
+      "palette": [
+       "0x24306e",
+       "0x3b5fc4",
+       "0x9ab8ea",
+       "0x6f9bea",
+       "0xf4f2ea",
+       "0x3a2e4a",
+       "0x1a1020"
+      ],
+      "rows": [
+       "....00000..0.",
+       ".0.0233310010",
+       "..0234443100.",
+       "..034646410..",
+       "..034646410..",
+       "..034444410..",
+       "..013444110..",
+       ".0.0111110...",
+       "010.00000....",
+       ".0..........."
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

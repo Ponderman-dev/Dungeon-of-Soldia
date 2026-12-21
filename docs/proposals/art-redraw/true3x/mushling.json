@@ -1,0 +1,67 @@
+{
+ "id": "mushling",
+ "zoom": 3,
+ "options": [
+  {
+   "label": "New 3x",
+   "idea": "Redrawn with pixels the same size as the Knight, at about the size it has now.",
+   "parts": {
+    "body": {
+     "x": -0.5,
+     "y": -2,
+     "w": 5,
+     "h": 4,
+     "anchor": [
+      2.5,
+      4
+     ],
+     "art": {
+      "palette": [
+       "0x7a2030",
+       "0xc8403a",
+       "0xf4f2ea",
+       "0x1a1020",
+       "0xefe6cf",
+       "0x7a4e2e",
+       "0xb8ac90"
+      ],
+      "rows": [
+       "54445",
+       "53435",
+       "54445",
+       ".555."
+      ]
+     }
+    },
+    "head": {
+     "x": -0.5,
+     "y": -5.5,
+     "w": 9,
+     "h": 5,
+     "anchor": [
+      4.5,
+      5
+     ],
+     "art": {
+      "palette": [
+       "0x7a2030",
+       "0xc8403a",
+       "0xf4f2ea",
+       "0x1a1020",
+       "0xefe6cf",
+       "0x7a4e2e",
+       "0xb8ac90"
+      ],
+      "rows": [
+       "..00000..",
+       ".0112100.",
+       "012111100",
+       "000000000",
+       ".00...00."
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

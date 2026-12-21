@@ -1,0 +1,75 @@
+{
+ "id": "rat",
+ "zoom": 3,
+ "options": [
+  {
+   "label": "New 3x",
+   "idea": "Redrawn with pixels the same size as the Knight, at about the size it has now.",
+   "parts": {
+    "tail": {
+     "x": -5.5,
+     "y": -4,
+     "w": 3,
+     "h": 4,
+     "anchor": [
+      3,
+      3
+     ],
+     "art": {
+      "palette": [
+       "0x3a2e4a",
+       "0xc4cad8",
+       "0x8e96ac",
+       "0x756b7a",
+       "0xc88860",
+       "0x7a4e2e",
+       "0x1a1020",
+       "0xf2c9a0",
+       "0xf4f2ea",
+       "0x5a6078"
+      ],
+      "rows": [
+       ".5.",
+       "57.",
+       ".55",
+       "..5"
+      ]
+     }
+    },
+    "body": {
+     "x": 1,
+     "y": -3.5,
+     "w": 12,
+     "h": 7,
+     "anchor": [
+      6,
+      7
+     ],
+     "art": {
+      "palette": [
+       "0x3a2e4a",
+       "0xc4cad8",
+       "0x8e96ac",
+       "0x756b7a",
+       "0xc88860",
+       "0x7a4e2e",
+       "0x1a1020",
+       "0xf2c9a0",
+       "0xf4f2ea",
+       "0x5a6078"
+      ],
+      "rows": [
+       ".....00.00..",
+       "..000122220.",
+       ".01122226220",
+       "012222222224",
+       ".2222222228.",
+       ".999999999..",
+       ".00.0...0.0."
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

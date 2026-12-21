@@ -143,3 +143,9 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   way by `scripts/art/batch3-draw/oldstyle.py <out dir> [ids]` (kit.py shapes + old ramps as [outline, shadow, base,
   light], chibi sizes like the old relatives, fodder zoom 2). Trial of 3 (Rimebone Archer, Coil Crawler, Abyss Spawn)
   in `docs/proposals/art-redraw/batch3-v3/`; review page built with `OPTIONS_DIR=... ONLY=ids COLLECTION=enemies3v3`.
+- **TRUE 3x PIXELS FOR EVERY ENEMY (session 77, user: 'the point is to make them the same size pixels'):** 15 enemies
+  are drawn at 2x (finer pixels than the heroes), 3 at 4x, the Ice Knight at 3.45x. Being redrawn at true 3x:
+  `scripts/art/true3x-trial.mjs` (the rule is in its header; user approved Slime / Bat / Spider: 'okay this is good,
+  finally'; a plain shrunk copy was 'ugly', a 1.5x bigger one too big). Review files `docs/proposals/art-redraw/true3x/`
+  (page: `TRIAL3X=<dir>`). NOT in the game yet: after the user's OK, swap parts, drop `artScale`, convert the clips
+  (offsets x 2/3, redraw extra `frames`). New enemies are drawn at 3x too.

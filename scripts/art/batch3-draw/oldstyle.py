@@ -65,150 +65,179 @@ def bow(L, x, top, h, mat='wood', string=WHITE):
         L.px(bx, top + i, mat)
     for i in range(1, h - 1): L.dot(x - 1, top + i, string)
 
+def tri(L, a, b, c, mat): L.poly([a, b, c], mat)
+
+def arrow(L, x0, x1, y, shaft=CYAN, tip=WHITE):
+    # an arrow nocked and pointing right (ready to shoot)
+    L.line([(x0, y), (x1 - 1, y)], shaft); L.dot(x1, y, tip); L.dot(x1 - 1, y - 1, tip); L.dot(x1 - 1, y + 1, tip)
+    L.dot(x0, y - 1, '#5fa3b0'); L.dot(x0, y + 1, '#5fa3b0')
+
 # ---------------------------------------------------------------- RIMEBONE ARCHER (old relatives: Skeleton Archer, Goblin Archer)
 def rime_A():
-    # ice skeleton: pale-ice bones, a three-spike ice crown, cyan glowing eyes, an ice bow
-    W, H = 16, 24
-    head, body, wpn = Layer(W, H), Layer(W, H), Layer(W, H)
-    ribs(body, 7, 13, 'ice')
-    skull(head, 7, 3, 10, 8, 'bone', eyes=PUPIL, glow=CYAN)
-    for sx, sh in ((3, 2), (7, 3), (11, 2)):
-        head.poly([(sx - 1, 3), (sx + 1, 3), (sx, 3 - sh)], 'ice')
-    bow(wpn, 12, 8, 14, 'ice', WHITE)
-    fist(wpn, 12, 14, 'bone')
-    return finish(('body', part(body, W, H, [7, 24])), ('head', part(head, W, H, [7, 12])), ('weapon', part(wpn, W, H, [12, 15])))
+    # GLACIER QUIVER: a hunched skeleton with a fan of big icicles sticking up from its back (the silhouette),
+    # one eye blazing cyan, the other cracked; an icicle arrow already nocked and aimed.
+    W, H = 20, 25
+    back, head, body, wpn = Layer(W, H), Layer(W, H), Layer(W, H), Layer(W, H)
+    for (bx, tip) in (((2, 13), (0, 3)), ((4, 12), (3, 1)), ((6, 12), (7, 4))):
+        tri(back, (bx[0] - 1, bx[1]), (bx[0] + 2, bx[1]), tip, 'ice')
+    ribs(body, 8, 14, 'bone')
+    skull(head, 9, 5, 10, 8, 'bone', eyes=PUPIL)
+    head.dot(10, 8, CYAN); head.dot(11, 8, WHITE); head.dot(10, 9, CYAN); head.dot(11, 9, CYAN)   # blazing eye
+    head.line([(6, 6), (7, 8), (6, 10)], '#5a6078')                                                # crack
+    head.ellipse(7, 5, 3, 1.6, 'ice')                                                              # frost cap
+    bow(wpn, 14, 9, 13, 'ice', WHITE)
+    arrow(wpn, 9, 19, 15)
+    fist(wpn, 13, 14, 'bone')
+    return finish(('back', part(back, W, H, [5, 14])), ('body', part(body, W, H, [8, 25])), ('head', part(head, W, H, [9, 13])), ('weapon', part(wpn, W, H, [14, 15])))
 
 def rime_B():
-    # frost ranger: a blue hood over a bone skull face, ice-blue cloak, a wooden bow with a frost string
-    W, H = 16, 24
+    # YETI HUNTER: a skeleton wearing a shaggy white pelt and a horned beast skull as a hood, cyan eye in the
+    # beast's eye hole, arrow nocked.
+    W, H = 20, 25
     head, body, wpn = Layer(W, H), Layer(W, H), Layer(W, H)
-    body.poly([(3, 12), (11, 12), (12, 22), (2, 22)], 'blue')
-    for lx in (4, 8): body.poly([(lx, 22), (lx + 2, 22), (lx + 2, 24), (lx, 24)], 'bone')
-    head.ellipse(7, 7.5, 6, 6, 'blue')
-    head.poly([(6, 0), (8, 0), (9, 3), (5, 3)], 'blue')
-    for x in range(4, 10):
-        for y in range(6, 12): head.px(x, y, 'bone')
-    for ex in (4, 8):
-        head.dot(ex, 8, PUPIL); head.dot(ex + 1, 8, CYAN)
-    head.dot(6, 10, PUPIL); head.dot(8, 10, PUPIL)
-    bow(wpn, 12, 8, 14, 'wood', CYAN)
-    fist(wpn, 12, 14, 'bone')
-    return finish(('body', part(body, W, H, [7, 24])), ('head', part(head, W, H, [7, 13])), ('weapon', part(wpn, W, H, [12, 15])))
+    # shaggy pelt with a zigzag hem
+    body.poly([(3, 11), (13, 11), (14, 20), (12, 22), (10, 20), (8, 22), (6, 20), (4, 22), (2, 20)], 'steel')
+    for lx in (5, 9): body.poly([(lx, 21), (lx + 2, 21), (lx + 2, 25), (lx, 25)], 'bone')
+    # beast skull hood: a long snout to the front, two curling horns
+    head.ellipse(8, 7.5, 5.5, 4.8, 'bone')
+    head.poly([(10, 6), (15, 7), (15, 10), (10, 11)], 'bone')
+    head.poly([(4, 4), (2, 0), (1, 1), (3, 5)], 'wood'); head.poly([(9, 3), (11, 0), (13, 1), (11, 4)], 'wood')
+    head.dot(10, 7, PUPIL); head.dot(11, 7, CYAN); head.dot(11, 8, PUPIL)
+    for tx in (12, 14): head.dot(tx, 10, WHITE)
+    head.dot(13, 10, PUPIL)
+    bow(wpn, 15, 9, 13, 'wood', CYAN)
+    arrow(wpn, 10, 19, 15)
+    fist(wpn, 14, 14, 'bone')
+    return finish(('body', part(body, W, H, [8, 25])), ('head', part(head, W, H, [8, 12])), ('weapon', part(wpn, W, H, [15, 15])))
 
 def rime_C():
-    # frost-helmed skeleton: a steel helm with two little horns, a teal scarf, bone body, bone bow
-    W, H = 16, 24
-    head, body, wpn = Layer(W, H), Layer(W, H), Layer(W, H)
-    ribs(body, 7, 13, 'bone')
-    body.poly([(3, 12), (11, 12), (11, 14), (3, 14)], 'teal')
-    body.poly([(9, 13), (11, 13), (12, 17), (10, 17)], 'teal')
-    skull(head, 7, 4, 10, 8, 'bone', eyes=PUPIL, glow=CYAN)
-    head.poly([(2, 7), (12, 7), (12, 4), (10, 2), (4, 2), (2, 4)], 'steel')
-    head.poly([(2, 4), (3, 4), (1, 0)], 'bone'); head.poly([(11, 4), (12, 4), (13, 0)], 'bone')
-    bow(wpn, 12, 8, 14, 'bone', CYAN)
-    fist(wpn, 12, 14, 'bone')
-    return finish(('body', part(body, W, H, [7, 24])), ('head', part(head, W, H, [7, 12])), ('weapon', part(wpn, W, H, [12, 15])))
+    # CRYSTAL-GROWN: ice crystals have grown THROUGH this skeleton: a big cluster bursting out of one shoulder,
+    # a shard through the skull, both eyes glowing; its bow is a curved crystal.
+    W, H = 20, 25
+    xtal, head, body, wpn = Layer(W, H), Layer(W, H), Layer(W, H), Layer(W, H)
+    ribs(body, 8, 14, 'bone')
+    for a, b, c in (((2, 15), (5, 14), (1, 7)), ((4, 14), (7, 14), (5, 8)), ((1, 16), (3, 16), (0, 11))):
+        tri(xtal, a, b, c, 'blue')
+    skull(head, 9, 5, 10, 8, 'bone', eyes=PUPIL, glow=CYAN)
+    tri(head, (10, 5), (12, 5), (13, 0), 'ice')                                                    # shard through the skull
+    bow(wpn, 14, 9, 13, 'ice', WHITE)
+    arrow(wpn, 9, 19, 15, shaft='#9ab8ea')
+    fist(wpn, 13, 14, 'bone')
+    return finish(('crystals', part(xtal, W, H, [4, 14])), ('body', part(body, W, H, [8, 25])), ('head', part(head, W, H, [9, 13])), ('weapon', part(wpn, W, H, [14, 15])))
 
 # ---------------------------------------------------------------- COIL CRAWLER (old relatives: Cave Worm, Armored Beetle)
-def segs(L, n, x0, y, r, mat, step):
-    # round segments with a dark line between them (in the material's outline colour), so they read as segments
-    for i in range(n): L.ellipse(x0 + i * step, y, r, r * 0.9, mat)
-    for i in range(1, n):
-        x = int(x0 + i * step - step / 2)
-        L.line([(x, int(y - r * 0.9) + 1), (x, int(y + r * 0.9) - 1)], M[mat][0])
+def segs(L, centres, r, mat):
+    # round segments along a path, a dark line between neighbours
+    for (x, y) in centres: L.ellipse(x, y, r, r * 0.9, mat)
+    for (x1, y1), (x2, y2) in zip(centres, centres[1:]):
+        mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+        L.dot(int(mx), int(my), M[mat][0]); L.dot(int(mx), int(my) - 1, M[mat][0]); L.dot(int(mx), int(my) + 1, M[mat][0])
 
 def legs(L, xs, y, mat):
-    # little 2-pixel bent legs under each segment
     for x in xs:
         L.px(x, y, mat); L.px(x, y + 1, mat); L.px(x - 1, y + 2, mat)
 
-def face(L, x, y, glow, mouth=True):
-    # one clear eye (white + pupil + glow pixel) and a mouth line, the old Cave Worm way
-    L.dot(x, y, WHITE); L.dot(x + 1, y, PUPIL); L.dot(x, y - 1, glow)
-    if mouth: L.line([(x + 1, y + 3), (x + 3, y + 3)], PUPIL)
+def zap(L, pts):
+    for (x, y) in pts: L.dot(x, y, YEL)
 
 def coil_A():
-    # brass centipede: 4 round gold segments, a steel head with cyan eyes, one copper coil sparking on its back
-    W, H = 27, 16
+    # REARING: the front half rears up in an arch like a striking snake, mandibles open wide,
+    # antennae crackling; gold segments with a copper coil on each.
+    W, H = 26, 20
     b = Layer(W, H)
-    legs(b, [4, 8, 12, 16], 12, 'wood')
-    segs(b, 4, 4, 8.5, 3.6, 'gold', 4.2)
-    b.ellipse(21.5, 8, 4.4, 4.2, 'steel')
-    b.poly([(25, 10), (27, 11), (25, 13)], 'steel')
-    b.poly([(9, 5), (12, 5), (12, 2), (9, 2)], 'red')
-    b.dot(10, 1, CYAN); b.dot(11, 0, WHITE); b.dot(12, 1, CYAN)
-    face(b, 22, 7, CYAN)
-    return finish(('body', part(b, W, H, [13, 14])))
+    path = [(3, 16), (7, 16), (11, 15), (14, 12), (16, 9), (18, 6)]
+    legs(b, [3, 7, 11], 18, 'wood')
+    segs(b, path, 3.2, 'gold')
+    b.ellipse(21, 5, 3.8, 3.4, 'steel')
+    tri(b, (23, 6), (26, 5), (24, 8), 'steel'); tri(b, (23, 7), (26, 10), (23, 9), 'steel')     # open mandibles
+    b.dot(24, 7, '#c8403a')                                                                         # mouth
+    b.dot(21, 4, WHITE); b.dot(22, 4, PUPIL)
+    b.line([(20, 2), (19, 0)], '#7a4e2e'); b.line([(22, 2), (24, 0)], '#7a4e2e')
+    zap(b, [(18, 0), (25, 0), (20, 1)])
+    for (x, y) in path[:4]: b.dot(x, int(y - 3), '#c8403a')
+    return finish(('body', part(b, W, H, [13, 20])))
 
 def coil_B():
-    # blue armoured crawler: 3 blue plates, a lightning rod on its back, yellow sparks, steel mandibles
-    W, H = 27, 18
+    # SCRAP MILLIPEDE: a humped back of blue plates with a glowing coil spring showing between them,
+    # one big round lens eye, sparks hopping between the plates.
+    W, H = 27, 17
     b = Layer(W, H)
-    legs(b, [5, 10, 15], 13, 'steel')
-    segs(b, 3, 5, 10.5, 4, 'blue', 5)
-    b.ellipse(20.5, 10, 4.2, 3.8, 'blue')
-    b.poly([(24, 12), (27, 11), (27, 13), (24, 14)], 'steel')
-    b.poly([(10, 7), (11, 7), (11, 1), (10, 1)], 'steel')
-    b.dot(9, 0, YEL); b.dot(12, 0, YEL); b.dot(10, 0, WHITE); b.dot(11, 0, YEL)
-    face(b, 21, 9, YEL)
-    return finish(('body', part(b, W, H, [13, 16])))
+    path = [(3, 13), (7, 11), (11, 10), (15, 10), (19, 11)]
+    legs(b, [3, 6, 9, 12, 15, 18], 14, 'steel')
+    for (x, y), r in zip(path, (2.8, 3.6, 4.2, 4.2, 3.6)): b.ellipse(x, y, r, r * 0.9, 'blue')
+    for (x1, y1), (x2, y2) in zip(path, path[1:]):
+        mx = (x1 + x2) // 2; b.dot(mx, int((y1 + y2) / 2) - 3, YEL); b.dot(mx, int((y1 + y2) / 2) - 2, '#b86a1e')
+    b.ellipse(23, 11, 3.6, 3.4, 'steel')
+    for dx in (0, 1):
+        for dy in (0, 1): b.dot(23 + dx, 10 + dy, CYAN)
+    b.dot(23, 10, WHITE); b.dot(25, 13, PUPIL); b.dot(26, 13, PUPIL)
+    zap(b, [(9, 4), (13, 3), (17, 4)])
+    return finish(('body', part(b, W, H, [13, 17])))
 
 def coil_C():
-    # battery bug: a dark steel body carrying 3 glowing green cells, cyan sparks between them
-    W, H = 27, 16
+    # TESLA TAIL: a scorpion-like crawler whose tail curls up over its back and ends in a copper coil ball
+    # crackling with lightning.
+    W, H = 24, 22
     b = Layer(W, H)
-    legs(b, [4, 9, 14, 18], 12, 'steel')
-    segs(b, 3, 5, 9.5, 3.8, 'steel', 5)
-    b.ellipse(21.5, 9, 4, 3.6, 'steel')
-    for cx in (4, 9, 14):
-        b.poly([(cx, 7), (cx + 3, 7), (cx + 3, 2), (cx, 2)], 'green')
-    b.dot(8, 3, CYAN); b.dot(13, 3, CYAN)
-    face(b, 22, 8, YEL)
-    return finish(('body', part(b, W, H, [13, 14])))
+    legs(b, [5, 9, 13, 17], 18, 'steel')
+    segs(b, [(6, 16), (10, 16), (14, 16), (18, 16)], 3.2, 'steel')
+    segs(b, [(4, 12), (4, 8), (7, 5)], 2.4, 'steel')
+    b.ellipse(11, 4, 3, 3, 'gold')
+    b.line([(9, 4), (13, 4)], '#7a4e2e'); b.line([(9, 2), (13, 2)], '#b86a1e')
+    zap(b, [(15, 1), (16, 3), (14, 0), (8, 0), (16, 6)])
+    b.ellipse(21, 15, 3, 2.8, 'steel')
+    b.dot(21, 14, CYAN); b.dot(22, 14, PUPIL); tri(b, (23, 16), (24, 18), (22, 17), 'steel')
+    return finish(('body', part(b, W, H, [12, 22])))
 
 # ---------------------------------------------------------------- ABYSS SPAWN (fodder; old relatives: Slime, Mushling)
 def abyss_A():
-    # two dark lobes stuck together along a glowing purple seam, one pink eye each: you see where it splits
-    W, H = 16, 12
-    b = Layer(W, H)
-    b.ellipse(5, 7, 4.5, 4.6, 'abyss'); b.ellipse(11, 7, 4.5, 4.6, 'abyss')
-    b.line([(8, 3), (8, 11)], '#a884e0')
-    b.dot(4, 6, '#e986b2'); b.dot(5, 6, WHITE); b.dot(11, 6, '#e986b2'); b.dot(12, 6, WHITE)
-    return finish(('body', part(b, W, H, [8, 12])))
-
-def abyss_B():
-    # round void slime with two cyan cores inside, like a cell about to divide
-    W, H = 16, 12
-    b = Layer(W, H)
-    b.ellipse(8, 7, 7, 5.2, 'purple')
-    b.poly([(1, 11), (15, 11), (15, 12), (1, 12)], 'purple')
-    for cx in (5, 10):
-        b.dot(cx, 7, CYAN); b.dot(cx + 1, 7, CYAN); b.dot(cx, 8, CYAN); b.dot(cx + 1, 8, '#5fa3b0')
-    b.dot(5, 4, PUPIL); b.dot(10, 4, PUPIL)
-    return finish(('body', part(b, W, H, [8, 12])))
-
-def abyss_C():
-    # squat sack budding two little heads, a red crack down the middle where it will tear
+    # GRINNING SPLIT: a void blob whose huge toothy grin runs right across it: the split line IS the mouth.
     W, H = 16, 13
     b = Layer(W, H)
-    b.ellipse(8, 8.5, 6.5, 4.5, 'robe')
-    b.ellipse(4.5, 4, 2.6, 2.4, 'robe'); b.ellipse(11.5, 4, 2.6, 2.4, 'robe')
-    b.line([(8, 5), (8, 12)], '#c8403a')
-    b.dot(4, 4, '#f07850'); b.dot(11, 4, '#f07850')
-    b.dot(3, 6, WHITE); b.dot(12, 6, WHITE)
+    b.ellipse(8, 7, 7.5, 5.6, 'abyss')
+    b.poly([(1, 11), (3, 13), (4, 11)], 'abyss'); b.poly([(11, 11), (13, 13), (14, 11)], 'abyss')  # drips
+    b.line([(2, 8), (14, 8)], '#1a1020')
+    for x in range(3, 14, 2): b.dot(x, 7, WHITE)
+    for x in range(4, 14, 2): b.dot(x, 9, WHITE)
+    b.dot(5, 4, '#e986b2'); b.dot(10, 4, '#e986b2'); b.dot(6, 4, PUPIL); b.dot(11, 4, PUPIL)
     return finish(('body', part(b, W, H, [8, 13])))
+
+def abyss_B():
+    # MANY EYES: a goo pinched at the waist (already splitting), five eyes of different sizes, two little tentacles.
+    W, H = 17, 14
+    b = Layer(W, H)
+    b.ellipse(5, 8, 4.6, 5, 'purple'); b.ellipse(12, 8.5, 4.6, 4.6, 'purple')
+    b.stroke([(2, 4), (1, 1)], 0.9, 0.6, 'purple'); b.stroke([(14, 5), (16, 2)], 0.9, 0.6, 'purple')
+    for (x, y, big) in ((4, 6, True), (12, 7, True), (7, 10, False), (10, 4, False), (14, 10, False)):
+        b.dot(x, y, WHITE); b.dot(x + 1, y, PUPIL) if big else None
+        if big: b.dot(x, y + 1, WHITE); b.dot(x + 1, y + 1, PUPIL)
+        else: b.dot(x, y, '#ffe880')
+    return finish(('body', part(b, W, H, [8, 14])))
+
+def abyss_C():
+    # VOID EGG: a cracked bone shell on the bottom, void goo bulging out of the top with one big eye and tendrils.
+    W, H = 15, 15
+    b = Layer(W, H)
+    b.ellipse(7.5, 6, 5, 4.6, 'abyss')
+    b.stroke([(3, 4), (1, 1)], 0.8, 0.5, 'abyss'); b.stroke([(12, 4), (14, 1)], 0.8, 0.5, 'abyss')
+    b.poly([(2, 8), (4, 10), (6, 8), (8, 10), (10, 8), (12, 10), (13, 8), (13, 13), (11, 15), (4, 15), (2, 13)], 'bone')
+    for dx in (0, 1, 2):
+        for dy in (0, 1): b.dot(6 + dx, 5 + dy, '#e0559a')
+    b.dot(7, 5, PUPIL); b.dot(7, 6, PUPIL); b.dot(6, 5, WHITE)
+    b.line([(9, 11), (8, 13)], '#5a6078')
+    return finish(('body', part(b, W, H, [7, 15])))
 
 ZOOM = {'abyssSpawn': 2}  # fodder are drawn at 2x in the game
 DESIGNS = {
-    'rimeArcher': [('A', 'Ice skeleton: pale ice bones, a three-spike ice crown, cyan glowing eyes, an ice bow.', rime_A),
-                   ('B', 'Frost ranger: blue hood over a bone face with cyan eyes, wooden bow with a frost string.', rime_B),
-                   ('C', 'Skeleton in a horned steel helm and a teal scarf, bone bow.', rime_C)],
-    'coilCrawler': [('A', 'Brass centipede: gold segments, a steel head with cyan eyes, a copper coil sparking on its back.', coil_A),
-                    ('B', 'Blue armoured crawler with a lightning rod on its back and yellow sparks.', coil_B),
-                    ('C', 'Battery bug: a steel body carrying 3 glowing green cells.', coil_C)],
-    'abyssSpawn': [('A', 'Two dark lobes stuck together along a purple seam, a pink eye each: you see where it splits.', abyss_A),
-                   ('B', 'Round void slime with two cyan cores inside, a cell about to divide.', abyss_B),
-                   ('C', 'Squat sack budding two little heads, a red crack where it will tear.', abyss_C)],
+    'rimeArcher': [('A', 'Glacier quiver: a hunched skeleton with a fan of big icicles sticking up from its back, one eye blazing cyan, the other cracked, an icicle arrow nocked and aimed.', rime_A),
+                   ('B', 'Yeti hunter: a skeleton in a shaggy white pelt with a horned beast skull as a hood, arrow nocked.', rime_B),
+                   ('C', 'Crystal-grown: ice crystals have grown THROUGH it, a cluster bursting out of one shoulder and a shard through the skull.', rime_C)],
+    'coilCrawler': [('A', 'Rearing: the front half rears up like a striking snake, mandibles wide open, antennae crackling.', coil_A),
+                    ('B', 'Scrap millipede: a humped back of blue plates with a glowing coil spring between them and one big lens eye.', coil_B),
+                    ('C', 'Tesla tail: a scorpion-like crawler whose tail curls over its back into a crackling copper coil ball.', coil_C)],
+    'abyssSpawn': [('A', 'Grinning split: a huge toothy grin runs right across it; the split line IS its mouth.', abyss_A),
+                   ('B', 'Many eyes: a goo pinched at the waist (already splitting), five eyes, two little tentacles.', abyss_B),
+                   ('C', 'Void egg: goo with one big eye bulging out of a cracked bone shell.', abyss_C)],
 }
 
 if __name__ == '__main__':

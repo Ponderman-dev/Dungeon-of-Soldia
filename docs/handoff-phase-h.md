@@ -1,7 +1,34 @@
 # Handoff (phase H). Short on purpose: only the current state. Old sessions: `docs/handoff-archive.md` (search it).
 
-## START HERE (session 76 done): NEXT = SPECIAL ROOMS (user: "hand off for special room")
-- BRANCH: `main` has EVERYTHING (session 76 brought it up). Start the next branch from `main`. Version 0.2.7.
+## START HERE (session 77 done): NEXT = NEW ENEMY ART (batch 3) + the last pixel-size cleanup
+- BRANCH: `main` has EVERYTHING (session 77 brought it up). Start the next branch from `main`. Version 0.2.7.
+- ROADMAP (user): 10-12 more enemies -> 5 mini-bosses for floor 61+ -> 3 skins per hero -> Seeker store.
+- BATCH 3 = 15 NEW ENEMIES (12 + Storm Wyvern + Frost Wyvern + Abyss Mite): RULES + TESTS DONE and in the game
+  (`scripts/art/add-enemies-batch3.mjs`, `enemies-batch3.test.mjs`, enemies.md). ART NOT DONE: they still wear
+  placeholder / borrowed art. No balance pass yet (do ONE `curve.mjs 3 smart` at the end).
+- USER RULES for this art (learned the hard way, read `docs/systems/art.md` 'old enemy style' + 'TRUE 3x' first):
+  NO holy attacks / weaknesses; 3 design options per enemy; the 9 rules in `docs/proposals/art-redraw/batch3-options/BRIEF.md`;
+  SAME STYLE AS THE OLD ENEMIES (old colour ramps, coloured outline visibly darker than the body, never black, few
+  colours); TRUE 3x PIXELS like the heroes; Storm Wyvern = one of the biggest normal enemies, "big and badass".
+  REJECTED: agent drawings ("overkill"), repainting them in old colours ("looks worst", `match-old-style.mjs`),
+  first from-scratch trial `scripts/art/batch3-draw/oldstyle.py` -> `batch3-v3/` ("too boring, the design, but the
+  style i think it passable": Rimebone Archer, Coil Crawler, Abyss Spawn). So NEXT: bolder designs in that same style,
+  trial 3 enemies first, on the review page (collection `enemies3v4` had no verdicts yet).
+- TRUE 3x DONE (session 77): the 15 small enemies that drew at 2x (slime, bat, spider, rat, fireImp, frostWisp,
+  puffshroom, beetle, stormSprite, egg_sac, spiderling, swarmling, boneRat, shadeWisp, mushling) are REDRAWN by hand
+  at 3x and IN THE GAME with their old clips (`scripts/art/true3x-trial.mjs` draws, `apply-true3x.mjs` applies:
+  offsets x 2/3, extra pictures rebuilt, `minZoom: 3`; rules width unchanged). NEVER re-run `enemy-anims.mjs` for
+  these 15 (it would overwrite them). To redo one: put its old def back (git show e52cc40~1), edit the trial script,
+  run both. What worked: keep the old sprite's character and shapes, do not shrink evenly; show the user early.
+- WAITING FOR THE USER'S VERDICT: Rat (ears), Puffshroom (bigger cap), Storm Sprite (more sparks), Spiderling (legs
+  redrawn to arc DOWN after "looks like a dying spider"). Only sim fight 1 was watched live; fights 2-3 not.
+- STILL A DIFFERENT PIXEL SIZE (not agreed in detail, ask): Orc Brute / Mimic / Cave Worm (4x), Ice Spirit Knight
+  3.45x (Fallen Paladin / Frost Revenant borrow it), elites (+1 zoom).
+- PAGES: SIMULATOR updated (first 3 fights = the 15 redraws, `demoSquadSim.json`). REVIEW PAGE (reuse it)
+  https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN : builder `docs/proposals/skill-fx/make-enemy-review.mjs` (env
+  ONLY, COLLECTION, LEAD, OPTIONS_DIR, TRIAL3X; light stage behind sprites); notes via db_list. Game page NOT republished.
+
+## STILL OPEN (session 76): SPECIAL ROOMS (user: "hand off for special room")
 - NEXT TASK = SPECIAL ROOMS. Read `docs/systems/floors-rooms.md` first. Today: `rooms.json` = from floor 4, 25% chance,
   kinds treasure / mimic / fountain (Rest Fountain) / dealer (Skill Dealer) / puzzle; scenes `roomMethods.js`,
   `PuzzleScene`. The user gave no detail yet: ASK FIRST what they want (new rooms? rework one? how often?) with the

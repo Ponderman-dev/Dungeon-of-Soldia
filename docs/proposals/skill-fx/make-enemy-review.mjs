@@ -219,6 +219,7 @@ function makeCard(en) {
 // The comparison row: every sprite at its battle zoom on one floor; the canvas is as wide as they need, then scaled to fit,
 // so they all shrink TOGETHER and their sizes stay true to each other.
 const box = (c) => { let x0 = 1e9, x1 = -1e9, y0 = 0; for (const p of Object.values(c.d.parts)) { x0 = Math.min(x0, p.x - p.w / 2); x1 = Math.max(x1, p.x + p.w / 2); y0 = Math.min(y0, p.y - p.h / 2); } return { x0, w: (x1 - x0) * c.z, h: -y0 * c.z }; };
+const STAGE_LIGHT = '#8f8a80';
 const COL3 = { k: '#c8bdb0', old: '#9fc7e0', new: '#ffd27a' };
 function drawCompare(c, now) {
   const { cv, row } = c;
@@ -232,6 +233,7 @@ function drawCompare(c, now) {
   const want = Math.max(cv.clientWidth || 360, c.size.w); if (cv.width !== want) cv.width = want;
   const k = cv.getContext('2d'); k.imageSmoothingEnabled = false; k.clearRect(0, 0, cv.width, cv.height);
   const ground = cv.height - 34, gap = (cv.width - c.boxes.reduce((n, b) => n + b.slot, 0)) / row.length;
+  k.fillStyle = STAGE_LIGHT; k.fillRect(0, 0, cv.width, ground); // light stone behind the sprites (user: dark sprites vanished on the grey)
   k.fillStyle = 'rgba(0,0,0,0.25)'; k.fillRect(0, ground, cv.width, 2);
   let x = gap / 2;
   k.font = 'bold 13px system-ui'; k.textAlign = 'center';
@@ -251,6 +253,7 @@ function frame(now) {
     const w = cv.clientWidth || 360; if (cv.width !== w) cv.width = w;
     const k = cv.getContext('2d'); k.imageSmoothingEnabled = false; k.clearRect(0, 0, cv.width, H);
     const ground = H - 14;
+    k.fillStyle = STAGE_LIGHT; k.fillRect(0, 0, cv.width, ground);
     // the Knight, for size
     drawChar(k, knightParts, DATA.knight, 3, 44, ground, pose(DATA.knight.anims.idle, (now % ((DATA.knight.anims.idle || {}).length || 1000))));
     const clip = d.anims[state.clip] || d.anims.idle;

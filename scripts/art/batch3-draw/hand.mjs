@@ -271,12 +271,15 @@ D.frostRevenant = { name: 'Frost Revenant', options: [
     ['A3', 'A2 with a proper right arm: a thick forearm raised from the shoulder and a big fist gripping the cleaver.', figure({ body: tall(brute, 4, 5, 6, 11, 12, 13),
       head: M(['qq........', 'qeq.......', 'qreq......', '.qreq.DDDD', '..qreDZzzz', '...qDZzzzz', '...DZzzzzz', '...DzDDDzz', '...Dzhh#zz', '...Dzzzzzz', '...Dzzzz##', '...Dz#O###', '...Dz#OO#O', '...DDz####', '....DDDDDD'], 'Zz re ew'),
       weapon: ['.SSSSSSS.', 'SdddaaaqS', 'SddaaaaqS', 'SdaaaaaqS', 'SdaaaaaqS', 'SdaaaaqqS', 'SdaaaqqqS', 'SSSSSaqqS', '..W..SSS.', '.DDDDD...', 'DZzzzD...', 'DzzzzD...', 'DDDDDD...', '.DZzzD...', '.DzzzD...', '.DzzzD...', '.DzzzD...', '.DDDD....'], hand: [2, 16], wx: 5, wy: 13 })],
-    // round 5 (user: 'right hand is still awkward'): a normal arm hanging from the shoulder (like its left one), the cleaver
-    // upright in the fist, its blade up beside the head. The picture turns at the SHOULDER, so the whole arm swings.
-    ['A4', 'A3 with a natural right arm: it hangs from the shoulder like the left one, the cleaver held upright in its fist with the blade up beside the head.', figure({ body: tall(brute, 4, 5, 6, 11, 12, 13).map((r, i) => (i === 2 || i === 3 ? r.slice(0, 16) + '....' : r)),
-      head: M(['qq........', 'qeq.......', 'qreq......', '.qreq.DDDD', '..qreDZzzz', '...qDZzzzz', '...DZzzzzz', '...DzDDDzz', '...Dzhh#zz', '...Dzzzzzz', '...Dzzzz##', '...Dz#O###', '...Dz#OO#O', '...DDz####', '....DDDDDD'], 'Zz re ew'),
-      // round 6 (user: 'what is that pitfiend hand?'): a full-length arm like the left one, a big fist, a BIG blade right above the fist
-      weapon: ['......SSSSSSSSS', '......SddddaaaS', '.DDD..SdddaaaaS', 'DZzzD.SddaaaaqS', 'DzzzD.SdaaaaaqS', 'DzzzD.SdaaaaqqS', 'DZzzD.SdaaaqqqS', 'DzzzD.SdaaqqqqS', 'DzzzD.SdaqqqqqS', 'DzzzD.SSSSSSSSS', 'DzzzD.W........', 'DzzzDDWD.......', 'DZzzzzWD.......', 'DzzzzzzD.......', '.DDDDDD........', '......W........'], hand: [2, 2], wx: 6, wy: 5 })],
+    // rounds 5-8 (user: 'right hand is still awkward' ... 'L hand???' ... 'just do like grukk'): built like the boss Grukk:
+    // the right ARM is its own part hanging from the shoulder (fist at the bottom), the CLEAVER is its own part held
+    // sideways in that fist, blade pointing out. Order: weapon behind the arm, so the fist closes over the handle.
+    ['A4', 'A3 with the right arm built like Grukk: a straight arm hanging from the shoulder with a fist, and a big cleaver held sideways in the fist, blade pointing out.', (() => {
+      const f = figure({ body: tall(brute, 4, 5, 6, 11, 12, 13).map((r, i) => (i === 2 || i === 3 ? r.slice(0, 16) + '....' : r)),
+        head: M(['qq........', 'qeq.......', 'qreq......', '.qreq.DDDD', '..qreDZzzz', '...qDZzzzz', '...DZzzzzz', '...DzDDDzz', '...Dzhh#zz', '...Dzzzz##'.replace('##', 'zz'), '...Dzzzz##', '...Dz#O###', '...Dz#OO#O', '...DDz####', '....DDDDDD'], 'Zz re ew'),
+        weapon: ['....SSSSSSSSS.', '....SddddaaaaS', '....SdddaaaaqS', 'WWWWSddaaaaqqS', 'WWWWSdaaaaqqqS', '....SdaaaqqqqS', '....SaaaqqqqqS', '....SSSSSSSSS.'], hand: [2, 3.5], wx: 7, wy: 5 });
+      return { body: f.body, head: f.head, weapon: f.weapon, armR: P(6, -7, ['.DDD.', 'DZzzD', 'DzzzD', 'DzzzD', 'DZzzD', 'DzzzD', 'DzzzD', 'DZzzD', 'DzzzD', 'DDDDD', 'DZzzD', 'DzzzD', '.DDD.'], [2.5, 0.5]) };
+    })()],
     ['B', 'Chain fiend: thick ram horns curled at the sides of its head, a wide grin of teeth; it swings a heavy chain with an iron hook.', figure({ body: brute,
       head: M(['.....DDDDD', '.qqqqDZzzz', 'qreeeqzzzz', 'qrqqeqDDzz', 'qeq.qqh#zz', '.qeqqzzzzz', '..qqDzzzzz', '....Dzzzz#', '....DO#O#O', '....D#####', '....DzO#O#', '....DDzzzz', '.....DDDDD'], 'Zz re ew'),
       weapon: ['.DzzD..', '.DzzD..', '.DDDD..', '..SS...', '.S..S..', '..SS...', '.S..S..', '..SS...', '.S..S..', '..SS...', '.S..S..', '..SS...', '..SdS..', '...SdS.', 'S...SdS', 'Sd..SdS', 'SddSdS.', '.SdddS.', '..SSS..'], hand: [2, 1], wx: 4, wy: 0 })],

@@ -60,6 +60,28 @@ function person(parts, def, kind, arm = false) {
   return anims;
 }
 
+// ---- THE PIT FIEND: built like the boss Grukk: `armR` hangs from the shoulder, the cleaver (`weapon`) rides in its fist ---
+function fiend(parts, def) {
+  const A = parts.armR, W = parts.weapon;
+  const sh = [A.x - A.w / 2 + A.anchor[0], A.y - A.h / 2 + A.anchor[1]], hand = [W.x - W.w / 2 + W.anchor[0], W.y - W.h / 2 + W.anchor[1]];
+  const v = [hand[0] - sh[0], hand[1] - sh[1]]; // shoulder -> fist
+  // aa = the arm's turn at the shoulder (minus = raised out to the side); the cleaver turns with it and stays in the fist
+  const H = ({ Y = 0, ha = 0, hy = 0, aa = 0, ay = 0 } = {}) => { const r = (aa * Math.PI) / 180;
+    return { Y, body: [0, 0, 0], head: [ha, 0, hy], armR: [aa, 0, ay], weapon: [aa, v[0] * Math.cos(r) - v[1] * Math.sin(r) - v[0], v[0] * Math.sin(r) + v[1] * Math.cos(r) - v[1] + ay] }; };
+  // a swing from a0 to a1 degrees in small steps, so the cleaver stays in the fist all the way
+  const sweep = (t0, t1, a0, a1, more, steps = 5) => Array.from({ length: steps }, (_, i) => { const k = (i + 1) / steps; return [t0 + (t1 - t0) * k, 'linear', H({ ...more, aa: a0 + (a1 - a0) * k })]; });
+  const half = 10;
+  return {
+    idle: { length: 1600, keys: [[0, 'ease', REST], [800, 'ease', H({ hy: -0.6, aa: -3 })], [1600, 'ease', REST]] },
+    walk: { length: 440, keys: [[0, 'ease', H({ ha: -3, aa: 6 })], [110, 'ease', H({ Y: -1 })], [220, 'ease', H({ ha: 3, aa: -6 })], [330, 'ease', H({ Y: -1 })], [440, 'ease', H({ ha: -3, aa: 6 })]] },
+    // the arm swings up and out with the cleaver high beside the head, then chops down
+    attack: { length: 580, hitAt: 320, keys: [[0, 'ease', REST], ...sweep(0, 190, 0, -112, { Y: -1.5, ha: -5, hy: -1 }), ...sweep(190, 320, -112, 22, { Y: 1, ha: 5, hy: 0.5 }), [420, 'ease', H({ aa: 16 })], [580, 'ease', REST]] },
+    hurt: { length: 260, keys: [[0, 'ease', REST], [60, 'ease', H({ Y: 1, ha: 10, hy: 1, aa: -16 })], [260, 'ease', REST]] },
+    stunned: { length: 900, keys: [[0, 'ease', H({ ha: 8, hy: 1, aa: 5 })], [450, 'ease', H({ ha: -8, hy: 1, aa: -5 })], [900, 'ease', H({ ha: 8, hy: 1, aa: 5 })]] },
+    death: { length: 700, keys: [[0, 'ease', H({ Y: -1, ha: -10 })], [150, 'easeOut', H({ Y: -2, ha: -12, aa: -20 })], [480, 'easeIn', fall(parts, -80, half - 2)], [560, 'ease', fall(parts, -86, half - 1)], [700, 'ease', fall(parts, -88, half - 2)]] },
+  };
+}
+
 // ---- FLYERS: wings (name -> +1 / -1 = which way 'up' turns) + body ----------------------------------------------------
 function flyer(parts, def, wings) {
   const f = (w, Y = 0, turn = 0, pic = 0) => ({ Y, body: [turn, 0, 0, pic], ...Object.fromEntries(Object.entries(wings).map(([k, s]) => [k, [w * s, 0, 0]])) });
@@ -134,7 +156,7 @@ function weaver(parts, def) {
 
 const KIND = {
   rimeArcher: (p, d) => person(p, d, 'bow'), bogHag: (p, d) => person(p, d, 'caster'), stormCaller: (p, d) => person(p, d, 'caster'), doomHerald: (p, d) => person(p, d, 'caster'),
-  fallenPaladin: (p, d) => person(p, d, 'melee'), frostRevenant: (p, d) => person(p, d, 'melee'), pitFiend: (p, d) => person(p, d, 'melee', true),
+  fallenPaladin: (p, d) => person(p, d, 'melee'), frostRevenant: (p, d) => person(p, d, 'melee'), pitFiend: (p, d) => fiend(p, d),
   abyssSpawn: (p, d) => lump(p, d), abyssMite: (p, d) => lump(p, d, { hop: 2 }), coilCrawler: (p, d) => lump(p, d, { hop: 1, quick: true }), voidEye: (p, d) => lump(p, d, { hop: 2, float: true }),
   wyvernWhelp: (p, d) => flyer(p, d, { wingNear: 1, wingFar: 0.8 }), stormWyvern: (p, d) => beater(p, d), soulLeech: (p, d) => flyer(p, d, { wingL: 1, wingR: -1 }),
 };

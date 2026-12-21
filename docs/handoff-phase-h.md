@@ -33,6 +33,11 @@
   behind a 1 px taller mound). NEW: BURROW ANIMATION (user: 'go underground when he is teleporting'): clips
   `windup_worm_burrow` (sinks) / `release_worm_burrow` (shoots out), played by bossView.js on the `burrow` / `surface`
   events; seen in a dev fight (`?floor=40&lineup=worm*2`), waiting for the verdict. NEVER re-run `enemy-anims.mjs orcBrute worm`.
+- Session 78: Orc Brute / Cave Worm burrow APPROVED ('good'). BATCH-3 REDESIGN ROUND 5 (user: 'ditch the current design,
+  redesign everything again, same rule'): hand-drawn in `scripts/art/batch3-draw/hand.mjs` -> `docs/proposals/art-redraw/batch3-v5/`,
+  3 options each, true 3x. TRIAL of 3 (Rimebone Archer, Bog Hag, Coil Crawler) is on the review page tab 'New designs'
+  (picks in db `anims1`, id `design_<id>`, verdict `pickA/B/C`); the other 12 come after the user's picks.
+- QUEUED (user notes): War Drum and Phylactery deaths should BREAK / SHATTER into pieces.
 - BANDIT KING (Rask) SHOULDERS (session 78, user: 'make his shoulders move with his hands, tastefully'; waiting for the
   verdict): the one `shoulders` part is now `shoulderL` + `shoulderR`, each takes a small share of its arm's move
   (`plate()` in boss-anims.mjs rask()).

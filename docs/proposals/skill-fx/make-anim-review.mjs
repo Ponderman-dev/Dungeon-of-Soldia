@@ -47,11 +47,22 @@ for (const [id, d] of Object.entries(E)) {
   cards.push(card(id, group, d, { note: group === 'new' ? 'New enemy: placeholder art for now, so these moves are borrowed.' : group === 'redraw' ? 'Redrawn at true 3x pixels, old moves converted.' : '' }));
 }
 for (const [id, d] of Object.entries(M)) if (d && d.parts && d.anims) cards.push(card(id, 'minion', d));
-const GROUPS = [['hero', 'Heroes'], ['boss', 'Bosses'], ['enemy', 'Enemies'], ['redraw', '3x redraws'], ['new', 'New enemies'], ['minion', 'Minions']];
+// NEW DESIGNS (batch-3 art, round 5): docs/proposals/art-redraw/batch3-v5/<id>.json = 3 hand-drawn options per new
+// enemy (scripts/art/batch3-draw/hand.mjs). One card each, FIRST on the page: the Knight, the older enemies of the same
+// kind (blue names) and the options A / B / C side by side at battle size; the user picks one (verdict 'pickA'...).
+const PEERS = { rimeArcher: ['skeletonArcher', 'goblinArcher'], bogHag: ['shaman', 'cultist'], coilCrawler: ['beetle'] };
+const OPT_DIR = process.env.OPTIONS_DIR || root + 'docs/proposals/art-redraw/batch3-v5/';
+const slimPeer = (id) => ({ name: E[id].name, zoom: zoomOf(E[id]), parts: E[id].parts, idle: E[id].anims.idle, alpha: E[id].alpha || 1 });
+const designs = !fs.existsSync(OPT_DIR) ? [] : Object.keys(BATCH3).filter((id) => fs.existsSync(OPT_DIR + id + '.json')).map((id) => {
+  const o = JSON.parse(fs.readFileSync(OPT_DIR + id + '.json', 'utf8'));
+  return { id: 'design_' + id, name: o.name, group: 'design', floors: BATCH3[id].from ? 'floor ' + BATCH3[id].from + '+' : '', zoom: o.zoom || 3,
+    peers: (PEERS[id] || []).filter((x) => E[x]).map(slimPeer), options: o.options };
+});
+const GROUPS = [['design', 'New designs'], ['hero', 'Heroes'], ['boss', 'Bosses'], ['enemy', 'Enemies'], ['redraw', '3x redraws'], ['new', 'New enemies'], ['minion', 'Minions']];
 const ORDER = GROUPS.map((g) => g[0]);
 cards.sort((a, b) => ORDER.indexOf(a.group) - ORDER.indexOf(b.group));
 const knight = heroes.find((h) => h.id === 'knight');
-const data = { cards, groups: GROUPS, loops: LOOPS, knight: { parts: knight.parts, anims: { idle: knight.anims.idle }, alpha: 1 } };
+const data = { designs, cards, groups: GROUPS, loops: LOOPS, knight: { parts: knight.parts, anims: { idle: knight.anims.idle }, alpha: 1 } };
 
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -78,6 +89,9 @@ const html = `<!DOCTYPE html>
   button:focus-visible, textarea:focus-visible { outline: 3px solid #ffd27a; outline-offset: 1px; }
   .body { padding: 8px 12px 12px; }
   .note { font-size: 13px; color: #b9ad9f; margin: 0 0 8px; }
+  .ideas { margin: 0 0 10px; padding: 0; list-style: none; font-size: 14px; }
+  .ideas li { margin: 0 0 6px; }
+  .ideas b { color: #ffd27a; }
   .verdict { display: flex; gap: 8px; margin-bottom: 8px; }
   .verdict button { flex: 1; }
   .verdict button.good.on { background: #7fcf8a; border-color: #b4efbb; }
@@ -88,6 +102,7 @@ const html = `<!DOCTYPE html>
 <h1>Animation review</h1>
 <p class="lead">Every character that has animations in the game right now: <b>${cards.length}</b> of them. Each one is drawn at its battle size, with the Knight on the left for scale. Tap a button to play that move, then tap <b>Good</b> or <b>Change</b> and write what is wrong. Notes save by themselves.</p>
 <p class="lead">Moves play at their own speed here; in a fight an attack is stretched to fit the hero's attack speed.${missing.length ? ' No animations yet: ' + missing.join(', ') + '.' : ''}</p>
+${designs.length ? '<p class="lead"><b>New designs:</b> the new enemies, redesigned from scratch. Each card shows 3 options (<b>A, B, C</b>, gold names) next to the Knight and the older enemies of the same kind (blue names). Tap <b>Pick A / B / C</b> and write what should change.</p>' : ''}
 <div class="bar" id="bar"></div>
 <div id="list"></div>
 <div class="card"><div class="body"><h2 style="margin:0 0 6px;font-size:19px">Anything else?</h2>
@@ -167,7 +182,54 @@ function makeCard(c) {
   views[c.id] = { set, ta };
   return div;
 }
+// A NEW-DESIGN card: one row of sprites (Knight, older relatives, options) standing on one floor, then the picks.
+const rows = [];
+const boxOf = (parts, z) => { let x0 = 1e9, x1 = -1e9, y0 = 0; for (const p of Object.values(parts)) { x0 = Math.min(x0, p.x - p.w / 2); x1 = Math.max(x1, p.x + p.w / 2); y0 = Math.min(y0, p.y - p.h / 2); } return { x0, w: (x1 - x0) * z, h: -y0 * z }; };
+function makeDesign(c) {
+  const div = document.createElement('div'); div.className = 'card'; div.dataset.group = c.group;
+  const row = [{ label: 'Knight', col: '#c8bdb0', d: DATA.knight, z: 3, idle: knightIdle }]
+    .concat(c.peers.map((p) => ({ label: p.name, col: '#9fc7e0', d: p, z: p.zoom, idle: p.idle })))
+    .concat(c.options.map((o) => ({ label: o.label, col: '#ffd27a', d: { parts: o.parts, alpha: 1 }, z: c.zoom })));
+  for (const r of row) { r.box = boxOf(r.d.parts, r.z); r.slot = Math.max(r.box.w, 46); }
+  const W = row.reduce((n, r) => n + r.slot + 6, 4), H = Math.max(...row.map((r) => r.box.h)) + 56;
+  div.innerHTML = '<div class="top"><h2></h2><span class="grp"></span></div><div class="stage" style="overflow-x:auto"><canvas height="' + H + '" style="min-width:' + W + 'px"></canvas></div>'
+    + '<div class="body"><ul class="ideas"></ul><div class="verdict">' + c.options.map((o) => '<button data-v="pick' + o.label + '">Pick ' + o.label + '</button>').join('') + '</div>'
+    + '<textarea placeholder="What should change? (colours, size, a detail from another option...)"></textarea><div class="status"></div></div>';
+  div.querySelector('h2').textContent = c.name;
+  div.querySelector('.grp').textContent = c.floors;
+  const ul = div.querySelector('.ideas');
+  for (const o of c.options) { const li = document.createElement('li'), b = document.createElement('b'); b.textContent = o.label + ' '; li.appendChild(b); li.appendChild(document.createTextNode(o.idea)); ul.appendChild(li); }
+  const state = { row, H, W, cv: div.querySelector('canvas'), seen: false }; rows.push(state); div._state = state;
+  const st = div.querySelector('.status'), ta = div.querySelector('textarea');
+  const set = (v) => div.querySelectorAll('.verdict button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+  div.querySelectorAll('.verdict button').forEach((b) => b.addEventListener('click', () => { notes[c.id] = { ...(notes[c.id] || {}), verdict: b.dataset.v }; set(b.dataset.v); save(c.id, st); }));
+  let tm; ta.addEventListener('input', () => { notes[c.id] = { ...(notes[c.id] || {}), text: ta.value }; st.textContent = 'Typing...'; st.className = 'status'; clearTimeout(tm); tm = setTimeout(() => save(c.id, st), 700); });
+  views[c.id] = { set, ta };
+  return div;
+}
+function drawRows(now) {
+  for (const s of rows) {
+    if (!s.seen) continue;
+    const { cv, row, H } = s;
+    const w = Math.max(cv.clientWidth || 360, s.W); if (cv.width !== w) cv.width = w;
+    const k = cv.getContext('2d'); k.imageSmoothingEnabled = false; k.clearRect(0, 0, cv.width, H);
+    const ground = H - 36, gap = (cv.width - row.reduce((n, r) => n + r.slot, 0)) / row.length;
+    k.fillStyle = 'rgba(0,0,0,0.25)'; k.fillRect(0, ground, cv.width, 2);
+    k.font = 'bold 13px system-ui'; k.textAlign = 'center';
+    let x = gap / 2;
+    for (const r of row) {
+      if (!r.parts) r.parts = prepare(r.d);
+      const mid = Math.round(x + r.slot / 2);
+      drawChar(k, r.parts, r.d.alpha || 1, r.z, Math.round(mid - r.box.w / 2 - r.box.x0 * r.z), ground, r.idle ? pose(r.idle, now % (r.idle.length || 1000)) : {});
+      k.fillStyle = r.col;
+      const words = r.label.split(' '), lines = words.length > 1 && k.measureText(r.label).width > r.slot + 8 ? [words.slice(0, -1).join(' '), words[words.length - 1]] : [r.label];
+      lines.forEach((t, j) => k.fillText(t, mid, ground + 16 + j * 14));
+      x += r.slot + gap;
+    }
+  }
+}
 function frame(now) {
+  drawRows(now);
   for (const s of live) {
     if (!s.seen) continue; // only the cards on screen are drawn
     const { c, cv, H } = s;
@@ -207,9 +269,10 @@ function paint() {
 }
 const list = document.getElementById('list'), bar = document.getElementById('bar');
 const watch = new IntersectionObserver((es) => { for (const e of es) e.target._state.seen = e.isIntersecting; }, { rootMargin: '200px' });
+for (const c of DATA.designs) { const d = makeDesign(c); list.appendChild(d); watch.observe(d); }
 for (const c of DATA.cards) { const d = makeCard(c); list.appendChild(d); watch.observe(d); }
 // the filter row: one group at a time (or all), and slow motion
-const count = (g) => DATA.cards.filter((c) => g === 'all' || c.group === g).length;
+const count = (g) => DATA.cards.concat(DATA.designs).filter((c) => g === 'all' || c.group === g).length;
 for (const [g, label] of [['all', 'All']].concat(DATA.groups)) {
   if (!count(g)) continue;
   const b = document.createElement('button'); b.textContent = label + ' ' + count(g); if (g === 'all') b.classList.add('on');

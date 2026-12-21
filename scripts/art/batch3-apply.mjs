@@ -32,7 +32,7 @@ const moves = (def) => (def.abilities || []).map((a) => ({ id: a.id, cast: a.cas
 
 // ---- PEOPLE: body, head, weapon (+ cape behind) -----------------------------------------------------------------------
 // kind: 'melee' (a big overhead swing), 'caster' (the staff is raised and thrust), 'bow' (draw and loose)
-function person(parts, def, kind) {
+function person(parts, def, kind, arm = false) {
   const H = ({ Y = 0, ha = 0, hy = 0, wa = 0, wx = 0, wy = 0, ca = 0 } = {}) => ({ Y, body: [0, 0, 0], head: [ha, 0, hy], weapon: [wa, wx, wy], cape: [ca, 0, 0] });
   const raise = H({ Y: -1.5, hy: -1, ha: -6, wy: -6, wa: -14, ca: 3 });
   const attack = {
@@ -41,6 +41,8 @@ function person(parts, def, kind) {
     caster: { length: 460, hitAt: 210, keys: [[0, 'ease', REST], [210, 'easeOut', raise], [310, 'ease', H({ ha: 3, hy: 0.5, wa: 9, wy: 1 })], [460, 'ease', REST]] },
     bow: { length: 420, hitAt: 150, keys: [[0, 'ease', H({ wx: -1.5, wa: -8, ha: -4 })], [150, 'ease', H({ wx: 0.5, wa: 4, ha: 2 })], [420, 'ease', REST]] },
   }[kind];
+  // `arm`: the weapon picture is a whole ARM hinged at the shoulder: it lifts out to the side and chops down
+  if (arm) attack.keys = [[0, 'ease', REST], [190, 'easeOut', H({ Y: -1.5, ha: -6, hy: -1, wa: -48, wy: -1, ca: 4 })], [310, 'easeIn', H({ Y: 1, ha: 5, hy: 0.5, wa: 10, wy: 1 })], [410, 'ease', H({ wa: 4 })], [540, 'ease', REST]];
   const half = Math.max(...Object.values(parts).map((p) => p.w)) / 2;
   const anims = {
     idle: { length: 1600, keys: [[0, 'ease', REST], [800, 'ease', H({ hy: -0.6, wy: -0.5, wa: 2, ca: 1.5 })], [1600, 'ease', REST]] },
@@ -132,7 +134,7 @@ function weaver(parts, def) {
 
 const KIND = {
   rimeArcher: (p, d) => person(p, d, 'bow'), bogHag: (p, d) => person(p, d, 'caster'), stormCaller: (p, d) => person(p, d, 'caster'), doomHerald: (p, d) => person(p, d, 'caster'),
-  fallenPaladin: (p, d) => person(p, d, 'melee'), frostRevenant: (p, d) => person(p, d, 'melee'), pitFiend: (p, d) => person(p, d, 'melee'),
+  fallenPaladin: (p, d) => person(p, d, 'melee'), frostRevenant: (p, d) => person(p, d, 'melee'), pitFiend: (p, d) => person(p, d, 'melee', true),
   abyssSpawn: (p, d) => lump(p, d), abyssMite: (p, d) => lump(p, d, { hop: 2 }), coilCrawler: (p, d) => lump(p, d, { hop: 1, quick: true }), voidEye: (p, d) => lump(p, d, { hop: 2, float: true }),
   wyvernWhelp: (p, d) => flyer(p, d, { wingNear: 1, wingFar: 0.8 }), stormWyvern: (p, d) => beater(p, d), soulLeech: (p, d) => flyer(p, d, { wingL: 1, wingR: -1 }),
 };

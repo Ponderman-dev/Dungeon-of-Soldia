@@ -40,13 +40,23 @@ const optionsOf = (id) => {
   const o = JSON.parse(fs.readFileSync(f, 'utf8'));
   return { zoom: o.zoom || 3, list: o.options.map((x) => ({ label: x.label, idea: x.idea || '', parts: x.parts })) };
 };
+// The older enemies of the same kind (already in the game), shown beside the options at their battle size:
+// does the new design look like the same game, or overdone next to them?
+const PEERS = {
+  rimeArcher: ['skeletonArcher', 'goblinArcher'], bogHag: ['shaman', 'cultist'], coilCrawler: ['worm', 'beetle'],
+  abyssSpawn: ['slime', 'mushling'], abyssMite: ['slime', 'swarmling'], wyvernWhelp: ['bat', 'stormSprite'],
+  fallenPaladin: ['shieldbearer', 'ice_knight'], voidEye: ['frostWisp', 'shadeWisp'], stormCaller: ['shaman', 'cultist'],
+  glassWeaver: ['spider', 'sentinel'], pitFiend: ['orcBrute', 'hound'], stormWyvern: ['orcBrute', 'mimic'],
+  soulLeech: ['bat', 'ghost'], doomHerald: ['cultist', 'acolyte'], frostRevenant: ['ice_knight', 'golem'],
+};
+const peerOf = (id) => ({ name: E[id].name, fodder: E[id].tier === 'fodder', sprite: slim(E[id]) });
 const enemies = ORDER.map((id) => {
   const R = RULES[id], d = E[id];
   return {
     id, name: d.name, own: R.art === 'own', look: E[R.look] ? E[R.look].name : R.look,
     floors: R.from === null ? 'from an Abyss Spawn' : `floor ${R.from}+`, max: R.max || 0, tier: d.tier || 'normal',
     hits: TYPE[d.hitType || d.damageType] || d.damageType, weak: d.weak || [], resists: d.resists || [], does: DOES[id] || '', sprite: slim(d),
-    options: optionsOf(id),
+    options: optionsOf(id), peers: (PEERS[id] || []).filter((p) => E[p]).map(peerOf),
   };
 });
 const data = { knight: slim(knight), enemies };
@@ -77,6 +87,9 @@ const html = `<!DOCTYPE html>
   .facts { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; margin-bottom: 10px; }
   .facts span { background: #3a2f40; padding: 3px 8px; }
   .facts b { color: #f3b49a; font-weight: 600; }
+  .cmp { font-size: 13px; color: #b9ad9f; margin: 8px 12px 4px; }
+  .cmp .k { color: #c8bdb0; } .cmp .old { color: #9fc7e0; font-weight: 600; } .cmp .new { color: #ffd27a; font-weight: 600; }
+  .cmpstage { margin-top: 0; }
   .art { font-size: 13px; color: #b9ad9f; margin: 0 0 8px; }
   .art.own { color: #9fe0a6; }
   .verdict { display: flex; gap: 8px; margin-bottom: 8px; }
@@ -91,6 +104,7 @@ const html = `<!DOCTYPE html>
   @media (prefers-reduced-motion: reduce) { canvas { animation: none; } }
 </style></head><body><main>
 <h1>New enemies: what do you think?</h1>
+<p class="lead"><b>Too much or just right?</b> Every card now shows the new enemy <b>next to the older enemies of the same kind</b> (blue names) and the Knight, all at the size they have in battle. If a new one looks much busier, brighter or bigger than its relatives, say so in its note.</p>
 <p class="lead"><b>Art round 1: pick a look.</b> Each new enemy has 3 design options, <b>A, B and C</b>, drawn at the size the game will show them, with the Knight on the left for size. Tap <b>Pick A / B / C</b> for the one you like and add a note if something should change (colours, size, a detail from another option...). The picked ones get their animations next. The <b>Storm Wyvern</b> already has its art (now drawn bigger): its card plays its moves, tell me Good or Change. Notes save by themselves.</p>
 <div id="list"></div>
 <div class="card"><div class="body"><h2 style="margin:0 0 6px;font-size:19px">Anything else?</h2>
@@ -138,7 +152,7 @@ function drawChar(k, parts, d, s, fx, fy, ps) {
 }
 const knightParts = prepare(DATA.knight);
 const H = 150;
-const cards = [];
+const cards = [], compares = [];
 function makeCard(en) {
   const d = en.sprite, parts = prepare(d), s = zoomOf(d, en.tier === 'fodder');
   const clips = Object.keys(d.anims).filter((c) => c !== 'victory');
@@ -146,7 +160,8 @@ function makeCard(en) {
   const tags = [['Floors', en.floors + (en.max ? ', max 1 per fight' : '')], ['Kind', en.tier], ['Hits with', en.hits], ['Weak to', en.weak.join(', ') || 'nothing'], ['Resists', en.resists.join(', ') || 'nothing']];
   const opts = en.options;
   const choices = opts ? opts.list.map((o) => ['pick' + o.label, 'Pick ' + o.label]) : [['good', 'Good'], ['change', 'Change']];
-  div.innerHTML = '<div class="top"><h2></h2><span class="floor"></span></div><div class="stage"><canvas height="' + H + '"></canvas></div><div class="clips"></div>'
+  div.innerHTML = '<div class="top"><h2></h2><span class="floor"></span></div>' + (opts ? '' : '<div class="stage"><canvas height="' + H + '"></canvas></div><div class="clips"></div>')
+    + '<p class="cmp">Side by side at battle size: <span class="k">Knight</span> · <span class="old">already in the game</span> · <span class="new">new</span></p><div class="stage cmpstage"><canvas class="cmpc"></canvas></div>'
     + '<div class="body"><p class="does"></p><div class="facts"></div><p class="art"></p><ul class="ideas"></ul>'
     + '<div class="verdict">' + choices.map(([v, t]) => '<button data-v="' + v + '" class="' + (v === 'good' ? 'good' : '') + '">' + t + '</button>').join('') + '</div>'
     + '<textarea placeholder="What should change? (look, size, moves, what it does, floors)"></textarea><div class="status"></div></div>';
@@ -160,10 +175,15 @@ function makeCard(en) {
   if (en.own) art.classList.add('own');
   if (opts) div.querySelector('.ideas').innerHTML = opts.list.map(() => '<li><b></b> <span></span></li>').join('');
   if (opts) div.querySelectorAll('.ideas li').forEach((li, i) => { li.querySelector('b').textContent = opts.list[i].label; li.querySelector('span').textContent = opts.list[i].idea; });
-  const cv = div.querySelector('canvas');
+  const cv = div.querySelector('canvas:not(.cmpc)');
+  // the comparison row: Knight, the older relatives, then the new look(s), all at battle zoom, standing on one floor
+  const row0 = [{ label: 'Knight', kind: 'k', parts: knightParts, d: DATA.knight, z: 3, anim: DATA.knight.anims.idle }]
+    .concat(en.peers.map((p) => ({ label: p.name, kind: 'old', parts: prepare(p.sprite), d: p.sprite, z: zoomOf(p.sprite, p.fodder), anim: p.sprite.anims.idle })))
+    .concat(opts ? opts.list.map((o) => ({ label: o.label, kind: 'new', parts: prepare({ parts: o.parts }), d: { parts: o.parts, alpha: 1 }, z: opts.zoom }))
+      : [{ label: 'New', kind: 'new', parts: prepare(d), d, z: s, anim: d.anims.idle }]);
+  compares.push({ cv: div.querySelector('.cmpc'), row: row0 });
   const state = { clip: 'idle', start: performance.now() };
-  const row = div.querySelector('.clips');
-  if (opts) { row.remove(); cards.push({ en, opts: opts.list.map((o) => ({ label: o.label, parts: prepare({ parts: o.parts }), d: { parts: o.parts, alpha: 1 } })), z: opts.zoom, cv, still: true }); }
+  const row = div.querySelector('.clips') || document.createElement('div');
   for (const c of opts ? [] : clips) {
     const b = document.createElement('button');
     b.textContent = CLIP_NAMES[c] || (c.startsWith('release_') ? 'Move' : c.startsWith('windup_') ? 'Move wind-up' : c);
@@ -180,23 +200,35 @@ function makeCard(en) {
   views[en.id] = { set, ta };
   return div;
 }
-// Options: the Knight, then A / B / C standing in a row at the zoom the game will use (one still picture each).
-function drawOptions(c, now) {
-  const { cv, opts, z } = c;
-  const size = (o) => { let x0 = 1e9, x1 = -1e9; for (const p of Object.values(o.d.parts)) { x0 = Math.min(x0, p.x - p.w / 2); x1 = Math.max(x1, p.x + p.w / 2); } return { x0, w: (x1 - x0) * z }; };
-  const need = 70 + opts.reduce((n, o) => n + size(o).w + 24, 0);
-  const w = Math.max(cv.clientWidth || 360, need); if (cv.width !== w) cv.width = w;
-  const k = cv.getContext('2d'); k.imageSmoothingEnabled = false; k.clearRect(0, 0, cv.width, H);
-  const ground = H - 14;
-  drawChar(k, knightParts, DATA.knight, 3, 34, ground, pose(DATA.knight.anims.idle, now % ((DATA.knight.anims.idle || {}).length || 1000)));
-  const gap = (cv.width - 70 - opts.reduce((n, o) => n + size(o).w, 0)) / opts.length;
-  let x = 70 + gap / 2;
-  k.font = 'bold 16px system-ui'; k.fillStyle = '#ffd27a'; k.textAlign = 'center';
-  for (const o of opts) { const sz = size(o); drawChar(k, o.parts, o.d, z, x - sz.x0 * z, ground, {}); k.fillText(o.label, x + sz.w / 2, 18); x += sz.w + gap; }
+// The comparison row: every sprite at its battle zoom on one floor; the canvas is as wide as they need, then scaled to fit,
+// so they all shrink TOGETHER and their sizes stay true to each other.
+const box = (c) => { let x0 = 1e9, x1 = -1e9, y0 = 0; for (const p of Object.values(c.d.parts)) { x0 = Math.min(x0, p.x - p.w / 2); x1 = Math.max(x1, p.x + p.w / 2); y0 = Math.min(y0, p.y - p.h / 2); } return { x0, w: (x1 - x0) * c.z, h: -y0 * c.z }; };
+const COL3 = { k: '#c8bdb0', old: '#9fc7e0', new: '#ffd27a' };
+function drawCompare(c, now) {
+  const { cv, row } = c;
+  if (!c.size) {
+    c.boxes = row.map(box);
+    c.boxes.forEach((b) => { b.slot = Math.max(b.w, 64); });
+    c.size = { w: c.boxes.reduce((n, b) => n + b.slot + 14, 10), h: Math.max(...c.boxes.map((b) => b.h)) + 52 };
+    cv.width = Math.max(360, c.size.w); cv.height = c.size.h;
+  }
+  const k = cv.getContext('2d'); k.imageSmoothingEnabled = false; k.clearRect(0, 0, cv.width, cv.height);
+  const ground = cv.height - 34, gap = (cv.width - c.boxes.reduce((n, b) => n + b.slot, 0)) / row.length;
+  k.fillStyle = 'rgba(0,0,0,0.25)'; k.fillRect(0, ground, cv.width, 2);
+  let x = gap / 2;
+  k.font = 'bold 13px system-ui'; k.textAlign = 'center';
+  row.forEach((r, i) => {
+    const b = c.boxes[i];
+    const mid = x + b.slot / 2;
+    drawChar(k, r.parts, r.d, r.z, mid - b.w / 2 - b.x0 * r.z, ground, r.anim ? pose(r.anim, now % (r.anim.length || 1000)) : {});
+    k.fillStyle = COL3[r.kind];
+    const words = r.label.split(' '), lines = words.length > 1 && k.measureText(r.label).width > b.slot ? [words.slice(0, -1).join(' '), words[words.length - 1]] : [r.label];
+    lines.forEach((t, j) => k.fillText(t, mid, ground + 16 + j * 14));
+    x += b.slot + gap;
+  });
 }
 function frame(now) {
   for (const c of cards) {
-    if (c.still) { drawOptions(c, now); continue; }
     const { cv, d, parts, s, state } = c;
     const w = cv.clientWidth || 360; if (cv.width !== w) cv.width = w;
     const k = cv.getContext('2d'); k.imageSmoothingEnabled = false; k.clearRect(0, 0, cv.width, H);
@@ -212,6 +244,7 @@ function frame(now) {
     if (d.hover) { k.fillStyle = 'rgba(0,0,0,0.35)'; k.beginPath(); k.ellipse(fx, ground - 2, 22, 5, 0, 0, Math.PI * 2); k.fill(); }
     drawChar(k, parts, d, s, fx, fy, pose(clip, Math.min(t, len)));
   }
+  for (const c of compares) drawCompare(c, now);
   requestAnimationFrame(frame);
 }
 // ---- notes (db collection enemies3) ----

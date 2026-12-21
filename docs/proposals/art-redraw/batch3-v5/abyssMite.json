@@ -1,0 +1,109 @@
+{
+ "id": "abyssMite",
+ "name": "Abyss Mite",
+ "zoom": 3,
+ "options": [
+  {
+   "label": "A",
+   "idea": "Half of Spawn A: a small blob with one white eye.",
+   "parts": {
+    "body": {
+     "x": 0,
+     "y": -3,
+     "w": 8,
+     "h": 6,
+     "anchor": [
+      4,
+      6
+     ],
+     "art": {
+      "palette": [
+       "0x2c2238",
+       "0x8c809a",
+       "0x5a4c78",
+       "0x44385f",
+       "0xf4f2ea",
+       "0x1a1020"
+      ],
+      "rows": [
+       "..0000..",
+       ".012230.",
+       "02442330",
+       "02542330",
+       "02223330",
+       ".000000."
+      ]
+     }
+    }
+   }
+  },
+  {
+   "label": "B",
+   "idea": "Half of Spawn B: one bump, one pink slit eye, a few teeth.",
+   "parts": {
+    "body": {
+     "x": 0,
+     "y": -3,
+     "w": 8,
+     "h": 6,
+     "anchor": [
+      4,
+      6
+     ],
+     "art": {
+      "palette": [
+       "0x2c2238",
+       "0x8c809a",
+       "0x5a4c78",
+       "0x44385f",
+       "0xe0559a",
+       "0x1a1020",
+       "0xf4f2ea"
+      ],
+      "rows": [
+       "..000...",
+       ".01230..",
+       "0124230.",
+       "02242330",
+       "05656330",
+       ".002300."
+      ]
+     }
+    }
+   }
+  },
+  {
+   "label": "C",
+   "idea": "Half of Spawn C: a little tar drop with one eye.",
+   "parts": {
+    "body": {
+     "x": 0,
+     "y": -3,
+     "w": 8,
+     "h": 6,
+     "anchor": [
+      4,
+      6
+     ],
+     "art": {
+      "palette": [
+       "0x2c2238",
+       "0x5a4c78",
+       "0x44385f",
+       "0xf4f2ea",
+       "0x1a1020"
+      ],
+      "rows": [
+       "...00...",
+       "..0120..",
+       ".013320.",
+       "01344320",
+       "01133220",
+       ".000000."
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

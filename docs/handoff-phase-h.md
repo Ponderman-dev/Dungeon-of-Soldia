@@ -36,7 +36,7 @@
 - Session 78: Orc Brute / Cave Worm burrow APPROVED ('good'). BATCH-3 REDESIGN ROUND 5 (user: 'ditch the current design,
   redesign everything again, same rule'): hand-drawn in `scripts/art/batch3-draw/hand.mjs` -> `docs/proposals/art-redraw/batch3-v5/`,
   3 options each, true 3x. TRIAL of 3 (Rimebone Archer, Bog Hag, Coil Crawler) is on the review page tab 'New designs'
-  (picks in db `anims1`, id `design_<id>`, verdict `pickA/B/C`); the other 12 come after the user's picks.
+  (picks in db `anims1`, id `design_<id>`, verdict `pickA/B/C`); picks: Rimebone B2, Bog Hag B2, Coil Crawler B. The other 12 (3 options each) are on the page too, waiting for picks.
 - QUEUED (user notes): War Drum and Phylactery deaths should BREAK / SHATTER into pieces.
 - BANDIT KING (Rask) SHOULDERS (session 78, user: 'make his shoulders move with his hands, tastefully'; waiting for the
   verdict): the one `shoulders` part is now `shoulderL` + `shoulderR`, each takes a small share of its arm's move

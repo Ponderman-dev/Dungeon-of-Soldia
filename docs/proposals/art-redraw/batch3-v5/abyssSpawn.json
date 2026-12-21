@@ -1,0 +1,122 @@
+{
+ "id": "abyssSpawn",
+ "name": "Abyss Spawn",
+ "zoom": 3,
+ "options": [
+  {
+   "label": "A",
+   "idea": "Split seam: a dark blob with a seam down its middle, one white eye on each half: you can see where it will tear in two.",
+   "parts": {
+    "body": {
+     "x": 0,
+     "y": -4.5,
+     "w": 12,
+     "h": 9,
+     "anchor": [
+      6,
+      9
+     ],
+     "art": {
+      "palette": [
+       "0x2c2238",
+       "0x5a4c78",
+       "0x44385f",
+       "0x8c809a",
+       "0xf4f2ea",
+       "0x1a1020"
+      ],
+      "rows": [
+       "....0000....",
+       "..00112200..",
+       ".0311102220.",
+       "031111022220",
+       "014411024420",
+       "015411025420",
+       "011111022220",
+       "011110002220",
+       ".0000..0000."
+      ]
+     }
+    }
+   }
+  },
+  {
+   "label": "B",
+   "idea": "Twin heads: one blob with two bumps, a pink slit eye in each, and one shared mouth full of teeth.",
+   "parts": {
+    "body": {
+     "x": 0.5,
+     "y": -4.5,
+     "w": 13,
+     "h": 9,
+     "anchor": [
+      6.5,
+      9
+     ],
+     "art": {
+      "palette": [
+       "0x2c2238",
+       "0x8c809a",
+       "0x5a4c78",
+       "0x44385f",
+       "0xe0559a",
+       "0x1a1020",
+       "0xf4f2ea"
+      ],
+      "rows": [
+       "..000...000..",
+       ".01220.02230.",
+       "0124220224330",
+       "0224222224330",
+       "0222222223330",
+       "0256565653330",
+       "0222222223330",
+       ".00220002300.",
+       "...00...00..."
+      ]
+     }
+    }
+   }
+  },
+  {
+   "label": "C",
+   "idea": "Tar drop: a tall drop of tar with one huge staring eye and purple spots, dripping at the bottom.",
+   "parts": {
+    "body": {
+     "x": 0,
+     "y": -5.5,
+     "w": 12,
+     "h": 11,
+     "anchor": [
+      6,
+      11
+     ],
+     "art": {
+      "palette": [
+       "0x2c2238",
+       "0x5a4c78",
+       "0x44385f",
+       "0x8c809a",
+       "0xf4f2ea",
+       "0x1a1020",
+       "0x5f3da0"
+      ],
+      "rows": [
+       ".....00.....",
+       "....0120....",
+       "...031220...",
+       "..03112220..",
+       ".0114442220.",
+       "011445542220",
+       "011445542220",
+       "016144422620",
+       "011112222220",
+       ".0010002000.",
+       "...0....0..."
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

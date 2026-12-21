@@ -50,7 +50,9 @@ for (const [id, d] of Object.entries(M)) if (d && d.parts && d.anims) cards.push
 // NEW DESIGNS (batch-3 art, round 5): docs/proposals/art-redraw/batch3-v5/<id>.json = 3 hand-drawn options per new
 // enemy (scripts/art/batch3-draw/hand.mjs). One card each, FIRST on the page: the Knight, the older enemies of the same
 // kind (blue names) and the options A / B / C side by side at battle size; the user picks one (verdict 'pickA'...).
-const PEERS = { rimeArcher: ['skeletonArcher', 'goblinArcher'], bogHag: ['shaman', 'cultist'], coilCrawler: ['beetle'] };
+const PEERS = { rimeArcher: ['skeletonArcher', 'goblinArcher'], bogHag: ['shaman', 'cultist'], coilCrawler: ['beetle'],
+  abyssSpawn: ['slime'], abyssMite: ['slime'], wyvernWhelp: ['bat'], voidEye: ['ghost'], fallenPaladin: ['shieldbearer'], stormCaller: ['shaman'],
+  doomHerald: ['cultist'], frostRevenant: ['ice_knight'], pitFiend: ['orcBrute'], glassWeaver: ['spider'], stormWyvern: ['hound'], soulLeech: ['bat'] };
 const OPT_DIR = process.env.OPTIONS_DIR || root + 'docs/proposals/art-redraw/batch3-v5/';
 const slimPeer = (id) => ({ name: E[id].name, zoom: zoomOf(E[id]), parts: E[id].parts, idle: E[id].anims.idle, alpha: E[id].alpha || 1 });
 const designs = !fs.existsSync(OPT_DIR) ? [] : Object.keys(BATCH3).filter((id) => fs.existsSync(OPT_DIR + id + '.json')).map((id) => {

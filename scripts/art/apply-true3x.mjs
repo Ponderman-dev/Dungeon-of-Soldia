@@ -110,4 +110,14 @@ for (const id of Object.keys(BUILD)) {
   def.minZoom = 3;
   console.log(id, order.join(' '), '| height', def.height, '| bodyWidth', def.bodyWidth);
 }
+// ---- clip fixes on top of the conversion (always run, safe to repeat) ----
+// SPIDERLING WALK (session 78, user: "his legs are not balance"): the old walk swung the left and right legs out of step
+// and turned them a few degrees, which on a sprite this small crumbles the 1-pixel legs. Now both sides step TOGETHER
+// (every frame is a mirror image) in whole pixels: front + back pairs lift while the middle pair stands, then swap.
+{
+  const step = (first) => [{ t: 0, v: first ? -1 : 0, ease: 'hold' }, { t: 80, v: first ? 0 : -1, ease: 'hold' }, { t: 160, v: first ? -1 : 0, ease: 'hold' }];
+  const tracks = { body: E.spiderling.anims.walk.tracks.body };
+  for (const side of ['L', 'R']) for (const n of [1, 2, 3]) tracks['leg' + side + n] = { y: step(n !== 2) };
+  E.spiderling.anims.walk = { length: 160, tracks };
+}
 fs.writeFileSync(FILE, JSON.stringify(E, null, 2) + '\n');

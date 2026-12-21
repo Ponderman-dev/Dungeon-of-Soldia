@@ -30,6 +30,9 @@
 - ANIMATION REVIEW (session 78, on that same review page now): every character with clips (78: heroes, bosses, enemies,
   3x redraws, new enemies, minions), all moves playable, slow motion, Good / Change + note in db collection `anims1`
   (doc id = `<group>_<id>`). Builder `docs/proposals/skill-fx/make-anim-review.mjs <out>`. No verdicts read yet.
+  SPIDERLING redrawn again from the user's note ('all 6 legs not balanced'): 3 separate nested legs a side, feet evenly
+  spaced on the ground (`true3x-trial.mjs`), + a mirrored whole-pixel walk (clip fix at the end of `apply-true3x.mjs`).
+  Waiting for the verdict. The big Spider has the same old out-of-step walk (not changed, ask).
 
 ## STILL OPEN (session 76): SPECIAL ROOMS (user: "hand off for special room")
 - NEXT TASK = SPECIAL ROOMS. Read `docs/systems/floors-rooms.md` first. Today: `rooms.json` = from floor 4, 25% chance,

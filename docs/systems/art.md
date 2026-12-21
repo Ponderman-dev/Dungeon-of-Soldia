@@ -131,3 +131,11 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - Round 10: the 6 icons still in style v2 (Sharp Edge, Heart Charm, Lucky Coin, Padded Vest, Fire Bombs, Ice Curse) are on the review page next to their OLD drawings (`make-icon-batch.mjs ... --old 3f76a07`, the last commit before v2). OK = keep the simplified one; FIX / NEW = go back to the old drawing, polished (not decided yet).
 - Round 10 answer (user): 'go back old drawing polished' for all 6. Done: `OLD6` in new-designs.mjs (full maps of the old drawings, fitted to 14x14 by hand) + Fire Bombs on the shared round bomb. `maps` (style v2) is now EMPTY: all 120 icons are `polished`. `auto-polish.mjs` skips these 6 by name (a rerun gives the same letters).
 - **KOBOLD SAPPER REDRAWN SMALLER (art feedback, user: 'too big, redraw so its body looks smaller'; verdict: 'sapper good'):** it stood 24 tall with the keg, the tallest regular enemy. `SAPPER` in `enemy-anims.mjs` swaps in new rows (same palettes): head 15x9 -> 12x7, body 10x7 -> 8x6, keg 10x10 -> 8x8; now 19 tall (the kobold itself 12, under a goblin), still 3x. Rule size unchanged (under a hero's width before and after).
+- **OLD ENEMY STYLE (session 77, user: new enemies were 'overkill', 'dark outline', 'way more shading than our current art'):**
+  the old enemies are painted from fixed colour RAMPS (an outline colour, then 3-5 shades: blue = navy 24306e,
+  3b5fc4, 6f9bea, 9ab8ea; purple, green, olive, red, gold, wood, bone, steel, stone, robe, teal, pink), about 6-11
+  colours, coloured outlines, never near-black outlines (near-black 1a1020 only for pupils / mouths).
+  `node scripts/art/match-old-style.mjs <option file.json>` repaints a drawing in that style, keeping its shapes: each
+  colour joins the nearest ramp (dark-to-light order kept), dark edge / 1-pixel-line pixels become that ramp's outline,
+  and the outline must stay VISIBLY darker than the body it touches (user rule: >= 14 Lab lightness; else a darker
+  outline, else the touching body pixel is lifted a shade). Run it on every new enemy drawing (batch 3 options: done).

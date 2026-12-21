@@ -52,3 +52,18 @@ ideas per enemy (silhouette, pose, colours), all finished and clean. Mobile auto
 - soulLeech Soul Leech, 80+: blood-red flying leech that heals its friends with stolen life. Flies. zoom 3, ~16-22 wide.
 - wyvernWhelp Wyvern Whelp, 55+ FODDER: a young Storm Wyvern (same family: blue, yellow sparks), flies, side view,
   facing right. zoom 2, ~18-24 wide. Parts like the Storm Wyvern: wingFar, tail, body, head, wingNear.
+
+## The user's art rules from earlier rounds (docs/systems/art.md) - CHECK EVERY OPTION AGAINST THESE
+1. ONE HAND ON THE WEAPON: the `weapon` picture carries its own hand / fist on the grip, so the BODY has NO arm or hand on
+   the weapon side (the hand moves with the swing). The other arm stays on the body.
+2. NO STICK ARMS: arms are thick (brutes ~6-8 px), end in a clear FIST or claw placed where it really goes; shoulder
+   plates belong to the body. A weapon never floats apart from its hand.
+3. A one-handed weapon lies SIDEWAYS in the fist / at the side, never held straight up in front; a raised weapon goes UP
+   beside the head, never across the face.
+4. BRUTES (paladin, revenant, fiend): hunched, head a little down, heavy; never 'cheer' poses with arms thrown up.
+5. TOP-DOWN game: front-facing figures stand upright, no sideways lean or lunge in the drawing.
+6. Faces: one clear mouth, readable eyes in a bright accent; no tiny noisy detail that turns to mush at 3x.
+7. Sizes: human-shaped ~ hero height (the Knight); do not draw them tiny. Strong ones clearly bigger than the Knight.
+8. Pixel perfect: whole pixels only, no anti-aliasing, no half-tone dithering noise; ONE shading language for the batch
+   (light top-left, outline = darkest shade of the part's own colour).
+9. Centred: the figure stands on x = 0 (its body centred), feet on y = 0.

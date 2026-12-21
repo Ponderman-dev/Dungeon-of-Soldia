@@ -27,6 +27,9 @@
 - PAGES: SIMULATOR updated (first 3 fights = the 15 redraws, `demoSquadSim.json`). REVIEW PAGE (reuse it)
   https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN : builder `docs/proposals/skill-fx/make-enemy-review.mjs` (env
   ONLY, COLLECTION, LEAD, OPTIONS_DIR, TRIAL3X; light stage behind sprites); notes via db_list. Game page NOT republished.
+- ANIMATION REVIEW (session 78, on that same review page now): every character with clips (78: heroes, bosses, enemies,
+  3x redraws, new enemies, minions), all moves playable, slow motion, Good / Change + note in db collection `anims1`
+  (doc id = `<group>_<id>`). Builder `docs/proposals/skill-fx/make-anim-review.mjs <out>`. No verdicts read yet.
 
 ## STILL OPEN (session 76): SPECIAL ROOMS (user: "hand off for special room")
 - NEXT TASK = SPECIAL ROOMS. Read `docs/systems/floors-rooms.md` first. Today: `rooms.json` = from floor 4, 25% chance,

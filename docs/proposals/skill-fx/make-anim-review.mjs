@@ -70,7 +70,7 @@ const html = `<!DOCTYPE html>
   .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 10px 12px 2px; flex-wrap: wrap; }
   .top h2 { margin: 0; font-size: 19px; }
   .grp { color: #f3b49a; font-weight: 600; white-space: nowrap; }
-  .stage { background: #8f8a80; border-block: 2px solid #43344c; margin-top: 8px; }
+  .stage { background: #5e546a; border-block: 2px solid #43344c; margin-top: 8px; }
   canvas { display: block; width: 100%; image-rendering: pixelated; }
   .clips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 0; }
   button { font: inherit; font-size: 14px; color: #ece3d6; background: #4a3a52; border: 2px solid #6a5474; padding: 8px 12px; min-height: 40px; cursor: pointer; }

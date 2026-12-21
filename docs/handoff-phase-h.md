@@ -20,8 +20,7 @@
   offsets x 2/3, extra pictures rebuilt, `minZoom: 3`; rules width unchanged). NEVER re-run `enemy-anims.mjs` for
   these 15 (it would overwrite them). To redo one: put its old def back (git show e52cc40~1), edit the trial script,
   run both. What worked: keep the old sprite's character and shapes, do not shrink evenly; show the user early.
-- WAITING FOR THE USER'S VERDICT: Rat (ears), Puffshroom (bigger cap), Storm Sprite (more sparks), Spiderling (legs
-  redrawn to arc DOWN after "looks like a dying spider"). Only sim fight 1 was watched live; fights 2-3 not.
+- ALL 15 TRUE-3x REDRAWS APPROVED (session 78, on the animation review page: 'the new 3x redraws are all okay now').
 - STILL A DIFFERENT PIXEL SIZE (not agreed in detail, ask): Orc Brute / Mimic / Cave Worm (4x), Ice Spirit Knight
   3.45x (Fallen Paladin / Frost Revenant borrow it), elites (+1 zoom).
 - PAGES: SIMULATOR updated (first 3 fights = the 15 redraws, `demoSquadSim.json`). REVIEW PAGE (reuse it)
@@ -32,7 +31,7 @@
   (doc id = `<group>_<id>`). Builder `docs/proposals/skill-fx/make-anim-review.mjs <out>`. No verdicts read yet.
   SPIDERLING redrawn again from the user's note ('all 6 legs not balanced'): 3 separate nested legs a side, feet evenly
   spaced on the ground (`true3x-trial.mjs`), + a mirrored whole-pixel walk (clip fix at the end of `apply-true3x.mjs`).
-  Waiting for the verdict. The big Spider has the same old out-of-step walk (not changed, ask).
+  Approved ('okay nice'). The big Spider has the same old out-of-step walk (not changed, ask).
 
 ## STILL OPEN (session 76): SPECIAL ROOMS (user: "hand off for special room")
 - NEXT TASK = SPECIAL ROOMS. Read `docs/systems/floors-rooms.md` first. Today: `rooms.json` = from floor 4, 25% chance,

@@ -209,14 +209,14 @@ D.egg_sac = { body: P(-6, 0, pal('egg_sac'), [
 { const p = pal('swarmling');
   D.swarmling = {
     // user: 'looks ugly compared to old': the old imp's wide round head (horns, dark brow, shaded side, 2 fangs)
-    // round 3 (user: 'still not good enough'): the old imp copied feature by feature: 3-wide triangle horns, dark
+    // round 3 (user: 'still not good enough', then picked this TALL-EYED version from a picture): the old imp copied feature by feature: 3-wide triangle horns, dark
     // brow band, tall eyes, two fangs INSIDE the face, the dark shaded right third, a body with the same shading
     body: P(-2, 0, p, ['0110', '0..0'], [2, 2]),
     head: P(-4, -2, pal('swarmling', 'head'), [
       '.0....0.',
       '00....00',
       '00000000',
-      '01111100',
+      '01211200',
       '01211200',
       '01131300',
       '.011100.',

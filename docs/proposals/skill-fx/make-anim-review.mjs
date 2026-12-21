@@ -44,7 +44,7 @@ for (const [id, d] of Object.entries(E)) {
   if (!d || !d.parts) continue;
   if (!d.anims) { missing.push(d.name); continue; }
   const group = d.boss ? 'boss' : BATCH3[id] ? 'new' : d.minZoom ? 'redraw' : 'enemy';
-  cards.push(card(id, group, d, { note: group === 'new' ? 'New enemy: placeholder art for now, so these moves are borrowed.' : group === 'redraw' ? 'Redrawn at true 3x pixels (session 77), old moves converted.' : '' }));
+  cards.push(card(id, group, d, { note: group === 'new' ? 'New enemy: placeholder art for now, so these moves are borrowed.' : group === 'redraw' ? 'Redrawn at true 3x pixels, old moves converted.' : '' }));
 }
 for (const [id, d] of Object.entries(M)) if (d && d.parts && d.anims) cards.push(card(id, 'minion', d));
 const GROUPS = [['hero', 'Heroes'], ['boss', 'Bosses'], ['enemy', 'Enemies'], ['redraw', '3x redraws'], ['new', 'New enemies'], ['minion', 'Minions']];

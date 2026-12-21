@@ -478,7 +478,10 @@ const fallOver = (parts, skip = []) => (deg, pose) => {
 // (`shoulders`, drawn over the arms); each ARM is everything under its plate: bare upper arm, bracer, fist.
 // NO STICK ARMS (user: 'feels like a puppet'): a pose never turns an arm by itself. It says where the FIST goes
 // (fist()), and the arm is laid from the shoulder joint to it, its top sliding under the plate.
-// Parts (back to front): body (vest, belt, legs), weapon, armL, armR, shoulders, head.
+// Parts (back to front): body (vest, belt, legs), weapon, armL, armR, shoulderL, shoulderR, head.
+// THE PLATES FOLLOW THE ARMS (session 78, user: 'make his shoulders move with his hands, tastefully'): the two steel
+// plates were ONE part that only bobbed with his body, so a lifted fist left its shoulder dead still. Now each plate
+// is its own part, turning at its shoulder joint, and hands() gives it a SMALL share of its arm's move (plate()).
 // Head pictures: 0 normal, 1 eyes shut, 2 RAGE (red eyes, heavy brow), 3 rage + snarl (mouth open), 4 rage + ROAR
 // (mouth wide, tongue), 5 eyes shut + mouth open (hurt, stunned). ONE mouth: the same dark line just gets taller.
 function rask(art) {
@@ -492,7 +495,6 @@ function rask(art) {
   const armLG = cut(sideL, (y) => y >= 16); // the whole arm, from right under the shoulder plate
   const armRG = mirror(armLG);
   const plateR = mirror(sideL);
-  const shouldersG = sideL.map((r, y) => r.map((c, x) => (c !== '.' ? c : plateR[y][x])));
   for (const y of [12, 13, 14]) { g[y][8] = '2'; g[y][25] = '2'; } // his sides, behind the shoulders
   // the head: crown, face and beard (the beard hangs over his chest)
   const edge = { 10: 9, 11: 9, 12: 10, 13: 11, 14: 11 };
@@ -519,7 +521,8 @@ function rask(art) {
     weapon: part(maceG, pal, ox + FIST[0] - HOLD[0], oy + FIST[1] - HOLD[1], [ox + FIST[0], oy + FIST[1]]),
     armL: part(armLG, pal, ox, oy, [ox + SL[0], oy + AY]),
     armR: part(armRG, pal, ox, oy, [ox + SR[0], oy + AY]),
-    shoulders: part(shouldersG, pal, ox, oy, [0, 0]),
+    shoulderL: part(sideL, pal, ox, oy, [ox + SL[0], oy + SL[1]]),
+    shoulderR: part(plateR, pal, ox, oy, [ox + SR[0], oy + SR[1]]),
     head: part(headG, pal, ox, oy, [ox + 17, oy + 10], faces),
   };
   // A fist moved (dx, dy) from where it hangs: the arm is laid from its shoulder joint to the fist.
@@ -530,7 +533,14 @@ function rask(art) {
   };
   // Left fist at (dx, dy) (dx + = in towards his belly); right fist at (rx, ry) (rx + = out to his side) with the
   // mace turned `w` in it (0 = sideways, head out; minus = the head comes UP beside his head; plus = down to the floor).
-  const hands = (dx = 0, dy = 0, rx = 0, ry = 0, w = 0) => ({ armL: fist(SL, dx, dy, 'left'), armR: fist(SR, rx, ry, 'right'), weapon: [w, rx, ry] });
+  // A plate's share of its arm's move: it tips a little the way the arm swings, shrugs up as the fist rises (never
+  // more than 2 pixels, so it stays on his shoulder) and sinks a touch as the fist drops.
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const plate = ([turn], dx, dy) => [clamp(turn * 0.3, -9, 9), clamp(dx * 0.15, -1, 1), clamp(dy * 0.22, -2, 0.6)].map((v) => Math.round(v * 100) / 100);
+  const hands = (dx = 0, dy = 0, rx = 0, ry = 0, w = 0) => {
+    const armL = fist(SL, dx, dy, 'left'), armR = fist(SR, rx, ry, 'right');
+    return { armL, armR, shoulderL: plate(armL, dx, dy), shoulderR: plate(armR, rx, ry), weapon: [w, rx, ry] };
+  };
   const cocked = { Y: 2, head: [0, 0, 2.5, ROAR], ...hands(3, -3, 4, -8, -98) }; // low, the mace hauled back over his shoulder
   const lifted = { Y: -1, head: [0, 0, -1.5, RAGE], ...hands(1, -2, 3.5, -8.5, -96) }; // the mace up beside his head
   const smash = (y, w = 78) => ({ Y: y, head: [0, 0, y, SNARL], ...hands(2, -2.5, -1.5, -0.5, w) }); // ...and brought down in front of him

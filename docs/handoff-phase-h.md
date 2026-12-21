@@ -25,8 +25,16 @@
   room chest art (`scripts/art/mimic-chest.mjs`, roomProps `chest`), chest size, TRUE 3x (was 4x, bigger); teeth on the
   seam, eyes + tongue behind the lid; old clips kept; rules `bodyWidth` untouched. NEVER re-run `enemy-anims.mjs mimic`.
   The MINION Mimic (item summon) still has the old look (ask). Not seen in the game yet (review page only).
-- STILL A DIFFERENT PIXEL SIZE (not agreed in detail, ask): Orc Brute / Cave Worm (4x), Ice Spirit Knight
-  3.45x (Fallen Paladin / Frost Revenant borrow it), elites (+1 zoom).
+- ORC BRUTE + CAVE WORM AT TRUE 3x (session 78, `scripts/art/chunky-3x.mjs`; WAITING FOR THE VERDICT on round 2): hand
+  redrawn with 4/3 the pixels, same screen size, clips kept (offsets x 4/3), `height` = old x 4/3 (formation.js spaces
+  rows by it: the first try used the new drawing's height and broke a movement test). Round 1 notes: Orc 'looks lean'
+  (arms / legs had kept their pixel count: now arms 4 wide, body 18 wide), worm 'head looks bad' (now the old wide maw
+  with two rows of teeth + a tall eye). NEVER re-run `enemy-anims.mjs orcBrute worm`.
+- BANDIT KING (Rask) SHOULDERS (session 78, user: 'make his shoulders move with his hands, tastefully'; waiting for the
+  verdict): the one `shoulders` part is now `shoulderL` + `shoulderR`, each takes a small share of its arm's move
+  (`plate()` in boss-anims.mjs rask()).
+- STILL A DIFFERENT PIXEL SIZE: Ice Spirit Knight 3.45x (Fallen Paladin / Frost Revenant borrow it). ELITES STAY +1 zoom
+  (user: 'scale the size is ok since we want to differentiate elite and normal').
 - PAGES: SIMULATOR updated (first 3 fights = the 15 redraws, `demoSquadSim.json`). REVIEW PAGE (reuse it)
   https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN : builder `docs/proposals/skill-fx/make-enemy-review.mjs` (env
   ONLY, COLLECTION, LEAD, OPTIONS_DIR, TRIAL3X; light stage behind sprites); notes via db_list. Game page NOT republished.

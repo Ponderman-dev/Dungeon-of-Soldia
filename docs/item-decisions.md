@@ -682,3 +682,13 @@ charms, heroes and items still make it much stronger. Numbers are first guesses,
   (Euclid of Elements on the same fights: +15% / +53%). Full runs (360 smart runs): median floor 54 -> 53, unchanged.
 - Same day, user: 'ice spikes needs 600% dmg': Ice Spikes 450 -> 600% (per extra copy stays +100%). Bench: one copy +21% faster fights, three copies +51%
   (Euclid of Elements on the same fights: +15% / +53%).
+
+## Text fixes from the review (2026-12-21)
+- Hourglass per copy: '7% of what is left' (the text said 5%; the item always gave 7%).
+- Cinder Cloak per copy: '+15 resist, +4% burn damage' (the text said +20%; extra copies always gave +4%).
+- Echo Rune: the echo chance now really stops at 90% (`cap: 90` on the item; the text always said 'max 90%', but with
+  6+ copies it went past 100%). Only changes anything from the 5th copy on.
+- Lockdown (Warden): text now says the Weaken lasts 4s (the Chill lasts 5s; the old text read as 4s for both).
+- Iron Grip tip: now says it also covers other control effects (it always did).
+- NOT changed, needs a decision: the Cleric's 'Heal items +10%' (most item heals do not get the bonus).
+

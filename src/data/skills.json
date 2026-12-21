@@ -1314,6 +1314,6 @@
         "durationMs": 5000
       }
     ],
-    "description": "Every enemy around him is WEAKENED (-30% damage) and gets 2 CHILL for 4s."
+    "description": "Every enemy around him is WEAKENED (-30% damage) for 4s and gets 2 CHILL."
   }
 }

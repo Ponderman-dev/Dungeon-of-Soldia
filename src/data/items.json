@@ -552,7 +552,7 @@
       "burn",
       "fire"
     ],
-    "perStack": "+15 resist, +20% burn damage"
+    "perStack": "+15 resist, +4% burn damage"
   },
   "frost_charm": {
     "name": "Frost Charm",
@@ -665,7 +665,7 @@
         "falloffRatio": 0.93
       }
     ],
-    "perStack": "5% of what is left"
+    "perStack": "7% of what is left"
   },
   "ember_charm": {
     "name": "Ember Charm",
@@ -1378,7 +1378,8 @@
       {
         "special": "echo",
         "percent": 25,
-        "falloffRatio": 0.833333
+        "falloffRatio": 0.833333,
+        "cap": 90
       },
       {
         "special": "echoCopies",

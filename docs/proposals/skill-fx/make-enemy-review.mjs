@@ -70,7 +70,7 @@ if (process.env.TRIAL3X) {
     enemies.push({ id: 'true3x_' + id, name: d.name, own: false, look: '', floors: 'now 2x pixels', max: 0, tier: d.tier || 'normal',
       hits: TYPE[d.hitType || d.damageType] || d.damageType, weak: d.weak || [], resists: d.resists || [],
       does: 'Left (blue): how it looks now, with pixels smaller than the Knight\'s. Right (gold): redrawn at true 3x, the same size on screen.',
-      sprite: slim(d), options: { zoom: 3, list: o.options }, peers: [cur] });
+      sprite: slim(d), options: { zoom: 3, list: process.env.TRIAL3X_SAME ? [{ label: 'Same art at 3x', idea: 'The SAME drawing, not redrawn, just shown with 3x pixels like the Knight: it keeps every detail but is 1.5 times bigger on screen.', parts: d.parts }] : o.options }, peers: [cur] });
   }
 }
 const data = { knight: slim(knight), enemies };

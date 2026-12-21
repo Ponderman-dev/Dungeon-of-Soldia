@@ -11,28 +11,33 @@ const part = (x, y, anchor, palette, rows) => {
 };
 const mirror = (rows) => rows.map((r) => [...r].reverse().join(''));
 
-const slimePal = E.slime.parts.body.art.palette;   // 0 outline, 1 mid-light, 2 body, 3 shine, 4 shine, 5 eyes
-const slime = { body: part(0, -4.5, [6.5, 9], slimePal, [
-  '....00000....',
-  '...0122200...',
-  '..034222200..',
-  '.01422222000.',
-  '.01252225200.',
-  '0122522252000',
-  '0122222222000',
-  '0000000000000',
-  '.00000000000.',
+// Round 2 (user: "add slight pixels so it does not look horrible"): true 3x, a LITTLE bigger on screen than now
+// (about 15-20%), so there is room for the old details: 2x2 eyes, the shine, ears, separate legs.
+const slimePal = E.slime.parts.body.art.palette;   // 0 outline, 1 light edge, 2 body, 3 shine, 4 shine, 5 eyes
+const slime = { body: part(0, -5.5, [8, 11], slimePal, [
+  '......0000......',
+  '....00122000....',
+  '...0122222200...',
+  '..034222222000..',
+  '.01422222220000.',
+  '.01225522552000.',
+  '.01225522552000.',
+  '0122222222220000',
+  '0122222222220000',
+  '0000000000000000',
+  '.00000000000000.',
 ]) };
 
 const batPal = E.bat.parts.body.art.palette;        // 0 outline, 1 ear light, 2 face, 3 dark, 4 eyes, 5 fangs
-const wingL = ['.00..', '03300', '03333', '03033', '00.00'];
+const wingL = ['..00..', '.03300', '033333', '033333', '030333', '0.0.00'];
 const bat = {
-  wingL: part(-5.5, -4.5, [5, 2], batPal, wingL),
-  wingR: part(5.5, -4.5, [0, 2], batPal, mirror(wingL)),
-  body: part(0, -4, [3.5, 4], batPal, [
+  wingL: part(-6.5, -5, [6, 2], batPal, wingL),
+  wingR: part(6.5, -5, [0, 2], batPal, mirror(wingL)),
+  body: part(0, -4.5, [3.5, 5], batPal, [
     '0.....0',
-    '0100020',
+    '010.020',
     '0222220',
+    '3222223',
     '3242423',
     '3222223',
     '0152530',
@@ -42,31 +47,31 @@ const bat = {
 };
 
 const spPal = E.spider.parts.body.art.palette;      // 0 outline/legs, 1 shine, 2 body, 3 light, 4 dark, 5 6 red, 7 fangs
-const L1 = ['...000', '..00..', '.00...', '00....'];
-const L3 = ['..000', '.00..', '00...', '0....'];
-const L4 = ['.00', '00.'];
+const LEG = ['....00', '...0..', '..0...', '.0....', '0.....'];
+const L4 = ['..0', '.0.', '0..'];
 const spider = {
-  legL1: part(-6, -6, [5, 0.5], spPal, L1), legL2: part(-6, -4, [5, 0.5], spPal, L1),
-  legL3: part(-5.5, -2, [4, 0.5], spPal, L3), legL4: part(-3.5, -1, [2, 0.5], spPal, L4),
-  legR1: part(6, -6, [1, 0.5], spPal, mirror(L1)), legR2: part(6, -4, [1, 0.5], spPal, mirror(L1)),
-  legR3: part(5.5, -2, [1, 0.5], spPal, mirror(L3)), legR4: part(3.5, -1, [1, 0.5], spPal, mirror(L4)),
-  body: part(0, -5.5, [4.5, 11], spPal, [
+  legL1: part(-7.5, -8.5, [5.5, 0.5], spPal, LEG), legL2: part(-7.5, -5.5, [5.5, 0.5], spPal, LEG),
+  legL3: part(-7.5, -2.5, [5.5, 0.5], spPal, LEG), legL4: part(-6, -1.5, [2.5, 0.5], spPal, L4),
+  legR1: part(7.5, -8.5, [0.5, 0.5], spPal, mirror(LEG)), legR2: part(7.5, -5.5, [0.5, 0.5], spPal, mirror(LEG)),
+  legR3: part(7.5, -2.5, [0.5, 0.5], spPal, mirror(LEG)), legR4: part(6, -1.5, [0.5, 0.5], spPal, mirror(L4)),
+  body: part(0, -6, [4.5, 12], spPal, [
     '..00000..',
     '.0133220.',
+    '013322240',
     '013222240',
     '022222240',
     '022222240',
     '002222400',
     '.0022200.',
-    '.0525250.',
-    '.0122220.',
+    '.0552550.',
+    '.0652650.',
+    '.0222220.',
     '..07070..',
-    '...000...',
   ]),
 };
 
 fs.mkdirSync(out, { recursive: true });
 for (const [id, parts] of Object.entries({ slime, bat, spider })) {
-  fs.writeFileSync(out + id + '.json', JSON.stringify({ id, zoom: 3, options: [{ label: 'True 3x', idea: 'Redrawn with fewer, bigger pixels: the same size on screen, pixels the same size as the Knight.', parts }] }, null, 1) + '\n');
+  fs.writeFileSync(out + id + '.json', JSON.stringify({ id, zoom: 3, options: [{ label: 'New 3x', idea: 'Redrawn with pixels the same size as the Knight, and a little bigger on screen than now so the details fit.', parts }] }, null, 1) + '\n');
   console.log('wrote', id);
 }

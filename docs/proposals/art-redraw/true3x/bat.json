@@ -3,16 +3,16 @@
  "zoom": 3,
  "options": [
   {
-   "label": "True 3x",
-   "idea": "Redrawn with fewer, bigger pixels: the same size on screen, pixels the same size as the Knight.",
+   "label": "New 3x",
+   "idea": "Redrawn with pixels the same size as the Knight, and a little bigger on screen than now so the details fit.",
    "parts": {
     "wingL": {
-     "x": -5.5,
-     "y": -4.5,
-     "w": 5,
-     "h": 5,
+     "x": -6.5,
+     "y": -5,
+     "w": 6,
+     "h": 6,
      "anchor": [
-      5,
+      6,
       2
      ],
      "art": {
@@ -25,19 +25,20 @@
        "0xf4f2ea"
       ],
       "rows": [
-       ".00..",
-       "03300",
-       "03333",
-       "03033",
-       "00.00"
+       "..00..",
+       ".03300",
+       "033333",
+       "033333",
+       "030333",
+       "0.0.00"
       ]
      }
     },
     "wingR": {
-     "x": 5.5,
-     "y": -4.5,
-     "w": 5,
-     "h": 5,
+     "x": 6.5,
+     "y": -5,
+     "w": 6,
+     "h": 6,
      "anchor": [
       0,
       2
@@ -52,22 +53,23 @@
        "0xf4f2ea"
       ],
       "rows": [
-       "..00.",
-       "00330",
-       "33330",
-       "33030",
-       "00.00"
+       "..00..",
+       "00330.",
+       "333330",
+       "333330",
+       "333030",
+       "00.0.0"
       ]
      }
     },
     "body": {
      "x": 0,
-     "y": -4,
+     "y": -4.5,
      "w": 7,
-     "h": 8,
+     "h": 9,
      "anchor": [
       3.5,
-      4
+      5
      ],
      "art": {
       "palette": [
@@ -80,8 +82,9 @@
       ],
       "rows": [
        "0.....0",
-       "0100020",
+       "010.020",
        "0222220",
+       "3222223",
        "3242423",
        "3222223",
        "0152530",

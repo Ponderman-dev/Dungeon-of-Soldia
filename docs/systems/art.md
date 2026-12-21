@@ -156,3 +156,15 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - **ORC BRUTE + CAVE WORM AT TRUE 3x (session 78):** `scripts/art/chunky-3x.mjs` (hand-drawn rows, 4/3 the pixels of the 4x art, same size on screen; clips kept with x / y x 4/3; `minZoom: 3`, no `artScale`; `height` = the old one x 4/3 because formation.js spaces enemy rows by height x zoom, so fights stay identical). When a 4x sprite goes to 3x, limbs must GAIN pixels (a 3-wide arm at 4x = 4 wide at 3x) or it 'looks lean'. Only the Ice Spirit Knight (3.45x) is left; elites stay +1 zoom on purpose (user).
 - **RASK'S SHOULDER PLATES FOLLOW HIS ARMS (session 78):** parts `shoulderL` / `shoulderR` (was one `shoulders` part that only bobbed); `plate()` in rask() gives each 30% of its arm's turn (max 9 degrees), 15% of the fist's sideways move (max 1 px) and 22% of its lift (max 2 px up).
 - **CAVE WORM BURROW (session 78):** `chunky-3x.mjs` gives the worm's body and head 8 extra pictures (each 2 px lower, cut at the floor) and the clips `windup_worm_burrow` (it sinks into the ground, the mound stays, then bossView.js fades the mound) and `release_worm_burrow` (it shoots out, overshoots, settles). A part must not be turned while it is cut at the floor (the turned picture pokes out under the line). bossView.js `burrow` / `surface` play them; an enemy without those clips keeps the old plain fade.
+
+## New enemies batch 3: the final look (session 78, round 5)
+- The 15 batch-3 enemies were redesigned from scratch BY HAND (no agents, no shape kit): `scripts/art/batch3-draw/hand.mjs`
+  (rows of letters, one letter per old-ramp colour) -> `docs/proposals/art-redraw/batch3-v5/<id>.json`. The user picked on
+  the review page (tab 'New designs'); `SHOW` in hand.mjs = what that tab still lists.
+- User rules learned this round: END-GAME enemies must be BIG and GRAND (tall headgear, big weapons, long robes / capes,
+  strong ones taller than the Orc Brute), NOT grey / robotic (dark or coloured armour, no grille faces), a creature's head
+  must read as part of the same creature.
+- `scripts/art/batch3-apply.mjs` (PICK map) gives the picked designs their clips by kind (person: melee / caster / bow;
+  flyer; one-piece lump that melts into the floor; the Glass Weaver with cut-off side legs) and writes enemies.json:
+  true 3x (`minZoom: 3`, no artScale / drawScale), `height` = the real art height. A melee swing raises the weapon UP
+  beside the head (never across the face). Never run enemy-anims.mjs / batch3-anims.mjs on these 15.

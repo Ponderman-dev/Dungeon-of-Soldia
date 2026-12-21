@@ -39,7 +39,9 @@
   (picks in db `anims1`, id `design_<id>`, verdict `pickA/B/C`); PICKS so far (round 4): Rimebone B3, Bog Hag B3, Coil Crawler B, Abyss Spawn B, Abyss Mite B, Wyvern Whelp A, Void Eye A2,
   Storm Wyvern A2, Soul Leech C, Fallen Paladin A, Frost Revenant C, Doom Herald B, Glass Weaver A; OPEN: Storm Caller A2 vs A3
   (armour face), Pit Fiend A2 vs A3 (new right arm). User wants them BIG and GRAND (end-game enemies), nothing grey / robotic.
-  The page shows only `SHOW` in hand.mjs. NEXT: animate the picked ones, put them in enemies.json, one curve run at the end.
+  The page shows only `SHOW` in hand.mjs. ANIMATED + IN THE GAME DATA: `node scripts/art/batch3-apply.mjs` (PICK map: Storm Caller A3,
+  Pit Fiend A3) writes parts + clips into enemies.json (true 3x, `minZoom: 3`, real art `height`). Waiting for the user's
+  animation verdicts (review page, tab 'New'). NOT done: a fight check in the game, the end-of-batch curve run.
 - QUEUED (user notes): War Drum and Phylactery deaths should BREAK / SHATTER into pieces.
 - BANDIT KING (Rask) SHOULDERS (session 78, user: 'make his shoulders move with his hands, tastefully'; waiting for the
   verdict): the one `shoulders` part is now `shoulderL` + `shoulderR`, each takes a small share of its arm's move

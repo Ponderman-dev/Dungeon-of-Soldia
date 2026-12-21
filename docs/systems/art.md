@@ -168,3 +168,5 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   flyer; one-piece lump that melts into the floor; the Glass Weaver with cut-off side legs) and writes enemies.json:
   true 3x (`minZoom: 3`, no artScale / drawScale), `height` = the real art height. A melee swing raises the weapon UP
   beside the head (never across the face). Never run enemy-anims.mjs / batch3-anims.mjs on these 15.
+- SHATTER DEATHS (War Drum, Phylactery; user): `scripts/art/shatter-deaths.mjs` cuts `body` into shard parts whose resting
+  picture is empty (picture 1 = the shard) + a `body` picture without the broken bit; only the death clip shows them.

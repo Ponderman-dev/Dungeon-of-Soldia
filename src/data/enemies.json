@@ -65454,8 +65454,8 @@
       }
     },
     "height": 22,
-    "bodyWidth": 12,
-    "minZoom": 3
+    "minZoom": 3,
+    "bodyWidth": 12
   },
   "coilCrawler": {
     "name": "Coil Crawler",
@@ -65924,9 +65924,9 @@
       }
     },
     "height": 11,
+    "minZoom": 3,
     "bodyWidth": 14,
-    "hitLook": "bite",
-    "minZoom": 3
+    "hitLook": "bite"
   },
   "abyssSpawn": {
     "name": "Abyss Spawn",
@@ -66378,9 +66378,9 @@
       }
     },
     "height": 11,
+    "minZoom": 3,
     "bodyWidth": 16,
-    "hitLook": "thump",
-    "minZoom": 3
+    "hitLook": "thump"
   },
   "abyssMite": {
     "name": "Abyss Mite",
@@ -66807,9 +66807,9 @@
       }
     },
     "height": 8,
+    "minZoom": 3,
     "bodyWidth": 16,
-    "hitLook": "thump",
-    "minZoom": 3
+    "hitLook": "thump"
   },
   "wyvernWhelp": {
     "name": "Wyvern Whelp",
@@ -67719,10 +67719,10 @@
       }
     },
     "height": 16,
+    "minZoom": 3,
     "bodyWidth": 17,
     "hover": 34,
-    "hitLook": "bite",
-    "minZoom": 3
+    "hitLook": "bite"
   },
   "fallenPaladin": {
     "name": "Fallen Paladin",
@@ -69034,8 +69034,8 @@
       }
     },
     "height": 28,
-    "bodyWidth": 18,
-    "minZoom": 3
+    "minZoom": 3,
+    "bodyWidth": 18
   },
   "voidEye": {
     "name": "Void Eye",
@@ -69395,8 +69395,8 @@
       }
     },
     "height": 24,
-    "hover": 24,
-    "minZoom": 3
+    "minZoom": 3,
+    "hover": 24
   },
   "stormCaller": {
     "name": "Storm Caller",
@@ -71176,9 +71176,9 @@
       }
     },
     "height": 17,
+    "minZoom": 3,
     "bodyWidth": 24,
-    "hitLook": "bite",
-    "minZoom": 3
+    "hitLook": "bite"
   },
   "pitFiend": {
     "name": "Pit Fiend",
@@ -72809,9 +72809,9 @@
       }
     },
     "height": 36,
+    "minZoom": 3,
     "bodyWidth": 23,
-    "hitLook": "thump",
-    "minZoom": 3
+    "hitLook": "thump"
   },
   "stormWyvern": {
     "name": "Storm Wyvern",
@@ -74081,10 +74081,10 @@
       }
     },
     "height": 22,
+    "minZoom": 3,
     "bodyWidth": 22,
     "hover": 34,
-    "hitLook": "bite",
-    "minZoom": 3
+    "hitLook": "bite"
   },
   "soulLeech": {
     "name": "Soul Leech",
@@ -74989,10 +74989,10 @@
       }
     },
     "height": 16,
+    "minZoom": 3,
     "bodyWidth": 17,
     "hover": 34,
-    "hitLook": "bite",
-    "minZoom": 3
+    "hitLook": "bite"
   },
   "doomHerald": {
     "name": "Doom Herald",
@@ -76120,8 +76120,8 @@
       }
     },
     "height": 30,
-    "bodyWidth": 14,
-    "minZoom": 3
+    "minZoom": 3,
+    "bodyWidth": 14
   },
   "frostRevenant": {
     "name": "Frost Revenant",
@@ -77141,7 +77141,7 @@
       }
     },
     "height": 29,
-    "bodyWidth": 18,
-    "minZoom": 3
+    "minZoom": 3,
+    "bodyWidth": 18
   }
 }

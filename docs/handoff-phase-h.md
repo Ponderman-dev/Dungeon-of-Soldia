@@ -1,68 +1,41 @@
 # Handoff (phase H). Short on purpose: only the current state. Old sessions: `docs/handoff-archive.md` (search it).
 
-## START HERE (session 77 done): NEXT = NEW ENEMY ART (batch 3) + the last pixel-size cleanup
-- BRANCH: `main` has EVERYTHING (session 77 brought it up). Start the next branch from `main`. Version 0.2.7.
+## START HERE (session 78 done): NEXT = THE NEW ENEMIES' GIMMICKS (user: 'later we talk about these new enemies gimmick')
+- BRANCH: `main` has EVERYTHING (session 78 brought it up). Start the next branch from `main`. Version 0.2.7.
 - ROADMAP (user): 10-12 more enemies -> 5 mini-bosses for floor 61+ -> 3 skins per hero -> Seeker store.
-- BATCH 3 = 15 NEW ENEMIES (12 + Storm Wyvern + Frost Wyvern + Abyss Mite): RULES + TESTS DONE and in the game
-  (`scripts/art/add-enemies-batch3.mjs`, `enemies-batch3.test.mjs`, enemies.md). ART NOT DONE: they still wear
-  placeholder / borrowed art. No balance pass yet (do ONE `curve.mjs 3 smart` at the end).
-- USER RULES for this art (learned the hard way, read `docs/systems/art.md` 'old enemy style' + 'TRUE 3x' first):
-  NO holy attacks / weaknesses; 3 design options per enemy; the 9 rules in `docs/proposals/art-redraw/batch3-options/BRIEF.md`;
-  SAME STYLE AS THE OLD ENEMIES (old colour ramps, coloured outline visibly darker than the body, never black, few
-  colours); TRUE 3x PIXELS like the heroes; Storm Wyvern = one of the biggest normal enemies, "big and badass".
-  REJECTED: agent drawings ("overkill"), repainting them in old colours ("looks worst", `match-old-style.mjs`),
-  first from-scratch trial `scripts/art/batch3-draw/oldstyle.py` -> `batch3-v3/` ("too boring, the design, but the
-  style i think it passable": Rimebone Archer, Coil Crawler, Abyss Spawn). So NEXT: bolder designs in that same style,
-  trial 3 enemies first, on the review page (collection `enemies3v4` had no verdicts yet).
-- TRUE 3x DONE (session 77): the 15 small enemies that drew at 2x (slime, bat, spider, rat, fireImp, frostWisp,
-  puffshroom, beetle, stormSprite, egg_sac, spiderling, swarmling, boneRat, shadeWisp, mushling) are REDRAWN by hand
-  at 3x and IN THE GAME with their old clips (`scripts/art/true3x-trial.mjs` draws, `apply-true3x.mjs` applies:
-  offsets x 2/3, extra pictures rebuilt, `minZoom: 3`; rules width unchanged). NEVER re-run `enemy-anims.mjs` for
-  these 15 (it would overwrite them). To redo one: put its old def back (git show e52cc40~1), edit the trial script,
-  run both. What worked: keep the old sprite's character and shapes, do not shrink evenly; show the user early.
-- ALL 15 TRUE-3x REDRAWS APPROVED (session 78, on the animation review page: 'the new 3x redraws are all okay now').
-- MIMIC RESKINNED (session 78, user: 'reskin it to look more of the current chest'; APPROVED: 'Mimic is good'): built from the
-  room chest art (`scripts/art/mimic-chest.mjs`, roomProps `chest`), chest size, TRUE 3x (was 4x, bigger); teeth on the
-  seam, eyes + tongue behind the lid; old clips kept; rules `bodyWidth` untouched. NEVER re-run `enemy-anims.mjs mimic`.
-  The MINION Mimic (item summon) still has the old look (ask). Not seen in the game yet (review page only).
-- ORC BRUTE + CAVE WORM AT TRUE 3x (session 78, `scripts/art/chunky-3x.mjs`; WAITING FOR THE VERDICT on round 2): hand
-  redrawn with 4/3 the pixels, same screen size, clips kept (offsets x 4/3), `height` = old x 4/3 (formation.js spaces
-  rows by it: the first try used the new drawing's height and broke a movement test). Round 1 notes: Orc 'looks lean'
-  (arms / legs had kept their pixel count: now arms 4 wide, body 18 wide), worm 'head looks bad' (now the old wide maw
-  with two rows of teeth + a tall eye). Round 2: worm 'detaches from the ground' when it attacks (tail now runs on down
-  behind a 1 px taller mound). NEW: BURROW ANIMATION (user: 'go underground when he is teleporting'): clips
-  `windup_worm_burrow` (sinks) / `release_worm_burrow` (shoots out), played by bossView.js on the `burrow` / `surface`
-  events; seen in a dev fight (`?floor=40&lineup=worm*2`), waiting for the verdict. NEVER re-run `enemy-anims.mjs orcBrute worm`.
-- Session 78: Orc Brute / Cave Worm burrow APPROVED ('good'). BATCH-3 REDESIGN ROUND 5 (user: 'ditch the current design,
-  redesign everything again, same rule'): hand-drawn in `scripts/art/batch3-draw/hand.mjs` -> `docs/proposals/art-redraw/batch3-v5/`,
-  3 options each, true 3x. TRIAL of 3 (Rimebone Archer, Bog Hag, Coil Crawler) is on the review page tab 'New designs'
-  (picks in db `anims1`, id `design_<id>`, verdict `pickA/B/C`); PICKS so far (round 4): Rimebone B3, Bog Hag B3, Coil Crawler B, Abyss Spawn B, Abyss Mite B, Wyvern Whelp A, Void Eye A2,
-  Storm Wyvern A2, Soul Leech C, Fallen Paladin A, Frost Revenant C, Doom Herald B, Glass Weaver A; OPEN: Storm Caller A2 vs A3
-  (armour face), Pit Fiend A2 vs A3 (new right arm). User wants them BIG and GRAND (end-game enemies), nothing grey / robotic.
-  The page shows only `SHOW` in hand.mjs. ANIMATED + IN THE GAME DATA: `node scripts/art/batch3-apply.mjs` (PICK map: Storm Caller A3, Pit Fiend A4 = built LIKE GRUKK (user): own `armR` part from the shoulder + cleaver held sideways in the fist; Storm Wyvern wings beat in 3 drawn pictures;
-  13 of 15 animations marked Good) writes parts + clips into enemies.json (true 3x, `minZoom: 3`, real art `height`). Waiting for the user's
-  animation verdicts (review page, tab 'New'). Pit Fiend APPROVED. DONE: fight check in the dev game (4 test line-ups at floor 60, all 15 draw and fight, no errors) and the
-  end-of-batch `curve.mjs 3 smart`: same as before the new art up to floor 60 (median 40, alive after 50: 40%), a little
-  harder after 60 (alive after 100: 5% vs 6%; 360 runs, within noise). OPEN: Storm Wyvern wing-beat verdict; flyers stand close together.
-- USER OK'D EVERYTHING (2026-12-21): new enemy art, animations and shatter deaths are in the game, the game page is rebuilt,
-  `main` = the session branch. NEXT (user): talk about the new enemies' GIMMICKS.
-- SHATTER DEATHS DONE (approved): War Drum breaks into 7 pieces, the Phylactery's crystal shatters and its base
-  stays: `node scripts/art/shatter-deaths.mjs` (run it again after any enemy-anims.mjs re-run of these two). The simulator
-  (`demoSquadSim.json`) now starts with 4 line-ups of the new enemies (+ War Drum and Phylactery).
-- BANDIT KING (Rask) SHOULDERS (session 78, user: 'make his shoulders move with his hands, tastefully'; waiting for the
-  verdict): the one `shoulders` part is now `shoulderL` + `shoulderR`, each takes a small share of its arm's move
-  (`plate()` in boss-anims.mjs rask()).
-- STILL A DIFFERENT PIXEL SIZE: Ice Spirit Knight 3.45x (Fallen Paladin / Frost Revenant borrow it). ELITES STAY +1 zoom
-  (user: 'scale the size is ok since we want to differentiate elite and normal').
-- PAGES: SIMULATOR updated (first 3 fights = the 15 redraws, `demoSquadSim.json`). REVIEW PAGE (reuse it)
-  https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN : builder `docs/proposals/skill-fx/make-enemy-review.mjs` (env
-  ONLY, COLLECTION, LEAD, OPTIONS_DIR, TRIAL3X; light stage behind sprites); notes via db_list. Game page NOT republished.
-- ANIMATION REVIEW (session 78, on that same review page now): every character with clips (78: heroes, bosses, enemies,
-  3x redraws, new enemies, minions), all moves playable, slow motion, Good / Change + note in db collection `anims1`
-  (doc id = `<group>_<id>`). Builder `docs/proposals/skill-fx/make-anim-review.mjs <out>`. No verdicts read yet.
-  SPIDERLING redrawn again from the user's note ('all 6 legs not balanced'): 3 separate nested legs a side, feet evenly
-  spaced on the ground (`true3x-trial.mjs`), + a mirrored whole-pixel walk (clip fix at the end of `apply-true3x.mjs`).
-  Approved ('okay nice'). The big Spider has the same old out-of-step walk (not changed, ask).
+- THE TASK: a TALK first (the user wants to discuss, not have things changed unasked): go through the 15 batch-3 enemies'
+  gimmicks one by one in simple words, ask what should change, THEN change. NO holy (memory rule). Batch the design,
+  then ONE `node scripts/tests/curve.mjs 3 smart` at the end (baseline now: median floor 40, alive after 50: 40%, after 100: 5%).
+- THE GIMMICKS NOW (details `docs/systems/enemies.md` 'NEW ENEMIES BATCH 3'; rules in `scripts/art/add-enemies-batch3.mjs`
+  RULES, code `src/systems/battle/enemyTraits.js`, tests `enemies-batch3.test.mjs`):
+  Rimebone Archer 30+ ice arrows chill | Bog Hag 40+ Hex = Weaken on the highest-attack hero | Coil Crawler 45+ shock
+  bites, shock burst on death | Abyss Spawn 50+ fodder, splits into 2 Abyss Mites | Wyvern Whelp 55+ fodder flyer, shocks |
+  Fallen Paladin 60+ strong, dark hits, Dark Aegis shields the OTHER enemies | Void Eye 60+ flying dark shooter, Marks |
+  Storm Caller 65+ chain lightning through 3 heroes + shock (0.8 s cast) | Glass Weaver 70+ bites web heroes in place |
+  Pit Fiend 70+ strong, burn, +15% attack per other enemy that dies (max 5) | Storm Wyvern 75+ flyer, Swoop onto the back
+  hero | Soul Leech 80+ flyer, its hits heal the most hurt other enemy | Doom Herald 85+ Doom (a countdown: it goes off for 300% dark
+  when it runs out; killing the Herald first lifts it; 1 s cast) | Frost Revenant 90+ strong, Grave Chill, freezes on death.
+- HOW TO CHANGE A GIMMICK SAFELY: edit RULES, run `node scripts/art/add-enemies-batch3.mjs [ids]`: every entry is
+  `art: 'own'` now and LOOK_KEYS keeps `minZoom`, so the re-run keeps the art, clips and pixel size (checked: no real
+  diff). A NEW move id needs its clips: `node scripts/art/batch3-apply.mjs <id>` builds `release_<move>` (+ `windup_` with
+  a cast time) for every ability automatically. Clip names are tested (`anim-clips.test.mjs`).
+- SESSION 78 DID (all approved by the user, all in the game, game page + simulator rebuilt 2026-12-21):
+  1. NEW ENEMY ART, FINAL: all 15 redesigned by hand (`scripts/art/batch3-draw/hand.mjs` -> `batch3-v5/`), picked on the
+     review page, animated + applied by `scripts/art/batch3-apply.mjs` (PICK map). True 3x (`minZoom: 3`), `height` =
+     real art height. art.md 'New enemies batch 3: the final look' has the user's rules (BIG and GRAND, not grey /
+     robotic, a head must belong to its creature; Pit Fiend's arm is built LIKE GRUKK: own `armR` + cleaver in the fist;
+     Storm Wyvern wings beat in 3 drawn pictures). Agents were NOT used (rejected before); hand-drawn rows of letters work.
+  2. SHATTER DEATHS: War Drum and Phylactery break into pieces (`scripts/art/shatter-deaths.mjs`).
+  3. Spiderling legs + walk, chest-look MIMIC (`mimic-chest.mjs`), ORC BRUTE + CAVE WORM at true 3x + the worm's BURROW
+     clips (`chunky-3x.mjs`, bossView.js), Bandit King shoulder plates follow his arms (`boss-anims.mjs` rask()).
+  4. ANIMATION REVIEW PAGE (reuse it; user rule in memory: review page every time, the simulator only when asked):
+     https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN , builder `docs/proposals/skill-fx/make-anim-review.mjs <out>`
+     (every character's clips; tab 'New designs' = `SHOW` in hand.mjs; notes in db `anims1`, id `<group>_<id>`).
+- NEVER re-run `enemy-anims.mjs` / `batch3-anims.mjs` for: the 15 true-3x small enemies, mimic, orcBrute, worm, the 15
+  batch-3 enemies; after re-running it for war_drum / phylactery run `shatter-deaths.mjs` again.
+- SMALL OPEN THINGS (ask, do not just do): flyers stand close together in a row (bigger art, old rules width);
+  Ice Spirit Knight still 3.45x pixels; the big Spider's out-of-step walk; the MINION Mimic still has the old look;
+  the rest of the animation review (heroes, bosses, old enemies, minions) has no verdicts; elites stay +1 zoom (user).
 
 ## STILL OPEN (session 76): SPECIAL ROOMS (user: "hand off for special room")
 - NEXT TASK = SPECIAL ROOMS. Read `docs/systems/floors-rooms.md` first. Today: `rooms.json` = from floor 4, 25% chance,

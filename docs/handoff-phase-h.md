@@ -41,7 +41,9 @@
   (armour face), Pit Fiend A2 vs A3 (new right arm). User wants them BIG and GRAND (end-game enemies), nothing grey / robotic.
   The page shows only `SHOW` in hand.mjs. ANIMATED + IN THE GAME DATA: `node scripts/art/batch3-apply.mjs` (PICK map: Storm Caller A3, Pit Fiend A4 = built LIKE GRUKK (user): own `armR` part from the shoulder + cleaver held sideways in the fist; Storm Wyvern wings beat in 3 drawn pictures;
   13 of 15 animations marked Good) writes parts + clips into enemies.json (true 3x, `minZoom: 3`, real art `height`). Waiting for the user's
-  animation verdicts (review page, tab 'New'). NOT done: a fight check in the game, the end-of-batch curve run.
+  animation verdicts (review page, tab 'New'). Pit Fiend APPROVED. DONE: fight check in the dev game (4 test line-ups at floor 60, all 15 draw and fight, no errors) and the
+  end-of-batch `curve.mjs 3 smart`: same as before the new art up to floor 60 (median 40, alive after 50: 40%), a little
+  harder after 60 (alive after 100: 5% vs 6%; 360 runs, within noise). OPEN: Storm Wyvern wing-beat verdict; flyers stand close together.
 - QUEUED (user notes): War Drum and Phylactery deaths should BREAK / SHATTER into pieces.
 - BANDIT KING (Rask) SHOULDERS (session 78, user: 'make his shoulders move with his hands, tastefully'; waiting for the
   verdict): the one `shoulders` part is now `shoulderL` + `shoulderR`, each takes a small share of its arm's move

@@ -395,9 +395,10 @@
     "damageType": "ranged",
     "cooldownMs": 9000,
     "castMs": 700,
-    "damageMultiplier": 2.5,
+    "damageMultiplier": 1.8,
+    "perLevel": { "percent": 4, "max": 40 },
     "projectile": "crescent",
-    "description": "Always CRITS: 250% to every enemy in the target's row. A kill cuts its cooldown by 60%.",
+    "description": "Always CRITS: 180% (+4% per level, up to 250%) to every enemy in the target's row. A kill cuts its cooldown by 60%.",
     "area": {
       "shape": "band",
       "halfHeight": 55
@@ -1233,7 +1234,8 @@
       "at": "target",
       "radius": 110
     },
-    "description": "CHANNEL 2s: 6 waves of 60% on an area around the target. Every wave triggers ON-HIT items."
+    "perLevel": { "percent": 5 },
+    "description": "CHANNEL 2s: 6 waves of 60% (+5% per level) on an area around the target. Every wave triggers ON-HIT items."
   },
   "discord": {
     "name": "Discord",

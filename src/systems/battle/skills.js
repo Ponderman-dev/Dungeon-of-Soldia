@@ -414,6 +414,8 @@ export const skillsMethods = {
     }
     if (base) {
       let mult = base * (1 + (((hero.specials && hero.specials.skillDamage) || 0) + this.bookmarkBonus(hero)) / 100) * (opts.scale ?? 1);
+      // `perLevel: { percent, max }`: the skill grows with its hero's level (+percent% per level, at most +max%; Wind Cutter, Arrow Rain).
+      if (skill.perLevel) mult *= 1 + Math.min(skill.perLevel.max ?? Infinity, skill.perLevel.percent * ((hero.level || 1) - 1)) / 100;
       // Bonus damage against certain enemies: `debuffedMultiplier` (any debuff: Smite, Death Coil), `bonusVs`
       // (a list of { status, multiplier }: Chain Lightning vs burning/frozen), `doubleIf` (x2 if the target
       // is bleeding / below half health: Savage Leap).

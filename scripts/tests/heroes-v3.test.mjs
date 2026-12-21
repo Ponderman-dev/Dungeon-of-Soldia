@@ -323,3 +323,12 @@ const raise = (s, n, k = 1) => { for (let i = 0; i < k; i++) s.spawnMinion(n, { 
   const raw = nv.s.healAmount(nv.a, ally, N.heal) * nv.s.regenAura().factor; const ev = []; nv.s.holyNova(nv.a, { ...skills[hero('cleric').skills.attack] }, 'x', ally, ev);
   const hit = ev.find((x) => x.type === 'attack' && x.target === e);
   ok('...Holy Nova hits for its share of the heal', hit && Math.abs(hit.result.amount / (N.damageMultiplier * nv.a.stats.attack + raw * N.healSharePercent / 100) - 1) < 0.1, hit && `${hit.result.amount} vs heal ${raw}`); }
+
+// ================= SKILLS THAT GROW WITH LEVEL (session 75: `perLevel` on Wind Cutter and Arrow Rain)
+for (const [id, kind] of [['samurai', 'attack'], ['archer', 'attack']]) {
+  const sk = skills[hero(id).skills[kind]], P = sk.perLevel;
+  const dmg = (lvl) => { const { s, es, a } = mk([id], ['goblin']); a.level = lvl; const ev = []; s.skillHit(a, { ...sk, channel: undefined, damageMultiplier: sk.damageMultiplier || 1, sureCrit: false }, 'x', es[0], ev); return ev.find((e) => e.type === 'attack').result.amount; };
+  const d1 = dmg(1), d6 = dmg(6), far = dmg(200);
+  ok(`${sk.name}: grows with the hero's level`, !!P && Math.abs(d6 / d1 - (1 + P.percent * 5 / 100)) < 0.05, `${d1} -> ${d6}`);
+  ok('...up to its limit (if it has one)', P.max === undefined ? far > d6 : Math.abs(far / d1 - (1 + P.max / 100)) < 0.05, `${far}`);
+}

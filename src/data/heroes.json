@@ -6796,7 +6796,7 @@
     "stats": {
       "health": 95,
       "mana": 60,
-      "attack": 17,
+      "attack": 19,
       "defense": 6,
       "resist": 4,
       "evasion": 15,
@@ -8695,7 +8695,7 @@
     "summary": "Few, perfect, deadly cuts: his counters and Wind Cutter always crit.",
     "tips": [
       "Iaido: every 3rd hit on him is parried; parried, blocked or dodged hits get a counter-cut that ALWAYS crits.",
-      "Wind Cutter: a wide slash across the row for 250%, always a crit; a kill cuts its cooldown by 60%.",
+      "Wind Cutter: a wide slash across the row for 180% (growing to 250% by level 11), always a crit; a kill cuts its cooldown by 60%.",
       "Crit damage and evasion items love him. Counter Stance throws every hit back, even from far away."
     ],
     "damageType": "melee",

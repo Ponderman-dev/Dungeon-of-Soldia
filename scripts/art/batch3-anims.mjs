@@ -21,6 +21,7 @@ function canvas(art) {
 }
 
 // ---- STORM WYVERN (side view, looking right; flies) -----------------------------------------------------------------
+// Drawn at 3x, about 102 x 51 screen px: one of the biggest normal enemies (user, session 77).
 // Parts: wingFar (behind), tail, body, head (neck + head, hinged at the neck), wingNear (hinged at the shoulder).
 // Head pictures: 1 = its mouth crackles with lightning (bite / swoop), 2 = eyes shut (hurt, stunned, dead).
 function stormWyvern(art, def) {
@@ -52,7 +53,7 @@ function stormWyvern(art, def) {
     // Swoop (its move: it appears beside the back hero): wings folded tight for the dive, then a huge beat and a bite.
     release_wyvern_swoop: { length: 620, keys: [[0, 'ease', f(40, -2, 10, 20)], [200, 'easeOut', f(44, 2, 14, 24, 1)], [360, 'easeIn', f(-36, -1, 10, -10, 1)], [500, 'ease', f(-10, 0, 4, 0)], [620, 'ease', f(0)]] },
   };
-  return { parts, anims, height: 17, bodyWidth: 14, artScale: 0.667 };
+  return { parts, anims, height: 17, bodyWidth: 22 }; // 3x (user: 'one of the biggest normal enemies'): 102 px wide
 }
 
 const ENEMIES = { stormWyvern };

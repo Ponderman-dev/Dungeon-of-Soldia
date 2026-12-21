@@ -1,0 +1,43 @@
+{
+ "id": "slime",
+ "zoom": 3,
+ "options": [
+  {
+   "label": "True 3x",
+   "idea": "Redrawn with fewer, bigger pixels: the same size on screen, pixels the same size as the Knight.",
+   "parts": {
+    "body": {
+     "x": 0,
+     "y": -4.5,
+     "w": 13,
+     "h": 9,
+     "anchor": [
+      6.5,
+      9
+     ],
+     "art": {
+      "palette": [
+       "0x2c5a34",
+       "0x8cc24a",
+       "0x4f8f3a",
+       "0xd8ed9c",
+       "0xc8e87a",
+       "0x1a1020"
+      ],
+      "rows": [
+       "....00000....",
+       "...0122200...",
+       "..034222200..",
+       ".01422222000.",
+       ".01252225200.",
+       "0122522252000",
+       "0122222222000",
+       "0000000000000",
+       ".00000000000."
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

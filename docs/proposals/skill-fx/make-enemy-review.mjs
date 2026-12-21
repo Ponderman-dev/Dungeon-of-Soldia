@@ -61,6 +61,18 @@ const enemies = ORDER.filter((id) => !ONLY || ONLY.includes(id)).map((id) => {
     options: optionsOf(id), peers: (PEERS[id] || []).filter((p) => E[p]).map(peerOf),
   };
 });
+// TRIAL3X=<dir>: the "every enemy at true 3x" trial: one card per file, the CURRENT sprite (blue) beside its 3x redraw.
+if (process.env.TRIAL3X) {
+  enemies.length = 0;
+  for (const f of fs.readdirSync(process.env.TRIAL3X).filter((x) => x.endsWith('.json'))) {
+    const id = f.replace('.json', ''), d = E[id], o = JSON.parse(fs.readFileSync(process.env.TRIAL3X + '/' + f, 'utf8'));
+    const cur = peerOf(id); cur.name = 'Now (' + (d.tier === 'fodder' || d.artScale ? '2x' : '3x') + ')';
+    enemies.push({ id: 'true3x_' + id, name: d.name, own: false, look: '', floors: 'now 2x pixels', max: 0, tier: d.tier || 'normal',
+      hits: TYPE[d.hitType || d.damageType] || d.damageType, weak: d.weak || [], resists: d.resists || [],
+      does: 'Left (blue): how it looks now, with pixels smaller than the Knight\'s. Right (gold): redrawn at true 3x, the same size on screen.',
+      sprite: slim(d), options: { zoom: 3, list: o.options }, peers: [cur] });
+  }
+}
 const data = { knight: slim(knight), enemies };
 
 const html = `<!DOCTYPE html>

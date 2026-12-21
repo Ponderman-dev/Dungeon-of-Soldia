@@ -50,7 +50,9 @@ const PEERS = {
   soulLeech: ['bat', 'ghost'], doomHerald: ['cultist', 'acolyte'], frostRevenant: ['ice_knight', 'golem'],
 };
 const peerOf = (id) => ({ name: E[id].name, fodder: E[id].tier === 'fodder', sprite: slim(E[id]) });
-const enemies = ORDER.map((id) => {
+// ONLY=id,id: just those cards (a trial round); COLLECTION: where the notes go (a fresh one per round)
+const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
+const enemies = ORDER.filter((id) => !ONLY || ONLY.includes(id)).map((id) => {
   const R = RULES[id], d = E[id];
   return {
     id, name: d.name, own: R.art === 'own', look: E[R.look] ? E[R.look].name : R.look,
@@ -104,7 +106,7 @@ const html = `<!DOCTYPE html>
   @media (prefers-reduced-motion: reduce) { canvas { animation: none; } }
 </style></head><body><main>
 <h1>New enemies: what do you think?</h1>
-<p class="lead"><b>Repainted in the old style (round 2).</b> Same designs as before, but every option now uses ONLY the old enemies' colour sets: flat shades, and a <b>coloured outline</b> (dark green, purple, navy, red...) that is always clearly darker than the body, never black. Design changes come next: note them per card.</p>
+${process.env.LEAD || ''}
 <p class="lead"><b>Too much or just right?</b> Every card now shows the new enemy <b>next to the older enemies of the same kind</b> (blue names) and the Knight, all at the size they have in battle. If a new one looks much busier, brighter or bigger than its relatives, say so in its note.</p>
 <p class="lead"><b>Art round 1: pick a look.</b> Each new enemy has 3 design options, <b>A, B and C</b>, drawn at the size the game will show them, with the Knight on the left for size. Tap <b>Pick A / B / C</b> for the one you like and add a note if something should change (colours, size, a detail from another option...). The picked ones get their animations next. The <b>Storm Wyvern</b> already has its art (now drawn bigger): its card plays its moves, tell me Good or Change. Notes save by themselves.</p>
 <div id="list"></div>
@@ -249,7 +251,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 // ---- notes (db collection enemies3) ----
-const COL = 'enemies3', KEY = 'soldia-enemies3';
+const COL = ${JSON.stringify(process.env.COLLECTION || 'enemies3')}, KEY = 'soldia-' + COL;
 const notes = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
 const views = {};
 let db = null;

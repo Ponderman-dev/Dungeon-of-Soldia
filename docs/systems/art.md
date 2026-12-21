@@ -139,3 +139,7 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   colour joins the nearest ramp (dark-to-light order kept), dark edge / 1-pixel-line pixels become that ramp's outline,
   and the outline must stay VISIBLY darker than the body it touches (user rule: >= 14 Lab lightness; else a darker
   outline, else the touching body pixel is lifted a shade). Run it on every new enemy drawing (batch 3 options: done).
+- **BATCH-3 ROUND 3: FULL REDESIGN (user: the repaint 'looks worse, redesign wholly'):** drawn from scratch in the old
+  way by `scripts/art/batch3-draw/oldstyle.py <out dir> [ids]` (kit.py shapes + old ramps as [outline, shadow, base,
+  light], chibi sizes like the old relatives, fodder zoom 2). Trial of 3 (Rimebone Archer, Coil Crawler, Abyss Spawn)
+  in `docs/proposals/art-redraw/batch3-v3/`; review page built with `OPTIONS_DIR=... ONLY=ids COLLECTION=enemies3v3`.

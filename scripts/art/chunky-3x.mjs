@@ -128,6 +128,26 @@ D.orcBrute = {
     ], [15, 6]),
   }; }
 
+// ---- CAVE WORM BURROW (user: 'make a new animation of it go underground when he is teleporting') ----
+// Pixel animation: 8 extra pictures of the body and the head, each 2 pixels lower with whatever is under the floor cut
+// away, so the worm really sinks INTO the ground (a part that just slid down would show under the floor line).
+// Clips `windup_worm_burrow` (it sinks, the mound stays) and `release_worm_burrow` (it shoots back out, overshoots,
+// settles): named after its ability like every move clip (anim-clips.test.mjs checks the names); the scene plays
+// them on the rules' `burrow` / `surface` events (bossView.js).
+const SINK = 8;
+{ const sunk = (part, k) => { const n = Math.min(part.h, 2 * k); return [...Array(n).fill('.'.repeat(part.w)), ...part.art.rows.slice(0, part.h - n)]; };
+  for (const n of ['body', 'head']) D.worm[n].frames = Array.from({ length: SINK }, (_, i) => sunk(D.worm[n], i + 1)); }
+const wormClips = () => {
+  const hold = (keys) => keys.map(([t, v]) => ({ t, v, ease: 'hold' })), ease = (keys) => keys.map(([t, v]) => ({ t, v, ease: 'ease' }));
+  const down = hold(Array.from({ length: SINK + 1 }, (_, k) => [k === 0 ? 0 : 40 + 35 * k, k]));
+  const up = hold(Array.from({ length: SINK + 1 }, (_, k) => [20 * k, SINK - k]));
+  const pop = ease([[0, 0], [160, -3], [280, 0.67], [420, 0]]);
+  return {
+    windup_worm_burrow: { length: 320, tracks: { body: { frame: down }, head: { frame: down } } }, // no head turn while it is cut at the floor: a turned picture pokes out under the line
+    release_worm_burrow: { length: 420, tracks: { body: { frame: up, y: pop }, head: { frame: up, y: pop, angle: ease([[0, 0], [160, 0], [240, -10], [420, 0]]) } } }, // the head only rears once it is fully out
+  };
+};
+
 for (const [id, parts] of Object.entries(D)) {
   const def = E[id];
   for (const n of Object.keys(def.parts)) if (!parts[n]) throw new Error(`${id}: part ${n} missing`);
@@ -137,6 +157,7 @@ for (const [id, parts] of Object.entries(D)) {
   // rows by height x zoom, so this keeps every start position, and with it every fight, exactly as it was
   if (def.artScale) def.height = r2(def.height * K);
   delete def.artScale;
+  if (id === 'worm') { delete def.anims.burrow; delete def.anims.surface; Object.assign(def.anims, wormClips()); }
   def.minZoom = 3;
   console.log(id, '| height', def.height, '| bodyWidth', def.bodyWidth);
 }

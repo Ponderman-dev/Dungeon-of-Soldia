@@ -63,13 +63,16 @@ export const bossViewMethods = {
       case 'burrow': // Cave Worm digs in: a dirt puff, it sinks into the floor (its bars fade with it)
         if (!v) return true;
         this.puff(v.ch.x, v.ch.y, 0x8a6a4a, 9);
-        this.tweens.add({ targets: v.ch, alpha: 0, duration: 260 });
+        // its own sink clip: it sinks into the ground first (held on the last picture), then the mound fades
+        if (v.ch.playClip('windup_worm_burrow', undefined, true)) v.burrowFade = this.tweens.add({ targets: v.ch, alpha: 0, delay: v.ch.anims.windup_worm_burrow.length, duration: 140 });
+        else this.tweens.add({ targets: v.ch, alpha: 0, duration: 260 });
         return true;
       case 'surface': // ...and bursts out next to a hero
         if (!v) return true;
         this.time.delayedCall(20, () => { // after followPositions has moved it to its new spot
           this.puff(v.ch.x, v.ch.y, 0x8a6a4a, 12);
-          this.tweens.add({ targets: v.ch, alpha: e.unit.def.alpha ?? 1, duration: 120 });
+          if (v.ch.playClip('release_worm_burrow')) { if (v.burrowFade) v.burrowFade.stop(); v.ch.setAlpha(e.unit.def.alpha ?? 1); } // it shoots out of the ground
+          else this.tweens.add({ targets: v.ch, alpha: e.unit.def.alpha ?? 1, duration: 120 });
           this.cameras.main.shake(90, 0.003);
         });
         return true;

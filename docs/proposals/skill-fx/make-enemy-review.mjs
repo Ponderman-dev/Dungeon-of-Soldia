@@ -160,7 +160,8 @@ function drawChar(k, parts, d, s, fx, fy, ps) {
     k.save();
     k.translate(Math.round(fx + (left + q.ax + o.x) * s), Math.round(fy + (top + q.ay + o.y) * s));
     k.rotate((o.angle * Math.PI) / 180);
-    k.drawImage(pic, -q.ax * s, -q.ay * s, pic.width * s, pic.height * s);
+    const still = !o.angle; // standing still: snap to whole screen pixels so every art pixel is the same size
+    k.drawImage(pic, still ? Math.round(-q.ax * s) : -q.ax * s, still ? Math.round(-q.ay * s) : -q.ay * s, pic.width * s, pic.height * s);
     k.restore();
   }
   k.restore();
@@ -225,8 +226,10 @@ function drawCompare(c, now) {
     c.boxes = row.map(box);
     c.boxes.forEach((b) => { b.slot = Math.max(b.w, 64); });
     c.size = { w: c.boxes.reduce((n, b) => n + b.slot + 14, 10), h: Math.max(...c.boxes.map((b) => b.h)) + 52 };
-    cv.width = Math.max(360, c.size.w); cv.height = c.size.h;
+    cv.height = c.size.h;
   }
+  // the canvas is exactly as wide as it is shown (no stretching = no uneven pixels); only a too-wide row is shrunk
+  const want = Math.max(cv.clientWidth || 360, c.size.w); if (cv.width !== want) cv.width = want;
   const k = cv.getContext('2d'); k.imageSmoothingEnabled = false; k.clearRect(0, 0, cv.width, cv.height);
   const ground = cv.height - 34, gap = (cv.width - c.boxes.reduce((n, b) => n + b.slot, 0)) / row.length;
   k.fillStyle = 'rgba(0,0,0,0.25)'; k.fillRect(0, ground, cv.width, 2);

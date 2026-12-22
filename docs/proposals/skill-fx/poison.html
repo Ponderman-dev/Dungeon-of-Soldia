@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Soldia: poison splash review</title>
-<meta name="claude:search" content="Review page for a pixel-art dungeon game: the Alchemist's poison flasks as they look today next to two new splash effects, a rolling wave and a toxic cloud. Watch each looping scene, pick A or B for his attack and for Flask Barrage, and leave a note.">
+<meta name="claude:search" content="Review page for a pixel-art dungeon game: the Alchemist's poison flasks as they look today next to two new splash effects, a light ripple and a light haze. Watch each looping scene, pick A or B for his attack and for Flask Barrage, and leave a note.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -82,6 +82,7 @@ ul.ideas li b { color: var(--fg); font-weight: 600; }
   <header>
     <h1>Alchemist: poison splash</h1>
     <p class="lede">Pick a splash for his normal attack and one for Flask Barrage. The enemy on the far right stands out of reach, so a normal attack never touches it. Tap a scene to replay it. Nothing here is in the game yet.</p>
+    <p class="lede"><b>Round 2:</b> both effects are now smaller, fainter and shorter.</p>
   </header>
   <div class="bar">
     <div class="seg" role="group" aria-label="Speed"><button id="sp1" aria-pressed="true">Normal</button><button id="sp4" aria-pressed="false">Slow x4</button></div>
@@ -142,7 +143,7 @@ for (const s of S.SCENES) {
   }
   el.append(card);
   if (s.opt === 'B') {
-    const n = noteBox(doc, 'NOTE', 'e.g. A, but the wave slower and a bigger puddle…'), box = document.createElement('div'); box.className = 'card'; box.style.alignSelf = 'start';
+    const n = noteBox(doc, 'NOTE', 'e.g. A, but even fainter…'), box = document.createElement('div'); box.className = 'card'; box.style.alignSelf = 'start';
     box.append(n.lab, n.ta, n.saved); el.append(box); g.ta = n.ta; g.saved = n.saved;
   }
 }

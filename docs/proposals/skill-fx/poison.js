@@ -56,11 +56,11 @@ function label(ctx, text, x, y, color = '#ffffff') { ctx.font = '8px "Press Star
 
 export const SCENES = [
   { id: 'basic-now', group: 'basic', opt: 'TODAY', what: 'The flask pops in a small ring. You cannot see that it also hits the enemies next to it.' },
-  { id: 'basic-wave', group: 'basic', opt: 'A', name: 'Splash wave', what: 'A low wave of poison rolls over the floor to the edge of the splash. A gob slaps onto each enemy it reaches and drips off, and a puddle stays for a moment.' },
-  { id: 'basic-cloud', group: 'basic', opt: 'B', name: 'Toxic cloud', what: 'Green gas swells to the edge of the splash, bubbles, then thins out. Softer, and it hangs in the air longer.' },
+  { id: 'basic-wave', group: 'basic', opt: 'A', name: 'Light ripple', what: 'One thin ripple runs to the edge of the splash, a small drop lands on each enemy it reaches, and a tiny puddle fades.' },
+  { id: 'basic-cloud', group: 'basic', opt: 'B', name: 'Light haze', what: 'A few thin puffs of green gas drift to the edge of the splash and fade.' },
   { id: 'bar-now', group: 'bar', opt: 'TODAY', what: 'Five flasks, each leaves a small puddle under the enemy it hits.' },
-  { id: 'bar-wave', group: 'bar', opt: 'A', name: 'Splash wave', what: 'The same wave with bigger flasks and bigger puddles, five in a row.' },
-  { id: 'bar-cloud', group: 'bar', opt: 'B', name: 'Toxic cloud', what: 'Five gas puffs that pile up over the group.' },
+  { id: 'bar-wave', group: 'bar', opt: 'A', name: 'Light ripple', what: 'The same thin ripple, one for each of the five flasks.' },
+  { id: 'bar-cloud', group: 'bar', opt: 'B', name: 'Light haze', what: 'The same thin haze, one for each of the five flasks.' },
 ];
 export const sceneMs = (id) => (id.startsWith('basic') ? 2600 : 4000);
 

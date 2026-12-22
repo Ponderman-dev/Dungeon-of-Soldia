@@ -64,6 +64,7 @@ export default class BattleScene extends Phaser.Scene {
     // (bossG = the boss bar, eliteTopG = elite sparkles, thunderG = Thunderstruck circles: they were missing here, so a
     // second run in one sitting had no boss bar.)
     for (const k of ['arrowG', 'bombG', 'bombTopG', 'bossG', 'castBars', 'crownG', 'eliteG', 'eliteTopG', 'heroHud', 'hitG', 'orderG', 'statusG', 'tauntLines', 'thunderG']) this[k] = null;
+    this.dyingEnemies = 0; // enemies whose death animation is still playing (events.js)
     this.heldEvents = 0; // skill hits still on their way to the screen (events.js showEvents)
     this.hitStop = 0; // a hit-stop left over from the last run must not freeze this one's first fight
     this.orderDrag = null;
@@ -459,7 +460,9 @@ export default class BattleScene extends Phaser.Scene {
     // The last enemy is already beaten in the rules, but its last hit is still on its way on screen (a skill look, a
     // lobbed flask or bomb holds its hits back, events.js): the fight stands still and the floor is only 'cleared' once
     // that hit has landed and been shown (user: the floor ended before the final hit reached the enemy).
-    // (It does NOT wait for the death to finish playing: tried 2026-12-22, user: 'waits half a second, very awkward'.)
+    // It also waits until the last enemy's death has played (dyingEnemies, events.js: the flash and squash, a boss's
+    // long death clip): 'Floor cleared' comes as the body goes (user). The first try waited on the real-time clock,
+    // which left a dead half second at 2X speed.
     const landing = this.state.allEnemiesDead() && !this.state.allHeroesDead();
     if (!landing) {
       const events = this.state.update(Math.min(delta, 100) * this.speed);
@@ -487,7 +490,7 @@ export default class BattleScene extends Phaser.Scene {
     // The loss is checked FIRST: when the last hero and the last enemy fall in the same moment the run is over
     // (it used to count as a win, and the empty squad 'walked' on to the next floor before the defeat screen).
     if (this.state.allHeroesDead()) this.onLoss();
-    else if (this.state.allEnemiesDead() && !(this.heldEvents > 0)) this.onWin();
+    else if (this.state.allEnemiesDead() && !(this.heldEvents > 0) && !(this.dyingEnemies > 0)) this.onWin();
   }
 
   removeView(uid) {

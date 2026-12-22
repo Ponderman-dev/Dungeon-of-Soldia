@@ -252,27 +252,29 @@
       "name": "Gamble Altar",
       "hint": "Tap the wheel to place a bet",
       "x": 118,
-      "_chance": "HIDDEN LUCK (user, 2026-12-22): the bet sheet shows shownChance (50 / 50), the wheel really wins winChance of the time, in the player's favour. Only the sheet reads shownChance.",
+      "_chance": "HIDDEN LUCK (user, 2026-12-22): the bet sheet shows shownChance (50 / 50), the wheel really wins each bet's own winChance: rare 75%, epic 65%, legendary 45% (the user's numbers). Only the sheet reads shownChance.",
       "shownChance": 0.5,
-      "winChance": 0.6,
       "bets": [
         {
           "id": "small",
           "name": "SMALL BET",
           "rarity": "rare",
-          "losePercent": 20
+          "losePercent": 20,
+          "winChance": 0.75
         },
         {
           "id": "big",
           "name": "BIG BET",
           "rarity": "epic",
-          "losePercent": 40
+          "losePercent": 40,
+          "winChance": 0.65
         },
         {
           "id": "allin",
           "name": "ALL-IN",
           "rarity": "legendary",
-          "losePercent": 60
+          "losePercent": 60,
+          "winChance": 0.45
         }
       ],
       "spinTurns": 5,

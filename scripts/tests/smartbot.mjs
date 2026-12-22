@@ -179,7 +179,7 @@ export function playRun(squad, opts = {}) {
       else if (room === 'altar') { // the small bet, only when every living hero has half health or more
         const bet = k.bets[0];
         if (s.heroes.filter((h) => h.alive).every((h) => h.hp >= h.maxHp / 2)) {
-          if (flipWins(k, rng)) reward(DATA.rw.choices, null, Array(DATA.rw.choices).fill(bet.rarity));
+          if (flipWins(bet, rng)) reward(DATA.rw.choices, null, Array(DATA.rw.choices).fill(bet.rarity));
           else s.betLoss(bet.losePercent);
         }
       }

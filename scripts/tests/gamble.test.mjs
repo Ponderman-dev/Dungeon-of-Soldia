@@ -1,4 +1,4 @@
-// GAMBLE ALTAR (session 77): one bet, a flip shown as 50/50 (really a bit better); a loss costs EVERY living hero a share of max health (never kills);
+// GAMBLE ALTAR (session 77): one bet, a flip shown as 50/50 (each bet has its own hidden chance); a loss costs EVERY living hero a share of max health (never kills);
 // the wheel stops on a star for a win and a skull for a loss. Rules: src/systems/gamble.js + BattleState.betLoss.
 import fs from 'fs';
 import { noPerks, frozenItems } from './util.mjs';
@@ -22,10 +22,12 @@ ok('3 bets, each with a real rarity and a loss share', A.bets.length === 3 && A.
   ok('...and never kills (1 HP left at worst)', k.hp === 1 && k.alive);
 }
 {
-  let wins = 0; const n = 20000;
-  for (let i = 0; i < n; i++) if (flipWins(A)) wins++;
-  ok('the flip wins about winChance of the time', Math.abs(wins / n - A.winChance) < 0.02, (wins / n).toFixed(3));
-  ok('the hidden chance is never worse than the one shown', A.shownChance > 0 && A.winChance >= A.shownChance && A.winChance < 1, `${A.shownChance} shown, ${A.winChance} real`);
+  for (const bet of A.bets) {
+    let wins = 0; const n = 20000;
+    for (let i = 0; i < n; i++) if (flipWins(bet)) wins++;
+    ok(`the ${bet.rarity} bet wins about its own winChance of the time`, bet.winChance > 0 && bet.winChance < 1 && Math.abs(wins / n - bet.winChance) < 0.02, (wins / n).toFixed(3));
+  }
+  ok('the sheet has a chance to show', A.shownChance > 0 && A.shownChance < 1);
   let good = true;
   for (let i = 0; i < 2000; i++) { if (sliceAtPin(wheelStop(true, A)) !== 'star') good = false; if (sliceAtPin(wheelStop(false, A)) !== 'skull') good = false; }
   ok('the wheel stops on a star for a win, a skull for a loss', good);

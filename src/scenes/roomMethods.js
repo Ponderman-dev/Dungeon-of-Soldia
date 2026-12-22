@@ -309,7 +309,7 @@ export const roomMethods = {
         this.scene.stop('Gamble');
         this.scene.resume();
         if (!bet) return after();
-        const win = flipWins(rules);
+        const win = flipWins(bet);
         if (prop.idleSpin) prop.idleSpin.remove();
         const from = ((prop.ch.parts.wheel.angle % 360) + 360) % 360;
         prop.ch.relook(wheelDef(bet)); // the win slices take the colour of the prize

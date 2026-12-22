@@ -732,7 +732,7 @@ export const LOOKS = {
 
   // POISON SPLASH (session 80, on the review page; NOT used by the game until the user picks one): a poison flask that shows
   // how far it splashes. c.style 'wave' = a thin ripple runs over the floor to the splash edge and a small drop lands
-  // on every enemy it reaches; 'cloud' = a few thin puffs of green gas drift to the edge and fade. Kept calm (user).
+  // on every enemy it reaches; 'cloud' = soft puffs of green gas drift to the edge and fade. Kept calm (user).
   // c.radius = the splash radius, c.big = a skill flask (Flask Barrage), otherwise his smaller basic-attack flask.
   flaskSplash(q, c, t) {
     const g = pen(), k = c.caster, u = c.targets[0]; if (!k || !u) return g.out;
@@ -748,13 +748,13 @@ export const LOOKS = {
     const near = c.enemies.map((o, j) => ({ o, j, d: Math.hypot(o.x - u.x, o.y - u.y) })).filter((n) => n.d > 0.5 && n.d <= R);
     const FLAT = 0.5; // the floor is seen from a slant: circles on it are half as high
     if (c.style === 'cloud') {
-      const grow = easeOut(ph(ht, 0, 380)), thin = 1 - ph(ht, 250, END);
-      for (let i = 0; i < 8; i++) { // a few thin puffs: big and dark at the back, small and light in front
-        const an = (i / 8) * Math.PI * 2 + rnd(seed + i), d = R * (i % 3 === 0 ? 0.3 : 0.75) * grow, sway = Math.sin(t / 260 + i * 1.7);
-        const x = fx + Math.cos(an) * d + sway, y = fy - 3 + Math.sin(an) * d * FLAT - ph(ht, 200, END) * 5, r = (1.5 + rnd(seed + i * 3) * 1.5 + big * 0.5) * (0.5 + 0.5 * grow);
-        g.disc(x, y, r, i % 2 ? ALC.poison2 : ALC.poison, 0.3 * thin);
+      const grow = easeOut(ph(ht, 0, 380)), thin = 1 - ph(ht, 380, END);
+      for (let i = 0; i < 12; i++) { // soft puffs (user: B, 'too faint' at 8 puffs / 0.3): big and dark at the back, small and light in front
+        const an = (i / 12) * Math.PI * 2 + rnd(seed + i), d = R * (i % 3 === 0 ? 0.3 : 0.75) * grow, sway = Math.sin(t / 260 + i * 1.7);
+        const x = fx + Math.cos(an) * d + sway, y = fy - 3 + Math.sin(an) * d * FLAT - ph(ht, 200, END) * 5, r = (2.3 + rnd(seed + i * 3) * 2 + big * 0.5) * (0.5 + 0.5 * grow);
+        g.disc(x, y, r, i % 2 ? ALC.poison2 : ALC.poison, 0.42 * thin); if (i % 2) g.px(x - 1, y - r + 1, ALC.poisonL, 0.6 * thin);
       }
-      for (let i = 0; i < 3; i++) { const s = (ht / 600 + i / 3) % 1, an = rnd(seed + i * 11) * Math.PI * 2, d = R * 0.7 * rnd(seed + i * 5) * grow; g.px(fx + Math.cos(an) * d, fy - s * 12 + Math.sin(an) * d * FLAT, ALC.poisonL, (1 - s) * thin); } // bubbles rise out of it
+      for (let i = 0; i < 5; i++) { const s = (ht / 600 + i / 5) % 1, an = rnd(seed + i * 11) * Math.PI * 2, d = R * 0.7 * rnd(seed + i * 5) * grow; g.px(fx + Math.cos(an) * d, fy - s * 12 + Math.sin(an) * d * FLAT, ALC.poisonL, (1 - s) * thin); } // bubbles rise out of it
     } else {
       const roll = easeOut(ph(ht, 0, 300)), rr = R * roll, wave = 1 - ph(ht, 150, 380), pool = (big ? 6 : 4) * easeOut(ph(ht, 40, 240));
       for (let x = -Math.round(pool); x <= pool; x++) { const hh = Math.round(Math.sqrt(Math.max(0, 1 - (x * x) / (pool * pool || 1))) * pool * 0.32); for (let y = -hh; y <= hh; y++) g.px(fx + x, fy + y, Math.abs(x) < pool * 0.4 && y === 0 ? ALC.poisonL : ALC.poison2, 0.75 * fade); } // what stays: the puddle
@@ -774,7 +774,7 @@ export const LOOKS = {
       }
     }
     shatterPx(g, land.x, land.y, ht, ALC.poison, big ? 0.9 : 0.6, seed + 5);
-    const green = [ALC.poison, Math.round(0.2 * (1 - ph(ht, 200, END)) * 20) / 20];
+    const green = [ALC.poison, Math.round((c.style === 'cloud' ? 0.3 : 0.2) * (1 - ph(ht, 200, END)) * 20) / 20];
     const tints = [['targets', 0, ht < 60 ? [C.white, 0.4] : green]];
     for (const n of near) if (ht >= 200) tints.push(['enemies', n.j, green]);
     return { draws: g.out, tints };

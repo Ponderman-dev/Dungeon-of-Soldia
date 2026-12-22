@@ -1,4 +1,4 @@
-// GAMBLE ALTAR (session 77): one bet, a 50/50 flip; a loss costs EVERY living hero a share of max health (never kills);
+// GAMBLE ALTAR (session 77): one bet, a flip shown as 50/50 (really a bit better); a loss costs EVERY living hero a share of max health (never kills);
 // the wheel stops on gold for a win and red for a loss. Rules: src/systems/gamble.js + BattleState.betLoss.
 import fs from 'fs';
 import { noPerks, frozenItems } from './util.mjs';
@@ -25,6 +25,7 @@ ok('3 bets, each with a real rarity and a loss share', A.bets.length === 3 && A.
   let wins = 0; const n = 20000;
   for (let i = 0; i < n; i++) if (flipWins(A)) wins++;
   ok('the flip wins about winChance of the time', Math.abs(wins / n - A.winChance) < 0.02, (wins / n).toFixed(3));
+  ok('the hidden chance is never worse than the one shown', A.shownChance > 0 && A.winChance >= A.shownChance && A.winChance < 1, `${A.shownChance} shown, ${A.winChance} real`);
   let good = true;
   for (let i = 0; i < 2000; i++) { if (colourAtPin(wheelStop(true, A)) !== 'gold') good = false; if (colourAtPin(wheelStop(false, A)) !== 'red') good = false; }
   ok('the wheel stops on gold for a win, red for a loss', good);

@@ -31,7 +31,7 @@ export default class GambleScene extends Phaser.Scene {
     const text = (x, y, s, size, color, ox = 0.5) => add(uiText(this, x, y, s, size, color, { align: 'center' }).setOrigin(ox, 0.5));
     add(drawWindow(this.add.graphics(), 4, SHEET_TOP, GAME_WIDTH - 8, GAME_HEIGHT - SHEET_TOP + 40));
     text(GAME_WIDTH / 2, 86, 'PLACE A BET', 'big', UI.gold);
-    text(GAME_WIDTH / 2, 120, `Spin the wheel: ${Math.round(A.winChance * 100)} / ${Math.round((1 - A.winChance) * 100)}`, 'small', UI.soft);
+    text(GAME_WIDTH / 2, 120, `Spin the wheel: ${Math.round(A.shownChance * 100)} / ${Math.round((1 - A.shownChance) * 100)}`, 'small', UI.soft);
     text(GAME_WIDTH / 2, 140, 'Lose = EVERY hero loses health', 'small', UI.soft);
     const rows = A.bets.map((bet, i) => {
       const x = 24, y = 170 + i * 150, w = GAME_WIDTH - 48, h = 136;

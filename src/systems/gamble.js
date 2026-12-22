@@ -1,5 +1,5 @@
-// GAMBLE ALTAR rules (session 77, user's design; no Phaser). One bet per visit, a 50/50 flip (rooms.json
-// kinds.altar `winChance`): win = pick 1 of 3 items of the bet's rarity; lose = EVERY living hero loses the bet's
+// GAMBLE ALTAR rules (session 77, user's design; no Phaser). One bet per visit, a flip (rooms.json
+// kinds.altar `winChance`; the sheet shows `shownChance`, 50 / 50: a hidden bit of luck for the player, user): win = pick 1 of 3 items of the bet's rarity; lose = EVERY living hero loses the bet's
 // `losePercent` of max health (BattleState.betLoss, never kills). Scene: src/scenes/GambleScene.js + roomMethods.
 export const betFor = (rules, id) => rules.bets.find((b) => b.id === id) || null;
 

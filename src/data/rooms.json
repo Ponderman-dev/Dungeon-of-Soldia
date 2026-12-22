@@ -252,7 +252,9 @@
       "name": "Gamble Altar",
       "hint": "Tap the wheel to place a bet",
       "x": 118,
-      "winChance": 0.5,
+      "_chance": "HIDDEN LUCK (user, 2026-12-22): the bet sheet shows shownChance (50 / 50), the wheel really wins winChance of the time, in the player's favour. Only the sheet reads shownChance.",
+      "shownChance": 0.5,
+      "winChance": 0.6,
       "bets": [
         {
           "id": "small",

@@ -944,7 +944,7 @@
           "name": "Poison Flask",
           "color": "0x6bd16a",
           "damageType": "dark",
-          "damageMultiplier": 0.9,
+          "damageMultiplier": 1.5,
           "apply": [
             {
               "status": "poison",
@@ -956,10 +956,10 @@
       ],
       "splash": {
         "radius": 70,
-        "multiplier": 0.5
+        "multiplier": 0.65
       }
     },
-    "description": "Throws 5 flasks at random enemies. Each splashes and POISONS enemies where it lands."
+    "description": "Throws 5 flasks at random enemies. Each hits for 150% damage, splashes and POISONS enemies where it lands."
   },
   "alch_brew": {
     "name": "Mystery Brew",

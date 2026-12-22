@@ -34,7 +34,9 @@ On itch.io: your profile menu -> **Upload new project**.
    old one), keep "played in the browser" ticked, Save.
 4. Optional: post a devlog (itch.io Devlog tab). Drafts live in `docs/devlog/` (one file per update).
 
-## What playtesters will see (current build, 0.2.7)
+## What playtesters will see (current build, 0.2.8)
+- 0.2.8 (2026-12-22): 14 new deep-floor enemies, Merchant room + Gamble Altar, 8 heroes changed, no dead items, redrawn
+  enemies, fixes. Patch notes: `docs/devlog/2026-12-22-v0.2.8.md`.
 - 0.2.7: BOTH 0.2.5 branches together (two sessions each made a different 0.2.5 zip on 2026-12-18): the tutorial
   (with the white glove) + the reward screen freeze fixes.
 - 0.2.6: the tutorial's touch dot is now a pixel WHITE GLOVE (tapping and dragging). (tutorial zip line)

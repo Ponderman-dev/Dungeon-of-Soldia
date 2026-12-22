@@ -219,7 +219,7 @@
       "wind_cutter3": { "hitMs": 520, "staggerMs": 30, "stopMs": 90, "shakeMs": 220, "shakeIntensity": 0.01, "jitterPx": 9, "jitterMs": 220, "allHit": true, "move": { "type": "recoil", "px": -12 }, "swallow": ["crescent"] },
       "counter_stance": {  }
     },
-    "flask": { "_about": "Alchemist's flasks thrown one by one (Flask Barrage, Mystery Brew: a 'flask' event with a named flask): each plays this recipe and its hit waits hitMs (the shatter).", "recipe": "flaskThrow", "hitMs": 380, "shakeMs": 80, "shakeIntensity": 0.004, "jitterPx": 6, "jitterMs": 150 },
+    "flask": { "_about": "Alchemist's flasks thrown one by one (Flask Barrage, Mystery Brew: a 'flask' event with a named flask): each plays this recipe and its hit waits hitMs (the shatter). poisonRecipe = his poison flasks (Flask Barrage and his basic attack), gasMs = how long the gas of a basic flask lasts after it lands.", "recipe": "flaskThrow", "poisonRecipe": "flaskSplash", "gasMs": 750, "hitMs": 380, "shakeMs": 80, "shakeIntensity": 0.004, "jitterPx": 6, "jitterMs": 150 },
     "counter": { "_about": "Samurai's counter-cut thrown back from far away (Counter Stance): a clang, a crescent flies back, it cuts at hitMs.", "recipe": "counterCut", "hitMs": 260, "stopMs": 60, "shakeMs": 150, "shakeIntensity": 0.005, "jitterPx": 7, "jitterMs": 180 },
     "wave": {
       "_about": "A channel skill's look PER WAVE: skill id -> recipe in skillFx.js played on the wave's targets (the recipe gets c.wave / c.waves). Replaces the yellow wave ring. shakeMs/shakeIntensity per wave, lastShake* on the final wave; targetShakePx/Ms = the hit enemy itself jitters side to side (user: 'the enemy should be shaking during the shanking').",

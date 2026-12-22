@@ -46,6 +46,10 @@ const withW = (b, wx) => ({ ...b, wx, wy: b.mid, wtop: b.top + 2, wbot: b.bot - 
 const moved = (name) => { const a = castFx(name, 0.6, { ...c, caster: withW(body(20), 14) }, 50).draws, b = castFx(name, 0.6, { ...c, caster: withW(body(20), 30) }, 50).draws; return JSON.stringify(a) !== JSON.stringify(b); };
 ok('the staff orb, bow, lute and flask follow the weapon part', ['mageChargeFire', 'archerChargeUp', 'bardCharge', 'alchCharge'].every(moved));
 const flaskC = (name) => ({ ...c, targets: [body(70)], flask: { name, color: '0x6bd16a' }, hitMs: 380 });
+{ const at = (x) => ({ x, y: 60, top: 40, mid: 50, bot: 60, hw: 5 }), P = FXR.flask.poisonRecipe;
+  const c = { caster: at(10), targets: [at(60)], squad: [], enemies: [at(60 + 15), at(60 + 40)], hitMs: 400, ms: 1200, radius: 23 };
+  const fly = castFx(P, 0.1, c, 0), land = castFx(P, 0.6, c, 0), green = land.tints.filter(([l]) => l === 'enemies').map(([, j]) => j);
+  ok('a poison flask flies, then its gas shows and only enemies inside the splash turn green', fly.draws.length > 0 && !fly.tints.length && land.draws.length > 0 && green.length === 1 && green[0] === 0, green); }
 ok('a flask flies before its hit and shatters after it', castFx('flaskThrow', 0.1, flaskC('Poison Flask'), 0).draws.length > 0 && ['Poison Flask', 'Healing Flask', 'Speed Flask', 'Shield Flask'].every((n) => castFx('flaskThrow', 0.3, flaskC(n), 0).draws.length > 0));
 ok('an arrow rain wave draws arrows on its targets and the floor', castFx('arrowRainWave', 0.3, { ...c, wave: 2, waves: 6, center: { x: 80, y: 50 }, radius: 36, hitMs: 150 }, 0).draws.length > 20);
 ok('a wave recipe draws for every wave', ['rogueSlash'].every((k) => [0, 2, 4].every((w) => castFx(k, 0.3, { ...c, wave: w, waves: 5 }, 0).draws.length > 0)));

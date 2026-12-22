@@ -3,6 +3,7 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, CHAR_SCALE, UI } from '../../config.js';
 import combatRules from '../../data/combat.json';
+import skills from '../../data/skills.json';
 import * as sfx from '../../audio/sfx.js';
 import * as itemFx from '../../systems/itemFx.js';
 import * as newFx from '../../systems/newItemFx.js';
@@ -96,15 +97,24 @@ export const motionMethods = {
   },
 
 
-  // Alchemist's basic attack (Lobbed Shots): the flask recipe lobs over in the first half, so it runs twice the
-  // flight time and lands as the hit does.
-  lobFlask(from, to, hitInMs, color) {
-    const a = this.fxPoint(from);
-    let b = this.fxPoint(to);
-    const seed = (this.impactSeed = (this.impactSeed || 0) + 1);
-    this.addFx(Math.max(200, hitInMs * 2), (q, now) => { if (to.ch.active) b = this.fxPoint(to); return shotFx('flask', q, a, b, now, seed, color); }, ['shot', 'flask']);
-    this.time.delayedCall(Math.max(100, hitInMs), () => sfx.play('flaskBreak'));
+  // Alchemist's basic attack (Lobbed Shots): a small poison flask that lands as the hit does, then its gas drifts out.
+  lobFlask(from, to, hitInMs, lob) {
+    const hitMs = Math.max(100, hitInMs);
+    this.playPoisonFlask(from, to, { hitMs, ms: hitMs + FX.flask.gasMs, radius: lob.splashRadius / CHAR_SCALE });
+    this.time.delayedCall(hitMs, () => sfx.play('flaskBreak'));
     from.ch.shoot();
+  },
+
+  // A poison flask's look (heroLooks.js flaskSplash): it follows the target, and the enemies in the splash turn green.
+  playPoisonFlask(from, to, o) {
+    const name = FX.flask.poisonRecipe, seed = (this.impactSeed = (this.impactSeed || 0) + 1);
+    let a = this.fxBody(from), b = this.fxBody(to);
+    this.addFx(o.ms, (q, now) => {
+      if (from.ch.active) a = this.fxBody(from); if (to.ch.active) b = this.fxBody(to);
+      const views = this.state.enemies.filter((u) => u.alive).map((u) => this.views.get(u.uid)).filter((v) => v && v !== to && v.ch.active);
+      const out = castFx(name, q, { ...o, caster: a, targets: [b], squad: [], enemies: views.map((v) => this.fxBody(v)), seed }, now);
+      return { draws: out.draws, tints: out.tints.map(([list, j, tint]) => [list === 'enemies' ? views[j] : to, tint]) };
+    }, ['skill', name]);
   },
 
   showProjectile(from, to, kind, ms) {
@@ -301,18 +311,24 @@ export const motionMethods = {
   // Alchemist v2: one named flask (Flask Barrage / Mystery Brew) spins over and shatters (combat.json skillFx.flask).
   playFlaskLook(from, to, flask, skillId = null) {
     if (!from || !to) return;
-    const F = FX.flask, seed = (this.impactSeed = (this.impactSeed || 0) + 1);
-    let a = this.fxBody(from), b = this.fxBody(to);
-    const enemies = () => this.state.enemies.filter((u) => u.alive).map((u) => this.views.get(u.uid)).filter((v) => v && v.ch.active);
-    this.addFx(CAST_MS[F.recipe], (q, now) => {
-      if (from.ch.active) a = this.fxBody(from); if (to.ch.active) b = this.fxBody(to);
-      const out = castFx(F.recipe, q, { caster: a, targets: [b], squad: [], enemies: enemies().map((v) => this.fxBody(v)), flask, hitMs: F.hitMs, seed }, now);
-      return { draws: out.draws, tints: out.tints.map(([list, , tint]) => [list === 'targets' ? to : from, tint]) };
-    }, ['skill', F.recipe]);
+    const F = FX.flask, splash = skills[skillId] && skills[skillId].random && skills[skillId].random.splash;
+    if (to.unit.side === 'enemy' && splash) this.playPoisonFlask(from, to, { hitMs: F.hitMs, ms: CAST_MS[F.poisonRecipe], radius: splash.radius / CHAR_SCALE, big: true });
+    else this.playPotionFlask(from, to, flask);
     this.time.delayedCall(F.hitMs, () => {
       sfx.play(sfx.atHit(`skill_${skillId}`) ? `skill_${skillId}` : 'flaskBreak'); // the skill's own `atHit` sound (Flask Barrage's glass break) as it lands
       if (to.unit.side === 'enemy') { this.cameras.main.shake(F.shakeMs, F.shakeIntensity); this.jitter(to, F.jitterPx, F.jitterMs); }
     });
+  },
+
+  // Mystery Brew's flasks (heal / speed / shield): heroLooks.js flaskThrow.
+  playPotionFlask(from, to, flask) {
+    const F = FX.flask, seed = (this.impactSeed = (this.impactSeed || 0) + 1);
+    let a = this.fxBody(from), b = this.fxBody(to);
+    this.addFx(CAST_MS[F.recipe], (q, now) => {
+      if (from.ch.active) a = this.fxBody(from); if (to.ch.active) b = this.fxBody(to);
+      const out = castFx(F.recipe, q, { caster: a, targets: [b], squad: [], enemies: [], flask, hitMs: F.hitMs, seed }, now);
+      return { draws: out.draws, tints: out.tints.map(([list, , tint]) => [list === 'targets' ? to : from, tint]) };
+    }, ['skill', F.recipe]);
   },
 
   // Samurai v2: a counter-cut thrown back from far away (Counter Stance): clang, crescent, cut (combat.json skillFx.counter).

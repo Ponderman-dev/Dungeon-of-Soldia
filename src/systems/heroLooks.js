@@ -730,6 +730,36 @@ export const LOOKS = {
     return { draws: g.out, tints: [['targets', 0, ht < 70 && !hero ? [C.white, 0.85] : ht < 300 ? [col, 0.5 * (1 - ht / 300)] : !hero ? [ALC.poison, Math.round(0.3 * fade * 20) / 20] : null]] };
   },
 
+  // POISON FLASK (user's pick B, 2026-12-22): his basic attack and Flask Barrage. The flask drips on its way, shatters at
+  // c.hitMs, and soft puffs of green gas drift out to the edge of the splash (c.radius) and thin out; every enemy in reach
+  // turns green. c.big = a skill flask (Flask Barrage), otherwise the smaller one of his basic attack; c.ms = whole length.
+  flaskSplash(q, c, t) {
+    const g = pen(), k = c.caster, u = c.targets[0]; if (!k || !u) return g.out;
+    const total = c.ms || LOOK_MS.flaskSplash, ms = q * total, fly = c.hitMs || 380, R = c.radius || 23, seed = (c.seed || 0) * 7, big = c.big ? 1 : 0;
+    const land = { x: u.x + (rnd(seed) - 0.5) * 4, y: u.mid }, a = handAt(k);
+    if (ms < fly) {
+      const o = lob(a, land, ms / fly, big ? 28 : 20), o2 = lob(a, land, Math.max(0, ms / fly - 0.09), big ? 28 : 20);
+      g.px(o2.x, o2.y, ALC.poison, 0.7); g.px(o2.x, o2.y + 2, ALC.poison2, 0.5); // it drips on the way
+      flaskPx(g, o.x, o.y, ALC.poison, Math.floor(ms / 70), 1, big ? 2 : 1);
+      return g.out;
+    }
+    const ht = ms - fly, END = total - fly, fx = land.x, fy = u.y;
+    const near = c.enemies.map((o, j) => ({ o, j, d: Math.hypot(o.x - u.x, o.y - u.y) })).filter((n) => n.d > 0.5 && n.d <= R);
+    const FLAT = 0.5; // the floor is seen from a slant: circles on it are half as high
+    const grow = easeOut(ph(ht, 0, 380)), thin = 1 - ph(ht, 380, END);
+    for (let i = 0; i < 12; i++) { // soft puffs (user: B, 'too faint' at 8 puffs / 0.3): big and dark at the back, small and light in front
+      const an = (i / 12) * Math.PI * 2 + rnd(seed + i), d = R * (i % 3 === 0 ? 0.3 : 0.75) * grow, sway = Math.sin(t / 260 + i * 1.7);
+      const x = fx + Math.cos(an) * d + sway, y = fy - 3 + Math.sin(an) * d * FLAT - ph(ht, 200, END) * 5, r = (2.3 + rnd(seed + i * 3) * 2 + big * 0.5) * (0.5 + 0.5 * grow);
+      g.disc(x, y, r, i % 2 ? ALC.poison2 : ALC.poison, 0.42 * thin); if (i % 2) g.px(x - 1, y - r + 1, ALC.poisonL, 0.6 * thin);
+    }
+    for (let i = 0; i < 5; i++) { const s = (ht / 600 + i / 5) % 1, an = rnd(seed + i * 11) * Math.PI * 2, d = R * 0.7 * rnd(seed + i * 5) * grow; g.px(fx + Math.cos(an) * d, fy - s * 12 + Math.sin(an) * d * FLAT, ALC.poisonL, (1 - s) * thin); } // bubbles rise out of it
+    shatterPx(g, land.x, land.y, ht, ALC.poison, big ? 0.9 : 0.6, seed + 5);
+    const green = [ALC.poison, Math.round(0.3 * (1 - ph(ht, 200, END)) * 20) / 20];
+    const tints = [['targets', 0, ht < 60 ? [C.white, 0.4] : green]];
+    for (const n of near) if (ht >= 200) tints.push(['enemies', n.j, green]);
+    return { draws: g.out, tints };
+  },
+
   // ---- Warden: iron chains, a hook, shackles; iron grey with a hot spark ----
   // CHARGE: a loop of chain whirls over his raised hook (like a lasso), iron specks are pulled in, he pulses grey.
   wardenCharge(q, c, t) {
@@ -798,7 +828,7 @@ export const LOOK_MS = {
   mageChargeFire: 800, mageChargeIce: 700, mageChargeElec: 700, mageChargeArcane: 600, fireballNew: 1900, frostNovaNew: 1700, chainNew: 1200, arcaneWardNew: 2100,
   bardCharge: 600, bardChargeSong: 600, discordNew: 2300, marchNew: 1700, balladNew: 2200, changeSongNew: 2200,
   samuraiCharge: 700, windCutterNew: 1500, counterStance: 4000, counterCut: 760,
-  alchCharge: 700, alchChargeBrew: 700, flaskThrow: 1900,
+  alchCharge: 700, alchChargeBrew: 700, flaskThrow: 1900, flaskSplash: 1200,
   wardenCharge: 600, wardenHook: 1100, wardenLockdown: 1600,
 };
 

@@ -85,7 +85,7 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - **A won floor waits for its last hit** (user): while every enemy is dead in the rules but a held hit is still on its
   way (`heldEvents`, counted in `events.js showEvents`), or an enemy's death is still playing (`dyingEnemies`, counted in the
   death event on the animation's own timer), the rules stand still and `onWin()` waits: 'Floor cleared' comes
-  combat.json `transition.clearAfterDeathMs` (200) after the last enemy starts dying, never later than the end of its
+  combat.json `transition.clearAfterDeathMs` (0 = the exact moment, the user's pick) after the last enemy starts dying, never later than the end of its
   death animation (user: the whole animation, about 570ms, felt too late; 0 = the moment the hit lands). (A first try used the real-time `dyingUntil`: at 2X speed that left a dead half second.) The loss is checked first (last hero + last enemy together = defeat).
 - GIVE UP just after a win: the delayed reward (`results.js onWin`) and `goToNextFloor()` stop when the mode is `lost`.
 - The white move ring (`orders.js drawOrders`) is only drawn while fighting. Wall-torch flame timers end with their flame.

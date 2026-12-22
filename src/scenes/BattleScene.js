@@ -459,7 +459,7 @@ export default class BattleScene extends Phaser.Scene {
     // The last enemy is already beaten in the rules, but its last hit is still on its way on screen (a skill look, a
     // lobbed flask or bomb holds its hits back, events.js): the fight stands still and the floor is only 'cleared' once
     // that hit has landed and been shown (user: the floor ended before the final hit reached the enemy).
-    // It also waits for the last enemy's death to play (dyingUntil: the flash, the squash, a boss's long death clip).
+    // (It does NOT wait for the death to finish playing: tried 2026-12-22, user: 'waits half a second, very awkward'.)
     const landing = this.state.allEnemiesDead() && !this.state.allHeroesDead();
     if (!landing) {
       const events = this.state.update(Math.min(delta, 100) * this.speed);
@@ -487,7 +487,7 @@ export default class BattleScene extends Phaser.Scene {
     // The loss is checked FIRST: when the last hero and the last enemy fall in the same moment the run is over
     // (it used to count as a win, and the empty squad 'walked' on to the next floor before the defeat screen).
     if (this.state.allHeroesDead()) this.onLoss();
-    else if (this.state.allEnemiesDead() && !(this.heldEvents > 0) && this.time.now >= (this.dyingUntil || 0)) this.onWin();
+    else if (this.state.allEnemiesDead() && !(this.heldEvents > 0)) this.onWin();
   }
 
   removeView(uid) {

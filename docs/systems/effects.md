@@ -83,8 +83,9 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - **Effects owned by the rules' per-floor lists** must also be drawn while NOT fighting, or they stay painted after the
   win: `drawItemZones()` and now `drawBonfires()` run in the not-fighting part of `BattleScene.update()`.
 - **A won floor waits for its last hit** (user): while every enemy is dead in the rules but a held hit is still on its
-  way (`heldEvents`, counted in `events.js showEvents`) or the last death is still playing (`dyingUntil`), the rules
-  stand still and `onWin()` waits. The loss is checked first (last hero + last enemy together = defeat).
+  way (`heldEvents`, counted in `events.js showEvents`), the rules stand still and `onWin()` waits. It does NOT wait
+  for the last death to finish playing (tried, user: 'half a second, very awkward'): 'Floor cleared' comes the moment
+  the last hit has landed. The loss is checked first (last hero + last enemy together = defeat).
 - GIVE UP just after a win: the delayed reward (`results.js onWin`) and `goToNextFloor()` stop when the mode is `lost`.
 - The white move ring (`orders.js drawOrders`) is only drawn while fighting. Wall-torch flame timers end with their flame.
 

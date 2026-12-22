@@ -49,3 +49,8 @@ All numbers below go in JSON/config so they are easy to tune.
   skill button = leave aim and press it; empty floor = nothing. Aim ends by itself when the skill can't go off. Other
   skills (area, band, Mage rotation, Cleric, Alchemist) fire at once as before. Settings GAME tab SKILL AIM: INSTANT (default since
   session 58, user) / TAP (INSTANT = every skill fires at once at the usual target; settings.json `skillAim`, read in `applySettings()`). Tests `aim.test.mjs`.
+
+- **FIGHT ENRAGE (2026-12-22, user: 'enemies enrage'):** combat.json `fightEnrage` (afterMs 90s, then a step every
+  everyMs 10s, maxSteps 20, mods per step like `bossEnrage`): in a NORMAL fight (no boss on the floor) every enemy
+  (not objects) enrages on the floor's clock, so no fight lasts for ever (a lone healer against a healing enemy went
+  10+ minutes). `bosses.js tickTimeEnrage(u, dt, events, E, clock)`; the scene shows the same 'Enraged!' pop.

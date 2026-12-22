@@ -748,7 +748,7 @@ export default class BattleState {
     }
     if (!result.dodged && attacker.side === 'enemy' && target.side === 'hero') {
       this.onHeroHit(target, events);
-      if (target.taunting && target.specials.spiteHeal && target.alive && target.hp > 0) this.healUnit(target, (target.maxHp * target.specials.spiteHeal) / 100, events, { aura: false }); // Spite Mail
+      if (target.taunting && target.specials.spiteHeal && target.alive && target.hp > 0) this.healUnit(target, (target.maxHp * target.specials.spiteHeal) / 100, events); // Spite Mail
       if (!opts.item) this.frostMantle(attacker, target, events);
     }
     if (result.blocked && target.specials.blockCooldownMs) {
@@ -884,7 +884,7 @@ export default class BattleState {
         target.floor.flaskUsed = true;
         events.push({ type: 'proc', unit: target, label: 'Second Wind!', itemId: 'second_wind_flask' });
         events.push({ type: 'itemUsed', unit: target, itemId: id });
-        this.healUnit(target, (target.maxHp * percent) / 100 / this.regenAura().factor, events);
+        this.healUnit(target, (target.maxHp * percent) / 100, events);
       }
     }
   }
@@ -897,7 +897,7 @@ export default class BattleState {
     if (bounty > 0) {
       const holder = this.heroes.find((h) => h.alive && h.specials.bounty);
       events.push({ type: 'proc', unit: holder, label: 'Bounty!', itemId: 'elites_badge', target: victim });
-      for (const h of this.heroes) if (h.alive) this.healUnit(h, (h.maxHp * bounty) / 100 / this.regenAura().factor, events);
+      for (const h of this.heroes) if (h.alive) this.healUnit(h, (h.maxHp * bounty) / 100, events);
     }
     // Necro Crown: every enemy kill raises a skeleton (for the first living holder).
     if (this.minionBoost().crownKill) {
@@ -906,16 +906,16 @@ export default class BattleState {
     }
     if (killer && killer.side === 'hero' && !killer.minion && killer.alive) {
       const heal = killer.specials.killHeal || 0; // Bandage Roll
-      if (heal > 0) this.healUnit(killer, (killer.maxHp * heal) / 100 / this.regenAura().factor, events);
+      if (heal > 0) this.healUnit(killer, (killer.maxHp * heal) / 100, events);
       // Blood Chalice: killing a BLEEDING enemy heals the killer.
       const chalice = killer.specials.chaliceHeal || 0;
-      if (chalice > 0 && lastStatuses.some((st) => st.type === 'bleed')) this.healUnit(killer, (killer.maxHp * chalice) / 100 / this.regenAura().factor, events);
+      if (chalice > 0 && lastStatuses.some((st) => st.type === 'bleed')) this.healUnit(killer, (killer.maxHp * chalice) / 100, events);
       // Conqueror's Flag: every kill heals the OTHER living heroes `conqueror`% (6, +3 per extra) of their max health.
       const conq = killer.specials.conqueror || 0;
       if (conq > 0 && !victim.def.object) {
         const others = this.heroes.filter((h) => h.alive && h !== killer);
         if (others.length) events.push({ type: 'proc', unit: killer, label: 'Conquer!', itemId: 'conquerors_flag' });
-        for (const h of others) this.healUnit(h, (h.maxHp * conq) / 100 / this.regenAura().factor, events);
+        for (const h of others) this.healUnit(h, (h.maxHp * conq) / 100, events);
         // KILLS = POWER (user, session 59): every holder kill also gives every living hero +conquerAttack% attack until
         // the floor ends (one squad buff that grows per kill, up to conquerAttackCap%; untilFightEnd).
         const step = killer.specials.conquerAttack || 0;
@@ -948,7 +948,7 @@ export default class BattleState {
       if (h.rationCount < (h.specials.rationsEvery || 5)) continue;
       h.rationCount = 0;
       events.push({ type: 'proc', unit: h, label: 'Rations!', itemId: 'field_rations' });
-      this.healUnit(h, (h.maxHp * h.specials.rations) / 100 / this.regenAura().factor, events, { by: h });
+      this.healUnit(h, (h.maxHp * h.specials.rations) / 100, events, { by: h });
     }
     // Life Crystal (session 69, user): when ANY enemy dies, ONE roll for the whole squad: `lifeCrystal`% of the first
     // crystal (30) + `perExtra` (5) for every other crystal the living heroes hold. A hit drops ONE green orb that heals
@@ -966,7 +966,7 @@ export default class BattleState {
         const hd = ((this.itemDefs.life_crystal || {}).effects || []).find((e) => e.special === 'lifeCrystalHeal') || {};
         const heal = (hd.percent ?? 5) + (hd.perExtra ?? 0) * Math.max(0, copies - 1);
         events.push({ type: 'lifeOrb', unit: crystals[0], at: victim, targets: [target] });
-        this.healUnit(target, (target.maxHp * heal) / 100 / this.regenAura().factor, events);
+        this.healUnit(target, (target.maxHp * heal) / 100, events);
       }
     }
     // Items of any living hero whose effect depends on the enemy's stacks when it dies:

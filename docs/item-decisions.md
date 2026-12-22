@@ -692,3 +692,10 @@ charms, heroes and items still make it much stronger. Numbers are first guesses,
 - Iron Grip tip: now says it also covers other control effects (it always did).
 - NOT changed, needs a decision: the Cleric's 'Heal items +10%' (most item heals do not get the bonus).
 
+## User decisions after the review (2026-12-22)
+- Kinetic Coil: +6 evasion (a bit less per extra copy, `falloffRatio` 0.85), so it can charge on any hero ('coil adds
+  dodges'). Bench: it now does something on every hero (score 10 vs about 0 before).
+- Bombardier's Barrel, Scholar's Bookmark, Overseer's Whistle: LEFT as they are (user: they really need their partner).
+- Cleric 'Heal items +10%' is now TRUE for every item heal (the item heals no longer divide the bonus back out;
+  Spite Mail, Aid Kit, Phoenix Feather's squad heal and the Whistle's minion heal get it too).
+- A hero surviving a killing hit on 1 health when an item triggers in the same hit: KEPT (user).

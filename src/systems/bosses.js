@@ -113,6 +113,8 @@ export const bossMethods = {
 
   // ---- every update ------------------------------------------------------------------------------
   tickBosses(dt, events) {
+    // A normal fight that drags on (combat.json fightEnrage): every enemy enrages, by the floor's clock. Never on a boss floor.
+    const FE = this.rules.fightEnrage && !this.enemies.some((e) => e.def.boss) ? this.rules.fightEnrage : null;
     for (const u of [...this.enemies]) {
       if (!u.alive) continue;
       const d = u.def;
@@ -141,14 +143,16 @@ export const bossMethods = {
       if (u.adapt) this.tickAdapt(u, dt, events);
       if (u.abilities && u.abilities.length) this.tickAbilities(u, dt, events);
       if (d.boss && this.rules.bossEnrage) this.tickTimeEnrage(u, dt, events);
+      else if (FE && !d.object) this.tickTimeEnrage(u, dt, events, FE, this.floorMs || 0);
     }
   },
 
   // TIMED ENRAGE (combat.json bossEnrage): after `afterMs` of fighting a boss gets an ENRAGED step, then one more every
   // `everyMs` (max `maxSteps`); each step is its own `buff` status with `mods`, so they add up.
-  tickTimeEnrage(u, dt, events) {
-    const E = this.rules.bossEnrage;
-    u.fightMs = (u.fightMs || 0) + dt;
+  // FIGHT ENRAGE (combat.json fightEnrage, same shape): the same for every enemy of a NORMAL fight that drags on, counted
+  // on the floor's clock (`clock`), so an enemy that joins late is as angry as the rest: no fight lasts for ever.
+  tickTimeEnrage(u, dt, events, E = this.rules.bossEnrage, clock = null) {
+    u.fightMs = clock ?? (u.fightMs || 0) + dt;
     if (u.fightMs < E.afterMs) return;
     const want = Math.min(E.maxSteps, Math.floor((u.fightMs - E.afterMs) / E.everyMs) + 1);
     while ((u.enrageSteps || 0) < want) {

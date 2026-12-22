@@ -84,7 +84,7 @@ export const itemReactionsMethods = {
     const P = this.rules.phoenixFeather || { invulnerableMs: 3000, healToPercent: 100, healMs: 3000, squadHealPercent: 30 };
     this.applyStatus(target, { status: 'invulnerable', durationMs: P.invulnerableMs }, target, 'phoenix_feather', events);
     this.applyStatus(target, { status: 'regenBoost', durationMs: P.healMs, percentMaxHpPerSec: (P.healToPercent - 100 / target.maxHp) / (P.healMs / 1000) }, target, 'phoenix_feather', events);
-    for (const h of this.heroes) if (h !== target && h.alive) this.healUnit(h, (h.maxHp * P.squadHealPercent) / 100, events, { aura: false });
+    for (const h of this.heroes) if (h !== target && h.alive) this.healUnit(h, (h.maxHp * P.squadHealPercent) / 100, events);
   },
 
   // Mirror Buckler: `mirrorBuckler`% chance (12 per copy, stops at 60%) that a ranged/magic hit bounces back; every copy
@@ -119,7 +119,7 @@ export const itemReactionsMethods = {
       h.triageCd = sp.triageCooldownMs || 10000;
       events.push({ type: 'proc', unit: h, label: 'Triage!', itemId: 'aid_kit', target });
       if (h !== target) events.push({ type: 'flask', unit: h, target, flask: { color: '0xff6b6b', look: 'kit' } }); // a white first-aid kit lobbed over (skillFx `kit`)
-      this.healUnit(target, (target.maxHp * sp.triage) / 100, events, { aura: false });
+      this.healUnit(target, (target.maxHp * sp.triage) / 100, events);
       return;
     }
   },

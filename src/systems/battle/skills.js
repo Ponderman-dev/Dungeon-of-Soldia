@@ -568,7 +568,9 @@ export const skillsMethods = {
     return !!(unit.statuses && unit.statuses.some((s) => s.type === 'noHeal'));
   },
 
-  // Heals a unit. `amount` is made stronger by the Cleric's aura (unless opts.aura is false: the caller already did it).
+  // Heals a unit. `amount` is made stronger by the Cleric's aura (unless opts.aura is false: the caller already did it,
+  // or it is not the squad's healing: enemies, a status ending). EVERY ITEM HEAL gets the aura (user, 2026-12-22: 'Heal
+  // items +10%' was only true for lifesteal; the others divided the bonus back out). A new item heal: just call this.
   // A heal that really restored health is a "heal received": the Lost Cleric's Grimoire reacts to it.
   // Returns the health restored.
   healUnit(unit, amount, events, opts = {}) {

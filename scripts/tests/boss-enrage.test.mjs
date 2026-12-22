@@ -30,3 +30,17 @@ ok('the enrage numbers exist and make sense', E && E.afterMs > 60000 && E.everyM
   const add = es.filter((e) => !e.def.boss);
   run(s, E.afterMs + 5000, () => { for (const h of s.heroes) { h.hp = h.maxHp; h.alive = true; } for (const e of s.enemies) e.hp = e.maxHp; });
   ok('only bosses enrage, not their helpers', s.enemies.filter((e) => !e.def.boss).every((e) => !e.enrageSteps), String(add.length)); }
+
+// FIGHT ENRAGE (combat.json fightEnrage): a normal fight that drags on.
+{ const F = rules.fightEnrage;
+  ok('the fight enrage numbers exist and come before the boss enrage', F && F.afterMs > 30000 && F.afterMs < E.afterMs && F.everyMs > 0 && F.maxSteps > 0 && F.mods.length > 0);
+  const { s, es } = mk(['goblin', 'goblin']);
+  const keep = () => { for (const h of s.heroes) { h.hp = h.maxHp; h.alive = true; } for (const e of s.enemies) e.hp = e.maxHp; };
+  const base = es[0].stats.attack;
+  const before = run(s, F.afterMs - 1000, keep);
+  ok('a normal fight: no enrage before afterMs', !before.some((e) => e.type === 'enrage') && es[0].stats.attack === base);
+  const at = run(s, 2000, keep);
+  ok('...then EVERY enemy enrages once', es.every((e) => e.enrageSteps === 1) && at.filter((e) => e.type === 'enrage').length === es.length);
+  run(s, F.everyMs * (F.maxSteps + 3), keep);
+  ok('...one more step every everyMs, never more than maxSteps', es.every((e) => e.enrageSteps === F.maxSteps), String(es[0].enrageSteps));
+  ok('...and they hit harder', es[0].stats.attack > base * 2, `${base} -> ${es[0].stats.attack}`); }

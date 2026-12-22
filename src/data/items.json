@@ -2724,8 +2724,13 @@
     "rarity": "rare",
     "type": "special",
     "scope": "self",
-    "description": "Each dodge stores a charge. At 3, the next attack is a lightning strike for 400% electric.",
+    "description": "+6 evasion. Each dodge stores a charge. At 3, the next attack is a lightning strike for 400% electric.",
     "effects": [
+      {
+        "stat": "evasion",
+        "flat": 6,
+        "falloffRatio": 0.85
+      },
       {
         "special": "kineticCoil",
         "percent": 400,
@@ -2737,7 +2742,7 @@
     "provides": [
       "electric"
     ],
-    "perStack": "+200% lightning damage"
+    "perStack": "a bit less evasion each, +200% lightning damage"
   },
   "sharpest_blade": {
     "name": "Sharpest Blade",

@@ -6,6 +6,13 @@
     "maxSteps": 10,
     "mods": [ { "stat": "attack", "percent": 25 }, { "stat": "attackEfficiency", "percent": 10 } ]
   },
+  "fightEnrage": {
+    "_about": "FIGHT ENRAGE (2026-12-22, user: enemies enrage): a NORMAL fight (no boss on the floor) that drags on ends. After afterMs on the floor every enemy (not objects) gets one ENRAGED step and another every everyMs, up to maxSteps; each step adds mods (percent of its base stats). A lone healer against a healing enemy used to trade blows for 10+ minutes. systems/bosses.js tickTimeEnrage, test boss-enrage.test.mjs.",
+    "afterMs": 90000,
+    "everyMs": 10000,
+    "maxSteps": 20,
+    "mods": [ { "stat": "attack", "percent": 25 }, { "stat": "attackEfficiency", "percent": 10 } ]
+  },
   "baseAttackIntervalMs": 1000,
   "critMultiplier": 2,
   "weakMultiplier": 1.5,

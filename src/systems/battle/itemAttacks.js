@@ -279,7 +279,7 @@ export const itemAttacksMethods = {
     for (const u of this.heroes) {
       if (!u.alive || u.hp >= u.maxHp) continue;
       if (b.x !== undefined && this.hasPositions(u) && radius > 0 && Math.hypot(u.x - b.x, u.y - b.y) > radius) continue;
-      this.healUnit(u, (u.maxHp * pct * seconds) / 100 / this.regenAura().factor, events, { by: h });
+      this.healUnit(u, (u.maxHp * pct * seconds) / 100, events, { by: h });
     }
   },
 
@@ -395,7 +395,7 @@ export const itemAttacksMethods = {
     const hurt = this.heroes.filter((h) => h.alive && h.hp < h.maxHp);
     if (!hurt.length) return;
     events.push({ type: 'proc', unit: hero, label: 'Mourning Bell!', itemId: 'mourning_bell' });
-    for (const h of hurt) this.healUnit(h, (h.maxHp * pct) / 100 / this.regenAura().factor, events, { by: hero });
+    for (const h of hurt) this.healUnit(h, (h.maxHp * pct) / 100, events, { by: hero });
   },
 
   // Bandage Roll (cure): every `bandageCureEveryMs` (6s) of a fight the most hurt living hero (lowest health %, hurt
@@ -633,7 +633,7 @@ export const itemAttacksMethods = {
       if (rallied.length) {
         const R = proc.minionRally;
         for (const m of rallied) {
-          this.healUnit(m, (m.maxHp * R.healPercent) / 100, events, { aura: false });
+          this.healUnit(m, (m.maxHp * R.healPercent) / 100, events);
           this.applyStatus(m, { status: 'buff', durationMs: R.durationMs, mods: [{ stat: 'attack', percent: R.attackPercent }, { stat: 'attackEfficiency', percent: R.speedPercent }] }, hero, 'whistle', events);
         }
       }

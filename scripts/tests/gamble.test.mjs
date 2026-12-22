@@ -1,10 +1,10 @@
 // GAMBLE ALTAR (session 77): one bet, a flip shown as 50/50 (really a bit better); a loss costs EVERY living hero a share of max health (never kills);
-// the wheel stops on gold for a win and red for a loss. Rules: src/systems/gamble.js + BattleState.betLoss.
+// the wheel stops on a star for a win and a skull for a loss. Rules: src/systems/gamble.js + BattleState.betLoss.
 import fs from 'fs';
 import { noPerks, frozenItems } from './util.mjs';
 import BattleState from '../../src/systems/BattleState.js';
 import { loadItems } from '../../src/systems/items.js';
-import { betFor, flipWins, wheelStop, colourAtPin } from '../../src/systems/gamble.js';
+import { betFor, flipWins, wheelStop, sliceAtPin } from '../../src/systems/gamble.js';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const A = r('rooms.json').kinds.altar, RAR = r('rarities.json'), RP = r('roomProps.json');
@@ -27,8 +27,9 @@ ok('3 bets, each with a real rarity and a loss share', A.bets.length === 3 && A.
   ok('the flip wins about winChance of the time', Math.abs(wins / n - A.winChance) < 0.02, (wins / n).toFixed(3));
   ok('the hidden chance is never worse than the one shown', A.shownChance > 0 && A.winChance >= A.shownChance && A.winChance < 1, `${A.shownChance} shown, ${A.winChance} real`);
   let good = true;
-  for (let i = 0; i < 2000; i++) { if (colourAtPin(wheelStop(true, A)) !== 'gold') good = false; if (colourAtPin(wheelStop(false, A)) !== 'red') good = false; }
-  ok('the wheel stops on gold for a win, red for a loss', good);
+  for (let i = 0; i < 2000; i++) { if (sliceAtPin(wheelStop(true, A)) !== 'star') good = false; if (sliceAtPin(wheelStop(false, A)) !== 'skull') good = false; }
+  ok('the wheel stops on a star for a win, a skull for a loss', good);
+  ok('...and never close to a line between two slices', A.wheelWobble <= 25, String(A.wheelWobble));
 }
 {
   const missing = (RP.decor.rooms.altar.items || []).filter(([name]) => !RP.decor.sprites[name]).map(([n]) => n);

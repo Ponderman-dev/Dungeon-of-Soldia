@@ -277,7 +277,7 @@
       ],
       "spinTurns": 5,
       "spinMs": 2600,
-      "wheelWobble": 30,
+      "wheelWobble": 16,
       "idleTurnMs": 7000
     }
   }

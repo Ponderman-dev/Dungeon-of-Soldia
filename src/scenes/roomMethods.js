@@ -8,6 +8,7 @@ import roomRules from '../data/rooms.json';
 import roomProps from '../data/roomProps.json';
 import bookData from '../data/skillBooks.json';
 import rewardRules from '../data/rewards.json';
+import rarities from '../data/rarities.json';
 import { itemDefs } from './battle/shared.js';
 import { roomForFloor } from '../systems/rooms.js';
 import { flipWins, wheelStop } from '../systems/gamble.js';
@@ -21,6 +22,18 @@ import { softenArt, softenDef, shadowCells } from '../systems/roomLook.js';
 // squad walks on as after a fight.
 
 const PROP_Y = 360; // where the props stand (the enemies' line)
+const LOSE_COLOR = 0x322c3c; // the Gamble wheel's dead slices (roomProps.json wheel palette 4)
+const prizeColor = (bet) => Number(rarities[bet.rarity].color); // its win slices after a bet: the prize's rarity colour
+const prizeCss = (bet) => '#' + prizeColor(bet).toString(16).padStart(6, '0');
+// The wheel with its win slices (palette 3) in the prize's colour, made once per rarity.
+const wheelDefs = {};
+const wheelDef = (bet) => {
+  if (wheelDefs[bet.rarity]) return wheelDefs[bet.rarity];
+  const def = softDef('wheel'), w = def.parts.wheel;
+  const palette = w.art.palette.map((c, i) => (i === 3 ? rarities[bet.rarity].color : c));
+  return (wheelDefs[bet.rarity] = { ...def, parts: { ...def.parts, wheel: { ...w, art: { ...w.art, palette } } } });
+};
+const SHOUT_Y = 410; // the key, then the result word: right under the wheel
 // LOOK A (systems/roomLook.js, roomProps.json `look`): props and decorations without their outer outline, made once.
 const LOOK = roomProps.look;
 const softDefs = {};
@@ -287,7 +300,7 @@ export const roomMethods = {
   },
 
   // The Gamble Altar (GambleScene: pick a bet, session 77). The flip is decided first (systems/gamble.js), then the
-  // wheel spins and stops on gold (win: pick 1 of 3 items of the bet's rarity) or red (lose: EVERY living hero loses
+  // wheel spins and stops on a star (win: pick 1 of 3 items of the bet's rarity) or a skull (lose: EVERY living hero loses
   // the bet's share of max health, never dies). Walking away ends the visit too.
   visitAltar(prop, after) {
     const rules = this.layer.room.rules;
@@ -297,34 +310,70 @@ export const roomMethods = {
         this.scene.resume();
         if (!bet) return after();
         const win = flipWins(rules);
-        const wheel = prop.ch.parts.wheel;
         if (prop.idleSpin) prop.idleSpin.remove();
-        const from = ((wheel.angle % 360) + 360) % 360;
+        const from = ((prop.ch.parts.wheel.angle % 360) + 360) % 360;
+        prop.ch.relook(wheelDef(bet)); // the win slices take the colour of the prize
+        const wheel = prop.ch.parts.wheel;
         wheel.angle = from;
         sfx.play('puzzleSlide');
+        const key = this.wheelKey(bet);
         this.tweens.add({
           targets: wheel,
           angle: from + rules.spinTurns * 360 + ((wheelStop(win, rules) - from + 360) % 360),
           duration: rules.spinMs,
           ease: 'Cubic.easeOut',
-          onComplete: () => (win ? this.altarWin(prop, bet, after) : this.altarLose(prop, bet, after)),
+          onComplete: () => {
+            key.destroy();
+            this.wheelResult(prop, bet, win);
+            if (win) this.altarWin(prop, bet, after); else this.altarLose(prop, bet, after);
+          },
         });
       },
     });
     this.scene.pause();
   },
 
+  // While the wheel spins: which colour is which, under it (user: 'make it obvious whether we win or not').
+  wheelKey(bet) {
+    const c = this.add.container(0, 0).setDepth(20);
+    [['WIN', prizeColor(bet), prizeCss(bet), -74], ['LOSE', LOSE_COLOR, UI.red, 22]].forEach(([word, fill, css, dx]) => {
+      const x = GAME_WIDTH / 2 + dx, y = SHOUT_Y;
+      const box = this.add.graphics().fillStyle(0xe6dcc6, 1).fillRect(x - 2, y - 9, 18, 18).fillStyle(fill, 1).fillRect(x, y - 7, 14, 14);
+      const t = this.add.text(x + 22, y, word, { fontFamily: UI.font, fontSize: '16px', color: css, stroke: '#000000', strokeThickness: 4 }).setOrigin(0, 0.5);
+      c.add([box, t]);
+    });
+    return c;
+  },
+
+  // The wheel has stopped. Win: it flashes, a ring in the prize's colour and a spray of coins. Lose: it goes dark.
+  wheelResult(prop, bet, win) {
+    if (!win) return prop.ch.setWash(0x000000, 0.6);
+    const color = prizeColor(bet);
+    prop.ch.flash(0xffffff, 110);
+    for (let i = 0; i < 16; i++) {
+      const coin = this.add.rectangle(prop.x, PROP_Y - 29 * 3, 6, 6, i % 3 ? 0xffd75a : 0xfff3b0).setStrokeStyle(1, 0x7a4a12).setDepth(24);
+      const dx = (i - 7.5) * 11, up = 60 + (i % 4) * 16, y0 = coin.y;
+      this.tweens.addCounter({ from: 0, to: 1, duration: 760 + (i % 3) * 90,
+        onUpdate: (tw) => { const q = tw.getValue(); coin.setPosition(Math.round(prop.x + dx * q), Math.round(y0 - Math.sin(q * Math.PI) * up + 84 * q * q)); },
+        onComplete: () => coin.destroy() });
+    }
+    for (let i = 0; i < 2; i++) {
+      const ring = this.add.circle(prop.x, PROP_Y - 29 * 3, 52).setStrokeStyle(6, color).setDepth(24);
+      this.tweens.add({ targets: ring, scale: 1.6, alpha: 0, delay: i * 160, duration: 520, ease: 'Quad.easeOut', onComplete: () => ring.destroy() });
+    }
+  },
+
   // A big word over the room for a moment (the wheel's result).
   roomShout(str, color) {
-    const t = this.add.text(GAME_WIDTH / 2, PROP_Y - 150, str, { fontFamily: UI.font, fontSize: '24px', color, stroke: '#000000', strokeThickness: 6 }).setOrigin(0.5).setDepth(25).setScale(0.6);
+    const t = this.add.text(GAME_WIDTH / 2, SHOUT_Y, str, { fontFamily: UI.font, fontSize: '24px', color, stroke: '#000000', strokeThickness: 6 }).setOrigin(0.5).setDepth(25).setScale(0.6);
     this.tweens.add({ targets: t, scale: 1, duration: 260, ease: 'Back.easeOut' });
     this.tweens.add({ targets: t, alpha: 0, y: t.y - 20, delay: 1100, duration: 400, onComplete: () => t.destroy() });
   },
 
   altarWin(prop, bet, after) {
-    this.roomShout('YOU WIN!', UI.gold);
+    this.roomShout('YOU WIN!', prizeCss(bet));
     sfx.play('puzzleSolved');
-    this.puff(prop.x, PROP_Y - 60, 0xf2c544, 12);
+    this.puff(prop.x, PROP_Y - 60, prizeColor(bet), 12);
     this.time.delayedCall(1000, () => {
       const choices = this.rollItems(null, 0, Array(rewardRules.choices).fill(bet.rarity));
       if (!choices.length) return after();

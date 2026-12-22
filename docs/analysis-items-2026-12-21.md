@@ -7,6 +7,8 @@ Second part of `docs/analysis-2026-12-21.md`. **Nothing in the game was changed.
 > Looked at again and LEFT IN: `nowPlaying()` (a helper for browser checks), the 'intercept' passive (tied into the
 > hit code, belongs with the old-passives clean-up), the 4 orphan icons and the helper scripts (some are still named in
 > docs; no gain for the game).
+> Also decided by the user and built: enemies grow faster after floor 80 (section 1), Kinetic Coil gives evasion, the
+> other three 'dead' items stay as they are (2.2), the Cleric's heal-item bonus is real (2.4).
 
 ## Short answers
 

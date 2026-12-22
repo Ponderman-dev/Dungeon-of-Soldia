@@ -18,3 +18,11 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - **TEST TOOLS panel (in the game, also on the preview page; user asked 2026-10-18):** the small gold 'TEST' tab at the top middle (DebugScene; tap it, then 'TEST: tools') opens an HTML panel (`src/scenes/testPanel.js`): Go to floor N (restarts the Battle scene on that floor via registry `testJump`; the squad keeps levels, items and skill pages, dead heroes come back), pick what that floor is (game picks / fight / any room kind; `this.testRoom` in `roomKindFor()`), give any item to a hero (search box), all heroes +1 level, heal all. Remove with DebugScene before release.
 - `node scripts/tests/pageruns.mjs [runsPerSquad=16] [ids]` (session 46): ranks EVERY skill book page in full runs like rankitems.mjs (same dice with and without the page, 6 squads, all CPU cores). A normal page starts on the ATTACK skill of all 3 heroes; a hero page on its own hero's skill, only in squads with that hero, 3x the runs. Prints a ranked table (floors gained, % of runs deeper / shallower) and tier averages.
 - `node scripts/tests/rankitems.mjs [runsPerSquad=6] [copies=1,3] [part=0/1] [ids]` (session 33): ranks EVERY item in full runs like itemruns.mjs (same dice per squad/seed, 6 squads covering all 10 heroes), the item goes to a hero that fits its `needs` (else the front hero; no fitting hero = the holder also starts with an 'enabler' item, and so does that baseline). Prints one JSON line per item (floors reached per squad: base / c1 / c3). Run 4 parts in parallel (`0/4`..`3/4`), merge the lines.
+
+- **Floors 80+ made harder (2026-12-22, user: 'enemies grow faster'):** `floorScaling.snowballPercentPerFloor` 1.5 -> 2.5.
+  Why: with 1.5 a squad past floor 80 out-grew the enemies (fights about 1s, bosses 5-8 won ~100%, runs reached the
+  400-floor test cap). Tried on 360 smart runs each (same dice): 1.5 = 9 runs reach floor 160, 5 pass 300; 2.0 = 6 / 2;
+  **2.5 = 3 reach floor 160 (all 3 beat the 8th boss), deepest run 265, none pass 300**; 3.5 = 2, deepest 200; 5 = none
+  pass 140. Floors 1-80 are untouched (median floor 53 in every variant). Bosses themselves are still won almost
+  every time on floors 100+: it is the normal floors between them that end the runs now.
+

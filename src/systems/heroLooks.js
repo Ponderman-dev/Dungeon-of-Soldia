@@ -780,6 +780,57 @@ export const LOOKS = {
     return { draws: g.out, tints };
   },
 
+  // The BOLD round 1 versions (review options C = wave, D = cloud). Delete whichever the user does not pick.
+  flaskSplashBold(q, c, t) {
+    const g = pen(), k = c.caster, u = c.targets[0]; if (!k || !u) return g.out;
+    const ms = q * LOOK_MS.flaskSplashBold, fly = c.hitMs || 380, R = c.radius || 23, seed = (c.seed || 0) * 7, big = c.big ? 1 : 0;
+    const land = { x: u.x + (rnd(seed) - 0.5) * 4, y: u.mid }, a = handAt(k);
+    if (ms < fly) {
+      const o = lob(a, land, ms / fly, big ? 28 : 20), o2 = lob(a, land, Math.max(0, ms / fly - 0.09), big ? 28 : 20);
+      g.px(o2.x, o2.y, ALC.poison, 0.7); g.px(o2.x, o2.y + 2, ALC.poison2, 0.5); // it drips on the way
+      flaskPx(g, o.x, o.y, ALC.poison, Math.floor(ms / 70), 1, big ? 2 : 1);
+      return g.out;
+    }
+    const ht = ms - fly, END = LOOK_MS.flaskSplashBold - fly, fade = 1 - ph(ht, END - 350, END), fx = land.x, fy = u.y;
+    const near = c.enemies.map((o, j) => ({ o, j, d: Math.hypot(o.x - u.x, o.y - u.y) })).filter((n) => n.d > 0.5 && n.d <= R);
+    const FLAT = 0.5; // the floor is seen from a slant: circles on it are half as high
+    if (c.style === 'cloud') {
+      const grow = easeOut(ph(ht, 0, 380)), thin = 1 - ph(ht, 450, END);
+      for (let i = 0; i < 16; i++) { // the puffs: big and dark at the back, small and light in front
+        const an = (i / 16) * Math.PI * 2 + rnd(seed + i), d = R * (i % 3 === 0 ? 0.35 : 0.8) * grow, sway = Math.sin(t / 260 + i * 1.7);
+        const x = fx + Math.cos(an) * d + sway, y = fy - 3 + Math.sin(an) * d * FLAT - ph(ht, 200, END) * 5, r = (3 + rnd(seed + i * 3) * 2.5 + big) * (0.5 + 0.5 * grow);
+        g.disc(x, y, r, i % 2 ? ALC.poison2 : ALC.poison, 0.5 * thin); g.px(x - 1, y - r + 1, ALC.poisonL, 0.7 * thin);
+      }
+      for (let i = 0; i < 6; i++) { const s = (ht / 600 + i / 6) % 1, an = rnd(seed + i * 11) * Math.PI * 2, d = R * 0.7 * rnd(seed + i * 5) * grow; g.px(fx + Math.cos(an) * d, fy - s * 12 + Math.sin(an) * d * FLAT, ALC.poisonL, (1 - s) * thin); } // bubbles rise out of it
+    } else {
+      const roll = easeOut(ph(ht, 0, 300)), rr = R * roll, wave = 1 - ph(ht, 220, 480), pool = (big ? 9 : 6) * easeOut(ph(ht, 40, 240));
+      for (let x = -Math.round(pool); x <= pool; x++) { const hh = Math.round(Math.sqrt(Math.max(0, 1 - (x * x) / (pool * pool || 1))) * pool * 0.32); for (let y = -hh; y <= hh; y++) g.px(fx + x, fy + y, Math.abs(x) < pool * 0.4 && y === 0 ? ALC.poisonL : ALC.poison2, 0.75 * fade); } // what stays: the puddle
+      if (wave > 0) { // the wave: a rolling rim of liquid (one column per pixel), its crest rises and falls in soft lumps
+        const seen = new Set();
+        for (let i = 0, n = 180; i < n; i++) {
+          const an = (i / n) * Math.PI * 2, lump = Math.sin(an * 5 + seed) * 0.5 + Math.sin(an * 3 - seed + t / 90) * 0.5, r2 = rr * (1 + lump * 0.05);
+          const x = Math.round(fx + Math.cos(an) * r2), y = Math.round(fy + Math.sin(an) * r2 * FLAT), key = x * 1000 + y;
+          if (seen.has(key)) continue; seen.add(key);
+          const h = Math.round((1.5 + lump * 1.5 + (Math.sin(an) > 0 ? 1 : 0)) * wave); // the near side stands higher
+          g.rect(x, y - h, 1, h + 1, ALC.poison, 0.85 * wave); g.px(x, y + 1, ALC.poison2, 0.8 * wave);
+          if (lump > 0.25) g.px(x, y - h, ALC.poisonL, wave);
+        }
+        for (let i = 0; i < 9; i++) { const an = rnd(seed + i * 13) * Math.PI * 2, hop = Math.sin(roll * Math.PI) * 5; g.px(fx + Math.cos(an) * rr * 1.08, fy + Math.sin(an) * rr * FLAT - 3 - hop * rnd(seed + i), ALC.poisonL, wave); } // spray off the crest
+      }
+      for (let i = 0; i < 8; i++) { const an = (i / 8) * Math.PI * 2 + rnd(seed + i * 9), d = R * (0.55 + 0.4 * rnd(seed + i * 4)), al = ph(ht, 180, 260) * fade; g.px(fx + Math.cos(an) * d, fy + Math.sin(an) * d * FLAT, ALC.poison2, 0.8 * al); g.px(fx + Math.cos(an) * d + 1, fy + Math.sin(an) * d * FLAT, ALC.poison, 0.6 * al); } // spatter left on the floor
+      for (const { o, j } of near) { // a gob flies to each enemy in reach, slaps on and drips down
+        const p = ph(ht, 0, 200), s = ph(ht, 200, 800);
+        if (p < 1) { const b = lob(land, { x: o.x, y: o.mid }, p, 9); g.rect(b.x - 1, b.y - 1, 3, 2, ALC.poison); g.px(b.x, b.y - 1, ALC.poisonL); }
+        else if (s < 1) for (let i = 0; i < 5; i++) { const an = -Math.PI / 2 + (i - 2) * 0.6, d = 5 * easeOut(ph(ht, 200, 340)); g.px(o.x + Math.cos(an) * d, o.mid + Math.sin(an) * d + s * s * 7, i % 2 ? ALC.poisonL : ALC.poison, 1 - s); if (i % 2) g.px(o.x + (i - 2) * 2, o.mid + s * 6 + rnd(j + i) * 2, ALC.poison2, 1 - s); }
+      }
+    }
+    shatterPx(g, land.x, land.y, ht, ALC.poison, big ? 1.5 : 1, seed + 5);
+    const green = [ALC.poison, Math.round(0.4 * (1 - ph(ht, 200, END)) * 20) / 20];
+    const tints = [['targets', 0, ht < 70 ? [C.white, 0.85] : green]];
+    for (const n of near) if (ht >= 200) tints.push(['enemies', n.j, green]);
+    return { draws: g.out, tints };
+  },
+
   // ---- Warden: iron chains, a hook, shackles; iron grey with a hot spark ----
   // CHARGE: a loop of chain whirls over his raised hook (like a lasso), iron specks are pulled in, he pulses grey.
   wardenCharge(q, c, t) {
@@ -848,7 +899,7 @@ export const LOOK_MS = {
   mageChargeFire: 800, mageChargeIce: 700, mageChargeElec: 700, mageChargeArcane: 600, fireballNew: 1900, frostNovaNew: 1700, chainNew: 1200, arcaneWardNew: 2100,
   bardCharge: 600, bardChargeSong: 600, discordNew: 2300, marchNew: 1700, balladNew: 2200, changeSongNew: 2200,
   samuraiCharge: 700, windCutterNew: 1500, counterStance: 4000, counterCut: 760,
-  alchCharge: 700, alchChargeBrew: 700, flaskThrow: 1900, flaskSplash: 1200,
+  alchCharge: 700, alchChargeBrew: 700, flaskThrow: 1900, flaskSplash: 1200, flaskSplashBold: 1500,
   wardenCharge: 600, wardenHook: 1100, wardenLockdown: 1600,
 };
 

@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Soldia: poison splash review</title>
-<meta name="claude:search" content="Review page for a pixel-art dungeon game: the Alchemist's poison flasks as they look today next to two new splash effects, a light ripple and a light haze. Watch each looping scene, pick A or B for his attack and for Flask Barrage, and leave a note.">
+<meta name="claude:search" content="Review page for a pixel-art dungeon game: the Alchemist's poison flasks as they look today next to four new splash effects, light and bold versions of a wave and a cloud. Watch each looping scene, pick A, B, C or D for his attack and for Flask Barrage, and leave a note.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -82,7 +82,7 @@ ul.ideas li b { color: var(--fg); font-weight: 600; }
   <header>
     <h1>Alchemist: poison splash</h1>
     <p class="lede">Pick a splash for his normal attack and one for Flask Barrage. The enemy on the far right stands out of reach, so a normal attack never touches it. Tap a scene to replay it. Nothing here is in the game yet.</p>
-    <p class="lede"><b>Round 2:</b> both effects are now smaller, fainter and shorter.</p>
+    <p class="lede"><b>A and B</b> are the light versions. <b>C and D</b> are the bolder ones from the first round.</p>
   </header>
   <div class="bar">
     <div class="seg" role="group" aria-label="Speed"><button id="sp1" aria-pressed="true">Normal</button><button id="sp4" aria-pressed="false">Slow x4</button></div>
@@ -94,7 +94,7 @@ ul.ideas li b { color: var(--fg); font-weight: 600; }
   <div class="grid" id="bar"></div>
   <section class="win">
     <h2>Anything else</h2>
-    <p>Bigger, smaller, slower, another green, a mix of A and B: write it here.</p>
+    <p>Bigger, smaller, slower, another green, a mix of two: write it here.</p>
     <label for="note-general">NOTE</label>
     <textarea id="note-general" placeholder="Other ideas or changes…"></textarea>
     <div class="saved" id="saved-general"></div>
@@ -142,7 +142,7 @@ for (const s of S.SCENES) {
     g.opts[s.opt] = b; g.cards[s.opt] = card;
   }
   el.append(card);
-  if (s.opt === 'B') {
+  if (s.opt === 'D') {
     const n = noteBox(doc, 'NOTE', 'e.g. A, but even fainter…'), box = document.createElement('div'); box.className = 'card'; box.style.alignSelf = 'start';
     box.append(n.lab, n.ta, n.saved); el.append(box); g.ta = n.ta; g.saved = n.saved;
   }

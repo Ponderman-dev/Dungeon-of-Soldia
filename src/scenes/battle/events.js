@@ -11,7 +11,7 @@ import * as bossFx from '../../systems/bossFx.js';
 import { ELEMENT_SLASH, MOMENT_MS } from '../../systems/hitFx.js';
 import { countEvents } from '../../systems/runStats.js';
 import { noteEvents } from '../../systems/glossary.js';
-import { SLOT_Y, FX, itemDefs, TUNE, DASH_BY_NAME, LOOK_BY_NAME, waveLook, charScale, DEPTH, SLOT_HUD } from './shared.js';
+import { SLOT_Y, T, FX, itemDefs, TUNE, DASH_BY_NAME, LOOK_BY_NAME, waveLook, charScale, DEPTH, SLOT_HUD } from './shared.js';
 
 // A boss that has its own animation clips: its wind-ups and flinch are animated, so it is not flashed for them.
 const ownMoves = (view) => !!(view.ch.def && view.ch.def.boss && view.ch.def.anims && view.ch.def.anims.hurt);
@@ -451,8 +451,9 @@ export const eventsMethods = {
         // on the SAME clock as the animation (this timer), so at 2X speed there is no dead wait after the body is gone.
         const enemy = e.unit.side === 'enemy';
         if (enemy) this.dyingEnemies = (this.dyingEnemies || 0) + 1;
+        // The floor waits at most combat.json transition.clearAfterDeathMs of it (user: the whole animation felt too late).
+        if (enemy) this.time.delayedCall(Math.min(380 + hold, T.clearAfterDeathMs ?? 380 + hold), () => { this.dyingEnemies -= 1; });
         this.time.delayedCall(380 + hold, () => {
-          if (enemy) this.dyingEnemies -= 1;
           if (v.ch.active) (this.impacts = this.impacts || []).push({ kind: 'puff', start: this.time.now, ms: TUNE.ms('hit', 'puff', MOMENT_MS.puff), x: v.ch.x / CHAR_SCALE, y: v.ch.y / CHAR_SCALE });
           this.removeView(e.unit.uid);
         });

@@ -323,6 +323,8 @@
   },
   "transition": {
     "clearPauseMs": 1200,
+    "_clearAfterDeathMs": "Floor cleared shows this long after the last enemy STARTS dying (never later than the end of its death animation). 0 = the moment the last hit lands; a normal death animation is about 570. User 2026-12-22: the full animation felt too late.",
+    "clearAfterDeathMs": 200,
     "clearBannerY": 422,
     "walkSpeedPxPerSec": 420,
     "lineGapPx": 80,

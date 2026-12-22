@@ -460,8 +460,8 @@ export default class BattleScene extends Phaser.Scene {
     // The last enemy is already beaten in the rules, but its last hit is still on its way on screen (a skill look, a
     // lobbed flask or bomb holds its hits back, events.js): the fight stands still and the floor is only 'cleared' once
     // that hit has landed and been shown (user: the floor ended before the final hit reached the enemy).
-    // It also waits until the last enemy's death has played (dyingEnemies, events.js: the flash and squash, a boss's
-    // long death clip): 'Floor cleared' comes as the body goes (user). The first try waited on the real-time clock,
+    // It also waits for the START of the last enemy's death (dyingEnemies, events.js: combat.json
+    // transition.clearAfterDeathMs of it), so 'Floor cleared' comes as it goes down, not before (user). The first try waited on the real-time clock,
     // which left a dead half second at 2X speed.
     const landing = this.state.allEnemiesDead() && !this.state.allHeroesDead();
     if (!landing) {

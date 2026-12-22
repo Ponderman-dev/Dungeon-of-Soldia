@@ -715,6 +715,7 @@ export const itemAttacksMethods = {
 
   tickTornados(dt, events) {
     for (const t of [...this.tornados]) {
+      if (!t.holder.alive) t.remaining = Math.min(t.remaining, -t.spec.tickMs); // its holder fell: the tornado dies out (it kept hitting for him)
       t.remaining -= dt;
       t.tick -= dt;
       while (t.tick <= 0 && t.remaining > -t.spec.tickMs) {

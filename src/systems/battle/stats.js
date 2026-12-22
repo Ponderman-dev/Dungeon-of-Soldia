@@ -44,7 +44,12 @@ export const statsMethods = {
       levelStats.attack = (levelStats.attack || 0) * (1 + ((this.rules.heroAttack && this.rules.heroAttack.percent) || 0) / 100); // combat.json heroAttack
       const { stats, damageBonus, specials, procs, minionSources } = computeHeroStats(hero, this.heroes, this.itemDefs, levelStats, this.rules.morale, this.statUpkeep(hero), this.squadItemMult());
       hero.minionSources = this.buildSources(hero, minionSources);
-      const hpDelta = stats.health - hero.maxHp;
+      // Max health from a temporary BUFF (Titan page: +20% for 3s) comes and goes by SHARE: 50/100 becomes 60/120 and
+      // goes back to 50/100. (It used to add the health and only cap it at the end: every cast was a free 20% heal.)
+      let buffHp = 0;
+      for (const st of hero.statuses || []) if (st.type === 'buff') for (const m of st.mods || []) if (m.stat === 'health') buffHp += m.percent !== undefined ? (levelStats.health * m.percent) / 100 : m.flat || 0;
+      const oldBuff = hero.buffHp || 0;
+      hero.buffHp = buffHp;
       hero.stats = stats;
       hero.damageBonus = damageBonus;
       hero.specials = specials;
@@ -54,8 +59,17 @@ export const statsMethods = {
       if (aura) specials.block = Math.min(this.rules.blockCapPercent || 60, (specials.block || 0) + aura);
       // The hero's own passive can have procs too (Knight's Taunt Wall); they roll like item procs.
       hero.procs = [...procs, ...(((hero.def.passive && hero.def.passive.procs) || []).map((p) => ({ ...p, itemId: `passive_${hero.def.id}` })))];
-      hero.maxHp = stats.health;
-      hero.hp = Math.max(1, hpDelta > 0 ? hero.hp + hpDelta : Math.min(hero.hp, hero.maxHp));
+      if (buffHp || oldBuff) {
+        const baseOld = Math.max(1, hero.maxHp - oldBuff), baseNew = Math.max(1, stats.health - buffHp);
+        let hp = oldBuff ? (hero.hp * baseOld) / hero.maxHp : hero.hp; // the old buff's share comes off
+        hp = baseNew > baseOld ? hp + (baseNew - baseOld) : Math.min(hp, baseNew); // other changes: as always
+        hero.maxHp = stats.health;
+        hero.hp = Math.max(1, Math.min(hero.maxHp, (hp * stats.health) / baseNew)); // the new buff's share goes on
+      } else {
+        const hpDelta = stats.health - hero.maxHp;
+        hero.maxHp = stats.health;
+        hero.hp = Math.max(1, hpDelta > 0 ? hero.hp + hpDelta : Math.min(hero.hp, hero.maxHp));
+      }
     }
     for (const e of this.enemies) if (e.alive) this.refreshEnemyStats(e);
     for (const m of this.minions) {
@@ -218,6 +232,14 @@ export const statsMethods = {
       h.statuses = [];
       h.dotClocks = {};
       h.casting = null;
+    }
+    // Greater minions walk on with the squad: their poison / stun / burn ends with the floor too (a Gargoyle used to
+    // start the next fight still poisoned and stunned).
+    for (const m of this.minions) {
+      if (!m.alive) continue;
+      m.statuses = [];
+      m.dotClocks = {};
+      m.pending = null;
     }
     this.refreshStats();
   },

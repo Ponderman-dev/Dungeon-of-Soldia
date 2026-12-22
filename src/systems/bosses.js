@@ -192,9 +192,9 @@ export const bossMethods = {
     if (victim.def.object || victim.def.boss || victim.def.raise) return;
     for (const a of this.enemies) {
       const r = a.def.raise;
-      if (!r || !a.alive || a.raised || a === victim) continue;
+      if (!r || !a.alive || a.usedRaise || a === victim) continue;
       if (this.hasPositions(a) && this.hasPositions(victim) && Math.hypot(a.x - victim.x, a.y - victim.y) > r.radius) continue;
-      a.raised = true;
+      a.usedRaise = true; // (its own flag: `raised` means 'a Death Coil already raised a skeleton from this body')
       const risen = this.spawnEnemyUnit(r.into, victim, events, 10);
       events.push({ type: 'raiseDead', unit: a, from: victim, risen });
       return;

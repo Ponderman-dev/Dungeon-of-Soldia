@@ -29,3 +29,8 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   every `blessing.everyMs` it gives random heroes `darkBlessing` (extra dark on hits). Art = the WRAITH KING (user pick):
   one 16x20 body part that only bobs (no frames).
 - **Skeleton Warrior / Knight (session 75):** `skeleton_warrior`, `skeleton_knight` in minions.json = the Necromage's own skeletons from level 5 / 10 (`family: 'skeleton'`, bigger stats and `holderLevelPercent` 8 / 10; the skeleton art with other colours, no new drawing yet). See heroes.md 'NECROMAGE LEGION v5'.
+
+- **Review fixes (2026-12-22):** greater minions lose their statuses when the floor is cleared (`clearStatuses()`, they
+  used to carry poison / stun into the next fight). A Death Coil skeleton of the hero's own kind gets the same
+  `spawner.upgrades` (Necromage: Warrior at 5, Knight at 10); it still sits outside his cap of 2 (an extra body).
+  The Bone Acolyte's 'I have raised' flag is `usedRaise` (`raised` = a Death Coil already raised from this body).

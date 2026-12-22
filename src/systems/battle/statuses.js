@@ -107,7 +107,11 @@ export const statusesMethods = {
     if (info.debuff && target.side === 'enemy' && source && source.side === 'hero') (target.debuffedBy = target.debuffedBy || new Set()).add(source.uid); // who has debuffed it (Dirty Fighting)
     if (target.streak && ['stun', 'freeze', 'fear'].includes(spec.status)) target.streak = { uid: null, count: 0 }; // Brawler's Streak combo is lost
     const scale = info.control ? target.def.statusDurationScale ?? 1 : 1;
-    if (scale < 1) this.jailerLost(source, target, spec, (spec.durationMs || 0) * (1 - scale), events); // Warden: the part a boss cuts off becomes damage
+    if (scale < 1) {
+      const was = target.alive;
+      this.jailerLost(source, target, spec, (spec.durationMs || 0) * (1 - scale), events); // Warden: the part a boss cuts off becomes damage
+      if (was && !target.alive) return; // his Punish hit killed it: no status on a dead enemy
+    }
     // A shield with no durationMs lasts until it is broken.
     // Catalyst (Alchemist): debuffs on ENEMIES last longer.
     const cat = target.side === 'enemy' && this.statusDefs[spec.status] && this.statusDefs[spec.status].debuff ? this.catalyst() : { dur: 1, dot: 1 };

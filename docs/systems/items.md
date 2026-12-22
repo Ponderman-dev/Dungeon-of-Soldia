@@ -75,3 +75,4 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   (shield at fight start). Spite Mail `spiteTaunt()` / `tickSpite()` (special `spiteTaunt` = ms between pulses,
   `spiteTauntMs`, `spiteTauntRadius`; ready at fight start, goes off when an enemy is in reach). Grimoire `regen`.
   Tests: `no-dead-items.test.mjs`.
+- **Excalibur (2026-12-22):** its tornado dies out when the holder falls (`tickTornados`; it kept hitting for him).

@@ -177,7 +177,9 @@ export const minionsMethods = {
     const n = onKill.count || 1;
     for (let i = 0; i < n; i++) {
       const at = onKill.atVictim && victim.x !== undefined ? { x: victim.x + (i - (n - 1) / 2) * 22, y: victim.y } : undefined;
-      this.spawnMinion(hero, { kind: 'weak', key: 'hero', at, spec: { minion: onKill.raise, cap: (hero.def.spawner && hero.def.spawner.cap) || 4 } }, events);
+      // A raised skeleton of the hero's own kind is upgraded like his own (Necromage: Warrior at 5, Knight at 10).
+      const own = hero.def.spawner && hero.def.spawner.minion === onKill.raise ? hero.def.spawner.upgrades : undefined;
+      this.spawnMinion(hero, { kind: 'weak', key: 'hero', at, spec: { minion: onKill.raise, upgrades: own, cap: (hero.def.spawner && hero.def.spawner.cap) || 4 } }, events);
     }
   },
 

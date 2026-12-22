@@ -55,16 +55,10 @@ const tintFor = (tints, list, j) => { for (const [l, i, v] of tints || []) if (l
 function label(ctx, text, x, y, color = '#ffffff') { ctx.font = '8px "Press Start 2P", monospace'; ctx.fillStyle = '#000'; ctx.fillText(text, x + 1, y + 1); ctx.fillStyle = color; ctx.fillText(text, x, y); }
 
 export const SCENES = [
-  { id: 'basic-now', group: 'basic', opt: 'TODAY', what: 'The flask pops in a small ring. You cannot see that it also hits the enemies next to it.' },
-  { id: 'basic-wave', group: 'basic', opt: 'A', name: 'Light ripple', what: 'One thin ripple runs to the edge of the splash, a small drop lands on each enemy it reaches, and a tiny puddle fades.' },
-  { id: 'basic-cloud', group: 'basic', opt: 'B', name: 'Haze (stronger now)', what: 'Soft green gas drifts to the edge of the splash, bubbles a little and fades. About halfway between the faint haze and D.' },
-  { id: 'basic-wave-bold', group: 'basic', opt: 'C', name: 'Splash wave (bold)', what: 'A thick wave of poison rolls to the edge of the splash, a blob slaps onto each enemy it reaches, and a puddle stays.' },
-  { id: 'basic-cloud-bold', group: 'basic', opt: 'D', name: 'Toxic cloud (bold)', what: 'A big green cloud swells to the edge of the splash, bubbles, then thins out.' },
-  { id: 'bar-now', group: 'bar', opt: 'TODAY', what: 'Five flasks, each leaves a small puddle under the enemy it hits.' },
-  { id: 'bar-wave', group: 'bar', opt: 'A', name: 'Light ripple', what: 'The same thin ripple, one for each of the five flasks.' },
-  { id: 'bar-cloud', group: 'bar', opt: 'B', name: 'Haze (stronger now)', what: 'The same haze, one for each of the five flasks.' },
-  { id: 'bar-wave-bold', group: 'bar', opt: 'C', name: 'Splash wave (bold)', what: 'The thick wave, one for each of the five flasks.' },
-  { id: 'bar-cloud-bold', group: 'bar', opt: 'D', name: 'Toxic cloud (bold)', what: 'Five big clouds that pile up over the group.' },
+  { id: 'basic-now', group: 'basic', opt: 'BEFORE', what: 'The flask pops in a small ring. You cannot see that it also hits the enemies next to it.' },
+  { id: 'basic-cloud', group: 'basic', opt: 'IN THE GAME', what: 'Soft green gas drifts to the edge of the splash, bubbles a little and fades.' },
+  { id: 'bar-now', group: 'bar', opt: 'BEFORE', what: 'Five flasks, each leaves a small puddle under the enemy it hits.' },
+  { id: 'bar-cloud', group: 'bar', opt: 'IN THE GAME', what: 'The same haze, one for each of the five flasks.' },
 ];
 export const sceneMs = (id) => (id.startsWith('basic') ? 2600 : 4000);
 
@@ -73,14 +67,14 @@ export function drawScene(ctx, id, t) {
   ctx.imageSmoothingEnabled = false;
   room(ctx);
   if (!cast) { const g = (x, y) => actor(enemies.risen_skeleton || enemies.skeletonArcher, x, y, true); cast = { al: actor(ALCH, 22, 88, false), foes: [g(74, 52), g(57, 46), g(90, 60), g(118, 32)] }; } // the last one stands out of reach
-  const { al, foes } = cast, bodies = foes.map((a) => body(a)), me = body(al), k = t % sceneMs(id), [group, look, bold] = id.split('-');
+  const { al, foes } = cast, bodies = foes.map((a) => body(a)), me = body(al), k = t % sceneMs(id), [group, look] = id.split('-');
   const basic = group === 'basic', draws = [], tint = foes.map(() => null), hitMs = basic ? LOB.flightMs : combat.skillFx.flask.hitMs;
   const throws = basic ? [0] : [0, 2, 1, 0, 3];
   throws.forEach((at, i) => {
     const age = k - 300 - i * BAR.intervalMs; if (age < 0) return;
     if (basic && look === 'now') { const q = age / (hitMs * 2); if (q < 1) draws.push(...shotFx('flask', q, { x: me.x, y: me.mid }, { x: bodies[at].x, y: bodies[at].mid }, t, 3, Number(LOB.color))); return; }
-    const name = look === 'now' ? 'flaskThrow' : bold ? 'flaskSplashBold' : 'flaskSplash', q = age / CAST_MS[name]; if (q >= 1) return;
-    const o = castFx(name, q, { caster: me, targets: [bodies[at]], squad: [], enemies: bodies, flask: BAR.pool[0], hitMs, seed: i + 3, style: look, big: !basic, radius: (basic ? LOB.splashRadius : BAR.splash.radius) / Z }, t);
+    const name = look === 'now' ? 'flaskThrow' : 'flaskSplash', q = age / CAST_MS[name]; if (q >= 1) return;
+    const o = castFx(name, q, { caster: me, targets: [bodies[at]], squad: [], enemies: bodies, flask: BAR.pool[0], hitMs, seed: i + 3, big: !basic, radius: (basic ? LOB.splashRadius : BAR.splash.radius) / Z }, t);
     draws.push(...o.draws);
     for (const [list, j, v] of o.tints) if (v && v[1] > 0) tint[list === 'targets' ? at : j] = v;
   });

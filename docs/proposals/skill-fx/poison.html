@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Soldia: poison splash review</title>
-<meta name="claude:search" content="Review page for a pixel-art dungeon game: the Alchemist's poison flasks as they look today next to four new splash effects, light and bold versions of a wave and a cloud. Watch each looping scene, pick A, B, C or D for his attack and for Flask Barrage, and leave a note.">
+<meta name="claude:search" content="Review page for a pixel-art dungeon game: the Alchemist's poison flasks before and after a new green gas splash. Watch each looping scene, and leave a note.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -81,8 +81,7 @@ ul.ideas li b { color: var(--fg); font-weight: 600; }
 <div class="wrap">
   <header>
     <h1>Alchemist: poison splash</h1>
-    <p class="lede">Pick a splash for his normal attack and one for Flask Barrage. The enemy on the far right stands out of reach, so a normal attack never touches it. Tap a scene to replay it. Nothing here is in the game yet.</p>
-    <p class="lede"><b>Your note:</b> B, but it was too faint. <b>Changed:</b> B has more, bigger and stronger puffs that stay a little longer. A is the light ripple. <b>C and D</b> are the bolder ones from the first round.</p>
+    <p class="lede">Your pick, B, is in the game for his normal attack and Flask Barrage. Here it is next to the old look. Tap a scene to replay it, and leave a note if something should change.</p>
   </header>
   <div class="bar">
     <div class="seg" role="group" aria-label="Speed"><button id="sp1" aria-pressed="true">Normal</button><button id="sp4" aria-pressed="false">Slow x4</button></div>
@@ -94,7 +93,7 @@ ul.ideas li b { color: var(--fg); font-weight: 600; }
   <div class="grid" id="bar"></div>
   <section class="win">
     <h2>Anything else</h2>
-    <p>Bigger, smaller, slower, another green, a mix of two: write it here.</p>
+    <p>Bigger, smaller, slower, another green: write it here.</p>
     <label for="note-general">NOTE</label>
     <textarea id="note-general" placeholder="Other ideas or changes…"></textarea>
     <div class="saved" id="saved-general"></div>
@@ -122,7 +121,7 @@ function noteBox(docId, labelText, hint) {
   return { lab, ta, saved };
 }
 for (const s of S.SCENES) {
-  const doc = s.group, title = (s.name ? s.opt + ': ' + s.name : 'Today');
+  const doc = s.group, title = (s.opt === 'BEFORE' ? 'Before' : 'In the game now');
   const card = document.createElement('div'); card.className = 'card';
   const h = document.createElement('h3'); h.textContent = title;
   const u = document.createElement('p'); u.className = 'users'; u.textContent = s.what;
@@ -142,8 +141,8 @@ for (const s of S.SCENES) {
     g.opts[s.opt] = b; g.cards[s.opt] = card;
   }
   el.append(card);
-  if (s.opt === 'D') {
-    const n = noteBox(doc, 'NOTE', 'e.g. A, but even fainter…'), box = document.createElement('div'); box.className = 'card'; box.style.alignSelf = 'start';
+  if (s.opt !== 'BEFORE') {
+    const n = noteBox(doc, 'NOTE', 'e.g. a bit slower, a darker green…'), box = document.createElement('div'); box.className = 'card'; box.style.alignSelf = 'start';
     box.append(n.lab, n.ta, n.saved); el.append(box); g.ta = n.ta; g.saved = n.saved;
   }
 }

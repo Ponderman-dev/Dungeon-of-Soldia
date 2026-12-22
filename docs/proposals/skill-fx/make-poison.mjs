@@ -1,5 +1,5 @@
 // Builds the POISON SPLASH REVIEW (Alchemist), published over the Skill Effects page (CLAUDE.md: no new pages).
-// Today vs options A / B for his basic attack and Flask Barrage; pick + note saved in the db, collection `poison`.
+// The old look vs the picked one (B, the gas) for his basic attack and Flask Barrage; notes saved in the db, collection `poison`.
 // Run: node docs/proposals/skill-fx/make-poison.mjs <out.html>
 import fs from 'node:fs';
 import { execSync } from 'node:child_process';

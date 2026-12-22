@@ -16,6 +16,7 @@ export function emptyProgress() {
     revealed: [], // heroes whose 'NEW HERO' reveal has played on the squad screen (unlockReveals)
     unlockAll: false, // the "unlock every hero" toggle
     lastSquad: null,
+    pendingRun: null, // a run still being played, as of its last cleared floor (checkpointRun / settlePendingRun)
     tutorial: { done: false, seen: [] }, // HOW TO PLAY tips (systems/tutorial.js): done = finished or skipped, seen = tip ids shown
     settings: { muted: false }, // player settings: sound on/off + the Settings screen's (systems/settings.js)
   };
@@ -47,6 +48,18 @@ const count = (v) => (Number.isFinite(v) && v > 0 ? Math.min(Math.floor(v), MAX_
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const strings = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === 'string'))] : []);
 const counts = (v) => Object.fromEntries(Object.entries(isObj(v) ? v : {}).map(([k, n]) => [k, count(n)]));
+
+// A saved run-in-progress (checkpointRun): the same shape recordRun takes, every field the right type, or null.
+function cleanRun(r) {
+  if (!isObj(r) || !(count(r.floor) >= 1)) return null;
+  return {
+    code: typeof r.code === 'string' && r.code.length <= 40 ? r.code : null,
+    floor: count(r.floor), kills: count(r.kills), ms: count(r.ms), items: count(r.items),
+    bosses: strings(r.bosses), heroes: strings(r.heroes).slice(0, 3),
+    heroStats: (Array.isArray(r.heroStats) ? r.heroStats : []).filter((h) => isObj(h) && typeof h.id === 'string').slice(0, 3)
+      .map((h) => ({ id: h.id, fellFloor: count(h.fellFloor), kills: count(h.kills), damage: count(h.damage), healing: count(h.healing) })),
+  };
+}
 
 export function cleanProgress(data) {
   const fresh = emptyProgress();
@@ -83,6 +96,7 @@ export function cleanProgress(data) {
     revealed: strings(data.revealed),
     unlockAll: data.unlockAll === true,
     lastSquad: squad.length ? squad.slice(0, 3) : null,
+    pendingRun: cleanRun(data.pendingRun),
     tutorial,
     settings,
   };
@@ -143,6 +157,34 @@ export function recordRun(progress, { code = null, floor, kills, ms = 0, bosses 
     s.heroRecords[h.id] = r;
   }
   return progress;
+}
+
+// A RUN THAT IS NOT FINISHED IS NOT LOST (review 2026-12-21: closing the app mid-run threw the whole run away).
+// checkpointRun: after every cleared floor the run so far is kept in the save (`pendingRun`, the same fields recordRun
+// takes). A run that ends normally is recorded by recordRun as before and the checkpoint is dropped (clearPendingRun).
+// settlePendingRun: a checkpoint still there when the game starts again (or a new run begins) is a run that was cut
+// off: it is recorded as it stood at its last cleared floor. Returns true when it recorded one.
+export function checkpointRun(progress, run) {
+  progress.pendingRun = cleanRun(run);
+  return progress;
+}
+export function clearPendingRun(progress) {
+  progress.pendingRun = null;
+  return progress;
+}
+export function settlePendingRun(progress) {
+  const run = progress.pendingRun;
+  if (!run) return false;
+  progress.pendingRun = null;
+  recordRun(progress, run);
+  return true;
+}
+// The same, straight on the stored save (the title page and a new run call this).
+export function settleSavedRun(storage = defaultStorage()) {
+  const progress = loadProgress(storage);
+  if (!settlePendingRun(progress)) return false;
+  saveProgress(progress, storage);
+  return true;
 }
 
 // The hero played in the most runs (null before the first run).

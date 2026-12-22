@@ -121,3 +121,17 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   `revealed` list; the test 'unlock every hero' toggle never plays it). The NEW tag on the tile is unchanged. While it shows it is `this.panel`
   (every button waits). TEST menu 'hero unlock' (DebugScene) plays it for a random hero on the squad screen, nothing saved. Tests: `progress.test.mjs`.
 - BEGIN DESCENT (session 67 fix): the walk clip starts when a hero really starts walking (`onStart`); before, it ran while they stood waiting for the gate and looked like a very fast idle.
+
+## A run that is not finished is not lost (2026-12-22, review fix)
+- After every cleared FIGHT floor `onWin()` stores the run so far in the save as `pendingRun` (`progress.js checkpointRun`,
+  the same fields `recordRun` takes; floor = the next floor, which the squad has reached).
+- A run that ends normally (defeat or GIVE UP) drops the checkpoint and records the real result as before (`onLoss`).
+- A checkpoint still in the save when the title page opens or a new run starts is a run that was cut off (game closed,
+  phone killed the app): `settleSavedRun()` records it once, as it stood at its last cleared floor (runs, best floor,
+  kills, floors, play time, hero records, recent runs; so unlocks count too).
+- NOT done for a cut-off run: achievements (they need the full run summary) and the game-over screen. There is still
+  no 'continue run'.
+- Special rooms do not checkpoint (only won fights), so a cut-off run can be one room floor behind.
+- The simulator / demo pages never checkpoint or settle; a TEST floor jump drops the checkpoint (same run).
+- `cleanProgress` repairs or drops a damaged `pendingRun`. Tests: `progress.test.mjs`.
+

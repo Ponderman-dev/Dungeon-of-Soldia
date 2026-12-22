@@ -25,6 +25,7 @@ import { enemiesForFloor, monsterHouse } from '../systems/dungeon.js';
 import { enemySpots } from '../systems/formation.js';
 import { pickSquad } from '../systems/party.js';
 import { newRunStats } from '../systems/runStats.js';
+import { loadProgress, saveProgress, clearPendingRun, settleSavedRun } from '../systems/progress.js';
 import { newSeenBuffer } from '../systems/glossary.js';
 import { DUNGEON_ID, ENEMY_Y, BAR_WIDTH, WALL_H, DOOR_X, T, M, itemDefs, skillDefs, BANNER_Y, charScale, DEPTH, SLOT_HUD, SKILL_BTN } from './battle/shared.js';
 import { roomMethods } from './roomMethods.js';
@@ -111,6 +112,10 @@ export default class BattleScene extends Phaser.Scene {
     }
     // TEST tools (testPanel.js): a floor jump restarts the scene; the squad keeps its levels, items and skill pages.
     const jump = this.registry.get('testJump');
+    // A run that was cut off (the game was closed mid-run) is recorded now, as it stood at its last cleared floor
+    // (progress.js). A TEST floor jump restarts this scene inside the same run: its checkpoint is just dropped.
+    if (jump) saveProgress(clearPendingRun(loadProgress()));
+    else if (!DEMO) settleSavedRun();
     this.registry.remove('testJump');
     this.testRoom = jump ? { floor: jump.floor, kind: jump.room } : null;
     if (jump) {

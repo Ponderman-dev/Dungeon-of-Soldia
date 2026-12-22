@@ -1,5 +1,6 @@
 // Phase F: saved progress and hero unlocks (src/systems/progress.js, src/data/unlocks.json).
 import fs from 'fs';
+import { checkpointRun, clearPendingRun, settlePendingRun, settleSavedRun, cleanProgress } from '../../src/systems/progress.js';
 import { emptyProgress, loadProgress, saveProgress, recordRun, requirementProgress, isUnlocked, unlockedIds, newHeroes, unlockReveals, describeRequirement, describeProgress, randomSquad, shortGoal, nextUnlock, SAVE_KEY } from '../../src/systems/progress.js';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
@@ -80,3 +81,23 @@ ok('with only 2 unlocked, random gives 2 (no crash)', randomSquad(['a', 'b']).le
   const p = emptyProgress(); recordRun(p, { code: 'SOL-AAAA-BBBB-CCCC', floor: 40, kills: 145, ms: 1000, heroes: ['knight', 'rogue', 'cleric'] });
   saveProgress(p, storage); const back = loadProgress(storage).stats.recentRuns;
   ok('recent runs survive save + load (cleaning)', back.length === 1 && back[0].code === 'SOL-AAAA-BBBB-CCCC' && back[0].floor === 40 && back[0].heroes.length === 3 && back[0].at > 1.7e12, JSON.stringify(back)); }
+
+// A run that is not finished is not lost (checkpointRun / settlePendingRun).
+{ const store = memory(); const p = emptyProgress();
+  checkpointRun(p, { code: 'ABC', floor: 7, kills: 30, ms: 60000, bosses: [], items: 4, heroes: ['knight', 'rogue', 'archer'], heroStats: [{ id: 'knight', fellFloor: 7, kills: 12, damage: 900, healing: 0 }] });
+  ok('a checkpoint alone records nothing yet', p.stats.runs === 0 && p.stats.bestFloor === 0 && p.pendingRun.floor === 7);
+  checkpointRun(p, { code: 'ABC', floor: 9, kills: 41, ms: 90000, heroes: ['knight', 'rogue', 'archer'], heroStats: [] });
+  saveProgress(p, store);
+  const back = loadProgress(store);
+  ok('the checkpoint survives save + load (the newest one only)', back.pendingRun && back.pendingRun.floor === 9 && back.pendingRun.kills === 41);
+  ok('the game starts again: the cut-off run is recorded once', settleSavedRun(store) === true && settleSavedRun(store) === false);
+  const after = loadProgress(store);
+  ok('...as it stood at its last cleared floor', after.stats.runs === 1 && after.stats.bestFloor === 9 && after.stats.totalKills === 41 && after.stats.totalFloors === 8 && after.pendingRun === null);
+  ok('...and it is in the recent runs with its code', after.stats.recentRuns.length === 1 && after.stats.recentRuns[0].code === 'ABC'); }
+{ const p = emptyProgress(); checkpointRun(p, { floor: 5, kills: 10, heroes: ['knight'] });
+  clearPendingRun(p); recordRun(p, { floor: 6, kills: 14 });
+  ok('a run that ends normally is recorded once (its checkpoint is dropped)', p.stats.runs === 1 && p.stats.bestFloor === 6 && settlePendingRun(p) === false && p.stats.runs === 1); }
+{ const bad = cleanProgress({ pendingRun: { floor: 'x', kills: -5 } }), odd = cleanProgress({ pendingRun: { floor: 12, kills: NaN, heroes: [1, 'rogue'], heroStats: 'no', bosses: null } });
+  ok('a damaged checkpoint is dropped or repaired', bad.pendingRun === null && odd.pendingRun.floor === 12 && odd.pendingRun.kills === 0 && odd.pendingRun.heroes.join() === 'rogue' && odd.pendingRun.heroStats.length === 0);
+  ok('...and settling a repaired one cannot break the stats', settlePendingRun(odd) && Number.isFinite(odd.stats.totalKills) && odd.stats.bestFloor === 12); }
+

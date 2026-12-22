@@ -13,7 +13,7 @@ import { pickSpeech, clearSpeech } from '../../systems/dialogue.js';
 import { rollChoices } from '../../systems/rewards.js';
 import bookData from '../../data/skillBooks.json';
 import { maybeAddBook, bossNumber } from '../../systems/books.js';
-import { loadProgress, saveProgress, recordRun, unlockedIds } from '../../systems/progress.js';
+import { loadProgress, saveProgress, recordRun, unlockedIds, checkpointRun, clearPendingRun } from '../../systems/progress.js';
 import { endTutorialRun } from '../../systems/tutorial.js';
 import { newRunStats, finishRun } from '../../systems/runStats.js';
 import profileData from '../../data/profile.json';
@@ -38,6 +38,12 @@ export const resultsMethods = {
 
     this.state.clearStatuses();
     const saved = loadProgress(); // the Glossary keeps what this floor showed, even if the run is left half-way
+    // ...and the RUN SO FAR is kept too (progress.js checkpointRun): if the game is closed before the run ends, it is
+    // recorded as having reached the next floor (best floor, kills, play time, hero records). Not on the simulator page.
+    if (!SIM) {
+      const soFar = finishRun(this.runStats || newRunStats(this.state.heroes), this.state.heroes, { floor: this.floor + 1, kills: this.state.kills || 0, ms: Date.now() - this.runStartedAt, bestBefore: saved.stats.bestFloor, bossFloors: [] });
+      checkpointRun(saved, { code: soFar.code, floor: this.floor + 1, kills: soFar.kills, ms: soFar.ms, bosses: soFar.bosses.map((b) => b.id), items: soFar.itemCount, heroes: soFar.heroes.map((h) => h.id), heroStats: soFar.heroes });
+    }
     saveProgress(mergeSeen(saved, this.seenBuf, { enemies: this.state.enemies, heroes: this.state.heroes }));
     for (const h of this.state.heroes) {
       const v = this.views.get(h.uid);
@@ -211,7 +217,7 @@ export const resultsMethods = {
     this.banner.setText('');
     if (SIM) return void this.time.delayedCall(defeatData.simRestartMs, () => { nextSimSquad(); this.scene.restart(); }); // the simulator page: it just starts over
     // Save the run (floor reached, enemies defeated) and see which heroes it unlocked.
-    const progress = loadProgress();
+    const progress = clearPendingRun(loadProgress()); // the run ends here: its checkpoint is replaced by the real result
     const bestBefore = progress.stats.bestFloor;
     const before = unlockedIds(allHeroDefs, progress, unlocks);
     const summary = finishRun(this.runStats || newRunStats(this.state.heroes), this.state.heroes, {

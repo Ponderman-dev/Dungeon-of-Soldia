@@ -956,7 +956,7 @@
       ],
       "splash": {
         "radius": 70,
-        "multiplier": 0.5
+        "multiplier": 0.65
       }
     },
     "description": "Throws 5 flasks at random enemies. Each hits for 150% damage, splashes and POISONS enemies where it lands."

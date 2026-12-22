@@ -189,10 +189,6 @@ export default class RewardScene extends Phaser.Scene {
     return t;
   }
 
-  rarityColor(item) {
-    return Number(rarities[item.rarity].color);
-  }
-
   // The small "Per stack: ..." line under an item's text (items.json `perStack`: what one more copy adds).
   perStackStyle() {
     return { fontFamily: FONT, fontSize: '8px', color: UI.gold, lineSpacing: DESC_LINE_GAP, wordWrap: { width: CARD_W - TEXT_X - 16, useAdvancedWrap: true } };

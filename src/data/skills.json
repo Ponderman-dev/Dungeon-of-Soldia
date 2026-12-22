@@ -1011,22 +1011,6 @@
     },
     "description": "Throws 4 random flasks at allies: heal (30%), speed or SHIELD. Heals go to the most hurt."
   },
-  "knight_bash": {
-    "name": "Shield Bash",
-    "short": "SB",
-    "kind": "attack",
-    "target": "enemy",
-    "cooldownMs": 9000,
-    "castMs": 500,
-    "damageMultiplier": 1.4,
-    "apply": [
-      {
-        "status": "stun",
-        "durationMs": 1500
-      }
-    ],
-    "description": "Bashes one enemy: 140% damage and a 1.5s stun. Stuns stop enemy wind-ups (great against bosses)."
-  },
   "defense_bash": {
     "name": "Defense Bash",
     "short": "DB",
@@ -1077,28 +1061,6 @@
       }
     ],
     "description": "TAUNT every enemy around him for 4.5s. +30 defense."
-  },
-  "blood_pact": {
-    "name": "Blood Pact",
-    "short": "BP",
-    "kind": "support",
-    "target": "squad",
-    "cooldownMs": 14000,
-    "castMs": 500,
-    "selfCostPercent": 15,
-    "apply": [
-      {
-        "status": "buff",
-        "durationMs": 6000,
-        "mods": [
-          {
-            "special": "lifesteal",
-            "percent": 12
-          }
-        ]
-      }
-    ],
-    "description": "Pays 15% of his own health: the whole squad gets 12% lifesteal for 6s."
   },
   "brawl_leap": {
     "name": "Savage Leap",
@@ -1187,26 +1149,6 @@
     ],
     "waveOnHit": true,
     "description": "5 quick hits of 50% on one enemy. Each hit causes BLEED and rolls ON-HIT items."
-  },
-  "headshot": {
-    "name": "Headshot",
-    "short": "HS",
-    "kind": "attack",
-    "target": "enemy",
-    "cooldownMs": 10000,
-    "castMs": 700,
-    "damageMultiplier": 3,
-    "damageType": "ranged",
-    "ignoresArmor": true,
-    "bonusVs": [
-      {
-        "status": "mark",
-        "multiplier": 2
-      }
-    ],
-    "triggersOnHit": true,
-    "projectile": "knife",
-    "description": "One aimed shot: 300% damage that ignores defense, DOUBLE on a Marked enemy. Counts as an attack for on-hit items."
   },
   "arrow_rain": {
     "name": "Arrow Rain",

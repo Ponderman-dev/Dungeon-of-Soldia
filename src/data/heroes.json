@@ -212,7 +212,8 @@
       }
     },
     "provides": [
-      "taunt"
+      "taunt",
+      "cc"
     ],
     "anims": {
       "idle": {
@@ -8865,9 +8866,7 @@
         }
       }
     },
-    "provides": [
-      "bleed"
-    ],
+    "provides": [],
     "anims": {
       "idle": {
         "length": 2100,
@@ -10731,7 +10730,6 @@
       "burn",
       "freeze",
       "cc",
-      "beat",
       "shield"
     ],
     "anims": {
@@ -14601,8 +14599,7 @@
     },
     "provides": [
       "shield",
-      "minion",
-      "poison"
+      "minion"
     ],
     "anims": {
       "idle": {
@@ -16500,7 +16497,8 @@
       }
     },
     "provides": [
-      "control"
+      "cc",
+      "freeze"
     ],
     "anims": {
       "idle": {
@@ -18507,13 +18505,8 @@
       }
     },
     "provides": [
-      "fire",
-      "ice",
       "dark",
-      "burn",
       "poison",
-      "freeze",
-      "cc",
       "heal",
       "shield"
     ],

@@ -19,3 +19,10 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   'Which skill?': each hero's row and skill boxes use the hero's own colour (heroes.json `color`, `uiKit.tintFrame`),
   text 12px inside the box frame; a skill that cannot take the page stays a dim grey box.
 - Card text spacing (session 67, user: the texts looked too close): `DESC_LINE_GAP` 7 between lines of small text (was 4), `BLOCK_GAP` 12 between name / description / Per stack (was 10 / 8), RewardScene.js; cards grow with it.
+
+- **Hero `provides` tags brought up to date (2026-12-22, review):** they decide which `needs` items drop at full weight
+  (`rewards.js squadSources`). They still described old kits. Now: Knight taunt + cc (Defense Bash stuns); Samurai none
+  (no bleed any more); Mage without the unused `beat`; Necromage shield + minion (no poison); Warden cc + freeze (Chain
+  Hook stun, Lockdown chill; `control` was a tag no item asks for); Alchemist dark + poison + heal + shield (no fire /
+  ice / burn / freeze / cc). When a hero's kit changes, update its `provides` too.
+

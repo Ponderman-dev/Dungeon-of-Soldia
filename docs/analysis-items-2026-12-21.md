@@ -2,6 +2,12 @@
 
 Second part of `docs/analysis-2026-12-21.md`. **Nothing in the game was changed.** You choose what gets done.
 
+> **Update 2026-12-22:** done since this report: Frozen Demon Head toned down (2.1), the wrong texts (2.4), the hero
+> drop tags (2.6), and these safe deletes (3.2): `rarityColor()`, the 4 unused `combat.json` values, the 3 unused skills.
+> Looked at again and LEFT IN: `nowPlaying()` (a helper for browser checks), the 'intercept' passive (tied into the
+> hit code, belongs with the old-passives clean-up), the 4 orphan icons and the helper scripts (some are still named in
+> docs; no gain for the game).
+
 ## Short answers
 
 - **Does a run reach the 8th boss (floor 160)?** Yes, but rarely. 360 smart-player runs (3 per squad, every squad):

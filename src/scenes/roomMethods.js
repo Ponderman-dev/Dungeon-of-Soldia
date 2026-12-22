@@ -377,6 +377,7 @@ export const roomMethods = {
 
   // Through the door to the next floor (after a won fight or a finished room).
   goToNextFloor() {
+    if (this.mode === 'lost') return; // GIVE UP during the reward / room hand-over: nobody walks on behind the defeat screen
     this.showSlots(false);
     if (this.dungeon.bosses && this.dungeon.bosses[this.floor + 1]) music.play('bossWait'); // the song fades out as the squad walks into the door to a boss (user, session 59)
     this.heroesWalkToDoor(() => {

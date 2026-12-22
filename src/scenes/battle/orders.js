@@ -119,7 +119,7 @@ export const ordersMethods = {
       g.lineStyle(2, 0xffa040, 0.6).strokeEllipse(hf.x, hf.y, 34, 9);
     }
     // Move orders: a small white ring on the floor where each walking hero is going, and a short ripple where you tapped.
-    for (const h of this.state.heroes) if (h.alive && h.walkTo) g.lineStyle(2, 0xffffff, 0.75).strokeEllipse(h.walkTo.x, h.walkTo.y + 4, 30, 9);
+    if (this.mode === 'fighting') for (const h of this.state.heroes) if (h.alive && h.walkTo) g.lineStyle(2, 0xffffff, 0.75).strokeEllipse(h.walkTo.x, h.walkTo.y + 4, 30, 9);
     const mt = this.moveTap, mq = mt ? (this.time.now - mt.at) / 300 : 1;
     if (mq < 1) g.lineStyle(2, 0xffffff, 0.8 * (1 - mq)).strokeEllipse(mt.x, mt.y + 4, 20 + 30 * mq, 6 + 9 * mq);
     const d = this.orderDrag;

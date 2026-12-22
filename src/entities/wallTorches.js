@@ -17,6 +17,8 @@ export function drawWallTorches(scene, wallH, add, P = FLOOR_PIXEL) { // P = a c
     img(L.holder, 'torch-holder', x, y);
     const flame = img(L.flames[0], 'torch-flame-0', x, y);
     let f = Math.floor(Math.random() * flameKeys.length);
-    scene.time.addEvent({ delay: T.frameMs, loop: true, callback: () => { if (!flame.active) return; f = (f + 1 + Math.floor(Math.random() * 2)) % flameKeys.length; flame.setTexture(flameKeys[f]); } });
+    // The timer ends with its flame (it used to tick on for the whole run: two more every floor).
+    const tick = scene.time.addEvent({ delay: T.frameMs, loop: true, callback: () => { if (!flame.active) return; f = (f + 1 + Math.floor(Math.random() * 2)) % flameKeys.length; flame.setTexture(flameKeys[f]); } });
+    flame.once('destroy', () => tick.remove());
   }
 }

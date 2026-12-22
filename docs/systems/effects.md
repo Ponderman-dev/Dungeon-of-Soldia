@@ -75,3 +75,16 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   in `state.coldPatches` (fades in 250ms / out 300ms; `drawItemZones()` also runs when the fight is over, so a pool fades when the floor is won instead of staying painted). Event `blackHoleBurst` = flash + double shock ring + shards + shake.
   itemFx.json `frostfire_core` effect `frostfireBurst` = sparks spiral in, then a half fire / half ice pop. Status look
   `darkBlessing` (statusFx.js): a purple ring at the feet when it lands, rising lilac motes, purple tint. Turncoat: none.
+
+## Review fixes (2026-12-22, from docs/analysis-2026-12-21.md)
+- **Drawing layers made on first use** (`if (!this.xG) this.xG = this.add.graphics()`): a NEW layer's name must be added to
+  the reset list at the top of `BattleScene.create()`, or a second run in one sitting draws on the dead layer. `bossG`
+  (boss bar), `eliteTopG` and `thunderG` were missing (no boss bar on run 2).
+- **Effects owned by the rules' per-floor lists** must also be drawn while NOT fighting, or they stay painted after the
+  win: `drawItemZones()` and now `drawBonfires()` run in the not-fighting part of `BattleScene.update()`.
+- **A won floor waits for its last hit** (user): while every enemy is dead in the rules but a held hit is still on its
+  way (`heldEvents`, counted in `events.js showEvents`) or the last death is still playing (`dyingUntil`), the rules
+  stand still and `onWin()` waits. The loss is checked first (last hero + last enemy together = defeat).
+- GIVE UP just after a win: the delayed reward (`results.js onWin`) and `goToNextFloor()` stop when the mode is `lost`.
+- The white move ring (`orders.js drawOrders`) is only drawn while fighting. Wall-torch flame timers end with their flame.
+

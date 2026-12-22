@@ -60,7 +60,11 @@ export default class BattleScene extends Phaser.Scene {
     this.rolledRoom = null; // roomMethods.roomKindFor: the random room roll kept per floor (new run = forget it)
     // Drawing layers made on first use: a new run (scene started again) must make new ones, the old ones were destroyed
     // with the last run (bug: on a second run status effects, hits, elites, bombs... were drawn on dead layers).
-    for (const k of ['arrowG', 'bombG', 'bombTopG', 'castBars', 'crownG', 'eliteG', 'heroHud', 'hitG', 'orderG', 'statusG', 'tauntLines']) this[k] = null;
+    // (bossG = the boss bar, eliteTopG = elite sparkles, thunderG = Thunderstruck circles: they were missing here, so a
+    // second run in one sitting had no boss bar.)
+    for (const k of ['arrowG', 'bombG', 'bombTopG', 'bossG', 'castBars', 'crownG', 'eliteG', 'eliteTopG', 'heroHud', 'hitG', 'orderG', 'statusG', 'tauntLines', 'thunderG']) this[k] = null;
+    this.heldEvents = 0; // skill hits still on their way to the screen (events.js showEvents)
+    this.hitStop = 0; // a hit-stop left over from the last run must not freeze this one's first fight
     this.orderDrag = null;
     this.dyingUntil = 0; // a long death clip still playing (events.js death)
     this.orderInput = false; // the scene's input listeners are gone too
@@ -432,6 +436,7 @@ export default class BattleScene extends Phaser.Scene {
     this.drawAim(); // tap-to-aim: rings + glowing button (ends itself when the skill can't go off)
     if (this.mode !== 'fighting') {
       this.drawItemZones(); // keep drawing so a Grave Frost pool fades out when the floor is won (it stayed painted over the walk to the next floor)
+      this.drawBonfires(); // ...and a Soothing Bonfire goes out with the floor (it stayed lit into the next floor)
       this.drawStatusFx();
       return;
     }
@@ -446,9 +451,16 @@ export default class BattleScene extends Phaser.Scene {
       return;
     }
     // Cap the step so switching browser tabs doesn't cause a huge jump.
-    const events = this.state.update(Math.min(delta, 100) * this.speed);
-    this.showEvents(events);
-    this.tutorialTick(); // the 'skill ready' tip (first run)
+    // The last enemy is already beaten in the rules, but its last hit is still on its way on screen (a skill look, a
+    // lobbed flask or bomb holds its hits back, events.js): the fight stands still and the floor is only 'cleared' once
+    // that hit has landed and been shown (user: the floor ended before the final hit reached the enemy).
+    // It also waits for the last enemy's death to play (dyingUntil: the flash, the squash, a boss's long death clip).
+    const landing = this.state.allEnemiesDead() && !this.state.allHeroesDead();
+    if (!landing) {
+      const events = this.state.update(Math.min(delta, 100) * this.speed);
+      this.showEvents(events);
+      this.tutorialTick(); // the 'skill ready' tip (first run)
+    }
     this.followPositions();
     this.drawTornados();
     this.drawBonfires();
@@ -467,8 +479,10 @@ export default class BattleScene extends Phaser.Scene {
       this.focusMarker.setVisible(false);
     }
 
-    if (this.state.allEnemiesDead()) this.onWin();
-    else if (this.state.allHeroesDead()) this.onLoss();
+    // The loss is checked FIRST: when the last hero and the last enemy fall in the same moment the run is over
+    // (it used to count as a win, and the empty squad 'walked' on to the next floor before the defeat screen).
+    if (this.state.allHeroesDead()) this.onLoss();
+    else if (this.state.allEnemiesDead() && !(this.heldEvents > 0) && this.time.now >= (this.dyingUntil || 0)) this.onWin();
   }
 
   removeView(uid) {

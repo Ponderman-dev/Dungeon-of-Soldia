@@ -72,6 +72,7 @@ export const resultsMethods = {
     const dying = Math.max(0, (this.dyingUntil || 0) - this.time.now); // a boss's long death plays out first
     this.dyingUntil = 0;
     this.time.delayedCall(Math.max(T.clearPauseMs, dying + 300), () => {
+      if (this.mode !== 'won') return; // GIVE UP (pause) just after the win: the run has ended, no reward sheet over the defeat screen
       this.banner.setText('').setY(BANNER_Y);
       // The simulator page: no reward, on to the same floor again; after a few floors (or a fallen hero) the next squad.
       if (SIM) return simWon(this.state.heroes.every((h) => h.alive)) ? this.goToNextFloor() : this.scene.restart();

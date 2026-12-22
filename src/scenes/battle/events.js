@@ -36,7 +36,8 @@ export const eventsMethods = {
       const opened = this.holdFor(e);
       if (opened !== undefined) { hold = opened; this.showEvent(e); continue; }
       const late = hold && this.heldMs(hold, e);
-      if (late) this.time.delayedCall(late, () => this.showEvent(e, true));
+      // (heldEvents: how many held events are still waiting; a won floor waits for them, BattleScene.update)
+      if (late) { this.heldEvents = (this.heldEvents || 0) + 1; this.time.delayedCall(late, () => { this.heldEvents -= 1; this.showEvent(e, true); }); }
       else this.showEvent(e);
     }
   },

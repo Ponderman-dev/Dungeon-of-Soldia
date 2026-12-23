@@ -752,3 +752,16 @@ export function sceneFadeIn(scene, kind = 'normal') {
   scene.input.enabled = true;
   scene.cameras.main.fadeIn(fadePlan(kind).inMs, 0, 0, 0);
 }
+
+// A red pixel X over an item icon that does nothing right now (Sharpest Blade turns element items off).
+export function drawOffCross(g, x, y, size) {
+  const n = Math.max(4, Math.round(size / 3)), p = Math.max(2, Math.round(size / 11)), o = 2;
+  for (const [grow, colour] of [[1, 0x000000], [0, hexNum(UI.red)]]) {
+    g.fillStyle(colour, 1);
+    for (let i = 0; i < n; i++) {
+      const d = Math.round((i * (size - p - 4)) / (n - 1));
+      for (const px of [d, size - p - 4 - d]) g.fillRect(Math.round(x + o + px) - grow, Math.round(y + o + d) - grow, p + grow * 2, p + grow * 2);
+    }
+  }
+  return g;
+}

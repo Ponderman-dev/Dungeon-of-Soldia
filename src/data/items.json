@@ -927,6 +927,7 @@
     ]
   },
   "shatter_hammer": {
+    "elemental": true,
     "name": "Shatter Hammer",
     "rarity": "epic",
     "type": "special",
@@ -2380,6 +2381,7 @@
     "perStack": "+12% shield"
   },
   "frost_mantle": {
+    "elemental": true,
     "name": "Frost Mantle",
     "rarity": "rare",
     "type": "special",
@@ -2488,12 +2490,27 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "12% on kill: the enemy rises as a shadow that fights for you for 15s (max 3). Not bosses.",
+    "description": "5% on attack: GRAVE MARK an enemy for 10s. If it dies marked, whoever kills it, it rises as a shadow that fights for you for 15s (max 3). Not bosses.",
     "effects": [
       {
+        "proc": "onAttack",
+        "chance": 5,
+        "label": "Grave Mark!",
+        "targets": "target",
+        "notBoss": true,
+        "apply": [
+          {
+            "status": "graveMark",
+            "durationMs": 10000
+          }
+        ],
+        "unique": true,
+        "chancePerExtra": 2.5
+      },
+      {
         "special": "graveSpade",
-        "percent": 12,
-        "perExtra": 6,
+        "unique": true,
+        "percent": 1,
         "spec": {
           "healthPercent": 40,
           "attackPercent": 300,
@@ -2506,7 +2523,7 @@
     "provides": [
       "minion"
     ],
-    "perStack": "+6% chance"
+    "perStack": "+2.5% chance"
   },
   "ice_curse": {
     "name": "Ice Curse",
@@ -2749,7 +2766,14 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "No element only: +40% damage. Every 5th attack is a Heart Strike: 500% + 15% max health, STUN 2.5s, -50% armor. Kills ready the next.",
+    "description": "Every attack: +40% damage. Every 5th attack is a Heart Strike: 500% + 15% max health, STUN 2.5s, -50% armor. Kills ready the next.",
+    "warning": "WARNING: this hero loses all elements. Element attacks and spells hit as plain damage. Fire, ice, electric and dark items on this hero STOP WORKING.",
+    "blocks": [
+      "fire",
+      "ice",
+      "electric",
+      "dark"
+    ],
     "effects": [
       {
         "special": "heartStrike",
@@ -2794,7 +2818,7 @@
     "provides": [
       "cc"
     ],
-    "perStack": "+20% pure damage, +50% and +5% max health on Heart Strikes"
+    "perStack": "+20% damage, +50% and +5% max health on Heart Strikes"
   },
   "euclid_of_elements": {
     "name": "Euclid of Elements",

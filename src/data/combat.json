@@ -351,6 +351,7 @@
       "waitMs": 2000
     }
   },
+  "enemyAttackMultiplier": 0.93,
   "enemyAttackSpeedMultiplier": 0.65,
   "morale": {
     "incomplete": {

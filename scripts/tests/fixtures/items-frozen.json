@@ -935,7 +935,8 @@
     "perStack": "+85% / +14%",
     "provides": [
       "freeze"
-    ]
+    ],
+    "elemental": true
   },
   "blood_chalice": {
     "name": "Blood Chalice",
@@ -2376,7 +2377,8 @@
     "provides": [
       "cc"
     ],
-    "perStack": "+5% chance"
+    "perStack": "+5% chance",
+    "elemental": true
   },
   "reapers_bell": {
     "name": "Reaper's Bell",
@@ -2601,7 +2603,14 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "Pure steel: if this hero has no element, attacks deal +40% and every 5th is a HEART STRIKE: 500% + 15% of the enemy's max health (bosses 4%), stun 2.5s and -50% armor 5s. A kill makes the next one a Heart Strike too.",
+    "description": "Every attack: +40% damage. Every 5th attack is a Heart Strike: 500% + 15% max health, STUN 2.5s, -50% armor. Kills ready the next.",
+    "warning": "WARNING: this hero loses all elements. Element attacks and spells hit as plain damage. Fire, ice, electric and dark items on this hero STOP WORKING.",
+    "blocks": [
+      "fire",
+      "ice",
+      "electric",
+      "dark"
+    ],
     "effects": [
       {
         "special": "heartStrike",
@@ -2624,8 +2633,8 @@
       },
       {
         "special": "heartStrikeBossMaxHp",
-        "percent": 4,
-        "perExtra": 1
+        "percent": 2,
+        "perExtra": 0.5
       },
       {
         "special": "heartStrikeBreak",
@@ -2646,7 +2655,7 @@
     "provides": [
       "cc"
     ],
-    "perStack": "+20% pure damage, +50% and +5% max health on Heart Strikes"
+    "perStack": "+20% damage, +50% and +5% max health on Heart Strikes"
   },
   "euclid_of_elements": {
     "name": "Euclid of Elements",
@@ -3048,5 +3057,45 @@
       }
     ],
     "perStack": "+25% damage, +25% defense"
+  },
+  "gravediggers_spade": {
+    "name": "Gravedigger's Spade",
+    "rarity": "legendary",
+    "type": "special",
+    "scope": "self",
+    "description": "5% on attack: GRAVE MARK an enemy for 10s. If it dies marked, whoever kills it, it rises as a shadow that fights for you for 15s (max 3). Not bosses.",
+    "effects": [
+      {
+        "proc": "onAttack",
+        "chance": 5,
+        "label": "Grave Mark!",
+        "targets": "target",
+        "notBoss": true,
+        "apply": [
+          {
+            "status": "graveMark",
+            "durationMs": 10000
+          }
+        ],
+        "unique": true,
+        "chancePerExtra": 2.5
+      },
+      {
+        "special": "graveSpade",
+        "unique": true,
+        "percent": 1,
+        "spec": {
+          "healthPercent": 40,
+          "attackPercent": 300,
+          "durationMs": 15000,
+          "max": 3
+        }
+      }
+    ],
+    "dropWeight": 80,
+    "provides": [
+      "minion"
+    ],
+    "perStack": "+2.5% chance"
   }
 }

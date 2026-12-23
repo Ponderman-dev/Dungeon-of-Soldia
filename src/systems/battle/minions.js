@@ -240,15 +240,26 @@ export const minionsMethods = {
     return m;
   },
 
-  // Gravedigger's Spade (user's design, session 69; like Risk of Rain 2's Happiest Mask): when its holder kills an
-  // enemy (not a boss, not an object), `graveSpade`% (12, +6 per extra copy) it rises again as a SHADOW on the hero
+  // Gravedigger's Spade (user, 2026-12-23): its holder's attacks rarely put a GRAVE MARK on an enemy (items.json proc,
+  // never on a boss). Whoever kills it (another hero, a minion, poison), a marked enemy rises for the hero who marked it.
+  // One shadow per death; a holder who has fallen raises nothing.
+  graveRise(victim, lastStatuses, events) {
+    for (const st of lastStatuses) {
+      const holder = st.type === 'graveMark' && this.heroes.find((h) => h.uid === st.sourceUid && h.alive && h.specials.graveSpade);
+      if (holder) return this.raiseGhost(holder, victim, events);
+    }
+    return null;
+  },
+
+  // The shadow (user's design, session 69; like Risk of Rain 2's Happiest Mask): the enemy (not a boss, not an object)
+  // rises again on the hero
   // side: the same body (the scene draws it as a dark silhouette, `unit.ghost`), none of its tricks (no traits, no
   // elite powers), `healthPercent` of its max health and `attackPercent` of its attack (enemy numbers are tuned against
   // heroes: lots of health, little attack). It lasts `durationMs`; at most `max` per holder (the oldest fades). A
   // shadow costs no upkeep, is not counted for the other minion caps, and its kills are not the holder's kills.
   raiseGhost(holder, victim, events) {
     const sp = holder.specials, G = sp.graveSpadeSpec || {};
-    if (!sp.graveSpade || victim.def.boss || victim.def.object || victim.minion || this.rng() * 100 >= sp.graveSpade) return null;
+    if (!sp.graveSpade || victim.def.boss || victim.def.object || victim.minion) return null;
     const d = victim.def, look = {};
     for (const k of ['damageType', 'hitLook', 'flying', 'hover', 'height', 'parts', 'anims', 'bodyWidth', 'artScale', 'drawScale']) if (d[k] !== undefined) look[k] = d[k];
     const stats = { health: Math.max(1, Math.round((victim.maxHp * (G.healthPercent ?? 40)) / 100)), attack: Math.max(1, Math.round((victim.stats.attack * (G.attackPercent ?? 300)) / 100)), defense: 0, attackEfficiency: d.stats.attackEfficiency ?? 100 };

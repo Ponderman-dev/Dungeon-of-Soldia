@@ -2,7 +2,7 @@
 import fs from 'fs';
 import { noPerks, frozenItems, noChillHit } from './util.mjs';
 import BattleState from '../../src/systems/BattleState.js';
-import { loadItems } from '../../src/systems/items.js';
+import { loadItems, itemOff, itemsOff } from '../../src/systems/items.js';
 
 // ================= was items-batch.test.mjs =================
 {
@@ -277,9 +277,21 @@ const lost = (e) => 1e7 - e.hp;
     es[0].hp = 1; const ev = []; s.landAttack(k, es[0], ev);
     ok('...a Heart Strike that kills makes the NEXT attack a Heart Strike too', !es[0].alive && s.heartStrikeIn(k) === 0);
     s.landAttack(k, es[1], ev); ok('...(it is)', hearts(ev) === 2); }
-  for (const [why, setup] of [['a charm', (k, s) => give(s, k, 'frost_charm')], ['an elemental attack (like the Mage)', (k) => { k.hitType = 'fire'; }]]) {
-    const { s, e, k } = blade(); setup(k, s); const ev = []; for (let i = 0; i < N * 2; i++) s.landAttack(k, e, ev);
-    ok('...' + why + ' turns it all off (no Heart Strike, no pure bonus)', hearts(ev) === 0 && s.heartStrikeIn(k) === -1); }
+  // 2026-12-23 (user): it works for EVERY hero, but the holder's elements are useless.
+  { const a = blade(), b = blade(['frost_charm', 'chill_band', 'kinetic_coil', 'shatter_hammer']); const ea = [], eb = [];
+    for (let i = 0; i < N * 2; i++) { a.s.landAttack(a.k, a.e, ea); b.s.landAttack(b.k, b.e, eb); }
+    ok('...element items do nothing on its holder (same damage, no riders, no mixing cut)', lost(a.e) === lost(b.e) && b.s.riders(b.k).length === 0 && !b.k.elementCut && b.k.stats.evasion === a.k.stats.evasion, `${lost(a.e)} vs ${lost(b.e)}`);
+    ok('...and the Heart Strikes keep coming', hearts(eb) === 2 && hearts(ea) === 2);
+    ok('...itemsOff names them', itemsOff(b.k, itemDefs).length === 4 && itemsOff(a.k, itemDefs).length === 0 && itemsOff({ items: ['frost_charm', 'whetstone'] }, itemDefs, itemDefs.sharpest_blade).join() === 'frost_charm'); }
+  { const { s, e } = mk(['goblin']); const other = s.heroes.find((h) => h.damageType !== 'melee') || s.heroes[1]; give(s, other, 'frost_charm'); give(s, melee(s), 'sharpest_blade');
+    ok('...a squad mate without the Blade keeps its element items', s.riders(other).length === 1 && !itemOff(other, itemDefs.frost_charm, itemDefs)); }
+  { const all = r('heroes.json').map((h) => ({ ...h, perk: undefined, passive: undefined })); const s = new BattleState({ heroDefs: ['mage', 'cleric', 'necromancer'].map((id) => all.find((h) => h.id === id)), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs, statusDefs: noChillHit(r('statuses.json')), skillDefs: r('skills.json'), rules: r('combat.json'), damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng: () => 0.99 });
+    const [e] = s.spawnEnemies(['goblin'], 1); e.hp = e.maxHp = 1e7; e.stats.evasion = 0; s.placeLines();
+    for (const h of s.heroes) { give(s, h, 'sharpest_blade'); const ev = []; for (let i = 0; i < N; i++) s.landAttack(h, e, ev);
+      const hits = ev.filter((x) => x.type === 'attack' && x.attacker === h);
+      ok('...the ' + h.name + ' strikes hearts too, with plain hits', hearts(ev) === 1 && hits.length > 0 && hits.every((x) => (x.result.damageType || x.damageType) === 'ranged'), JSON.stringify(hits.map((x) => x.result.damageType || x.damageType))); }
+    s.applyStatus(e, { status: 'burn', durationMs: 3000, damageMultiplier: 0.2 }, s.heroes[0], 'test', []);
+    ok('...and its holder cannot burn an enemy', !e.statuses.some((st) => st.type === 'burn')); }
   { const { s, k } = mk(); const h = melee(s); give(s, h, 'sharpest_blade', 2);
     ok('...2 copies: +' + (ps.percent + ps.perExtra) + '% pure, ' + (hm.percent + hm.perExtra) + '%, ' + (hp.percent + hp.perExtra) + '% max health, still every ' + N, h.specials.pureSteel === ps.percent + ps.perExtra && h.specials.heartStrikeMult === hm.percent + hm.perExtra && h.specials.heartStrikeMaxHp === hp.percent + hp.perExtra && h.specials.heartStrike === N); } }
 }

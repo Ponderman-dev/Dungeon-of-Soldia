@@ -22,3 +22,4 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - Rask & Vesh art (session 66): new art in parts + move clips for the moves above (Gang Charge wind-up + dash/leap, Powder Bandit call, Shadow Kunai, Smoke & Daggers); the survivor wears its `enragedPictures` face while enraged; `bodyWidth` set (art.md 'RASK & VESH built'). The Powder Bandit still has its old small picture (no redraw picked yet).
 - **PLANNED (user, session 77): 2 MORE BOSSES** wanted (no design yet; ask the user). Also planned: 5 MINI-BOSSES that can
   appear from floor 61 (after the batch-3 enemies).
+- Grukk health 1100 -> 1250 (2026-12-23, user: 'just a bit more health').

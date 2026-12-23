@@ -47,6 +47,7 @@ export const motionMethods = {
     const arrow = this.add.container(from.x, from.y);
     arrow.kind = a.unit.hitType || a.unit.def.shotLook || a.unit.damageType; // an elite archer shoots its element; the Bard a note (heroes.json shotLook)
     if (a.unit.specials && a.unit.specials.demonHead && ['fire', 'electric', 'dark'].includes(arrow.kind)) arrow.kind = 'ice'; // Frozen Demon Head: its shots are ice
+    arrow.kind = this.state.steelType(a.unit, a.unit.damageType) || arrow.kind; // Sharpest Blade: the Mage's element shots turn plain
     a.arrow = arrow;
     this.flyArrow(a, arrow, t, hitInMs);
     a.ch.shoot(); // weapon kick + lean back (works wherever it stands)

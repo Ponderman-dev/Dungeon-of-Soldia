@@ -84,7 +84,7 @@ export default class BattleState {
       const hpSteps = Math.floor((floor - 1) / s.hpStepFloors);
       stats.health = Math.round(stats.health * (1 + s.hpPerStep * growth * hpSteps) * (tiered ? tier.hpScale ?? 1 : 1));
       const atkSteps = Math.floor((floor - 1) / s.attackStepFloors);
-      stats.attack = Math.round(stats.attack * (1 + s.attackPerStep * growth * atkSteps) * (tiered ? tier.attackScale ?? 1 : 1));
+      stats.attack = Math.round(stats.attack * (1 + s.attackPerStep * growth * atkSteps) * (tiered ? tier.attackScale ?? 1 : 1) * (this.rules.enemyAttackMultiplier ?? 1) * 10) / 10; // one decimal: a small global cut would vanish in whole numbers on the first floors
       // Deep floors snowball: x(1 + percent) per floor past snowballFromFloor, compounding (floors 80+).
       const deep = s.snowballFromFloor ? Math.max(0, floor - s.snowballFromFloor) : 0;
       if (deep) {
@@ -588,7 +588,7 @@ export default class BattleState {
     const empower = fired.filter((f) => f.counter.effect === 'empower');
     const metro = this.metronomeBeat(unit, target, events); // Metronome: every 4th basic attack of the holder hits harder
     const coil = this.spendCoil(unit, events, target); // Kinetic Coil: 3 stored dodge charges = a lightning strike
-    const pure = this.pureSteel(unit, coil); // Sharpest Blade: an attack with no element at all
+    const pure = this.pureSteel(unit); // Sharpest Blade: all its holder's attacks
     const heart = pure ? this.heartStrike(unit) : 0; // ...every 5th one strikes at the heart
     const plus = (metro || 0) + (pure ? unit.specials.pureSteel || 0 : 0) + (unit.side === 'hero' ? this.spendMomentum(unit) : 0); // Metronome beat + Pure Steel + Momentum page
     const hit = this.strike(unit, target, events, { basic: true, riders: true, ...(coil.length ? { extraRiders: coil } : {}), ...(heart ? { multiplier: heart } : {}), ...(plus ? { damagePercent: plus } : {}), ...(unit.hitType ? { damageType: unit.hitType } : {}) }); // an elite hits with its element; riders = element charms in the same hit
@@ -599,7 +599,7 @@ export default class BattleState {
       // The cut: EXACTLY a share of the enemy's MAX health on top (less on a boss), as item damage (it triggers nothing).
       // Fixed (session 30, user): it went through crits and damage items, so a boss's "4%" landed as 5-15% per strike.
       const cut = target.def.boss ? unit.specials.heartStrikeBossMaxHp || 0 : unit.specials.heartStrikeMaxHp || 0;
-      if (cut > 0 && target.alive) this.strike(unit, target, events, { fixedAmount: (target.maxHp * cut) / 100, damageType: unit.damageType, item: true, heartCut: true });
+      if (cut > 0 && target.alive) this.strike(unit, target, events, { fixedAmount: (target.maxHp * cut) / 100, damageType: this.steelType(unit, unit.damageType) || unit.damageType, item: true, heartCut: true });
       if (target.alive) this.applyStatus(target, unit.specials.heartStrikeSpec || { status: 'stun', durationMs: 2500 }, unit, `heart_${unit.uid}`, events);
       else unit.floor.nextHeart = true; // Killing spree: a Heart Strike that kills makes the next one a Heart Strike too
     }
@@ -654,6 +654,9 @@ export default class BattleState {
       const cut = opts.item ? (attacker.specials.demonHeadItem ?? 50) / 100 : 1;
       opts = { ...opts, damageType: 'ice', ...(opts.item ? { multiplier: (opts.multiplier || 1) * cut, ...(opts.fixedAmount ? { fixedAmount: opts.fixedAmount * cut } : {}) } : {}) };
     }
+    // Sharpest Blade: its holder's elements are gone: a fire / ice / electric / dark / holy hit is a plain one.
+    const steel = this.steelType(attacker, opts.damageType || attacker.damageType);
+    if (steel) opts = { ...opts, damageType: steel };
     // Martyr's Shield (Bodyguard): an enemy hit on a guarded hero goes to the guarding holder instead.
     if (attacker.side === 'enemy' && target.side === 'hero' && !target.minion) {
       const martyr = this.martyrFor(target);
@@ -892,6 +895,7 @@ export default class BattleState {
   onKill(killer, victim, events, lastStatuses = []) {
     this.furnaceJump(victim, lastStatuses, events); // Storm Furnace: a burning enemy's burn jumps on
     this.coldPatch(victim, lastStatuses, events); // Grave Frost: died frozen or chilled -> a cold patch
+    this.graveRise(victim, lastStatuses, events); // Gravedigger's Spade: died with a Grave Mark -> a shadow
     // Elite's Badge (BOUNTY): an elite dies = every living hero heals `bounty`% (10, +5 per extra badge) of max health.
     const bounty = victim.elite ? this.heroes.filter((h) => h.alive).reduce((n, h) => n + (h.specials.bounty || 0), 0) : 0;
     if (bounty > 0) {
@@ -932,8 +936,6 @@ export default class BattleState {
       if (killer.specials.killShield) this.applyStatus(killer, { status: 'shield', percentMaxHp: killer.specials.killShield, durationMs: killer.specials.killShieldMs || 4000, fade: true }, killer, 'buckler', events);
       // Reaper's Bell (HAUNTING SPIRITS, session 31): a spirit may rise and haunt another enemy.
       if (killer.specials.reaperBell && !victim.def.object) this.hauntSpirit(killer, victim, events);
-      // Gravedigger's Spade (session 69): the dead enemy may rise as a shadow minion.
-      if (killer.specials.graveSpade) this.raiseGhost(killer, victim, events);
       // Ice Curse (session 69): the cold jumps from the dead enemy to the enemies nearest it.
       if (killer.specials.iceCurse && !victim.def.object) this.iceCurse(killer, victim, events);
     }

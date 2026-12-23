@@ -26,6 +26,7 @@
     "armorBreak": { "tab": "bad", "text": "Less defense: takes more physical damage." },
     "curse": { "tab": "bad", "text": "Less resist: takes more magic damage." },
     "blind": { "tab": "bad", "text": "Some attacks miss." },
+    "graveMark": { "tab": "bad", "text": "If it dies marked, it rises as a shadow that fights for you." },
     "mark": { "tab": "bad", "text": "Takes more damage from everything." },
     "tangled": { "tab": "bad", "text": "Caught in sticky webs: much slower attacks." },
     "noHeal": { "tab": "bad", "text": "Cannot be healed at all, not even by regen." },

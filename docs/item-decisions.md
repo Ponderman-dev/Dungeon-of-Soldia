@@ -699,3 +699,17 @@ charms, heroes and items still make it much stronger. Numbers are first guesses,
 - Cleric 'Heal items +10%' is now TRUE for every item heal (the item heals no longer divide the bonus back out;
   Spite Mail, Aid Kit, Phoenix Feather's squad heal and the Whistle's minion heal get it too).
 - A hero surviving a killing hit on 1 health when an item triggers in the same hit: KEPT (user).
+
+## Spade, Blade, softer enemies (2026-12-23, user)
+- GRAVEDIGGER'S SPADE: no longer '12% on the holder's kill'. Now 5% on attack (+2.5% per extra copy, one roll): GRAVE MARK (`graveMark`
+  debuff, 10s, never on bosses / objects). A marked enemy that dies rises as a shadow WHOEVER kills it (other hero, minion, poison),
+  for the hero who marked it (while that hero lives). The shadow is unchanged (40% health, 300% attack, 15s, max 3).
+  Measured in smart runs (first hero holds one from floor 1): old = 5-6% of enemy deaths rose; 3% mark = 2-3%; 5% = 4-5% (picked).
+- SHARPEST BLADE: works for EVERY hero now (Mage, Cleric, Necromancer too), but its holder loses all elements: fire / ice / electric /
+  dark items on that hero are OFF completely (items.json `blocks`, `itemOff()` in items.js; untagged ones carry `elemental: true`:
+  Shatter Hammer, Frost Mantle), own element attacks and spells land as plain hits (`steelType()`), no burn. Freeze / chill from the
+  hero's OWN skills still work. Minion items stay on (the minion is its own fighter). Numbers unchanged (+40%, every 5th 500% + 15%).
+- THE WARNING (user: 'should be clear'): red `warning` text on the item card, 'Who gets it?' shows TURNS OFF N ITEMS / WON'T WORK in
+  red, the button says 'Give anyway', switched-off items are dim with a red X there and under the hero in the fight; the Merchant's
+  swap warns too.
+- ENEMIES HIT 7% LESS: new combat.json `enemyAttackMultiplier` 0.93 (all enemies and bosses, every floor). GRUKK health 1100 -> 1250.

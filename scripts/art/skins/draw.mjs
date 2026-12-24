@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = new URL('../../../', import.meta.url).pathname;
 const LETTERS = {
   '#': '1a1020', S: '3a2e4a', q: '5a6078', a: '8e96ac', d: 'c4cad8', O: 'f4f2ea', // black, steel, white
-  D: 'a02c34', R: '5a1626', z: 'c8403a', Z: 'f07850', // red (R = outline)
+  r: '7a2030', D: 'a02c34', R: '5a1626', z: 'c8403a', Z: 'f07850', // red (R = outline)
   W: '4a2e22', x: '7a4e2e', c: 'a87a48', // wood
   G: 'b86a1e', g: 'f2b63c', h: 'ffe880', // gold
   y: '8a3c14', o: 'd8661c', u: 'f59a38', // orange (y = outline)
@@ -33,7 +33,8 @@ function part(base, left, bottom, rows, out = 0) {
 }
 const rep = (row, n) => Array(n).fill(row);
 
-// The Dragon Knight's body, sword and shield are liked; the user wants another HEAD (round 2): three to pick from.
+// The Dragon Knight's body, sword and shield are liked; the HEAD must be a knight's helmet (round 3, the user:
+// 'more knight helmet, like davion the dragon knight'; a dragon face, open jaws and a small steel helmet were refused).
 const DRAGON = {
     body: [-12, 0, [
       'R......................R', 'RR....................RR', 'RzR..................RzR', 'RzzR................RzzR', 'RzDzR..............RzDzR', 'RzDzzR............RzzDzR',
@@ -44,20 +45,26 @@ const DRAGON = {
     shield: [-10, -1, ['.RRRRRRRR.', 'RZzzzzzzDR', 'RZzGGGGzDR', 'RzGhhhhGDR', 'RzGh##hGDR', 'RzGh##hGDR', 'RzGhhhhGDR', 'RzzGGGGDDR', '.RzzzzzDR.', '..RzzDDR..', '...RRRR...']],
 };
 const DRAGON_HEADS = [
-  ['dragon_a', 'Dragon Knight A: open jaws', 'The knight looks out from inside the dragon\'s open mouth. Same body, sword and shield as before.', [-9, -9, [
-    '.ew............ew.', '.eew..........eew.', '..eewRRRRRRRReew..', '...RZZZzzzzzzDR...', '..RZZRzzzzzzRDDR..', '..RZhhRzzzzRhhDR..', '.RZZh#zzzzzz#hDDR.', '.RZzzzz#zz#zzzDDR.', '.RZzzzzzzzzzzzzDR.',
-    '.RzO#O#O##O#O#ODR.', '.Rz##O######O##DR.', '.Rz##hh####hh##DR.', '.Rz##hh####hh##DR.', '..Rz##########DR..', '..RzO#O#OO#O#ODR..', '...RzzzzzzzzDDR...', '....RRRRRRRRRR....']]],
-  ['dragon_b', 'Dragon Knight B: real dragon', 'A true dragon face: a long snout with nostrils and teeth, angry brows, spiky cheeks and big curved horns.', [-10, -9, [
-    '.ee..............ew.', 'eew......RR......eew', 'eeew....RZzR....eeww', '.eeewRRRRZzRRRReeww.', '..eeRZZZZZzzzzDRww..', 'R..RZZZZzzzzzzDDR..R', 'RRRZRRRzzzzzzRRRDRRR', '.RzZhhhRzzzzRhhhDDR.', '..RZh##zzzzzz##hDR..',
-    'RRRzzzzZzzzzDzzzDRRR', '.RDzzzZZzzzzDDzzDDR.', '..RRzZ##zzzz##DDRR..', '....RZzzzzzzzzDR....', '....ROROROOROROR....', '....R#O#O##O#O#R....', '....RzzzzzzzzDDR....', '.....RRRRRRRRRR.....']]],
-  ['dragon_c', 'Dragon Knight C: steel helmet', 'A steel knight helmet with dragon wings on the sides, a red crest and burning eyes. More knight, less monster.', [-9, -9, [
-    '........RR........', '..R....RZzR....R..', '.RzR..RRZzRR..RzR.', '.RzzRSqqZzqqSRzzR.', '.RzDzSddZzdaSzDzR.', '..RzSdddZzdaaSzR..', '..RSdddgGGgdaaSR..', '...SdggGggGggaS...', '...S##########S...',
-    '...S#ZZh##hZZ#S...', '...S##########S...', '...Sdda#dd#aaaS...', '...Sdd#ad#a#aaS...', '....Sda#dd#aaS....', '.....SqqqqqqS.....']]],
+  ['dragon_d', 'Dragon Knight 1', 'A closed steel knight helmet. The dragon is only its top: a red and gold dragon brow with teeth over the visor, and horns.', [-9, -9, [
+    '.ew............ew.', '.eew..........eew.', '..eewRRRRRRRReew..', '..ReRZZZZzzzzRwR..', '..RRZZZzGGzzzDRR..', '..RZRRzzGgzzRRDR..', '..RZzhRzGgzRhzDR..', '..RzzzzGhggzzzDR..', '..RGGGGghggGGGGR..',
+    '..RO#O#OgGO#O#OR..', '..Sd####da####aS..', '..Sd#hh#da#hh#aS..', '..Sddd##da##aaqS..', '...Sdd#dda#aaqS...', '...Sqdd#da#aqqS...', '....SqqddaaqqS....', '.....SSSSSSSS.....']]],
+  ['dragon_e', 'Dragon Knight 2', 'All helmet: polished steel with gold trim, long gold horns sweeping up, a pointed gold nose guard and a red crest.', [-10, -9, [
+    '.G................G.', '.GG......RR......GG.', '.GgG....RZzR....GgG.', '..GgG..SRZzRS..GgG..', '..GhgSSdRZzRaSSghG..', '...GhgdddZzaaaghG...', '...SGhgddggaaghGS...', '...SdGhggGGgghGaS...', '...Sd#GGgGGgGG#aS...',
+    '...Sd###GhgG###aS...', '...Sd#hh#gG#hh#aS...', '...Sdd###gG###aaS...', '....SddR#gG#RaaS....', '....Sddd#gG#aaaS....', '.....SdddgGaaaS.....', '......SSqgGqSS......', '........SSSS........']]],
 ];
 
 const SKINS = [
   ...DRAGON_HEADS.map(([id, name, idea, head]) => ({ id, name, hero: 'knight', idea, parts: { ...DRAGON, head } })),
-  { id: 'pumpkin_necromage', name: 'Pumpkin Reaper', hero: 'necromancer', idea: 'The pumpkin moves to the Necromage: a glowing jack-o-lantern head, a long ragged purple robe, and the scythe in place of the staff.', parts: {
+  // FREE skins are SUBTLE (user: 'for the free skin I want like a subtle change, not an entirely new concept skin'): the same
+  // hero with a few new pieces.
+  { id: 'seeker_knight', name: 'Seeker Knight', hero: 'knight', idea: 'An example of a subtle free skin. Still your Knight, with a taller teal plume, a gold band on the helmet, a small teal cape and a teal gem on the shield and sword.', parts: {
+    body: [-7, 0, [
+      '...SrrrrrrS...', '..SarrrrrrST..', '..SdrrrrrrSvT.', '..SdrrrrrrSvT.', '...SrrrrrrSvvT', '...GGGgGGGGvvT', '...rrrrrrrrvvT', '...SaarraqSTvT', '...SaaSSaqS.T.', '..WWWWWWWW....', '....WW..WW....']],
+    head: [-7, -10, [
+      '.........TT...', '.......TTivT..', '...SSSTivvvT..', '..SddddTivTTT.', '.SddddddTTaSvT', 'SGgggggggggGGS', 'Sd##d##d##aqqS', 'Sd##d##d##aqqS', 'SddddddddaaaqS', 'SddqdqdaqaqqqS', '.SddddaaaaqqS.', '..SaaaaaqqqS..', '...SSSSSSSS...']],
+    weapon: [2, -5.5, ['...S...', '..SdS..', ...rep('.SddaS.', 6), 'GggiggG', 'SaaxGG.', '..SxW..', '...W...']],
+    shield: [-9, -1, ['.GGGGGG.', 'GggggggG', 'GgTTTTGG', 'GgTivTGG', 'GgTvvTGG', 'GgTTTgGG', '.GgTgGG.', '..GgGG..', '...GG...']] } },
+  { id: 'pumpkin_necromage', picked: true, name: 'Pumpkin Reaper', hero: 'necromancer', idea: 'The pumpkin moves to the Necromage: a glowing jack-o-lantern head, a long ragged purple robe, and the scythe in place of the staff.', parts: {
     body: [-7, 0, [
       '...PPPPPPPP...', '..PpllpppppP..', '.PplNKLLKNppP.', '.PpppNKKNpppP.', 'sPpppppppppPPs', '.PGGGGhhGGGGP.', 'PpppPpppppPppP', 'PlppPpppppPppP', 'PpPpPppPppPpPP', 'PP.PPPP.PPP.PP']],
     head: [-9, -8, [

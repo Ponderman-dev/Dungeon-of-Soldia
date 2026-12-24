@@ -200,7 +200,8 @@ Next ideas: real screens behind the NPCs, settings.
 - PROFILE — BUILT (session 37): `ProfileScene` (camp profile box; camp pauses like Settings, `BaseScene.openOver`),
   data `profile.json` (defaults, 20 achievements, 4 banners, shortNames, layout). Main page = banner card (profile hero
   on the name strip, EDIT, CHANGE; tap the name = rename: a see-through <input> over the name field opens the phone
-  keyboard, letters/numbers/spaces, max 12) + STATS / ACHIEVE. tabs (medal = bare item icon `bareIconKey`, locked =
+  keyboard, letters/numbers/spaces, max 12) + STATS / RUNS / ACHIEVE. tabs (RUNS, user 2026-12-24: the last 20 runs, 4 per page with
+  < >: floor, squad heads, time, kills, day, run code, COPY = the long share code, or the short one for older runs; medal = bare item icon `bareIconKey`, locked =
   dark shape + '???', tap = what it asks). PROFILE HERO page (unlocked heroes only), BANNER page (built-in banners =
   title forest crops, `systems/banners.js`; locked ones say their achievement; YOUR ART '+' and DRAW NEW IN STUDIO =
   Coming soon). Achievements: `systems/achievements.js`, checked in BattleScene.onLoss after recordRun (the test
@@ -236,7 +237,15 @@ Next ideas: real screens behind the NPCs, settings.
   (2+ copies only, like the reward screen) on the hero card and the ITEMS page; "Held by Knight x2, Cleric."
   RUN CODE (user, 2026-11-28): every run gets `SOL-XXXX-XXXX-XXXX` (`runStats.makeRunCode()`, crypto random, 31^12
   codes so players never share one in practice), made at Battle create, shown right of "Tap a hero." as
-  "RUN <code>", saved in `progress.stats.recentRuns` (last 20, newest first: code, floor, kills, ms, heroes, at).
+  "RUN <code>", saved in `progress.stats.recentRuns` (last 20, newest first: code, share, floor, kills, ms, heroes, at).
+  LONG SHARE CODE (user, 2026-12-24): COPY copies the run code with the whole run packed on the end
+  (`systems/runShare.js packRun`: floor, time, heroes, stats, killers, items + copies, bosses, game version; ~100-900
+  letters). A pasted one is read with `node scripts/read-run.mjs '<code>'`. A SHORT code alone holds no run data. Not
+  cheat-proof (the check only catches typos / cut-off codes). Renaming an item/hero/enemy ID makes old codes show '?TAG'.
+  Tests: run-share.test.mjs.
+  LAYOUT THAT ALWAYS FITS (user, 2026-12-24: bosses box over the run code): `systems/gameOverLayout.js` tries
+  `gameOver.json fits` in order: all -> no damage-share bar -> item icons overlapping -> no title. Bosses: 2 columns, the
+  box grows by row. Test: game-over-layout.test.mjs (0-50 item kinds per hero, 0-9 bosses).
 - GAME OVER (replaces today's `BattleScene.showDefeat()`) PICKED B (`gameover-picked-B.png`; others tried:
   `gameover-variations.png`; a first all-on-one-page try was 'not neat'). User wants EVERYTHING, split by taps: red
   SQUAD DEFEATED; run card = FLOOR / TIME / KILLS in 3 columns + gold 'NEW BEST!' tag + old best; the 3 heroes on the

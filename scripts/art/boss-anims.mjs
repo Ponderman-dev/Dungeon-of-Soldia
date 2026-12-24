@@ -13,6 +13,7 @@ import fs from 'node:fs';
 const ART = new URL('../../docs/proposals/art-redraw/bosses-final-parts.json', import.meta.url);
 const FILE = new URL('../../src/data/enemies.json', import.meta.url);
 import { round, grid, cut, part, copy, paint, build, REST, tremble } from './anim-kit.mjs';
+import { vharox } from './boss-draw/vharox-anims.mjs';
 
 // ---- GRUKK, the Goblin King -----------------------------------------------------------------------------------------
 // Parts: body (mantle, belly, legs), head (horned skull helm + face), armL, armR (they hang from under the mantle and
@@ -1700,6 +1701,8 @@ const BOSSES = {
   ignatius: ['IGNATIUS', ignatius, (def) => { def.bodyWidth = 46; def.heat.glow = ['body', 'legL', 'legR']; }],
   // `wornPictures`: below half health her cracked mirror is her normal face (scene: effects.js)
   sela: ['SELA', sela, (def) => { def.bodyWidth = 33; def.wornPictures = { below: 50, parts: { head: 5 } }; }],
+  // (drawn by its own scripts, boss-draw/vharox-*.mjs; 58 = the width of his old picture)
+  vharox: ['VHAROX', vharox, (def) => { def.bodyWidth = 58; }],
   powder_bandit: ['BANDIT', powderBandit],
 };
 

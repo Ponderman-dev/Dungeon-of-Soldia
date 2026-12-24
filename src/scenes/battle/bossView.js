@@ -127,6 +127,7 @@ export const bossViewMethods = {
         }
         if (e.quiet) {
           for (const t of e.targets) { const tv = this.views.get(t.uid); if (tv && v) this.showProjectile(v, tv, 'lightning'); }
+          if (v) v.ch.playClip(`release_${e.ability.id}`); // (Vharox calls a bolt down from the sky)
           return true;
         }
         if (v && !(v.ch.def.anims && v.ch.def.anims[`release_${e.ability.id}`])) v.ch.flash(0xff4a3a, 160); // (a move with its own clip is not flashed)
@@ -300,6 +301,7 @@ export const bossViewMethods = {
       case 'skyPhase':
         if (!v) return true;
         this.bossBanner('TAKES TO THE SKY!');
+        v.ch.playClip('release_sky');
         this.tweens.add({ targets: v, leapLift: 90, duration: 600, ease: 'Quad.easeOut' });
         return true;
       case 'grounded':

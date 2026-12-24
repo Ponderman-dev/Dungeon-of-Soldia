@@ -63,9 +63,9 @@ const designs = !fs.existsSync(OPT_DIR) ? [] : Object.keys(BATCH3).filter((id) =
     peers: (PEERS[id] || []).filter((x) => E[x]).map(slimPeer), options: o.options };
 });
 // BIG looks (a boss): LOOKS=<file.json> { id, name, zoom, options }: each option in a row of its own, under the character as it is now.
-if (process.env.LOOKS) { const o = JSON.parse(fs.readFileSync(process.env.LOOKS, 'utf8')); designs.unshift({ id: 'design_' + o.id, name: o.name, group: 'design', floors: '', zoom: o.zoom || 3, stack: true, peers: [{ name: 'Now', zoom: zoomOf(E[o.id]), parts: E[o.id].parts, alpha: 1 }], options: o.options }); }
+if (process.env.LOOKS) { const o = JSON.parse(fs.readFileSync(process.env.LOOKS, 'utf8')); designs.unshift({ id: 'design_' + o.id, name: o.name, group: 'design', floors: '', zoom: o.zoom || 3, stack: true, verdict: !!o.verdict, peers: [{ name: 'Now', zoom: zoomOf(E[o.id]), parts: E[o.id].parts, alpha: 1 }], options: o.options }); }
 // LATEST: what was just built, first on the page in its own tab (its notes stay under the same id).
-const LATEST = { boss_sela: 'New art and new moves. Buttons ending in 2 are second versions: in a fight she takes turns between the two. "Mirror" = she calls the glass copies of your heroes. In a fight her mirror face stays cracked once she is below half health.' };
+const LATEST = { boss_vharox: 'New art and new moves. Buttons ending in 2 are second versions: in a fight he takes turns between the two. "Sky" = he takes off, "Lightning" = he calls a bolt down while he is up there.' };
 for (const c of cards) if (LATEST[c.id]) Object.assign(c, { group: 'latest', note: LATEST[c.id] });
 const GROUPS = [['latest', 'Just built'], ['design', 'New designs'], ['hero', 'Heroes'], ['boss', 'Bosses'], ['enemy', 'Enemies'], ['redraw', '3x redraws'], ['new', 'New enemies'], ['minion', 'Minions']];
 const ORDER = GROUPS.map((g) => g[0]);
@@ -205,7 +205,7 @@ function makeDesign(c) {
   const sets = c.stack ? [row.slice(0, 1 + c.peers.length), ...row.slice(1 + c.peers.length).map((r) => [r])] : [row];
   const sizes = sets.map((set) => ({ row: set, W: set.reduce((n, r) => n + r.slot + 6, 4), H: Math.max(...set.map((r) => r.box.h)) + 56 }));
   div.innerHTML = '<div class="top"><h2></h2><span class="grp"></span></div>' + sizes.map(({ W, H }) => '<div class="stage" style="overflow-x:auto"><canvas height="' + H + '" style="min-width:' + W + 'px"></canvas></div>').join('')
-    + '<div class="body"><ul class="ideas"></ul><div class="verdict">' + c.options.map((o) => '<button data-v="pick' + o.label + '">Pick ' + o.label + '</button>').join('') + '</div>'
+    + '<div class="body"><ul class="ideas"></ul><div class="verdict">' + (c.verdict ? '<button data-v="good">Good</button><button data-v="change">Change</button>' : c.options.map((o) => '<button data-v="pick' + o.label + '">Pick ' + o.label + '</button>').join('')) + '</div>'
     + '<textarea placeholder="What should change? (colours, size, a detail from another option...)"></textarea><div class="status"></div></div>';
   div.querySelector('h2').textContent = c.name;
   div.querySelector('.grp').textContent = c.floors;

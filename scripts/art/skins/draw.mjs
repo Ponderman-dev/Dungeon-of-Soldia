@@ -1,7 +1,7 @@
 // HERO SKINS, DRAWN BY HAND (user, 2026-12-24: 'i would rather not the new skin be only reskin' = new shapes, never just new
 // colours). A skin redraws every part of a hero (head, body, weapon, shield) as rows of letters, one letter = one colour.
 // The TURNING POINTS (JOINTS) are the hero's own, so all of the hero's animation clips work on the skin unchanged.
-// Usage: node scripts/art/skins/draw.mjs  -> docs/proposals/skins/<id>.json { id, name, hero, idea, parts }
+// Usage: node scripts/art/skins/draw.mjs  -> docs/proposals/skins/<id>.json { id, name, picked, hero, idea, parts } (picked = the user said yes)
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const root = new URL('../../../', import.meta.url).pathname;
@@ -33,28 +33,39 @@ function part(base, left, bottom, rows, out = 0) {
 }
 const rep = (row, n) => Array(n).fill(row);
 
-const SKINS = [
-  { id: 'dragon_knight', name: 'Dragon Knight', hero: 'knight', idea: 'A dragon-head helmet with horns, folded wings, a flame sword and a dragon-eye shield.', parts: {
+// The Dragon Knight's body, sword and shield are liked; the user wants another HEAD (round 2): three to pick from.
+const DRAGON = {
     body: [-12, 0, [
       'R......................R', 'RR....................RR', 'RzR..................RzR', 'RzzR................RzzR', 'RzDzR..............RzDzR', 'RzDzzR............RzzDzR',
       'RzDzDzR.SqqqqqqS.RzDzDzR', '.RDzDzRSaqqqqqqqSRzDzDR.', '..RRDzRSaqgggqqqSRzDRR..', '....RRRSaqghgqqqSRRR....', '........SqgggqqS........',
       '........GGGhhGGG........', '........RzzzzzDR........', '........RzzRRzDR........', '........Sqq..qqS........', '........SSSSSSSS........', '.........SS..SS.........']],
-    head: [-9, -9, [
-      '.e..............e.', 'eew.....ZZ.....eew', 'eew....RZzR....eew', '.eewRRRRZzRRRReww.', '..ewRZZZZzzzzRww..', '...RZZzzzzzzzDR...', '..RZzzzzzzzzzzDR..',
-      '..RZ##hzzz##hzDR..', '..RZ#hhzzz#hhzDR..', '..RzzzzzzzzzzDDR..', '..RZZZZZZZZZzzDR..', '...ReOeOeOeOeDR...', '...R#########DR...', '....ReReReReRR....']],
     weapon: [1, -4.5, [
       '....h....', '...yhy...', '..yhgoy..', '..yhgoy..', '.yhhgooy.', '.yohgoy..', '..yhgooy.', '.yohgoy..', '..yhgoy..', '..yhgoy..', 'R.yhgoy.R', 'RRRzzzRRR', '..SqqqS..', '...xcW...', '...xcW...', '....z....'], 4],
-    shield: [-10, -1, ['.RRRRRRRR.', 'RZzzzzzzDR', 'RZzGGGGzDR', 'RzGhhhhGDR', 'RzGh##hGDR', 'RzGh##hGDR', 'RzGhhhhGDR', 'RzzGGGGDDR', '.RzzzzzDR.', '..RzzDDR..', '...RRRR...']] } },
-  { id: 'pumpkin_knight', name: 'Pumpkin Knight', hero: 'knight', idea: 'A glowing jack-o-lantern head, a ragged purple cloak, a big scythe and a bat-moon shield.', parts: {
+    shield: [-10, -1, ['.RRRRRRRR.', 'RZzzzzzzDR', 'RZzGGGGzDR', 'RzGhhhhGDR', 'RzGh##hGDR', 'RzGh##hGDR', 'RzGhhhhGDR', 'RzzGGGGDDR', '.RzzzzzDR.', '..RzzDDR..', '...RRRR...']],
+};
+const DRAGON_HEADS = [
+  ['dragon_a', 'Dragon Knight A: open jaws', 'The knight looks out from inside the dragon\'s open mouth. Same body, sword and shield as before.', [-9, -9, [
+    '.ew............ew.', '.eew..........eew.', '..eewRRRRRRRReew..', '...RZZZzzzzzzDR...', '..RZZRzzzzzzRDDR..', '..RZhhRzzzzRhhDR..', '.RZZh#zzzzzz#hDDR.', '.RZzzzz#zz#zzzDDR.', '.RZzzzzzzzzzzzzDR.',
+    '.RzO#O#O##O#O#ODR.', '.Rz##O######O##DR.', '.Rz##hh####hh##DR.', '.Rz##hh####hh##DR.', '..Rz##########DR..', '..RzO#O#OO#O#ODR..', '...RzzzzzzzzDDR...', '....RRRRRRRRRR....']]],
+  ['dragon_b', 'Dragon Knight B: real dragon', 'A true dragon face: a long snout with nostrils and teeth, angry brows, spiky cheeks and big curved horns.', [-10, -9, [
+    '.ee..............ew.', 'eew......RR......eew', 'eeew....RZzR....eeww', '.eeewRRRRZzRRRReeww.', '..eeRZZZZZzzzzDRww..', 'R..RZZZZzzzzzzDDR..R', 'RRRZRRRzzzzzzRRRDRRR', '.RzZhhhRzzzzRhhhDDR.', '..RZh##zzzzzz##hDR..',
+    'RRRzzzzZzzzzDzzzDRRR', '.RDzzzZZzzzzDDzzDDR.', '..RRzZ##zzzz##DDRR..', '....RZzzzzzzzzDR....', '....ROROROOROROR....', '....R#O#O##O#O#R....', '....RzzzzzzzzDDR....', '.....RRRRRRRRRR.....']]],
+  ['dragon_c', 'Dragon Knight C: steel helmet', 'A steel knight helmet with dragon wings on the sides, a red crest and burning eyes. More knight, less monster.', [-9, -9, [
+    '........RR........', '..R....RZzR....R..', '.RzR..RRZzRR..RzR.', '.RzzRSqqZzqqSRzzR.', '.RzDzSddZzdaSzDzR.', '..RzSdddZzdaaSzR..', '..RSdddgGGgdaaSR..', '...SdggGggGggaS...', '...S##########S...',
+    '...S#ZZh##hZZ#S...', '...S##########S...', '...Sdda#dd#aaaS...', '...Sdd#ad#a#aaS...', '....Sda#dd#aaS....', '.....SqqqqqqS.....']]],
+];
+
+const SKINS = [
+  ...DRAGON_HEADS.map(([id, name, idea, head]) => ({ id, name, hero: 'knight', idea, parts: { ...DRAGON, head } })),
+  { id: 'pumpkin_necromage', name: 'Pumpkin Reaper', hero: 'necromancer', idea: 'The pumpkin moves to the Necromage: a glowing jack-o-lantern head, a long ragged purple robe, and the scythe in place of the staff.', parts: {
     body: [-7, 0, [
-      '...PPPPPPPP...', '..PpppppppPP..', '.PpplKKLKppPP.', '.PppppKLKppPP.', 'PpppPpppppPpPP', 'PppPGGhhGGPpPP', 'PppPpppppPPpPP', 'PpPPpppppPPpPP', 'PpP.SqqSqS.PpP', 'P.P.SqS.qS.P.P', '....SSS.SSS...']],
-    head: [-9, -9, [
+      '...PPPPPPPP...', '..PpllpppppP..', '.PplNKLLKNppP.', '.PpppNKKNpppP.', 'sPpppppppppPPs', '.PGGGGhhGGGGP.', 'PpppPpppppPppP', 'PlppPpppppPppP', 'PpPpPppPppPpPP', 'PP.PPPP.PPP.PP']],
+    head: [-9, -8, [
       '.........NN.......', '........NLK.......', '....yyyyNKKyyyy...', '..yyuuuyuuuyuooyy.', '.yuhuuyuuuuuyuooy.', '.yuuuuyuuuuuyuooy.', 'yuu##uuuuuu##uuooy', 'yu##hh#uuu##hh#ooy', 'yu#####uuu#####ooy',
       'yuuuuuuy#yuuuuuooy', 'yu#uu#uu#uu#uu#ooy', '.y#h##hh##h##h#oy.', '.yu##h###h###uooy.', '..yyuu#####uuoyy..', '....yyyyyyyyyy....']],
     weapon: [3, -2.5, [
-      '..SSSSSS....', '.SddddddSS..', 'SxWaaadddaS.', '.xWSSSaaddaS', '.xW...SSaddS', '.xW.....SadS', '.xW......SaS', '.xWK......SS', '.xKL........', '.xWK........', ...rep('.xW.........', 2), 'SqqS........', ...rep('.xW.........', 5)], 2],
-    shield: [-10, -1, ['..yyyyyy..', '.yhhuuuoy.', 'yhhuuuuuoy', 'yh#uuuu#oy', 'y##u##u##y', 'y########y', 'yu#u##u#oy', 'yuuuuuuooy', '.yuuuuooy.', '..yyyyyy..']] } },
-  { id: 'lion_knight', name: 'Lion Knight', hero: 'knight', idea: 'A golden lion helmet with a big mane, a royal blue cape, a war hammer and a tall lion shield.', parts: {
+      '..SSSSSS....', '.SddddddSS..', 'SxWaaadddaS.', '.xWSSSaaddaS', '.xW...SSaddS', '.xW.....SadS', '.xW......SaS', '.xWK......SS', '.xKL........', '.xWK........', ...rep('.xW.........', 2), 'SqqS........', ...rep('.xW.........', 5)], 2] } },
+  { id: 'lion_knight', picked: true, name: 'Lion Knight', hero: 'knight', idea: 'A golden lion helmet with a big mane, a royal blue cape, a war hammer and a tall lion shield.', parts: {
     body: [-7, 0, [
       '...GGGGGGGG...', '..GhgggggggG..', '.GhgBBbbBBgGx.', 'BbBBbbhhbBBbBB', 'BbBBbhggbBBbBB', 'BbBGGghhgGGbBB', 'BbBBbbbbbBBbBB', 'BbB.GgGGgG.bBB', 'BbB.GgG.gG.bBB', '.B.GGGG.GGGGB.', '....GG..GG....']],
     head: [-10, -8, [
@@ -62,13 +73,13 @@ const SKINS = [
       '.xGuGggeeWWeegGuuGx.', 'xGuuGgeeeWeeegGuuGx.', 'xGuuGGeW#W#WeGGuuGx.', '.xGuuGGeOeOeGGuuGx..', '..xGuuGGeeeGGuuGx...', '...xGGuuGGGuuGGx....', '....xxGGuuuGGxx.....', '......xxxxxxx.......']],
     weapon: [0, -3.5, ['..GGGGGGG..', '.GhgggggGx.', 'GhggbmbggGx', 'GhggmObggGx', 'GhggbbbggGx', '.GggggggGx.', '..GGGxGGG..', ...rep('....xcW....', 6), '...SqqqS...', ...rep('....xcW....', 3), '....GgG....'], 4],
     shield: [-10, 0, ['GGGGGGGGGG', 'GhggggggGx', 'GgBBbbBBGx', 'GgBhbbhBGx', 'GgBbhhbBGx', 'GgBhhhhBGx', 'GgBbhhbBGx', 'GgBBhhBBGx', '.GgBbbBGx.', '..GgBBGx..', '...GGGx...']] } },
-  { id: 'fox_rogue', name: 'Fox Trickster', hero: 'rogue', idea: 'A white fox mask with big ears, a fluffy fox tail, a blue robe with a red sash and a curved blade.', parts: {
+  { id: 'fox_rogue', picked: true, name: 'Fox Trickster', hero: 'rogue', idea: 'A white fox mask with big ears, a fluffy fox tail, a blue robe with a red sash and a curved blade.', parts: {
     body: [-14, 0, [
       '..OO................', '.OOOOy..............', 'OOOOuuy....BBBBBB...', 'yOOuuuoy..BbbzzbbB..', 'yuuuuuoy..BbbzhbbB..', '.yuuuuoy..BbbbbbbB..', '.yuuuuuoy.BzzhhzzB..', '..yuuuuooyBbbzzbbB..', '...yuuuuooBbbzbbbB..', '....yyuuuuyBbbbbbB..', '.....yyyyy.BbBBbB...', '...........WxWWxW...', '...........WW..WW...']],
     head: [-8, -9, [
       '..yy........yy..', '.yuuy......yuuy.', '.yu#uy....yu#uy.', '.yu##uyyyyu##uy.', '.yuuuuuuuuuuuoy.', 'yuuOOuuuuuOOuooy', 'yuOOOOzuuzOOOOoy', 'yuOzzOOzzOOzzOoy', 'yuO##OOOOOO##Ooy', 'yuOOOOOOOOOOOOoy', '.yuOOOO##OOOOoy.', '..yuOOzOOzOOoy..', '...yyuOOOOoyy...', '.....yyyyyy.....']],
     weapon: [1, -5, ['....SO..', '...SOdS.', '...SOdS.', ...rep('..SOdS..', 4), '.GgggG..', '..szs...', '..xzx...', '...z....'], 3] } },
-  { id: 'mushroom_mage', name: 'Mushroom Sage', hero: 'mage', idea: 'A huge red mushroom cap with glowing eyes under it, a long white beard, a mossy robe and a glowing mushroom staff.', parts: {
+  { id: 'mushroom_mage', picked: true, name: 'Mushroom Sage', hero: 'mage', idea: 'A huge red mushroom cap with glowing eyes under it, a long white beard, a mossy robe and a glowing mushroom staff.', parts: {
     body: [-6, 0, ['..NNNNNNNN..', '.NLKKKKKKNN.', 'NLKKKKKKKKNN', 'sNKKKKKKKKNs', '.NcccGhGccN.', '.NKKKcxKKNN.', 'NLKKKKKKKKNN', 'NLKOOKKKKKNN', 'NKKOOKKNKKNN', 'NNNNNNNNNNNN']],
     head: [-11, -5, [
       '........RRRRRR........', '.....RRRZZOOzzRRR.....', '...RRZZZZOOOOzzzzRR...', '..RZZOOZZOOOOzzzzzzR..', '.RZZOOOOZZOOzzzOOzzzR.', 'RZZzOOOOzzzzzzOOOOzzDR', 'RZzzzOOzzzzOOzzOOzzzDR', 'RzOOzzzzzzOOOOzzzzzDDR', 'RDOOzzzzzzzOOzzzzDDDDR', '.RRDDDDDDDDDDDDDDDDRR.',
@@ -79,6 +90,6 @@ const SKINS = [
 export const skins = SKINS.map((s) => {
   const base = heroes.find((h) => h.id === s.hero).parts, parts = {};
   for (const n of Object.keys(base)) { try { parts[n] = part(base[n], ...s.parts[n]); } catch (e) { throw new Error(`${s.id} ${n}: ${e.message}`); } }
-  return { id: s.id, name: s.name, hero: s.hero, idea: s.idea, parts };
+  return { id: s.id, name: s.name, picked: !!s.picked, hero: s.hero, idea: s.idea, parts };
 });
 if (process.argv[1] === fileURLToPath(import.meta.url)) for (const s of skins) { fs.writeFileSync(`${root}docs/proposals/skins/${s.id}.json`, JSON.stringify(s) + '\n'); console.log(s.id); }

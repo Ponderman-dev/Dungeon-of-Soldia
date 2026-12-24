@@ -4,8 +4,9 @@
 // Usage: node docs/proposals/skill-fx/make-skin-review.mjs <out.html>
 import fs from 'node:fs';
 import { CLIPS } from '../../../src/systems/animClips.js';
-import { skins } from '../../../scripts/art/skins/draw.mjs';
+import { skins as all } from '../../../scripts/art/skins/draw.mjs';
 
+const skins = all.filter((s) => !s.picked); // the page shows only what still needs a yes
 const root = new URL('../../../', import.meta.url).pathname;
 const read = (f) => JSON.parse(fs.readFileSync(root + 'src/data/' + f + '.json', 'utf8'));
 const heroes = read('heroes'), skills = read('skills');
@@ -51,7 +52,7 @@ textarea { display: block; width: 100%; min-height: 64px; font: inherit; color: 
 .st { min-height: 20px; font-size: 13px; color: #c9c6d2; }
 </style></head><body><main>
 <h1>New hero skins</h1>
-<p>Redrawn by hand with new shapes, not just new colours. The normal hero is on the left. Tap a move to see both play it, then choose <b>Keep</b>, <b>Change</b> or <b>Drop</b>.</p>
+<p>Kept: ${all.filter((s) => s.picked).map((s) => s.name).join(', ')}. Below: three new heads for the Dragon Knight (keep one), and the pumpkin on the Necromage. Tap a move to see it, then choose <b>Keep</b>, <b>Change</b> or <b>Drop</b>.</p>
 <div id="bar"><button id="size" aria-pressed="false">Show at battle size</button><span id="count"></span></div>
 <div id="list"></div>
 <div class="card" style="margin-top:16px"><div class="in"><h2 style="margin-bottom:10px">What should I draw next?</h2>

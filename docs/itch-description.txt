@@ -2,40 +2,44 @@ Dungeon of Soldia
 
 A pocket-sized auto-battler roguelike for your phone.
 
-Pick a squad of 3 heroes and send them down into the dungeon. Your heroes fight on their own, but you call the shots: tap an enemy to focus it, drag a hero onto an enemy to give an order, and fire each hero's skills at the right moment. Fallen heroes stay fallen, and the run ends when all three are down. How deep can you go?
+Pick a squad of 3 heroes and send them down into the dungeon. They fight on their own, but you call the shots: choose their targets and fire their skills at the right moment. Fallen heroes stay fallen, and the run ends when all three are down. How deep can you go?
 
 
 HOW TO PLAY
-- Tap an enemy: your squad focuses it.
+- Tap an enemy: the whole squad focuses it.
 - Drag a hero onto an enemy: that hero goes after it.
-- Tap the floor: your squad walks there together.
-- Tap a skill button when it is ready. Every hero has an attack skill and a support skill. No mana, just cooldowns.
-- After every cleared floor, pick a reward: an item, a skill book or a potion.
+- Tap the floor: the squad walks there together.
+- Tap a skill when it is ready. No mana, just cooldowns.
+- Clear a floor: pick an item, a skill book or a potion.
 
 
 FEATURES
-- 10 heroes, each with their own skills, a party perk and a passive: the Knight, Berserker, Rogue, Archer, Samurai, Mage, Cleric, Necromage, Warden and Alchemist. Start with 3 and unlock the rest as you play.
-- Over 100 items that stack and combine: burn, poison, chill, chain lightning, shields, summons and much more.
-- Skill books: put pages on your heroes' skills to change what they do. Add poison to every hit, bounce to a second enemy, summon skeletons, grow to giant size...
-- Physical and magic damage (fire, ice, electric, dark). Enemies have weaknesses and resistances, so pick your squad wisely.
+- 10 heroes, each with an attack skill, a support skill, a party perk and a passive. Start with 3 and unlock the rest.
+- Over 100 items that stack and combine: burn, poison, chill, chain lightning, shields, summons and more.
+- Skill books that change what your skills do: poison every hit, bounce to a second enemy, summon skeletons.
+- Physical and magic damage. Enemies have weaknesses and resistances, so pick your squad wisely.
 - A boss every 20 floors, each with its own tricks.
-- Elite enemies, a surprise Monster House, and special rooms: treasure, rest fountains, puzzles and the Skill Dealer.
-- A camp to come back to between runs: hero pages with your records, a glossary that fills in as you play, achievements and banners.
+- Elite enemies, surprise Monster Houses and special rooms, from treasure and puzzles to the Merchant and the Gamble Altar.
+- A camp between runs, with hero records, a glossary and achievements.
 - Pixel art heroes, monsters and bosses, with a retro RPG soundtrack.
 
 
+THE HEROES
+Knight, Berserker, Rogue, Archer, Samurai, Mage, Cleric, Necromage, Warden and Alchemist.
+
+
 GOOD TO KNOW
-- Made for phones in portrait mode. On a computer it works too: use the fullscreen button.
-- Your progress (best floor, unlocked heroes, records) is saved in your browser. Clearing your browser's site data resets it.
-- This is an early playtest build, so things will change often. Check the devlogs for what's new.
+- Made for phones in portrait mode. On a computer, use the fullscreen button.
+- Your progress is saved in your browser. Clearing the site data resets it.
+- This is an early playtest build, so things change often. The devlogs list what's new.
+
+
+FEEDBACK
+Tell me in the comments: How deep did you get? What took your squad down? Was anything confusing? Which phone and browser did you play on?
 
 
 MUSIC CREDITS
 - "Title Theme" by xDeviruchi, from the 8-Bit Fantasy & Adventure Music Pack (CC BY-SA 4.0): https://xdeviruchi.itch.io/8-bit-fantasy-adventure-music-pack
 - RPG Battle Themes by Pixel-boy and Sparklin Labs (CC0), rearranged for this game.
-
-
-FEEDBACK
-I'd love to hear from you in the comments: How deep did you get? What took your squad down? Was anything confusing? Which phone and browser did you play on?
 
 Thanks for playing!

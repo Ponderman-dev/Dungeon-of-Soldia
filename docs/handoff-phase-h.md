@@ -1,6 +1,32 @@
 # Handoff (phase H). Short on purpose: only the current state. Old sessions: `docs/handoff-archive.md` (search it).
 
-## START HERE (session 78 done): NEXT = THE NEW ENEMIES' GIMMICKS (user: 'later we talk about these new enemies gimmick')
+## START HERE (skins, 2026-12-24): NEXT = MORE HERO SKINS (user: 'handoff for more skin')
+- BRANCH: the skins are NOT on `main` yet. Start from `claude/gifted-edison-rifr6t` (it has all of `main` up to 2026-12-24).
+  User: 'Wait for bosses' = do not bring `main` up and do not update the game page until the boss session
+  (`claude/tender-clarke-a2otys`: Morthul, Ignatius, Sela art) is on `main` and the user says so. Then: merge `main`, full tests, `main`
+  up, ONE game page update with both. The game page may already show the boss art: never replace it from a branch without it.
+- PLAN PER HERO (docs/seeker-plan.md 'SKINS PER HERO'): 2 sold + 2 free by playing + 1 Seeker (the user first counted 3 play skins, the
+  Seeker one is now the third free one). Prices, gems, payments = KIV, build nothing.
+  - SEEKER: DONE, all 10, in the game, locked (`seeker: true`).
+  - SOLD: 5 of 20 done. Knight 2 (Dragon, Lion) = full. Rogue 1 (Fox), Mage 1 (Mushroom), Necromage 1 (Pumpkin): 1 more each.
+    Berserker, Archer, Samurai, Cleric, Warden, Alchemist: none yet, 2 each. = 15 to draw. Style = brand new characters.
+  - FREE BY PLAYING: the 2 types are NOT decided, the user wants to work them out together. Their words: 'for the free skin I want like a
+    subtle change, not an entirely new concept skin' (said before the Seeker talk; check it still holds). My ideas, not agreed:
+    boss trophy (wears a piece of a beaten boss), veteran (battle-worn gear after many runs).
+- FIRST STEP: ask which one: the 15 sold ones, or the free types. For sold: agree on short ideas per hero BEFORE drawing, then draw a
+  first batch of 3, show it, then the rest.
+- HOW: add to SKINS in `scripts/art/skins/draw.mjs` (letters = colours; helpers `part`, `lay`, `cape`, `crown`, `rep`), look at it with
+  `scripts/art/skins/sheet.cjs`, show it on the REVIEW PAGE (never the simulator). User says yes -> `picked: true`, a line in `shop.json`
+  looks (id, name, hero, price), run draw.mjs, `shop.test.mjs`. Rules: docs/systems/art.md 'Hero skins'.
+- REVIEW PAGE https://claude.ai/artifact/Rds4ttodddqTnoDaac4vWd is SHARED with the boss session: update only `index.html`, keep `bosses.js`; on a
+  conflict check that only `bosses.js` changed, then send again on the live version. Read the user's notes first (db `skins2`).
+- WHAT THE USER REFUSED (don't repeat): only a recolour; only a few added details; sci-fi (light swords, glowing robot eyes); a Seeker skin
+  that is a whole new person; near-black outlines; new gear on some parts and old clothes on others; a dragon HEAD on the Knight (they
+  wanted a knight's helmet, 'like davion').
+- IN-GAME CHECK: the test browser's WebGL drops slices of tilted parts (plain heroes too). For true pictures make `getContext('webgl')`
+  return null before the page loads (Phaser then draws with canvas). Not seen on a real phone so far: ask the user to watch for it.
+
+## STILL OPEN (session 78): THE NEW ENEMIES' GIMMICKS (user: 'later we talk about these new enemies gimmick')
 - BRANCH: `main` has EVERYTHING (session 78 brought it up). Start the next branch from `main`. Version 0.2.7.
 - ROADMAP (user): 10-12 more enemies -> 5 mini-bosses for floor 61+ -> 3 skins per hero -> Seeker store.
 - THE TASK: a TALK first (the user wants to discuss, not have things changed unasked): go through the 15 batch-3 enemies'
@@ -19,18 +45,6 @@
   `art: 'own'` now and LOOK_KEYS keeps `minZoom`, so the re-run keeps the art, clips and pixel size (checked: no real
   diff). A NEW move id needs its clips: `node scripts/art/batch3-apply.mjs <id>` builds `release_<move>` (+ `windup_` with
   a cast time) for every ability automatically. Clip names are tested (`anim-clips.test.mjs`).
-- SESSION 78 DID (all approved by the user, all in the game, game page + simulator rebuilt 2026-12-21):
-  1. NEW ENEMY ART, FINAL: all 15 redesigned by hand (`scripts/art/batch3-draw/hand.mjs` -> `batch3-v5/`), picked on the
-     review page, animated + applied by `scripts/art/batch3-apply.mjs` (PICK map). True 3x (`minZoom: 3`), `height` =
-     real art height. art.md 'New enemies batch 3: the final look' has the user's rules (BIG and GRAND, not grey /
-     robotic, a head must belong to its creature; Pit Fiend's arm is built LIKE GRUKK: own `armR` + cleaver in the fist;
-     Storm Wyvern wings beat in 3 drawn pictures). Agents were NOT used (rejected before); hand-drawn rows of letters work.
-  2. SHATTER DEATHS: War Drum and Phylactery break into pieces (`scripts/art/shatter-deaths.mjs`).
-  3. Spiderling legs + walk, chest-look MIMIC (`mimic-chest.mjs`), ORC BRUTE + CAVE WORM at true 3x + the worm's BURROW
-     clips (`chunky-3x.mjs`, bossView.js), Bandit King shoulder plates follow his arms (`boss-anims.mjs` rask()).
-  4. ANIMATION REVIEW PAGE (reuse it; user rule in memory: review page every time, the simulator only when asked):
-     https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN , builder `docs/proposals/skill-fx/make-anim-review.mjs <out>`
-     (every character's clips; tab 'New designs' = `SHOW` in hand.mjs; notes in db `anims1`, id `<group>_<id>`).
 - NEVER re-run `enemy-anims.mjs` / `batch3-anims.mjs` for: the 15 true-3x small enemies, mimic, orcBrute, worm, the 15
   batch-3 enemies; after re-running it for war_drum / phylactery run `shatter-deaths.mjs` again.
 - SMALL OPEN THINGS (ask, do not just do): flyers stand close together in a row (bigger art, old rules width);

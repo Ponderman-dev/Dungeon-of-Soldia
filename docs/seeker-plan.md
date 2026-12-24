@@ -17,8 +17,8 @@ packages on 2026-12-24. The rest is our design or still to test.
   - 1 SEEKER GENESIS (free for owners), for EVERY hero. It must stay THE HERO (own shape, face, weapon kind) in our medieval game,
     but the WHOLE outfit is one design in the look of the Genesis Token (a ball of polished teal metal in thick twisting bands,
     bright edges), not metal on some parts and old clothes on others. Outline = a darker teal, not near-black. REFUSED by the user: only a few added details; robots with light weapons ('did u forget what game are
-    we in?'); whole new people ('i wouldnt even call it a skin, it's an entirely new character!'). First 3 (Knight, Rogue, Mage) are
-    on the review page to approve the direction, then the other 7. The token = the `SWIRL` sign in `scripts/art/skins/draw.mjs`.
+    we in?'); whole new people ('i wouldnt even call it a skin, it's an entirely new character!'). Look approved on the first 3 ('good but prolly bit darker': done);
+    all 10 are drawn and on the review page, waiting for the user's OK before they go into the game. The token = the `SWIRL` sign in `scripts/art/skins/draw.mjs`.
     Read their brand rules before launch.
   - 2 more FREE types, unlocked by playing: what they are is OPEN, the user wants to work out each together.
   Suggested, not agreed yet: launch with a smaller first batch and add the rest in updates.

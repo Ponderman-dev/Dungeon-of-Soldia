@@ -7,6 +7,7 @@
 //   Y = the whole boss shifts (pixels, -Y = up), and per part name: [angle, x, y, picture].
 // TOP-DOWN RULE: the heroes stand below or above him, so nothing leans or lunges sideways.
 // Boss moves get their own clips: `windup_<ability id>` (stretched to the cast time, held) and `release_<ability id>`.
+import { samplePose } from '../../src/systems/animClips.js';
 import fs from 'node:fs';
 
 const ART = new URL('../../docs/proposals/art-redraw/bosses-final-parts.json', import.meta.url);
@@ -1055,22 +1056,34 @@ function ignatius(art) {
   const isFire = (y, x) => y <= 3 && (x <= 11 || x >= 36);
   cut(g, isFire); // (the chimney fire is drawn below, taller)
   const headG = cut(g, (y, x) => y >= 4 && y <= 12 && x >= 15 && x <= 32);
-  const shoulderG = cut(g, (y, x) => (y <= 12 && x <= 14) || (y <= 16 && x <= 10));
+  const shoulderG = cut(g, (y, x) => y <= 16 && x <= 11);
+  // THE ARMPIT: the shoulder is a CLOSED round plate with its own outline (nothing of the chest turns with it)...
+  ['...45555544.', '..4566665554', '.45665555554', '.45655555554', '456555555554', '456535555354', '455555555584', '.4888888884.'].forEach((t, k) => { shoulderG[9 + k].fill('.', 0, 12); paint(shoulderG, 9 + k, 0, t); });
   const armG = cut(g, (y, x) => y >= 17 && y <= 32 && x <= 10);
   cut(g, (y, x) => (y <= 12 && x >= 33) || (y <= 16 && x >= 37) || (y >= 17 && y <= 32 && x >= 37)); // his right side = the left one mirrored
   const legG = cut(g, (y, x) => y >= 32 && x <= 23);
   cut(g, (y, x) => y >= 32);
   // What was hidden: his neck and the top of his chest, the ends of the belly, the tops of the legs, the furnace's dark.
   paint(g, 10, 15, '488888888888888884'.slice(0, 18)); paint(g, 11, 12, '444888888888888888888444'); paint(g, 12, 11, '45555588888888888888555554'.slice(0, 26));
-  for (let y = 13; y <= 16; y++) { paint(g, y, 9, '45'); paint(g, y, 37, '54'); }
+  // ...the chest has a straight side of its own under it, and one collar bar that runs in behind the plate.
+  const sides = (y, x, t) => { paint(g, y, x, t); paint(g, y, W - x - t.length, [...t].reverse().join('')); };
+  for (let y = 0; y <= 17; y++) for (let x = 0; x <= 11; x++) g[y][x] = g[y][W - 1 - x] = '.';
+  sides(9, 7, '444444'); sides(10, 7, '55555544'); sides(11, 7, '55555555'); sides(12, 7, '88888888'); sides(13, 7, '444444');
+  for (let y = 10; y <= 12; y++) sides(y, 7, '4'); // (the bar's end, seen when he falls apart)
+  for (let y = 14; y <= 17; y++) sides(y, 12, '4');
   for (let y = 26; y <= 31; y++) paint(legG, y, 14, '4888884');
   const fireG = cut(g, (y, x) => y >= 19 && y <= 25 && x >= 17 && x <= 30);
   for (let y = 19; y <= 25; y++) for (let x = 17; x <= 30; x++) g[y][x] = fireG[y][x] === '7' ? '7' : 'a';
-  // the piston: ribbed iron, hidden under the shoulder plate until the fist is pushed out
-  // (its own pictures: a fist that is pulled UP shows no piston, it would stick out behind the shoulder)
-  for (let y = 14; y <= 16; y++) paint(armG, y, 3, '488884');
+  // the piston: ribbed iron under the plate, seen when the fist is pushed out; a fist that is pulled UP slides into the
+  // plate instead (its top rows are cut away, so nothing sticks out behind the shoulder: reach() below picks the picture)
+  armG[17][10] = '4';
   const longG = copy(armG);
+  paint(armG, 13, 3, '.4444.'); for (let y = 14; y <= 16; y++) paint(armG, y, 3, '488884');
   for (let y = 7; y <= 16; y++) paint(longG, y, 3, y % 2 ? '488884' : '456654');
+  // swung out wide: a round arm top without the gold cuff, so no corner of it pokes out under the plate
+  const wideG = copy(armG);
+  ['...44444...', '..4555554..', '.456555554.', '.456555554.', '.456555554.', '.456555554.'].forEach((t, k) => { wideG[13 + k].fill('.', 0, 12); paint(wideG, 13 + k, 0, t); });
+  const pulled = (n) => armG.map((row, y) => row.map((c) => (y < 14 + n ? '.' : y === 14 + n && c !== '.' ? '4' : c))); // (the cut edge gets an outline)
   const legRG = flip(legG), shoulderRG = flip(shoulderG);
   // ---- extra pictures
   const swap = (gg, map, where = () => true) => gg.map((r, y) => r.map((c, x) => (map[c] && where(y, x) ? map[c] : c)));
@@ -1078,7 +1091,8 @@ function ignatius(art) {
   const visor = (map) => swap(headG, map, (y, x) => y >= 9 && y <= 12 && x >= 17 && x <= 30);
   const faces = [visor({ 2: 'a', 9: 'a', 3: 'a' }), visor({ 8: '1', 2: '9', 3: '2' }), visor({ 2: '7', 9: '3', 3: '0' })];
   const fists = (gg) => [swap(gg, { 3: '9', 1: '2', b: '3', 0: '1' }, (y) => y >= 28), swap(gg, { 3: '8', 1: '8', b: '5', 0: '4' }, (y) => y >= 28)];
-  const armPics = [...fists(armG), longG, fists(longG)[0]], OUT = 3; // + OUT = the same with the piston showing
+  const PULL = [2, 4, 6, 8, 10], OUT = 3, SHORT = 5; // pictures: 0 / HOT / COLD, + OUT = piston showing (also white-hot), then per PULL step two: plain, white-hot
+  const armPics = [...fists(armG), longG, fists(longG)[0], ...PULL.flatMap((n) => [pulled(n), fists(pulled(n))[0]]), wideG, fists(wideG)[0]], WIDE = SHORT + PULL.length * 2;
   const windows = [
     ['7aaaaaaaaaaaa7', 'aaaaaa1aaaaaaa', 'aaa1aa31a11aaa', 'a11311231321aa', '11322323222311', '13222992222231', 'b0bb0b0bb0bb0b'],
     ['7a1aa1a11a1aa7', '11311311311311', '13323233232331', '32222222222223', '22992299229922', '29999999999992', '1b11b1bb1b11b1'],
@@ -1121,7 +1135,7 @@ function ignatius(art) {
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const fist = (dx, dy, pic = 0) => {
     const v = [dx, REACH + dy], len = Math.hypot(...v), deg = (Math.atan2(-v[0], v[1]) * 180) / Math.PI;
-    return { arm: [deg, dx - (REACH * v[0]) / len, dy + REACH - (REACH * v[1]) / len, len > REACH + 1 && pic !== COLD ? pic + OUT : pic], plate: [clamp(deg * 0.18, -9, 9), clamp(dx * 0.12, -1, 1), clamp(dy * 0.25, -2.5, 1)] };
+    return { arm: [deg, dx - (REACH * v[0]) / len, dy + REACH - (REACH * v[1]) / len, pic], plate: [clamp(deg * 0.18, -9, 9), clamp(dx * 0.12, -1, 1), clamp(dy * 0.25, -2.5, 1)] };
   };
   const mir = ([a, x, y, pic = 0]) => [-a, -x, y, pic];
   // arms([dx, dy, picture] left, the same right, chimney level)
@@ -1300,7 +1314,24 @@ function ignatius(art) {
     }
     return clip;
   };
-  return { parts, anims, finish: burn, height: 46 };
+  // The arm's picture follows how far the fist really is from the shoulder at every moment (not only at the keys).
+  const reach = (clip, id) => {
+    if (id === 'hurt') return clip;
+    for (const side of ['L', 'R']) {
+      const T = clip.tracks['arm' + side]; if (!T) continue;
+      const keys = [];
+      for (let t = 0; t <= clip.length; t = t === clip.length ? t + 1 : Math.min(clip.length, t + 20)) {
+        const ps = samplePose(clip, t), q = ps['arm' + side], sh = ps['shoulder' + side] || { x: 0, y: 0 }, rad = (q.angle * Math.PI) / 180;
+        const out = Math.hypot(q.x - sh.x - Math.sin(rad) * REACH, q.y - sh.y + Math.cos(rad) * REACH) - REACH;
+        const wide = Math.abs(q.angle - (sh.angle || 0)) > 13; // (swung wide: the gold cuff would poke out under the plate, round top instead)
+        const heat = q.frame || 0, step = PULL.filter((n) => n - 1 <= -out).length;
+        keys.push({ t, v: heat === COLD ? COLD : out > 1 ? heat + OUT : wide && step < 3 ? WIDE + heat : step ? SHORT + (step - 1) * 2 + heat : heat, ease: 'hold' });
+      }
+      T.frame = keys.filter((k, i) => !i || i === keys.length - 1 || k.v !== keys[i - 1].v);
+    }
+    return clip;
+  };
+  return { parts, anims, finish: (clip, id) => reach(burn(clip, id), id), height: 46 };
 }
 
 // ---- POWDER BANDIT (the twins' bomb runner; not a boss, built here because it belongs to their fight) -------------------

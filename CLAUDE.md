@@ -67,6 +67,7 @@ and suggest a fresh session per task.
 - `docs/systems/tutorial.md`: HOW TO PLAY tips on the first run (`tutorial.json`, `TutorialScene`, `systems/tutorial.js`).
 - `docs/systems/ui.md`: interface look (the DUSK look: square windows, flat salmon / maroon buttons; `onPress`), `entities/uiKit.js`.
 - `docs/systems/studio.md`: Character Studio page (draw, animate, effects editor, applying studio designs).
+- `docs/seeker-plan.md`: Seeker store + Solana plan (wallet, Seeker perks, paid looks, store checklist, steps in order).
 - `docs/transition-plan.md`: screen/page/window transitions plan (motion tokens, helpers, phases).
 - Older plans: `docs/big-update-plan.md` (phases A-H), `docs/item-list.md` (old 72-item list).
 

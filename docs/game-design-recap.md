@@ -61,6 +61,7 @@ Engine: Phaser 3 + Vite + plain JS, to be wrapped for Android with Capacitor lat
 
 ## Meta progression and money
 - Unlocks: heroes (by goals), banners and achievements. No permanent stat upgrades.
+- PLANNED (user, 2026-12-24, `seeker-plan.md`): looks bought directly with SOL / SKR, no gems. Until built, the Shop still shows gems.
 - Gems = a premium currency (real money / crypto later). The Shop sells LOOKS only (cosmetics), with daily deals.
   No gold from runs. The Shop works as a look only today: no payments yet.
 - The save lives on the phone (localStorage). Anyone can edit it, which is fine while it is offline. A server or
@@ -84,7 +85,7 @@ Engine: Phaser 3 + Vite + plain JS, to be wrapped for Android with Capacitor lat
   look / theme). Still to decide: the floor 180 and 200 bosses, the extra bosses per floor, the 5 looks, and what
   happens after floor 200 (win screen? endless?).
 - More dungeons after Dungeon A.
-- Android wrap (Capacitor) and the Solana / dApp Store side (wallet, gem payments, server checks). Wrap note: allow sound
+- (Now `docs/seeker-plan.md`: Solana's webshell instead of Capacitor.) Android wrap and the Solana / dApp Store side (wallet, gem payments, server checks). Wrap note: allow sound
   without a tap in the web view (setMediaPlaybackRequiresUserGesture(false)) so the title music plays at launch (sound.md MUSIC).
   Settings > HELP will then explain the crypto side (wallet, Solana, Seeker, payments) (user, session 53).
 - Sound (on hold), skins, hero lore, online leaderboard (today a sample board).

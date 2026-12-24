@@ -725,3 +725,5 @@ charms, heroes and items still make it much stronger. Numbers are first guesses,
   Blade holder (+5.8 over the Blade alone); its lifesteal hints that survival, not damage, is the limit. Not proven.
 - BLADE HEAL (2026-12-24, trial, user: 'try the heal'): every Heart Strike heals its holder 4% max health (+1% per extra copy, `heartStrikeHeal`).
 - NECRO CROWN (2026-12-24, user): its skeletons rise WHERE THE ENEMY DIED (they used to pop up next to the holder). The number of skeletons is under review.
+  HEAL TEST (200 runs per line, holder from floor 1, capped at 80, noise +-1.5): Blade at +60% with no heal 58.6, 4% heal 58.8, 8% heal 60.6;
+  no item 55.7, Gambler's Dice 63.0, Bloodlust Mask 64.4. 4% does nothing measurable; 8% is a maybe (+2, inside the noise).

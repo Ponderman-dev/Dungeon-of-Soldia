@@ -192,12 +192,12 @@ export default class Character extends Phaser.GameObjects.Container {
     const now = this.now();
     const A = this.anims;
     // A one-shot clip `dur` ms long: time inside the clip, or null when it is over.
-    const shot = (id, start, dur, hold) => {
+    const shot = (id, start, dur, hold, back) => {
       const clip = A[id];
       if (!clip || start === null) return null;
       const p = (now - start) / Math.max(1, dur);
       if (p >= 1 && !hold) return null;
-      return samplePose(clip, Math.min(1, p) * clip.length);
+      return samplePose(clip, (back ? 1 - Math.min(1, p) : Math.min(1, p)) * clip.length);
     };
     if (this.deathAt !== null && A.death) return shot('death', this.deathAt, A.death.length, true);
     if (this.heldPose) return this.heldPose; // stuck inside an icicle (encase)
@@ -213,7 +213,7 @@ export default class Character extends Phaser.GameObjects.Container {
   basePose(now, shot) {
     const A = this.anims;
     if (this.action) {
-      const pose = shot(this.action.id, this.action.start, this.action.dur, this.action.hold);
+      const pose = shot(this.action.id, this.action.start, this.action.dur, this.action.hold, this.action.back);
       if (pose) return pose;
       this.action = null;
     }
@@ -234,6 +234,18 @@ export default class Character extends Phaser.GameObjects.Container {
     const clip = this.anims[id];
     if (!clip) return false;
     this.action = { id, start: this.now(), dur: dur ?? clip.length, hold };
+    return true;
+  }
+
+  // Morthul: he falls to DUST but is not gone yet: the death clip plays and holds its last pose (the heap on the floor).
+  collapse() {
+    return this.playClip('death', undefined, true);
+  }
+
+  // ...and comes back: the same clip backwards, faster.
+  rise(ms) {
+    if (!this.playClip('death', ms)) return false;
+    this.action.back = true;
     return true;
   }
 
@@ -266,10 +278,11 @@ export default class Character extends Phaser.GameObjects.Container {
   }
 
   // Fell: plays the death clip and keeps its last pose (without one: just stops moving).
-  die() {
+  // `down` = it already lies there (Morthul's heap when his crystal breaks): straight to the last pose.
+  die(down = false) {
     this.freeze();
     this.action = null;
-    if (this.anims.death) this.deathAt = this.now();
+    if (this.anims.death) this.deathAt = this.now() - (down ? this.anims.death.length : 0);
   }
 
   // Walking (the battle tells it each frame): plays the walk clip on top of the hop.
@@ -399,7 +412,7 @@ export default class Character extends Phaser.GameObjects.Container {
   // Wind-up interrupted (stun...) or over: back to the normal pose.
   castCancel() {
     this.castReset(true);
-    if (this.action && this.action.id.startsWith('windup')) this.action = null;
+    if (this.action && /^(windup|release)_|^windup$/.test(this.action.id)) this.action = null; // (release: a cut channel, Soul Drain)
     const w = this.parts.weapon;
     if (w) this.scene.tweens.add({ targets: w, angle: w.restAngle, duration: 150 });
     this.scene.tweens.add({ targets: this, castLift: 0, duration: 150 });

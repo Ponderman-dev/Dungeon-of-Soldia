@@ -767,6 +767,191 @@ function vesh(art) {
   return { parts, anims };
 }
 
+// ---- MORTHUL, the Bone Archon ----------------------------------------------------------------------------------------
+// A lich: he glides, he never stomps. Parts (back to front): body (robe + cape), armL (sleeve + bone hand), armR (the
+// same sleeve, mirrored: in the picked picture the staff was drawn over it), weapon (the skull staff), gripR (his fingers,
+// closed over the shaft), head (skull), crown (its own part, so it can fall off when he dies).
+// The STAFF DRIVES THE RIGHT ARM (Rask's rule): poses say where a HAND goes, lay() turns the sleeve from the shoulder to it.
+// Head pictures: 1 eyes gone out, 2 BLAZE (green fire fills the sockets), 3 blaze + mouth open, 4 out + mouth open.
+// ONE mouth: the jaw drops and the same dark line gets taller. Staff pictures: 1 the orb and the little skull's eyes GLOW,
+// 2 gone out. Body pictures: 1 / 2 hem blown left / right, 3 / 4 the empty robe sinking, 5 a heap of cloth on the floor.
+function morthul(art) {
+  const B = art.body, pal = B.art.palette, W = B.w, H = B.h;
+  const ox = B.x - W / 2, oy = B.y - H / 2;
+  const g = grid(B.art.rows.map((r) => r.padEnd(W, '.')));
+  const hand = (y, x) => y >= 27 && y <= 29 && x >= 30 && x <= 36 && '789'.includes(g[y][x]);
+  const gripG = cut(g, hand);
+  const staffG = cut(g, (y, x) => ((y <= 5 && x >= 28) || (y === 6 && x >= 29) || (y > 6 && x >= 31)) && !'abe'.includes(g[y][x]));
+  for (let y = 26; y <= 30; y++) paint(staffG, y, 33, '7d'); // the shaft inside his fist
+  const crownG = cut(g, (y, x) => y <= 5 && x >= 11 && x <= 26);
+  const headG = cut(g, (y, x) => y >= 6 && y <= 14 && x >= 11 && x <= 26 && !'04ab'.includes(g[y][x]));
+  const armLG = cut(g, (y, x) => (y >= 15 && y <= 26 && x <= 9) || (y >= 27 && y <= 29 && x <= 7));
+  // What was hidden: the dark inside of the hood behind the skull, and the cape behind the sleeves.
+  for (let y = 7; y <= 14; y++) for (let x = 12; x <= 25; x++) if (g[y][x] === '.') g[y][x] = 'c';
+  for (let y = 15; y <= 29; y++) for (let x = 7; x <= 9; x++) g[y][x] = x === 7 ? 'a' : 'b';
+  const mirror = (from, to, y0, y1, x1) => { for (let y = y0; y <= y1; y++) for (let x = 0; x <= x1; x++) to[y][37 - x] = from[y][x]; };
+  mirror(g, g, 5, H - 1, 12); // (his right side is the left one mirrored: the staff was drawn over it)
+  const armRG = g.map((r) => r.map(() => '.'));
+  mirror(armLG, armRG, 15, 29, 9);
+  for (let y = 27; y <= 29; y++) for (let x = 30; x <= 36; x++) if ('789'.includes(armRG[y][x])) armRG[y][x] = '.'; // (the fingers are gripR)
+  // the hem: its last rows blown to one side; the empty robe: rows taken out of it, so it sinks onto the floor
+  const blown = (d) => g.map((r, y) => (y < 40 ? [...r] : r.map((_, x) => r[x - d * (y >= 43 ? 2 : 1)] || '.')));
+  const sunk = (keep) => { const src = g.slice(5), n = Math.round(src.length * keep); return g.map((r, y) => (y < H - n ? r.map(() => '.') : [...src[Math.floor((y - (H - n)) / keep)]])); };
+  const heap = g.map((r) => r.map(() => '.'));
+  ['..............bbbb.....................', '...........bbbaaaabb...bbb.............', '.........bbaaeaaaaaabbbaaabb...........', '.......bbaaeaaabbaaa4fff4aaabb.........',
+    '.....bbaaaaaabbaaaa4fggf4aaaaabbb......', '...bbaaeaaabbaaaaa4ffgff4abbaaeaabb....', '..baaeaaabbaaaaaa4ffggff4aabbaaaaaab...', '.baaaaabbaaaaaaa4fffgfff4aaaabbaaaaab..', '.abbbbbabbbbbbbb4ffffffff4bbbbabbbbba..'].forEach((t, k) => paint(heap, 37 + k, 0, t.padEnd(W, '.').replace(/\./g, ' ')));
+  const put = (h, y, x, t) => paint(h, y, x, t);
+  const out = (h) => { for (let y = 8; y <= 10; y++) for (let x = 12; x <= 25; x++) if (h[y][x] === '5') h[y][x] = 'c'; return h; };
+  const blaze = (h) => { put(h, 7, 14, '5'); put(h, 7, 23, '5'); put(h, 8, 13, '635'); put(h, 8, 22, '536'); put(h, 9, 13, '5325'); put(h, 9, 21, '5235'); put(h, 10, 14, '656'); return put(h, 10, 21, '656'); };
+  const open = (h) => { put(h, 14, 14, '7cccccccc7'); put(h, 15, 14, '7cccccccc7'); put(h, 16, 14, '78c9cc9c87'); return put(h, 17, 14, ' 78888887'); };
+  const OUT = 1, BLAZE = 2, SCREAM = 3, GASP = 4;
+  const faces = [out(copy(headG)), blaze(copy(headG)), open(blaze(copy(headG))), open(out(copy(headG)))];
+  const GLOW = 1, DEAD = 2;
+  const orb = (map, eye) => staffG.map((r, y) => r.map((c, x) => (y <= 6 && map[c] ? map[c] : eye && y >= 8 && y <= 12 && c === 'c' ? eye : c)));
+  const staffs = [orb({ 1: '6', 6: '5', 5: '3', 3: '2' }, '6'), orb({ 6: '1', 5: '1', 3: '6' })];
+  const SINK = 3, SUNK = 4, HEAP = 5;
+  const JL = [8, 16], JR = [29, 16], HL = [4, 28], HR = [33, 28], NECK = [18.5, 14]; // joints and hands, in picture cells
+  const at = ([x, y]) => [ox + x, oy + y];
+  const none = (gg) => gg.map((r) => r.map(() => '.'));
+  const parts = {
+    body: part(g, pal, ox, oy, at([18.5, 46]), [blown(-1), blown(1), sunk(0.68), sunk(0.42), heap]),
+    armL: part(armLG, pal, ox, oy, at(JL)),
+    armR: part(armRG, pal, ox, oy, at(JR)),
+    weapon: part(staffG, pal, ox, oy, at([33.5, 28]), staffs),
+    gripR: part(gripG, pal, ox, oy, at([33.5, 28]), [none(gripG)]),
+    head: part(headG, pal, ox, oy, at(NECK), faces),
+    crown: part(crownG, pal, ox, oy, at(NECK)),
+  };
+  // A hand moved (dx, dy) from where it hangs: the sleeve is laid from its shoulder joint to it. What is left over (the
+  // sleeve cannot stretch) shifts the whole sleeve a little under the collar.
+  const lay = (J, F, dx, dy, name) => {
+    const a = [F[0] - J[0], F[1] - J[1]], b = [a[0] + dx, a[1] + dy], la = Math.hypot(...a), lb = Math.hypot(...b);
+    if (lb - la > 3.6 || la - lb > 5) // (a bent elbow hides in the wide sleeve)
+      console.warn(`morthul ${name} hand (${dx},${dy}): reach ${lb.toFixed(1)} of ${la.toFixed(1)}`);
+    let deg = ((Math.atan2(b[1], b[0]) - Math.atan2(a[1], a[0])) * 180) / Math.PI;
+    if (deg > 180) deg -= 360; if (deg < -180) deg += 360;
+    return [deg, b[0] * (1 - la / lb), b[1] * (1 - la / lb)];
+  };
+  const left = (dx = 0, dy = 0) => ({ armL: lay(JL, HL, dx, dy, 'left') });
+  // The staff's grip moved (dx, dy), the staff leaning `w` degrees in it (+ = its top out, away from his face).
+  const staff = (dx = 0, dy = 0, w = 0, pic = 0) => ({ armR: lay(JR, HR, dx, dy, 'right'), weapon: [w, dx, dy, pic], gripR: [w * 0.5, dx, dy] });
+  const face = (a = 0, x = 0, y = 0, pic = 0) => ({ head: [a, x, y, pic], crown: [a, x, y] }); // the crown sits on the skull
+  const robe = (pic) => ({ body: [0, 0, 0, pic] });
+  // The crown on its own (dying): its middle at cell (x, y), turned `a`.
+  const crownAt = (a, x, y) => {
+    const p = parts.crown, r = (a * Math.PI) / 180, cx = p.w / 2 - p.anchor[0], cy = p.h / 2 - p.anchor[1];
+    return { crown: [a, ox + x - (cx * Math.cos(r) - cy * Math.sin(r)) - at(NECK)[0], oy + y - (cx * Math.sin(r) + cy * Math.cos(r)) - at(NECK)[1]] };
+  };
+  const raised = { Y: -1, ...robe(2), ...face(0, 0, -1, BLAZE), ...left(-8, -7), ...staff(1.5, -6, 4, GLOW) }; // Raise Dead: staff lifted, palm out
+  const drawIn = { ...robe(1), ...face(0, 0, 0.5, SCREAM), ...left(-7, -4), ...staff(0.5, -1.5, 3, GLOW) }; // Soul Drain: the open hand drags the soul in
+  const hunch = { Y: 1, ...face(0, 0, 2.5, BLAZE), ...left(5, -2), ...staff(-1, -1, 0, GLOW) }; // Curse Wave: folded up over himself
+  const fling = { Y: -1.5, ...robe(2), ...face(0, 0, -1.5, SCREAM), ...left(-9, -9), ...staff(4.5, -5, 14, GLOW) }; // ...and thrown open
+  const lying = { weapon: [90, -22, 16.5, DEAD], gripR: [0, 0, 0, 1] };
+  const sleeves = (y, a) => ({ armL: [a, 0, y], armR: [-a, 0, y] });
+  const anims = {
+    // He hangs in the air, breathing out cold: a slow rise and sink, the orb pulses, the free hand opens, the eyes die
+    // for a blink and come back.
+    idle: { length: 3400, keys: [
+      [0, 'ease', REST],
+      [850, 'ease', { Y: -1, ...robe(1), ...face(0, 0, -0.5), ...left(-1.2, -0.8), ...staff(0, -0.4) }],
+      [1300, 'ease', { Y: -0.6, ...robe(1), ...face(-1.5, 0, -0.3), ...left(-1.8, -1), ...staff(0, -0.2, 0, GLOW) }],
+      [1900, 'ease', { ...face(-1.5, 0, 0), ...left(0, 0), ...staff(0, 0, 0, GLOW) }],
+      [2250, 'ease', { Y: -0.6, ...robe(2), ...face(0, 0, -0.3), ...left(-0.8, -0.5), ...staff(0, -0.2) }],
+      [2700, 'ease', { Y: -1, ...robe(2), ...face(1.5, 0, -0.5, OUT), ...left(-1.2, -0.8), ...staff(0, -0.4) }],
+      [2840, 'ease', { Y: -0.9, ...robe(2), ...face(1.4, 0, -0.4), ...left(-1, -0.7), ...staff(0, -0.4) }],
+      [3400, 'ease', REST],
+    ] },
+    // He glides: no steps, the hem swings from side to side and the staff is set down ahead of him now and then.
+    walk: { length: 720, keys: [
+      [0, 'ease', { Y: -1, ...robe(1), ...face(1, 0, 0), ...left(-1, -0.5), ...staff(0, 0) }],
+      [180, 'ease', { Y: -1.6, ...face(0, 0, -0.4), ...left(0, 0), ...staff(0.5, -2.2, 2) }],
+      [360, 'ease', { Y: -1, ...robe(2), ...face(-1, 0, 0), ...left(1.2, -0.3), ...staff(0.5, -1.6, 2) }],
+      [540, 'ease', { Y: -1.6, ...face(0, 0, -0.4), ...left(0, 0), ...staff(0, 0.6, 0, GLOW) }],
+      [720, 'ease', { Y: -1, ...robe(1), ...face(1, 0, 0), ...left(-1, -0.5), ...staff(0, 0) }],
+    ] },
+    // A dark bolt (the shot leaves as this starts): the staff is already up and glowing; it is stabbed down and he settles.
+    attack: { length: 560, keys: [
+      [0, 'linear', { Y: -1, ...face(0, 0, -1, BLAZE), ...left(-4, -2), ...staff(1, -5, 6, GLOW) }],
+      [90, 'ease', { ...robe(2), ...face(0, 0, 1, SCREAM), ...left(-5, -2.5), ...staff(0, 0.8, 0, GLOW) }],
+      [240, 'ease', { ...robe(2), ...face(0, 0, 0.8, BLAZE), ...left(-3.5, -1.5), ...staff(0, 0.6, 0, GLOW) }],
+      [560, 'ease', REST],
+    ] },
+    hurt: { length: 280, keys: [
+      [0, 'ease', REST],
+      [60, 'ease', { ...face(-5, -0.5, -1.2, GASP), ...left(-1.8, -1.2), ...staff(0.6, -1, 3) }],
+      [170, 'ease', { ...face(2, 0.2, 0.4, OUT), ...left(0.5, 0), ...staff(0, 0, -1) }],
+      [280, 'ease', REST],
+    ] },
+    // Stunned: the fire in his eyes and the orb is out; he hangs on the staff, skull lolling, jaw open.
+    stunned: { length: 1400, keys: [
+      [0, 'ease', { ...face(-7, -0.5, 1.5, GASP), ...left(1, 0), ...staff(0, 0, 3, DEAD) }],
+      [700, 'ease', { ...face(7, 0.5, 1.5, GASP), ...left(-1.5, -0.3), ...staff(0.4, 0, 6, DEAD) }],
+      [1400, 'ease', { ...face(-7, -0.5, 1.5, GASP), ...left(1, 0), ...staff(0, 0, 3, DEAD) }],
+    ] },
+    // DEATH: the blow rocks him; eyes and orb flare in one last scream; then the light goes out, the robe sinks EMPTY to
+    // the floor, the staff tips over, the skull drops onto the heap and the crown bounces off it.
+    death: { length: 2500, keys: [
+      [0, 'ease', REST],
+      [110, 'ease', { ...face(-7, -0.6, -1.8, GASP), ...left(-3, -2), ...staff(1, -1.5, 5) }],
+      [380, 'ease', { ...robe(1), ...face(5, 0.4, 1, OUT), ...left(1, 0), ...staff(0, 0, 0, DEAD) }],
+      ...tremble(560, 1150, { Y: -1.5, ...robe(2), ...face(0, 0, -2, SCREAM), ...left(-7, -5), ...staff(1.5, -4, 6, GLOW) }, 'weapon', 3, 8),
+      [1270, 'ease', { ...robe(0), ...face(3, 0, 1, OUT), ...left(0, 0), ...staff(0.5, 0, 6, DEAD) }],
+      [1420, 'linear', { ...robe(SINK), ...sleeves(9, 12), ...face(6, 0, 10, GASP), weapon: [14, 0, 1, DEAD], gripR: [0, 0, 0, 1] }],
+      [1560, 'linear', { ...robe(SUNK), ...sleeves(18, 34), head: [10, 0, 19, GASP], ...crownAt(-14, 17, 18), weapon: [40, -8, 5, DEAD], gripR: [0, 0, 0, 1] }],
+      [1700, 'ease', { ...robe(HEAP), ...sleeves(23, 68), head: [-8, -1, 25, OUT], ...crownAt(-40, 10, 24), ...lying, weapon: [74, -16, 12, DEAD] }],
+      [1820, 'ease', { ...robe(HEAP), ...sleeves(24, 72), head: [-14, -2, 23.5, OUT], ...crownAt(-80, 5, 33), ...lying }],
+      [1930, 'ease', { ...robe(HEAP), ...sleeves(24, 72), head: [-16, -2, 25, OUT], ...crownAt(-112, 2, 39), ...lying, weapon: [87, -22, 15.5, DEAD] }],
+      [2030, 'ease', { ...robe(HEAP), ...sleeves(24, 72), head: [-16, -2, 25, OUT], ...crownAt(-100, 1, 37), ...lying }],
+      [2150, 'ease', { ...robe(HEAP), ...sleeves(24, 72), head: [-16, -2, 25, OUT], ...crownAt(-105, 0, 39), ...lying }],
+      [2500, 'ease', { ...robe(HEAP), ...sleeves(24, 72), head: [-16, -2, 25, OUT], ...crownAt(-105, 0, 39), ...lying }],
+    ] },
+    // RAISE DEAD (0.8 s warning): the staff is lifted, the orb and his eyes catch fire, the palm turns up...
+    windup_raise_dead: { length: 800, keys: [
+      [0, 'ease', REST],
+      [160, 'ease', { ...face(0, 0, 1, BLAZE), ...left(-3, -1), ...staff(0, 0.6, 0, GLOW) }],
+      ...tremble(360, 800, raised, 'weapon', 2.5, 6),
+    ] },
+    // ...he stamps its foot on the ground, and his open hand pulls the skeletons up out of it.
+    release_raise_dead: { length: 1000, keys: [
+      [0, 'linear', raised],
+      [90, 'ease', { Y: 1, ...face(0, 0, 2, SCREAM), ...left(-3, 0), ...staff(0, 1, 0, GLOW) }],
+      [260, 'ease', { Y: 0.5, ...robe(1), ...face(0, 0, 1.5, SCREAM), ...left(-4, -0.6), ...staff(0, 0.5, 0, GLOW) }],
+      [620, 'ease', { Y: -1, ...robe(2), ...face(0, 0, -1, BLAZE), ...left(-9, -9), ...staff(0, 0, 0, GLOW) }],
+      [1000, 'ease', REST],
+    ] },
+    // SOUL DRAIN (0.6 s warning): his free hand reaches out, fingers wide...
+    windup_soul_drain: { length: 600, keys: [
+      [0, 'ease', REST],
+      [180, 'ease', { ...face(0, 0, 0.5, BLAZE), ...left(2, -1), ...staff(0, 0, 0, GLOW) }],
+      ...tremble(340, 600, { ...face(0, 0, 0, BLAZE), ...left(-9, -7), ...staff(0.5, -1.5, 3, GLOW) }, 'armL', 3, 4),
+    ] },
+    // ...and for the 3 s of the drain it drags the life in, one pull per tick (0.5 s), jaw open, the orb beating with it.
+    release_soul_drain: { length: 3300, keys: [
+      [0, 'ease', { ...face(0, 0, 0, BLAZE), ...left(-9, -7), ...staff(0.5, -1.5, 3, GLOW) }],
+      ...Array.from({ length: 6 }, (_, i) => [
+        [100 + i * 500, 'ease', drawIn],
+        [350 + i * 500, 'ease', { Y: -0.6, ...robe(2), ...face(0, 0, -0.6, SCREAM), ...left(-3.5, -1.6), ...staff(0.5, -2, 3) }],
+      ]).flat(),
+      [3000, 'ease', { ...face(0, 0, -0.5, BLAZE), ...left(-2, -1), ...staff(0, -0.5, 0, GLOW) }],
+      [3300, 'ease', REST],
+    ] },
+    // CURSE WAVE (0.7 s warning): he folds up over himself, sleeve drawn across, shaking...
+    windup_curse_wave: { length: 700, keys: [
+      [0, 'ease', REST],
+      ...tremble(260, 700, hunch, 'head', 1.5, 6),
+    ] },
+    // ...and throws his robe open: the curse rolls out over everyone.
+    release_curse_wave: { length: 900, keys: [
+      [0, 'linear', hunch],
+      [110, 'ease', fling],
+      [260, 'ease', { ...fling, ...robe(1) }],
+      [420, 'ease', { ...fling, ...robe(2), ...face(0, 0, -1, BLAZE) }],
+      [900, 'ease', REST],
+    ] },
+  };
+  return { parts, anims };
+}
+
 // ---- POWDER BANDIT (the twins' bomb runner; not a boss, built here because it belongs to their fight) -------------------
 // The redrawn BANDIT (docs/proposals/art-redraw/enemies-shaded-parts.json) with a soot-dark hood instead of the red
 // one, and a lit BOMB in its hand instead of the dagger. The bomb's picture 1 = the fuse spark flickered.
@@ -806,6 +991,8 @@ const BOSSES = {
   // `enragedPictures`: the face each twin wears from the moment the other one falls (scene: the 'enrage' event)
   rask: ['RASK', rask, (def) => { def.enragedPictures = { head: 2 }; def.bodyWidth = 30; }],
   vesh: ['VESH', vesh, (def) => { def.enragedPictures = { head: 4 }; def.bodyWidth = 26; }],
+  // (38 = the width of his old one-piece picture, so his fight does not change)
+  morthul: ['MORTHUL', morthul, (def) => { def.bodyWidth = 38; }],
   powder_bandit: ['BANDIT', powderBandit],
 };
 

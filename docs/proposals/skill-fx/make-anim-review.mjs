@@ -53,14 +53,18 @@ for (const [id, d] of Object.entries(M)) if (d && d.parts && d.anims) cards.push
 const PEERS = { rimeArcher: ['skeletonArcher', 'goblinArcher'], bogHag: ['shaman', 'cultist'], coilCrawler: ['beetle'],
   abyssSpawn: ['slime'], abyssMite: ['slime'], wyvernWhelp: ['bat'], voidEye: ['ghost'], fallenPaladin: ['shieldbearer'], stormCaller: ['shaman'],
   doomHerald: ['cultist'], frostRevenant: ['ice_knight'], pitFiend: ['orcBrute'], glassWeaver: ['spider'], stormWyvern: ['hound'], soulLeech: ['bat'] };
-const OPT_DIR = process.env.OPTIONS_DIR || root + 'docs/proposals/art-redraw/batch3-v5/';
+// (All 15 are picked and in the game: the options show only with OPTIONS_DIR=docs/proposals/art-redraw/batch3-v5/)
+const OPT_DIR = process.env.OPTIONS_DIR || '';
 const slimPeer = (id) => ({ name: E[id].name, zoom: zoomOf(E[id]), parts: E[id].parts, idle: E[id].anims.idle, alpha: E[id].alpha || 1 });
 const designs = !fs.existsSync(OPT_DIR) ? [] : Object.keys(BATCH3).filter((id) => fs.existsSync(OPT_DIR + id + '.json')).map((id) => {
   const o = JSON.parse(fs.readFileSync(OPT_DIR + id + '.json', 'utf8'));
   return { id: 'design_' + id, name: o.name, group: 'design', floors: BATCH3[id].from ? 'floor ' + BATCH3[id].from + '+' : '', zoom: o.zoom || 3,
     peers: (PEERS[id] || []).filter((x) => E[x]).map(slimPeer), options: o.options };
 });
-const GROUPS = [['design', 'New designs'], ['hero', 'Heroes'], ['boss', 'Bosses'], ['enemy', 'Enemies'], ['redraw', '3x redraws'], ['new', 'New enemies'], ['minion', 'Minions']];
+// LATEST: what was just built, first on the page in its own tab (its notes stay under the same id).
+const LATEST = { boss_morthul: 'New art and new moves. In the fight he falls to this same heap when his crystal appears, and gets up again if you miss it.' };
+for (const c of cards) if (LATEST[c.id]) Object.assign(c, { group: 'latest', note: LATEST[c.id] });
+const GROUPS = [['latest', 'Just built'], ['design', 'New designs'], ['hero', 'Heroes'], ['boss', 'Bosses'], ['enemy', 'Enemies'], ['redraw', '3x redraws'], ['new', 'New enemies'], ['minion', 'Minions']];
 const ORDER = GROUPS.map((g) => g[0]);
 cards.sort((a, b) => ORDER.indexOf(a.group) - ORDER.indexOf(b.group));
 const knight = heroes.find((h) => h.id === 'knight');

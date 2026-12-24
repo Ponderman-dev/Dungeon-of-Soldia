@@ -191,9 +191,9 @@ export const minionsMethods = {
     if (!def) return null;
     if (src.kind === 'weak') {
       // Over the cap: the oldest weak minion of the same cap group (the hero's own, or all item minions) goes.
-      // Necro Crown skeletons have their own cap (`necroCrownSkeletons`, 4 +2 per extra crown) and never count for the others.
+      // Necro Crown skeletons have their own cap (`necroCrownSkeletons`, 3 +2 per extra crown) and never count for the others.
       const mine = this.minions.filter((m) => m.holderUid === holder.uid && m.capGroup === src.capGroup);
-      const cap = src.capGroup === 'crown' ? holder.specials.necroCrownSkeletons || 4 : (src.capGroup === 'hero' ? src.spec.cap || 4 : this.itemWeakCap(holder)) + this.minionBoost().weakCap;
+      const cap = src.capGroup === 'crown' ? holder.specials.necroCrownSkeletons || 3 : (src.capGroup === 'hero' ? src.spec.cap || 4 : this.itemWeakCap(holder)) + this.minionBoost().weakCap;
       if (mine.length >= cap) this.vanishMinion(mine[0], 'pushedOut', events);
       // At most `minions.maxPerHero` (6) minions per hero (crown skeletons not counted): the oldest WEAK one goes.
       const all = this.minions.filter((m) => m.holderUid === holder.uid && m.capGroup !== 'crown' && m.capGroup !== 'ghost');

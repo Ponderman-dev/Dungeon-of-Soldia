@@ -724,8 +724,8 @@ charms, heroes and items still make it much stronger. Numbers are first guesses,
   Giantslayer 56.7 / 58.8, Quick Gloves 57.6 / 58.4, Sharp Edge or Eagle Eye 57.2 / 58.1, Better Odds 57.6 / 57.8. Only the Mask clearly lifts a
   Blade holder (+5.8 over the Blade alone); its lifesteal hints that survival, not damage, is the limit. Not proven.
 - BLADE HEAL (2026-12-24, trial, user: 'try the heal'): every Heart Strike heals its holder 4% max health (+1% per extra copy, `heartStrikeHeal`).
-- NECRO CROWN (2026-12-24, user): its skeletons rise WHERE THE ENEMY DIED (they used to pop up next to the holder). The number of skeletons is under review.
+- NECRO CROWN (2026-12-24, user): its skeletons rise WHERE THE ENEMY DIED (they used to pop up next to the holder). Max 3, see the test below.
   HEAL TEST (200 runs per line, holder from floor 1, capped at 80, noise +-1.5): Blade at +60% with no heal 58.6, 4% heal 58.8, 8% heal 60.6;
   no item 55.7, Gambler's Dice 63.0, Bloodlust Mask 64.4. 4% does nothing measurable; 8% is a maybe (+2, inside the noise).
 - CROWN TEST (2026-12-24, 120 runs per line, 3 holders, capped at floor 110, noise +-2.4): no crown 63.5, max 4 72.3, max 3 72.0, max 2 69.5,
-  max 4 with 50% chance per kill 66.5. Skeletons alive on average 1.4 / 1.3 / 1.0 / 0.7; about 4 raised per floor (2 at 50%). Not changed yet.
+  max 4 with 50% chance per kill 66.5. Skeletons alive on average 1.4 / 1.3 / 1.0 / 0.7; about 4 raised per floor (2 at 50%). USER PICKED MAX 3 (was 4; still +2 per extra crown).

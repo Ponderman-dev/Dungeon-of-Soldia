@@ -1642,7 +1642,7 @@
     "rarity": "legendary",
     "type": "minion",
     "scope": "self",
-    "description": "All minions +38% health and attack. Every squad kill raises a skeleton (max 4).",
+    "description": "All minions +38% health and attack. Every squad kill raises a skeleton (max 3).",
     "effects": [
       {
         "special": "boneCharm",
@@ -1655,7 +1655,7 @@
       },
       {
         "special": "necroCrownSkeletons",
-        "percent": 4,
+        "percent": 3,
         "perExtra": 2
       }
     ],

@@ -1,63 +1,68 @@
-// VHAROX FLYING: art of its own (user: tilting the front view was 'not these, i think u need to do a new art for the flying part').
-// side() = flying to the LEFT, seen from the side (the game flips it for the right); dive() = flying DOWN the screen, at you.
+// VHAROX FLYING. Refused so far: the standing picture tilted; a long thin body; his pixels sheared ('want u to draw a new body');
+// a new dragon with a profile head ('these are 3 different dragon', 'u just have to draw it as closely at the current vharox').
+// So: his face, horns, arms, legs, claws and wings are his OWN art, pixel for pixel (only moved, or turned by exact quarter
+// turns), and the TORSO alone is drawn new for the pose, with his measured width, plates and scales.
+// side() = to the LEFT (flipped for the right); dive() = DOWN the screen, at you.
 // Usage: node scripts/art/boss-draw/vharox-fly.mjs   -> docs/proposals/art-redraw/vharox-upgrade/vharox-fly.json (review page)
 import fs from 'node:fs';
-import { W, H, canvas } from './kit.mjs';
+import { W, canvas, tube, curve, H } from './kit.mjs';
 import { vharox } from './vharox-anims.mjs';
-import { palette, drawWing, drawTail, oldBody } from './vharox-detail.mjs';
+import { palette, drawTail } from './vharox-detail.mjs';
 
-const hex = (c) => palette[parseInt(c, 36)], B = [hex('2'), hex('4'), hex('g')], LINE = hex('j');
-// HIS BODY IS THE REAL ONE (user, on a long thin try and then a rebuilt chunky one: 'they look so different compared to what we
-// have, the body shape', 'still looks off'): every part below is his own standing part, its pixel rows only slid sideways
-// (`lean`: pixels per row, from row `from`), so chest, belly, limbs and head keep their exact shape. Wings and tails are redrawn.
+const hex = (c) => palette[parseInt(c, 36)], KEY = Object.fromEntries([...'0123456789abcdefghij'].map((c) => [c, hex(c)]));
+const LINE = hex('j');
+const DIM = { [hex('8')]: hex('6'), [hex('6')]: hex('7'), [hex('i')]: hex('8'), [hex('1')]: hex('2'), [hex('2')]: hex('4'), [hex('4')]: hex('g'), [hex('g')]: hex('j'), [hex('5')]: hex('9'), [hex('c')]: hex('d') };
+// everything `draw` paints, one step darker (the far side of him)
+const far = (cv, draw) => { const b = canvas(); draw(b); b.g.forEach((r, y) => r.forEach((c, x) => cv.put(x, y, c && (DIM[c] || c)))); };
+
+// A FLESH shape through points [x, y, radius]: shaded in bands (light from above), his little scale marks, a closed outline.
+// `belly` [from, to]: that band across it (-1 .. 1 = its two edges) becomes his striped plates, which follow the curve.
+function flesh(cv, pts, { belly, marks = true, seed = 0 } = {}) {
+  const c = curve(pts, 30), len = [0]; for (let i = 1; i < c.length; i++) len.push(len[i - 1] + Math.hypot(c[i][0] - c[i - 1][0], c[i][1] - c[i - 1][1]));
+  const cells = new Map();
+  for (const k of tube(pts, ['x', 'x', 'x']).keys()) {
+    const [x, y] = k.split(',').map(Number), px = x + 0.5, py = y + 0.5;
+    let b = 0, bd = 1e9; c.forEach(([cx, cy, r], i) => { const d = Math.hypot(px - cx, py - cy) / r; if (d < bd) { bd = d; b = i; } });
+    const i = Math.min(b, c.length - 2), dx = c[i + 1][0] - c[i][0], dy = c[i + 1][1] - c[i][1], L = Math.hypot(dx, dy) || 1, r = c[b][2];
+    const across = ((px - c[b][0]) * dy - (py - c[b][1]) * dx) / L / r, along = len[b] + ((px - c[b][0]) * dx + (py - c[b][1]) * dy) / L, up = -(py - c[b][1]) / r;
+    let col = up > 0.52 ? '2' : up < -0.55 ? 'g' : '4';
+    if (marks && bd < 0.8) { const m = (Math.round(x) + 2 * Math.round(y) + seed) % 7, n = (y + (seed >> 1)) % 4; if (n === 0 && (m === 0 || m === 2)) col = 'g'; else if (n === 0 && m === 1) col = '2'; else if (n === 1 && m === 3) col = 'g'; }
+    if (belly && across > belly[0] && across < belly[1]) col = 'cdh'[((Math.floor(along) % 3) + 3) % 3];
+    cells.set(k, hex(col));
+  }
+  cv.lay(cells, LINE);
+}
+// HIS OWN PARTS. turn: 0 as he stands, 1 = a quarter turn (feet to the right), 2 = upside down (feet up)
 const P = vharox().parts;
-const DIM = { [hex('8')]: hex('6'), [hex('6')]: hex('7'), [hex('i')]: hex('8'), [hex('1')]: hex('2'), [hex('2')]: hex('4'), [hex('4')]: hex('g'), [hex('g')]: hex('j'), [hex('5')]: hex('9') };
-function put(cv, part, { pic = 0, dx = 0, dy = 0, lean = 0, from = 0, dim = false, keep = () => true } = {}) {
-  const rows = pic ? part.frames[pic - 1] : part.art.rows, x0 = Math.round(part.x - part.w / 2 + W / 2), y0 = Math.round(part.y - part.h / 2 + H);
-  let out = 0;
-  rows.forEach((r, k) => { if (!keep(k)) return; const y = y0 + out++, s = Math.round((y - from) * lean); [...r].forEach((c, x) => { if (c !== '.') cv.put(x0 + x + dx + s, y + dy, dim ? DIM[hex(c)] || hex(c) : hex(c)); }); });
-}
-// his head with the face slid over: he looks to the left
-function lookLeft(cv, dx, dy) {
-  const g = oldBody().slice(0, 21).map((q, y) => { if (y < 9) return q; const o = [...q], a = q.findIndex((c, x) => x >= 22 && c !== '.'), z = 61 - a; for (let x = a + 1; x < z; x++) o[x] = x + 2 < z ? q[x + 2] : y === 10 ? 'a' : 'g'; return o; });
-  g.forEach((r, y) => r.forEach((c, x) => { if (c !== '.') cv.put(21 + x + dx, 37 + y + dy, hex(c)); }));
+const TURN = [(r) => r, (r) => [...r[0]].map((_, y) => r.map((q) => q[r[0].length - 1 - y]).join('')), (r) => [...r].reverse()];
+function own(cv, name, x, y, { turn = 0, frame = 0 } = {}) {
+  const p = P[name], pal = p.art.palette;
+  TURN[turn](frame ? p.frames[frame - 1] : p.art.rows).forEach((r, k) => [...r].forEach((c, i) => c !== '.' && cv.put(x + i, y + k, pal[parseInt(c, 36)])));
 }
 
-// any scale that touches the air gets the outline colour (a bent part shows edges that were covered before)
-function closed(cv) {
-  const open = [];
-  cv.g.forEach((q, y) => q.forEach((c, x) => { if (B.includes(c) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => !(cv.g[y + b] && cv.g[y + b][x + a]))) open.push([x, y]); }));
-  for (const [x, y] of open) cv.put(x, y, LINE);
+export function side() {
+  const cv = canvas();
+  far(cv, (b) => { own(b, 'wingR', 32, 10); own(b, 'legL', 52, 65, { turn: 1 }); own(b, 'armL', 24, 57); });
+  drawTail(cv, [[60, 60, 3.4], [69, 61, 3], [77, 58, 2.4], [80, 53, 1.6]]);
+  drawTail(cv, [[60, 65, 4], [71, 68, 3.6], [81, 67, 3], [88, 62, 2]]);
+  flesh(cv, [[35, 50, 7], [42, 55, 10], [50, 60, 11], [56, 62, 9]], { belly: [-0.86, -0.3] });
+  own(cv, 'legL', 57, 58, { turn: 1 });
+  own(cv, 'wingR', 42, 12);
+  own(cv, 'armL', 38, 57);
+  own(cv, 'head', 16, 33);
   return cv;
 }
 
-export const SIDE_WING = { shoulder: [57, 59], elbow: [63, 47], wrist: [59, 35], tips: [[66, 21], [78, 28], [85, 41], [82, 54]], root: [66, 66], sag: 0.12, spark: false };
-export function side(wing = SIDE_WING) {
-  const cv = canvas();
-  const back = canvas(); drawWing(back, { ...wing, ...Object.fromEntries(['shoulder', 'elbow', 'wrist', 'root'].map((k) => [k, [wing[k][0] - 15, wing[k][1] - 1]])), tips: wing.tips.map(([x, y]) => [x - 18, y]) }, false);
-  back.g.forEach((r, y) => r.forEach((c, x) => cv.put(x, y, c && (DIM[c] || c))));
-  drawTail(cv, [[63, 70, 4], [72, 67, 3.3], [80, 68, 2.6], [85, 63, 1.7]]);
-  drawTail(cv, [[63, 74, 4.4], [74, 75, 3.8], [84, 72, 2.9], [90, 74, 1.8]]);
-  put(cv, P.legL, { lean: 1.25, from: 71, dim: true, dx: 1, dy: -1 });
-  put(cv, P.legR, { lean: 1.25, from: 71, dx: -1, dy: -2 });
-  put(cv, P.body, { lean: 0.55, from: 74 });
-  drawWing(cv, wing, false);
-  put(cv, P.armL, { dx: -5, lean: 0.5, from: 64 }); put(cv, P.armR, { dx: -7, lean: 0.5, from: 64, dy: 1 }); // (the near arm in front of his side)
-  lookLeft(cv, -11, 2);
-  return closed(cv);
-}
-
-// flying DOWN the screen, at you: head pushed forward, arms reaching, legs short below him, wings and tails swept up behind
 export function dive() {
   const cv = canvas();
-  put(cv, P.wingL, { pic: 1 }); put(cv, P.wingR, { pic: 1 });
-  drawTail(cv, [[60, 66, 3.6], [69, 63, 3], [74, 55, 2.3], [72, 47, 1.6]]);
-  drawTail(cv, [[60, 70, 4.4], [73, 70, 3.7], [82, 62, 2.8], [82, 53, 1.7]]);
-  put(cv, P.legL, { dx: -1, dim: true, keep: (k) => k < 3 || k % 2 || k > 9 }); put(cv, P.legR, { dx: 1, dim: true, keep: (k) => k < 3 || k % 2 || k > 9 });
-  put(cv, P.body);
-  put(cv, P.armL, { pic: 1, dx: 0, dy: 1, lean: -0.35, from: 64 }); put(cv, P.armR, { pic: 1, dx: 0, dy: 1, lean: 0.35, from: 64 });
-  put(cv, P.head, { pic: 5, dy: 5 });
-  return closed(cv);
+  own(cv, 'wingL', 10, 26); own(cv, 'wingR', 58, 26);
+  drawTail(cv, [[57, 42, 3.4], [64, 38, 3], [69, 32, 2.4], [68, 25, 1.6]]);
+  drawTail(cv, [[57, 46, 4], [68, 44, 3.6], [77, 37, 3], [78, 28, 2]]);
+  own(cv, 'legL', 35, 36, { turn: 2 }); own(cv, 'legR', 55, 36, { turn: 2 });
+  flesh(cv, [[52, 48, 7.5], [52, 53, 9.5], [52, 57, 10.5]]);
+  own(cv, 'armL', 34, 60, { frame: 1 }); own(cv, 'armR', 61, 60, { frame: 1 });
+  own(cv, 'head', 38, 50);
+  return cv;
 }
 
 const pack = (cv) => {
@@ -69,9 +74,9 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
   const flip = (p) => ({ ...p, x: -p.x, art: { ...p.art, rows: p.art.rows.map((r) => [...r].reverse().join('')) } });
   const l = pack(side()), d = pack(dive());
   const options = [
-    { label: 'Left', idea: 'His own body, belly, arms, legs and head, leaning into the flight and looking where he goes. Wings and both tails stream behind.', parts: { body: l } },
+    { label: 'Left', idea: 'Same face, horns, arms, legs, claws and wings as the standing one. Only his body is turned into the flight.', parts: { body: l } },
     { label: 'Right', idea: 'The same drawing, turned round.', parts: { body: flip(l) } },
-    { label: 'Down', idea: 'Coming down at you: head pushed forward, mouth open, claws reaching, wings and tails swept up behind.', parts: { body: d } },
+    { label: 'Down', idea: 'The same Vharox coming down at you: head low, claws in front, legs and tails up behind.', parts: { body: d } },
   ];
   console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h}`).join(' | '));
   fs.writeFileSync(new URL('../../../docs/proposals/art-redraw/vharox-upgrade/vharox-fly.json', import.meta.url), JSON.stringify({ id: 'vharox', name: 'Vharox flying: new drawings', zoom: 3, verdict: true, options }, null, 1));

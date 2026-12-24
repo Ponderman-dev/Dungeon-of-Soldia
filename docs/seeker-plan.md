@@ -28,7 +28,8 @@ packages on 2026-12-24. The rest is our design or still to test.
     the review page, two options each, each with a real SECOND colour (user: 'add another color for them too'; the hero's own colour stays too). Notes on it: Night Blade and Scholar KEPT but 'too samey' /
     'super less change'; Plate Knight's helmet and Shieldbearer's shield 'too same as normal'; Elder 'i dont get the head looks'. So: a free skin needs a
     clearly different helmet / hat, shield AND colours, still ordinary gear, facing the player. KEPT after round 3: Shieldbearer, Elder, Night Blade. Round 4 changes: Plate
-    Knight (smaller face; flat = 'too flat', then 'too much shading': two tones + one shadow edge), Scholar (blue robe, no beard), Highwayman (no purple). Both options of a hero can be used (2 free skins each). All six: Knight Plate Knight / Shieldbearer, Rogue Night Blade / Highwayman, Mage Scholar / Elder. How to
+    Knight (smaller face; flat = 'too flat', then 'too much shading': two tones + one shadow edge), Scholar (blue robe, no beard; the bare face was unclear, so a tall blue collar with yellow lines; NO pointed
+    wide hat: with a dark face and glowing eyes it was 'too resembling FF' (Black Mage), so a puffy scholar cap with a tassel), Highwayman (no purple). Both options of a hero can be used (2 free skins each). All six: Knight Plate Knight / Shieldbearer, Rogue Night Blade / Highwayman, Mage Scholar / Elder. How to
     unlock them: OPEN. TYPE 2: OPEN.
   Suggested, not agreed yet: launch with a smaller first batch and add the rest in updates.
 - The shop still sells LOOKS only, never power.

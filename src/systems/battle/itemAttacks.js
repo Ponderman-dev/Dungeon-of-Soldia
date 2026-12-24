@@ -121,7 +121,7 @@ export const itemAttacksMethods = {
   // Sharpest Blade (2026-12-23, user: it works for EVERY hero, but its holder's elements are useless): the holder's
   // element items are off (items.js itemOff), its own element attacks and skills land as plain physical hits
   // (`steelType`, in strike()), and no burn of its own takes hold (applyStatus). Every basic attack deals +`pureSteel`%
-  // (60, +20 per extra copy).
+  // (40, +20 per extra copy).
   pureSteel(unit) {
     return !!(unit.side === 'hero' && !unit.minion && unit.specials && unit.specials.heartStrike);
   },
@@ -132,11 +132,11 @@ export const itemAttacksMethods = {
     return unit.def.damageType === 'melee' ? 'melee' : 'ranged';
   },
 
-  // Every `heartStrike`th (5) pure attack of the floor is a HEART STRIKE: `heartStrikeMult`% (500, +50 per extra
+  // Every `heartStrike`th (5) pure attack of the floor is a HEART STRIKE: `heartStrikeMult`% (300, +50 per extra
   // copy), plus exactly `heartStrikeMaxHp`% (15) of the enemy's max health (`heartStrikeBossMaxHp`% 2 on a boss)
   // A Heart Strike that kills makes the next attack one too (`floor.nextHeart`). Returns the multiplier, or 0.
   heartStrike(unit) {
-    const sp = unit.specials, f = unit.floor, mult = (sp.heartStrikeMult || 500) / 100;
+    const sp = unit.specials, f = unit.floor, mult = (sp.heartStrikeMult || 300) / 100;
     if (f.nextHeart) { f.nextHeart = false; return mult; }
     f.heartCount = (f.heartCount || 0) + 1;
     if (f.heartCount < sp.heartStrike) return 0;

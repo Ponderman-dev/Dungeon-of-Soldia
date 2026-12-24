@@ -733,3 +733,5 @@ charms, heroes and items still make it much stronger. Numbers are first guesses,
   by the squad = its skeletons +50% health and attack (`necroCrownPower`), on top of the +38% for all minions.
 - CROWN STACK TEST (2026-12-24, 2 crowns from floor 1, 120 runs per line, capped at 110, noise +-2.4): one crown 70.0; second crown with skeletons
   +0% 72.2, +50% 67.4, +100% 69.2, old +2 skeletons 71.3 (at +0%). All inside the noise: a second crown gives no measurable depth in any version. Kept +50%.
+- BLADE NERF (2026-12-24, user: 'that so imba'): every attack +60% -> +40%, Heart Strike 500% -> 300% (the bonus applies to it too: 420% in all).
+  5 basic attacks = 980% instead of 1440% (no Blade: 500%). The card now says '(2% on bosses)'. No stun, no heal.

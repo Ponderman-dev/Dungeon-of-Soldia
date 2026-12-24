@@ -2,6 +2,7 @@
 // tweak that details'). Starts from the picked art (bosses-final-parts.json VHAROX) and paints ON it: the shape stays.
 // Usage: node scripts/art/boss-draw/vharox-detail.mjs   -> docs/proposals/art-redraw/vharox-upgrade/vharox.json
 import fs from 'node:fs';
+import { W as CW, H as CH, canvas, tube, typed, bolt, wing } from './kit.mjs';
 const DIR = new URL('../../../docs/proposals/art-redraw/', import.meta.url);
 const old = JSON.parse(fs.readFileSync(new URL('bosses-final-parts.json', DIR), 'utf8')).VHAROX.body;
 const src = old.art.rows.map((r) => [...r]), W = old.w, g = src.map((r) => [...r]);
@@ -31,6 +32,30 @@ for (const [x, y] of [[13, 6], [12, 7], [12, 8], [11, 9], [12, 10], [13, 10], [1
 // tail: bands
 for (const [x, y] of [[50, 41], [50, 42], [47, 43], [47, 44], [53, 38]]) if ('24'.includes(g[y][x])) g[y][x] = 'g';
 const now = { ...old, art: { palette, rows: g.map((r) => r.join('')) } };
-fs.writeFileSync(new URL('vharox-upgrade/vharox.json', DIR), JSON.stringify({ id: 'vharox', name: 'Vharox: old look, more detail', zoom: 3, options: [
-  { label: 'Before', idea: 'The blue one you picked earlier, untouched.', parts: { body: old } },
-  { label: 'Detailed', idea: 'Same shape, face and size. Added scales, shading, belly plates, ridged horns, longer fangs and one thin bolt in each wing.', parts: { body: now } }] }, null, 1));
+
+// ROUND 2 (user: 'maybe a better wings and bigger tail, two tails'): the same body and face, new wings and two thick tails.
+function winged() {
+  const cv = canvas(), hex = (c) => palette[parseInt(c, 36)];
+  const SKIN = hex('8'), DARK = hex('6'), EDGE = hex('7'), B = [hex('2'), hex('4'), hex('g')], LINE = hex('j'), Y = hex('b'), G = hex('f'), O = hex('e'), BONE = [hex('5'), hex('9'), hex('9')], BL = hex('3');
+  wing(cv, { shoulder: [45, 58], elbow: [32, 42], wrist: [18, 34], tips: [[8, 50], [15, 58], [25, 63], [35, 63]], root: [44, 68], skin: SKIN, skinDark: DARK, edge: EDGE, bone: B, boneLine: LINE, armR: 2.6, finger: hex('i') });
+  cv.lay(tube([[17, 34, 2.4], [12, 40, 1.9], [8, 48, 1.1]], B), LINE, true); // the front edge of the wing: blue, like the old one
+  cv.lay(tube([[18, 33, 1.9], [17.5, 30, 1.5], [19, 28, 0.9]], BONE), BL, true); // the claw on top
+  bolt(cv, [[25, 41], [23, 45], [27, 48], [23, 53], [26, 55], [24, 59]], Y, G, true);
+  // the tails: out from behind the hips, along the floor and up, a spark at the end
+  cv.lay(tube([[41, 75, 5], [31, 77, 4.3], [20, 75, 3.6], [13, 69, 2.8], [12, 62, 1.9]], B), LINE, true);
+  for (const [x, y] of [[33, 76], [28, 76], [23, 75], [18, 72]]) cv.lay(typed(['.l.', 'l.l'], { l: hex('1') }, x, y), null, true);
+  cv.lay(typed(['..e...', '..ee..', '.eYYe.', '.eYYYe', 'eYwYYe', 'eYYYYe', '.eYYe.', '..ee..'], { e: O, Y, w: hex('c') }, 9, 54), null, true);
+  // the old body on top: its left half without wing and tail, mirrored
+  for (let y = 0; y < old.h; y++) for (let x = 0; x < W / 2; x++) {
+    const c = g[y][x];
+    if (c === '.' || (x < 14 && y < 22) || (x < 22 && y < 20 && 'bf'.includes(c)) || ('678i'.includes(c) && y < 34)) continue;
+    cv.put(21 + x, 37 + y, hex(c)); cv.put(21 + W - 1 - x, 37 + y, hex(c));
+  }
+  const pal = [...new Set(cv.g.flat().filter(Boolean))], ys = cv.g.map((r, y) => (r.some(Boolean) ? y : -1)).filter((y) => y >= 0), xs = cv.g[0].map((_, x) => (cv.g.some((r) => r[x]) ? x : -1)).filter((x) => x >= 0);
+  const x0 = xs[0], w = xs.at(-1) - x0 + 1, y0 = ys[0], h = ys.at(-1) - y0 + 1;
+  return { x: x0 + w / 2 - CW / 2, y: -h / 2, w, h, anchor: [w / 2, h], art: { palette: pal, rows: cv.g.slice(y0, y0 + h).map((r) => r.slice(x0, x0 + w).map((c) => (c ? pal.indexOf(c).toString(36) : '.')).join('')) } };
+}
+const big = winged(); console.log(`${big.w}x${big.h}, ${big.art.palette.length} colours`);
+fs.writeFileSync(new URL('vharox-upgrade/vharox.json', DIR), JSON.stringify({ id: 'vharox', name: 'Vharox: new wings, two tails', zoom: 3, options: [
+  { label: 'Before', idea: 'The detailed one from last time.', parts: { body: now } },
+  { label: 'New', idea: 'Same body and face. Bigger wings with a real arm, finger bones and a small claw on top, and two long thick tails with a spark on each tip.', parts: { body: big } }] }, null, 1));

@@ -1656,7 +1656,12 @@
       {
         "special": "necroCrownSkeletons",
         "percent": 3,
-        "perExtra": 2
+        "unique": true
+      },
+      {
+        "special": "necroCrownPower",
+        "percent": 50,
+        "unique": true
       }
     ],
     "dropWeight": 80,
@@ -1664,7 +1669,7 @@
     "provides": [
       "minion"
     ],
-    "perStack": "+38% minion health and attack, +2 skeletons"
+    "perStack": "+38% minion health and attack, and this crown's skeletons +50% more"
   },
   "jolly_banner": {
     "name": "Jolly Banner",

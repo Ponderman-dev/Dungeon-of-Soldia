@@ -291,7 +291,7 @@ const per = r('combat.json').elementMix.penaltyPerExtraPercent;
 // ---- batch 3: minions, defense, banners, cleave, fear ----
 const M = r('combat.json').minions;
 // Overseer's Whistle: see whistle.test.mjs (reworked in session 59).
-// Necro Crown: +38% minions, kill skeletons in their own group, with their own max (+2 per extra crown).
+// Necro Crown: +38% minions, kill skeletons in their own group, with their own max; extra crowns make them stronger, not more.
 { const t = mk(['goblin', 'goblin']); give(t.s, t.k, 'necro_crown'); t.s.placeLines(); const L = t.s.rules.movement.layout, v = t.es[0]; v.x = 200; v.y = L.heroY - 180;
   v.hp = 0; t.s.killUnit(v, [], t.k); const sk = t.s.minions.find((m) => m.capGroup === 'crown');
   ok('Necro Crown: the skeleton rises where the enemy died', !!sk && Math.abs(sk.x - 200) < 1 && Math.abs(sk.y - (L.heroY - 180)) < 1, sk && `${sk.x},${sk.y}`); }
@@ -301,7 +301,12 @@ const M = r('combat.json').minions;
   const sk = s.minions.filter((m) => m.capGroup === 'crown');
   ok('...every squad kill raises a skeleton, max ' + c.percent, sk.length === c.percent, `${sk.length}`);
   give(s, k, 'necro_crown'); for (let i = 0; i < 10; i++) s.onKill(s.heroes[1], es[0], [], []);
-  ok('...+' + c.perExtra + ' per extra crown', s.minions.filter((m) => m.capGroup === 'crown').length === c.percent + c.perExtra); }
+  const crown = () => s.minions.filter((m) => m.capGroup === 'crown');
+  ok('...an extra crown adds no skeletons', crown().length === c.percent, `${crown().length}`);
+  const bone = eff('necro_crown', 'boneCharm').percent, pow = eff('necro_crown', 'necroCrownPower').percent, u = crown()[0], lvl = 1 + ((u.def.holderLevelPercent || 0) * ((k.level || 1) - 1)) / 100;
+  const want = (n) => Math.round(u.rawStats.health * (1 + (bone * n) / 100) * lvl * (1 + (pow * (n - 1)) / 100));
+  ok('...it makes them ' + pow + '% stronger', u.maxHp === want(2), `${u.maxHp} vs ${want(2)}`);
+  give(s, s.heroes[1], 'necro_crown'); ok("...a crown on another hero counts too", crown()[0].maxHp === want(3), `${crown()[0].maxHp} vs ${want(3)}`); }
 // 6 minions per hero at most (crown skeletons not counted).
 { const { s, k } = mk(); give(s, k, 'rat_cage', 9); give(s, k, 'overseers_whistle', 9); const src = k.minionSources.find((x) => x.key === 'rat_cage');
   for (let i = 0; i < 12; i++) s.spawnMinion(k, src, []);

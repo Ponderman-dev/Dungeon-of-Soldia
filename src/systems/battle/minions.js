@@ -191,7 +191,7 @@ export const minionsMethods = {
     if (!def) return null;
     if (src.kind === 'weak') {
       // Over the cap: the oldest weak minion of the same cap group (the hero's own, or all item minions) goes.
-      // Necro Crown skeletons have their own cap (`necroCrownSkeletons`, 3 +2 per extra crown) and never count for the others.
+      // Necro Crown skeletons have their own cap (`necroCrownSkeletons`, 3, however many crowns) and never count for the others.
       const mine = this.minions.filter((m) => m.holderUid === holder.uid && m.capGroup === src.capGroup);
       const cap = src.capGroup === 'crown' ? holder.specials.necroCrownSkeletons || 3 : (src.capGroup === 'hero' ? src.spec.cap || 4 : this.itemWeakCap(holder)) + this.minionBoost().weakCap;
       if (mine.length >= cap) this.vanishMinion(mine[0], 'pushedOut', events);
@@ -417,6 +417,14 @@ export const minionsMethods = {
     events.push({ type: 'proc', unit: m, label: 'Dark blessing!', itemId: 'flame_spirit' });
   },
 
+  // Necro Crown: every EXTRA crown the living heroes hold makes the crown's own skeletons `necroCrownPower`% (50)
+  // stronger (health and attack) instead of adding skeletons.
+  crownPower() {
+    const holders = this.heroes.filter((h) => h.alive && h.specials.necroCrownPower);
+    const crowns = holders.reduce((n, h) => n + h.items.filter((id) => id === 'necro_crown').length, 0);
+    return crowns > 1 ? 1 + ((crowns - 1) * holders[0].specials.necroCrownPower) / 100 : 1;
+  },
+
   refreshMinionStats(m) {
     const raw = m.rawStats || m.baseStats;
     const boost = this.minionBoost();
@@ -429,7 +437,7 @@ export const minionsMethods = {
     const perLvl = m.def.holderLevelPercent || (legion && m.def.id === legion.minion ? legion.perLevelPercent || 0 : 0);
     const lvl = holder && perLvl ? 1 + (perLvl * ((holder.level || 1) - 1)) / 100 : 1;
     const itemX = legion && legion.minionItemMultiplier && m.sourceKey !== 'hero' ? legion.minionItemMultiplier : 1; // Legion: the minions of his ITEMS are stronger
-    const scale = (1 + bonus * ((m.copies || 1) - 1)) * growth * (1 + boost.bone / 100) * lvl * itemX;
+    const scale = (1 + bonus * ((m.copies || 1) - 1)) * growth * (1 + boost.bone / 100) * lvl * itemX * (m.capGroup === 'crown' ? this.crownPower() : 1);
     const ratio = m.maxHp > 0 ? m.hp / m.maxHp : 1;
     const hpScale = m.greater ? 1 : 1 + (boost.weakHealth || 0) / 100; // Overseer's Whistle: weak minions are tougher
     if (m.def.hitsToKill) {

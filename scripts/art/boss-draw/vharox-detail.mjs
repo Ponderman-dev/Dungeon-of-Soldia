@@ -37,14 +37,14 @@ const now = { ...old, art: { palette, rows: g.map((r) => r.join('')) } };
 function winged() {
   const cv = canvas(), hex = (c) => palette[parseInt(c, 36)];
   const SKIN = hex('8'), DARK = hex('6'), EDGE = hex('7'), B = [hex('2'), hex('4'), hex('g')], LINE = hex('j'), Y = hex('b'), G = hex('f'), O = hex('e'), BONE = [hex('5'), hex('9'), hex('9')], BL = hex('3');
-  wing(cv, { shoulder: [45, 58], elbow: [32, 42], wrist: [18, 34], tips: [[8, 50], [15, 58], [25, 63], [35, 63]], root: [44, 68], skin: SKIN, skinDark: DARK, edge: EDGE, bone: B, boneLine: LINE, armR: 2.6, finger: hex('i') });
-  cv.lay(tube([[17, 34, 2.4], [12, 40, 1.9], [8, 48, 1.1]], B), LINE, true); // the front edge of the wing: blue, like the old one
-  cv.lay(tube([[18, 33, 1.9], [17.5, 30, 1.5], [19, 28, 0.9]], BONE), BL, true); // the claw on top
-  bolt(cv, [[25, 41], [23, 45], [27, 48], [23, 53], [26, 55], [24, 59]], Y, G, true);
+  // (user, on a 90 wide version: 'chill, that's SUPER BIG': he stays about as wide as the old look, 62)
+  wing(cv, { shoulder: [44, 57], elbow: [35, 43], wrist: [25, 38], tips: [[18, 53], [24, 58], [31, 62], [38, 63]], root: [44, 66], skin: SKIN, skinDark: DARK, edge: EDGE, bone: B, boneLine: LINE, armR: 1.9, finger: hex('i') });
+  cv.lay(tube([[25, 38, 1.8], [20.5, 43, 1.5], [18.5, 50, 1]], B), LINE, true); // the front edge of the wing: blue, like the old one
+  bolt(cv, [[30, 43], [28, 46], [31, 48], [28, 52], [30, 54], [29, 56]], Y, G, true);
   // the tails: out from behind the hips, along the floor and up, a spark at the end
-  cv.lay(tube([[41, 75, 5], [31, 77, 4.3], [20, 75, 3.6], [13, 69, 2.8], [12, 62, 1.9]], B), LINE, true);
-  for (const [x, y] of [[33, 76], [28, 76], [23, 75], [18, 72]]) cv.lay(typed(['.l.', 'l.l'], { l: hex('1') }, x, y), null, true);
-  cv.lay(typed(['..e...', '..ee..', '.eYYe.', '.eYYYe', 'eYwYYe', 'eYYYYe', '.eYYe.', '..ee..'], { e: O, Y, w: hex('c') }, 9, 54), null, true);
+  cv.lay(tube([[42, 77, 4], [34, 79, 3.4], [26, 77, 2.7], [22, 71, 2], [22, 66, 1.5]], B), LINE, true);
+  for (const [x, y] of [[33, 78], [28, 77]]) cv.lay(typed(['.l.', 'l.l'], { l: hex('1') }, x, y), null, true);
+  cv.lay(typed(['..e..', '.eYe.', 'eYwYe', 'eYYYe', '.eee.'], { e: O, Y, w: hex('c') }, 19, 61), null, true);
   // the old body on top: its left half without wing and tail, mirrored
   for (let y = 0; y < old.h; y++) for (let x = 0; x < W / 2; x++) {
     const c = g[y][x];
@@ -58,4 +58,4 @@ function winged() {
 const big = winged(); console.log(`${big.w}x${big.h}, ${big.art.palette.length} colours`);
 fs.writeFileSync(new URL('vharox-upgrade/vharox.json', DIR), JSON.stringify({ id: 'vharox', name: 'Vharox: new wings, two tails', zoom: 3, options: [
   { label: 'Before', idea: 'The detailed one from last time.', parts: { body: now } },
-  { label: 'New', idea: 'Same body and face. Bigger wings with a real arm, finger bones and a small claw on top, and two long thick tails with a spark on each tip.', parts: { body: big } }] }, null, 1));
+  { label: 'New', idea: 'Same body, face and width. Wings with a real arm and finger bones, and two tails, each thicker than the old one, with a spark on the tip.', parts: { body: big } }] }, null, 1));

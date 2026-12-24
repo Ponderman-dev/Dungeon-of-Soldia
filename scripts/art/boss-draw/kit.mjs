@@ -68,7 +68,7 @@ export function wing(cv, { shoulder, elbow, wrist, tips, root, skin, skinDark, e
   const near = (x, y) => { let d = 99; for (const t of tips) { const L = Math.hypot(t[0] - wrist[0], t[1] - wrist[1]), u = Math.max(0, Math.min(1, ((x - wrist[0]) * (t[0] - wrist[0]) + (y - wrist[1]) * (t[1] - wrist[1])) / (L * L))); const s = (x - wrist[0]) * (t[1] - wrist[1]) - (y - wrist[1]) * (t[0] - wrist[0]); if (s < 0) d = Math.min(d, Math.abs(s) / L + (u <= 0 ? 9 : 0)); } return d; };
   cv.lay(poly(pts, (x, y) => (near(x, y) < 3.4 ? skinDark : skin)), edge, true);
   // `finger`: one colour = thin finger bones (a line), otherwise round ones in the bone tones
-  if (finger) for (const t of tips) cv.lay(line([wrist, [Math.round((wrist[0] + t[0]) / 2 - 1), Math.round((wrist[1] + t[1]) / 2)], t], finger), null, true);
+  if (finger) for (const t of tips) cv.lay(line([wrist, [Math.round((wrist[0] + t[0]) / 2 - 1), Math.round((wrist[1] + t[1]) / 2)], [Math.round(lerp(wrist[0], t[0], 0.88)), Math.round(lerp(wrist[1], t[1], 0.88))]], finger), null, true);
   else for (const t of tips) cv.lay(tube([[...wrist, 1.5], [(wrist[0] + t[0]) / 2 - 1.5, (wrist[1] + t[1]) / 2 - 1, 1.3], [...t, 0.8]], bone), null, true);
   cv.lay(tube([[...shoulder, armR + 0.6], [...elbow, armR], [...wrist, armR - 0.8]], bone), boneLine, true);
   if (hook) cv.lay(tube([[...wrist, 1.8], [wrist[0] + 1, wrist[1] - 4, 1.4], [wrist[0] + 4, wrist[1] - 7, 0.7]], hook.tones), hook.line, true);

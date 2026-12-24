@@ -1378,8 +1378,9 @@ function sela(art) {
   const inMirror = (y, x) => HALF[y] && x > 30.5 - HALF[y] && x < 30.5 + HALF[y];
   const gleam = (from) => headG.map((r, y) => r.map((c, x) => (inMirror(y, x) && c !== '6' && x + y >= from && x + y <= from + 3 ? '2' : inMirror(y, x) && c === '2' ? '4' : c)));
   const clear = swap(headG, { 6: '4', 2: '4' }, inMirror);
-  const blaze = swap(clear, { 4: '5', 5: '9' }, inMirror);
-  ['66        66', '6226    6226', ' 6222662226 ', '  666  666  '].forEach((t, k) => paint(blaze, 16 + k, 25, t));
+  // (user: 'her eyes look like they have an iris': solid slits of light, nothing dark in or round them)
+  const blaze = swap(clear, { 4: '9', 5: '9' }, inMirror);
+  ['44        44', '4222    2224', ' 4222  2224 ', '   44  44   '].forEach((t, k) => paint(blaze, 16 + k, 25, t));
   const CRACKS = [[15, 32], [16, 32], [17, 31], [18, 31], [19, 30], [20, 30], [21, 29], [22, 29], [18, 33], [18, 34], [19, 35], [19, 28], [20, 27], [20, 26], [16, 30], [15, 29]];
   const crack = (gg, c = '0') => { const out = copy(gg); for (const [y, x] of CRACKS) out[y][x] = c; return out; };
   const grey = swap(headG, { 4: '1', 5: '3', 2: '1', 6: '0' }, inMirror);

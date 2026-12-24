@@ -59,9 +59,11 @@ const OPT_DIR = process.env.OPTIONS_DIR || '';
 const slimPeer = (id) => ({ name: E[id].name, zoom: zoomOf(E[id]), parts: E[id].parts, idle: E[id].anims.idle, alpha: E[id].alpha || 1 });
 const designs = !fs.existsSync(OPT_DIR) ? [] : Object.keys(BATCH3).filter((id) => fs.existsSync(OPT_DIR + id + '.json')).map((id) => {
   const o = JSON.parse(fs.readFileSync(OPT_DIR + id + '.json', 'utf8'));
-  return { id: 'design_' + id, name: o.name, group: 'design', floors: BATCH3[id].from ? 'floor ' + BATCH3[id].from + '+' : '', zoom: o.zoom || 3,
+  return { id: 'design_' + id, name: o.name, stack: false, group: 'design', floors: BATCH3[id].from ? 'floor ' + BATCH3[id].from + '+' : '', zoom: o.zoom || 3,
     peers: (PEERS[id] || []).filter((x) => E[x]).map(slimPeer), options: o.options };
 });
+// BIG looks (a boss): LOOKS=<file.json> { id, name, zoom, options }: each option in a row of its own, under the character as it is now.
+if (process.env.LOOKS) { const o = JSON.parse(fs.readFileSync(process.env.LOOKS, 'utf8')); designs.unshift({ id: 'design_' + o.id, name: o.name, group: 'design', floors: '', zoom: o.zoom || 3, stack: true, peers: [{ name: 'Now', zoom: zoomOf(E[o.id]), parts: E[o.id].parts, alpha: 1 }], options: o.options }); }
 // LATEST: what was just built, first on the page in its own tab (its notes stay under the same id).
 const LATEST = { boss_sela: 'New art and new moves. Buttons ending in 2 are second versions: in a fight she takes turns between the two. "Mirror" = she calls the glass copies of your heroes. In a fight her mirror face stays cracked once she is below half health.' };
 for (const c of cards) if (LATEST[c.id]) Object.assign(c, { group: 'latest', note: LATEST[c.id] });
@@ -200,15 +202,16 @@ function makeDesign(c) {
     .concat(c.peers.map((p) => ({ label: p.name, col: '#9fc7e0', d: p, z: p.zoom, idle: p.idle })))
     .concat(c.options.map((o) => ({ label: o.label, col: '#ffd27a', d: { parts: o.parts, alpha: 1 }, z: c.zoom })));
   for (const r of row) { r.box = boxOf(r.d.parts, r.z); r.slot = Math.max(r.box.w, 46); }
-  const W = row.reduce((n, r) => n + r.slot + 6, 4), H = Math.max(...row.map((r) => r.box.h)) + 56;
-  div.innerHTML = '<div class="top"><h2></h2><span class="grp"></span></div><div class="stage" style="overflow-x:auto"><canvas height="' + H + '" style="min-width:' + W + 'px"></canvas></div>'
+  const sets = c.stack ? [row.slice(0, 1 + c.peers.length), ...row.slice(1 + c.peers.length).map((r) => [r])] : [row];
+  const sizes = sets.map((set) => ({ row: set, W: set.reduce((n, r) => n + r.slot + 6, 4), H: Math.max(...set.map((r) => r.box.h)) + 56 }));
+  div.innerHTML = '<div class="top"><h2></h2><span class="grp"></span></div>' + sizes.map(({ W, H }) => '<div class="stage" style="overflow-x:auto"><canvas height="' + H + '" style="min-width:' + W + 'px"></canvas></div>').join('')
     + '<div class="body"><ul class="ideas"></ul><div class="verdict">' + c.options.map((o) => '<button data-v="pick' + o.label + '">Pick ' + o.label + '</button>').join('') + '</div>'
     + '<textarea placeholder="What should change? (colours, size, a detail from another option...)"></textarea><div class="status"></div></div>';
   div.querySelector('h2').textContent = c.name;
   div.querySelector('.grp').textContent = c.floors;
   const ul = div.querySelector('.ideas');
   for (const o of c.options) { const li = document.createElement('li'), b = document.createElement('b'); b.textContent = o.label + ' '; li.appendChild(b); li.appendChild(document.createTextNode(o.idea)); ul.appendChild(li); }
-  const state = { row, H, W, cv: div.querySelector('canvas'), seen: false }; rows.push(state); div._state = state;
+  const states = sizes.map((z, i) => ({ ...z, cv: div.querySelectorAll('canvas')[i], seen: false })); rows.push(...states); div._state = { set seen(v) { for (const q of states) q.seen = v; } };
   const st = div.querySelector('.status'), ta = div.querySelector('textarea');
   const set = (v) => div.querySelectorAll('.verdict button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
   div.querySelectorAll('.verdict button').forEach((b) => b.addEventListener('click', () => { notes[c.id] = { ...(notes[c.id] || {}), verdict: b.dataset.v }; set(b.dataset.v); save(c.id, st); }));
@@ -291,6 +294,7 @@ for (const [g, label] of [['all', 'All']].concat(DATA.groups)) {
 const sb = document.createElement('button'); sb.textContent = 'Slow motion'; sb.setAttribute('aria-pressed', 'false');
 sb.addEventListener('click', () => { slow = !slow; sb.classList.toggle('on', slow); sb.setAttribute('aria-pressed', String(slow)); });
 bar.appendChild(sb);
+if (!DATA.cards.length) bar.style.display = 'none';
 const gen = document.getElementById('general'), gst = document.getElementById('st-general');
 let gtm; gen.addEventListener('input', () => { notes.general = { text: gen.value }; gst.textContent = 'Typing...'; clearTimeout(gtm); gtm = setTimeout(() => save('general', gst), 700); });
 paint();
@@ -306,7 +310,7 @@ requestAnimationFrame(frame);
 // <script src="bosses.js"></script>, and it puts these cards at the top in a box of their own (shadow root: no clashes).
 function embed(page) {
   const css = page.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/:root/g, ':host').replace(/\bbody \{/, ':host { display: block;').replace(/main \{[^}]*\}/, 'main { padding: 0 0 24px; } #list { max-width: 640px; }');
-  const markup = page.match(/<main>([\s\S]*?)<\/main>/)[0].replace(/<h1>[\s\S]*?(?=<div class="bar")/, `<h1>${process.env.TITLE || 'Just built'}</h1><p class="lead">Tap a button to see that move, then tap Good or Change.</p>`);
+  const markup = page.match(/<main>([\s\S]*?)<\/main>/)[0].replace(/<h1>[\s\S]*?(?=<div class="bar")/, `<h1>${process.env.TITLE || 'Just built'}</h1><p class="lead">${process.env.LEAD || 'Tap a button to see that move, then tap Good or Change.'}</p>`);
   const code = page.match(/<script>([\s\S]*)<\/script>/)[1].replace(/document\.(getElementById|activeElement)/g, 'root.$1');
   return `{\nconst host = document.createElement('section'), root = host.attachShadow({ mode: 'open' });\nroot.innerHTML = ${JSON.stringify(`<style>${css}</style>${markup}`)};\n(document.querySelector('main') || document.body).prepend(host);\n${code}\n}\n`;
 }

@@ -2,7 +2,7 @@
 // tweak that details'). Starts from the picked art (bosses-final-parts.json VHAROX) and paints ON it: the shape stays.
 // Usage: node scripts/art/boss-draw/vharox-detail.mjs   -> docs/proposals/art-redraw/vharox-upgrade/vharox.json
 import fs from 'node:fs';
-import { W as CW, H as CH, canvas, tube, typed, bolt, wing } from './kit.mjs';
+import { W as CW, canvas, tube, typed, bolt, poly, line, lerp } from './kit.mjs';
 const DIR = new URL('../../../docs/proposals/art-redraw/', import.meta.url);
 const old = JSON.parse(fs.readFileSync(new URL('bosses-final-parts.json', DIR), 'utf8')).VHAROX.body;
 const src = old.art.rows.map((r) => [...r]), W = old.w, g = src.map((r) => [...r]);
@@ -31,20 +31,33 @@ src.forEach((r, y) => r.forEach((c, x) => { if (c === '8' && x < W / 2 && at(x +
 for (const [x, y] of [[13, 6], [12, 7], [12, 8], [11, 9], [12, 10], [13, 10], [13, 11], [12, 12], [12, 13], [11, 14], [12, 15], [13, 15], [13, 16], [12, 17], [12, 18]]) { both(x + 1, y, 'f', '68i'); both(x, y, 'b', '68if'); }
 // tail: bands
 for (const [x, y] of [[50, 41], [50, 42], [47, 43], [47, 44], [53, 38]]) if ('24'.includes(g[y][x])) g[y][x] = 'g';
-const now = { ...old, art: { palette, rows: g.map((r) => r.join('')) } };
 
 // ROUND 2 (user: 'maybe a better wings and bigger tail, two tails'): the same body and face, new wings and two thick tails.
-function winged() {
+function winged({ shoulder, elbow, wrist, tips, root, sag = 0.13, spark: lit = true }) {
   const cv = canvas(), hex = (c) => palette[parseInt(c, 36)];
   const SKIN = hex('8'), DARK = hex('6'), EDGE = hex('7'), B = [hex('2'), hex('4'), hex('g')], LINE = hex('j'), Y = hex('b'), G = hex('f'), O = hex('e'), BONE = [hex('5'), hex('9'), hex('9')], BL = hex('3');
-  // (user, on a 90 wide version: 'chill, that's SUPER BIG': he stays about as wide as the old look, 62)
-  wing(cv, { shoulder: [44, 57], elbow: [35, 43], wrist: [25, 38], tips: [[18, 53], [24, 58], [31, 62], [38, 63]], root: [44, 66], skin: SKIN, skinDark: DARK, edge: EDGE, bone: B, boneLine: LINE, armR: 1.9, finger: hex('i') });
-  cv.lay(tube([[25, 38, 1.8], [20.5, 43, 1.5], [18.5, 50, 1]], B), LINE, true); // the front edge of the wing: blue, like the old one
-  bolt(cv, [[30, 43], [28, 46], [31, 48], [28, 52], [30, 54], [29, 56]], Y, G, true);
-  // the tails: out from behind the hips, along the floor and up, a spark at the end
-  cv.lay(tube([[42, 77, 4], [34, 79, 3.4], [26, 77, 2.7], [22, 71, 2], [22, 66, 1.5]], B), LINE, true);
-  for (const [x, y] of [[33, 78], [28, 77]]) cv.lay(typed(['.l.', 'l.l'], { l: hex('1') }, x, y), null, true);
-  cv.lay(typed(['..e..', '.eYe.', 'eYwYe', 'eYYYe', '.eee.'], { e: O, Y, w: hex('c') }, 19, 61), null, true);
+  // (user, on a 90 wide version: 'chill, that's SUPER BIG': he stays about as wide as the old look, 62; on the next one:
+  // 'still not a good wings, and his tail make it only one side')
+  // WING: skin panels between pointed fingers; each lower edge is a curve pulled up towards the wrist (`sag`)
+  const ends = [...tips, root], scoop = ends.slice(1).map((t, i) => { const m = [(ends[i][0] + t[0]) / 2, (ends[i][1] + t[1]) / 2]; return [lerp(m[0], wrist[0], sag * 2), lerp(m[1], wrist[1], sag * 2)]; });
+  const edge = [ends[0]];
+  scoop.forEach((c, i) => { for (let k = 1; k <= 8; k++) { const t = k / 8, u = 1 - t; edge.push([0, 1].map((d) => u * u * ends[i][d] + 2 * u * t * c[d] + t * t * ends[i + 1][d])); } });
+  cv.lay(poly([shoulder, elbow, wrist, ...edge], SKIN), EDGE, true);
+  const inside = (cells) => new Map([...cells].filter(([k]) => { const [x, y] = k.split(',').map(Number); return cv.g[y][x] === SKIN; }));
+  const inside2 = (cells) => new Map([...cells].filter(([k]) => { const [x, y] = k.split(',').map(Number); return cv.g[y][x] === SKIN || cv.g[y][x] === DARK; }));
+  const R = (p) => p.map(Math.round);
+  for (const t of tips.slice(1)) { // a shadow on the inner side of every finger, then the finger itself
+    cv.lay(inside(line([R([wrist[0] + 1, wrist[1] + 1]), R([t[0] + 1, t[1] - 1])], DARK, 2)), null, true);
+    cv.lay(inside2(line([R(wrist), R(t)], hex('i'))), null, true);
+  }
+  if (lit) { const i = 1, m = [(tips[i][0] + tips[i + 1][0]) / 2, (tips[i][1] + tips[i + 1][1]) / 2], at = (t, off) => R([lerp(wrist[0], m[0], t) + off, lerp(wrist[1], m[1], t)]); bolt(cv, [at(0.3, 1), at(0.45, -1), at(0.52, 2), at(0.72, 0)], Y, G, true); }
+  cv.lay(tube([[...shoulder, 2.6], [...elbow, 2.1], [...wrist, 1.7]], B), LINE, true);
+  cv.lay(tube([[...wrist, 1.7], [lerp(wrist[0], tips[0][0], 0.5) - 0.8, lerp(wrist[1], tips[0][1], 0.5) - 0.8, 1.4], [...tips[0], 0.8]], B), LINE, true);
+  cv.lay(typed(['.o.', 'owo', 'owo'], { o: BL, w: BONE[0] }, Math.round(wrist[0]) - 1, Math.round(wrist[1]) - 4), null, true); // claw
+  // two tails, both on HIS LEFT (the right of the picture): the small one behind, the big one in front
+  const spark = (x, y) => cv.lay(typed(['..e..', '.eYe.', 'eYwYe', 'eYYYe', '.eee.'], { e: O, Y, w: hex('c') }, x, y), null);
+  cv.lay(tube([[60, 71, 3.4], [68, 74, 3], [75, 72, 2.4], [77, 67, 1.6]], B), LINE); spark(75, 62);
+  cv.lay(tube([[60, 77, 4], [70, 79.5, 3.6], [80, 78, 3], [86, 72, 2.2], [86, 67, 1.5]], B), LINE); spark(84, 62);
   // the old body on top: its left half without wing and tail, mirrored
   for (let y = 0; y < old.h; y++) for (let x = 0; x < W / 2; x++) {
     const c = g[y][x];
@@ -55,7 +68,11 @@ function winged() {
   const x0 = xs[0], w = xs.at(-1) - x0 + 1, y0 = ys[0], h = ys.at(-1) - y0 + 1;
   return { x: x0 + w / 2 - CW / 2, y: -h / 2, w, h, anchor: [w / 2, h], art: { palette: pal, rows: cv.g.slice(y0, y0 + h).map((r) => r.slice(x0, x0 + w).map((c) => (c ? pal.indexOf(c).toString(36) : '.')).join('')) } };
 }
-const big = winged(); console.log(`${big.w}x${big.h}, ${big.art.palette.length} colours`);
-fs.writeFileSync(new URL('vharox-upgrade/vharox.json', DIR), JSON.stringify({ id: 'vharox', name: 'Vharox: new wings, two tails', zoom: 3, options: [
-  { label: 'Before', idea: 'The detailed one from last time.', parts: { body: now } },
-  { label: 'New', idea: 'Same body, face and width. Wings with a real arm and finger bones, and two tails, each thicker than the old one, with a spark on the tip.', parts: { body: big } }] }, null, 1));
+const LOOKS = [
+  ['A', 'Spread: wide open, like the old wings but with proper pointed panels.', { shoulder: [43, 60], elbow: [34, 49], wrist: [25, 39], tips: [[16, 55], [21, 65], [31, 69]], root: [43, 70] }],
+  ['B', 'Raised: held high above his head, long fingers reaching out.', { shoulder: [43, 60], elbow: [36, 47], wrist: [28, 34], tips: [[17, 41], [15, 54], [23, 64], [33, 68]], root: [43, 70] }],
+  ['C', 'Swept up: the tips point up and out, the most aggressive. No lightning on the skin.', { shoulder: [43, 60], elbow: [36, 55], wrist: [27, 48], tips: [[19, 34], [14, 50], [21, 62], [32, 68]], root: [43, 70], spark: false }],
+];
+const options = LOOKS.map(([label, idea, o]) => ({ label, idea, parts: { body: winged(o) } }));
+console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h}`).join(' | '));
+fs.writeFileSync(new URL('vharox-upgrade/vharox.json', DIR), JSON.stringify({ id: 'vharox', name: 'Vharox: pick his wings', zoom: 3, options }, null, 1));

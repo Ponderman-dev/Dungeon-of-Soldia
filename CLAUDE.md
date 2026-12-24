@@ -81,6 +81,7 @@ and suggest a fresh session per task.
   zip it alone, test it, bump the version (`docs/itch-publish.md`). A source-code zip ONLY when the user says "source".
 - `npm run build:studio`  build the Character Studio into ONE file `studio-page.html`
 - `npm run build:house-demo`  Monster House demo page `house-demo-page.html`
+- User pastes a run code (`SOL-...`): `node scripts/read-run.mjs '<code>'` (only the LONG code holds the run; `docs/systems/title-base.md`)
 - Balance: `node scripts/tests/curve.mjs 3 smart` (difficulty), `node scripts/tests/review.mjs 4 all` (heroes/items),
   `node scripts/tests/itemruns.mjs` (one item); see `docs/systems/balance-tools.md`.
 - Browser checks: run vite from the SCRATCHPAD dir (keep logs and screenshots out of the repo).

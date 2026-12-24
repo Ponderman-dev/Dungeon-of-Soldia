@@ -25,7 +25,9 @@ packages on 2026-12-24. The rest is our design or still to test.
   - 2 more FREE types, unlocked by playing. TYPE 1 (user, 2026-12-24): 'a different kind of armor but the same level. not feeling too glorious
     not feeling to gimmicky' = another ordinary outfit, own colour and face kept, no gold / capes / jokes. (They were offered veteran, boss
     trophy, champion, rookie: none picked.) Round 1 (Footman, Cutpurse, Wanderer) refused, 'but u get the direction right'. Round 2 on
-    the review page, two options each, each with a real SECOND colour (user: 'add another color for them too'; the hero's own colour stays too): Knight Plate Knight / Shieldbearer, Rogue Night Blade / Highwayman, Mage Scholar / Elder. How to
+    the review page, two options each, each with a real SECOND colour (user: 'add another color for them too'; the hero's own colour stays too). Notes on it: Night Blade and Scholar KEPT but 'too samey' /
+    'super less change'; Plate Knight's helmet and Shieldbearer's shield 'too same as normal'; Elder 'i dont get the head looks'. So: a free skin needs a
+    clearly different helmet / hat, shield AND colours, still ordinary gear, facing the player. Round 3 (redrawn) is on the review page: Knight Plate Knight / Shieldbearer, Rogue Night Blade / Highwayman, Mage Scholar / Elder. How to
     unlock them: OPEN. TYPE 2: OPEN.
   Suggested, not agreed yet: launch with a smaller first batch and add the rest in updates.
 - The shop still sells LOOKS only, never power.

@@ -292,6 +292,9 @@ const per = r('combat.json').elementMix.penaltyPerExtraPercent;
 const M = r('combat.json').minions;
 // Overseer's Whistle: see whistle.test.mjs (reworked in session 59).
 // Necro Crown: +38% minions, kill skeletons in their own group, max 4 (+2 per extra crown).
+{ const t = mk(['goblin', 'goblin']); give(t.s, t.k, 'necro_crown'); t.s.placeLines(); const L = t.s.rules.movement.layout, v = t.es[0]; v.x = 200; v.y = L.heroY - 180;
+  v.hp = 0; t.s.killUnit(v, [], t.k); const sk = t.s.minions.find((m) => m.capGroup === 'crown');
+  ok('Necro Crown: the skeleton rises where the enemy died', !!sk && Math.abs(sk.x - 200) < 1 && Math.abs(sk.y - (L.heroY - 180)) < 1, sk && `${sk.x},${sk.y}`); }
 { const c = eff('necro_crown', 'necroCrownSkeletons'); const { s, es, k } = mk(['goblin', 'goblin']); give(s, k, 'necro_crown');
   ok('Necro Crown: +' + eff('necro_crown', 'boneCharm').percent + '% minion health and attack', s.minionBoost().bone === eff('necro_crown', 'boneCharm').percent);
   for (let i = 0; i < 10; i++) s.onKill(s.heroes[1], es[0], [], []);

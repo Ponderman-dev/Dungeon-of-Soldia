@@ -594,6 +594,7 @@ export default class BattleState {
     const hit = this.strike(unit, target, events, { basic: true, riders: true, ...(coil.length ? { extraRiders: coil } : {}), ...(heart ? { multiplier: heart } : {}), ...(plus ? { damagePercent: plus } : {}), ...(unit.hitType ? { damageType: unit.hitType } : {}) }); // an elite hits with its element; riders = element charms in the same hit
     if (heart && !hit.dodged) {
       events.push({ type: 'proc', unit, label: 'Heart strike!', itemId: 'sharpest_blade', target });
+      if (unit.specials.heartStrikeHeal) this.healUnit(unit, (unit.maxHp * unit.specials.heartStrikeHeal) / 100, events); // the holder heals on every Heart Strike
       // Armor break (user): the enemy's defense drops by `heartStrikeBreak`% for a while, for the whole squad.
       if (unit.specials.heartStrikeBreak && target.alive) this.applyStatus(target, { ...(unit.specials.heartStrikeBreakSpec || { status: 'armorBreak', durationMs: 5000 }), defenseFlat: 0, defensePercent: -unit.specials.heartStrikeBreak }, unit, `heartBreak_${unit.uid}`, events);
       // The cut: EXACTLY a share of the enemy's MAX health on top (less on a boss), as item damage (it triggers nothing).
@@ -905,7 +906,7 @@ export default class BattleState {
     // Necro Crown: every enemy kill raises a skeleton (for the first living holder).
     if (this.minionBoost().crownKill) {
       const holder = this.heroes.find((h) => h.alive && h.specials.necroCrownKill);
-      if (holder) this.spawnMinion(holder, { key: 'necro_crown', kind: 'weak', capGroup: 'crown', upkeep: false, spec: { minion: 'skeleton' } }, events);
+      if (holder) this.spawnMinion(holder, { key: 'necro_crown', kind: 'weak', capGroup: 'crown', upkeep: false, at: this.hasPositions(victim) ? { x: victim.x, y: victim.y } : undefined, spec: { minion: 'skeleton' } }, events); // it rises where the enemy died
     }
     if (killer && killer.side === 'hero' && !killer.minion && killer.alive) {
       const heal = killer.specials.killHeal || 0; // Bandage Roll

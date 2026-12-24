@@ -121,7 +121,7 @@ export const itemAttacksMethods = {
   // Sharpest Blade (2026-12-23, user: it works for EVERY hero, but its holder's elements are useless): the holder's
   // element items are off (items.js itemOff), its own element attacks and skills land as plain physical hits
   // (`steelType`, in strike()), and no burn of its own takes hold (applyStatus). Every basic attack deals +`pureSteel`%
-  // (40, +20 per extra copy).
+  // (60, +20 per extra copy).
   pureSteel(unit) {
     return !!(unit.side === 'hero' && !unit.minion && unit.specials && unit.specials.heartStrike);
   },

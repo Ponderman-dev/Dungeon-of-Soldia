@@ -718,3 +718,4 @@ charms, heroes and items still make it much stronger. Numbers are first guesses,
 - BLADE TEST (2026-12-24, smart runs capped at floor 80, holder has the item from floor 1, 5 heroes x 40 runs; noise about +-1.5 overall, +-3 per hero):
   average floor: no item 55.7, Blade 59.8, Blade with the old stun 61.4 (inside the noise), Gambler's Dice 63.0, Bloodlust Mask 64.4.
   Blade per hero: Rogue +1.0, Archer +6.6, Knight +4.4, Mage +3.4, Necromancer +5.0. Works, but the weakest of the three; no number changed yet.
+- BLADE RAISED (2026-12-24, user): bonus damage on every attack +40% -> +60% (still +20% per extra copy).

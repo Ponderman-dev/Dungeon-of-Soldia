@@ -9,6 +9,9 @@ packages on 2026-12-24. The rest is our design or still to test.
 - SEEKER OWNERS (Seeker Genesis Token, 'SGT'): a free exclusive skin, a profile banner + badge, and a once-a-day
   boost for one run (WHAT the boost does: not decided).
 - FIRST RELEASE: free game + the Seeker perk + SOME skins. How many, and which heroes: not decided.
+- KIV (user, 2026-12-24): GEMS and HOW WE MAKE MONEY are undecided ('still not sure how we handle monetization'). This puts the
+  payment choices in this file (buy directly, SOL + SKR) on hold too: build no gems, prices or payments until the user picks.
+  The shop's GEMS tab and the 500 gem prices are leftovers / placeholders.
 - SKINS PER HERO (user, 2026-12-24): 6 each. AFTER launch: collab skins with other projects.
   - 2 SOLD: brand new characters. The 5 drawn so far are these (Dragon Knight, Lion Knight, Fox Trickster, Mushroom Sage, Pumpkin Reaper).
   - 1 SEEKER GENESIS (free for owners), for EVERY hero, one shared Seeker theme: the hero's normal look + added details, not a

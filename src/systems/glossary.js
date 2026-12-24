@@ -7,8 +7,14 @@ export function emptySeen() {
 }
 
 export function newSeenBuffer() {
-  return { met: new Set(), beaten: {}, statuses: new Set(), items: new Set() };
+  return { met: new Set(), beaten: {}, statuses: new Set(), items: new Set(), deeds: {} };
 }
+
+// The hero goals' counters (progress.deeds, unlocks.json) ride along in the same buffer: fountains, elites, controls.
+export function noteDeed(buf, deed) {
+  buf.deeds[deed] = (buf.deeds[deed] || 0) + 1;
+}
+const CONTROLS = ['stun', 'freeze'];
 
 // Enemies beaten (death events) and statuses put on anyone (status apply events).
 export function noteEvents(buf, events) {
@@ -16,8 +22,10 @@ export function noteEvents(buf, events) {
     if (e.type === 'death' && e.unit && e.unit.side === 'enemy' && !e.vanish && e.unit.def.id) {
       buf.beaten[e.unit.def.id] = (buf.beaten[e.unit.def.id] || 0) + 1;
       buf.met.add(e.unit.def.id);
+      if (e.unit.elite) noteDeed(buf, 'elites');
     } else if (e.type === 'status' && e.change === 'apply' && e.status && e.status.type) {
       buf.statuses.add(e.status.type);
+      if (e.unit && e.unit.side === 'enemy' && CONTROLS.includes(e.status.type)) noteDeed(buf, 'controls');
     }
   }
   return buf;
@@ -35,6 +43,8 @@ export function mergeSeen(progress, buf, { enemies = [], heroes = [] } = {}) {
   s.beaten = { ...s.beaten };
   for (const [id, n] of Object.entries(buf.beaten)) s.beaten[id] = (s.beaten[id] || 0) + n;
   progress.seen = s;
-  buf.met.clear(); buf.statuses.clear(); buf.items.clear(); buf.beaten = {};
+  progress.deeds = { ...progress.deeds };
+  for (const [k, n] of Object.entries(buf.deeds)) progress.deeds[k] = (progress.deeds[k] || 0) + n;
+  buf.met.clear(); buf.statuses.clear(); buf.items.clear(); buf.beaten = {}; buf.deeds = {};
   return progress;
 }

@@ -1,10 +1,16 @@
 // GAMBLE ALTAR rules (session 77, user's design; no Phaser). One bet per visit, a flip (rooms.json
-// kinds.altar: each bet's own hidden `winChance`; the sheet shows `shownChance`, 50 / 50, user): win = pick 1 of 3 items of the bet's rarity; lose = EVERY living hero loses the bet's
+// kinds.altar: each bet's own `winChance`, shown on the sheet): win = pick 1 of 3 items of the bet's rarity; lose = EVERY living hero loses the bet's
 // `losePercent` of max health (BattleState.betLoss, never kills). Scene: src/scenes/GambleScene.js + roomMethods.
 export const betFor = (rules, id) => rules.bets.find((b) => b.id === id) || null;
 
 // Does this bet win? (decided here; the wheel only shows it)
 export const flipWins = (bet, rng = Math.random) => rng() < bet.winChance;
+
+// The odds the bet sheet shows, in whole percent: always the real ones.
+export const betOdds = (bet) => {
+  const win = Math.round(bet.winChance * 100);
+  return { win, lose: 100 - win };
+};
 
 // Where the wheel stops (degrees, 0..360) so a STAR slice is under the pin for a win, a SKULL slice for a loss.
 // The wheel's art (roomProps.wheel): stars up and down, skulls left and right, split by the diagonals; the pin

@@ -75,9 +75,7 @@ packages on 2026-12-24. The rest is our design or still to test.
 - Shop income goes to a SEPARATE wallet, not the publishing one.
 
 ## Before launch: check these
-- **Gamble Altar shows false odds:** the sheet says 50 / 50, the real chances are 75% / 65% / 45%. Only health is bet, never
-  money, but in a store app that takes crypto, a legendary bet that is worse than shown is a trust risk. Suggest: show the
-  real chances, or make it really 50 / 50. USER DECIDES.
+- Gamble Altar odds: DONE on 2026-12-24 (the sheet shows each bet's real chance).
 - Publisher policy (https://legal.solanamobile.com/publisher-policy-web) was NOT read in full: blocked here. A search
   summary says the store terms forbid promoting tokens through the store: accept SKR, but do not advertise it in the listing.
 - Taxes and local rules on crypto income: ask someone qualified.

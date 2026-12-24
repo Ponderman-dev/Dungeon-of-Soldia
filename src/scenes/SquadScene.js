@@ -508,7 +508,7 @@ export default class SquadScene extends Phaser.Scene {
     if (!open) {
       const req = unlocks.requirements[id];
       label = 'LOCKED';
-      text(GAME_WIDTH / 2, by - 22, req ? `${describeRequirement(req, unlocks)}  (${describeProgress(req, this.progress, unlocks)})` : '', 13, UI.gold, true).setOrigin(0.5);
+      text(GAME_WIDTH / 2, by - 22, req ? `${describeRequirement(req)}  (${describeProgress(req, this.progress)})` : '', 13, UI.gold, true).setOrigin(0.5);
     } else if (picked) {
       label = 'SEND BACK';
       action = () => this.sendBack(id);
@@ -557,11 +557,11 @@ export default class SquadScene extends Phaser.Scene {
     text(GAME_WIDTH / 2, Y + 178, '? ? ?', 24, UI.text, true).setOrigin(0.5, 0);
     text(GAME_WIDTH / 2, Y + 216, 'LOCKED HERO', 11, UI.gold, true).setOrigin(0.5, 0);
     if (req) {
-      text(GAME_WIDTH / 2, Y + LC.goalY, describeRequirement(req, unlocks), 16, UI.text, true, W - 32).setOrigin(0.5, 0).setAlign('center');
+      text(GAME_WIDTH / 2, Y + LC.goalY, describeRequirement(req), 16, UI.text, true, W - 32).setOrigin(0.5).setAlign('center');
       const p = requirementProgress(req, this.progress), bw = W - 64, bx = X + 32, by = Y + LC.barY;
       g.fillStyle(0x000000, 1).fillRect(bx - 2, by - 2, bw + 4, LC.barH + 4).fillStyle(UI.goldTheme.tileEdge, 1).fillRect(bx, by, bw, LC.barH);
       g.fillStyle(UI.goldTheme.picked, 1).fillRect(bx, by, Math.round(bw * Math.min(1, p.have / p.need)), LC.barH);
-      text(GAME_WIDTH / 2, by + LC.barH + 10, describeProgress(req, this.progress, unlocks), 8, MUTE, true).setOrigin(0.5, 0);
+      text(GAME_WIDTH / 2, by + LC.barH + 10, describeProgress(req, this.progress), 8, MUTE, true).setOrigin(0.5, 0);
     }
     put(this.add.zone(X + W / 2, Y + H / 2, W, H).setInteractive()).on('pointerdown', () => { sfx.play('cardClose'); this.closePanel(); });
     drawWindow(g, X + W - 42, Y + 10, 32, 32);

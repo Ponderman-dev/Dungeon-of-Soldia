@@ -1,3 +1,4 @@
+import { noteDeed } from '../systems/glossary.js';
 import Phaser from 'phaser';
 import { layerTexture } from '../entities/pixelLayer.js';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
@@ -253,6 +254,7 @@ export const roomMethods = {
   // The squad drinks: every living hero heals and is blessed (regen for the next fights).
   drinkFountain(prop) {
     const rules = this.layer.room.rules;
+    noteDeed(this.seenBuf, 'fountains'); // the Cleric's goal (unlocks.json)
     sfx.play('fountain');
     this.tweens.add({ targets: prop.ch, alpha: 0.6, duration: 160, yoyo: true, repeat: 2 });
     for (const { unit, amount } of this.state.healHeroes(rules.healPercent)) {

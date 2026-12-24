@@ -20,12 +20,6 @@
   "shortNames": {
     "necromancer": "NECRO"
   },
-  "shortGoals": {
-    "bestFloor": "Floor {value}",
-    "totalKills": "{value} kills",
-    "totalFloors": "{value} floors",
-    "runs": "{value} runs"
-  },
   "lore": {
     "knight": "Once the captain of Soldia's gate. When the gate fell to the things below, he was the last one standing in the breach, and he never forgave himself for the ones who were not. He sealed the city with his own shield and walked down into the dark to finish the fight in person. He does not count the floors. He counts the doors still left to close.",
     "berserker": "Thrown out of three war camps for starting fights, and out of a fourth for finishing them too fast. Every captain said the same thing: learn to wait. The dungeon is the first place that never asks for calm. Down here the enemies keep coming, the drums never stop, and for once nobody tells him to put the axe down.",

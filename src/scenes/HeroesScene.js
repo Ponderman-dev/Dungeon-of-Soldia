@@ -11,7 +11,7 @@ import shop from '../data/shop.json';
 import { lookDef, wornLook, wearLook } from '../systems/looks.js';
 import { heroPage, glossaryPage } from './heroes/heroPages.js';
 import { perkMods } from '../systems/party.js';
-import { loadProgress, saveProgress, isUnlocked, requirementProgress, describeRequirement } from '../systems/progress.js';
+import { loadProgress, saveProgress, isUnlocked, requirementProgress, describeRequirement, tileGoal } from '../systems/progress.js';
 import * as sfx from '../audio/sfx.js';
 
 // The Heroes button (docs/systems/title-base.md section 5, user's pick C), opened over the camp (the camp waits,
@@ -104,14 +104,14 @@ export default class HeroesScene extends Phaser.Scene {
         const req = unlocks.requirements[def.id], p = requirementProgress(req, this.progress), T = UI.goldTheme;
         const mx = cx + w / 2, bw = Li.barW, bx = Math.round(mx - bw / 2);
         this.text(page, mx, cy + 24, D.shortNames[def.id] || def.name.toUpperCase(), 'normal', UI.dim).setOrigin(0.5);
-        this.text(page, mx, cy + 54, D.shortGoals[req.type].replace('{value}', req.value), 'small').setOrigin(0.5);
+        this.text(page, mx, cy + 54, tileGoal(req), 'small').setOrigin(0.5);
         page.add(this.add.graphics().fillStyle(T.slot, 1).fillRect(bx, cy + 70, bw, Li.barH).fillStyle(hexNum(UI.dim), 1).fillRect(bx, cy + 70, Math.round((bw * Math.min(p.have, p.need)) / p.need), Li.barH));
         this.text(page, mx, cy + 88, `${Math.min(p.have, p.need)}/${p.need}`, 'small', UI.dim).setOrigin(0.5);
       }
       page.add(this.add.zone(cx, cy, w, Li.h).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(() => {
         if (this.modal) return;
         if (open) { sfx.play('tap'); if (this.from === 'Glossary') this.showEntry(def); else this.showHero(def); return; }
-        this.modal = comingSoonWindow(this, def.name, describeRequirement(unlocks.requirements[def.id], unlocks), { onClose: () => this.time.delayedCall(0, () => { this.modal = null; }) });
+        this.modal = comingSoonWindow(this, def.name, describeRequirement(unlocks.requirements[def.id]), { onClose: () => this.time.delayedCall(0, () => { this.modal = null; }) });
         const t = this.modal.list.find((o) => o.text === 'Coming soon');
         if (t) t.setText('LOCKED').setColor(UI.dim);
       }));

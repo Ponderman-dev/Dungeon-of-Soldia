@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
 import { drawWindow, uiText, comingSoonWindow, drawButton, buttonTextColor, pageEnter, pageLeave, markBar, pageBackdrop, backBox } from '../entities/uiKit.js';
-import Character from '../entities/Character.js';
+import Character, { headPortrait } from '../entities/Character.js';
 import { floorCrop } from '../entities/floorTexture.js';
 import { bareIconKey } from '../entities/itemIconTexture.js';
 import { profileBannerKey } from '../entities/profileBanner.js';
@@ -14,11 +14,13 @@ import unlocks from '../data/unlocks.json';
 import dungeons from '../data/dungeons.json';
 import { loadProgress, saveProgress, isUnlocked, topHero } from '../systems/progress.js';
 import { openBanners } from '../systems/achievements.js';
+import { clockText } from '../systems/runStats.js';
+import { copyText } from '../systems/clipboard.js';
 import * as sfx from '../audio/sfx.js';
 
 // The Profile (docs/systems/title-base.md section 5, user's pick D), opened from the camp's profile box (the camp waits,
 // paused). Top card: the banner with the profile hero standing on the name strip (tap the name = rename; EDIT = banner
-// page, CHANGE = profile hero page). Tabs STATS (lifetime numbers) / ACHIEVE. (medals, profile.json achievements).
+// page, CHANGE = profile hero page). Tabs STATS (lifetime numbers) / RUNS (the last 20, with codes) / ACHIEVE. (medals, profile.json achievements).
 // Data: profile.json; saved in progress.profile / progress.achievements / progress.stats.
 const L = D.layout;
 const gold = () => Phaser.Display.Color.HexStringToColor(UI.gold).color; // read when drawn
@@ -28,6 +30,8 @@ const W = GAME_WIDTH - L.side * 2;
 const heroDef = (id) => heroes.find((h) => h.id === id);
 const num = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const hours = (ms) => { const m = Math.floor(ms / 60000); return `${Math.floor(m / 60)}H ${m % 60}M`; };
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dayText = (at) => { const d = new Date(at); return at ? `${d.getDate()} ${MONTHS[d.getMonth()]}` : ''; };
 let lastTab = 'stats';
 
 export default class ProfileScene extends Phaser.Scene {
@@ -38,6 +42,7 @@ export default class ProfileScene extends Phaser.Scene {
   init(data) {
     this.from = (data && data.from) || 'Base';
     this.modal = null;
+    this.runsPage = 0;
   }
 
   create() {
@@ -127,12 +132,51 @@ export default class ProfileScene extends Phaser.Scene {
     page.add(this.add.zone(x + C.nameX - 6, y + C.bannerH + 4, W - C.nameX, C.h - C.bannerH - 8).setOrigin(0)
       .setInteractive({ useHandCursor: true }).onPress(() => { if (!this.modal) this.rename(name); }));
     // Tabs.
-    const T = L.tabs, tw = (W - T.gap) / 2;
-    [['stats', 'STATS'], ['achieve', 'ACHIEVE.']].forEach(([id, label], i) => {
-      this.button(page, x + i * (tw + T.gap), T.y, tw, T.h, label, () => { if (id !== lastTab) { sfx.play('tap'); lastTab = id; this.showMain(); } }, id === lastTab ? 'gold' : 'dim');
+    const T = L.tabs, tabs = [['stats', 'STATS'], ['runs', 'RUNS'], ['achieve', 'ACHIEVE.']], tw = (W - T.gap * (tabs.length - 1)) / tabs.length;
+    tabs.forEach(([id, label], i) => {
+      this.button(page, x + i * (tw + T.gap), T.y, tw, T.h, label, () => { if (id !== lastTab) { sfx.play('tap'); lastTab = id; this.showMain(); } }, id === lastTab ? 'gold' : 'dim', 'small');
     });
     if (lastTab === 'stats') this.drawStats(page);
+    else if (lastTab === 'runs') this.drawRuns(page);
     else this.drawMedals(page);
+  }
+
+  // RUNS: the last runs (progress.stats.recentRuns, newest first), a few per page: floor, squad heads, time / kills /
+  // day, the run code, and COPY (the long code when the run has one, else the short code).
+  drawRuns(page) {
+    const R = L.runs, x = L.side, runs = this.progress.stats.recentRuns || [], pages = Math.max(1, Math.ceil(runs.length / R.perPage));
+    if (!runs.length) { this.text(page, GAME_WIDTH / 2, R.y + 60, 'No runs yet.', 'small', UI.dim).setOrigin(0.5); return; }
+    this.runsPage = Phaser.Math.Clamp(this.runsPage, 0, pages - 1);
+    runs.slice(this.runsPage * R.perPage, (this.runsPage + 1) * R.perPage).forEach((r, i) => {
+      const y = R.y + i * (R.h + R.gap);
+      page.add(drawWindow(this.add.graphics(), x, y, W, R.h));
+      this.text(page, x + L.pad, y + R.floorY, `FLOOR ${r.floor}`, 'normal', UI.gold);
+      r.heroes.filter(heroDef).forEach((id, k) => {
+        const head = headPortrait(this, heroDef(id), x + R.heads.x + k * R.heads.step, y + R.heads.y, R.heads.scale);
+        head.freeze();
+        page.add(head);
+      });
+      this.text(page, x + L.pad, y + R.infoY, [clockText(r.ms), `${num(r.kills)} kills`, dayText(r.at)].filter(Boolean).join('   '), 'small', UI.dim);
+      this.text(page, x + L.pad, y + R.codeY, r.code, 'small');
+      this.copyButton(page, x + W - R.copy.w - 10, y + R.copy.y, r.share || r.code);
+    });
+    if (pages < 2) return;
+    const P = R.pager, go = (d) => { sfx.play('tap'); this.runsPage += d; this.showMain(); };
+    if (this.runsPage > 0) this.button(page, x, P.y, P.w, P.h, '<', () => go(-1));
+    if (this.runsPage < pages - 1) this.button(page, x + W - P.w, P.y, P.w, P.h, '>', () => go(1));
+    this.text(page, GAME_WIDTH / 2, P.y + P.h / 2, `${this.runsPage + 1} / ${pages}`, 'small', UI.dim).setOrigin(0.5);
+  }
+
+  // COPY; it says COPIED! (or FAILED) for a moment.
+  copyButton(page, x, y, code) {
+    const C = L.runs.copy;
+    this.button(page, x, y, C.w, C.h, 'COPY', async () => {
+      const done = await copyText(code);
+      if (!label.active) return; // left the page meanwhile
+      label.setText(done ? 'COPIED!' : 'FAILED').setColor(done ? UI.green : UI.red);
+      this.time.delayedCall(L.runs.doneMs, () => { if (label.active) label.setText('COPY').setColor(UI.text); });
+    }, 'plain', 'small');
+    const label = page.list[page.list.length - 2]; // button() adds: box, label, tap zone
   }
 
   // Lifetime numbers in 2 columns of boxes.

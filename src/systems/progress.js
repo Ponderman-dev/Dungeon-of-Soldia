@@ -10,6 +10,8 @@ export function emptyProgress() {
     profile: {}, // name, profile hero, banner (ProfileScene; defaults in profile.json)
     achievements: [], // ids earned (systems/achievements.js)
     seen: { met: [], beaten: {}, statuses: [], items: [] }, // the Glossary's memory (systems/glossary.js)
+    deeds: { fountains: 0, elites: 0, controls: 0 }, // lifetime counters for the hero goals (unlocks.json type 'deed'; filled by glossary.js)
+    kept: [], // heroes opened under the goals before session 79: they stay open (keptHeroes)
     gems: 0, // Shop currency (paid packs later)
     looks: [], // looks bought in the Shop (shop.json ids)
     wearing: {}, // hero id -> the look worn (systems/looks.js wornLook; no entry = CLASSIC)
@@ -50,11 +52,14 @@ const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const strings = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === 'string'))] : []);
 const counts = (v) => Object.fromEntries(Object.entries(isObj(v) ? v : {}).map(([k, n]) => [k, count(n)]));
 
+// A run's long share code (runShare.js), or null (runs from before it existed, or a damaged one).
+const cleanShare = (v) => (typeof v === 'string' && v.length <= 4000 && /^[A-Z0-9.-]+$/.test(v) ? v : null);
+
 // A saved run-in-progress (checkpointRun): the same shape recordRun takes, every field the right type, or null.
 function cleanRun(r) {
   if (!isObj(r) || !(count(r.floor) >= 1)) return null;
   return {
-    code: typeof r.code === 'string' && r.code.length <= 40 ? r.code : null,
+    code: typeof r.code === 'string' && r.code.length <= 40 ? r.code : null, share: cleanShare(r.share),
     floor: count(r.floor), kills: count(r.kills), ms: count(r.ms), items: count(r.items),
     bosses: strings(r.bosses), heroes: strings(r.heroes).slice(0, 3),
     heroStats: (Array.isArray(r.heroStats) ? r.heroStats : []).filter((h) => isObj(h) && typeof h.id === 'string').slice(0, 3)
@@ -74,7 +79,7 @@ export function cleanProgress(data) {
   for (const [id, r] of Object.entries(isObj(st.heroRecords) ? st.heroRecords : {})) if (isObj(r)) stats.heroRecords[id] = counts(r);
   // Recent runs (recordRun): only well-formed entries, max RECENT_RUNS.
   stats.recentRuns = (Array.isArray(st.recentRuns) ? st.recentRuns : []).filter((r) => isObj(r) && typeof r.code === 'string' && r.code.length <= 40)
-    .slice(0, RECENT_RUNS).map((r) => ({ code: r.code, floor: count(r.floor), kills: count(r.kills), ms: count(r.ms), heroes: strings(r.heroes).slice(0, 3), at: Number.isFinite(r.at) && r.at > 0 ? Math.floor(r.at) : 0 })); // at = a date in ms (past the 1e12 counter cap)
+    .slice(0, RECENT_RUNS).map((r) => ({ code: r.code, share: cleanShare(r.share), floor: count(r.floor), kills: count(r.kills), ms: count(r.ms), heroes: strings(r.heroes).slice(0, 3), at: Number.isFinite(r.at) && r.at > 0 ? Math.floor(r.at) : 0 })); // at = a date in ms (past the 1e12 counter cap)
   const seen = isObj(data.seen) ? data.seen : {};
   const profile = {};
   for (const [k, v] of Object.entries(isObj(data.profile) ? data.profile : {})) if (typeof v === 'string') profile[k] = v.slice(0, 40);
@@ -85,12 +90,16 @@ export function cleanProgress(data) {
   // The tutorial: a save from before it existed (no `tutorial`) that has played a run counts as done (not a new player).
   const tut = isObj(data.tutorial) ? data.tutorial : null;
   const tutorial = tut ? { done: tut.done === true, seen: strings(tut.seen) } : { done: stats.runs > 0, seen: [] };
+  const pendingRun = cleanRun(data.pendingRun);
+  const deeds = counts(data.deeds);
   return {
     ...fresh,
     stats,
     profile,
     achievements: strings(data.achievements),
     seen: { met: strings(seen.met), beaten: counts(seen.beaten), statuses: strings(seen.statuses), items: strings(seen.items) },
+    deeds: Object.fromEntries(Object.keys(fresh.deeds).map((k) => [k, deeds[k] || 0])),
+    kept: Array.isArray(data.kept) ? strings(data.kept) : keptHeroes(stats, pendingRun),
     gems: count(data.gems),
     looks: strings(data.looks),
     wearing: Object.fromEntries(Object.entries(isObj(data.wearing) ? data.wearing : {}).filter(([, v]) => typeof v === 'string')),
@@ -98,7 +107,7 @@ export function cleanProgress(data) {
     revealed: strings(data.revealed),
     unlockAll: data.unlockAll === true,
     lastSquad: squad.length ? squad.slice(0, 3) : null,
-    pendingRun: cleanRun(data.pendingRun),
+    pendingRun,
     tutorial,
     settings,
   };
@@ -131,7 +140,7 @@ const RECENT_RUNS = 20;
 // A run is over: add its results to the saved stats. `floor` is the floor the squad died on (reaching a
 // floor counts), `kills` the enemies killed in the run. Optional (the Profile's stats): `ms` run time, `bosses` the
 // boss ids beaten, `items` item copies held at the end, `heroes` the squad's hero ids (each fell = one death).
-export function recordRun(progress, { code = null, floor, kills, ms = 0, bosses = [], items = 0, heroes = [], heroStats = [] }) {
+export function recordRun(progress, { code = null, share = null, floor, kills, ms = 0, bosses = [], items = 0, heroes = [], heroStats = [] }) {
   const s = progress.stats;
   s.runs += 1;
   s.totalKills += kills || 0;
@@ -142,8 +151,9 @@ export function recordRun(progress, { code = null, floor, kills, ms = 0, bosses 
   s.bossIds = [...new Set([...(s.bossIds || []), ...bosses])];
   s.itemsFound = (s.itemsFound || 0) + items;
   s.deaths = (s.deaths || 0) + heroes.length;
-  // The last RECENT_RUNS runs with their code (newest first), so a shared run code can be looked up later.
-  if (code) s.recentRuns = [{ code, floor, kills: kills || 0, ms, heroes: heroes.slice(), at: Date.now() }, ...(s.recentRuns || [])].slice(0, RECENT_RUNS);
+  // The last RECENT_RUNS runs with their code (newest first), so a shared run code can be looked up later
+  // (Profile > RUNS). `share` = the long code with the whole run in it (runShare.js).
+  if (code) s.recentRuns = [{ code, share, floor, kills: kills || 0, ms, heroes: heroes.slice(), at: Date.now() }, ...(s.recentRuns || [])].slice(0, RECENT_RUNS);
   s.heroRuns = { ...(s.heroRuns || {}) };
   for (const id of heroes) s.heroRuns[id] = (s.heroRuns[id] || 0) + 1;
   // Per-hero records (Heroes page STATS): heroStats = the run summary's heroes (runStats.js finishRun).
@@ -195,22 +205,32 @@ export function topHero(progress) {
   return Object.keys(runs).sort((a, b) => runs[b] - runs[a])[0] || null;
 }
 
-// How far along a requirement is: { have, need, done }.
+// How far along a requirement is (unlocks.json): { have, need, done }.
 export function requirementProgress(req, progress) {
-  const have = {
-    bestFloor: progress.stats.bestFloor,
-    totalKills: progress.stats.totalKills,
-    totalFloors: progress.stats.totalFloors,
-    runs: progress.stats.runs,
-  }[req.type] || 0;
+  let have = 0;
+  if (req.type === 'beaten') {
+    const beaten = (progress.seen && progress.seen.beaten) || {}, bosses = progress.stats.bossIds || [];
+    for (const id of req.ids) have += Math.max(beaten[id] || 0, bosses.includes(id) ? 1 : 0);
+  } else if (req.type === 'deed') have = (progress.deeds && progress.deeds[req.deed]) || 0;
   return { have, need: req.value, done: have >= req.value };
 }
 
-export function isUnlocked(heroId, progress, unlocks) {
-  if (progress.unlockAll) return true;
-  if (unlocks.start.includes(heroId)) return true;
+// The goals before session 79 (frozen, only for old saves). A save from then has no `kept` list: the heroes it had
+// opened, its unfinished run included, are kept for good, so new goals never lock a hero again.
+const OLD_GOALS = { berserker: ['bestFloor', 5], mage: ['totalKills', 100], cleric: ['bestFloor', 15], samurai: ['totalFloors', 60], bard: ['runs', 10], alchemist: ['bestFloor', 30], necromancer: ['totalKills', 1000] };
+function keptHeroes(stats, run) {
+  const s = !run ? stats : { bestFloor: Math.max(stats.bestFloor, run.floor), totalKills: stats.totalKills + run.kills, totalFloors: stats.totalFloors + run.floor - 1, runs: stats.runs + 1 };
+  return Object.keys(OLD_GOALS).filter((id) => s[OLD_GOALS[id][0]] >= OLD_GOALS[id][1]);
+}
+
+// Opened by the player: kept from an old save, or its goal is met (the test toggle does not count).
+function isEarned(heroId, progress, unlocks) {
   const req = unlocks.requirements[heroId];
-  return req ? requirementProgress(req, progress).done : true; // a hero with no requirement is never locked away
+  return (progress.kept || []).includes(heroId) || !req || requirementProgress(req, progress).done;
+}
+
+export function isUnlocked(heroId, progress, unlocks) {
+  return progress.unlockAll || unlocks.start.includes(heroId) || isEarned(heroId, progress, unlocks); // a hero with no requirement is never locked away
 }
 
 export function unlockedIds(heroDefs, progress, unlocks) {
@@ -227,23 +247,21 @@ export function newHeroes(heroDefs, progress, unlocks) {
 export function unlockReveals(heroDefs, progress, unlocks) {
   const revealed = progress.revealed || [];
   return heroDefs.map((h) => h.id).filter((id) => {
-    const req = unlocks.requirements[id];
-    return req && !unlocks.start.includes(id) && requirementProgress(req, progress).done && !progress.seenUnlocked.includes(id) && !revealed.includes(id);
+    return unlocks.requirements[id] && !unlocks.start.includes(id) && isEarned(id, progress, unlocks) && !progress.seenUnlocked.includes(id) && !revealed.includes(id);
   });
 }
 
-// "Reach floor 15" and "best floor 9 / 15".
-export function describeRequirement(req, unlocks) {
-  return unlocks.labels[req.type].replace('{value}', req.value);
+// "Rest at 3 fountains", "1 / 3 fountains" and the short "3 fountains" (texts: unlocks.json).
+const fill = (text, req) => text.replace('{value}', req.value);
+export function describeRequirement(req) {
+  return fill(req.label, req);
 }
-export function describeProgress(req, progress, unlocks) {
+export function describeProgress(req, progress) {
   const p = requirementProgress(req, progress);
-  return `${Math.min(p.have, p.need)} / ${p.need} ${unlocks.statNames[req.type]}`;
+  return `${Math.min(p.have, p.need)} / ${p.need} ${req.stat}`;
 }
-
-// A locked hero's goal in two short lines (unlocks.json short): ['FLOOR', '5'], ['100', 'KILLS'].
-export function shortGoal(req, unlocks) {
-  return unlocks.short[req.type].map((t) => t.replace('{value}', req.value));
+export function tileGoal(req) {
+  return fill(req.tile, req);
 }
 // The locked hero closest to unlocking (the biggest share of its goal done; ties: the earlier hero). null = none locked.
 export function nextUnlock(heroDefs, progress, unlocks) {

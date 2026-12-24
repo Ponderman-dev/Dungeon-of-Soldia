@@ -34,7 +34,8 @@ On itch.io: your profile menu -> **Upload new project**.
    old one), keep "played in the browser" ticked, Save.
 4. Optional: post a devlog (itch.io Devlog tab). Drafts live in `docs/devlog/` (one file per update).
 
-## What playtesters will see (current build, 0.2.8)
+## What playtesters will see (current build, 0.2.9)
+- 0.2.9 (2026-12-25): Gamble Altar: legendary bet wins 25% (was 45%), the bet sheet shows each bet's real odds, tidier layout.
 - 0.2.8 (2026-12-22): 14 new deep-floor enemies, Merchant room + Gamble Altar, 8 heroes changed, no dead items, redrawn
   enemies, fixes. Patch notes: `docs/devlog/2026-12-22-v0.2.8.md`.
   FINAL 0.2.8 zip (same day, user: 'this one counts 0.2.8'; replaces the earlier 0.2.8 zip) also has the review fixes:

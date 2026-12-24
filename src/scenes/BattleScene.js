@@ -4,6 +4,7 @@ import { drawWindow, uiText, uiButton } from '../entities/uiKit.js';
 import allHeroDefs from '../data/heroes.json';
 import shop from '../data/shop.json';
 import { dressed, headHeight } from '../systems/looks.js';
+import unlocks from '../data/unlocks.json';
 import squadIds from '../data/squad.json';
 import { DEMO, demoSquad, simLook, swapSimLook, applyLook } from './demoMode.js';
 import enemyDefs from '../data/enemies.json';
@@ -27,7 +28,7 @@ import { enemiesForFloor, monsterHouse } from '../systems/dungeon.js';
 import { enemySpots } from '../systems/formation.js';
 import { pickSquad } from '../systems/party.js';
 import { newRunStats } from '../systems/runStats.js';
-import { loadProgress, saveProgress, clearPendingRun, settleSavedRun } from '../systems/progress.js';
+import { loadProgress, saveProgress, clearPendingRun, settleSavedRun, unlockedIds } from '../systems/progress.js';
 import { newSeenBuffer } from '../systems/glossary.js';
 import { DUNGEON_ID, ENEMY_Y, BAR_WIDTH, WALL_H, DOOR_X, T, M, itemDefs, skillDefs, BANNER_Y, charScale, DEPTH, SLOT_HUD, SKILL_BTN } from './battle/shared.js';
 import { roomMethods } from './roomMethods.js';
@@ -120,6 +121,7 @@ export default class BattleScene extends Phaser.Scene {
     // (progress.js). A TEST floor jump restarts this scene inside the same run: its checkpoint is just dropped.
     if (jump) saveProgress(clearPendingRun(loadProgress()));
     else if (!DEMO) settleSavedRun();
+    this.openAtStart = unlockedIds(allHeroDefs, loadProgress(), unlocks); // to tell which heroes this run opens (results.js onLoss)
     this.registry.remove('testJump');
     this.testRoom = jump ? { floor: jump.floor, kind: jump.room } : null;
     if (jump) {

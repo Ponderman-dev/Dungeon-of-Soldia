@@ -11,6 +11,7 @@ import shop from '../data/shop.json';
 import { dressed } from '../systems/looks.js';
 import items from '../data/items.json';
 import dungeons from '../data/dungeons.json';
+import { gameOverLayout } from '../systems/gameOverLayout.js';
 import { clockText } from '../systems/runStats.js';
 import * as sfx from '../audio/sfx.js';
 import { copyText } from '../systems/clipboard.js';
@@ -75,39 +76,22 @@ export default class GameOverScene extends Phaser.Scene {
 
   showSummary() {
     const S = this.summary, page = this.newPage(), x = G.side, cx = GAME_WIDTH / 2, heroesRun = S.heroes;
-    this.text(page, cx, G.title.y, G.title.text, 'big', UI.red).setOrigin(0.5, 0);
     // Fixed bottom: CAMP / TRY AGAIN, the run code just above them.
     const B = G.bottom, by = GAME_HEIGHT - B.margin - B.h, bw = (W - B.gap) / 2;
     this.button(page, x, by, bw, B.h, 'CAMP', () => this.leave('Base', { fromTitle: true }));
     this.button(page, x + bw + B.gap, by, bw, B.h, 'TRY AGAIN', () => this.leave('Squad', { lastRun: this.lastRun }), 'filled');
     const codeY = by - G.code.gap - G.code.h;
     if (S.code) this.drawCode(page, codeY);
-    // Hero card heights: one more icon row per row of items past the first (smaller steps first if it would not fit).
-    const top = G.run.y + G.run.h, room = codeY - 8 - top;
-    const layoutFor = (step) => {
-      const perRow = Math.floor((W - G.pad * 2 + step - 20) / step);
-      const hs = heroesRun.map((h) => G.hero.h + (Math.max(1, Math.ceil(h.items.filter((id) => items[id]).length / perRow)) - 1) * G.hero.extraRowH);
-      return { step, perRow, hs, used: G.share.h + hs.reduce((a, b) => a + b, 0) + G.bosses.h };
-    };
-    let L = layoutFor(G.hero.iconStep);
-    if (L.used + 5 * G.gap > room) L = layoutFor(22);
-    const share = L.used + 5 * 4 <= room; // a very long item list: the damage-share bar makes room
-    if (!share) L.used -= G.share.h;
-    const gaps = share ? 5 : 4, gap = Math.max(4, Math.min(G.gap * 2, (room - L.used) / gaps)); // spread spare room
-    this.drawRunCard(page);
-    let y = top + gap;
-    if (share) {
-      this.drawShare(page, y);
-      y += G.share.h + gap;
-    }
-    heroesRun.forEach((h, i) => {
-      this.drawHeroRow(page, h, i, y, L.hs[i], L);
-      y += L.hs[i] + gap;
-    });
-    this.drawBosses(page, y);
+    // Everything above it, placed so it always fits (systems/gameOverLayout.js).
+    const L = gameOverLayout(G, { width: W, bottomY: codeY - G.code.space, itemCounts: heroesRun.map((h) => h.items.filter((id) => items[id]).length), bosses: S.bosses.length });
+    if (L.title) this.text(page, cx, G.title.y, G.title.text, 'big', UI.red).setOrigin(0.5, 0);
+    this.drawRunCard(page, L.runY);
+    if (L.share) this.drawShare(page, L.shareY);
+    heroesRun.forEach((h, i) => this.drawHeroRow(page, h, i, L.heroY[i], L.heroH[i], L));
+    this.drawBosses(page, L.bossY, L.bossH);
   }
 
-  // RUN <code> with a COPY button beside it (centred together); the button says COPIED! for a moment.
+  // RUN <code> with a COPY button beside it (centred together). It copies the LONG code (runShare.js: the whole run); the button says COPIED! for a moment.
   drawCode(page, y) {
     const C = G.code, cx = GAME_WIDTH / 2, code = this.summary.code;
     const label = this.text(page, 0, y + C.h / 2, `RUN ${code}`, 'small', UI.text).setOrigin(0, 0.5);
@@ -123,7 +107,7 @@ export default class GameOverScene extends Phaser.Scene {
     page.add(zone);
     zone.onPress(async () => {
       if (this.leaving) return; // (onPress already plays the tap)
-      const ok = await copyText(code);
+      const ok = await copyText(this.summary.share || code);
       if (!btn.active) return; // left the screen meanwhile
       btn.setText(ok ? 'COPIED!' : 'FAILED').setColor(ok ? UI.green : UI.red);
       draw(gold());
@@ -132,16 +116,17 @@ export default class GameOverScene extends Phaser.Scene {
   }
 
   // FLOOR / TIME / KILLS, then NEW BEST! (old N) or the best floor.
-  drawRunCard(page) {
+  drawRunCard(page, y) {
     const S = this.summary, R = G.run, x = G.side, cx = GAME_WIDTH / 2;
-    page.add(drawWindow(this.add.graphics(), x, R.y, W, R.h));
+    page.add(drawWindow(this.add.graphics(), x, y, W, R.h));
     [['FLOOR', S.floor], ['TIME', clockText(S.ms)], ['KILLS', num(S.kills)]].forEach(([label, v], i) => {
       const mx = x + (W * (i * 2 + 1)) / 6;
-      this.text(page, mx, R.y + R.labelY, label, 'small', UI.dim).setOrigin(0.5, 0);
-      this.text(page, mx, R.y + R.valueY, String(v), 'big').setOrigin(0.5, 0);
+      this.text(page, mx, y + R.labelY, label, 'small', UI.dim).setOrigin(0.5, 0);
+      const t = this.text(page, mx, y + R.valueY, String(v), 'big').setOrigin(0.5, 0);
+      if (t.width > W / 3 - 8) { t.destroy(); this.text(page, mx, y + R.valueY + 4, String(v), 'normal').setOrigin(0.5, 0); } // 1:33:30
     });
     const line = S.newBest ? `NEW BEST!${S.oldBest ? `   Old best: ${S.oldBest}` : ''}` : `Best: ${S.oldBest}`;
-    this.text(page, cx, R.y + R.bestY, line, 'small', S.newBest ? UI.gold : UI.dim).setOrigin(0.5, 0);
+    this.text(page, cx, y + R.bestY, line, 'small', S.newBest ? UI.gold : UI.dim).setOrigin(0.5, 0);
   }
 
   // DAMAGE SHARE: one bar split in the heroes' colours, each part's % under it (when there is room).
@@ -177,7 +162,7 @@ export default class GameOverScene extends Phaser.Scene {
     const fell = this.text(page, tx, y + P.fellY, `Fell on floor ${h.fellFloor}`, 'small', UI.dim);
     if (h.killer) {
       const by = this.text(page, fell.x + fell.width, y + P.fellY, ' to ', 'small', UI.dim);
-      this.text(page, by.x + by.width, y + P.fellY, h.killer.name.replace(/^The /, '').toUpperCase(), 'small', UI.red);
+      this.text(page, by.x + by.width, y + P.fellY, shortName(h.killer.name).toUpperCase(), 'small', UI.red);
     }
     // DAMAGE / HEALING / KILLS / TAKEN in 4 columns across the card (DAMAGE and HEALING get the wider ones).
     [['DAMAGE', h.damage], ['HEALING', h.healing], ['KILLS', h.kills], ['TAKEN', h.taken]].forEach(([label, v], k) => {
@@ -186,28 +171,29 @@ export default class GameOverScene extends Phaser.Scene {
       this.text(page, sx, y + P.statsY + P.valueDy, short(v), 'normal');
     });
     // Items (copies number on 2+).
-    const held = h.items.filter((id) => items[id]), iy = y + P.itemsY;
+    const held = h.items.filter((id) => items[id]), iy = y + P.itemsY, counts = [];
     if (!held.length) this.text(page, x + pad, iy + 6, 'No items.', 'small', UI.dim);
     held.forEach((id, k) => {
       const ix = x + pad + (k % L.perRow) * L.step, jy = iy + Math.floor(k / L.perRow) * P.extraRowH;
       page.add(this.add.image(ix, jy, itemIconKey(this, id, items[id].rarity)).setOrigin(0));
       const n = (h.copies && h.copies[id]) || 1;
-      if (n > 1) page.add(copiesText(this, ix + 22, jy + 22, n, 8));
+      if (n > 1) counts.push(copiesText(this, ix + 22, jy + 22, n, 8));
     });
+    page.add(counts); // over the icons (they can overlap on a deep run)
   }
 
   // BOSSES BEATEN (name, floor, time) in columns, NEXT: FLOOR N on the right.
-  drawBosses(page, y) {
+  drawBosses(page, y, h) {
     const C = G.bosses, x = G.side, list = this.summary.bosses;
-    page.add(drawWindow(this.add.graphics(), x, y, W, C.h));
+    page.add(drawWindow(this.add.graphics(), x, y, W, h));
     this.text(page, x + G.pad, y + C.labelY, 'BOSSES BEATEN', 'small', UI.dim);
     if (this.summary.nextBoss) this.text(page, x + W - G.pad, y + C.labelY, `NEXT: FLOOR ${this.summary.nextBoss}`, 'small', UI.dim).setOrigin(1, 0);
     if (!list.length) { this.text(page, x + G.pad, y + C.rowY, 'None yet.', 'small', UI.text); return; }
-    const cols = list.length > C.cols * 2 ? C.cols + 1 : C.cols, cw = (W - G.pad * 2) / cols;
+    const cols = C.cols, cw = (W - G.pad * 2) / cols;
     list.forEach((b, k) => {
       const bx = x + G.pad + (k % cols) * cw, ry = y + C.rowY + Math.floor(k / cols) * C.rowH;
       const name = this.text(page, bx, ry, shortName(b.name).toUpperCase(), 'small', UI.gold);
-      this.text(page, name.x + name.width + 8, ry, `F${b.floor}  ${clockText(b.ms)}`, 'small', UI.dim);
+      this.text(page, name.x + name.width + 6, ry, `F${b.floor} ${clockText(b.ms)}`, 'small', UI.dim);
     });
   }
 

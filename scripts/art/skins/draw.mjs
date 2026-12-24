@@ -1,7 +1,10 @@
 // HERO SKINS, DRAWN BY HAND (user, 2026-12-24: 'i would rather not the new skin be only reskin' = new shapes, never just new
 // colours). A skin redraws every part of a hero (head, body, weapon, shield) as rows of letters, one letter = one colour.
 // The TURNING POINTS (JOINTS) are the hero's own, so all of the hero's animation clips work on the skin unchanged.
-// Usage: node scripts/art/skins/draw.mjs  -> docs/proposals/skins/<id>.json { id, name, picked, hero, idea, parts } (picked = the user said yes)
+// Skins with `picked: true` (the user said yes) are what the game shows: this script writes their parts into the look with
+// the same id in src/data/shop.json (name / price are edited there). Not picked = only on the review page.
+// FREE skins (user): a SUBTLE change to the same hero, not a new concept. A first try, 'Seeker Knight', was ditched for now.
+// Usage: node scripts/art/skins/draw.mjs
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const root = new URL('../../../', import.meta.url).pathname;
@@ -33,37 +36,19 @@ function part(base, left, bottom, rows, out = 0) {
 }
 const rep = (row, n) => Array(n).fill(row);
 
-// The Dragon Knight's body, sword and shield are liked; the HEAD must be a knight's helmet (round 3, the user:
-// 'more knight helmet, like davion the dragon knight'; a dragon face, open jaws and a small steel helmet were refused).
-const DRAGON = {
+const SKINS = [
+  // Its head = a knight's helmet (the user: 'more knight helmet, like davion the dragon knight'; dragon faces were refused).
+  { id: 'dragon_knight', name: 'Dragon Knight', hero: 'knight', picked: true, idea: 'Polished steel helmet with long gold horns and a red crest, folded dragon wings, a flame sword and a dragon-eye shield.', parts: {
+    head: [-10, -9, [
+    '.G................G.', '.GG......RR......GG.', '.GgG....RZzR....GgG.', '..GgG..SRZzRS..GgG..', '..GhgSSdRZzRaSSghG..', '...GhgdddZzaaaghG...', '...SGhgddggaaghGS...', '...SdGhggGGgghGaS...', '...Sd#GGgGGgGG#aS...',
+    '...Sd###GhgG###aS...', '...Sd#hh#gG#hh#aS...', '...Sdd###gG###aaS...', '....SddR#gG#RaaS....', '....Sddd#gG#aaaS....', '.....SdddgGaaaS.....', '......SSqgGqSS......', '........SSSS........']],
     body: [-12, 0, [
       'R......................R', 'RR....................RR', 'RzR..................RzR', 'RzzR................RzzR', 'RzDzR..............RzDzR', 'RzDzzR............RzzDzR',
       'RzDzDzR.SqqqqqqS.RzDzDzR', '.RDzDzRSaqqqqqqqSRzDzDR.', '..RRDzRSaqgggqqqSRzDRR..', '....RRRSaqghgqqqSRRR....', '........SqgggqqS........',
       '........GGGhhGGG........', '........RzzzzzDR........', '........RzzRRzDR........', '........Sqq..qqS........', '........SSSSSSSS........', '.........SS..SS.........']],
     weapon: [1, -4.5, [
       '....h....', '...yhy...', '..yhgoy..', '..yhgoy..', '.yhhgooy.', '.yohgoy..', '..yhgooy.', '.yohgoy..', '..yhgoy..', '..yhgoy..', 'R.yhgoy.R', 'RRRzzzRRR', '..SqqqS..', '...xcW...', '...xcW...', '....z....'], 4],
-    shield: [-10, -1, ['.RRRRRRRR.', 'RZzzzzzzDR', 'RZzGGGGzDR', 'RzGhhhhGDR', 'RzGh##hGDR', 'RzGh##hGDR', 'RzGhhhhGDR', 'RzzGGGGDDR', '.RzzzzzDR.', '..RzzDDR..', '...RRRR...']],
-};
-const DRAGON_HEADS = [
-  ['dragon_d', 'Dragon Knight 1', 'A closed steel knight helmet. The dragon is only its top: a red and gold dragon brow with teeth over the visor, and horns.', [-9, -9, [
-    '.ew............ew.', '.eew..........eew.', '..eewRRRRRRRReew..', '..ReRZZZZzzzzRwR..', '..RRZZZzGGzzzDRR..', '..RZRRzzGgzzRRDR..', '..RZzhRzGgzRhzDR..', '..RzzzzGhggzzzDR..', '..RGGGGghggGGGGR..',
-    '..RO#O#OgGO#O#OR..', '..Sd####da####aS..', '..Sd#hh#da#hh#aS..', '..Sddd##da##aaqS..', '...Sdd#dda#aaqS...', '...Sqdd#da#aqqS...', '....SqqddaaqqS....', '.....SSSSSSSS.....']]],
-  ['dragon_e', 'Dragon Knight 2', 'All helmet: polished steel with gold trim, long gold horns sweeping up, a pointed gold nose guard and a red crest.', [-10, -9, [
-    '.G................G.', '.GG......RR......GG.', '.GgG....RZzR....GgG.', '..GgG..SRZzRS..GgG..', '..GhgSSdRZzRaSSghG..', '...GhgdddZzaaaghG...', '...SGhgddggaaghGS...', '...SdGhggGGgghGaS...', '...Sd#GGgGGgGG#aS...',
-    '...Sd###GhgG###aS...', '...Sd#hh#gG#hh#aS...', '...Sdd###gG###aaS...', '....SddR#gG#RaaS....', '....Sddd#gG#aaaS....', '.....SdddgGaaaS.....', '......SSqgGqSS......', '........SSSS........']]],
-];
-
-const SKINS = [
-  ...DRAGON_HEADS.map(([id, name, idea, head]) => ({ id, name, hero: 'knight', idea, parts: { ...DRAGON, head } })),
-  // FREE skins are SUBTLE (user: 'for the free skin I want like a subtle change, not an entirely new concept skin'): the same
-  // hero with a few new pieces.
-  { id: 'seeker_knight', name: 'Seeker Knight', hero: 'knight', idea: 'An example of a subtle free skin. Still your Knight, with a taller teal plume, a gold band on the helmet, a small teal cape and a teal gem on the shield and sword.', parts: {
-    body: [-7, 0, [
-      '...SrrrrrrS...', '..SarrrrrrST..', '..SdrrrrrrSvT.', '..SdrrrrrrSvT.', '...SrrrrrrSvvT', '...GGGgGGGGvvT', '...rrrrrrrrvvT', '...SaarraqSTvT', '...SaaSSaqS.T.', '..WWWWWWWW....', '....WW..WW....']],
-    head: [-7, -10, [
-      '.........TT...', '.......TTivT..', '...SSSTivvvT..', '..SddddTivTTT.', '.SddddddTTaSvT', 'SGgggggggggGGS', 'Sd##d##d##aqqS', 'Sd##d##d##aqqS', 'SddddddddaaaqS', 'SddqdqdaqaqqqS', '.SddddaaaaqqS.', '..SaaaaaqqqS..', '...SSSSSSSS...']],
-    weapon: [2, -5.5, ['...S...', '..SdS..', ...rep('.SddaS.', 6), 'GggiggG', 'SaaxGG.', '..SxW..', '...W...']],
-    shield: [-9, -1, ['.GGGGGG.', 'GggggggG', 'GgTTTTGG', 'GgTivTGG', 'GgTvvTGG', 'GgTTTgGG', '.GgTgGG.', '..GgGG..', '...GG...']] } },
+    shield: [-10, -1, ['.RRRRRRRR.', 'RZzzzzzzDR', 'RZzGGGGzDR', 'RzGhhhhGDR', 'RzGh##hGDR', 'RzGh##hGDR', 'RzGhhhhGDR', 'RzzGGGGDDR', '.RzzzzzDR.', '..RzzDDR..', '...RRRR...']] } },
   { id: 'pumpkin_necromage', picked: true, name: 'Pumpkin Reaper', hero: 'necromancer', idea: 'The pumpkin moves to the Necromage: a glowing jack-o-lantern head, a long ragged purple robe, and the scythe in place of the staff.', parts: {
     body: [-7, 0, [
       '...PPPPPPPP...', '..PpllpppppP..', '.PplNKLLKNppP.', '.PpppNKKNpppP.', 'sPpppppppppPPs', '.PGGGGhhGGGGP.', 'PpppPpppppPppP', 'PlppPpppppPppP', 'PpPpPppPppPpPP', 'PP.PPPP.PPP.PP']],
@@ -99,4 +84,15 @@ export const skins = SKINS.map((s) => {
   for (const n of Object.keys(base)) { try { parts[n] = part(base[n], ...s.parts[n]); } catch (e) { throw new Error(`${s.id} ${n}: ${e.message}`); } }
   return { id: s.id, name: s.name, picked: !!s.picked, hero: s.hero, idea: s.idea, parts };
 });
-if (process.argv[1] === fileURLToPath(import.meta.url)) for (const s of skins) { fs.writeFileSync(`${root}docs/proposals/skins/${s.id}.json`, JSON.stringify(s) + '\n'); console.log(s.id); }
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const file = root + 'src/data/shop.json', shop = JSON.parse(fs.readFileSync(file, 'utf8'));
+  for (const s of skins.filter((k) => k.picked)) {
+    const look = shop.looks.find((l) => l.id === s.id);
+    if (!look) { console.log('not in shop.json yet:', s.id); continue; }
+    look.parts = s.parts;
+    console.log('drawn into shop.json:', s.id);
+  }
+  // One look per line, so shop.json stays easy to read.
+  const text = fs.readFileSync(file, 'utf8'), from = text.indexOf('  "looks": ['), to = text.indexOf('\n  ],', from);
+  fs.writeFileSync(file, text.slice(0, from) + '  "looks": [\n' + shop.looks.map((l) => '    ' + JSON.stringify(l)).join(',\n') + text.slice(to));
+}

@@ -19,6 +19,7 @@ import settingsDefs from '../../data/settings.json';
 import { readSettings, cardOf, changeSetting } from '../../systems/settings.js';
 import pauseData from '../../data/pause.json';
 import { SLOT_Y, BAR_WIDTH, itemDefs, skillDefs, SKILL_Y, SKILL_W, SKILL_H, SKILL_BTN, DEPTH, SLOT_HUD } from './shared.js';
+import { headHeight } from '../../systems/looks.js';
 
 // The stack count beside a status icon (drawChips).
 const STACK_NUMBER_STYLE = { fontFamily: UI.font, fontSize: '8px', color: '#ffffff', stroke: '#1a1020', strokeThickness: 3 };
@@ -301,7 +302,7 @@ export const hudMethods = {
 
   // Keeps a fighter's health bar attached to it while it moves.
   syncBar(view, baseY = view.ch.y + view.ch.hopOffset) {
-    const y = baseY - view.unit.def.height * Math.abs(view.ch.scaleY) - 10;
+    const y = baseY - headHeight(view.unit.def) * Math.abs(view.ch.scaleY) - 10;
     // The bar (and the Lv label left of it) stays on screen when the fighter stands at a side wall.
     const left = BAR_WIDTH / 2 + (view.lvl ? view.lvl.width + 5 : 2);
     const x = Phaser.Math.Clamp(view.ch.x, left, GAME_WIDTH - BAR_WIDTH / 2 - 2);

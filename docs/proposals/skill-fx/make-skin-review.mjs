@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { CLIPS } from '../../../src/systems/animClips.js';
 import { skins as all } from '../../../scripts/art/skins/draw.mjs';
 
-const skins = all.filter((s) => !s.picked); // the page shows only what still needs a yes
+const todo = all.filter((s) => !s.picked), skins = todo.length ? todo : all; // what still needs a yes; nothing left = all of them
 const root = new URL('../../../', import.meta.url).pathname;
 const read = (f) => JSON.parse(fs.readFileSync(root + 'src/data/' + f + '.json', 'utf8'));
 const heroes = read('heroes'), skills = read('skills');
@@ -52,7 +52,7 @@ textarea { display: block; width: 100%; min-height: 64px; font: inherit; color: 
 .st { min-height: 20px; font-size: 13px; color: #c9c6d2; }
 </style></head><body><main>
 <h1>New hero skins</h1>
-<p>Kept: ${all.filter((s) => s.picked).map((s) => s.name).join(', ')}. Below: two knight helmets for the Dragon Knight (keep one), and a first subtle free skin. Tap a move to see it, then choose <b>Keep</b>, <b>Change</b> or <b>Drop</b>.</p>
+<p>${todo.length ? 'New ones to judge. Already in the shop: ' + all.filter((s) => s.picked).map((s) => s.name).join(', ') + '.' : 'All ' + all.length + ' finished skins, now in the game shop. Nothing left to pick here.'} Tap a move to see it. <b>Keep</b>, <b>Change</b> and <b>Drop</b> still work if you change your mind.</p>
 <div id="bar"><button id="size" aria-pressed="false">Show at battle size</button><span id="count"></span></div>
 <div id="list"></div>
 <div class="card" style="margin-top:16px"><div class="in"><h2 style="margin-bottom:10px">What should I draw next?</h2>

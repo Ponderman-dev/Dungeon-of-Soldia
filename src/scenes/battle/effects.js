@@ -18,6 +18,7 @@ import * as bossFx from '../../systems/bossFx.js';
 import { projectileFx, impactFx, critFx, IMPACT_MS, ELEMENT_SLASH, CRIT_MS, MOMENT_MS, dodgeFx, blockFx, soakFx, shieldBreakFx, healFx, graceFx, deathPuffFx } from '../../systems/hitFx.js';
 import { popFontKey, popFontHas, smallFontKey, SMALL_TEXT_PAD } from '../../entities/popFont.js';
 import { BAR_WIDTH, POP_REPEAT_MS, FX, itemDefs, TUNE, charScale, DEPTH } from './shared.js';
+import { headHeight } from '../../systems/looks.js';
 
 export const effectsMethods = {
   // A little cloud of puffs at a spot (spawn / vanish cue).
@@ -200,7 +201,7 @@ export const effectsMethods = {
     const follow = () => {
       if (!v.ch.active) return;
       t.x = Phaser.Math.Clamp(Math.round(v.ch.x), t.width / 2 + 4, GAME_WIDTH - t.width / 2 - 4);
-      t.y = Math.round(v.ch.y - u.def.height * charScale(u.def) - 30 - rise.d);
+      t.y = Math.round(v.ch.y - headHeight(u.def) * charScale(u.def) - 30 - rise.d);
     };
     follow();
     this.events.on('update', follow);
@@ -806,7 +807,7 @@ export const effectsMethods = {
       });
     });
     // '<NAME> FELL' over the hero.
-    const y = v.ch.homeY - v.unit.def.height * charScale(v.unit.def) - 34;
+    const y = v.ch.homeY - headHeight(v.unit.def) * charScale(v.unit.def) - 34;
     const t = this.add.text(v.ch.homeX, y, `${v.unit.name.toUpperCase()}\nFELL`, { fontFamily: UI.font, fontSize: `${D.textSizePx}px`, color: D.textColor, stroke: '#000000', strokeThickness: 4, align: 'center' })
       .setOrigin(0.5).setDepth(DEPTH.popup).setScale(1.6).setAlpha(0);
     t.x = Phaser.Math.Clamp(t.x, t.width / 2 + 4, GAME_WIDTH - t.width / 2 - 4);
@@ -828,7 +829,7 @@ export const effectsMethods = {
     // Pop-ups that appear together stack upwards instead of overlapping.
     view.popSlot = ((view.popSlot ?? -1) + 1) % 4;
     // Above where the fighter is right now (a hero may be away at an enemy).
-    const y = view.ch.y + view.ch.hopOffset - view.unit.def.height * charScale(view.unit.def) - 22 - view.popSlot * 15;
+    const y = view.ch.y + view.ch.hopOffset - headHeight(view.unit.def) * charScale(view.unit.def) - 22 - view.popSlot * 15;
     // Pop texts are REUSED (a finished one waits in a pool) and are BITMAP texts (entities/popFont.js): the font is drawn
     // once per size and the colour is a tint, so a new number makes no canvas and uploads nothing. (They were Phaser
     // Texts: every new number redrew a canvas and sent it to the graphics card, many per second in a big fight.)

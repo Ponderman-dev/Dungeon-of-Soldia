@@ -9,8 +9,13 @@ packages on 2026-12-24. The rest is our design or still to test.
 - SEEKER OWNERS (Seeker Genesis Token, 'SGT'): a free exclusive skin, a profile banner + badge, and a once-a-day
   boost for one run (WHAT the boost does: not decided).
 - FIRST RELEASE: free game + the Seeker perk + SOME skins. How many, and which heroes: not decided.
-- SKINS PER HERO (the user's feeling for the start, 2026-12-24): 3 unlocked by playing, 2 sold, 1 for Seeker Genesis owners
-  = 6 per hero, 60 for 10 heroes. AFTER launch: collab skins with other projects.
+- SKINS PER HERO (user, 2026-12-24): 6 each. AFTER launch: collab skins with other projects.
+  - 2 SOLD: brand new characters. The 5 drawn so far are these (Dragon Knight, Lion Knight, Fox Trickster, Mushroom Sage, Pumpkin Reaper).
+  - 1 SEEKER GENESIS (free for owners), for EVERY hero, one shared Seeker theme: the hero's normal look + added details, not a
+    new character (like the ditched 'Seeker Knight' try: git history of `scripts/art/skins/draw.mjs`). Theme from the picture the
+    user sent (Solana Mobile's Seeker page): near-black and dark blue-grey steel, mint teal glow, a swirled metal orb.
+    Use our own orb, not their logo, until their brand rules are read.
+  - 2 more FREE types, unlocked by playing: what they are is OPEN, the user wants to work out each together.
   Suggested, not agreed yet: launch with a smaller first batch and add the rest in updates.
 - The shop still sells LOOKS only, never power.
 
@@ -45,12 +50,9 @@ packages on 2026-12-24. The rest is our design or still to test.
 3. **Connect wallet** (Settings > WALLET) on Solana's test network. Needs `api.devnet.solana.com` allowed.
 4. **Seeker perk:** badge + banner, then the free skin, then the daily boost.
 5. **Shop with SOL / SKR** on the test network: buy, restore, cancelled, no money, no internet, paid but the app closed.
-6. **Skins:** draw the launch skins (the 9 in `shop.json` are stand-in recolours).
-   USER RULE (2026-12-24): a skin is NEVER only a recolour, it has new shapes (head, body, weapon). First 5 drawn by hand:
-   `scripts/art/skins/draw.mjs` NOT in the game yet. PICKED by the user: Lion Knight, Fox Trickster, Mushroom Sage, Pumpkin Reaper (Necromage) (`picked`).
-   Round 3 on the page: two knight-helmet heads for the Dragon Knight (user: 'more knight helmet, like davion') and Seeker Knight,
-   a first FREE skin. USER RULE: free skins = a subtle change to the same hero, not an entirely new concept. The user
-   picks keep / change / drop on the review page (CLAUDE.md, db `skins2`): read it first, then put the kept ones in the shop.
+6. **Skins:** the first 5 for sale are IN THE SHOP (2026-12-24), prices are placeholders (500 gems). Drawn in
+   `scripts/art/skins/draw.mjs`, rules in docs/systems/art.md 'Hero skins'. USER RULE: never only a recolour.
+   Next: the Seeker set (10 heroes), then the free types. Show new ones on the review page (CLAUDE.md, db `skins2`).
 7. **Store page + legal pages**, HELP text about wallets, a tiny real-money test, then submit.
 
 ## Store checklist (official)

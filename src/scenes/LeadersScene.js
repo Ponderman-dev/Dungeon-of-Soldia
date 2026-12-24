@@ -8,7 +8,7 @@ import D from '../data/leaders.json';
 import profileData from '../data/profile.json';
 import heroes from '../data/heroes.json';
 import shop from '../data/shop.json';
-import { dressed } from '../systems/looks.js';
+import { dressed, headHeight } from '../systems/looks.js';
 import enemies from '../data/enemies.json';
 import squad from '../data/squad.json';
 import dungeons from '../data/dungeons.json';
@@ -161,7 +161,7 @@ export default class LeadersScene extends Phaser.Scene {
       this.text(page, bx + P.blockW / 2, by + h / 2 + 2, String(rank + 1), 'big', css(numColors[rank]), { stroke: '#000000', strokeThickness: 4 }).setOrigin(0.5);
       const hx = bx + P.blockW / 2;
       const ch = this.hero(page, pl.heroes[0], hx, by, P.heroScale);
-      const headY = by - ((ch && ch.def.height) || 24) * P.heroScale - 8;
+      const headY = by - ((ch && headHeight(ch.def)) || 24) * P.heroScale - 8;
       this.tag(page, hx, headY - 20, pl.name, rank === 0);
       page.add(this.add.zone(bx, headY - 20, P.blockW, base - headY + 20).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(() => this.showRun(pl, rank + 1, lastTab)));
     });

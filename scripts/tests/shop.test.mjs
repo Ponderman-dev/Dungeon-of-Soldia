@@ -1,16 +1,26 @@
-// Shop (look only): stand-in looks (systems/looks.js) and daily deals; shop.json.
+// Shop (look only): the drawn skins (systems/looks.js) and daily deals; shop.json.
 import fs from 'fs';
-import { recolor, lookDef, dailyDeals, localDay } from '../../src/systems/looks.js';
+import { lookDef, dailyDeals, localDay } from '../../src/systems/looks.js';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const S = r('shop.json'), heroes = r('heroes.json');
 ok('every look is for a real hero and has a price', S.looks.every((l) => heroes.find((h) => h.id === l.hero) && l.price > 0));
 ok('look ids are unique', new Set(S.looks.map((l) => l.id)).size === S.looks.length);
 const look = S.looks[0], knight = heroes.find((h) => h.id === look.hero), dressed = lookDef(knight, look);
-ok('a look changes some colours of the sprite', JSON.stringify(dressed.parts) !== JSON.stringify(knight.parts));
-ok('...but never the shape (same rows)', Object.keys(knight.parts).every((n) => !knight.parts[n].art || JSON.stringify(knight.parts[n].art.rows) === JSON.stringify(dressed.parts[n].art.rows)));
+for (const l of S.looks) {
+  const base = heroes.find((h) => h.id === l.hero), names = Object.keys(base.parts), rows = (p) => JSON.stringify(p.art.rows);
+  ok(`${l.id}: same parts as the hero, so every clip works`, JSON.stringify(Object.keys(l.parts).sort()) === JSON.stringify(names.slice().sort()));
+  ok(`${l.id}: new shapes in every part, never only a recolour (user rule)`, names.every((n) => rows(l.parts[n]) !== rows(base.parts[n])));
+  ok(`${l.id}: every part's picture fits its size and palette`, names.every((n) => { const p = l.parts[n], { rows: r, palette } = p.art;
+    return r.length === p.h && r.every((line) => line.length === p.w && [...line].every((c) => c === '.' || parseInt(c, 36) < palette.length)); }));
+}
 ok('...and never the hero itself (stats, skills)', dressed.stats === knight.stats && dressed.skills === knight.skills);
-ok('outlines (near black) are never recoloured', recolor(0x1a1020, look) === 0x1a1020);
+// NEVER PAY TO WIN: the fight measures a fighter by its art (reach, pushing), so a skin must measure like its hero.
+{ const { default: M } = await import('../../src/systems/battle/movement.js').then((m) => ({ default: m.default || Object.values(m).find((v) => v && v.bodySize) }));
+  // `normalBodyPx: 1` = no lower limit, so any difference in width shows.
+  const size = (def) => M.bodySize.call({ rules: { movement: { normalBodyPx: 1 } } }, def);
+  for (const l of S.looks) { const base = heroes.find((h) => h.id === l.hero), d = lookDef(base, l);
+    ok(`${l.id}: same size and height in the fight rules as the plain hero`, size(d) === size(base) && size(base) > 1 && d.height === base.height); } }
 ok('no look = the hero as is', lookDef(knight, null) === knight);
 { const a = dailyDeals(S.looks, S.deals, 20000), b = dailyDeals(S.looks, S.deals, 20000), c = dailyDeals(S.looks, S.deals, 20001);
   ok('deals: the same all day', JSON.stringify(a) === JSON.stringify(b));

@@ -174,8 +174,8 @@ Next ideas: real screens behind the NPCs, settings.
   WEARING (2026-12-24, seeker-plan.md step 1): `progress.wearing` = { hero id: look id } (no entry = CLASSIC). `wearLook` puts
   on / takes off (owned looks of that hero only), `dressed(def, progress, looks)` = the hero as the player dressed them;
   EVERY screen that shows the player's own hero must use it (camp, squad screen, fight, reward via the fight's defs, game
-  over, profile, the leaderboard's YOU row). Glossary, NEW HERO reveal, other leaderboard players and demo pages = classic. Colours only, never
-  stats. Put on: Shop try-on WEAR / TAKE OFF, or Heroes > hero > LOOKS (tap an owned look; CLASSIC = off). The camp's
+  over, profile, the leaderboard's YOU row). Glossary, NEW HERO reveal, other leaderboard players and demo pages = classic. The picture only, never
+  stats, size or reach. Put on: Shop try-on WEAR / TAKE OFF, or Heroes > hero > LOOKS (tap an owned look; CLASSIC = off). The camp's
   heroes change when the page closes (`BaseScene.redress`). A fight takes the looks when the run starts. TEST builds
   have 'TEST: GET IT FREE' under BUY (never with VITE_TESTER=1).
 - SHOP button (user: sells LOOKS only, daily deals + timer, premium currency = real money / crypto; NO gold from runs):

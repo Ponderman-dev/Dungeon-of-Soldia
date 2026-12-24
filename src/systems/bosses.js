@@ -821,7 +821,7 @@ export const bossMethods = {
     for (const h of this.heroes.filter((x) => x.alive)) {
       const k = statPercent / 100;
       const def = {
-        id: 'glass_clone', name: `Glass ${h.name}`, damageType: h.damageType, height: h.def.height, parts: h.def.parts, alpha: 0.65, glass: true,
+        id: 'glass_clone', name: `Glass ${h.name}`, damageType: h.damageType, height: h.def.height, parts: h.def.parts, ...(h.def.bodyWidth ? { bodyWidth: h.def.bodyWidth } : {}), alpha: 0.65, glass: true,
         noFloorScaling: true, weak: [], resists: [], xp: 2,
         stats: { health: Math.max(1, Math.round(h.maxHp * k)), attack: Math.max(1, Math.round(h.stats.attack * k)), defense: Math.round(h.stats.defense * k), attackEfficiency: h.stats.attackEfficiency },
       };

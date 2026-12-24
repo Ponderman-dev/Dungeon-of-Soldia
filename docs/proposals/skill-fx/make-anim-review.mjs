@@ -67,6 +67,8 @@ const LATEST = { boss_ignatius: 'New art and new moves. Buttons ending in 2 are 
 for (const c of cards) if (LATEST[c.id]) Object.assign(c, { group: 'latest', note: LATEST[c.id] });
 const GROUPS = [['latest', 'Just built'], ['design', 'New designs'], ['hero', 'Heroes'], ['boss', 'Bosses'], ['enemy', 'Enemies'], ['redraw', '3x redraws'], ['new', 'New enemies'], ['minion', 'Minions']];
 const ORDER = GROUPS.map((g) => g[0]);
+// ONLY=boss_x,boss_y: just those cards.
+if (process.env.ONLY) { const only = process.env.ONLY.split(','); cards.splice(0, cards.length, ...cards.filter((c) => only.includes(c.id))); }
 cards.sort((a, b) => ORDER.indexOf(a.group) - ORDER.indexOf(b.group));
 const knight = heroes.find((h) => h.id === 'knight');
 const data = { designs, cards, groups: GROUPS, loops: LOOPS, knight: { parts: knight.parts, anims: { idle: knight.anims.idle }, alpha: 1 } };
@@ -281,7 +283,7 @@ for (const c of DATA.cards) { const d = makeCard(c); list.appendChild(d); watch.
 // the filter row: one group at a time (or all), and slow motion
 const count = (g) => DATA.cards.concat(DATA.designs).filter((c) => g === 'all' || c.group === g).length;
 for (const [g, label] of [['all', 'All']].concat(DATA.groups)) {
-  if (!count(g)) continue;
+  if (!count(g) || (g !== 'all' && count(g) === count('all'))) continue; // (one group only: no tab of its own)
   const b = document.createElement('button'); b.textContent = label + ' ' + count(g); if (g === 'all') b.classList.add('on');
   b.addEventListener('click', () => { bar.querySelectorAll('button[data-g]').forEach((x) => x.classList.toggle('on', x === b)); list.querySelectorAll('.card').forEach((d) => { d.style.display = g === 'all' || d.dataset.group === g ? '' : 'none'; }); });
   b.dataset.g = g; bar.appendChild(b);
@@ -300,5 +302,13 @@ requestAnimationFrame(frame);
 }
 </script></body></html>
 `;
-fs.writeFileSync(out, html);
+// EMBED=1: writes a SCRIPT instead of a page. The online review page (shared with other reviews) loads it with one line,
+// <script src="bosses.js"></script>, and it puts these cards at the top in a box of their own (shadow root: no clashes).
+function embed(page) {
+  const css = page.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/:root/g, ':host').replace(/\bbody \{/, ':host { display: block;').replace(/main \{[^}]*\}/, 'main { padding: 0 0 24px; } #list { max-width: 640px; }');
+  const markup = page.match(/<main>([\s\S]*?)<\/main>/)[0].replace(/<h1>[\s\S]*?(?=<div class="bar")/, `<h1>${process.env.TITLE || 'Just built'}</h1><p class="lead">Tap a button to see that move, then tap Good or Change.</p>`);
+  const code = page.match(/<script>([\s\S]*)<\/script>/)[1].replace(/document\.(getElementById|activeElement)/g, 'root.$1');
+  return `{\nconst host = document.createElement('section'), root = host.attachShadow({ mode: 'open' });\nroot.innerHTML = ${JSON.stringify(`<style>${css}</style>${markup}`)};\n(document.querySelector('main') || document.body).prepend(host);\n${code}\n}\n`;
+}
+fs.writeFileSync(out, process.env.EMBED ? embed(html) : html);
 console.log('wrote', out, Math.round(html.length / 1024), 'KB,', cards.length, 'cards; no clips:', missing.join(', ') || 'none');

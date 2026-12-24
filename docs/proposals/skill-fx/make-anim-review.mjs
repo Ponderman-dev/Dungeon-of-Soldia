@@ -63,7 +63,7 @@ const designs = !fs.existsSync(OPT_DIR) ? [] : Object.keys(BATCH3).filter((id) =
     peers: (PEERS[id] || []).filter((x) => E[x]).map(slimPeer), options: o.options };
 });
 // LATEST: what was just built, first on the page in its own tab (its notes stay under the same id).
-const LATEST = { boss_ignatius: 'NEW: armpits recut, the arms now join the shoulders cleanly. Buttons ending in 2 are second versions: in a fight he takes turns between the two. In a fight his seams also start to glow as his heat gauge fills.' };
+const LATEST = { boss_sela: 'New art and new moves. Buttons ending in 2 are second versions: in a fight she takes turns between the two. "Mirror" = she calls the glass copies of your heroes. In a fight her mirror face stays cracked once she is below half health.' };
 for (const c of cards) if (LATEST[c.id]) Object.assign(c, { group: 'latest', note: LATEST[c.id] });
 const GROUPS = [['latest', 'Just built'], ['design', 'New designs'], ['hero', 'Heroes'], ['boss', 'Bosses'], ['enemy', 'Enemies'], ['redraw', '3x redraws'], ['new', 'New enemies'], ['minion', 'Minions']];
 const ORDER = GROUPS.map((g) => g[0]);

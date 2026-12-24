@@ -1334,6 +1334,326 @@ function ignatius(art) {
   return { parts, anims, finish: (clip, id) => reach(burn(clip, id), id), height: 46 };
 }
 
+// ---- SELA, the Mirror Witch ------------------------------------------------------------------------------------------
+// A witch of glass who floats: her face is a MIRROR, seven spikes of glass stand round her head like a halo and four shards
+// hang in the air beside her. Parts (back to front): spike1..7, shardL / shardR (+ chipL / chipR, the small ones), skirt,
+// torso, armL / armR (a closed bell sleeve + claws, its top hidden under her hair), lockL / lockR (hair), head (crown, hair,
+// mirror), frontL / frontR (the big shards again, empty pictures: they show while a shard passes IN FRONT of her).
+// Body, arms and head move by poses; everything that FLOATS moves by a function of time (`floats`, one per clip), because
+// circles and lagging bobs are not straight lines between keys: finish() samples them into tracks.
+// Head pictures: 1 / 2 a gleam runs over the mirror, 3 BLAZE (dark mirror, burning eyes), 4 GREY, 5 CRACK (also her normal
+// face below half health: `wornPictures`), 6 BROKEN. Arms: 1 claws spread, 2 claws alight. GLASS = the frozen moment before
+// she bursts.
+function sela(art) {
+  const B = art.body, pal = B.art.palette, W = B.w, H = B.h, ox = B.x - W / 2, oy = B.y - H / 2;
+  const g = grid(B.art.rows.map((r) => r.padEnd(W, '.')));
+  const m = (x) => W - 1 - x, at = ([x, y]) => [ox + x, oy + y];
+  const both = (inside) => [cut(g, inside), cut(g, (y, x) => inside(y, m(x)))];
+  const cell = (y, x, set) => set.includes(g[y][x]);
+  const empty = g.map((r) => r.map(() => '.'));
+  // ---- cutting
+  const [chipL, chipR] = both((y, x) => y >= 36 && x <= 10);
+  const [shardL, shardR] = both((y, x) => y >= 16 && y <= 33 && x <= 9);
+  const spike4 = cut(g, (y, x) => y <= 6 && x >= 28 && x <= 33);
+  const [spike3, spike5] = both((y, x) => y <= 8 && x >= 22 && x <= 27);
+  const [spike2, spike6] = both((y, x) => (y >= 6 && y <= 10 && x >= 16 && x <= 24) || (y === 11 && x <= 22));
+  const [spike1, spike7] = both((y, x) => (y >= 12 && y <= 14 && x <= 20) || (y >= 15 && y <= 16 && x <= 21));
+  const [armL, armR] = both((y, x) => (y === 25 && x <= 17) || (y === 26 && x <= 19) || (y >= 27 && y <= 39 && x <= (y >= 39 ? 17 : y >= 35 ? 18 : 20)));
+  const isLock = (side) => (y, x) => y >= 21 && y <= 33 && side(x) >= 18 && side(x) <= 24 && cell(y, x, '0123');
+  const lockL = cut(g, isLock((x) => x)), lockR = cut(g, isLock(m));
+  const headG = cut(g, (y, x) => y >= 7 && y <= 24 && !cell(y, x, '78') && !(y === 24 && cell(y, x, '5')));
+  const skirtG = cut(g, (y) => y >= 34);
+  // ---- what was hidden (each on both sides)
+  const duo = (a, b, y, x, t) => { paint(a, y, x, t); paint(b, y, W - x - t.length, [...t].reverse().join('')); };
+  duo(headG, headG, 10, 24, '0'); duo(headG, headG, 15, 21, '0'); duo(headG, headG, 16, 21, '0');
+  duo(armL, armR, 24, 18, '99'); duo(armL, armR, 25, 18, '59'); // the sleeve's closed top
+  for (let y = 17; y <= 20; y++) duo(lockL, lockR, y, 21, '221');
+  duo(lockL, lockR, 26, 19, '0'); duo(lockL, lockR, 27, 20, '0'); duo(lockL, lockR, 28, 20, '0'); // the hair's own outline over the sleeve
+  for (let y = 19; y <= 22; y++) paint(g, y, 27, '99999999');
+  for (let y = 23; y <= 24; y++) for (let x = 22; x <= m(22); x++) if (g[y][x] === '.') g[y][x] = y === 23 || x < 24 || x > m(24) ? '9' : '5';
+  for (let y = 29; y <= 33; y++) g[y].forEach((c, x) => { if (c !== '.') skirtG[y][x] = c; }); // (the skirt goes on under the waist)
+  // ---- pictures
+  const swap = (gg, map, where = () => true) => gg.map((r, y) => r.map((c, x) => (map[c] && where(y, x) ? map[c] : c)));
+  const HALF = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 6, 6, 6, 6, 5, 5, 4, 2]; // half the mirror's width per row
+  const inMirror = (y, x) => HALF[y] && x > 30.5 - HALF[y] && x < 30.5 + HALF[y];
+  const gleam = (from) => headG.map((r, y) => r.map((c, x) => (inMirror(y, x) && c !== '6' && x + y >= from && x + y <= from + 3 ? '2' : inMirror(y, x) && c === '2' ? '4' : c)));
+  const clear = swap(headG, { 6: '4', 2: '4' }, inMirror);
+  const blaze = swap(clear, { 4: '5', 5: '9' }, inMirror);
+  ['66        66', '6226    6226', ' 6222662226 ', '  666  666  '].forEach((t, k) => paint(blaze, 16 + k, 25, t));
+  const CRACKS = [[15, 32], [16, 32], [17, 31], [18, 31], [19, 30], [20, 30], [21, 29], [22, 29], [18, 33], [18, 34], [19, 35], [19, 28], [20, 27], [20, 26], [16, 30], [15, 29]];
+  const crack = (gg, c = '0') => { const out = copy(gg); for (const [y, x] of CRACKS) out[y][x] = c; return out; };
+  const grey = swap(headG, { 4: '1', 5: '3', 2: '1', 6: '0' }, inMirror);
+  const broken = crack(grey);
+  ['   66 6     ', '  666666 6  ', ' 6666666666 ', '  666666666 ', ' 66666666   ', '   6666666  ', '    66 66   '].forEach((t, k) => paint(broken, 15 + k, 25, t));
+  const GL = { 5: '4', 9: '3', 4: '2', 8: '2', 7: '3', 6: '3', 0: '3' };
+  // glass = everything turns to pale glass with dark cracks through it
+  const glass = (gg) => swap(gg, GL).map((r, y) => r.map((c, x) => (c !== '.' && ((x * 2 + y * 3) % 23 === 0 || (x * 3 - y * 2 + 200) % 29 === 0) ? '9' : c)));
+  const bits = (gg) => glass(gg).map((r, y) => r.map((c, x) => ((Math.floor((x + y) / 3) + Math.floor((x - y + 90) / 4)) % 3 === 0 ? '.' : c)));
+  const pile = copy(empty);
+  ['..............3......................3.........', '......3......323..........3.........323...3....', '.....323....32143...3....323...3...32143.323...', '..3.32143..3214443.323..32143.323.3214443243.3.', '.3233214433214444323243321444321433214444432323',
+    '.3214321444321444432144432144443214443214443213'].forEach((t, k) => paint(pile, 44 + k, 7, t));
+  const hem = (d) => skirtG.map((r, y) => (y < 44 ? r : r.map((c, x) => r[x - d] || '.')));
+  const claws = (gg) => { const out = copy(gg); for (let y = 35; y <= 41; y++) { const t = ['0121210', '0102010', '0102010', '0202020', '010.010', '020.020', '.0...0.'][y - 35]; paint(out, y, gg === armL ? 12 : W - 19, t); } return out; }; // longer, straight (they stay clean when they turn)
+  const alight = (gg) => swap(claws(gg), { 1: '4' }, (y) => y >= 35);
+  // a shard turns on its upright axis: 0 as picked, 1 narrow, 2 edge-on, 3 alight, 4 gone
+  const turned = (gg, k) => { const out = copy(empty); gg.forEach((r, y) => { const xs = r.map((c, x) => (c === '.' ? -1 : x)).filter((x) => x >= 0); if (!xs.length) return; const mid = 4.5 + (xs[0] > 30 ? 52 : 0), half = Math.max(0.5, ((xs[xs.length - 1] - xs[0]) / 2) * k);
+    for (let x = Math.ceil(mid - half); x <= Math.floor(mid + half); x++) { const edge = x - 1 < mid - half || x + 1 > mid + half; out[y][x] = edge && half >= 1.5 ? '0' : k < 0.4 ? '2' : x < mid ? '2' : '1'; } }); return out; };
+  const lit = (gg) => swap(gg, { 0: '4', 3: '4', 1: '2' });
+  const shardPics = (gg) => [turned(gg, 0.6), turned(gg, 0.25), lit(gg), empty];
+  const GLINT1 = 1, GLINT2 = 2, BLAZE = 3, GREY = 4, CRACK = 5, BROKEN = 6;
+  const SPREAD = 1, ALIGHT = 2, GLASSARM = 3, NARROW = 1, EDGE = 2, LIT = 3, GONE = 4;
+  const HEML = 1, HEMR = 2, GLASS = 3, BITS = 4, PILE = 5;
+  const mid = (gg) => { let n = 0, sx = 0, sy = 0; gg.forEach((r, y) => r.forEach((c, x) => { if (c !== '.') { n++; sx += x + 0.5; sy += y + 0.5; } })); return [sx / n, sy / n]; };
+  const spikes = [spike1, spike2, spike3, spike4, spike5, spike6, spike7], SPIKES = spikes.map((_, i) => 'spike' + (i + 1));
+  const HUB = [31, 18], NECK = [31, 23], JL = [18.5, 26], JR = [W - 18.5, 26], WAIST = [31, 32];
+  const float = (gg, extra) => part(gg, pal, ox, oy, at(mid(gg)), extra);
+  const parts = {};
+  spikes.forEach((s, i) => { parts[SPIKES[i]] = float(s, [lit(s)]); });
+  Object.assign(parts, {
+    shardL: float(shardL, shardPics(shardL)), shardR: float(shardR, shardPics(shardR)), chipL: float(chipL, [lit(chipL)]), chipR: float(chipR, [lit(chipR)]),
+    skirt: part(skirtG, pal, ox, oy, at(WAIST), [hem(-1), hem(1), glass(skirtG), bits(skirtG), pile]),
+    torso: part(g, pal, ox, oy, at(WAIST), [glass(g), bits(g), empty]),
+    armL: part(armL, pal, ox, oy, at(JL), [claws(armL), alight(armL), glass(armL)]), armR: part(armR, pal, ox, oy, at(JR), [claws(armR), alight(armR), glass(armR)]),
+    lockL: part(lockL, pal, ox, oy, at([22, 20]), [glass(lockL), empty]), lockR: part(lockR, pal, ox, oy, at([W - 22, 20]), [glass(lockR), empty]),
+    head: part(headG, pal, ox, oy, at(NECK), [gleam(38), gleam(48), blaze, grey, crack(headG), broken]),
+    frontL: part(empty, pal, ox, oy, at(mid(shardL)), [shardL, lit(shardL)]), frontR: part(empty, pal, ox, oy, at(mid(shardR)), [shardR, lit(shardR)]),
+  });
+  // ---- poses: she([y], { face: [turn, x, y, picture], l / r: [arm lifted OUT by degrees, x (+ = out), y, picture], skirt: [turn, x, y, picture] })
+  const she = (Y = 0, { face = [], l = [], r = l, skirt = [], hair = 0, torso = 0 } = {}) => {
+    const [a = 0, x = 0, y = 0, pic = 0] = face, [la = 0, lx = 0, ly = 0, lp = 0] = l, [ra = 0, rx = 0, ry = 0, rp = 0] = r;
+    return { Y, head: [a, x, y, pic], lockL: [a * 0.4 + hair, x * 0.8, y * 0.8], lockR: [a * 0.4 - hair, x * 0.8, y * 0.8],
+      armL: [la, -lx, ly, lp], armR: [-ra, rx, ry, rp], skirt: [skirt[0] || 0, skirt[1] || 0, skirt[2] || 0, skirt[3] || 0], torso: [torso, 0, 0] };
+  };
+  // ---- floats: f(t ms) -> { out, spin, wave(i), lit, L / R: [x (+ = out), y, turn, picture], c: [x, y], ring: turns of the big shards round her }
+  const clamp = (v) => Math.max(0, Math.min(1, v)), S = (t, a, b) => { const p = clamp((t - a) / (b - a)); return p * p * (3 - 2 * p); };
+  const hill = (t, a, b, c, d) => S(t, a, b) * (1 - S(t, c, d)); // 0 -> 1 (a to b), stays, -> 0 (c to d)
+  const TAU = Math.PI * 2, sin = (t, len, shift = 0) => Math.sin((t / len + shift) * TAU);
+  const flip = (t, a, n = 1, ms = 420) => { const p = (t - a) / ms; if (p < 0 || p >= n) return 0; return [0, NARROW, EDGE, NARROW][Math.floor((p % 1) * 4)]; }; // n spins from time a
+  const IDLE = 12000;
+  const hum = (t, len, k = 1) => ({ wave: (i) => k * 0.7 * (sin(t, len, i / 7) - sin(0, len, i / 7)), L: [0, 1.4 * k * sin(t, len), 0], R: [0, -1.4 * k * sin(t, len), 0], c: [0, 1.2 * k * sin(t, len / 2)] });
+  const floats = {
+    idle: (t) => ({ ...hum(t, 3000), out: hill(t, 8600, 9100, 9500, 10200) * 3, spin: 0, lit: t > 8900 && t < 9600,
+      L: [0, 1.4 * sin(t, 3000), 3 * sin(t, 6000), flip(t, 2200, 2) || flip(t, 9000, 1)], R: [0, -1.4 * sin(t, 3000), -3 * sin(t, 6000), flip(t, 6600, 2) || flip(t, 9000, 1)] }),
+    walk: (t) => ({ spin: 3 * sin(t, 1200), wave: (i) => 0.6 * (sin(t, 1200, i / 7) - sin(0, 1200, i / 7)), L: [0, 2 * sin(t, 1200), 0], R: [0, -2 * sin(t, 1200), 0], c: [0, 2 * sin(t, 600)] }),
+    // the left shard stabs forward, alight, and swings back
+    attack: (t) => { const k = 1 - S(t, 160, 520); return { out: 1.5 * k, L: [-5 * k, 13 * k, -14 * k, k > 0.35 ? LIT : 0], R: [1 * k, -2 * k, 0], c: [k, -k] }; },
+    // ...the halo snaps open and the right shard goes
+    attack_2: (t) => { const k = 1 - S(t, 180, 560); return { out: 4.5 * k, lit: k > 0.45, R: [-5 * k, 13 * k, -14 * k, k > 0.35 ? LIT : 0], L: [k, -2 * k, 0], c: [2 * k, -k] }; },
+    // her glass hangs loose: the halo sags out of its ring, the shards hang low and turn slowly
+    stunned: (t) => ({ spin: 5 * sin(t, 1600), fall: 0.16, wave: (i) => 0.8 * sin(t, 1600, i * 0.37), L: [-1, 8 + sin(t, 1600), 12 * sin(t, 1600), NARROW], R: [-1, 8 - sin(t, 1600), -12 * sin(t, 1600), NARROW], c: [0, 5] }),
+    windup_shatter: (t) => { const k = S(t, 0, 380), q = t > 380 ? (Math.floor(t / 50) % 2 ? 0.7 : -0.7) : 0; return { out: -2.5 * k, lit: t > 380, spin: q * 3, L: [-5 * k + q, -5 * k, 0, t > 380 ? LIT : 0], R: [-5 * k - q, -5 * k, 0, t > 380 ? LIT : 0], c: [-3 * k + q, -4 * k] }; },
+    release_shatter: (t) => { const k = t < 90 ? -0.4 + (t / 90) * 1.4 : 1 - S(t, 330, 1000); return { out: k * (k < 0 ? 6 : 9), lit: t < 420, L: [9 * k, k < 0 ? 12 * k : -4 * k, 25 * k, t < 300 ? LIT : flip(t, 420, 1)], R: [9 * k, k < 0 ? 12 * k : -4 * k, 25 * k, t < 300 ? LIT : flip(t, 420, 1)], c: [6 * k, 3 * k] }; },
+    // second version: everything is drawn in to her clasped hands...
+    windup_shatter_2: (t) => { const k = S(t, 0, 420), q = t > 420 ? (Math.floor(t / 50) % 2 ? 0.6 : -0.6) : 0; return { out: -3 * k, spin: -25 * k + q * 2, lit: t > 600, L: [-9 * k + q, 7 * k, -20 * k, t > 600 ? LIT : 0], R: [-9 * k - q, 7 * k, -20 * k, t > 600 ? LIT : 0], c: [-7 * k, -3 * k] }; },
+    // ...and let go: the halo whips round once like a wheel
+    release_shatter_2: (t) => { const k = t < 80 ? -1 + t / 40 : 1 - S(t, 500, 1150); return { out: k < 0 ? 3 * k : 6 * k, spin: -25 + 385 * S(t, 0, 900), lit: t < 700, L: [9 * k, k < 0 ? -7 * k : -3 * k, 20 * k, t < 350 ? LIT : flip(t, 400, 1)], R: [9 * k, k < 0 ? -7 * k : -3 * k, 20 * k, t < 350 ? LIT : flip(t, 400, 1)], c: [7 * k, 3 * k] }; },
+    // GLASS PRISON: both big shards rise over her...
+    windup_glass_prison: (t) => { const k = S(t, 0, 280), q = t > 280 ? (Math.floor(t / 50) % 2 ? 0.6 : -0.6) : 0; return { out: 1.5 * k, L: [q, -10 * k, 0, t > 280 ? LIT : flip(t, 0, 1, 280)], R: [-q, -10 * k, 0, t > 280 ? LIT : flip(t, 0, 1, 280)], c: [k, -4 * k] }; },
+    // ...and slam shut in front of her like the two halves of a cage
+    release_glass_prison: (t) => { const k = S(t, 0, 130) * (1 - S(t, 480, 900)), u = 1 - S(t, 0, 130); const s = () => [-21.5 * k, -10 * u + 15 * k, 0, t < 480 ? LIT : flip(t, 540, 1, 300), k > 0.25]; return { out: 1.5 * u - 2 * k, lit: t > 110 && t < 380, L: s(), R: s(), c: [-2 * k, 2 * k - 4 * u] }; },
+    windup_glass_prison_2: (t) => { const k = S(t, 0, 300), q = t > 300 ? (Math.floor(t / 50) % 2 ? 0.6 : -0.6) : 0; return { out: 3 * k + q, spin: 14 * k, lit: t > 300, L: [2 * k, 4 * k, 0, flip(t, 0, 2, 300)], R: [-3 * k + q, -14 * k, 20 * k, t > 300 ? LIT : 0], c: [k, 0] }; },
+    release_glass_prison_2: (t) => { const k = S(t, 0, 120) * (1 - S(t, 420, 860)), u = 1 - S(t, 0, 120); return { out: 3 * u - 2.5 * k, spin: 14 * u - 14 * k, lit: t < 380, L: [2 * u, 4 * u, 0, flip(t, 200, 1)], R: [-3 * u - 14 * k, -14 * u + 20 * k, 20 * u - 20 * k, t < 420 ? LIT : 0, k > 0.25], c: [u, 0] }; },
+    // MIRROR WARD: the big shards circle her once, passing in front and behind
+    release_mirror_ward: (t) => ({ ring: S(t, 40, 1000), out: 2 * hill(t, 0, 200, 800, 1150), lit: t > 120 && t < 420, L: [0, 0, 0], R: [0, 0, 0], c: [2 * hill(t, 0, 200, 800, 1150), -3 * hill(t, 0, 300, 700, 1150)] }),
+    // second version: the halo spins a full turn behind her, the shards spin where they hang
+    release_mirror_ward_2: (t) => ({ spin: 360 * S(t, 0, 1000), out: 3 * hill(t, 0, 250, 800, 1150), lit: t > 250 && t < 750, L: [2 * hill(t, 0, 200, 800, 1150), 0, 0, flip(t, 60, 4, 260)], R: [2 * hill(t, 0, 200, 800, 1150), 0, 0, flip(t, 60, 4, 260)], c: [2 * hill(t, 0, 250, 800, 1150), 0] }),
+    // MIRROR IMAGES: her glass flies out, spins fast and flashes as the glass heroes step out of it
+    release_mirror: (t) => { const k = hill(t, 100, 380, 1000, 1600); return { out: 6 * k, spin: 360 * S(t, 250, 1500), lit: t > 380 && t < 900, L: [5 * k, -4 * k, 0, flip(t, 150, 5, 220)], R: [5 * k, -4 * k, 0, flip(t, 150, 5, 220)], c: [5 * k, 4 * k] }; },
+    // DEATH: the halo shakes loose, hangs dead still, then everything drops and breaks on the floor
+    death: (t) => { const q = t > 350 && t < 950 ? (Math.floor(t / 60) % 2 ? 1 : -1) : 0, up = S(t, 350, 950), d = clamp((t - 1600) / 420); const hop = t > 2020 ? Math.max(0, 2 * Math.sin(((t - 2020) / 260) * Math.PI)) * (t < 2280 ? 1 : 0) : 0;
+      return { out: 3 * up + (t > 1560 ? 4 * S(t, 1560, 1660) : 0), spin: q * 4, lit: t > 950 && t < 1640, drop: d * d, hop, L: [2 * up + q, -2 * up, 0, t > 950 && t < 1640 ? LIT : 0], R: [2 * up - q, -2 * up, 0, t > 950 && t < 1640 ? LIT : 0], c: [up, 0] }; },
+  };
+  const CENTER = [31, 24], pivots = Object.fromEntries([...SPIKES.map((n, i) => [n, mid(spikes[i])]), ['shardL', mid(shardL)], ['shardR', mid(shardR)], ['chipL', mid(chipL)], ['chipR', mid(chipR)]]);
+  const finish = (clip, id) => {
+    const f = floats[id];
+    if (!f) return clip;
+    const step = id === 'idle' ? 105 : 40, tr = {};
+    const put = (name, t, x, y, angle, frame) => { const T = (tr[name] = tr[name] || { x: [], y: [], angle: [], frame: [] }); T.x.push({ t, v: round(x), ease: 'linear' }); T.y.push({ t, v: round(y), ease: 'linear' }); T.angle.push({ t, v: round(angle), ease: 'linear' }); T.frame.push({ t, v: frame, ease: 'hold' }); };
+    for (let t = 0; ; t = Math.min(clip.length, t + step)) {
+      const o = { out: 0, spin: 0, wave: () => 0, L: [0, 0, 0], R: [0, 0, 0], c: [0, 0], ring: 0, drop: 0, hop: 0, fall: 0, ...f(t) };
+      const Y = (samplePose(clip, t).torso || { y: 0 }).y * 0.6; // (her glass follows her a little)
+      SPIKES.forEach((n, i) => {
+        const [px, py] = pivots[n], dx = px - HUB[0], dy = py - HUB[1], len = Math.hypot(dx, dy), a = Math.atan2(dy, dx) + (o.spin * Math.PI) / 180, r = len + o.out + o.wave(i);
+        let x = Math.cos(a) * r - dx, y = Math.sin(a) * r - dy + Y, turn = o.spin;
+        if (o.fall) { x += (i - 3) * 1.6; y += Math.abs(i - 3) * 9 * o.fall + 2; turn += (i - 3) * 22 * o.fall; }
+        if (o.drop) { const k = o.drop; x += (i - 3) * 3.4 * k; y += (47.5 - py - y) * k - o.hop * (1 + (i % 3) * 0.6); turn += [70, -50, 95, 80, -95, 60, -70][i] * k; }
+        put(n, t, x, y, turn, o.lit ? 1 : 0);
+      });
+      for (const [side, s] of [['L', -1], ['R', 1]]) {
+        const n = 'shard' + side, [px, py] = pivots[n];
+        let [x, y, turn, pic = 0, front = false] = o[side];
+        x *= s; turn *= s; y += Y;
+        if (o.ring && o.ring < 1) { // round her: a flat circle seen from above
+          const a = (s < 0 ? Math.PI : 0) + o.ring * TAU, R = Math.abs(px - CENTER[0]);
+          x = CENTER[0] + Math.cos(a) * R - px; y += Math.sin(a) * 9; front = Math.sin(a) > 0.02; pic = Math.abs(Math.cos(a)) < 0.6 ? LIT : 0;
+        }
+        if (o.drop) { x += s * 1.5 * o.drop; y += (44 - py - y) * o.drop - o.hop; turn += s * 78 * o.drop; }
+        put(n, t, x, y, turn, front ? GONE : pic);
+        put('front' + side, t, x, y, turn, front ? (pic === LIT ? 2 : 1) : 0);
+        const c = 'chip' + side;
+        put(c, t, o.c[0] * s + s * 2 * o.drop, o.c[1] + Y + (47 - pivots[c][1] - o.c[1] - Y) * o.drop - o.hop * 1.5, 0, o.lit ? 1 : 0);
+      }
+      if (t >= clip.length) break;
+    }
+    for (const [name, T] of Object.entries(tr)) {
+      const out = {};
+      for (const [prop, keys] of Object.entries(T)) {
+        if (keys.every((k) => k.v === 0)) continue;
+        // (only the keys that matter: a key the line between its neighbours nearly passes through is left out)
+        const near = prop === 'angle' ? 1.5 : 0.3;
+        const thin = (a, b) => { let far = 0, at0 = -1; for (let i = a + 1; i < b; i++) { const p = (keys[i].t - keys[a].t) / (keys[b].t - keys[a].t), d = Math.abs(keys[i].v - keys[a].v - (keys[b].v - keys[a].v) * p); if (d > far) { far = d; at0 = i; } } return far > near ? [...thin(a, at0), ...thin(at0, b)] : [keys[a]]; };
+        out[prop] = prop === 'frame' ? keys.filter((k, i) => !i || i === keys.length - 1 || k.v !== keys[i - 1].v) : [...thin(0, keys.length - 1), keys[keys.length - 1]];
+      }
+      if (Object.keys(out).length) clip.tracks[name] = out; else delete clip.tracks[name];
+    }
+    return clip;
+  };
+  const REST0 = she();
+  const lift = she(-3, { face: [0, 0, -1, BLAZE], l: [78, 0, -1, ALIGHT], hair: 5 }); // Shatter: arms out wide, claws alight
+  const clasp = she(-4, { face: [0, 0, 2, 0], l: [-34, -2, 0, ALIGHT], skirt: [0, 0, 0] }); // ...2: hands clasped, head bowed
+  const cage = she(-2, { face: [4, 0, -0.5, BLAZE], l: [104, 0, -2, ALIGHT], r: [104, 0, -2, ALIGHT], hair: 3 }); // Glass Prison: both hands high
+  const point = she(-2, { face: [-5, 0, 0, BLAZE], l: [18, 0, 0, SPREAD], r: [128, 0, -2, ALIGHT], skirt: [2] }); // ...2: one hand high
+  const glassy = { ...she(-3, { face: [-4, 0, -0.5, CRACK], l: [55, 0, 0, GLASSARM], skirt: [0, 0, 0, GLASS] }) };
+  glassy.torso = [0, 0, 0, 1]; glassy.lockL = [2, 0, 0, 1]; glassy.lockR = [-2, 0, 0, 1];
+  const fallen = (n, face, arm, skirt, torso) => ({ Y: 0, head: face, lockL: [0, 0, n, 2], lockR: [0, 0, n, 2], armL: [arm[0], -arm[1], arm[2], GLASSARM], armR: [-arm[0], arm[1], arm[2], GLASSARM], skirt, torso });
+  const anims = {
+    // She floats up and down; tilts her head at you; looks at her own claws; a gleam runs over her mirror; then her glass
+    // opens and her eyes burn for a moment.
+    idle: { length: IDLE, keys: [
+      [0, 'ease', REST0],
+      [1000, 'ease', she(-1.5, { l: [4], skirt: [0, 0, 0, HEML], hair: 1.5 })],
+      [2000, 'ease', she(0, { l: [0] })],
+      [3000, 'ease', she(-1.5, { face: [-9, 0, 0], l: [4], skirt: [1, 0, 0, HEMR], hair: 1.5 })],
+      [3300, 'ease', she(-1.3, { face: [-10, 0, 0, GLINT1], l: [4], skirt: [1, 0, 0, HEMR], hair: 1.5 })],
+      [3420, 'ease', she(-1.2, { face: [-10, 0, 0, GLINT2], l: [4], skirt: [1, 0, 0, HEMR] })],
+      [3540, 'ease', she(-1, { face: [-9, 0, 0], l: [3], skirt: [1, 0, 0] })],
+      [4300, 'ease', she(0, { l: [0] })],
+      [5000, 'ease', she(-1.5, { face: [8, 0, 1], l: [3], r: [70, 0, -1, SPREAD], skirt: [-1, 0, 0, HEML] })],
+      [5500, 'ease', she(-1.5, { face: [9, 0, 1], l: [3], r: [82, 0, -1, 0], skirt: [-1, 0, 0, HEML] })],
+      [6000, 'ease', she(-1, { face: [9, 0, 1], l: [3], r: [72, 0, -1, SPREAD], skirt: [-1, 0, 0] })],
+      [6700, 'ease', she(0, { l: [0] })],
+      [7600, 'ease', she(-1.5, { l: [4], skirt: [0, 0, 0, HEMR], hair: 1.5 })],
+      [8500, 'ease', she(0.5, { face: [0, 0, 1.5], l: [-10] })],
+      [9000, 'ease', she(-3.5, { face: [0, 0, -1, BLAZE], l: [34, 0, 0, SPREAD], skirt: [0, 0, 0, HEML], hair: 5 })],
+      [9600, 'ease', she(-3, { face: [0, 0, -0.5, BLAZE], l: [30, 0, 0, SPREAD], skirt: [0, 0, 0, HEMR], hair: 4 })],
+      [10300, 'ease', she(0, { l: [0] })],
+      [11100, 'ease', she(-1.2, { l: [3], skirt: [0, 0, 0, HEML], hair: 1 })],
+      [IDLE, 'ease', REST0],
+    ] },
+    // She glides: up off the floor, the skirt and hair swinging behind.
+    walk: { length: 1200, keys: [
+      [0, 'ease', she(-2, { l: [14], skirt: [0, 0, 0, HEML] })],
+      [300, 'ease', she(-4, { face: [2, 0.5, 0], l: [20], r: [12], skirt: [5, 0, 0, HEML], hair: 3 })],
+      [600, 'ease', she(-2, { l: [14], skirt: [0, 0, 0, HEMR] })],
+      [900, 'ease', she(-4, { face: [-2, -0.5, 0], l: [12], r: [20], skirt: [-5, 0, 0, HEMR], hair: 3 })],
+      [1200, 'ease', she(-2, { l: [14], skirt: [0, 0, 0, HEML] })],
+    ] },
+    // (her bolt leaves at the start of the clip) The left hand cuts forward and the shard on that side stabs with it.
+    attack: { length: 560, keys: [
+      [0, 'ease', she(0, { face: [4, 0, 0.5, BLAZE], l: [30, 1, 0, ALIGHT], r: [10], skirt: [-2] })],
+      [90, 'ease', she(0.5, { face: [-3, 0, 1.5, BLAZE], l: [-30, -2, 2, ALIGHT], r: [22], skirt: [2, 0, 0, HEMR] })],
+      [230, 'ease', she(0.5, { face: [-2, 0, 1, BLAZE], l: [-26, -2, 1.5, ALIGHT], r: [20], skirt: [1.5, 0, 0, HEMR] })],
+      [560, 'back', REST0],
+    ] },
+    // ...every other bolt: both hands open, the halo snaps wide, the right shard goes.
+    attack_2: { length: 600, keys: [
+      [0, 'ease', she(-1, { face: [0, 0, 1, BLAZE], l: [-22, -1, 0, ALIGHT], skirt: [0, 0, 0, HEML] })],
+      [90, 'ease', she(-3, { face: [0, 0, -1.2, BLAZE], l: [58, 0, -0.5, ALIGHT], skirt: [0, 0, 0, HEMR], hair: 6 })],
+      [250, 'ease', she(-2.5, { face: [0, 0, -0.8, BLAZE], l: [50, 0, -0.5, ALIGHT], skirt: [0, 0, 0, HEMR], hair: 4 })],
+      [600, 'ease', REST0],
+    ] },
+    hurt: { length: 280, keys: [
+      [0, 'ease', REST0],
+      [60, 'ease', she(-1, { face: [-8, 0, -1], l: [14], skirt: [3] })],
+      [170, 'ease', she(0, { face: [3, 0, 0.5], l: [-3], skirt: [-1] })],
+      [280, 'ease', REST0],
+    ] },
+    stunned: { length: 1600, keys: [
+      [0, 'ease', she(1, { face: [-10, 0, 1.5, GREY], l: [-4, 0, 1], skirt: [2] })],
+      [800, 'ease', she(1, { face: [10, 0, 1.5, GREY], l: [4, 0, 1], skirt: [-2] })],
+      [1600, 'ease', she(1, { face: [-10, 0, 1.5, GREY], l: [-4, 0, 1], skirt: [2] })],
+    ] },
+    // DEATH: the blow cracks her mirror; she shakes and claws at the air; then she turns to glass from head to hem, hangs
+    // still for a breath, and BURSTS: the dress falls as splinters, the claws and the broken mirror drop onto the pile.
+    death: { length: 3000, keys: [
+      [0, 'ease', REST0],
+      [110, 'ease', she(-1, { face: [-12, 0, -1, CRACK], l: [20, 0, 0, SPREAD], skirt: [4] })],
+      [330, 'ease', she(0, { face: [6, 0, 2, CRACK], l: [-20, -1, 0, SPREAD], skirt: [-2] })],
+      ...tremble(450, 900, she(-3, { face: [0, 0, -1, CRACK], l: [62, 0, 0, SPREAD], hair: 5 }), 'head', 5, 8),
+      [950, 'hold', glassy], [1100, 'linear', glassy],
+      ...tremble(1150, 1540, glassy, 'head', 1.5, 7),
+      [1600, 'ease', fallen(0, [-4, 0, -4, CRACK], [70, 3, -4], [0, 0, -1, BITS], [0, 0, -3, 2])],
+      [1960, 'linear', fallen(16, [10, 1, 21, BROKEN], [95, 5, 17], [0, 0, 0, PILE], [0, 0, 14, 3])],
+      [2100, 'ease', fallen(16, [22, 3, 17, BROKEN], [82, 5, 15], [0, 0, 0, PILE], [0, 0, 14, 3])],
+      [2260, 'ease', fallen(16, [30, 4, 22, BROKEN], [98, 5, 20], [0, 0, 0, PILE], [0, 0, 14, 3])],
+      [2380, 'ease', fallen(16, [27, 4, 21.2, BROKEN], [96, 5, 19], [0, 0, 0, PILE], [0, 0, 14, 3])],
+      [2500, 'ease', fallen(16, [30, 4, 22, BROKEN], [98, 5, 20], [0, 0, 0, PILE], [0, 0, 14, 3])],
+      [3000, 'ease', fallen(16, [30, 4, 22, BROKEN], [98, 5, 20], [0, 0, 0, PILE], [0, 0, 14, 3])],
+    ] },
+    // SHATTER (0.9 s warning): she rises, arms wide, all her glass drawn in and shaking... and flings it all out.
+    windup_shatter: { length: 900, keys: [[0, 'ease', REST0], ...tremble(380, 900, lift, 'head', 2, 9)] },
+    release_shatter: { length: 1150, keys: [
+      [0, 'linear', lift],
+      [90, 'ease', she(1.5, { face: [0, 0, 2.5, BLAZE], l: [-26, -2, 2, ALIGHT], skirt: [0, 0, 0, HEML] })],
+      [260, 'ease', she(1, { face: [0, 0, 2, BLAZE], l: [-22, -2, 1.5, ALIGHT], skirt: [0, 0, 0, HEMR] })],
+      [600, 'ease', she(-0.5, { face: [0, 0, 0.5], l: [12, 0, 0, SPREAD], hair: 2 })],
+      [1150, 'ease', REST0],
+    ] },
+    windup_shatter_2: { length: 900, keys: [[0, 'ease', REST0], ...tremble(420, 900, clasp, 'head', 1.5, 9)] },
+    release_shatter_2: { length: 1250, keys: [
+      [0, 'linear', clasp],
+      [90, 'ease', she(-6, { face: [0, 0, -2, BLAZE], l: [112, 0, -2, ALIGHT], skirt: [0, 0, 0, HEML], hair: 9 })],
+      [300, 'ease', she(-5, { face: [-3, 0, -1.5, BLAZE], l: [104, 0, -2, ALIGHT], skirt: [2, 0, 0, HEMR], hair: 7 })],
+      [560, 'ease', she(-4, { face: [3, 0, -1, BLAZE], l: [92, 0, -1, ALIGHT], skirt: [-2, 0, 0, HEML], hair: 5 })],
+      [850, 'ease', she(-1, { l: [25, 0, 0, SPREAD], hair: 2 })],
+      [1250, 'ease', REST0],
+    ] },
+    // GLASS PRISON (0.6 s warning): both hands go up with the shards... and close; the shards slam shut in front of her.
+    windup_glass_prison: { length: 600, keys: [[0, 'ease', REST0], ...tremble(280, 600, cage, 'head', 1.5, 6)] },
+    release_glass_prison: { length: 1000, keys: [
+      [0, 'linear', cage],
+      [130, 'ease', she(1, { face: [0, 0, 2, BLAZE], l: [-32, -2, 2, ALIGHT], skirt: [0, 0, 0, HEML] })],
+      [480, 'ease', she(0.5, { face: [-4, 0, 1.5, BLAZE], l: [-28, -2, 1.5, ALIGHT], skirt: [0, 0, 0, HEMR] })],
+      [1000, 'ease', REST0],
+    ] },
+    // second version: one hand holds a shard high like a dagger... and brings it down.
+    windup_glass_prison_2: { length: 600, keys: [[0, 'ease', REST0], ...tremble(300, 600, point, 'armR', 4, 6)] },
+    release_glass_prison_2: { length: 950, keys: [
+      [0, 'linear', point],
+      [120, 'ease', she(1, { face: [5, 0, 1.5, BLAZE], l: [34, 0, 0, SPREAD], r: [-34, -2, 2.5, ALIGHT], skirt: [-3, 0, 0, HEML] })],
+      [420, 'ease', she(0.5, { face: [4, 0, 1.2, BLAZE], l: [28, 0, 0, SPREAD], r: [-30, -2, 2, ALIGHT], skirt: [-2, 0, 0, HEMR] })],
+      [950, 'ease', REST0],
+    ] },
+    // MIRROR WARD (no warning): she folds her arms, a gleam runs over the mirror, the big shards circle her once.
+    release_mirror_ward: { length: 1200, keys: [
+      [0, 'ease', REST0],
+      [140, 'ease', she(-2, { face: [0, 0, 0.5, GLINT1], l: [-34, -2, 0, SPREAD], hair: 2 })],
+      [260, 'ease', she(-2.3, { face: [0, 0, 0.5, GLINT2], l: [-34, -2, 0, SPREAD], hair: 2 })],
+      [380, 'ease', she(-2.6, { face: [0, 0, 0.5, BLAZE], l: [-34, -2, 0, SPREAD], hair: 2, skirt: [2, 0, 0, HEML] })],
+      [800, 'ease', she(-2.6, { face: [0, 0, 0.5, BLAZE], l: [-32, -2, 0, SPREAD], hair: 2, skirt: [-2, 0, 0, HEMR] })],
+      [1200, 'ease', REST0],
+    ] },
+    release_mirror_ward_2: { length: 1200, keys: [
+      [0, 'ease', REST0],
+      [160, 'ease', she(-3, { face: [0, 0, -1, GLINT1], l: [64, 0, -0.5, SPREAD], hair: 5 })],
+      [300, 'ease', she(-3.2, { face: [0, 0, -1, GLINT2], l: [68, 0, -0.5, ALIGHT], hair: 5, skirt: [2, 0, 0, HEML] })],
+      [440, 'ease', she(-3.4, { face: [0, 0, -1, BLAZE], l: [68, 0, -0.5, ALIGHT], hair: 5, skirt: [2, 0, 0, HEML] })],
+      [820, 'ease', she(-3, { face: [0, 0, -1, BLAZE], l: [62, 0, -0.5, ALIGHT], hair: 4, skirt: [-2, 0, 0, HEMR] })],
+      [1200, 'ease', REST0],
+    ] },
+    // MIRROR IMAGES (the start of the fight and at half health): she opens wide, shivers between her own reflections.
+    release_mirror: { length: 1700, keys: [
+      [0, 'ease', REST0],
+      [140, 'ease', she(1, { face: [0, 0, 2, 0], l: [-30, -2, 1, SPREAD] })],
+      ...tremble(360, 1000, she(-5, { face: [0, 0, -1.5, BLAZE], l: [96, 0, -1.5, ALIGHT], hair: 7 }), 'head', 4, 10),
+      [1250, 'ease', she(-3, { face: [0, 0, -0.5, GLINT1], l: [50, 0, 0, SPREAD], hair: 3 })],
+      [1370, 'ease', she(-2, { face: [0, 0, 0, GLINT2], l: [34, 0, 0, SPREAD], hair: 2 })],
+      [1700, 'ease', REST0],
+    ] },
+  };
+  return { parts, anims, finish, height: 50 };
+}
+
 // ---- POWDER BANDIT (the twins' bomb runner; not a boss, built here because it belongs to their fight) -------------------
 // The redrawn BANDIT (docs/proposals/art-redraw/enemies-shaded-parts.json) with a soot-dark hood instead of the red
 // one, and a lit BOMB in its hand instead of the dagger. The bomb's picture 1 = the fuse spark flickered.
@@ -1377,9 +1697,13 @@ const BOSSES = {
   morthul: ['MORTHUL', morthul, (def) => { def.bodyWidth = 38; }],
   // `heat.glow`: the parts whose seams light up with his heat gauge (scene: effects.js)
   ignatius: ['IGNATIUS', ignatius, (def) => { def.bodyWidth = 46; def.heat.glow = ['body', 'legL', 'legR']; }],
+  // `wornPictures`: below half health her cracked mirror is her normal face (scene: effects.js)
+  sela: ['SELA', sela, (def) => { def.bodyWidth = 33; def.wornPictures = { below: 50, parts: { head: 5 } }; }],
   powder_bandit: ['BANDIT', powderBandit],
 };
 
+// A key between two keys of the same value says nothing: left out (the data file stays small).
+const lean = (clip) => { for (const T of Object.values(clip.tracks)) for (const [prop, keys] of Object.entries(T)) T[prop] = keys.filter((k, i) => !i || i === keys.length - 1 || k.v !== keys[i - 1].v || k.v !== keys[i + 1].v); return clip; };
 const art = JSON.parse(fs.readFileSync(ART, 'utf8'));
 const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(BOSSES);
@@ -1390,7 +1714,7 @@ for (const id of ids) {
   if (after) after(def); // (the new picture is bigger: no `drawScale` any more)
   def.parts = parts;
   def.height = height ?? Math.round(-Math.min(...Object.values(parts).map((p) => p.y - p.h / 2)));
-  def.anims = Object.fromEntries(Object.entries(anims).map(([clip, c]) => [clip, finish(build(parts, c), clip)]));
+  def.anims = Object.fromEntries(Object.entries(anims).map(([clip, c]) => [clip, lean(finish(build(parts, c), clip))]));
   console.log(id, Object.keys(parts).join(' '), '|', Object.keys(def.anims).join(' '));
 }
 fs.writeFileSync(FILE, JSON.stringify(data, null, 2) + '\n');

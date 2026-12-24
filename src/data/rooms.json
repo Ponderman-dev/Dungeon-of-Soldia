@@ -247,13 +247,12 @@
       "swapMax": 3
     },
     "altar": {
-      "_about": "GAMBLE ALTAR (session 77, user's design): the main prop is a WHEEL OF FORTUNE (user's pick). ONE bet per visit, a coin flip (winChance). Win = pick 1 of 3 items of the bet's rarity. Lose = EVERY living hero loses losePercent of max health (never kills). The wheel spins spinTurns times in spinMs and stops on gold (win) or red (lose), wheelWobble degrees off centre at most. Rules: src/systems/gamble.js; scene: GambleScene.js.",
+      "_about": "GAMBLE ALTAR (session 77, user's design): the main prop is a WHEEL OF FORTUNE (user's pick). ONE bet per visit, a spin (winChance). Win = pick 1 of 3 items of the bet's rarity. Lose = EVERY living hero loses losePercent of max health (never kills). The wheel spins spinTurns times in spinMs and stops on gold (win) or red (lose), wheelWobble degrees off centre at most. Rules: src/systems/gamble.js; scene: GambleScene.js.",
       "weight": 15,
       "name": "Gamble Altar",
       "hint": "Tap the wheel to place a bet",
       "x": 118,
-      "_chance": "HIDDEN LUCK (user, 2026-12-22): the bet sheet shows shownChance (50 / 50), the wheel really wins each bet's own winChance: rare 75%, epic 65%, legendary 45% (the user's numbers). Only the sheet reads shownChance.",
-      "shownChance": 0.5,
+      "_chance": "Each bet wins its own winChance of the time, and the bet sheet shows that same number (user, 2026-12-25: no more hidden 50 / 50; legendary cut from 45% to 25%).",
       "bets": [
         {
           "id": "small",
@@ -274,7 +273,7 @@
           "name": "ALL-IN",
           "rarity": "legendary",
           "losePercent": 60,
-          "winChance": 0.45
+          "winChance": 0.25
         }
       ],
       "spinTurns": 5,

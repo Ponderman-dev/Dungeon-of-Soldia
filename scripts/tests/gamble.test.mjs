@@ -1,10 +1,10 @@
-// GAMBLE ALTAR (session 77): one bet, a flip shown as 50/50 (each bet has its own hidden chance); a loss costs EVERY living hero a share of max health (never kills);
+// GAMBLE ALTAR (session 77): one bet, each bet has its own win chance and the sheet shows it; a loss costs EVERY living hero a share of max health (never kills);
 // the wheel stops on a star for a win and a skull for a loss. Rules: src/systems/gamble.js + BattleState.betLoss.
 import fs from 'fs';
 import { noPerks, frozenItems } from './util.mjs';
 import BattleState from '../../src/systems/BattleState.js';
 import { loadItems } from '../../src/systems/items.js';
-import { betFor, flipWins, wheelStop, sliceAtPin } from '../../src/systems/gamble.js';
+import { betFor, betOdds, flipWins, wheelStop, sliceAtPin } from '../../src/systems/gamble.js';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const A = r('rooms.json').kinds.altar, RAR = r('rarities.json'), RP = r('roomProps.json');
@@ -27,7 +27,8 @@ ok('3 bets, each with a real rarity and a loss share', A.bets.length === 3 && A.
     for (let i = 0; i < n; i++) if (flipWins(bet)) wins++;
     ok(`the ${bet.rarity} bet wins about its own winChance of the time`, bet.winChance > 0 && bet.winChance < 1 && Math.abs(wins / n - bet.winChance) < 0.02, (wins / n).toFixed(3));
   }
-  ok('the sheet has a chance to show', A.shownChance > 0 && A.shownChance < 1);
+  ok('the sheet shows the real odds of every bet', A.bets.every((b) => Math.abs(betOdds(b).win - b.winChance * 100) <= 0.5 && betOdds(b).win + betOdds(b).lose === 100));
+  ok('a better prize is harder to win', A.bets.every((b, i) => i === 0 || b.winChance < A.bets[i - 1].winChance));
   let good = true;
   for (let i = 0; i < 2000; i++) { if (sliceAtPin(wheelStop(true, A)) !== 'star') good = false; if (sliceAtPin(wheelStop(false, A)) !== 'skull') good = false; }
   ok('the wheel stops on a star for a win, a skull for a loss', good);

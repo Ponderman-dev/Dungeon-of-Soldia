@@ -24,6 +24,7 @@ const CLIP_LABEL = Object.fromEntries(CLIPS.map((c) => [c.id, c.label]));
 const LOOPS = CLIPS.filter((c) => c.loop).map((c) => c.id);
 // A clip's button text: the standard clips by name, a boss / enemy move by the move's own name.
 function clipLabel(id, d, hero) {
+  if (/_2$/.test(id) && d.anims[id.slice(0, -2)]) return clipLabel(id.slice(0, -2), d, hero) + ' 2';
   if (hero && (id === 'skillAttack' || id === 'skillSupport')) {
     const sk = skills[(hero.skills || {})[id === 'skillAttack' ? 'attack' : 'support']];
     return sk ? sk.name : CLIP_LABEL[id];
@@ -62,7 +63,7 @@ const designs = !fs.existsSync(OPT_DIR) ? [] : Object.keys(BATCH3).filter((id) =
     peers: (PEERS[id] || []).filter((x) => E[x]).map(slimPeer), options: o.options };
 });
 // LATEST: what was just built, first on the page in its own tab (its notes stay under the same id).
-const LATEST = { boss_morthul: 'New art and new moves. In the fight he falls to this same heap when his crystal appears, and gets up again if you miss it.' };
+const LATEST = { boss_morthul: 'New art and new moves. Buttons ending in 2 are second versions: in a fight he takes turns between the two. In the fight he falls to this same heap when his crystal appears, and gets up again if you miss it.' };
 for (const c of cards) if (LATEST[c.id]) Object.assign(c, { group: 'latest', note: LATEST[c.id] });
 const GROUPS = [['latest', 'Just built'], ['design', 'New designs'], ['hero', 'Heroes'], ['boss', 'Bosses'], ['enemy', 'Enemies'], ['redraw', '3x redraws'], ['new', 'New enemies'], ['minion', 'Minions']];
 const ORDER = GROUPS.map((g) => g[0]);

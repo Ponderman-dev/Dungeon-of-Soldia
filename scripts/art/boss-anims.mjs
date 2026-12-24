@@ -800,21 +800,24 @@ function morthul(art) {
   const heap = g.map((r) => r.map(() => '.'));
   ['..............bbbb.....................', '...........bbbaaaabb...bbb.............', '.........bbaaeaaaaaabbbaaabb...........', '.......bbaaeaaabbaaa4fff4aaabb.........',
     '.....bbaaaaaabbaaaa4fggf4aaaaabbb......', '...bbaaeaaabbaaaaa4ffgff4abbaaeaabb....', '..baaeaaabbaaaaaa4ffggff4aabbaaaaaab...', '.baaaaabbaaaaaaa4fffgfff4aaaabbaaaaab..', '.abbbbbabbbbbbbb4ffffffff4bbbbabbbbba..'].forEach((t, k) => paint(heap, 37 + k, 0, t.padEnd(W, '.').replace(/\./g, ' ')));
+  // seen from BEHIND (his whirl): the cape closed over everything, three long folds, and the back of his skull
+  const back = g.map((row, y) => row.map((c, x) => (c === '.' || y < 7 || x < 10 || x > 27 ? c : [13, 18, 19, 24].includes(x) ? 'b' : 'a')));
+  const skullBack = headG.map((row, y) => row.map((c, x) => (c === '.' || y > 9 ? '.' : x <= 12 || x >= 25 || y === 9 ? '8' : '9')));
   const put = (h, y, x, t) => paint(h, y, x, t);
   const out = (h) => { for (let y = 8; y <= 10; y++) for (let x = 12; x <= 25; x++) if (h[y][x] === '5') h[y][x] = 'c'; return h; };
   const blaze = (h) => { put(h, 7, 14, '5'); put(h, 7, 23, '5'); put(h, 8, 13, '635'); put(h, 8, 22, '536'); put(h, 9, 13, '5325'); put(h, 9, 21, '5235'); put(h, 10, 14, '656'); return put(h, 10, 21, '656'); };
   const open = (h) => { put(h, 14, 14, '7cccccccc7'); put(h, 15, 14, '7cccccccc7'); put(h, 16, 14, '78c9cc9c87'); return put(h, 17, 14, ' 78888887'); };
-  const OUT = 1, BLAZE = 2, SCREAM = 3, GASP = 4;
-  const faces = [out(copy(headG)), blaze(copy(headG)), open(blaze(copy(headG))), open(out(copy(headG)))];
+  const OUT = 1, BLAZE = 2, SCREAM = 3, GASP = 4, NAPE = 5;
+  const faces = [out(copy(headG)), blaze(copy(headG)), open(blaze(copy(headG))), open(out(copy(headG))), skullBack];
   const GLOW = 1, DEAD = 2;
   const orb = (map, eye) => staffG.map((r, y) => r.map((c, x) => (y <= 6 && map[c] ? map[c] : eye && y >= 8 && y <= 12 && c === 'c' ? eye : c)));
   const staffs = [orb({ 1: '6', 6: '5', 5: '3', 3: '2' }, '6'), orb({ 6: '1', 5: '1', 3: '6' })];
-  const SINK = 3, SUNK = 4, HEAP = 5;
+  const SINK = 3, SUNK = 4, HEAP = 5, DIP = 6, BACK = 7;
   const JL = [8, 16], JR = [29, 16], HL = [4, 28], HR = [33, 28], NECK = [18.5, 14]; // joints and hands, in picture cells
   const at = ([x, y]) => [ox + x, oy + y];
   const none = (gg) => gg.map((r) => r.map(() => '.'));
   const parts = {
-    body: part(g, pal, ox, oy, at([18.5, 46]), [blown(-1), blown(1), sunk(0.68), sunk(0.42), heap]),
+    body: part(g, pal, ox, oy, at([18.5, 46]), [blown(-1), blown(1), sunk(0.68), sunk(0.42), heap, sunk(0.84), back]),
     armL: part(armLG, pal, ox, oy, at(JL)),
     armR: part(armRG, pal, ox, oy, at(JR)),
     weapon: part(staffG, pal, ox, oy, at([33.5, 28]), staffs),
@@ -842,16 +845,29 @@ function morthul(art) {
     const p = parts.crown, r = (a * Math.PI) / 180, cx = p.w / 2 - p.anchor[0], cy = p.h / 2 - p.anchor[1];
     return { crown: [a, ox + x - (cx * Math.cos(r) - cy * Math.sin(r)) - at(NECK)[0], oy + y - (cx * Math.sin(r) + cy * Math.cos(r)) - at(NECK)[1]] };
   };
+  // He sinks towards the floor: the robe folds under him, skull and sleeves go down with it; the staff stays planted and
+  // his fist slides down the shaft. half = a little way (7 pixels), else low (13).
+  const sink = (p, half = false) => {
+    const d = half ? 7 : 13, down = (e = [0, 0, 0, 0]) => [e[0], e[1], e[2] + d, e[3] || 0];
+    return { ...p, ...robe(half ? DIP : SINK), head: down(p.head), crown: down(p.crown), armL: down(p.armL), armR: down(p.armR), gripR: down(p.gripR) };
+  };
+  // His back to us: the staff hand is on the other side.
+  const turned = (y) => ({ Y: y, ...robe(BACK), ...face(0, 0, 0, NAPE), weapon: [0, -29.5, 0, GLOW], gripR: [0, -29.5, 0] });
   const raised = { Y: -1, ...robe(2), ...face(0, 0, -1, BLAZE), ...left(-8, -7), ...staff(1.5, -6, 4, GLOW) }; // Raise Dead: staff lifted, palm out
   const drawIn = { ...robe(1), ...face(0, 0, 0.5, SCREAM), ...left(-7, -4), ...staff(0.5, -1.5, 3, GLOW) }; // Soul Drain: the open hand drags the soul in
   const hunch = { Y: 1, ...face(0, 0, 2.5, BLAZE), ...left(5, -2), ...staff(-1, -1, 0, GLOW) }; // Curse Wave: folded up over himself
   const fling = { Y: -1.5, ...robe(2), ...face(0, 0, -1.5, SCREAM), ...left(-9, -9), ...staff(4.5, -5, 14, GLOW) }; // ...and thrown open
+  const low = sink({ ...face(0, 0, 1, BLAZE), ...left(-2, 0), ...staff(0, 0, 0, GLOW) }); // Raise Dead: down at the floor, hand on the ground
+  const aloft = { Y: -8, ...robe(2), ...face(0, 0, -1, SCREAM), ...left(-9, -8), ...staff(2, -2, 12, GLOW) }; // Soul Drain: hanging in the air, hand out
+  const clutch = { Y: -6.5, ...robe(1), ...face(0, 0, 1, BLAZE), ...left(5, -3), ...staff(0.5, -0.5, 4, GLOW) }; // ...the hand pulled in to his ribs
+  const hunchLow = sink({ ...face(0, 0, 2, BLAZE), ...left(5, -2), ...staff(0, 0, 0, GLOW) }, true); // Curse Wave: folded up over himself
+  const whirlOpen = { Y: -4, ...robe(2), ...face(0, 0, -1.5, SCREAM), ...left(-9, -9), ...staff(4.5, -5, 20, GLOW) }; // ...and thrown open
   const lying = { weapon: [90, -22, 16.5, DEAD], gripR: [0, 0, 0, 1] };
   const sleeves = (y, a) => ({ armL: [a, 0, y], armR: [-a, 0, y] });
   const anims = {
-    // He hangs in the air, breathing out cold: a slow rise and sink, the orb pulses, the free hand opens, the eyes die
-    // for a blink and come back.
-    idle: { length: 3400, keys: [
+    // He hangs in the air, breathing out cold. One long loop with four moments: breathing with a blink; a SLOW LOOK to one
+    // side and the other; the hand lifted to his ribs while he stares down into it; a SILENT LAUGH, jaw and shoulders rattling.
+    idle: { length: 13200, keys: [
       [0, 'ease', REST],
       [850, 'ease', { Y: -1, ...robe(1), ...face(0, 0, -0.5), ...left(-1.2, -0.8), ...staff(0, -0.4) }],
       [1300, 'ease', { Y: -0.6, ...robe(1), ...face(-1.5, 0, -0.3), ...left(-1.8, -1), ...staff(0, -0.2, 0, GLOW) }],
@@ -860,14 +876,29 @@ function morthul(art) {
       [2700, 'ease', { Y: -1, ...robe(2), ...face(1.5, 0, -0.5, OUT), ...left(-1.2, -0.8), ...staff(0, -0.4) }],
       [2840, 'ease', { Y: -0.9, ...robe(2), ...face(1.4, 0, -0.4), ...left(-1, -0.7), ...staff(0, -0.4) }],
       [3400, 'ease', REST],
+      [4100, 'ease', { Y: -1.5, ...robe(1), ...face(-5, -1.5, 0.3), ...left(-1, -0.6), ...staff(0, 0) }],
+      [4800, 'ease', { Y: -2, ...robe(1), ...face(-6, -1.8, 0.4), ...left(-1.4, -0.8), ...staff(0, 0, 0, GLOW) }],
+      [5600, 'ease', { Y: -1.5, ...robe(2), ...face(5, 1.5, 0.3), ...left(0.5, -0.3), ...staff(0, 0) }],
+      [6200, 'ease', { Y: -2, ...robe(2), ...face(6, 1.8, 0.4), ...left(0.8, -0.4), ...staff(0.5, 0, 2) }],
+      [6800, 'ease', REST],
+      [7600, 'ease', { Y: -1, ...face(0, 0, 1.2), ...left(4.5, -3), ...staff(0, 0) }],
+      [8200, 'ease', { Y: -2, ...robe(2), ...face(-3, 0, 1.4, OUT), ...left(5, -3.5), ...staff(0, 0) }],
+      [8360, 'ease', { Y: -2.2, ...robe(2), ...face(-3, 0, 1.4, BLAZE), ...left(5, -3.5), ...staff(0, 0, 0, GLOW) }],
+      [9000, 'ease', { Y: -3, ...robe(2), ...face(2, 0, -0.8, BLAZE), ...left(-3, -2), ...staff(1.5, -1, 9, GLOW) }],
+      [9800, 'ease', REST],
+      [10500, 'ease', { Y: -1.5, ...robe(1), ...face(-3, 0, -1), ...left(-2, -1), ...staff(0, 0) }],
+      ...Array.from({ length: 14 }, (_, i) => [10700 + i * 100, 'ease', { Y: i % 2 ? -1 : -2.2, ...robe(1), ...face(i % 2 ? -3 : -5, 0, i % 2 ? -0.4 : -1.4, i % 2 ? BLAZE : SCREAM), ...left(-2, i % 2 ? -0.6 : -1.6), ...staff(0, 0, 0, GLOW) }]),
+      [12200, 'ease', { Y: -1.5, ...robe(1), ...face(-1, 0, -0.5), ...left(-1, -0.6), ...staff(0, 0) }],
+      [13200, 'ease', REST],
     ] },
-    // He glides: no steps, the hem swings from side to side and the staff is set down ahead of him now and then.
-    walk: { length: 720, keys: [
-      [0, 'ease', { Y: -1, ...robe(1), ...face(1, 0, 0), ...left(-1, -0.5), ...staff(0, 0) }],
-      [180, 'ease', { Y: -1.6, ...face(0, 0, -0.4), ...left(0, 0), ...staff(0.5, -2.2, 2) }],
-      [360, 'ease', { Y: -1, ...robe(2), ...face(-1, 0, 0), ...left(1.2, -0.3), ...staff(0.5, -1.6, 2) }],
-      [540, 'ease', { Y: -1.6, ...face(0, 0, -0.4), ...left(0, 0), ...staff(0, 0.6, 0, GLOW) }],
-      [720, 'ease', { Y: -1, ...robe(1), ...face(1, 0, 0), ...left(-1, -0.5), ...staff(0, 0) }],
+    // He glides: no steps. He swoops up and down over the floor, the hem swinging, the free sleeve trailing, the staff
+    // lifted on the rise and set down as he sinks.
+    walk: { length: 900, keys: [
+      [0, 'ease', { Y: -1, ...robe(1), ...face(2, 0, 0.5), ...left(-2, -0.5), ...staff(0, 0.6) }],
+      [225, 'ease', { Y: -3, ...face(0, 0, 0), ...left(-4, -2), ...staff(0.5, -2, 4) }],
+      [450, 'ease', { Y: -5, ...robe(2), ...face(-2, 0, -0.6), ...left(-5, -2.5), ...staff(1, -2.5, 8) }],
+      [675, 'ease', { Y: -3, ...face(0, 0, 0), ...left(-1, -0.5), ...staff(0.5, -0.5, 4, GLOW) }],
+      [900, 'ease', { Y: -1, ...robe(1), ...face(2, 0, 0.5), ...left(-2, -0.5), ...staff(0, 0.6) }],
     ] },
     // A dark bolt (the shot leaves as this starts): the staff is already up and glowing; it is stabbed down and he settles.
     attack: { length: 560, keys: [
@@ -875,6 +906,15 @@ function morthul(art) {
       [90, 'ease', { ...robe(2), ...face(0, 0, 1, SCREAM), ...left(-5, -2.5), ...staff(0, 0.8, 0, GLOW) }],
       [240, 'ease', { ...robe(2), ...face(0, 0, 0.8, BLAZE), ...left(-3.5, -1.5), ...staff(0, 0.6, 0, GLOW) }],
       [560, 'ease', REST],
+    ] },
+    // ...every other bolt (the shot leaves as this starts): the staff whips in from far out to his side and is stabbed down, and
+    // he drops behind it; then he floats back up.
+    attack_2: { length: 620, keys: [
+      [0, 'linear', { Y: -4, ...robe(1), ...face(-3, 0, -1, BLAZE), ...left(3, -2), ...staff(4.5, -4.5, 30, GLOW) }],
+      [90, 'linear', sink({ ...face(0, 0, 1, SCREAM), ...left(-6, -3), ...staff(0, 0, 0, GLOW) }, true)],
+      [230, 'ease', sink({ ...face(0, 0, 0.6, BLAZE), ...left(-5, -2.5), ...staff(0, 0, 0, GLOW) }, true)],
+      [330, 'ease', { Y: -1, ...robe(2), ...face(0, 0, 0, BLAZE), ...left(-2.5, -1), ...staff(0, 0) }],
+      [620, 'ease', REST],
     ] },
     hurt: { length: 280, keys: [
       [0, 'ease', REST],
@@ -947,6 +987,52 @@ function morthul(art) {
       [260, 'ease', { ...fling, ...robe(1) }],
       [420, 'ease', { ...fling, ...robe(2), ...face(0, 0, -1, BLAZE) }],
       [900, 'ease', REST],
+    ] },
+    // SECOND VERSIONS (user: 'all animation is good already but I kinda want a bit more'): `<clip>_2` = he takes turns
+    // between the two (Character.pickClip).
+    // RAISE DEAD, SECOND VERSION (0.8 s warning): he sinks down to the floor and lays his hand on it, eyes and orb on fire, shaking...
+    windup_raise_dead_2: { length: 800, keys: [
+      [0, 'linear', REST],
+      [130, 'linear', sink({ ...face(0, 0, 0.5, BLAZE), ...left(-1, 0), ...staff(0, 0, 0, GLOW) }, true)],
+      ...tremble(260, 800, low, 'head', 2, 8),
+    ] },
+    // ...and pulls the dead up out of it: he surges up off the ground, the hand dragging upwards, hangs there and settles.
+    release_raise_dead_2: { length: 1100, keys: [
+      [0, 'linear', low],
+      [80, 'linear', sink({ ...face(0, 0, 0, SCREAM), ...left(-5, -2), ...staff(0, 0, 0, GLOW) }, true)],
+      [160, 'ease', { Y: -2, ...robe(1), ...face(0, 0, -1, SCREAM), ...left(-7, -5), ...staff(0.5, -1.5, 2, GLOW) }],
+      [360, 'ease', { Y: -9, ...robe(2), ...face(0, 0, -1.5, SCREAM), ...left(-9, -11), ...staff(1.5, -4, 5, GLOW) }],
+      [650, 'ease', { Y: -8, ...robe(1), ...face(0, 0, -1, BLAZE), ...left(-9, -10), ...staff(1.5, -3.5, 5, GLOW) }],
+      [1100, 'ease', REST],
+    ] },
+    // SOUL DRAIN, SECOND VERSION (0.6 s warning): he rises slowly into the air, his free hand reaching out...
+    windup_soul_drain_2: { length: 600, keys: [
+      [0, 'ease', REST],
+      ...tremble(380, 600, aloft, 'armL', 3, 4),
+    ] },
+    // ...and hangs there for the 3 s of the drain, one pull per tick (0.5 s): the hand drags the life in to his ribs and
+    // reaches out for more, the jaw opening with it; then he sinks back down.
+    release_soul_drain_2: { length: 3400, keys: [
+      [0, 'ease', aloft],
+      ...Array.from({ length: 6 }, (_, i) => [[230 + i * 500, 'ease', clutch], [500 + i * 500, 'ease', i === 5 ? { ...aloft, Y: -5 } : aloft]]).flat(),
+      [3400, 'ease', REST],
+    ] },
+    // CURSE WAVE, SECOND VERSION (0.7 s warning): he folds up over himself, sleeve drawn across, shaking...
+    windup_curse_wave_2: { length: 700, keys: [
+      [0, 'linear', REST],
+      ...tremble(180, 700, hunchLow, 'head', 2, 8),
+    ] },
+    // ...WHIRLS round twice (front, back, front, back: his cape closes over him and opens again) and throws the robe open.
+    release_curse_wave_2: { length: 1200, keys: [
+      [0, 'hold', hunchLow],
+      [70, 'hold', turned(-1)],
+      [140, 'hold', { Y: -2, ...robe(1), ...face(0, 0, 0, BLAZE), ...left(-5, -3), ...staff(1, -1, 6, GLOW) }],
+      [210, 'hold', turned(-3)],
+      [280, 'linear', { ...whirlOpen, ...left(-6, -4), ...staff(2, -2, 10, GLOW) }],
+      [350, 'ease', whirlOpen],
+      [520, 'ease', { ...whirlOpen, Y: -5, ...robe(1) }],
+      [700, 'ease', { ...whirlOpen, ...face(0, 0, -1, BLAZE) }],
+      [1200, 'ease', REST],
     ] },
   };
   return { parts, anims };

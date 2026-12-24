@@ -213,7 +213,7 @@ export default class Character extends Phaser.GameObjects.Container {
   basePose(now, shot) {
     const A = this.anims;
     if (this.action) {
-      const pose = shot(this.action.id, this.action.start, this.action.dur, this.action.hold, this.action.back);
+      const pose = shot(this.action.clip, this.action.start, this.action.dur, this.action.hold, this.action.back);
       if (pose) return pose;
       this.action = null;
     }
@@ -231,9 +231,9 @@ export default class Character extends Phaser.GameObjects.Container {
 
   // Starts an action clip (if the character has it). dur = how long it should take (ms), stretched.
   playClip(id, dur, hold = false) {
-    const clip = this.anims[id];
-    if (!clip) return false;
-    this.action = { id, start: this.now(), dur: dur ?? clip.length, hold };
+    if (!this.anims[id]) return false;
+    const clip = this.pickClip(id);
+    this.action = { id, clip, start: this.now(), dur: dur ?? this.anims[clip].length, hold };
     return true;
   }
 
@@ -247,6 +247,15 @@ export default class Character extends Phaser.GameObjects.Container {
     if (!this.playClip('death', ms)) return false;
     this.action.back = true;
     return true;
+  }
+
+  // SECOND VERSIONS: a clip `<id>_2` takes turns with `<id>` (Morthul). A move's release follows the version its wind-up had.
+  pickClip(id) {
+    if (!this.anims[`${id}_2`]) return id;
+    const [, step, move] = id.match(/^(windup|release)_(.+)$/) || [null, null, id];
+    this.turns = this.turns || {};
+    if (step !== 'release' || !this.anims[`windup_${move}`]) this.turns[move] = !this.turns[move];
+    return this.turns[move] === false ? `${id}_2` : id;
   }
 
   // The picture a part shows while no clip picks one (Frost Warden: an arm / the body without its broken plate).

@@ -19,6 +19,7 @@ const LETTERS = {
   P: '3a2468', p: '6a45ac', l: 'a884e0', // purple
   B: '24306e', b: '3b5fc4', m: '6f9bea', // blue
   T: '346878', v: '5fa3b0', i: 'bfe7e6', // teal glow
+  j: '4a2e80', J: '7a4fc0', M: '54427a', A: '7460a4', C: 'c88860', // the Rogue's and Mage's own purples, skin shade
   e: 'efe6cf', w: 'b8ac90', s: 'f2c9a0', // bone, skin
   1: '163443', 2: '1a4153', 3: '245a6c', 4: '397789', 5: '7cc3c9', 6: 'f2fdfb', 7: '6ff0d0', // GENESIS metal: outline (coloured, never near-black: user) .. glint, mint
 };
@@ -71,6 +72,21 @@ function cape(rows, l, r, len, torn = false) {
 }
 
 const SKINS = [
+  // FREE SET 1 (unlocked by playing). User: 'a different kind of armor but the same level. not feeling too glorious not feeling to
+  // gimmicky' = another ordinary outfit the hero could have started with: own colour and face kept, no gold, capes or jokes.
+  { id: 'footman_knight', name: 'Footman', hero: 'knight', idea: 'The Knight in plainer war gear: a flat-topped helm with a twisted red cloth around it, a chainmail coat with a leather belt, a round red shield and a broad falchion.', parts: {
+    body: [-5, 0, ['.SSSSSSSS.', 'SrzzzzrrrS', 'SarrrrrqaS', 'aSqaqaqaSa', 'qSaqaqaqSq', 'WxxxggxxxW', '.qaqaqaqa.', '.aqaqaqaq.', '.SddSSaaS.', '.WWWWWWWW.', '..WW..WW..']],
+    head: [-7, -10, ['..SSSSSSSSSS..', '.SddddddaaaqS.', '.SddddddaaaqS.', '.rzzrzzrzzrrr.', '.rrrrrrrrrrrr.', '.S####da####S.', '.S####da####S.', '.SddddddaaaqS.', '.SdSdSdaSaSqS.', '.SddddddaaaqS.', '.SddddddaaaqS.', '..SddddaaaqS..', '...SSSSSSSS...']],
+    weapon: [2, -5.5, ['..SSS..', '.SddaS.', '.SdddaS', '.SdddaS', '.SdddaS', '..SddaS', '..SddaS', '..SdaS.', 'qqaaaqq', 'SaaxWW.', '.SSxq..', '...W...']],
+    shield: [-10, -0.5, ['...aaaa...', '.aazzrraa.', '.azzzrrra.', 'azzzddrrrq', 'azzdddarrq', 'arrdaaazzq', 'arrraazzzq', '.qrrrzzzq.', '.qqrrzzqq.', '...qqqq...']] } },
+  { id: 'cutpurse_rogue', name: 'Cutpurse', hero: 'rogue', idea: 'The Rogue without the hood: brown hair held by a purple headband knotted at the back, the same mask, a studded leather jerkin with a purple sash, and a leaf-shaped knife.', parts: {
+    body: [-5, 0, ['..WWWWWW..', '.WxxxxxxW.', 'jWcxxcxxWj', 'sWxxxxxxWs', '.WcxxcxxW.', '.jJJJJjjj.', '.WxxJjxxW.', '.SSS##SSS.', '.SSS..SSS.', '.WWW..WWW.', '.WW...WW..']],
+    head: [-9, -10, ['.....W..WW..W...', '...WWxWWxxWWxW..', '..WxxcxxcxxxxWW.', '...WxcxxxWxxxxW.', '.jjjJJJJJJJJjjj.', 'jJJJJJJJJJjjjjj.', '.jjWxxsxxsssCxW.', 'jJjWxs#sss#sCxW.', 'jj.Wxs#sss#sCxW.', '...jJJJJJJjjjjj.', '...jJJJJJjjjjjj.', '....jJJJjjjjjj..', '.....jjjjjjjj...']],
+    weapon: [1, -6, ['...S..', '..SdS.', '.SddaS', '.SddaS', '.SddaS', '..SdaS', '.qaaaq', 'ssWxs.', '.sWW..']] } },
+  { id: 'wanderer_mage', name: 'Wanderer', hero: 'mage', idea: 'The Mage in travelling clothes: a deep hood instead of the hat, a shoulder mantle over the robe, a rope belt, and a crooked wooden staff with his crystal hanging from it. Same eyes, same beard.', parts: {
+    body: [-6, 0, ['...MMMMMM...', '.MMAAMMMM##.', 'MAAMMMMMMM##', 'MAMMMMMMMM##', 'suMuMuMuMuMs', '..MMMMMMM#..', '..cxcxcxcx..', '..MMMMcMM#..', '.MMMMMxMM##.', '.GuuuuuuuuG.']],
+    head: [-7, -6, ['.....MMMM.....', '...MMAAMMMM...', '..MAAMMMMMMM..', '.MAAMMMMMMM##.', '.MAM######MM#.', 'MAM########MM#', 'MAM#uu##uu#MM#', 'MAMdddddddaMM#', 'MMMdddddddaMM#', '.MMddddddaaM#.', '..MMddddaaM#..', '....ddddaaS...', '.....dddaS....', '......daS.....', '.......S......']],
+    weapon: [2, 1, ['...WWWW..', '..WxxcxW.', '..WxWWxW.', '..Wx..PP.', '..Wx.PlpP', '..Wx.POlP', '..Wx.PlpP', '..Wc..PP.', '.sWxs....', '..Wx.....', '..Wc.....', '..Wx.....', '..Wx.....', '..Wc.....', '...W.....']] } },
   // SEEKER GENESIS SET. User rules, learned over four rounds: more than a few added details, but it must stay THE HERO in this
   // game: refused = robots with a light sword ('did u forget what game are we in?') and whole new people ('i wouldnt even call it
   // a skin, it's an entirely new character!'). The hero's own shape, face and weapon stay; the WHOLE outfit is one design in the

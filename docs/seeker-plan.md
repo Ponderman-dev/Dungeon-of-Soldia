@@ -22,7 +22,10 @@ packages on 2026-12-24. The rest is our design or still to test.
     APPROVED ('good to keep') and IN THE GAME, locked: `seeker: true` in shop.json, shown on the hero page
     (LOOKS, tag SEEKER, tap = try on), never in the shop or the deals. Step 4 (Seeker check) unlocks them by adding the ids to `progress.looks`. The token = the `SWIRL` sign in `scripts/art/skins/draw.mjs`.
     Read their brand rules before launch.
-  - 2 more FREE types, unlocked by playing: what they are is OPEN, the user wants to work out each together.
+  - 2 more FREE types, unlocked by playing. TYPE 1 (user, 2026-12-24): 'a different kind of armor but the same level. not feeling too glorious
+    not feeling to gimmicky' = another ordinary outfit, own colour and face kept, no gold / capes / jokes. (They were offered veteran, boss
+    trophy, champion, rookie: none picked.) First 3 on the review page: Footman (Knight), Cutpurse (Rogue), Wanderer (Mage). How to
+    unlock them: OPEN. TYPE 2: OPEN.
   Suggested, not agreed yet: launch with a smaller first batch and add the rest in updates.
 - The shop still sells LOOKS only, never power.
 

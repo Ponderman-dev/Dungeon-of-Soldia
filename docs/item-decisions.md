@@ -715,3 +715,6 @@ charms, heroes and items still make it much stronger. Numbers are first guesses,
   swap warns too.
 - GRUKK health 1100 -> 1250. HEROES +8% MAX HEALTH (combat.json `heroHealth`, before items; 2026-12-24, user: 'instead of hitting less'). The
   day-before cut to enemy attack (-7%) is taken back: enemies hit as before.
+- BLADE TEST (2026-12-24, smart runs capped at floor 80, holder has the item from floor 1, 5 heroes x 40 runs; noise about +-1.5 overall, +-3 per hero):
+  average floor: no item 55.7, Blade 59.8, Blade with the old stun 61.4 (inside the noise), Gambler's Dice 63.0, Bloodlust Mask 64.4.
+  Blade per hero: Rogue +1.0, Archer +6.6, Knight +4.4, Mage +3.4, Necromancer +5.0. Works, but the weakest of the three; no number changed yet.

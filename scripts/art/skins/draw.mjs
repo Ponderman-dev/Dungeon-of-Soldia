@@ -4,7 +4,7 @@
 // Skins with `picked: true` (the user said yes) are what the game shows: this script writes their parts into the look with
 // the same id in src/data/shop.json (name / price are edited there). Not picked = only on the review page.
 // SEEKER GENESIS skins (user: 'entirely new skin that based on the genesis token looks', NOT added details): the token = a ball
-// of dark polished metal in thick twisting bands, bright edges, black gaps. `orb()` draws that ball at any size.
+// of dark polished metal in thick twisting bands, bright edges, black gaps. `SWIRL` = our sign for it.
 // Usage: node scripts/art/skins/draw.mjs
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +20,7 @@ const LETTERS = {
   B: '24306e', b: '3b5fc4', m: '6f9bea', // blue
   T: '346878', v: '5fa3b0', i: 'bfe7e6', // teal glow
   e: 'efe6cf', w: 'b8ac90', s: 'f2c9a0', // bone, skin
-  1: '0c1a24', 2: '1d3d4c', 3: '34667a', 4: '5b9bae', 5: 'a5dbe4', 6: 'effdfb', 7: '6ff0d0', // GENESIS metal: black gap .. glint, mint light
+  1: '1f4659', 2: '2a6077', 3: '3f8a9e', 4: '67b7c4', 5: 'b2ebe8', 6: 'f2fdfb', 7: '6ff0d0', // GENESIS metal: outline (coloured, never near-black: user) .. glint, mint
 };
 const heroes = JSON.parse(fs.readFileSync(root + 'src/data/heroes.json', 'utf8'));
 // Where each part of a hero turns, in character pixels (feet = 0, 0).
@@ -38,21 +38,9 @@ function part(base, left, bottom, rows, out = 0) {
 }
 const rep = (row, n) => Array(n).fill(row);
 
-// The token: a ball `d` pixels wide, three metal bands twisting into the middle, lit from the top left. `rim` = a two-letter metal rim (a shield).
-function orb(d, rim = '') {
-  const c = (d - 1) / 2, R = d / 2;
-  return Array.from({ length: d }, (_, y) => Array.from({ length: d }, (_, x) => {
-    const u = (x - c) / R, v = (y - c) / R, q = Math.hypot(u, v);
-    if (q > 0.98) return '.';
-    if (rim && q > 0.8) return u + v < 0.2 ? rim[0] : rim[1];
-    if (q > 0.86) return u + v < -0.75 ? '3' : '1'; // the edge, a soft light on the top left
-    const t = (((Math.atan2(v, u) / (2 * Math.PI)) * 3 + q * 1.25) % 1 + 1) % 1, lit = -(u + v) / 2;
-    let tone = t < 0.2 ? 1 : t < 0.38 ? 5 : t < 0.62 ? 4 : t < 0.84 ? 3 : 2;
-    if (tone > 1 && lit < -0.25) tone -= 1;
-    if (tone === 5 && lit > 0.2) tone = 6;
-    return String(tone);
-  }).join(''));
-}
+// The token as a sign: one clear swirl of bright metal (a shaded ball turned into noise this small), and as a ball on a staff.
+const SWIRL = ['.55555.', '5.....5', '5.555.5', '5.5.5.5', '5.5...5', '..5...5', '...555.'];
+const BALL = () => lay(['..11111..', '.1222221.', ...rep('122222221', 5), '.1222221.', '..11111..'], SWIRL, 1, 1);
 // Lays `top` over `rows` with its corner at (x, y); '.' = see-through. `pad` = empty [left, right, above, below] added first.
 function lay(rows, top, x, y, pad = [0, 0, 0, 0]) {
   const w = rows[0].length + pad[0] + pad[1], empty = '.'.repeat(w);
@@ -62,26 +50,26 @@ function lay(rows, top, x, y, pad = [0, 0, 0, 0]) {
 }
 
 const SKINS = [
-  // SEEKER GENESIS SET. User rules, learned over three refused rounds: more than a few added details, but it must stay THE HERO in this
+  // SEEKER GENESIS SET. User rules, learned over four rounds: more than a few added details, but it must stay THE HERO in this
   // game: refused = robots with a light sword ('did u forget what game are we in?') and whole new people ('i wouldnt even call it
-  // a skin, it's an entirely new character!'). So: the hero's own shape, face, weapon and one of their own colours stay; the
-  // gear is re-forged in the token's twisted metal.
-  { id: 'genesis_k', name: 'Genesis Knight', hero: 'knight', idea: 'Still your Knight: the same round helmet with its eye slits, red tabard, sword and red shield. The armour is re-forged from twisted Genesis metal, the plume is a metal curl, and the shield carries the token.', parts: {
-    body: [-6, 0, ['.1111111111.', '155433223321', '144rrrrrr221', '.14rrrrrr21.', '..1rrrrrr1..', '..GGGgGGGG..', '..1rrrrrr1..', '..154rr321..', '..143..221..', '.1111..1111.', '..111..111..']],
+  // a skin, it's an entirely new character!'). The hero's own shape, face and weapon stay; the WHOLE outfit is one design in the
+  // token's twisted metal ('do the design wholely instead of like covered on some parts'), outline coloured, not dark.
+  { id: 'genesis_k2', name: 'Genesis Knight', hero: 'knight', idea: 'Your Knight in one full suit of Genesis metal: a helmet wound in wide bands that end in a curl, matching armour, silver trim, and the token\'s swirl on his shield.', parts: {
+    body: [-6, 0, ['.1111111111.', '155414431321', '1443d44da221', '144344433221', '.1134433211.', '..14433221..', '..ddddddaa..', '..14143121..', '..14133121..', '..143..231..', '.1443..2331.', '.1111..1111.']],
     head: [-7, -10, [
-      '.........111..', '.......115651.', '......1554111.', '...11114431...', '..15544331331.', '.1554331133221', '15433115433221', '15555554444321', '15##5##4##4321', '15##5##4##4321', '15555444443321', '14414143413221', '.144433311221.', '..1333222221..', '...11111111...']],
-    weapon: [2, -5.5, ['...1...', '..1d1..', ...rep('.1daa1.', 7), '3451543', '.15731.', '..1x1..', '...W...'], 1],
-    shield: [-10, -1, lay(['.gggggggG.', 'gzzzzzzzrG', ...rep('gzzzzzzrrG', 6), '.GzzzzrrG.', '..GzzrrG..', '...GGGG...'], orb(7), 1, 1)] } },
-  { id: 'genesis_r', name: 'Genesis Rogue', hero: 'rogue', idea: 'Still your Rogue: the same pointed hood, eyes and purple mask, with his dagger. The hood is wound from bands of Genesis metal that end in a curl, with a metal collar and shoulder guards.', parts: {
-    body: [-5, 0, ['..111111..', '.15433221.', '1541pp3221', 's141pp311s', '.131pp321.', '.11xgGW11.', '.11544311.', '.1PP11PP1.', '.1PP##PP1.', '.########.', '..##..##..']],
+      '.........111..', '.......115551.', '......1554111.', '...11115431...', '..15555413331.', '.1555541443321', '15555414444321', '14444144444321', 'ddddddddddaaa1', '14##4##4##3321', '14##4##4##3321', '14444444433321', '14141414133221', '.144444433221.', '..1333333221..', '...11111111...']],
+    weapon: [2, -5.5, ['...S...', '..SdS..', ...rep('.SdaaS.', 7), '4555443', '.S4d3S.', '..131..', '...5...'], 2],
+    shield: [-11, -1, lay(['.ddddddddd.', ...rep('d222222222a', 8), '.a2222222a.', '..a22222a..', '...aaaaa...'], SWIRL, 2, 2)] } },
+  { id: 'genesis_r2', name: 'Genesis Rogue', hero: 'rogue', idea: 'Your Rogue in one full outfit: the hood is wound in wide metal bands that end in a curl, with a matching mask and tunic, silver collar and belt, and a bright sash that swirls around him.', parts: {
+    body: [-5, 0, ['..111111..', '.12222221.', '1222225521', 's12225521s', '.12255221.', '.dddd5aaa.', '.12552221.', '.15522221.', '.122..221.', '.133..331.', '.111..111.']],
     head: [-7, -9, [
-      '........111...', '......115651..', '.....1554131..', '....15443111..', '...1554331321.', '..155433113321', '.1543311554321', '15431111111321', '141ss#sss#c131', '141ss#sss#c131', '141PpppppPP131', '.13PPPPPPPP31.', '..1554332211..', '...11111111...']],
-    weapon: [1, -6, ['...1..', '..1d1.', ...rep('..1da1', 5), '.35543', 's57xs.', '.sx1..'], 1] } },
-  { id: 'genesis_m', name: 'Genesis Mage', hero: 'mage', idea: 'Still your Mage: the same bent hat, orange eyes, grey beard and orange belt. The hat and robe are wound in Genesis metal bands, and the crystal on his staff is now the token.', parts: {
-    body: [-6, 0, ['...111111...', '..15443321..', '.1543113321.', 's1415543211s', '.11uuuuuu11.', '.1554332221.', '.1431154321.', '115431154321', 'Guuuuuuuuugg', '.GGGGGGGGGG.']],
+      '........111...', '......115551..', '.....1554131..', '....15541431..', '...1554144321.', '..155414444321', '.1554144444321', '15541111111321', '141ss#sss#c131', '141ss#sss#c131', '14122222221131', '.112222222211.', '..dddddddaaa..', '...11111111...']],
+    weapon: [1, -6, ['...S..', '..SdS.', ...rep('..SdaS', 5), '.45543', 's5dds.', '.s31..'], 1] } },
+  { id: 'genesis_m2', name: 'Genesis Mage', hero: 'mage', idea: 'Your Mage in one full robe: his bent hat is wound in wide metal bands, the robe carries the same bright swirl, all with silver trim, and the token sits on top of a silver staff.', parts: {
+    body: [-6, 0, ['...111111...', '..12222221..', '.1222225221.', 's1222255221s', '.1dddd5aaa1.', '.1222552221.', '.1225522221.', '122552222221', 'dddddddaaaaa', '.1111111111.']],
     head: [-7, -6, [
-      '.........111..', '.......115651.', '......1554131.', '.....15443111.', '....155433131.', '...1543311321.', '..154331154321', '.1543115543321', '11111111111111', '.11#uu##uu#11.', '.11ddddddda11.', '..1ddddddaa1..', '...dddddaaq...', '...dddddaaq...', '....ddddaa....', '.....ddaa.....', '......qq......']],
-    weapon: [2, 1, [...orb(8), '.WxccxW.', '...xW...', '..sxWs..', ...rep('...xW...', 5)], 2] } },
+      '.........111..', '.......115551.', '......1554131.', '.....15541431.', '....155414431.', '...1554144321.', '..155414444321', '.1554144444321', '.dddddddddaaa.', '15555555444331', '.1##uu##uu##1.', '.11ddddddda11.', '..1ddddddaa1..', '...dddddaaq...', '...dddddaaq...', '....ddddaa....', '.....ddaa.....', '......qq......']],
+    weapon: [2, 1, [...BALL(), '...1da1..', '....da...', '...sdas..', ...rep('....da...', 5)], 3] } },
   // Its head = a knight's helmet (the user: 'more knight helmet, like davion the dragon knight'; dragon faces were refused).
   { id: 'dragon_knight', name: 'Dragon Knight', hero: 'knight', picked: true, idea: 'Polished steel helmet with long gold horns and a red crest, folded dragon wings, a flame sword and a dragon-eye shield.', parts: {
     head: [-10, -9, [

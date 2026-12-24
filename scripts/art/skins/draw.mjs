@@ -76,14 +76,15 @@ const SKINS = [
   // FREE SET 1 (unlocked by playing). User: 'a different kind of armor but the same level. not feeling too glorious not feeling to
   // gimmicky' = another ordinary outfit, own colour kept, as clean and strong a shape as the hero's own. Round 1 (bucket helm + mail,
   // headband + brown hair, deep hood) refused: 'no for all of these, but u get the direction right'. Round 2 = two options each.
+  // Heads FACE THE PLAYER like the hero's own (user: 'looks to right facing'): keep eyes / slits where the hero has them.
   { id: 'free_knight_a', name: 'Plate Knight', hero: 'knight', idea: 'OPTION A. Full plate armour: a visored helm that comes to a point, a red plume falling down the back, steel shoulders, a BLUE cloth skirt, a tall blue and white shield and a long sword.', parts: {
     body: [-6, 0, ['.SSSSSSSSSS.', 'SddSddaaSaaS', 'SdaSddaaSaqS', 'SaqSddaaSqqS', '.SSSdaaqSSS.', '..WxxggxxW..', '..BbbBBbBB..', '..BbbBBbBB..', '..SdaSSdaS..', '..SdaSSaqS..', '..SSSSSSSS..']],
-    head: [-11, -10, ['....rrrrrrr.......', '..rrzzzzzzrSS.....', '.rzzzrrrrzzddSS...', '.rzzr.SddddddaaS..', 'rzzr.SdddddddaaqS.', 'rzr..SdddddddaaqS.', 'rzr..Sdd##d##d##aS', '.r...Sdd##d##d##aS', '.....SdddddddddaqS', '.....SddddSdSdSaqS', '......SdaaaaaaqqS.', '.......SaaaqqqSS..', '........SSSSSS....']],
+    head: [-11, -10, ['.....rrrrrr.......', '...rrzzzzzzrSS....', '..rzzzrrrrrddaSS..', '.rzzrSddddddaaaqS.', '.rzrSdddddddaaaaqS', '.rr.SdddddddaaaaqS', '....Sd##d##d##aaqS', '....Sd##d##d##aaqS', '....SdddddddaaaaqS', '....SdSdSdSaSaaqqS', '.....SddddaaaaqqS.', '......SdddaaaqqS..', '.......SddaaqqS...', '........SSSSSS....']],
     weapon: [2, -5.5, ['...S...', '..SdS..', ...rep('.SddaS.', 8), 'qaaaaaq', 'SaaxWS.', '..xW...', '...W...'], 1],
     shield: [-10, -0.5, ['.aaaaaaa.', 'abbbbbbBa', 'abbbbbOBa', 'abbbbOOBa', 'abbbOObBa', 'abbOObbBa', '.aOObbBa.', '.aObbbBa.', '..abbBa..', '...aBa...', '....a....']] } },
   { id: 'free_knight_b', name: 'Shieldbearer', hero: 'knight', idea: 'OPTION B. Light armour: a pointed steel cap with a nose guard, a mail collar over the mouth, a quilted BLUE coat with a leather belt, and a red and gold teardrop shield.', parts: {
     body: [-5, 0, ['.BBBBBBBB.', 'BbbBbbBbBB', 'BbbBbbBbBB', 'BbbBbbBbBB', 'sbbBbbBbBs', '.WxxggxxW.', '.BbbBbBbB.', '.BbbBbBbB.', '..WxWWxW..', '.WWWWWWWW.', '..WW..WW..']],
-    head: [-7, -10, ['......SS......', '.....SddS.....', '....SdddaS....', '...SddddaaS...', '..SdddddaaqS..', '.SddddddaaaqS.', '.SqqqqqqqqqqS.', '.SaqssssdssqS.', '.Sqas#ssds#aS.', '.Saqs#ssds#qS.', '.SqaqaqaqaqaS.', '..SqaqaqaqqS..', '...SSSSSSSS...']],
+    head: [-7, -10, ['......SS......', '.....SddS.....', '....SdddaS....', '...SddddaaS...', '..SdddddaaqS..', '.SddddddaaaqS.', '.SqqqqqqqqqqS.', '.SasssddsssqS.', '.Sqs#sdds#saS.', '.Sas#sdds#sqS.', '.SqaqaqaqaqaS.', '..SqaqaqaqqS..', '...SSSSSSSS...']],
     weapon: [2, -5.5, ['...S...', '..SdS..', ...rep('.SddaS.', 6), 'GggggGG', 'SaaxWS.', '..xW...', '...W...']],
     shield: [-10, -0.5, ['..GGGGG..', '.GggggGG.', 'GgzzzzrgG', 'GgzhhzrgG', 'GgzhhzrgG', 'GgzzzzrgG', 'GgzzzrrgG', '.GgzzrgG.', '..GgrgG..', '...GgG...', '....G....']] } },
   { id: 'free_rogue_a', name: 'Night Blade', hero: 'rogue', idea: 'OPTION A. A tight purple head wrap instead of the pointed hood, a RED scarf flying behind him, a fitted suit with red straps and sash, black arm and leg wraps, and a straight single-edged blade.', parts: {

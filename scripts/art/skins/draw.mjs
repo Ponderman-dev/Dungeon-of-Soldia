@@ -73,20 +73,34 @@ function cape(rows, l, r, len, torn = false) {
 
 const SKINS = [
   // FREE SET 1 (unlocked by playing). User: 'a different kind of armor but the same level. not feeling too glorious not feeling to
-  // gimmicky' = another ordinary outfit the hero could have started with: own colour and face kept, no gold, capes or jokes.
-  { id: 'footman_knight', name: 'Footman', hero: 'knight', idea: 'The Knight in plainer war gear: a flat-topped helm with a twisted red cloth around it, a chainmail coat with a leather belt, a round red shield and a broad falchion.', parts: {
-    body: [-5, 0, ['.SSSSSSSS.', 'SrzzzzrrrS', 'SarrrrrqaS', 'aSqaqaqaSa', 'qSaqaqaqSq', 'WxxxggxxxW', '.qaqaqaqa.', '.aqaqaqaq.', '.SddSSaaS.', '.WWWWWWWW.', '..WW..WW..']],
-    head: [-7, -10, ['..SSSSSSSSSS..', '.SddddddaaaqS.', '.SddddddaaaqS.', '.rzzrzzrzzrrr.', '.rrrrrrrrrrrr.', '.S####da####S.', '.S####da####S.', '.SddddddaaaqS.', '.SdSdSdaSaSqS.', '.SddddddaaaqS.', '.SddddddaaaqS.', '..SddddaaaqS..', '...SSSSSSSS...']],
-    weapon: [2, -5.5, ['..SSS..', '.SddaS.', '.SdddaS', '.SdddaS', '.SdddaS', '..SddaS', '..SddaS', '..SdaS.', 'qqaaaqq', 'SaaxWW.', '.SSxq..', '...W...']],
-    shield: [-10, -0.5, ['...aaaa...', '.aazzrraa.', '.azzzrrra.', 'azzzddrrrq', 'azzdddarrq', 'arrdaaazzq', 'arrraazzzq', '.qrrrzzzq.', '.qqrrzzqq.', '...qqqq...']] } },
-  { id: 'cutpurse_rogue', name: 'Cutpurse', hero: 'rogue', idea: 'The Rogue without the hood: brown hair held by a purple headband knotted at the back, the same mask, a studded leather jerkin with a purple sash, and a leaf-shaped knife.', parts: {
-    body: [-5, 0, ['..WWWWWW..', '.WxxxxxxW.', 'jWcxxcxxWj', 'sWxxxxxxWs', '.WcxxcxxW.', '.jJJJJjjj.', '.WxxJjxxW.', '.SSS##SSS.', '.SSS..SSS.', '.WWW..WWW.', '.WW...WW..']],
-    head: [-9, -10, ['.....W..WW..W...', '...WWxWWxxWWxW..', '..WxxcxxcxxxxWW.', '...WxcxxxWxxxxW.', '.jjjJJJJJJJJjjj.', 'jJJJJJJJJJjjjjj.', '.jjWxxsxxsssCxW.', 'jJjWxs#sss#sCxW.', 'jj.Wxs#sss#sCxW.', '...jJJJJJJjjjjj.', '...jJJJJJjjjjjj.', '....jJJJjjjjjj..', '.....jjjjjjjj...']],
-    weapon: [1, -6, ['...S..', '..SdS.', '.SddaS', '.SddaS', '.SddaS', '..SdaS', '.qaaaq', 'ssWxs.', '.sWW..']] } },
-  { id: 'wanderer_mage', name: 'Wanderer', hero: 'mage', idea: 'The Mage in travelling clothes: a deep hood instead of the hat, a shoulder mantle over the robe, a rope belt, and a crooked wooden staff with his crystal hanging from it. Same eyes, same beard.', parts: {
-    body: [-6, 0, ['...MMMMMM...', '.MMAAMMMM##.', 'MAAMMMMMMM##', 'MAMMMMMMMM##', 'suMuMuMuMuMs', '..MMMMMMM#..', '..cxcxcxcx..', '..MMMMcMM#..', '.MMMMMxMM##.', '.GuuuuuuuuG.']],
-    head: [-7, -6, ['.....MMMM.....', '...MMAAMMMM...', '..MAAMMMMMMM..', '.MAAMMMMMMM##.', '.MAM######MM#.', 'MAM########MM#', 'MAM#uu##uu#MM#', 'MAMdddddddaMM#', 'MMMdddddddaMM#', '.MMddddddaaM#.', '..MMddddaaM#..', '....ddddaaS...', '.....dddaS....', '......daS.....', '.......S......']],
-    weapon: [2, 1, ['...WWWW..', '..WxxcxW.', '..WxWWxW.', '..Wx..PP.', '..Wx.PlpP', '..Wx.POlP', '..Wx.PlpP', '..Wc..PP.', '.sWxs....', '..Wx.....', '..Wc.....', '..Wx.....', '..Wx.....', '..Wc.....', '...W.....']] } },
+  // gimmicky' = another ordinary outfit, own colour kept, as clean and strong a shape as the hero's own. Round 1 (bucket helm + mail,
+  // headband + brown hair, deep hood) refused: 'no for all of these, but u get the direction right'. Round 2 = two options each.
+  { id: 'free_knight_a', name: 'Plate Knight', hero: 'knight', idea: 'OPTION A. Full plate armour: a visored helm that comes to a point, a red plume falling down the back, steel shoulders, a red cloth skirt, a tall kite shield and a long sword.', parts: {
+    body: [-6, 0, ['.SSSSSSSSSS.', 'SddSddaaSaaS', 'SdaSddaaSaqS', 'SaqSddaaSqqS', '.SSSdaaqSSS.', '..WxxggxxW..', '..rzzrrzrr..', '..rzzrrzrr..', '..SdaSSdaS..', '..SdaSSaqS..', '..SSSSSSSS..']],
+    head: [-11, -10, ['....rrrrrrr.......', '..rrzzzzzzrSS.....', '.rzzzrrrrzzddSS...', '.rzzr.SddddddaaS..', 'rzzr.SdddddddaaqS.', 'rzr..SdddddddaaqS.', 'rzr..Sdd##d##d##aS', '.r...Sdd##d##d##aS', '.....SdddddddddaqS', '.....SddddSdSdSaqS', '......SdaaaaaaqqS.', '.......SaaaqqqSS..', '........SSSSSS....']],
+    weapon: [2, -5.5, ['...S...', '..SdS..', ...rep('.SddaS.', 8), 'qaaaaaq', 'SaaxWS.', '..xW...', '...W...'], 1],
+    shield: [-10, -0.5, ['.aaaaaaa.', 'azzzzzzra', 'azzzzzOra', 'azzzzOOra', 'azzzOOzra', 'azzOOzzra', '.aOOzzra.', '.aOzzzra.', '..azzra..', '...ara...', '....a....']] } },
+  { id: 'free_knight_b', name: 'Shieldbearer', hero: 'knight', idea: 'OPTION B. Light armour: a pointed steel cap with a nose guard, a mail collar over the mouth, a quilted red coat with a leather belt, and a red and gold teardrop shield.', parts: {
+    body: [-5, 0, ['.rrrrrrrr.', 'rzzrzzrDDr', 'rzzrzzrDDr', 'rzzrzzrDDr', 'szzrzzrDDs', '.WxxggxxW.', '.rzzrzrDr.', '.rzzrzrDr.', '..WxWWxW..', '.WWWWWWWW.', '..WW..WW..']],
+    head: [-7, -10, ['......SS......', '.....SddS.....', '....SdddaS....', '...SddddaaS...', '..SdddddaaqS..', '.SddddddaaaqS.', '.SqqqqqqqqqqS.', '.SaqssssdssqS.', '.Sqas#ssds#aS.', '.Saqs#ssds#qS.', '.SqaqaqaqaqaS.', '..SqaqaqaqqS..', '...SSSSSSSS...']],
+    weapon: [2, -5.5, ['...S...', '..SdS..', ...rep('.SddaS.', 6), 'GggggGG', 'SaaxWS.', '..xW...', '...W...']],
+    shield: [-10, -0.5, ['..GGGGG..', '.GggggGG.', 'GgzzzzrgG', 'GgzhhzrgG', 'GgzhhzrgG', 'GgzzzzrgG', 'GgzzzrrgG', '.GgzzrgG.', '..GgrgG..', '...GgG...', '....G....']] } },
+  { id: 'free_rogue_a', name: 'Night Blade', hero: 'rogue', idea: 'OPTION A. A tight purple head wrap instead of the pointed hood, a light scarf with a tail flying behind him, a fitted suit with crossed leather straps, black arm and leg wraps, and a straight single-edged blade.', parts: {
+    body: [-5, 0, ['..jjjjjj..', '.jJJJJJjj.', 'jJxJJJJxjj', '#jJxJJxjj#', 'sjJJxxJjjs', '.WxxggxxW.', '.jJJJjjjj.', '.jJJ..jjj.', '.#S#..#S#.', '.S##..S##.', '.##...##..']],
+    head: [-11, -6, ['.......jjjjjjj....', '.....jjJJJJJJjj...', '....jJJJJJJJJJJjj.', '....jJJJJJJJJJJjjj', '....jJJJJJjjjjjjjj', '....jjjjjjjjjjjjjj', '....jJssssssssCCjj', '....jJss#sss#sCCjj', '....jJss#sss#sCCjj', '....jJJJJJJJjjjjjj', '....PPPPPPPPPPPP..', '..PPlllllllllppP..', '.PllpppppppppppP..', 'PllpPPPPPPPPPPP...', 'PlpP..............', 'PpP...............', '.P................']],
+    weapon: [1, -6, ['...SS.', '..SdaS', ...rep('..SdaS', 5), '.####.', 'sssjs.', '..jj..']] } },
+  { id: 'free_rogue_b', name: 'Highwayman', hero: 'rogue', idea: 'OPTION B. A wide-brimmed purple hat with a light band, a purple mask, a long purple coat over a white shirt, tall boots, and a longer thin blade.', parts: {
+    body: [-6, 0, ['..jjjjjjjj..', '.jJJjOOjjjj.', '.jJJjOOjjjj.', 'jJJJjOOjjjjj', 'sJJJjOOjjjjs', '.WxxxggxxxW.', '.jJJj##jjjj.', '.jJJj##jjjj.', 'jJJJ#..#jjjj', '..WWW..WWW..', '..WWW..WWW..']],
+    head: [-9, -10, ['......jjjjjj......', '.....jJJJJJjj.....', '.....jJJJJJJjj....', '....jJJJJJJJjj....', '....llllllllppp...', '.jjjJJJJJJJJJjjjj.', 'jJJJJJJJJJJjjjjjjj', '.jjjjjjjjjjjjjjjj.', '...WsssssssssCW...', '...Wss#sss#ssCW...', '...Wss#sss#ssCW...', '...jJJJJJJjjjjj...', '....jJJJJjjjjj....', '.....jjjjjjjj.....']],
+    weapon: [1, -6, ['...S..', '..SdS.', ...rep('..SdaS', 8), '.qaaaq', 'ssxs..', '..WW..'], 1] } },
+  { id: 'free_mage_a', name: 'Scholar', hero: 'mage', idea: 'OPTION A. A tall straight hat with a wide brim and an orange band, a robe with an orange stole down the front, and a staff that holds the crystal between two wooden arms.', parts: {
+    body: [-6, 0, ['...MMMMMM...', '..MAMuuMM#..', '.MAAMuuMMM#.', '.MAAMuuMMM#.', 'sMMMMuuMMM#s', '..MAMuuMM#..', '..MAMuuMM#..', '.MAAMuuMMM#.', '.MAAMuuMMM#.', '.GGGGGGGGGG.']],
+    head: [-10, -6, ['.........MM.........', '........MAMM........', '........MAMM#.......', '.......MAAMM#.......', '.......MAAMMM#......', '......MAAAMMM#......', '......uuuuuuuu......', '..MMMMAAAMMMMM###...', '.MAAAAAAMMMMMMMM###.', '..################..', '.....##uu##uu##.....', '.....dddddddddd.....', '.....ddddddddaa.....', '......ddddddaa......', '......dddddaa.......', '.......dddda........', '........daS.........']],
+    weapon: [2, 1, ['...PPPP...', '..PllllP..', 'W.PlOOlP.W', 'WxPlOlpPxW', 'WxPllppPxW', 'WxxPPPPxxW', '.WWxxxxWW.', '...WxxW...', '...sxWs...', ...rep('....xW....', 6)], 1] } },
+  { id: 'free_mage_b', name: 'Elder', hero: 'mage', idea: 'OPTION B. No hat: grey hair tied up in a knot, an orange headband, a longer beard, a robe with a high collar and wide shoulders, and a staff topped with a long cut crystal.', parts: {
+    body: [-6, 0, ['MM.MMMMMM.##', 'MAMMMMMMMM##', 'MAAMMMMMMM##', '.MAMMMMMM##.', 'ssMMMMMMM#ss', '..uuuuuuuu..', '..MAMMMMM#..', '..MAMMMMM#..', '.MAAMMMMMM#.', '.uuuuuuuuuG.']],
+    head: [-7, -6, ['.....SSSS.....', '....SaaqqS....', '....SSaaSS....', '..SSaaaaaqSS..', '.SaaaaaaaaqqS.', '.SaaaaaaaaqqS.', '.GuuuuuuuuuGG.', '.Sa########qS.', '.Sa#uu##uu#qS.', '.Saddddddddqq.', '.SqddddddddqS.', '.SqddddddaaqS.', '..SddddddaaS..', '...SdddddaS...', '....SdddaS....', '.....SdaS.....', '......SS......']],
+    weapon: [2, 1, ['....P....', '...PlP...', '..PlOlP..', '..PlllP..', '..PllpP..', '...PpP...', '..WPPPW..', '..WxxxW..', '..sWxWs..', ...rep('...WxW...', 6)], 2] } },
   // SEEKER GENESIS SET. User rules, learned over four rounds: more than a few added details, but it must stay THE HERO in this
   // game: refused = robots with a light sword ('did u forget what game are we in?') and whole new people ('i wouldnt even call it
   // a skin, it's an entirely new character!'). The hero's own shape, face and weapon stay; the WHOLE outfit is one design in the

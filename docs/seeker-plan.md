@@ -24,7 +24,8 @@ packages on 2026-12-24. The rest is our design or still to test.
     Read their brand rules before launch.
   - 2 more FREE types, unlocked by playing. TYPE 1 (user, 2026-12-24): 'a different kind of armor but the same level. not feeling too glorious
     not feeling to gimmicky' = another ordinary outfit, own colour and face kept, no gold / capes / jokes. (They were offered veteran, boss
-    trophy, champion, rookie: none picked.) First 3 on the review page: Footman (Knight), Cutpurse (Rogue), Wanderer (Mage). How to
+    trophy, champion, rookie: none picked.) Round 1 (Footman, Cutpurse, Wanderer) refused, 'but u get the direction right'. Round 2 on
+    the review page, two options each: Knight Plate Knight / Shieldbearer, Rogue Night Blade / Highwayman, Mage Scholar / Elder. How to
     unlock them: OPEN. TYPE 2: OPEN.
   Suggested, not agreed yet: launch with a smaller first batch and add the rest in updates.
 - The shop still sells LOOKS only, never power.

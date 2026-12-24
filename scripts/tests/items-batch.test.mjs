@@ -260,7 +260,7 @@ const lost = (e) => 1e7 - e.hp;
     ok('...no Heart Strike in the first ' + (N - 1) + ' attacks, then the glint says the next one is', hearts(ev) === 0 && s.heartStrikeIn(k) === 0);
     const before = lost(e); s.landAttack(k, e, ev); const dealt = lost(e) - before;
     const want = plain * (1 + ps.percent / 100) * (hm.percent / 100) + (e.maxHp * hp.percent) / 100;
-    ok('...attack ' + N + ' is a Heart Strike: ' + hm.percent + '% + ' + hp.percent + '% of max health, and a stun', hearts(ev) === 1 && Math.abs(dealt - want) / want < 0.01 && e.statuses.some((st) => st.type === 'stun'), `${dealt} vs ${want}`);
+    ok('...attack ' + N + ' is a Heart Strike: ' + hm.percent + '% + ' + hp.percent + '% of max health, no stun', hearts(ev) === 1 && Math.abs(dealt - want) / want < 0.01 && !e.statuses.some((st) => st.type === 'stun'), `${dealt} vs ${want}`);
     ok('...then the count starts again', s.heartStrikeIn(k) === N - 1);
     const hb2 = val('sharpest_blade', 'heartStrikeBreak'), br = e.statuses.find((st) => st.type === 'armorBreak');
     ok('...and it breaks the armor: -' + hb2.percent + '% defense for ' + hb2.spec.durationMs / 1000 + 's', br && br.defensePercent === -hb2.percent && Math.abs(br.remaining - hb2.spec.durationMs) < 1, JSON.stringify(br)); }

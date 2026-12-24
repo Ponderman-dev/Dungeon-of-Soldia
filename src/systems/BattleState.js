@@ -84,7 +84,7 @@ export default class BattleState {
       const hpSteps = Math.floor((floor - 1) / s.hpStepFloors);
       stats.health = Math.round(stats.health * (1 + s.hpPerStep * growth * hpSteps) * (tiered ? tier.hpScale ?? 1 : 1));
       const atkSteps = Math.floor((floor - 1) / s.attackStepFloors);
-      stats.attack = Math.round(stats.attack * (1 + s.attackPerStep * growth * atkSteps) * (tiered ? tier.attackScale ?? 1 : 1) * (this.rules.enemyAttackMultiplier ?? 1) * 10) / 10; // one decimal: a small global cut would vanish in whole numbers on the first floors
+      stats.attack = Math.round(stats.attack * (1 + s.attackPerStep * growth * atkSteps) * (tiered ? tier.attackScale ?? 1 : 1));
       // Deep floors snowball: x(1 + percent) per floor past snowballFromFloor, compounding (floors 80+).
       const deep = s.snowballFromFloor ? Math.max(0, floor - s.snowballFromFloor) : 0;
       if (deep) {
@@ -600,8 +600,7 @@ export default class BattleState {
       // Fixed (session 30, user): it went through crits and damage items, so a boss's "4%" landed as 5-15% per strike.
       const cut = target.def.boss ? unit.specials.heartStrikeBossMaxHp || 0 : unit.specials.heartStrikeMaxHp || 0;
       if (cut > 0 && target.alive) this.strike(unit, target, events, { fixedAmount: (target.maxHp * cut) / 100, damageType: this.steelType(unit, unit.damageType) || unit.damageType, item: true, heartCut: true });
-      if (target.alive) this.applyStatus(target, unit.specials.heartStrikeSpec || { status: 'stun', durationMs: 2500 }, unit, `heart_${unit.uid}`, events);
-      else unit.floor.nextHeart = true; // Killing spree: a Heart Strike that kills makes the next one a Heart Strike too
+      if (!target.alive) unit.floor.nextHeart = true; // Killing spree: a Heart Strike that kills makes the next one a Heart Strike too
     }
     this.sweep(unit, target, hit, events); // Sweeping Strap: every 3rd swing cleaves the enemies in front
     this.fearRing(unit, target, hit, events); // Dread Bell: a ring of fear around the target

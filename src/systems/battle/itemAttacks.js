@@ -133,8 +133,8 @@ export const itemAttacksMethods = {
   },
 
   // Every `heartStrike`th (5) pure attack of the floor is a HEART STRIKE: `heartStrikeMult`% (500, +50 per extra
-  // copy), plus exactly `heartStrikeMaxHp`% (15) of the enemy's max health (`heartStrikeBossMaxHp`% 2 on a boss) and a stun
-  // (2.5s). A Heart Strike that kills makes the next attack one too (`floor.nextHeart`). Returns the multiplier, or 0.
+  // copy), plus exactly `heartStrikeMaxHp`% (15) of the enemy's max health (`heartStrikeBossMaxHp`% 2 on a boss)
+  // A Heart Strike that kills makes the next attack one too (`floor.nextHeart`). Returns the multiplier, or 0.
   heartStrike(unit) {
     const sp = unit.specials, f = unit.floor, mult = (sp.heartStrikeMult || 500) / 100;
     if (f.nextHeart) { f.nextHeart = false; return mult; }

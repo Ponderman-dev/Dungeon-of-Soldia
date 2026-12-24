@@ -2603,7 +2603,7 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "Every attack: +40% damage. Every 5th attack is a Heart Strike: 500% + 15% max health, STUN 2.5s, -50% armor. Kills ready the next.",
+    "description": "Every attack: +40% damage. Every 5th attack is a Heart Strike: 500% + 15% max health, -50% armor. Kills ready the next.",
     "warning": "WARNING: this hero loses all elements. Element attacks and spells hit as plain damage. Fire, ice, electric and dark items on this hero STOP WORKING.",
     "blocks": [
       "fire",
@@ -2615,11 +2615,7 @@
       {
         "special": "heartStrike",
         "unique": true,
-        "percent": 5,
-        "spec": {
-          "status": "stun",
-          "durationMs": 2500
-        }
+        "percent": 5
       },
       {
         "special": "heartStrikeMult",
@@ -2652,9 +2648,6 @@
       }
     ],
     "dropWeight": 90,
-    "provides": [
-      "cc"
-    ],
     "perStack": "+20% damage, +50% and +5% max health on Heart Strikes"
   },
   "euclid_of_elements": {

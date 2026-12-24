@@ -37,6 +37,10 @@
     "penaltyPerExtraPercent": 10,
     "exemptHeroes": ["mage"]
   },
+  "heroHealth": {
+    "_about": "Every hero's max health (after levels, before items) is raised by this percent (user, 2026-12-24: instead of enemies hitting less).",
+    "percent": 8
+  },
   "heroDefense": {
     "_about": "Every hero's defense and resist (after levels, before items) is raised by this percent.",
     "percent": 10
@@ -351,7 +355,6 @@
       "waitMs": 2000
     }
   },
-  "enemyAttackMultiplier": 0.93,
   "enemyAttackSpeedMultiplier": 0.65,
   "morale": {
     "incomplete": {

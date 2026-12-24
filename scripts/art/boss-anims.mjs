@@ -1038,6 +1038,271 @@ function morthul(art) {
   return { parts, anims };
 }
 
+// ---- IGNATIUS, the Forge Heart -----------------------------------------------------------------------------------------
+// A walking furnace: heavy, slow, everything he does is steam and iron. Parts (back to front): legL / legR (their tops
+// are hidden behind his belly, so he can lift a foot or sink over them), body, fire (the furnace window), head (visor),
+// armL / armR (forearm + burning fist on a PISTON hidden under the shoulder: the arm can push out up to 6 pixels),
+// flameL / flameR (the fire on his chimneys), shoulderL / shoulderR (chimney + shoulder plate, a small share of the arm's move).
+// Head pictures: 1 dark, 2 BLAZE, 3 dim. Fists: 1 white-hot, 2 gone out. HEAT: body and legs have pictures 1 seams glow,
+// 2 seams burn bright (the scene sets them from his heat gauge, `heat.glow`), 3 cold iron (dead).
+// FIRE LEVELS: a pose gives the window and the chimneys a level (0 burning, ROAR, LOW, NOFIRE); burn() turns the levels into
+// pictures that flicker all the time.
+function ignatius(art) {
+  const B = art.body, pal = B.art.palette, W = B.w, H = B.h;
+  const ox = B.x - W / 2, oy = B.y - H / 2;
+  const g = grid(B.art.rows.map((r) => r.padEnd(W, '.')));
+  const flip = (gg) => gg.map((r) => [...r].reverse());
+  const isFire = (y, x) => y <= 3 && (x <= 11 || x >= 36);
+  cut(g, isFire); // (the chimney fire is drawn below, taller)
+  const headG = cut(g, (y, x) => y >= 4 && y <= 12 && x >= 15 && x <= 32);
+  const shoulderG = cut(g, (y, x) => (y <= 12 && x <= 14) || (y <= 16 && x <= 10));
+  const armG = cut(g, (y, x) => y >= 17 && y <= 32 && x <= 10);
+  cut(g, (y, x) => (y <= 12 && x >= 33) || (y <= 16 && x >= 37) || (y >= 17 && y <= 32 && x >= 37)); // his right side = the left one mirrored
+  const legG = cut(g, (y, x) => y >= 32 && x <= 23);
+  cut(g, (y, x) => y >= 32);
+  // What was hidden: his neck and the top of his chest, the ends of the belly, the tops of the legs, the furnace's dark.
+  paint(g, 10, 15, '488888888888888884'.slice(0, 18)); paint(g, 11, 12, '444888888888888888888444'); paint(g, 12, 11, '45555588888888888888555554'.slice(0, 26));
+  for (let y = 13; y <= 16; y++) { paint(g, y, 9, '45'); paint(g, y, 37, '54'); }
+  for (let y = 26; y <= 31; y++) paint(legG, y, 14, '4888884');
+  const fireG = cut(g, (y, x) => y >= 19 && y <= 25 && x >= 17 && x <= 30);
+  for (let y = 19; y <= 25; y++) for (let x = 17; x <= 30; x++) g[y][x] = fireG[y][x] === '7' ? '7' : 'a';
+  // the piston: ribbed iron, hidden under the shoulder plate until the fist is pushed out
+  // (its own pictures: a fist that is pulled UP shows no piston, it would stick out behind the shoulder)
+  for (let y = 14; y <= 16; y++) paint(armG, y, 3, '488884');
+  const longG = copy(armG);
+  for (let y = 7; y <= 16; y++) paint(longG, y, 3, y % 2 ? '488884' : '456654');
+  const legRG = flip(legG), shoulderRG = flip(shoulderG);
+  // ---- extra pictures
+  const swap = (gg, map, where = () => true) => gg.map((r, y) => r.map((c, x) => (map[c] && where(y, x) ? map[c] : c)));
+  const seams = (gg) => [swap(gg, { 8: '0' }), swap(gg, { 8: 'b', 7: '1', 3: '2' }), swap(gg, { 6: '5', 7: '8', 3: '8', 1: '8', b: '8', 0: '4' })];
+  const visor = (map) => swap(headG, map, (y, x) => y >= 9 && y <= 12 && x >= 17 && x <= 30);
+  const faces = [visor({ 2: 'a', 9: 'a', 3: 'a' }), visor({ 8: '1', 2: '9', 3: '2' }), visor({ 2: '7', 9: '3', 3: '0' })];
+  const fists = (gg) => [swap(gg, { 3: '9', 1: '2', b: '3', 0: '1' }, (y) => y >= 28), swap(gg, { 3: '8', 1: '8', b: '5', 0: '4' }, (y) => y >= 28)];
+  const armPics = [...fists(armG), longG, fists(longG)[0]], OUT = 3; // + OUT = the same with the piston showing
+  const windows = [
+    ['7aaaaaaaaaaaa7', 'aaaaaa1aaaaaaa', 'aaa1aa31a11aaa', 'a11311231321aa', '11322323222311', '13222992222231', 'b0bb0b0bb0bb0b'],
+    ['7a1aa1a11a1aa7', '11311311311311', '13323233232331', '32222222222223', '22992299229922', '29999999999992', '1b11b1bb1b11b1'],
+    ['71aa1aa1aa1aa7', '13a13113113a31', '33133233231333', '22322222222322', '92229922992229', '99999299299999', 'b11b1b11b1b11b'],
+    ['7aaaaaaaaaaaa7', 'aaaaaaaaaaaaaa', 'aaaaaaaaaaaaaa', 'aaaaaaa0aaaaaa', 'aaa0aa0b0aa0aa', 'a00b00bb1b00b0', '0b00b0b00b0b00'],
+    ['7aaaaaaaaaaaa7', 'aaaaaaaaaaaaaa', 'aaaaaaaaaaaaaa', 'aaaa0aaaaaaaaa', 'aa0a0b0aa00aaa', '0b00b1b00bb00a', 'b00b00b0b00b0b'],
+    ['7aaaaaaaaaaaa7', 'aaaaaaaaaaaaaa', 'aaaaaaaaaaaaaa', 'aaaaaaaaaaaaaa', 'aaaaaaaaaaaaaa', 'aaa8aaaa8aa8aa', '88a888a88a8888'],
+  ].map((rows) => { const w = fireG.map((r) => r.map(() => '.')); rows.forEach((t, k) => paint(w, 19 + k, 17, t)); return w; });
+  // chimney fire, 10 x 14: its foot is on the chimney's mouth (row 13 = the picked picture's row 3)
+  const E = '..........', tall = (rows) => [...Array(14 - rows.length).fill(E), ...rows].map((r) => [...r]);
+  const flames = [
+    tall(['....0.....', '...010....', '..01210...', '..013210..']),
+    tall(['.....0....', '....010...', '...01210..', '..012310..']),
+    tall(['.....0....', '..0.010...', '....0110..', '.0.01210..', '..0112110.', '..0122210.', '.011232110', '.012332210', '.012392210', '.012932210', '.012993210', '.012993210', '..1299321.', '..1239321.']),
+    tall(['...0......', '..010..0..', '..0110....', '..01210.0.', '.0112110..', '.0122210..', '0112321100', '.012233210', '.012293210', '.012239210', '.012399210', '.012399210', '..1239921.', '..1239321.']),
+    tall(['....0.....', '...0b0....']), tall(['...0b0....']),
+    tall(['....66....', '...6556...', '....56....', '..........', '...55.....', '..5665....', '...56.....']),
+    tall(['...66.....', '....56....', '..........', '....66....', '...6556...', '....55....', '..........']),
+  ];
+  const ROAR = 1, LOW = 2, NOFIRE = 3;
+  const WINDOW = [[0, 1], [2, 3], [4, 5], [6, 6]], CHIMNEY = [[0, 1], [2, 3], [4, 5], [6, 7]]; // level -> its two pictures
+  const DARK = 1, BLAZE = 2, DIM = 3, HOT = 1, COLD = 2, IRON = 3;
+  const JL = [5.5, 15], JR = [41.5, 15], REACH = 15, NECK = [23.5, 13];
+  const at = ([x, y]) => [ox + x, oy + y];
+  const parts = {
+    legL: part(legG, pal, ox, oy, at([17, 45]), seams(legG)),
+    legR: part(legRG, pal, ox, oy, at([30, 45]), seams(legRG)),
+    body: part(g, pal, ox, oy, at([23.5, 31]), seams(g)),
+    fire: part(fireG, pal, ox, oy, at([23.5, 31]), windows),
+    head: part(headG, pal, ox, oy, at(NECK), faces),
+    armL: part(armG, pal, ox, oy, at(JL), armPics),
+    armR: part(flip(armG), pal, ox, oy, at(JR), armPics.map(flip)),
+    flameL: part(flames[0], pal, ox + 2, oy - 10, at(JL), flames.slice(1)),
+    flameR: part(flip(flames[0]), pal, ox + 36, oy - 10, at(JR), flames.slice(1).map(flip)),
+    shoulderL: part(shoulderG, pal, ox, oy, at(JL)),
+    shoulderR: part(shoulderRG, pal, ox, oy, at(JR)),
+  };
+  // ---- poses. A FIST goes to (dx, dy) from where it hangs (dx + = IN towards his belly, on both sides; dy + = pushed out
+  // on the piston); the arm is laid from the shoulder to it and the plate follows a little.
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const fist = (dx, dy, pic = 0) => {
+    const v = [dx, REACH + dy], len = Math.hypot(...v), deg = (Math.atan2(-v[0], v[1]) * 180) / Math.PI;
+    return { arm: [deg, dx - (REACH * v[0]) / len, dy + REACH - (REACH * v[1]) / len, len > REACH + 1 && pic !== COLD ? pic + OUT : pic], plate: [clamp(deg * 0.18, -9, 9), clamp(dx * 0.12, -1, 1), clamp(dy * 0.25, -2.5, 1)] };
+  };
+  const mir = ([a, x, y, pic = 0]) => [-a, -x, y, pic];
+  // arms([dx, dy, picture] left, the same right, chimney level)
+  const arms = (l = [0, 0], r = l, level = 0) => {
+    const L = fist(...l), R = fist(...r);
+    return { armL: L.arm, armR: mir(R.arm), shoulderL: L.plate, shoulderR: mir(R.plate), flameL: [...L.plate, level], flameR: [...mir(R.plate).slice(0, 3), level] };
+  };
+  const face = (a = 0, x = 0, y = 0, pic = 0) => ({ head: [a, x, y, pic] });
+  const glow = (level) => ({ fire: [0, 0, 0, level] });
+  const UPPER = ['body', 'fire', 'head', 'armL', 'armR', 'flameL', 'flameR', 'shoulderL', 'shoulderR'];
+  // His weight sinks `n` pixels over his legs (minus = he heaves up); `x` = he shifts it to one side.
+  const sit = (n, p, x = 0) => { const out = { ...p }; for (const k of UPPER) { const e = p[k] || [0, 0, 0, 0]; out[k] = [e[0], e[1] + x, e[2] + n, e[3] || 0]; } return out; };
+  const foot = (l, r = 0) => ({ legL: [0, 0, -l], legR: [0, 0, -r] });
+
+  const cocked = sit(2, { ...face(0, 0, 2, BLAZE), ...glow(ROAR), ...arms([1, -1], [-7, -13, HOT]) }); // Slag Hammer: the right fist hauled back, white-hot
+  const loaded = sit(4, { ...face(0, 0, 2.5, BLAZE), ...glow(ROAR), ...arms([0, -7, HOT], [-1.5, 0]) }, -1); // ...2: the left piston pulled in
+  const burst = sit(-2, { ...face(0, 0, -2.5, BLAZE), ...glow(ROAR), ...arms([-9, -4, HOT], [-9, -4, HOT], ROAR) }); // ERUPTION: flung open
+  const geyser = sit(4, { ...face(0, 0, 3, BLAZE), ...glow(ROAR), ...arms([-3, 2.5, HOT], [-3, 2.5, HOT], ROAR) }); // ...2: braced on both fists, the chimneys blow
+  const spent = sit(3, { ...face(3, 0, 2, DIM), ...glow(LOW), ...arms([0, 0.5], [0, 0.5], NOFIRE) }); // ...after it: smoke
+  const dead = { legL: [0, 0, 0, IRON], legR: [0, 0, 0, IRON] };
+  // death: the pieces on the floor. bodyAt: body + window sunk n and turned a; drop(): an arm / a plate by its offset.
+  const wreck = (n, headPose, l, r) => ({ ...dead, body: [0, 0, n, IRON], fire: [0, 0, n, NOFIRE], head: headPose, ...l, ...r });
+  const anims = {
+    // One long loop: the bellows heave (he swells and sinks, the fire flickers all the time), a slow look to each side,
+    // the right fist lifted and clenched white-hot while he looks at it, and a blow-off: he shudders and vents his chimneys.
+    idle: { length: 11000, keys: [
+      [0, 'ease', REST],
+      [900, 'ease', sit(-1, { ...face(0, 0, -0.4), ...arms([-0.8, -0.6]) })],
+      [1800, 'ease', sit(1, { ...face(0, 0, 0.5), ...arms([0.3, 0]) })],
+      [2700, 'ease', sit(-1, { ...face(-2, -1.5, -0.4), ...arms([-0.8, -0.6]) })],
+      [3600, 'ease', sit(1, { ...face(-2, -1.8, 0.4, BLAZE), ...arms([0.3, 0]) })],
+      [4300, 'ease', sit(-1, { ...face(2, 1.5, -0.4), ...arms([-0.8, -0.6]) })],
+      [5000, 'ease', REST],
+      [5700, 'ease', sit(0.5, { ...face(3, 1, 0.8), ...arms([0, 0], [4, -5]) })],
+      [6100, 'ease', sit(0.5, { ...face(4, 1.2, 1, BLAZE), ...glow(ROAR), ...arms([0, 0], [4.5, -5.5, HOT]) })],
+      [6900, 'ease', sit(0, { ...face(4, 1.2, 1, BLAZE), ...glow(ROAR), ...arms([0, 0], [4, -5, HOT]) })],
+      [7500, 'ease', REST],
+      [8200, 'ease', sit(2.5, { ...face(0, 0, 1.5), ...arms([1.5, 0]) })],
+      ...tremble(8400, 9000, sit(2.5, { ...face(0, 0, 1.5, DIM), ...glow(LOW), ...arms([1.5, 0], [1.5, 0], LOW) }), 'head', 2, 6),
+      [9100, 'ease', sit(-2, { ...face(0, 0, -1.5, BLAZE), ...glow(ROAR), ...arms([-3, -1.5], [-3, -1.5], ROAR) })],
+      [9700, 'ease', sit(-1, { ...face(0, 0, -0.8, BLAZE), ...glow(ROAR), ...arms([-2, -1], [-2, -1], ROAR) })],
+      [10200, 'ease', sit(1, { ...face(0, 0, 0.5), ...arms([0, 0], [0, 0], NOFIRE) })],
+      [11000, 'ease', REST],
+    ] },
+    // A stomping march: one foot is hauled up, his whole weight rolls onto the other and it crashes down.
+    walk: { length: 960, keys: [
+      [0, 'ease', sit(1.5, { ...foot(0, 0), ...face(0, 0, 0.6), ...arms([0, 0.5]) })],
+      [240, 'linear', sit(-1, { ...foot(5, 0), ...face(2, 0, -0.4), ...arms([-1.5, 0], [1.5, -3]) }, 1.5)],
+      [330, 'ease', sit(2, { ...foot(0, 0), ...face(0, 0, 1), ...arms([0, 0.8]) })],
+      [480, 'ease', sit(1.5, { ...foot(0, 0), ...face(0, 0, 0.6), ...arms([0, 0.5]) })],
+      [720, 'linear', sit(-1, { ...foot(0, 5), ...face(-2, 0, -0.4), ...arms([1.5, -3], [-1.5, 0]) }, -1.5)],
+      [810, 'ease', sit(2, { ...foot(0, 0), ...face(0, 0, 1), ...arms([0, 0.8]) })],
+      [960, 'ease', sit(1.5, { ...foot(0, 0), ...face(0, 0, 0.6), ...arms([0, 0.5]) })],
+    ] },
+    // The right fist is hauled back and pounded down in front of him (the hit).
+    attack: { length: 720, hitAt: 240, keys: [
+      [0, 'ease', REST],
+      [130, 'linear', sit(-1, { ...face(0, 0, -1, BLAZE), ...arms([0.5, 0], [-4, -9]) }, 1)],
+      [240, 'ease', sit(3, { ...face(0, 0, 1.5, BLAZE), ...glow(ROAR), ...arms([-1, -1], [3.5, 3.5, HOT]) })],
+      [370, 'ease', sit(3, { ...face(0, 0, 1.2), ...glow(ROAR), ...arms([-1, -1], [3.5, 3]) })],
+      [720, 'ease', REST],
+    ] },
+    // ...every other hit: the left piston is pulled in and SHOT out.
+    attack_2: { length: 720, hitAt: 240, keys: [
+      [0, 'ease', REST],
+      [150, 'linear', sit(1, { ...face(0, 0, 0.8, BLAZE), ...arms([-1, -6, HOT], [-1, 0]) }, -1)],
+      [240, 'ease', sit(0, { ...face(0, 0, -0.5, BLAZE), ...glow(ROAR), ...arms([1.5, 6, HOT], [-2, -2]) }, 1)],
+      [330, 'ease', sit(0.5, { ...face(0, 0, 0), ...glow(ROAR), ...arms([1.5, 5.5, HOT], [-2, -2]) }, 1)],
+      [480, 'ease', sit(0.5, { ...face(0, 0, 0.3), ...arms([0.5, 2], [-0.5, -0.5]) })],
+      [720, 'ease', REST],
+    ] },
+    hurt: { length: 280, keys: [
+      [0, 'ease', REST],
+      [60, 'ease', { ...face(-5, 0, -1, DIM), ...arms([-1.5, -1]) }],
+      [170, 'ease', { ...face(2, 0, 0.4, DIM), ...arms([0.3, 0]) }],
+      [280, 'ease', REST],
+    ] },
+    // Stunned: the fire has sunk to embers, the chimneys smoke; he sags on his legs, the visor lolls, the fists swing.
+    stunned: { length: 1500, keys: [
+      [0, 'ease', sit(4, { ...face(-7, -0.5, 2, DARK), ...glow(LOW), ...arms([1.5, 0.5, COLD], [-1.5, 0.5, COLD], NOFIRE) })],
+      [750, 'ease', sit(4, { ...face(7, 0.5, 2, DARK), ...glow(LOW), ...arms([-1.5, 0.5, COLD], [1.5, 0.5, COLD], NOFIRE) })],
+      [1500, 'ease', sit(4, { ...face(-7, -0.5, 2, DARK), ...glow(LOW), ...arms([1.5, 0.5, COLD], [-1.5, 0.5, COLD], NOFIRE) })],
+    ] },
+    // DEATH: rocked by the blow; the furnace runs wild, he shakes, everything blazing; then it goes OUT, the iron turns cold
+    // and he comes apart: the fists drop off their pistons, the hull crashes down over his legs, the visor falls and rolls.
+    death: { length: 2800, keys: [
+      [0, 'ease', REST],
+      [120, 'ease', { ...face(-7, 0, -1.5, DIM), ...arms([-3, -2]) }],
+      [400, 'ease', sit(3, { ...face(5, 0, 1.5, DARK), ...glow(LOW), ...arms([1, 0], [1, 0], NOFIRE) })],
+      ...tremble(600, 1300, sit(-2, { ...face(0, 0, -2, BLAZE), ...glow(ROAR), ...arms([-6, -3, HOT], [-6, -3, HOT], ROAR) }), 'body', 1.5, 10),
+      [1420, 'ease', sit(1, { ...dead, ...face(0, 0, 0.5, DARK), body: [0, 0, 0, IRON], ...glow(NOFIRE), ...arms([0, 0, COLD], [0, 0, COLD], NOFIRE) })],
+      [1700, 'linear', sit(1, { ...dead, ...face(4, 0, 1, DARK), body: [0, 0, 0, IRON], ...glow(NOFIRE), ...arms([0, 0, COLD], [0, 0, COLD], NOFIRE) })],
+      [1850, 'linear', wreck(4, [-6, 0, 7, DARK], { armL: [12, -2, 12, COLD], shoulderL: [-4, 0, 5], flameL: [-4, 0, 5, NOFIRE] }, { armR: [-12, 2, 12, COLD], shoulderR: [4, 0, 5], flameR: [4, 0, 5, NOFIRE] })],
+      [1980, 'ease', wreck(13, [-16, -1, 19, DARK], { armL: [50, -4, 20, COLD], shoulderL: [-8, -1, 15], flameL: [-8, -1, 15, NOFIRE] }, { armR: [-50, 4, 20, COLD], shoulderR: [8, 1, 15], flameR: [8, 1, 15, NOFIRE] })],
+      [2080, 'ease', wreck(11.5, [-30, -3, 31, DARK], { armL: [72, -3, 23.5, COLD], shoulderL: [-14, -2, 17], flameL: [-14, -2, 17, NOFIRE] }, { armR: [-72, 3, 23.5, COLD], shoulderR: [14, 2, 17], flameR: [14, 2, 17, NOFIRE] })],
+      [2200, 'ease', wreck(13, [-34, -5, 28, DARK], { armL: [78, -3, 24.5, COLD], shoulderL: [-12, -2, 18], flameL: [-12, -2, 18, NOFIRE] }, { armR: [-78, 3, 24.5, COLD], shoulderR: [12, 2, 18], flameR: [12, 2, 18, NOFIRE] })],
+      [2320, 'ease', wreck(13, [-26, -7, 31, DARK], { armL: [78, -3, 24.5, COLD], shoulderL: [-12, -2, 18], flameL: [-12, -2, 18, NOFIRE] }, { armR: [-78, 3, 24.5, COLD], shoulderR: [12, 2, 18], flameR: [12, 2, 18, NOFIRE] })],
+      [2440, 'ease', wreck(13, [-22, -8, 31, DARK], { armL: [78, -3, 24.5, COLD], shoulderL: [-12, -2, 18], flameL: [-12, -2, 18, NOFIRE] }, { armR: [-78, 3, 24.5, COLD], shoulderR: [12, 2, 18], flameR: [12, 2, 18, NOFIRE] })],
+      [2800, 'ease', wreck(13, [-22, -8, 31, DARK], { armL: [78, -3, 24.5, COLD], shoulderL: [-12, -2, 18], flameL: [-12, -2, 18, NOFIRE] }, { armR: [-78, 3, 24.5, COLD], shoulderR: [12, 2, 18], flameR: [12, 2, 18, NOFIRE] })],
+    ] },
+    // SLAG HAMMER (0.6 s warning): he hunches, the right fist hauled back beside his shoulder, white-hot and shaking...
+    windup_slag_hammer: { length: 600, keys: [[0, 'ease', REST], ...tremble(240, 600, cocked, 'armR', 4, 6)] },
+    // ...and hammers it down: the whole of him drops behind it, and he stays bent over the blow.
+    release_slag_hammer: { length: 1000, keys: [
+      [0, 'linear', cocked],
+      [90, 'ease', sit(5, { ...face(0, 0, 2.5, BLAZE), ...glow(ROAR), ...arms([-3, -2], [4.5, 5, HOT], ROAR) })],
+      [190, 'ease', sit(3.5, { ...face(0, 0, 1.5, BLAZE), ...glow(ROAR), ...arms([-2, -1.5], [4.5, 4, HOT], ROAR) })],
+      [280, 'ease', sit(5, { ...face(0, 0, 2.2, BLAZE), ...glow(ROAR), ...arms([-2, -1], [4.5, 4.5, HOT]) })],
+      [560, 'ease', sit(4, { ...face(0, 0, 1.5), ...arms([-1, 0], [4, 3.5]) })],
+      [1000, 'ease', REST],
+    ] },
+    // SLAG HAMMER, second version: both the left piston and his weight are pulled in low, steam building...
+    windup_slag_hammer_2: { length: 600, keys: [[0, 'ease', REST], ...tremble(260, 600, loaded, 'body', 1, 8)] },
+    // ...and the fist is fired out three times, fast: left, right, left.
+    release_slag_hammer_2: { length: 1050, keys: [
+      [0, 'linear', loaded],
+      [80, 'ease', sit(0, { ...face(0, 0, -0.5, BLAZE), ...glow(ROAR), ...arms([2, 6, HOT], [-1, -6, HOT], ROAR) }, 1.5)],
+      [180, 'linear', sit(1, { ...face(0, 0, 0, BLAZE), ...glow(ROAR), ...arms([1.5, 4, HOT], [-1, -6, HOT]) }, 1)],
+      [260, 'ease', sit(1, { ...face(0, 0, 0, BLAZE), ...glow(ROAR), ...arms([-1, -6, HOT], [2, 6, HOT], ROAR) }, -1.5)],
+      [360, 'linear', sit(2, { ...face(0, 0, 0.5, BLAZE), ...glow(ROAR), ...arms([-1, -6, HOT], [1.5, 4, HOT]) }, -1)],
+      [440, 'ease', sit(3, { ...face(0, 0, 1.5, BLAZE), ...glow(ROAR), ...arms([3, 6, HOT], [-2, -2], ROAR) }, 1.5)],
+      [650, 'ease', sit(2.5, { ...face(0, 0, 1), ...arms([2.5, 4.5], [-1, -1]) }, 1)],
+      [1050, 'ease', REST],
+    ] },
+    // MOLTEN GROUND (no warning): a foot comes up and STAMPS; the ground burns under everyone near him.
+    release_molten_ground: { length: 900, keys: [
+      [0, 'ease', REST],
+      [130, 'linear', sit(-2, { ...foot(8, 0), ...face(3, 0, -1, BLAZE), ...arms([-3, -3], [-2, -1]) }, 2)],
+      [210, 'ease', sit(4, { ...foot(0, 0), ...face(0, 0, 2, BLAZE), ...glow(ROAR), ...arms([-1, 2, HOT], [-1, 2, HOT], ROAR) })],
+      [330, 'ease', sit(2, { ...face(0, 0, 0.8, BLAZE), ...glow(ROAR), ...arms([-1.5, 0.5, HOT], [-1.5, 0.5, HOT], ROAR) })],
+      [430, 'ease', sit(3.5, { ...face(0, 0, 1.6), ...glow(ROAR), ...arms([-1, 1.5], [-1, 1.5]) })],
+      [900, 'ease', REST],
+    ] },
+    // MOLTEN GROUND, second version: he squats and POURS it out: the furnace blazes, both fists held out wide over the floor.
+    release_molten_ground_2: { length: 1150, keys: [
+      [0, 'ease', REST],
+      [140, 'ease', sit(5, { ...face(0, 0, -1.5, BLAZE), ...glow(ROAR), ...arms([-6, 0, HOT]) })],
+      ...tremble(200, 700, sit(5, { ...face(0, 0, -2, BLAZE), ...glow(ROAR), ...arms([-7, -0.5, HOT]) }), 'body', 1, 8),
+      [860, 'ease', sit(2, { ...face(0, 0, 0.5), ...glow(LOW), ...arms([-2, 0], [-2, 0], LOW) })],
+      [1150, 'ease', REST],
+    ] },
+    // ERUPTION (his heat gauge is full; it goes off at once): he bursts open, arms flung wide, columns of fire out of both
+    // chimneys; it shakes him, then he sags, burnt out and smoking.
+    release_eruption: { length: 1900, keys: [
+      [0, 'linear', sit(3, { ...face(0, 0, 2, BLAZE), ...glow(ROAR), ...arms([3, -1, HOT], [3, -1, HOT], ROAR) })],
+      [90, 'ease', burst],
+      ...tremble(140, 900, burst, 'head', 3, 10),
+      [1100, 'ease', spent],
+      [1500, 'ease', sit(2, { ...face(-2, 0, 1.5, DIM), ...glow(LOW), ...arms([0, 0.3], [0, 0.3], NOFIRE) })],
+      [1900, 'ease', REST],
+    ] },
+    // ERUPTION, second version: he drops onto both fists, braced like a cannon, and the chimneys blow in three blasts.
+    release_eruption_2: { length: 1900, keys: [
+      [0, 'linear', sit(-2, { ...face(0, 0, -1, BLAZE), ...glow(ROAR), ...arms([-3, -5, HOT], [-3, -5, HOT], ROAR) })],
+      [90, 'linear', geyser],
+      ...[0, 1, 2].flatMap((i) => [
+        [170 + i * 260, 'ease', sit(5.5, geyser)],
+        [230 + i * 260, 'ease', sit(0.5, { ...face(0, 0, 3, BLAZE), ...glow(ROAR), ...arms([-3, 5, HOT], [-3, 5, HOT], ROAR) })],
+        [360 + i * 260, 'linear', geyser],
+      ]),
+      [1150, 'ease', spent],
+      [1500, 'ease', sit(2, { ...face(2, 0, 1.5, DIM), ...glow(LOW), ...arms([0, 0.3], [0, 0.3], NOFIRE) })],
+      [1900, 'ease', REST],
+    ] },
+  };
+  // The fire never stands still: each clip's window and chimney LEVELS become two pictures that swap about every 110 ms.
+  const burn = (clip, id) => {
+    if (id === 'hurt') return clip; // (added on top of whatever burns at that moment)
+    const n = Math.max(2, Math.round(clip.length / 220)) * 2, step = clip.length / n;
+    for (const [names, pics] of [[['fire'], WINDOW], [['flameL', 'flameR'], CHIMNEY]]) for (const name of names) {
+      const levels = ((clip.tracks[name] = clip.tracks[name] || {}).frame || [{ t: 0, v: 0 }]);
+      const times = [...new Set([...levels.map((k) => k.t), ...Array.from({ length: n + 1 }, (_, i) => Math.round(i * step))])].sort((a, b) => a - b);
+      const keys = times.map((t) => ({ t, v: pics[levels.filter((k) => k.t <= t).pop().v][Math.floor(t / step + 0.01) % 2], ease: 'hold' }));
+      keys[keys.length - 1].v = keys[0].v === pics[levels[levels.length - 1].v][0] ? keys[0].v : keys[keys.length - 1].v; // (loops close)
+      clip.tracks[name].frame = keys.filter((k, i) => !i || i === keys.length - 1 || k.v !== keys[i - 1].v);
+    }
+    return clip;
+  };
+  return { parts, anims, finish: burn, height: 46 };
+}
+
 // ---- POWDER BANDIT (the twins' bomb runner; not a boss, built here because it belongs to their fight) -------------------
 // The redrawn BANDIT (docs/proposals/art-redraw/enemies-shaded-parts.json) with a soot-dark hood instead of the red
 // one, and a lit BOMB in its hand instead of the dagger. The bomb's picture 1 = the fuse spark flickered.
@@ -1079,6 +1344,8 @@ const BOSSES = {
   vesh: ['VESH', vesh, (def) => { def.enragedPictures = { head: 4 }; def.bodyWidth = 26; }],
   // (38 = the width of his old one-piece picture, so his fight does not change)
   morthul: ['MORTHUL', morthul, (def) => { def.bodyWidth = 38; }],
+  // `heat.glow`: the parts whose seams light up with his heat gauge (scene: effects.js)
+  ignatius: ['IGNATIUS', ignatius, (def) => { def.bodyWidth = 46; def.heat.glow = ['body', 'legL', 'legR']; }],
   powder_bandit: ['BANDIT', powderBandit],
 };
 
@@ -1087,12 +1354,12 @@ const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(BOSSES);
 for (const id of ids) {
   const [name, make, after] = BOSSES[id];
-  const { parts, anims } = make(art[name]); // (art[name] is undefined for the Powder Bandit: it reads its own file)
+  const { parts, anims, finish = (c) => c, height } = make(art[name]); // (art[name] is undefined for the Powder Bandit: it reads its own file)
   const def = data[id];
   if (after) after(def); // (the new picture is bigger: no `drawScale` any more)
   def.parts = parts;
-  def.height = Math.round(-Math.min(...Object.values(parts).map((p) => p.y - p.h / 2)));
-  def.anims = Object.fromEntries(Object.entries(anims).map(([clip, c]) => [clip, build(parts, c)]));
+  def.height = height ?? Math.round(-Math.min(...Object.values(parts).map((p) => p.y - p.h / 2)));
+  def.anims = Object.fromEntries(Object.entries(anims).map(([clip, c]) => [clip, finish(build(parts, c), clip)]));
   console.log(id, Object.keys(parts).join(' '), '|', Object.keys(def.anims).join(' '));
 }
 fs.writeFileSync(FILE, JSON.stringify(data, null, 2) + '\n');

@@ -75,6 +75,8 @@ export const effectsMethods = {
       this.nudge(v, look.dx * Math.abs(v.ch.scaleY));
       this.paintFx(g, v, look.draws);
       // Frost Warden's plates as PART PICTURES (`plates.parts`, in break order; picture 1 = that part without its plate).
+      // Ignatius: his seams glow as his heat gauge fills (`heat.glow` = those parts; picture 1 from half full, 2 near bursting).
+      if (u.def.heat && u.def.heat.glow) { const q = u.heat / u.def.heat.max; for (const name of u.def.heat.glow) v.ch.setPicture(name, q >= 0.8 ? 2 : q >= 0.5 ? 1 : 0); }
       if (u.def.plates && u.def.plates.parts) u.def.plates.parts.forEach((name, k) => v.ch.setPicture(name, k < u.plates ? 0 : 1));
       else if (u.def.plates && u.plates > 0 && u.alive) { // (the old way: ice armor plates drawn on top, one per plate left)
         const S = CHAR_SCALE;

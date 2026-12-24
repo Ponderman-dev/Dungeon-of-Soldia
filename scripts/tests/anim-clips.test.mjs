@@ -82,7 +82,7 @@ for (const [id, e] of Object.entries(enemyDefs)) {
     const clipId = fullId.replace(/_2$/, ''); // a second version of a clip (Character.pickClip)
     if (!e.anims[clipId]) bossBad.push(`${id}.${fullId}: a second version without a first`);
     const move = clipId.match(/^(?:windup|release)_(.+)$/);
-    if (move ? !(e.abilities || []).some((a) => a.id === move[1]) : !CLIP_INFO[clipId]) bossBad.push(`${id}.${clipId}: unknown clip`);
+    if (move ? !((e.abilities || []).some((a) => a.id === move[1]) || (e.heat && move[1] === 'eruption')) : !CLIP_INFO[clipId]) bossBad.push(`${id}.${clipId}: unknown clip`);
     for (const [part, tracks] of Object.entries(clip.tracks)) {
       if (!e.parts[part]) bossBad.push(`${id}.${clipId}: no part ${part}`);
       for (const k of tracks.frame || []) if (k.v > ((e.parts[part] || {}).frames || []).length) bossBad.push(`${id}.${clipId}.${part}: no picture ${k.v}`);

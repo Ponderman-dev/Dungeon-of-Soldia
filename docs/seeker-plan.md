@@ -9,6 +9,9 @@ packages on 2026-12-24. The rest is our design or still to test.
 - SEEKER OWNERS (Seeker Genesis Token, 'SGT'): a free exclusive skin, a profile banner + badge, and a once-a-day
   boost for one run (WHAT the boost does: not decided).
 - FIRST RELEASE: free game + the Seeker perk + SOME skins. How many, and which heroes: not decided.
+- SKINS PER HERO (the user's feeling for the start, 2026-12-24): 3 unlocked by playing, 2 sold, 1 for Seeker Genesis owners
+  = 6 per hero, 60 for 10 heroes. AFTER launch: collab skins with other projects.
+  Suggested, not agreed yet: launch with a smaller first batch and add the rest in updates.
 - The shop still sells LOOKS only, never power.
 
 ## How it will work
@@ -74,4 +77,5 @@ packages on 2026-12-24. The rest is our design or still to test.
 - What the daily boost does. Suggested: ONE extra reward reroll or one extra starting item choice, not raw attack / health.
   Boosted runs must be marked before any online leaderboard.
 - Which skins launch, and their prices.
+- For each drawn skin: play-unlock, sold or Seeker? What does a player do to unlock the 3 play skins?
 - Package name, website address.

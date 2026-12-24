@@ -21,13 +21,18 @@ FEATURES
 - A boss every 20 floors, each with its own tricks.
 - Elite enemies, a surprise Monster House, and special rooms: treasure, rest fountains, puzzles and the Skill Dealer.
 - A camp to come back to between runs: hero pages with your records, a glossary that fills in as you play, achievements and banners.
-- Hand-made pixel art and a retro RPG soundtrack.
+- Pixel art heroes, monsters and bosses, with a retro RPG soundtrack.
 
 
 GOOD TO KNOW
 - Made for phones in portrait mode. On a computer it works too: use the fullscreen button.
 - Your progress (best floor, unlocked heroes, records) is saved in your browser. Clearing your browser's site data resets it.
 - This is an early playtest build, so things will change often. Check the devlogs for what's new.
+
+
+MUSIC CREDITS
+- "Title Theme" by xDeviruchi, from the 8-Bit Fantasy & Adventure Music Pack (CC BY-SA 4.0): https://xdeviruchi.itch.io/8-bit-fantasy-adventure-music-pack
+- RPG Battle Themes by Pixel-boy and Sparklin Labs (CC0), rearranged for this game.
 
 
 FEEDBACK

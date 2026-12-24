@@ -29,8 +29,10 @@ packages on 2026-12-24. The rest is our design or still to test.
     'super less change'; Plate Knight's helmet and Shieldbearer's shield 'too same as normal'; Elder 'i dont get the head looks'. So: a free skin needs a
     clearly different helmet / hat, shield AND colours, still ordinary gear, facing the player. KEPT after round 3: Shieldbearer, Elder, Night Blade. Round 4 changes: Plate
     Knight (smaller face; flat = 'too flat', then 'too much shading': two tones + one shadow edge), Scholar (blue robe, no beard; the bare face was unclear, so a tall blue collar with yellow lines; NO pointed
-    wide hat: with a dark face and glowing eyes it was 'too resembling FF' (Black Mage), so a puffy scholar cap with a tassel), Highwayman (no purple). Both options of a hero can be used (2 free skins each). All six: Knight Plate Knight / Shieldbearer, Rogue Night Blade / Highwayman, Mage Scholar / Elder. How to
-    unlock them: OPEN. TYPE 2: OPEN.
+    wide hat: with a dark face and glowing eyes it was 'too resembling FF' (Black Mage), so a puffy scholar cap with a tassel), Highwayman (no purple). Both options of a hero can be used (2 free skins each). All six: Knight Plate Knight / Shieldbearer, Rogue Night Blade / Highwayman, Mage Scholar / Elder.
+    ALL SIX KEPT (user, 2026-12-24: 'Keep, draw the next 7'); `kept: true` in draw.mjs, NOT in the game yet. The other seven heroes, two each, are on the
+    review page WAITING FOR A YES: Berserker Raider / Pit Fighter, Archer Hunter / Watchman, Samurai Ronin / House Guard, Cleric Herbalist / Pilgrim,
+    Necromage Gravedigger / Crypt Monk, Warden Gatekeeper / Dungeon Keeper, Alchemist Apothecary / Brewer. How to unlock them: OPEN. TYPE 2: OPEN.
   Suggested, not agreed yet: launch with a smaller first batch and add the rest in updates.
 - The shop still sells LOOKS only, never power.
 

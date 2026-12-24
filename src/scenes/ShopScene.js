@@ -9,14 +9,14 @@ import camp from '../data/camp.json';
 import heroes from '../data/heroes.json';
 import dungeons from '../data/dungeons.json';
 import { loadProgress, saveProgress } from '../systems/progress.js';
-import { lookDef, dailyDeals, localDay, wornLook, wearLook } from '../systems/looks.js';
+import { lookDef, forSale, dailyDeals, localDay, wornLook, wearLook } from '../systems/looks.js';
 import * as sfx from '../audio/sfx.js';
 
 // The Shop (docs/systems/title-base.md section 5, user's pick A), opened over the camp (the camp waits, paused).
 // Sells LOOKS only, paid in gems. Tabs DEALS (the camp merchant, a daily timer, 3 discounted looks) / LOOKS (every
 // look) / GEMS (packs: Coming soon, payments later). Tap a look = try-on page with BUY. The gem balance + '+' sit top
 // right on every page. Looks are the hand-drawn skins (systems/looks.js). Data: shop.json.
-const L = S.layout;
+const L = S.layout, SOLD = forSale(S.looks);
 const gold = () => Phaser.Display.Color.HexStringToColor(UI.gold).color; // read when drawn
 const GEM = Number(L.gem), GEM_DARK = Number(L.gemDark), RED = Number(L.red), DIM = Number(L.dim);
 const GEM_CSS = '#' + GEM.toString(16).padStart(6, '0');
@@ -159,7 +159,7 @@ export default class ShopScene extends Phaser.Scene {
     place();
     this.clock = this.time.addEvent({ delay: 1000, loop: true, callback: () => { time.setText(dayLeft()); place(); } });
     // Deal rows: the look on a floor tile, name, hero, red -N% tag, price box.
-    dailyDeals(S.looks, S.deals, localDay()).forEach((d, i) => {
+    dailyDeals(SOLD, S.deals, localDay()).forEach((d, i) => {
       const y = R.y + i * (R.h + R.gap), lk = d.look;
       page.add(drawWindow(this.add.graphics(), x, y, W, R.h));
       this.lookTile(page, lk, x + 2, y + 2, R.tileW, R.h - 4, 4);
@@ -179,7 +179,7 @@ export default class ShopScene extends Phaser.Scene {
   // LOOKS: every look in a 3-column grid (look on the floor, name, hero, price).
   drawLooks(page) {
     const x = L.side, G2 = L.grid, cw = (W - G2.gap * (G2.cols - 1)) / G2.cols;
-    S.looks.forEach((lk, i) => {
+    SOLD.forEach((lk, i) => {
       const cx = x + (i % G2.cols) * (cw + G2.gap), cy = G2.y + Math.floor(i / G2.cols) * (G2.h + G2.gap), owned = this.owned(lk.id);
       page.add(drawWindow(this.add.graphics(), cx, cy, cw, G2.h, { line: owned ? gold() : UI.line }));
       this.lookTile(page, lk, cx + 2, cy + 2, cw - 4, G2.tileH, 3);
@@ -212,7 +212,7 @@ export default class ShopScene extends Phaser.Scene {
 
   // One look big on the floor (arrows = the other looks), 'Looks only. No stat change.', BUY + price.
   showTryOn(look, price) {
-    const page = this.newPage(), x = L.side, T = L.tryOn, i = S.looks.indexOf(look), cx = GAME_WIDTH / 2;
+    const page = this.newPage(), x = L.side, T = L.tryOn, i = SOLD.indexOf(look), cx = GAME_WIDTH / 2;
     this.header(page, '< BACK', () => { sfx.play('tap'); this.showTab(lastTab); });
     page.add(drawWindow(this.add.graphics(), x, T.y, W, T.h, { line: gold() }));
     page.add(floorCrop(this, dungeons.A.tileColors[0], 200, x + 2, T.y + 2, W - 4, T.h - 4));
@@ -223,7 +223,7 @@ export default class ShopScene extends Phaser.Scene {
     page.add(new Character(this, cx, T.y + T.h - 66, lookDef(heroDef(look.hero), look)).setScale(T.scale));
     // Arrows: the previous / next look (at its normal price).
     for (const [dir, ax] of [[-1, x + 30], [1, x + W - 30]]) {
-      const next = S.looks[(i + dir + S.looks.length) % S.looks.length];
+      const next = SOLD[(i + dir + SOLD.length) % SOLD.length];
       // A white pixel arrow pointing `dir`: a head of 5 columns (tip outwards) and a shaft.
       const g = this.add.graphics().fillStyle(0xffffff, 1), cy = T.y + T.h / 2, tip = ax + dir * 12;
       for (let k = 0; k < 5; k++) g.fillRect(dir > 0 ? tip - (k + 1) * 3 : tip + k * 3, cy - k * 3 - 1, 3, k * 6 + 2);

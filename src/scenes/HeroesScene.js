@@ -138,6 +138,12 @@ export default class HeroesScene extends Phaser.Scene {
     if (wearLook(this.progress, def.id, l.look ? l.id : null, shop.looks)) saveProgress(this.progress);
   }
 
+  // TEST builds only: a Seeker look is given for free (players get it from the Seeker check, seeker-plan.md step 4).
+  testGet(def, l) {
+    this.progress.looks = [...(this.progress.looks || []), l.id];
+    this.pickLook(def, { ...l, owned: true });
+  }
+
   perkText(def) { return perkText(def); }
 
   // ---- ARMOURY (looks) ---------------------------------------------------------------------------
@@ -146,7 +152,7 @@ export default class HeroesScene extends Phaser.Scene {
   looksOf(def) {
     const mine = this.progress.looks || [], worn = wornLook(def.id, this.progress, shop.looks);
     return [{ id: 'classic', name: D.lookName, look: null, owned: true, worn: !worn },
-      ...shop.looks.filter((l) => l.hero === def.id).map((l) => ({ id: l.id, name: l.name, look: l, owned: mine.includes(l.id), worn: l === worn, price: l.price }))];
+      ...shop.looks.filter((l) => l.hero === def.id).map((l) => ({ id: l.id, name: l.name, look: l, owned: mine.includes(l.id), worn: l === worn, seeker: !!l.seeker, tag: l.seeker ? D.armoury.seeker : `${l.price} ${D.armoury.currency}` }))];
   }
 
   // The hero big on the floor in the look being tried, then a tile per look: tap = try it on. Not owned = its gem
@@ -163,11 +169,11 @@ export default class HeroesScene extends Phaser.Scene {
     page.addAt(drawWindow(this.add.graphics(), cx - nm.width / 2 - 16, A.y + 10, nm.width + 32, 36), page.list.indexOf(nm));
     const tw = (W - A.gap * (A.cols - 1)) / A.cols, ty = A.y + A.stageH + A.gap;
     looks.forEach((l, i) => {
-      const tx = x + (i % A.cols) * (tw + A.gap), tyy = ty + Math.floor(i / A.cols) * (A.tileH + A.gap), on = l === wearing;
+      const tx = x + (i % A.cols) * (tw + A.gap), tyy = ty + Math.floor(i / A.cols) * (A.tileH + A.gap), on = l.id === wearing.id;
       page.add(drawWindow(this.add.graphics(), tx, tyy, tw, A.tileH, { line: on ? gold() : l.owned ? UI.line : DIM }));
       this.hero(page, def, tx + tw / 2, tyy + A.tileH - 44, A.tileScale, false, l.look);
       this.text(page, tx + tw / 2, tyy + A.tileH - 34, l.name.toUpperCase(), 'small', on ? UI.gold : UI.text).setOrigin(0.5, 0);
-      this.text(page, tx + tw / 2, tyy + A.tileH - 18, l.owned ? D.armoury.owned : `${l.price} ${D.armoury.currency}`, 'small', l.owned ? UI.green : UI.dim).setOrigin(0.5, 0);
+      this.text(page, tx + tw / 2, tyy + A.tileH - 18, l.owned ? D.armoury.owned : l.tag, 'small', l.owned ? UI.green : UI.dim).setOrigin(0.5, 0);
       page.add(this.add.zone(tx, tyy, tw, A.tileH).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(() => {
         if (this.modal || on) return;
         sfx.play('tap'); this.pickLook(def, l); this.showArmoury(def);

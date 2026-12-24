@@ -10,6 +10,9 @@
     "owned": "OWNED",
     "worn": "WORN",
     "currency": "GEMS",
+    "seeker": "SEEKER",
+    "seekerTitle": "FREE FOR SEEKER OWNERS",
+    "testGet": "TEST: GET",
     "note": "Tap a look to try it on. Buy looks in the SHOP.",
     "noneYet": "More looks are coming. Looks never change stats.",
     "soon": "More looks coming"

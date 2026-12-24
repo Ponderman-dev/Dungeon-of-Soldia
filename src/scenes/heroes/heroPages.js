@@ -66,18 +66,21 @@ function statCells(s, page, def, x, y, w, cols = 4, rh = 24) {
   return y + Math.ceil(STATS.length / cols) * rh;
 }
 
-// The looks in a row of small tiles (tap = wear an owned one / try on another: HeroesScene.pickLook; the page redraws). Returns the y under it.
+// TEST builds: tap a locked Seeker look a second time = get it (never in the store build).
+const canTest = (l) => l.seeker && !l.owned && import.meta.env.VITE_TESTER !== '1';
+
+// The looks in a row of small tiles, named by their first word: the page already says which hero it is (tap = wear an owned one / try on another: HeroesScene.pickLook; the page redraws). Returns the y under it.
 function lookRow(s, page, def, x, y, w, h, redraw) {
   const looks = s.looksOf(def), cur = s.wearing(def), n = Math.max(3, looks.length), tw = (w - 8 * (n - 1)) / n;
   looks.forEach((l, i) => {
-    const tx = x + i * (tw + 8), on = l === cur;
+    const tx = x + i * (tw + 8), on = l.id === cur.id;
     win(s, page, tx, y, tw, h, { line: on ? gold() : l.owned ? UI.line : DIM, fill: UI.goldTheme.tileFill });
     s.hero(page, def, tx + tw / 2, y + h - 36, 2, false, l.look);
-    s.text(page, tx + tw / 2, y + h - 28, l.name.toUpperCase(), 'small', on ? UI.gold : UI.text).setOrigin(0.5, 0);
-    s.text(page, tx + tw / 2, y + h - 14, l.worn ? D.armoury.worn : l.owned ? D.armoury.owned : `${l.price} ${D.armoury.currency}`, 'small', l.owned ? UI.green : UI.dim).setOrigin(0.5, 0);
+    s.text(page, tx + tw / 2, y + h - 28, l.name.toUpperCase().split(' ')[0], 'small', on ? UI.gold : UI.text).setOrigin(0.5, 0);
+    s.text(page, tx + tw / 2, y + h - 14, l.worn ? D.armoury.worn : l.owned ? D.armoury.owned : canTest(l) && on ? D.armoury.testGet : l.tag, 'small', l.owned ? UI.green : UI.dim).setOrigin(0.5, 0);
     page.add(s.add.zone(tx, y, tw, h).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(() => {
-      if (s.modal || on) return;
-      sfx.play('tap'); s.pickLook(def, l); redraw();
+      if (s.modal || (on && !canTest(l))) return;
+      sfx.play('tap'); if (on) s.testGet(def, l); else s.pickLook(def, l); redraw();
     }));
   });
   if (looks.length < n) {
@@ -170,7 +173,7 @@ export function heroPage(s, def) {
   y = namePlate(s, page, def, CX, y + C.h + 10) + GAP;
   const rh = C.recordH, rt = section(s, page, X, y, W, SEC + 8 + rh * 2 + 6, D.recordsTitle);
   y = recordCells(s, page, def, X + 4, rt, W - 8, rh) + 6 + GAP;
-  const lt = section(s, page, X, y, W, SEC + 8 + C.lookH + 10, D.armouryTitle);
+  const lt = section(s, page, X, y, W, SEC + 8 + C.lookH + 10, s.wearing(def).seeker && !s.wearing(def).owned ? D.armoury.seekerTitle : D.armouryTitle);
   y = lookRow(s, page, def, X + 10, lt, W - 20, C.lookH, redraw) + 10 + GAP;
   s.button(page, X, y, W, C.buttonH, D.detailsButton, () => { sfx.play('tap'); s.showEntry(def, () => s.showHero(def)); }, 'solid');
 }

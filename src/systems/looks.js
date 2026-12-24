@@ -40,6 +40,9 @@ export function wearLook(progress, heroId, lookId, looks) {
 // Hero `def` as the player dressed them: what every screen that shows the player's own hero draws.
 export const dressed = (def, progress, looks) => lookDef(def, wornLook(def.id, progress, looks));
 
+// What the shop sells: every look but the Seeker ones (free for owners of a Seeker phone, never for sale).
+export const forSale = (looks) => looks.filter((l) => !l.seeker);
+
 // Today's deals: `count` different looks picked from the day's number, each with a discount. Returns
 // [{ look, discount, price }]. `day` = days since 1970 (local), so deals change at midnight.
 export function dailyDeals(looks, deals, day) {

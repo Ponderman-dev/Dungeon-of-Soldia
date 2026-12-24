@@ -1,10 +1,12 @@
 // Shop (look only): the drawn skins (systems/looks.js) and daily deals; shop.json.
 import fs from 'fs';
-import { lookDef, dailyDeals, localDay } from '../../src/systems/looks.js';
+import { lookDef, forSale, dailyDeals, localDay } from '../../src/systems/looks.js';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const S = r('shop.json'), heroes = r('heroes.json');
-ok('every look is for a real hero and has a price', S.looks.every((l) => heroes.find((h) => h.id === l.hero) && l.price > 0));
+ok('every look is for a real hero; a sold one has a price, a Seeker one has none', S.looks.every((l) => heroes.find((h) => h.id === l.hero) && (l.seeker ? l.price === undefined : l.price > 0)));
+ok('every hero has exactly one Seeker look', heroes.every((h) => S.looks.filter((l) => l.seeker && l.hero === h.id).length === 1));
+ok('the shop never sells a Seeker look', forSale(S.looks).length > 0 && forSale(S.looks).every((l) => !l.seeker));
 ok('look ids are unique', new Set(S.looks.map((l) => l.id)).size === S.looks.length);
 const look = S.looks[0], knight = heroes.find((h) => h.id === look.hero), dressed = lookDef(knight, look);
 for (const l of S.looks) {
@@ -22,7 +24,7 @@ ok('...and never the hero itself (stats, skills)', dressed.stats === knight.stat
   for (const l of S.looks) { const base = heroes.find((h) => h.id === l.hero), d = lookDef(base, l);
     ok(`${l.id}: same size and height in the fight rules as the plain hero`, size(d) === size(base) && size(base) > 1 && d.height === base.height); } }
 ok('no look = the hero as is', lookDef(knight, null) === knight);
-{ const a = dailyDeals(S.looks, S.deals, 20000), b = dailyDeals(S.looks, S.deals, 20000), c = dailyDeals(S.looks, S.deals, 20001);
+{ const a = dailyDeals(forSale(S.looks), S.deals, 20000), b = dailyDeals(forSale(S.looks), S.deals, 20000), c = dailyDeals(forSale(S.looks), S.deals, 20001);
   ok('deals: the same all day', JSON.stringify(a) === JSON.stringify(b));
   ok('deals: 3 different looks, cheaper than normal', a.length === S.deals.count && new Set(a.map((d) => d.look.id)).size === a.length && a.every((d) => d.price < d.look.price));
   ok('deals: change the next day', JSON.stringify(a.map((d) => d.look.id)) !== JSON.stringify(c.map((d) => d.look.id)) || JSON.stringify(a) !== JSON.stringify(c)); }

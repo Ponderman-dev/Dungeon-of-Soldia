@@ -19,7 +19,8 @@ packages on 2026-12-24. The rest is our design or still to test.
     bright edges), not metal on some parts and old clothes on others. Outline = a darker teal, not near-black. REFUSED by the user: only a few added details; robots with light weapons ('did u forget what game are
     we in?'); whole new people ('i wouldnt even call it a skin, it's an entirely new character!'). User on the set: 'solid but need just bit more' = darker metal + more special: done
     (cape, bigger weapon and own headgear per hero; keep curls open, a closed curl with a bead looked like a one-eyed bird);
-    all 10 are drawn and on the review page, waiting for the user's OK before they go into the game. The token = the `SWIRL` sign in `scripts/art/skins/draw.mjs`.
+    APPROVED ('good to keep') and IN THE GAME, locked: `seeker: true` in shop.json, shown on the hero page
+    (LOOKS, tag SEEKER, tap = try on), never in the shop or the deals. Step 4 (Seeker check) unlocks them by adding the ids to `progress.looks`. The token = the `SWIRL` sign in `scripts/art/skins/draw.mjs`.
     Read their brand rules before launch.
   - 2 more FREE types, unlocked by playing: what they are is OPEN, the user wants to work out each together.
   Suggested, not agreed yet: launch with a smaller first batch and add the rest in updates.
@@ -58,7 +59,7 @@ packages on 2026-12-24. The rest is our design or still to test.
 5. **Shop with SOL / SKR** on the test network: buy, restore, cancelled, no money, no internet, paid but the app closed.
 6. **Skins:** the first 5 for sale are IN THE SHOP (2026-12-24), prices are placeholders (500 gems). Drawn in
    `scripts/art/skins/draw.mjs`, rules in docs/systems/art.md 'Hero skins'. USER RULE: never only a recolour.
-   Next: the Seeker set (10 heroes), then the free types. Show new ones on the review page (CLAUDE.md, db `skins2`).
+   The Seeker set (10 heroes) is in too, locked. Next: the free types. Show new ones on the review page (CLAUDE.md, db `skins2`).
 7. **Store page + legal pages**, HELP text about wallets, a tiny real-money test, then submit.
 
 ## Store checklist (official)

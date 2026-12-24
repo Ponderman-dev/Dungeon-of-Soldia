@@ -2,73 +2,62 @@
 // side() = flying to the LEFT, seen from the side (the game flips it for the right); dive() = flying DOWN the screen, at you.
 // Usage: node scripts/art/boss-draw/vharox-fly.mjs   -> docs/proposals/art-redraw/vharox-upgrade/vharox-fly.json (review page)
 import fs from 'node:fs';
-import { W, H, canvas, tube, typed } from './kit.mjs';
+import { W, H, canvas } from './kit.mjs';
+import { vharox } from './vharox-anims.mjs';
 import { palette, drawWing, drawTail, oldBody } from './vharox-detail.mjs';
 
-const hex = (c) => palette[parseInt(c, 36)], KEY = Object.fromEntries([...'0123456789abcdefghij'].map((c) => [c, hex(c)]));
-const B = [hex('2'), hex('4'), hex('g')], FAR = [hex('4'), hex('g'), hex('j')], LINE = hex('j'), NAVY = hex('a'), BONE = [hex('5'), hex('9'), hex('9')], BL = hex('3');
-// HIS BODY (user, on a long thin first try: 'they look so different compared to what we have, the body shape'): the same chunky
-// barrel, big head, horns and short thick limbs as the front view. A barrel through points [x, y, radius]; the striped belly is
-// the side `t` > 0.2 of it (across), one plate every 3 pixels along it.
-function barrel(cv, pts, stripes) {
-  const cells = tube(pts, B), [a, z] = [pts[0], pts.at(-1)], L = Math.hypot(z[0] - a[0], z[1] - a[1]), d = [(z[0] - a[0]) / L, (z[1] - a[1]) / L];
-  cv.lay(cells, LINE);
-  if (stripes) for (const k of cells.keys()) {
-    const [x, y] = k.split(',').map(Number), along = (x - a[0]) * d[0] + (y - a[1]) * d[1], across = (x - a[0]) * d[1] - (y - a[1]) * d[0];
-    if (cv.g[y][x] !== LINE && across < -2.6 && across > -9.2 && along > -6 && along < L + 6) cv.put(x, y, hex(['c', 'd', 'h'][(((Math.floor(along) % 3) + 3) % 3)]));
-  }
+const hex = (c) => palette[parseInt(c, 36)], B = [hex('2'), hex('4'), hex('g')], LINE = hex('j');
+// HIS BODY IS THE REAL ONE (user, on a long thin try and then a rebuilt chunky one: 'they look so different compared to what we
+// have, the body shape', 'still looks off'): every part below is his own standing part, its pixel rows only slid sideways
+// (`lean`: pixels per row, from row `from`), so chest, belly, limbs and head keep their exact shape. Wings and tails are redrawn.
+const P = vharox().parts;
+const DIM = { [hex('8')]: hex('6'), [hex('6')]: hex('7'), [hex('i')]: hex('8'), [hex('1')]: hex('2'), [hex('2')]: hex('4'), [hex('4')]: hex('g'), [hex('g')]: hex('j'), [hex('5')]: hex('9') };
+function put(cv, part, { pic = 0, dx = 0, dy = 0, lean = 0, from = 0, dim = false, keep = () => true } = {}) {
+  const rows = pic ? part.frames[pic - 1] : part.art.rows, x0 = Math.round(part.x - part.w / 2 + W / 2), y0 = Math.round(part.y - part.h / 2 + H);
+  let out = 0;
+  rows.forEach((r, k) => { if (!keep(k)) return; const y = y0 + out++, s = Math.round((y - from) * lean); [...r].forEach((c, x) => { if (c !== '.') cv.put(x0 + x + dx + s, y + dy, dim ? DIM[hex(c)] || hex(c) : hex(c)); }); });
 }
-const horn = (cv, x, y) => oldBody().forEach((r, ry) => { if (ry >= 2 && ry <= 9) for (let c = 40; c <= 45; c++) if ('359'.includes(r[c])) cv.put(x + c - 40, y + ry - 2, hex(r[c])); });
-const scales = (cv, list) => { for (const [x, y] of list) cv.lay(typed(['g2g', '.g.'], KEY, x, y), null); };
-const claws = (cv, x, y, rows) => cv.lay(typed(rows, KEY, x, y), null);
+// his head with the face slid over: he looks to the left
+function lookLeft(cv, dx, dy) {
+  const g = oldBody().slice(0, 21).map((q, y) => { if (y < 9) return q; const o = [...q], a = q.findIndex((c, x) => x >= 22 && c !== '.'), z = 61 - a; for (let x = a + 1; x < z; x++) o[x] = x + 2 < z ? q[x + 2] : y === 10 ? 'a' : 'g'; return o; });
+  g.forEach((r, y) => r.forEach((c, x) => { if (c !== '.') cv.put(21 + x + dx, 37 + y + dy, hex(c)); }));
+}
 
-export const SIDE_WING = { shoulder: [53, 51], elbow: [57, 39], wrist: [53, 27], tips: [[59, 13], [72, 19], [79, 32], [77, 46]], root: [67, 57], sag: 0.12, spark: false };
+// any scale that touches the air gets the outline colour (a bent part shows edges that were covered before)
+function closed(cv) {
+  const open = [];
+  cv.g.forEach((q, y) => q.forEach((c, x) => { if (B.includes(c) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => !(cv.g[y + b] && cv.g[y + b][x + a]))) open.push([x, y]); }));
+  for (const [x, y] of open) cv.put(x, y, LINE);
+  return cv;
+}
+
+export const SIDE_WING = { shoulder: [57, 59], elbow: [63, 47], wrist: [59, 35], tips: [[66, 21], [78, 28], [85, 41], [82, 54]], root: [66, 66], sag: 0.12, spark: false };
 export function side(wing = SIDE_WING) {
   const cv = canvas();
-  // the far wing, a step darker, just ahead of the near one
-  const back = canvas(); drawWing(back, { ...wing, ...Object.fromEntries(['shoulder', 'elbow', 'wrist', 'root'].map((k) => [k, [wing[k][0] - 9, wing[k][1] - 2]])), tips: wing.tips.map(([x, y]) => [x - 12, y + 1]) }, false);
-  const dim = { [hex('8')]: hex('6'), [hex('6')]: hex('7'), [hex('i')]: hex('8'), [hex('2')]: hex('4'), [hex('4')]: hex('g'), [hex('g')]: hex('j'), [hex('5')]: hex('9') };
-  back.g.forEach((r, y) => r.forEach((c, x) => cv.put(x, y, c && (dim[c] || c))));
-  // far leg and far arm
-  cv.lay(tube([[55, 70, 5.4], [61, 78, 4.4]], FAR), LINE); claws(cv, 63, 77, ['.353.', '45453', '.3553', '45453', '.353.']);
-  cv.lay(tube([[40, 54, 4.6], [33, 58, 4]], FAR), LINE); claws(cv, 28, 59, ['35g5g5gj', '350505j.', '.3.3.3..']);
-  // both tails stream out behind him
-  drawTail(cv, [[64, 61, 4], [73, 60, 3.3], [80, 62, 2.6], [85, 58, 1.7]]);
-  drawTail(cv, [[64, 67, 4.6], [74, 70, 3.9], [83, 68, 3], [89, 71, 1.8]]);
-  barrel(cv, [[45, 51, 10.5], [51, 58, 12], [57, 65, 10.5]], true);
-  scales(cv, [[53, 47], [58, 52], [50, 51], [61, 58], [55, 56], [63, 63], [58, 61]]);
-  // near leg tucked back, near arm held against his side: short and thick, like standing
-  cv.lay(tube([[61, 69, 6.4], [70, 73, 5]], B), LINE); claws(cv, 73, 69, ['.353.', '45453', '.3553', '45453', '.3553', '45453', '.353.']);
-  cv.lay(tube([[55, 53, 4.8], [57, 61, 4.4]], B), LINE); claws(cv, 53, 63, ['35g5g5gj', '350505j.', '3535353.', '.3.3.3..']);
+  const back = canvas(); drawWing(back, { ...wing, ...Object.fromEntries(['shoulder', 'elbow', 'wrist', 'root'].map((k) => [k, [wing[k][0] - 15, wing[k][1] - 1]])), tips: wing.tips.map(([x, y]) => [x - 18, y]) }, false);
+  back.g.forEach((r, y) => r.forEach((c, x) => cv.put(x, y, c && (DIM[c] || c))));
+  drawTail(cv, [[63, 70, 4], [72, 67, 3.3], [80, 68, 2.6], [85, 63, 1.7]]);
+  drawTail(cv, [[63, 74, 4.4], [74, 75, 3.8], [84, 72, 2.9], [90, 74, 1.8]]);
+  put(cv, P.legL, { lean: 1.25, from: 71, dim: true, dx: 1, dy: -1 });
+  put(cv, P.legR, { lean: 1.25, from: 71, dx: -1, dy: -2 });
+  put(cv, P.body, { lean: 0.55, from: 74 });
   drawWing(cv, wing, false);
-  // his head, the same face turned to the left
-  horn(cv, 23, 26); horn(cv, 39, 25);
-  cv.lay(typed([
-    '........jjjjjjjj........', '......jjg22222ggjj......', '....jjg2221122244gjj....', '...jg4422g22g2244444gj..', '..aaaag4411444g4444444gj', '..jg4aaaa444aaaaa44444gj',
-    '.jg4bbbaaaabbbb4444444gj', '.jg444bb44bbb4444444gggj', '.jg44g114444444g444444gj', '.jg4g2222g4444444g444ggj', '.jgg4411444444g44444ggj.', '.jg4aa444aa444444444ggj.',
-    '.jg444444444444444gggj..', '.0cacaccacacac44ggggj...', '.0caaaaaaaaaac4ggjjj....', '..jjjjjjjjjjjjjjj.......',
-  ], KEY, 21, 30), null);
-  return cv;
+  put(cv, P.armL, { dx: -5, lean: 0.5, from: 64 }); put(cv, P.armR, { dx: -7, lean: 0.5, from: 64, dy: 1 }); // (the near arm in front of his side)
+  lookLeft(cv, -11, 2);
+  return closed(cv);
 }
 
-export const DIVE_WING = { shoulder: [42, 47], elbow: [32, 40], wrist: [21, 45], tips: [[13, 33], [16, 21], [27, 16], [38, 24]], root: [46, 38], sag: 0.1, spark: false };
-export function dive(wing = DIVE_WING) {
+// flying DOWN the screen, at you: head pushed forward, arms reaching, legs short below him, wings and tails swept up behind
+export function dive() {
   const cv = canvas();
-  // behind him: the tails and the feet
-  drawTail(cv, [[55, 34, 4], [59, 26, 3.4], [66, 21, 2.6], [67, 14, 1.7]]);
-  drawTail(cv, [[51, 34, 4.4], [51, 25, 3.8], [47, 17, 2.8], [50, 9, 1.8]]);
-  for (const s of [0, 1]) { const m = (x) => (s ? W - 1 - x : x); cv.lay(tube([[m(44), 38, 6], [m(40), 32, 5]], FAR), LINE); claws(cv, m(40) - 4, 25, ['.3.3.3.3.', '353535353', '354545453']); }
-  drawWing(cv, wing);
-  // his broad back, as wide as his chest: a ridge down the middle, scales on both sides
-  barrel(cv, [[52, 40, 10.5], [52, 48, 13.5], [52, 54, 12]], false);
-  for (const [y, big] of [[33, 0], [37, 1], [42, 1], [47, 1]]) cv.lay(typed(big ? ['.55.', '5599', '5..9'] : ['55', '59'], KEY, big ? 50 : 51, y), null);
-  scales(cv, [[44, 42], [46, 37], [42, 47], [46, 47], [57, 42], [55, 37], [59, 47], [55, 47]]);
-  // both arms reach down in front of him, the same thick arms and hands
-  for (const s of [0, 1]) { const m = (x) => (s ? W - 1 - x : x); cv.lay(tube([[m(40), 53, 5.6], [m(35), 60, 5]], B), LINE); claws(cv, m(35) - 4, 63, ['35g5g5g53', '35.5.5.53', '.3.3.3.3.']); }
-  // his own face, low in front, mouth open
-  oldBody().forEach((r, y) => r.forEach((c, x) => { if (y <= 20 && c !== '.') cv.put(21 + x, 46 + y, hex(c === 'b' ? 'c' : c)); }));
-  cv.lay(typed(['0cacaccacac0', '0caaaaaaaac0', '0aaaaaaaaaa0', '0aa666666aa0', '0cacaccacac0', 'jg44444444gj', '.jjjjjjjjjj.'], KEY, 46, 65), null);
-  return cv;
+  put(cv, P.wingL, { pic: 1 }); put(cv, P.wingR, { pic: 1 });
+  drawTail(cv, [[60, 66, 3.6], [69, 63, 3], [74, 55, 2.3], [72, 47, 1.6]]);
+  drawTail(cv, [[60, 70, 4.4], [73, 70, 3.7], [82, 62, 2.8], [82, 53, 1.7]]);
+  put(cv, P.legL, { dx: -1, dim: true, keep: (k) => k < 3 || k % 2 || k > 9 }); put(cv, P.legR, { dx: 1, dim: true, keep: (k) => k < 3 || k % 2 || k > 9 });
+  put(cv, P.body);
+  put(cv, P.armL, { pic: 1, dx: 0, dy: 1, lean: -0.35, from: 64 }); put(cv, P.armR, { pic: 1, dx: 0, dy: 1, lean: 0.35, from: 64 });
+  put(cv, P.head, { pic: 5, dy: 5 });
+  return closed(cv);
 }
 
 const pack = (cv) => {
@@ -80,9 +69,9 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
   const flip = (p) => ({ ...p, x: -p.x, art: { ...p.art, rows: p.art.rows.map((r) => [...r].reverse().join('')) } });
   const l = pack(side()), d = pack(dive());
   const options = [
-    { label: 'Left', idea: 'The same chunky body, face, horns and striped belly, turned to the side. Legs tucked, both tails streaming behind.', parts: { body: l } },
+    { label: 'Left', idea: 'His own body, belly, arms, legs and head, leaning into the flight and looking where he goes. Wings and both tails stream behind.', parts: { body: l } },
     { label: 'Right', idea: 'The same drawing, turned round.', parts: { body: flip(l) } },
-    { label: 'Down', idea: 'Diving: his face and claws low in front, his broad back, feet and tails behind.', parts: { body: d } },
+    { label: 'Down', idea: 'Coming down at you: head pushed forward, mouth open, claws reaching, wings and tails swept up behind.', parts: { body: d } },
   ];
   console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h}`).join(' | '));
   fs.writeFileSync(new URL('../../../docs/proposals/art-redraw/vharox-upgrade/vharox-fly.json', import.meta.url), JSON.stringify({ id: 'vharox', name: 'Vharox flying: new drawings', zoom: 3, verdict: true, options }, null, 1));

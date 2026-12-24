@@ -9,7 +9,7 @@ import camp from '../data/camp.json';
 import heroes from '../data/heroes.json';
 import dungeons from '../data/dungeons.json';
 import { loadProgress, saveProgress } from '../systems/progress.js';
-import { lookDef, dailyDeals, localDay } from '../systems/looks.js';
+import { lookDef, dailyDeals, localDay, wornLook, wearLook } from '../systems/looks.js';
 import * as sfx from '../audio/sfx.js';
 
 // The Shop (docs/systems/title-base.md section 5, user's pick A), opened over the camp (the camp waits, paused).
@@ -23,6 +23,7 @@ const GEM_CSS = '#' + GEM.toString(16).padStart(6, '0');
 const W = GAME_WIDTH - L.side * 2;
 const heroDef = (id) => heroes.find((h) => h.id === id);
 const num = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const TESTER = import.meta.env.VITE_TESTER === '1'; // the store / playtest builds: no test buttons
 let lastTab = 'deals';
 
 // Time left until midnight (local), as '08:14:33'.
@@ -55,6 +56,7 @@ export default class ShopScene extends Phaser.Scene {
 
   gems() { return this.progress.gems || 0; }
   owned(id) { return (this.progress.looks || []).includes(id); }
+  worn(look) { return wornLook(look.hero, this.progress, S.looks) === look; }
 
   // ---- helpers -----------------------------------------------------------------------------------
 
@@ -167,7 +169,7 @@ export default class ShopScene extends Phaser.Scene {
       page.addAt(this.add.graphics().fillStyle(RED, 1).fillRect(tag.x - tag.width - 6, y + 14, tag.width + 12, tag.height + 8), page.list.indexOf(tag));
       const pw = W - R.tileW - 34, py = y + R.h - 58;
       const owned = this.owned(lk.id);
-      this.button(page, tx, py, pw, 44, owned ? 'OWNED' : null, () => { sfx.play('tap'); this.showTryOn(lk, d.price); }, owned ? DIM : gold(), UI.dim);
+      this.button(page, tx, py, pw, 44, owned ? (this.worn(lk) ? S.wear.worn : S.wear.owned) : null, () => { sfx.play('tap'); this.showTryOn(lk, d.price); }, owned ? DIM : gold(), UI.dim);
       if (!owned) this.price(page, tx + pw / 2, py + 22, d.price, lk.price);
     });
   }
@@ -182,7 +184,7 @@ export default class ShopScene extends Phaser.Scene {
       page.add(this.add.graphics().fillStyle(UI.line, 1).fillRect(cx + 2, cy + G2.tileH + 2, cw - 4, 2));
       this.text(page, cx + cw / 2, cy + G2.tileH + 24, lk.name.toUpperCase(), 'normal').setOrigin(0.5);
       this.text(page, cx + cw / 2, cy + G2.tileH + 46, heroDef(lk.hero).name.toUpperCase().slice(0, 11), 'small', UI.dim).setOrigin(0.5);
-      if (owned) this.text(page, cx + cw / 2, cy + G2.h - 20, 'OWNED', 'small', UI.gold).setOrigin(0.5);
+      if (owned) this.text(page, cx + cw / 2, cy + G2.h - 20, this.worn(lk) ? S.wear.worn : S.wear.owned, 'small', UI.gold).setOrigin(0.5);
       else this.price(page, cx + cw / 2, cy + G2.h - 20, lk.price);
       page.add(this.add.zone(cx, cy, cw, G2.h).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(() => { if (!this.modal) { sfx.play('tap'); this.showTryOn(lk, lk.price); } }));
     });
@@ -231,7 +233,12 @@ export default class ShopScene extends Phaser.Scene {
     page.addAt(this.add.graphics().fillStyle(0x000000, 1).fillRect(x + 24, T.y + T.h - 46, W - 48, 32), page.list.indexOf(note));
     const by = T.y + T.h + 16, owned = this.owned(look.id);
     if (owned) {
-      this.button(page, x, by, W, 72, 'OWNED', null, DIM, UI.dim);
+      const worn = this.worn(look); // WEAR = this hero wears it everywhere from now on (camp, squad, fights); TAKE OFF = CLASSIC
+      this.button(page, x, by, W, 72, worn ? S.wear.off : S.wear.on, () => {
+        sfx.play('tap');
+        if (wearLook(this.progress, look.hero, worn ? null : look.id, S.looks)) saveProgress(this.progress);
+        this.showTryOn(look, price);
+      }, worn ? UI.line : gold(), worn ? UI.text : UI.gold);
     } else {
       this.button(page, x, by, W, 72, null, () => this.buy(look, price), gold());
       const buy = this.text(page, 0, by + 36, 'BUY', 'big', UI.gold).setOrigin(0, 0.5);
@@ -240,6 +247,7 @@ export default class ShopScene extends Phaser.Scene {
       buy.setX(x0);
       this.gem(page, x0 + buy.width + 28, by + 36, 2);
       p.setX(x0 + buy.width + 38);
+      if (!TESTER) this.button(page, x, by + 128, W, 44, S.wear.testBuy, () => this.gain(look, price), DIM, UI.dim); // never in the store build
     }
     this.text(page, cx, by + 96, `You have ${num(this.gems())}`, 'small', UI.dim).setOrigin(0.5, 0);
   }
@@ -248,6 +256,11 @@ export default class ShopScene extends Phaser.Scene {
   buy(look, price) {
     if (this.gems() < price) { this.soon('Not enough gems', `${look.name} costs ${num(price)}. You have ${num(this.gems())}.`, 'GET GEMS: soon'); return; }
     this.progress.gems = this.gems() - price;
+    this.gain(look, price);
+  }
+
+  // The look is theirs (saved); the page then offers WEAR.
+  gain(look, price) {
     this.progress.looks = [...(this.progress.looks || []), look.id];
     saveProgress(this.progress);
     sfx.play('unlock');

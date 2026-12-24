@@ -13,6 +13,8 @@ import { GAME_WIDTH, UI } from '../../config.js';
 import { drawFlatButton, buttonTextColor, pressable, drawOct, drawBox, uiText, hexNum } from '../../entities/uiKit.js';
 import Character from '../../entities/Character.js';
 import heroDefs from '../../data/heroes.json';
+import shop from '../../data/shop.json';
+import { dressed } from '../../systems/looks.js';
 import unlocks from '../../data/unlocks.json';
 import { perkMods } from '../../systems/party.js';
 import { nextUnlock } from '../../systems/progress.js';
@@ -205,7 +207,7 @@ export const squadGrid = {
 
   // One tile. Returns its parts; the tile goes in this.tiles.
   makeTile(id, x, y, w, h) {
-    const def = heroDefs.find((d) => d.id === id);
+    const def = dressed(heroDefs.find((d) => d.id === id), this.progress, shop.looks);
     const open = this.unlocked(id);
     const g = this.add.graphics().setDepth(D.ui);
     const M = this.gridDim, hp = def.parts.head;

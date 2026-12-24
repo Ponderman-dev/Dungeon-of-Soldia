@@ -12,6 +12,7 @@ export function emptyProgress() {
     seen: { met: [], beaten: {}, statuses: [], items: [] }, // the Glossary's memory (systems/glossary.js)
     gems: 0, // Shop currency (paid packs later)
     looks: [], // looks bought in the Shop (shop.json ids)
+    wearing: {}, // hero id -> the look worn (systems/looks.js wornLook; no entry = CLASSIC)
     seenUnlocked: [], // heroes the player has already seen unlocked on the squad screen (for the NEW badge)
     revealed: [], // heroes whose 'NEW HERO' reveal has played on the squad screen (unlockReveals)
     unlockAll: false, // the "unlock every hero" toggle
@@ -92,6 +93,7 @@ export function cleanProgress(data) {
     seen: { met: strings(seen.met), beaten: counts(seen.beaten), statuses: strings(seen.statuses), items: strings(seen.items) },
     gems: count(data.gems),
     looks: strings(data.looks),
+    wearing: Object.fromEntries(Object.entries(isObj(data.wearing) ? data.wearing : {}).filter(([, v]) => typeof v === 'string')),
     seenUnlocked: strings(data.seenUnlocked),
     revealed: strings(data.revealed),
     unlockAll: data.unlockAll === true,

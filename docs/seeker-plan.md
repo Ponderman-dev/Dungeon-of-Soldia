@@ -1,6 +1,6 @@
 # Seeker store + Solana plan (started 2026-12-24)
 
-Status: PLAN ONLY, nothing built. Facts marked (official) were read in Solana Mobile's docs source or their npm
+Status: step 1 built (2026-12-24), the rest is a plan. Facts marked (official) were read in Solana Mobile's docs source or their npm
 packages on 2026-12-24. The rest is our design or still to test.
 
 ## What the user decided (2026-12-24)
@@ -36,7 +36,7 @@ packages on 2026-12-24. The rest is our design or still to test.
 - **Reading the blockchain** needs a provider ('RPC'). Its key is visible inside the app, so use one that can be limited.
 
 ## Steps (one per session, in this order)
-1. **Looks worn in fights** (no crypto): a bought look shows in camp, squad and fights; WEAR / TAKE OFF. Today they are not.
+1. DONE: **Looks worn in fights** (no crypto): WEAR / TAKE OFF, shown in camp, squad and fights (title-base.md 'WEARING').
 2. **Android app, no wallet:** test app on a real phone: speed, sound, save, back button, offline.
    Needs `dl.google.com` allowed in the cloud environment.
 3. **Connect wallet** (Settings > WALLET) on Solana's test network. Needs `api.devnet.solana.com` allowed.

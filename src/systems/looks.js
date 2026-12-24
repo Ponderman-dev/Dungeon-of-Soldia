@@ -47,6 +47,29 @@ export function lookDef(def, look) {
   return { ...def, parts };
 }
 
+// ---- wearing a look: progress.wearing = { hero id: look id }; no entry = CLASSIC, the hero as is ----
+
+// The look hero `heroId` wears, or null. Only an OWNED look of that very hero counts (a save can be edited by hand).
+export function wornLook(heroId, progress, looks) {
+  const id = progress && progress.wearing && progress.wearing[heroId];
+  return (id && (progress.looks || []).includes(id) && looks.find((l) => l.id === id && l.hero === heroId)) || null;
+}
+
+// Puts a look on its hero (lookId null = takes it off). Returns false (nothing changed) if it is not owned / not theirs.
+export function wearLook(progress, heroId, lookId, looks) {
+  const wearing = { ...(progress.wearing || {}) };
+  if (lookId === null) delete wearing[heroId];
+  else {
+    if (!(progress.looks || []).includes(lookId) || !looks.some((l) => l.id === lookId && l.hero === heroId)) return false;
+    wearing[heroId] = lookId;
+  }
+  progress.wearing = wearing;
+  return true;
+}
+
+// Hero `def` as the player dressed them: what every screen that shows the player's own hero draws.
+export const dressed = (def, progress, looks) => lookDef(def, wornLook(def.id, progress, looks));
+
 // Today's deals: `count` different looks picked from the day's number, each with a discount. Returns
 // [{ look, discount, price }]. `day` = days since 1970 (local), so deals change at midnight.
 export function dailyDeals(looks, deals, day) {

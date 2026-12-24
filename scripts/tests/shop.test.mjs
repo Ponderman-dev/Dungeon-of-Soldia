@@ -17,3 +17,20 @@ ok('no look = the hero as is', lookDef(knight, null) === knight);
   ok('deals: 3 different looks, cheaper than normal', a.length === S.deals.count && new Set(a.map((d) => d.look.id)).size === a.length && a.every((d) => d.price < d.look.price));
   ok('deals: change the next day', JSON.stringify(a.map((d) => d.look.id)) !== JSON.stringify(c.map((d) => d.look.id)) || JSON.stringify(a) !== JSON.stringify(c)); }
 ok('local day is a whole number', Number.isInteger(localDay()));
+// ---- wearing a look ----
+import { wornLook, wearLook, dressed as dress } from '../../src/systems/looks.js';
+import { emptyProgress, cleanProgress } from '../../src/systems/progress.js';
+{ const p = emptyProgress(), other = S.looks.find((l) => l.hero !== look.hero);
+  ok('wear: a new player wears nothing', dress(knight, p, S.looks) === knight);
+  ok('wear: a look you do not own cannot be worn', wearLook(p, look.hero, look.id, S.looks) === false && !wornLook(look.hero, p, S.looks));
+  p.looks = [look.id, other.id];
+  ok('wear: an owned look is worn', wearLook(p, look.hero, look.id, S.looks) && wornLook(look.hero, p, S.looks) === look && JSON.stringify(dress(knight, p, S.looks).parts) === JSON.stringify(lookDef(knight, look).parts));
+  ok('wear: a look only fits its own hero', wearLook(p, look.hero, other.id, S.looks) === false && wornLook(look.hero, p, S.looks) === look);
+  ok('wear: the other heroes stay as they are', !wornLook(other.hero, p, S.looks));
+  ok('wear: it survives saving and loading', wornLook(look.hero, cleanProgress(JSON.parse(JSON.stringify(p))), S.looks) === look);
+  ok('wear: never changes anything but the art', Object.keys(knight).every((k) => k === 'parts' || dress(knight, p, S.looks)[k] === knight[k]));
+  wearLook(p, look.hero, null, S.looks);
+  ok('wear: taken off = the hero as is', dress(knight, p, S.looks) === knight);
+  const hacked = cleanProgress({ wearing: { knight: look.id, mage: 5 }, looks: [] });
+  ok('wear: a hand-edited save cannot wear a look it does not own, and wrong types are dropped', !wornLook('knight', hacked, S.looks) && !('mage' in hacked.wearing));
+  ok('wear: a damaged save loads', Object.keys(cleanProgress({ wearing: 'x' }).wearing).length === 0); }

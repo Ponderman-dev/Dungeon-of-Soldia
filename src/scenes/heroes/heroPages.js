@@ -66,7 +66,7 @@ function statCells(s, page, def, x, y, w, cols = 4, rh = 24) {
   return y + Math.ceil(STATS.length / cols) * rh;
 }
 
-// The looks in a row of small tiles (tap = try on; the page redraws). Returns the y under it.
+// The looks in a row of small tiles (tap = wear an owned one / try on another: HeroesScene.pickLook; the page redraws). Returns the y under it.
 function lookRow(s, page, def, x, y, w, h, redraw) {
   const looks = s.looksOf(def), cur = s.wearing(def), n = Math.max(3, looks.length), tw = (w - 8 * (n - 1)) / n;
   looks.forEach((l, i) => {
@@ -74,10 +74,10 @@ function lookRow(s, page, def, x, y, w, h, redraw) {
     win(s, page, tx, y, tw, h, { line: on ? gold() : l.owned ? UI.line : DIM, fill: UI.goldTheme.tileFill });
     s.hero(page, def, tx + tw / 2, y + h - 36, 2, false, l.look);
     s.text(page, tx + tw / 2, y + h - 28, l.name.toUpperCase(), 'small', on ? UI.gold : UI.text).setOrigin(0.5, 0);
-    s.text(page, tx + tw / 2, y + h - 14, l.owned ? D.armoury.owned : `${l.price} ${D.armoury.currency}`, 'small', l.owned ? UI.green : UI.dim).setOrigin(0.5, 0);
+    s.text(page, tx + tw / 2, y + h - 14, l.worn ? D.armoury.worn : l.owned ? D.armoury.owned : `${l.price} ${D.armoury.currency}`, 'small', l.owned ? UI.green : UI.dim).setOrigin(0.5, 0);
     page.add(s.add.zone(tx, y, tw, h).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(() => {
       if (s.modal || on) return;
-      sfx.play('tap'); s.tryOn[def.id] = l.id; redraw();
+      sfx.play('tap'); s.pickLook(def, l); redraw();
     }));
   });
   if (looks.length < n) {

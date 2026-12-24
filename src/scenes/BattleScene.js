@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { GAME_WIDTH, UI } from '../config.js';
 import { drawWindow, uiText, uiButton } from '../entities/uiKit.js';
 import allHeroDefs from '../data/heroes.json';
+import shop from '../data/shop.json';
+import { dressed } from '../systems/looks.js';
 import squadIds from '../data/squad.json';
 import { DEMO, demoSquad, simLook, swapSimLook, applyLook } from './demoMode.js';
 import enemyDefs from '../data/enemies.json';
@@ -75,7 +77,8 @@ export default class BattleScene extends Phaser.Scene {
     this.applySettings();
     // The squad: from squad.json, or the one the TEST squad button picked (registry `squadIds`).
     const demo = !!DEMO;
-    const heroDefs = pickSquad(allHeroDefs, demo ? demoSquad.heroes.map((h) => h.id) : this.registry.get('squadIds') || squadIds); // the demo page always uses its saved squad
+    const heroDefs = pickSquad(allHeroDefs, demo ? demoSquad.heroes.map((h) => h.id) : this.registry.get('squadIds') || squadIds) // the demo page always uses its saved squad
+      .map((def) => (demo ? def : dressed(def, loadProgress(), shop.looks))); // each hero in the look the player put on (colours only)
     this.slotWidth = GAME_WIDTH / heroDefs.length;
     this.dungeon = dungeons[DUNGEON_ID];
     for (const problem of validateDungeon(this.dungeon, enemyDefs)) console.error('Dungeon data:', problem);

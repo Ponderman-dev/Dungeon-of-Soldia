@@ -43,7 +43,9 @@ packages on 2026-12-24. The rest is our design or still to test.
 4. **Seeker perk:** badge + banner, then the free skin, then the daily boost.
 5. **Shop with SOL / SKR** on the test network: buy, restore, cancelled, no money, no internet, paid but the app closed.
 6. **Skins:** draw the launch skins (the 9 in `shop.json` are stand-in recolours).
-   The user picks launch / redraw / drop per skin on the review page (CLAUDE.md, db `skins1`): read it first.
+   USER RULE (2026-12-24): a skin is NEVER only a recolour, it has new shapes (head, body, weapon). First 5 drawn by hand:
+   `scripts/art/skins/draw.mjs` (Dragon / Pumpkin / Lion Knight, Fox Trickster, Mushroom Sage), NOT in the game yet. The user
+   picks keep / change / drop on the review page (CLAUDE.md, db `skins2`): read it first, then put the kept ones in the shop.
 7. **Store page + legal pages**, HELP text about wallets, a tiny real-money test, then submit.
 
 ## Store checklist (official)

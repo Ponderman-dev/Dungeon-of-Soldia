@@ -170,3 +170,8 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   beside the head (never across the face). Never run enemy-anims.mjs / batch3-anims.mjs on these 15.
 - SHATTER DEATHS (War Drum, Phylactery; user): `scripts/art/shatter-deaths.mjs` cuts `body` into shard parts whose resting
   picture is empty (picture 1 = the shard) + a `body` picture without the broken bit; only the death clip shows them.
+
+## Hero skins (drawn, new shapes)
+- User rule: never only a recolour. `scripts/art/skins/draw.mjs` = each skin's parts as rows of letters -> `docs/proposals/skins/<id>.json`.
+- A skin keeps the hero's part names and turning points (`part()` works out the anchor), so every clip of the hero works on it.
+  `out` moves a big weapon (hand too) to the right so it doesn't cover the face. Not in the game yet (`lookDef` only recolours).

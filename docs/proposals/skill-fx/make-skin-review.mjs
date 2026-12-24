@@ -1,30 +1,29 @@
-// SKIN REVIEW (Seeker plan): every shop look (shop.json) beside the normal hero, both playing the same move, with the
-// user's verdict + note. Notes: db collection `skins1`, doc per look id { verdict 'launch' / 'redraw' / 'drop', text },
-// doc `general` { text }. Usage: node docs/proposals/skill-fx/make-skin-review.mjs <out.html>
+// SKIN REVIEW (Seeker plan): every hand-drawn skin (scripts/art/skins/draw.mjs) beside the normal hero, both playing the
+// same move, with the user's verdict + note. Notes: db collection `skins2`, doc per skin id { verdict 'keep' / 'change' /
+// 'drop', text }, doc `general` { text }. (Round 1, `skins1`, showed the old recolours: the user wants new shapes instead.)
+// Usage: node docs/proposals/skill-fx/make-skin-review.mjs <out.html>
 import fs from 'node:fs';
 import { CLIPS } from '../../../src/systems/animClips.js';
-import { lookDef } from '../../../src/systems/looks.js';
+import { skins } from '../../../scripts/art/skins/draw.mjs';
 
 const root = new URL('../../../', import.meta.url).pathname;
 const read = (f) => JSON.parse(fs.readFileSync(root + 'src/data/' + f + '.json', 'utf8'));
-const heroes = read('heroes'), shop = read('shop'), skills = read('skills');
+const heroes = read('heroes'), skills = read('skills');
 const LOOPS = CLIPS.filter((c) => c.loop).map((c) => c.id);
 const WANT = [['idle', 'Stand'], ['walk', 'Walk'], ['attack', 'Attack'], ['skillAttack', 0], ['skillSupport', 1], ['victory', 'Victory']];
-const used = [...new Set(shop.looks.map((l) => l.hero))].map((id) => heroes.find((h) => h.id === id));
+const used = [...new Set(skins.map((l) => l.hero))].map((id) => heroes.find((h) => h.id === id));
 const data = {
   loops: LOOPS,
   heroes: Object.fromEntries(used.map((h) => [h.id, { name: h.name, parts: h.parts,
     clips: WANT.filter(([c]) => h.anims[c]).map(([c, t]) => [c, typeof t === 'string' ? t : skills[t ? h.skills.support : h.skills.attack].name]),
     anims: Object.fromEntries(WANT.filter(([c]) => h.anims[c]).map(([c]) => [c, h.anims[c]])) }])),
-  // a look only changes palettes, so only those are sent
-  looks: shop.looks.map((l) => { const d = lookDef(heroes.find((h) => h.id === l.hero), l); return { id: l.id, name: l.name, hero: l.hero, palettes: Object.fromEntries(Object.entries(d.parts).map(([n, p]) => [n, p.art.palette])) }; }),
+  looks: skins,
 };
-const bare = heroes.filter((h) => !used.includes(h)).map((h) => h.name);
 
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Soldia skin review</title>
-<meta name="claude:search" content="A review page for hero skins in a pixel-art dungeon game. Each card shows the normal hero beside the hero in a skin, both playing the same animated move, with buttons to launch, redraw or drop the skin and a box for notes.">
+<meta name="claude:search" content="A review page for hero skins in a pixel-art dungeon game. Each card shows the normal hero beside the hero in a skin, both playing the same animated move, with buttons to keep, change or drop the skin and a box for notes.">
 <style>
 :root { color-scheme: dark; }
 * { box-sizing: border-box; min-width: 0; }
@@ -39,25 +38,24 @@ p { margin: 0 0 10px; max-width: 66ch; color: #c9c6d2; }
 .card { background: #1a2036; }
 .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 12px 14px 10px; }
 .top span { color: #c9c6d2; font-size: 15px; }
-canvas { display: block; width: 100%; height: 230px; background: #37333a; image-rendering: pixelated; }
+canvas { display: block; width: 100%; height: 260px; background: #37333a; image-rendering: pixelated; }
 .in { padding: 12px 14px 14px; }
 .moves, .verdict { display: flex; flex-wrap: wrap; gap: 6px; }
 .verdict { margin: 12px 0 8px; }
 .verdict button { flex: 1; }
 button { font: inherit; font-size: 15px; min-height: 44px; padding: 8px 12px; color: #f2ead8; background: #2b3558; border: 0; cursor: pointer; }
 button.on { background: #f0b84a; color: #1a1408; font-weight: 700; }
-button[data-v=launch].on { background: #7ed08a; } button[data-v=drop].on { background: #ef7a6c; }
+button[data-v=keep].on { background: #7ed08a; } button[data-v=drop].on { background: #ef7a6c; }
 button:focus-visible, textarea:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
 textarea { display: block; width: 100%; min-height: 64px; font: inherit; color: #f2ead8; background: #0f1220; border: 1px solid #46527e; padding: 10px; resize: vertical; }
 .st { min-height: 20px; font-size: 13px; color: #c9c6d2; }
 </style></head><body><main>
-<h1>Pick the skins</h1>
-<p>The normal hero stands on the left, the same hero in the skin on the right. Tap a move to see both play it, then choose: <b>Launch</b> it as it is, <b>Redraw</b> it, or <b>Drop</b> it.</p>
-<p>All ${shop.looks.length} are colour changes only, made by the computer as stand-ins. No skins yet: ${bare.join(', ')}.</p>
+<h1>New hero skins</h1>
+<p>Redrawn by hand with new shapes, not just new colours. The normal hero is on the left. Tap a move to see both play it, then choose <b>Keep</b>, <b>Change</b> or <b>Drop</b>.</p>
 <div id="bar"><button id="size" aria-pressed="false">Show at battle size</button><span id="count"></span></div>
 <div id="list"></div>
-<div class="card" style="margin-top:16px"><div class="in"><h2 style="margin-bottom:10px">Ideas for new skins</h2>
-<textarea id="general" aria-label="Ideas for new skins" placeholder="Which skins would you love to see? For example: a skeleton Knight, a pirate Rogue, the free Seeker skin..."></textarea><div class="st" id="st-general" role="status"></div></div></div>
+<div class="card" style="margin-top:16px"><div class="in"><h2 style="margin-bottom:10px">What should I draw next?</h2>
+<textarea id="general" aria-label="What should I draw next?" placeholder="Which hero next, and as what? Any idea for the free Seeker skin?"></textarea><div class="st" id="st-general" role="status"></div></div></div>
 </main>
 <script>
 {
@@ -86,7 +84,7 @@ function picture(rows, pal) {
   rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') { k.fillStyle = '#' + pal[parseInt(ch, 36)].slice(2); k.fillRect(x, y, 1, 1); } }));
   return c;
 }
-const prepare = (parts, pals) => Object.entries(parts).map(([name, p]) => ({ name, p, pics: [p.art.rows, ...(p.frames || [])].map((r) => picture(r, pals ? pals[name] : p.art.palette)), a: p.anchor || [p.w / 2, p.h / 2] }));
+const prepare = (parts) => Object.entries(parts).map(([name, p]) => ({ name, p, pics: [p.art.rows, ...(p.frames || [])].map((r) => picture(r, p.art.palette)), a: p.anchor || [p.w / 2, p.h / 2] }));
 function drawChar(k, parts, s, fx, fy, ps) {
   for (const q of parts) {
     const o = ps[q.name] || { x: 0, y: 0, angle: 0, frame: 0 }, pic = q.pics[o.frame] || q.pics[0];
@@ -98,7 +96,7 @@ function drawChar(k, parts, s, fx, fy, ps) {
   }
 }
 // ---- notes: saved on the page (db), with a copy in this browser ----
-const COL = 'skins1', KEY = 'soldia-skins1', dirty = new Set();
+const COL = 'skins2', KEY = 'soldia-skins2', dirty = new Set();
 let notes = {}, db = null, big = true;
 try { notes = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(notes)); } catch (e) {} };
@@ -124,13 +122,13 @@ for (const l of DATA.looks) {
   const h = DATA.heroes[l.hero], card = el('section', 'card'), top = el('div', 'top'), cv = el('canvas'), body = el('div', 'in'), moves = el('div', 'moves'), ver = el('div', 'verdict'), ta = el('textarea'), st = el('div', 'st');
   top.append(el('h2', '', l.name), el('span', '', h.name));
   cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', h.name + ', normal and in the ' + l.name + ' skin');
-  const s = { cv, h, l, clip: 'idle', start: performance.now(), a: prepare(h.parts), b: prepare(h.parts, l.palettes), seen: false };
+  const s = { cv, h, l, clip: 'idle', start: performance.now(), a: prepare(h.parts), b: prepare(l.parts), seen: false };
   for (const [id, label] of h.clips) { const b = el('button', id === 'idle' ? 'on' : '', label); b.onclick = () => { s.clip = id; s.start = performance.now(); for (const x of moves.children) x.classList.toggle('on', x === b); }; moves.append(b); }
   const set = (v) => { for (const b of ver.children) { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', String(b.dataset.v === v)); } };
-  for (const [v, label] of [['launch', 'Launch'], ['redraw', 'Redraw'], ['drop', 'Drop']]) { const b = el('button', '', label); b.dataset.v = v; b.onclick = () => { const now = (notes[l.id] || {}).verdict === v ? '' : v; notes[l.id] = { ...(notes[l.id] || {}), verdict: now }; dirty.add(l.id); set(now); save(l.id, st); }; ver.append(b); }
-  ta.id = 'note-' + l.id; ta.placeholder = 'What should change? (colours, name, a new shape...)'; ta.setAttribute('aria-label', 'Note for ' + l.name); st.setAttribute('role', 'status');
+  for (const [v, label] of [['keep', 'Keep'], ['change', 'Change'], ['drop', 'Drop']]) { const b = el('button', '', label); b.dataset.v = v; b.onclick = () => { const now = (notes[l.id] || {}).verdict === v ? '' : v; notes[l.id] = { ...(notes[l.id] || {}), verdict: now }; dirty.add(l.id); set(now); save(l.id, st); }; ver.append(b); }
+  ta.id = 'note-' + l.id; ta.placeholder = 'What should change? (helmet, weapon, colours, name...)'; ta.setAttribute('aria-label', 'Note for ' + l.name); st.setAttribute('role', 'status');
   field(l.id, ta, st);
-  body.append(moves, ver, ta, st); card.append(top, cv, body); card._s = s; live.push(s); seen.observe(card); views[l.id] = { set, ta };
+  body.append(el('p', '', l.idea), moves, ver, ta, st); card.append(top, cv, body); card._s = s; live.push(s); seen.observe(card); views[l.id] = { set, ta };
   document.getElementById('list').append(card);
 }
 const gen = document.getElementById('general'); field('general', gen, document.getElementById('st-general')); views.general = { set() {}, ta: gen };
@@ -140,12 +138,12 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 function frame(now) {
   for (const s of live) {
     if (!s.seen) continue;
-    const { cv, h } = s, W = cv.clientWidth || 340, H = 230; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const { cv, h } = s, W = cv.clientWidth || 340, H = 260; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     const k = cv.getContext('2d'); k.imageSmoothingEnabled = false; k.clearRect(0, 0, W, H);
     const clip = h.anims[s.clip], len = (clip && clip.length) || 1000, run = now - s.start, z = big ? 5 : 3, ground = H - 44;
     const t = DATA.loops.includes(s.clip) ? (still.matches ? 0 : run % len) : Math.min(run % (len + 900), len), ps = pose(clip, t);
     k.textAlign = 'center'; k.font = '600 14px system-ui';
-    [[s.a, W * 0.24, 'Normal', '#d5d0dc'], [s.b, W * 0.68, s.l.name, '#f0b84a']].forEach(([parts, x, label, col]) => {
+    [[s.a, W * 0.2, 'Normal', '#d5d0dc'], [s.b, W * 0.63, s.l.name, '#f0b84a']].forEach(([parts, x, label, col]) => {
       k.fillStyle = 'rgba(0,0,0,.35)'; k.beginPath(); k.ellipse(Math.round(x), ground, z * 9, z * 1.6, 0, 0, Math.PI * 2); k.fill();
       drawChar(k, parts, z, Math.round(x), ground, ps);
       k.fillStyle = col; k.fillText(label, x, H - 14);
@@ -164,4 +162,4 @@ paint(); requestAnimationFrame(frame);
 </script></body></html>
 `;
 fs.writeFileSync(process.argv[2], html);
-console.log('wrote', process.argv[2], Math.round(html.length / 1024), 'KB,', data.looks.length, 'skins; no skins:', bare.join(', '));
+console.log('wrote', process.argv[2], Math.round(html.length / 1024), 'KB,', data.looks.length, 'skins');

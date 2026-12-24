@@ -719,3 +719,7 @@ charms, heroes and items still make it much stronger. Numbers are first guesses,
   average floor: no item 55.7, Blade 59.8, Blade with the old stun 61.4 (inside the noise), Gambler's Dice 63.0, Bloodlust Mask 64.4.
   Blade per hero: Rogue +1.0, Archer +6.6, Knight +4.4, Mage +3.4, Necromancer +5.0. Works, but the weakest of the three; no number changed yet.
 - BLADE RAISED (2026-12-24, user): bonus damage on every attack +40% -> +60% (still +20% per extra copy).
+- BLADE PAIR TEST (2026-12-24, same setup, 120 runs per line, noise about +-1.5): no item 54.4, Blade at 40% 58.7, Blade at 60% 58.7 (the raise did
+  NOT measurably help). Item alone / with the Blade: Bloodlust Mask 63.5 / 64.5, Gambler's Dice 62.9 / 61.7, Whetstone 55.1 / 59.2, Metronome 58.9 / 59.1,
+  Giantslayer 56.7 / 58.8, Quick Gloves 57.6 / 58.4, Sharp Edge or Eagle Eye 57.2 / 58.1, Better Odds 57.6 / 57.8. Only the Mask clearly lifts a
+  Blade holder (+5.8 over the Blade alone); its lifesteal hints that survival, not damage, is the limit. Not proven.

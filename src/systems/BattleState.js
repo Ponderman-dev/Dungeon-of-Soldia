@@ -594,7 +594,6 @@ export default class BattleState {
     const hit = this.strike(unit, target, events, { basic: true, riders: true, ...(coil.length ? { extraRiders: coil } : {}), ...(heart ? { multiplier: heart } : {}), ...(plus ? { damagePercent: plus } : {}), ...(unit.hitType ? { damageType: unit.hitType } : {}) }); // an elite hits with its element; riders = element charms in the same hit
     if (heart && !hit.dodged) {
       events.push({ type: 'proc', unit, label: 'Heart strike!', itemId: 'sharpest_blade', target });
-      if (unit.specials.heartStrikeHeal) this.healUnit(unit, (unit.maxHp * unit.specials.heartStrikeHeal) / 100, events); // the holder heals on every Heart Strike
       // Armor break (user): the enemy's defense drops by `heartStrikeBreak`% for a while, for the whole squad.
       if (unit.specials.heartStrikeBreak && target.alive) this.applyStatus(target, { ...(unit.specials.heartStrikeBreakSpec || { status: 'armorBreak', durationMs: 5000 }), defenseFlat: 0, defensePercent: -unit.specials.heartStrikeBreak }, unit, `heartBreak_${unit.uid}`, events);
       // The cut: EXACTLY a share of the enemy's MAX health on top (less on a boss), as item damage (it triggers nothing).

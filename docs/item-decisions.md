@@ -723,7 +723,7 @@ charms, heroes and items still make it much stronger. Numbers are first guesses,
   NOT measurably help). Item alone / with the Blade: Bloodlust Mask 63.5 / 64.5, Gambler's Dice 62.9 / 61.7, Whetstone 55.1 / 59.2, Metronome 58.9 / 59.1,
   Giantslayer 56.7 / 58.8, Quick Gloves 57.6 / 58.4, Sharp Edge or Eagle Eye 57.2 / 58.1, Better Odds 57.6 / 57.8. Only the Mask clearly lifts a
   Blade holder (+5.8 over the Blade alone); its lifesteal hints that survival, not damage, is the limit. Not proven.
-- BLADE HEAL (2026-12-24, trial, user: 'try the heal'): every Heart Strike heals its holder 4% max health (+1% per extra copy, `heartStrikeHeal`).
+- BLADE HEAL (2026-12-24, trial, user: 'try the heal'): every Heart Strike heals its holder 4% max health (+1% per extra copy, `heartStrikeHeal`). REMOVED again the same day (user) after the test below.
 - NECRO CROWN (2026-12-24, user): its skeletons rise WHERE THE ENEMY DIED (they used to pop up next to the holder). Max 3, see the test below.
   HEAL TEST (200 runs per line, holder from floor 1, capped at 80, noise +-1.5): Blade at +60% with no heal 58.6, 4% heal 58.8, 8% heal 60.6;
   no item 55.7, Gambler's Dice 63.0, Bloodlust Mask 64.4. 4% does nothing measurable; 8% is a maybe (+2, inside the noise).

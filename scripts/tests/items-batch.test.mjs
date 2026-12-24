@@ -269,9 +269,6 @@ const lost = (e) => 1e7 - e.hp;
       if (broken) s.applyStatus(e, { status: 'armorBreak', durationMs: 5000, defenseFlat: 0, defensePercent: -50 }, other, 'test', []);
       s.strike(other, e, [], { basic: true }); return lost(e); };
     ok('...a squad mate hits the broken enemy harder', hitOn(true) > hitOn(false) * 1.1, `${hitOn(false)} -> ${hitOn(true)}`); }
-  { const { s, e, k } = blade(), hl = val('sharpest_blade', 'heartStrikeHeal'); for (let i = 0; i < N - 1; i++) s.landAttack(k, e, []);
-    k.hp = Math.round(k.maxHp / 2); const was = k.hp; s.landAttack(k, e, []); const got = k.hp - was; s.landAttack(k, e, []);
-    ok('...a Heart Strike heals its holder ' + hl.percent + '% max health, a normal attack does not', Math.abs(got - (k.maxHp * hl.percent) / 100) <= 1 && k.hp === was + got, `${got} of ${k.maxHp}`); }
   { const { s, e, k } = blade(); e.def = { ...e.def, boss: true }; for (let i = 0; i < N - 1; i++) s.landAttack(k, e, []);
     const before = lost(e); s.landAttack(k, e, []); const dealt = lost(e) - before;
     const want = plain * (1 + ps.percent / 100) * (hm.percent / 100) + (e.maxHp * hb.percent) / 100;

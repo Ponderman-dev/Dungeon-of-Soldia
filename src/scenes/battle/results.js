@@ -219,14 +219,13 @@ export const resultsMethods = {
     // Save the run (floor reached, enemies defeated) and see which heroes it unlocked.
     const progress = clearPendingRun(loadProgress()); // the run ends here: its checkpoint is replaced by the real result
     const bestBefore = progress.stats.bestFloor;
-    const before = unlockedIds(allHeroDefs, progress, unlocks);
     const summary = finishRun(this.runStats || newRunStats(this.state.heroes), this.state.heroes, {
       floor: this.floor, kills: this.state.kills || 0, ms: Date.now() - this.runStartedAt, bestBefore, bossFloors: Object.keys(this.dungeon.bosses || {}),
     });
     recordRun(progress, { code: summary.code, floor: this.floor, kills: this.state.kills || 0, ms: summary.ms, bosses: summary.bosses.map((b) => b.id), items: summary.itemCount, heroes: summary.heroes.map((h) => h.id), heroStats: summary.heroes });
-    const newly = unlockedIds(allHeroDefs, progress, unlocks).filter((id) => !before.includes(id));
     // Achievements (profile.json): kept in the save; the run's new ones ride along in the summary.
     mergeSeen(progress, this.seenBuf, { enemies: this.state.enemies, heroes: this.state.heroes });
+    const newly = unlockedIds(allHeroDefs, progress, unlocks).filter((id) => !this.openAtStart.includes(id)); // goals fill up mid-run too: compared with the START of the run
     summary.achievements = checkAchievements(progress, profileData.achievements, { summary, itemDefs, heroesUnlocked: unlockedIds(allHeroDefs, { ...progress, unlockAll: false }, unlocks).length }); // the test toggle does not count
     endTutorialRun(progress); // HOW TO PLAY runs on the first run only (user): a lost run ends it too
     saveProgress(progress);

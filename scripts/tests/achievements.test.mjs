@@ -44,5 +44,4 @@ ok('ROSTER = every hero unlocked', ach('all_heroes').when.value === heroes.lengt
   recordRun(p, { floor: 12, kills: 5, heroes: ['knight'], heroStats: [{ id: 'knight', fellFloor: 12, kills: 5, damage: 700, healing: 0 }] });
   const k = p.stats.heroRecords.knight;
   ok('hero records add up per hero; best floor = the best floor they lived to', k.runs === 2 && k.bestFloor === 28 && k.kills === 25 && k.damage === 5700 && k.deaths === 2 && p.stats.heroRecords.mage.runs === 1);
-  ok('every hero has lore', heroes.every((h) => hp.lore[h.id]));
-  ok('every unlock goal type has a short goal', Object.values(r('unlocks.json').requirements).every((q) => hp.shortGoals[q.type])); }
+  ok('every hero has lore', heroes.every((h) => hp.lore[h.id])); }

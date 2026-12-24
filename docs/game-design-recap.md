@@ -17,8 +17,8 @@ Engine: Phaser 3 + Vite + plain JS, to be wrapped for Android with Capacitor lat
 - Items are passive only and show as icons on the hero.
 
 ## Heroes
-- 10 heroes; the player brings 3 per run. Knight, Rogue and Archer are open from the start. The other 7 unlock by
-  reaching a goal (best floor, total kills, floors cleared or runs played; `unlocks.json`).
+- 10 heroes; the player brings 3 per run. Knight, Rogue and Archer are open from the start. The other 7 each unlock by
+  their own fitting goal (beat Grukk, rest at fountains, defeat elites...; `unlocks.json`).
 - Roster: Knight, Berserker, Rogue, Archer, Samurai, Mage, Cleric, Necromage, Bard, Alchemist.
 - Each hero has an attack skill, a support skill, a party perk (a buff for the whole squad while that hero is alive)
   and a passive. Some heroes have an "every 4th attack" counter (Mage, Cleric, Bard).

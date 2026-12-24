@@ -1,15 +1,19 @@
 // Phase F: saved progress and hero unlocks (src/systems/progress.js, src/data/unlocks.json).
 import fs from 'fs';
+import { newSeenBuffer, noteEvents, noteDeed, mergeSeen } from '../../src/systems/glossary.js';
 import { checkpointRun, clearPendingRun, settlePendingRun, settleSavedRun, cleanProgress } from '../../src/systems/progress.js';
-import { emptyProgress, loadProgress, saveProgress, recordRun, requirementProgress, isUnlocked, unlockedIds, newHeroes, unlockReveals, describeRequirement, describeProgress, randomSquad, shortGoal, nextUnlock, SAVE_KEY } from '../../src/systems/progress.js';
+import { emptyProgress, loadProgress, saveProgress, recordRun, requirementProgress, isUnlocked, unlockedIds, newHeroes, unlockReveals, describeRequirement, describeProgress, randomSquad, tileGoal, nextUnlock, SAVE_KEY } from '../../src/systems/progress.js';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const unlocks = r('unlocks.json'), heroDefs = r('heroes.json');
 const memory = () => { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, raw: m }; };
 
 ok('every hero is either a starting hero or has a requirement', heroDefs.every((h) => unlocks.start.includes(h.id) || unlocks.requirements[h.id]));
-ok('requirements use known types, each has a label and a stat name', Object.values(unlocks.requirements).every((q) => unlocks.labels[q.type] && unlocks.statNames[q.type] && q.value > 0));
-ok('the heroes do NOT all use the same requirement type', new Set(Object.values(unlocks.requirements).map((q) => q.type)).size >= 3);
+const REQS = Object.entries(unlocks.requirements), enemies = r('enemies.json');
+// Fills one hero's goal up to `n` in a save.
+const fillGoal = (p, id, n = unlocks.requirements[id].value) => { const q = unlocks.requirements[id]; if (q.type === 'beaten') p.seen.beaten[q.ids[0]] = n; else p.deeds[q.deed] = n; return p; };
+ok('goals use known types: beaten = real enemies, deed = a saved counter; each has its texts', REQS.every(([, q]) => q.value > 0 && q.label && q.tile && q.stat && (q.type === 'beaten' ? q.ids.length && q.ids.every((e) => enemies[e]) : q.type === 'deed' && q.deed in emptyProgress().deeds)));
+ok('no two heroes share a goal', new Set(REQS.map(([, q]) => q.deed || q.ids.join())).size === REQS.length);
 
 { const p = emptyProgress();
   ok('a new player has only the 3 starting heroes', unlockedIds(heroDefs, p, unlocks).join() === 'knight,rogue,archer');
@@ -19,19 +23,39 @@ ok('the heroes do NOT all use the same requirement type', new Set(Object.values(
   ok('a run adds its results: runs, kills, floors CLEARED (floor - 1), best floor', p.stats.runs === 1 && p.stats.totalKills === 20 && p.stats.totalFloors === 5 && p.stats.bestFloor === 6);
   recordRun(p, { floor: 3, kills: 5 });
   ok('...best floor never goes down, the rest add up', p.stats.bestFloor === 6 && p.stats.runs === 2 && p.stats.totalKills === 25 && p.stats.totalFloors === 7);
-  ok('reaching floor 5 unlocks the Berserker (best floor)', isUnlocked('berserker', p, unlocks) && !isUnlocked('cleric', p, unlocks)); }
-{ const p = emptyProgress(); recordRun(p, { floor: 2, kills: 100 });
-  ok('killing 100 enemies unlocks the Mage (total kills)', isUnlocked('mage', p, unlocks) && !isUnlocked('berserker', p, unlocks)); }
-{ const p = emptyProgress(); for (let i = 0; i < 10; i++) recordRun(p, { floor: 1, kills: 0 });
-  ok('playing 10 runs unlocks the Bard (runs)', isUnlocked('bard', p, unlocks)); }
-{ const p = emptyProgress(); recordRun(p, { floor: 61, kills: 0 });
-  ok('clearing 60 floors unlocks the Samurai (total floors)', isUnlocked('samurai', p, unlocks)); }
+  ok('floors and kills alone open nobody', unlockedIds(heroDefs, p, unlocks).length === 3); }
+for (const [id, q] of REQS) {
+  const p = fillGoal(emptyProgress(), id, q.value - 1), almost = isUnlocked(id, p, unlocks);
+  fillGoal(p, id);
+  ok(`${id}: opens exactly when its goal is met, nobody else does`, !almost && unlockedIds(heroDefs, p, unlocks).length === 4 && isUnlocked(id, p, unlocks)); }
+{ const p = emptyProgress(), ids = unlocks.requirements.mage.ids; for (const e of ids) p.seen.beaten[e] = 2;
+  ok('a goal with several enemies adds them up', requirementProgress(unlocks.requirements.mage, p).have === 2 * ids.length); }
+{ const p = emptyProgress(); p.stats.bossIds = ['grukk'];
+  ok('Grukk beaten before the Glossary existed counts too', isUnlocked('berserker', p, unlocks)); }
+{ // the counters, from the fight's events to the save
+  const buf = newSeenBuffer(), foe = { side: 'enemy', def: { id: 'bat' } }, elite = { side: 'enemy', def: { id: 'bat' }, elite: { element: 'fire' } }, hero = { side: 'hero', def: { id: 'knight' } };
+  const st = (unit, type, change = 'apply') => ({ type: 'status', unit, change, status: { type } });
+  noteEvents(buf, [{ type: 'death', unit: foe }, { type: 'death', unit: elite }, { type: 'death', unit: hero }, st(foe, 'stun'), st(foe, 'freeze'), st(foe, 'chill'), st(foe, 'stun', 'expire'), st(hero, 'stun')]);
+  noteDeed(buf, 'fountains');
+  const p = emptyProgress(), store = memory(); mergeSeen(p, buf); mergeSeen(p, buf);
+  ok('counted: elites beaten, enemies stunned or frozen (not heroes), fountains; once each', JSON.stringify(p.deeds) === JSON.stringify({ fountains: 1, elites: 1, controls: 2 }), JSON.stringify(p.deeds));
+  noteDeed(buf, 'fountains'); mergeSeen(p, buf); saveProgress(p, store);
+  ok('...they add up over runs and survive save + load', loadProgress(store).deeds.fountains === 2);
+  ok('damaged counters are repaired', JSON.stringify(cleanProgress({ deeds: { fountains: 'x', elites: -4, odd: 9 } }).deeds) === JSON.stringify(emptyProgress().deeds)); }
+{ // a save from before the new goals (no `kept`): heroes already open stay open
+  const old = cleanProgress({ stats: { bestFloor: 16, totalKills: 120, runs: 3 } }), store = memory();
+  ok('an old save keeps the heroes it had opened, no others', old.kept.slice().sort().join() === 'berserker,cleric,mage' && unlockedIds(heroDefs, old, unlocks).length === 6);
+  recordRun(old, { floor: 40, kills: 2000 }); saveProgress(old, store);
+  ok('...decided once: later floors and kills add nobody', loadProgress(store).kept.length === 3);
+  ok('...an unfinished run counts', cleanProgress({ stats: { bestFloor: 2 }, pendingRun: { floor: 6, kills: 1 } }).kept.join() === 'berserker');
+  const fresh = emptyProgress(); recordRun(fresh, { floor: 40, kills: 2000 }); saveProgress(fresh, store);
+  ok('a new player keeps nobody by the old goals', unlockedIds(heroDefs, loadProgress(store), unlocks).length === 3); }
 
 { const p = emptyProgress(); p.unlockAll = true;
   ok('the toggle unlocks every hero', unlockedIds(heroDefs, p, unlocks).length === heroDefs.length);
   p.unlockAll = false; ok('...and switching it off locks them again', unlockedIds(heroDefs, p, unlocks).length === 3); }
 
-{ const p = emptyProgress(); recordRun(p, { floor: 6, kills: 120 });
+{ const p = fillGoal(fillGoal(emptyProgress(), 'berserker'), 'mage');
   ok('newly unlocked heroes are listed as NEW', newHeroes(heroDefs, p, unlocks).sort().join() === 'berserker,mage');
   ok("each gets its 'NEW HERO' reveal", unlockReveals(heroDefs, p, unlocks).sort().join() === 'berserker,mage');
   p.revealed = ['mage']; ok('...once only', unlockReveals(heroDefs, p, unlocks).join() === 'berserker');
@@ -39,8 +63,8 @@ ok('the heroes do NOT all use the same requirement type', new Set(Object.values(
   ok('...a hero seen unlocked gets no reveal', unlockReveals(heroDefs, p, unlocks).length === 0); }
 { const p = emptyProgress(); p.unlockAll = true; ok('the test toggle plays no reveal', unlockReveals(heroDefs, p, unlocks).length === 0); }
 
-{ const p = emptyProgress(); recordRun(p, { floor: 9, kills: 0 }); const req = unlocks.requirements.cleric;
-  ok('requirement text and progress', describeRequirement(req, unlocks) === 'Reach floor 15' && describeProgress(req, p, unlocks) === '9 / 15 best floor' && !requirementProgress(req, p).done); }
+{ const p = fillGoal(emptyProgress(), 'cleric', 1), req = unlocks.requirements.cleric;
+  ok('goal text and progress', describeRequirement(req) === `Rest at ${req.value} fountains` && describeProgress(req, p) === `1 / ${req.value} fountains` && !requirementProgress(req, p).done); }
 
 // ---- saving
 { const st = memory(); const p = emptyProgress(); recordRun(p, { floor: 7, kills: 33 }); p.unlockAll = true; p.seenUnlocked = ['berserker'];
@@ -62,12 +86,10 @@ ok('the heroes do NOT all use the same requirement type', new Set(Object.values(
   ok('RANDOM picks 3 different heroes from the unlocked ones', allOk && seen.size > 10); }
 ok('with only 2 unlocked, random gives 2 (no crash)', randomSquad(['a', 'b']).length === 2);
 // ---- squad screen: a locked tile's short goal, the next hero to unlock
-{ const req = unlocks.requirements.berserker, g = shortGoal(req, unlocks);
-  ok('short goal: two lines, holds the number', g.length === 2 && g.join(' ').includes(String(req.value)));
-  ok('every requirement type has a short goal', Object.values(unlocks.requirements).every((q) => shortGoal(q, unlocks).every((t) => t.length > 0 && t.length <= 8)));
+{ ok('every goal has a short text that fits the Heroes page tile', REQS.every(([, q]) => tileGoal(q).length <= 15 && !tileGoal(q).includes('{')));
   const fresh = emptyProgress(), first = nextUnlock(heroDefs, fresh, unlocks);
   ok('next unlock on a fresh save is a locked hero', first && !isUnlocked(first, fresh, unlocks));
-  const mid = emptyProgress(); mid.stats.runs = unlocks.requirements.bard.value - 1; // bard nearly done
+  const mid = emptyProgress(); fillGoal(mid, 'bard', unlocks.requirements.bard.value - 1); // bard nearly done
   ok('next unlock = the one closest to its goal', nextUnlock(heroDefs, mid, unlocks) === 'bard');
   const all = emptyProgress(); all.unlockAll = true;
   ok('nothing locked: no next unlock', nextUnlock(heroDefs, all, unlocks) === null); }

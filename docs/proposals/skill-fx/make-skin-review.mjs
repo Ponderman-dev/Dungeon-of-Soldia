@@ -1,6 +1,8 @@
 // SKIN REVIEW (Seeker plan): every hand-drawn skin (scripts/art/skins/draw.mjs) beside the normal hero, both playing the
 // same move, with the user's verdict + note. Notes: db collection `skins2`, doc per skin id { verdict 'keep' / 'change' /
 // 'drop', text }, doc `general` { text }. (Round 1, `skins1`, showed the old recolours: the user wants new shapes instead.)
+// The online page is SHARED: `bosses.js` (boss animation review, make-anim-review.mjs EMBED=1) puts its cards above the skins.
+// Publish only index.html (patch mode, on the live version) and never drop bosses.js or its script line.
 // Usage: node docs/proposals/skill-fx/make-skin-review.mjs <out.html>
 import fs from 'node:fs';
 import { CLIPS } from '../../../src/systems/animClips.js';
@@ -24,7 +26,7 @@ const data = {
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Soldia skin review</title>
-<meta name="claude:search" content="A review page for hero skins in a pixel-art dungeon game. Each card shows the normal hero beside the hero in a skin, both playing the same animated move, with buttons to keep, change or drop the skin and a box for notes.">
+<meta name="claude:search" content="A review page for hero skins in a pixel-art dungeon game. Each card shows the normal hero beside the hero in a skin, both playing the same animated move, with buttons to keep, change or drop the skin and a box for notes. Above the skins, a card plays the newest boss's animations with a Good or Change verdict.">
 <style>
 :root { color-scheme: dark; }
 * { box-sizing: border-box; min-width: 0; }
@@ -160,7 +162,8 @@ paint(); requestAnimationFrame(frame);
   for (const id of dirty) save(id, id === 'general' ? document.getElementById('st-general') : views[id].ta.nextElementSibling); // tapped before the page was connected
 })();
 }
-</script></body></html>
+</script>
+<script src="bosses.js"></script></body></html>
 `;
 fs.writeFileSync(process.argv[2], html);
 console.log('wrote', process.argv[2], Math.round(html.length / 1024), 'KB,', data.looks.length, 'skins');

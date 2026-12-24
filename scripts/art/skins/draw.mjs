@@ -20,7 +20,7 @@ const LETTERS = {
   B: '24306e', b: '3b5fc4', m: '6f9bea', // blue
   T: '346878', v: '5fa3b0', i: 'bfe7e6', // teal glow
   e: 'efe6cf', w: 'b8ac90', s: 'f2c9a0', // bone, skin
-  1: '183a4a', 2: '1f4d61', 3: '2d6d80', 4: '4891a1', 5: '8ccfd3', 6: 'f2fdfb', 7: '6ff0d0', // GENESIS metal: outline (coloured, never near-black: user) .. glint, mint
+  1: '163443', 2: '1a4153', 3: '245a6c', 4: '397789', 5: '7cc3c9', 6: 'f2fdfb', 7: '6ff0d0', // GENESIS metal: outline (coloured, never near-black: user) .. glint, mint
 };
 const heroes = JSON.parse(fs.readFileSync(root + 'src/data/heroes.json', 'utf8'));
 // Where each part of a hero turns, in character pixels (feet = 0, 0).
@@ -49,59 +49,77 @@ function lay(rows, top, x, y, pad = [0, 0, 0, 0]) {
   return g.map((k) => k.join(''));
 }
 
+// A new top for a head: `top` replaces its first `drop` rows (`l` / `r` = empty columns added to the head to make room).
+// (A closed curl with a mint bead looked like a one-eyed bird sitting on the head: keep curls open, no bead.)
+const crown = (rows, top, drop, l = 0, r = 0) => [...top, ...rows.slice(drop).map((k) => '.'.repeat(l) + k + '.'.repeat(r))];
+const HOOK = ['..........1111..', '........1155551.', '.......155411451', '......15541..141', '.....15541...11.']; // a long hat tip, bent over
+// A cape behind the body, wider towards the ground: `l` / `r` = how far it reaches out left / right, `len` = rows long,
+// `torn` = ragged hem (else a silver one). The body's left edge moves by -l.
+function cape(rows, l, r, len, torn = false) {
+  const bw = rows[0].length, w = bw + l + r, g = [];
+  for (let y = 0; y < rows.length; y++) {
+    const t = Math.min(1, y / (len - 2)), a = l - Math.round(l * t), b = w - 1 - (r - Math.round(r * t));
+    g.push([...Array(w).keys()].map((x) => {
+      if (y >= len || x < a || x > b) return '.';
+      if (x === a || x === b || y === 0) return '1';
+      if (y === len - 1) return torn ? (x % 4 < 2 ? '1' : '.') : (x < w * 0.6 ? 'd' : 'a');
+      if (torn && y === len - 2 && x % 4 > 1) return '1';
+      return x > l + 1 && x < l + bw - 2 ? '1' : x === a + 1 ? '5' : x === a + 2 ? '4' : '3'; // dark inside, so the legs stay clear
+    }).join(''));
+  }
+  return lay(g, rows, l, 0);
+}
+
 const SKINS = [
   // SEEKER GENESIS SET. User rules, learned over four rounds: more than a few added details, but it must stay THE HERO in this
   // game: refused = robots with a light sword ('did u forget what game are we in?') and whole new people ('i wouldnt even call it
   // a skin, it's an entirely new character!'). The hero's own shape, face and weapon stay; the WHOLE outfit is one design in the
   // token's twisted metal ('do the design wholely instead of like covered on some parts'), outline coloured, not dark.
-  { id: 'genesis_k2', name: 'Genesis Knight', hero: 'knight', idea: 'Your Knight in one full suit of Genesis metal: a helmet wound in wide bands that end in a curl, matching armour, silver trim, and the token\'s swirl on his shield.', parts: {
-    body: [-6, 0, ['.1111111111.', '155414431321', '1443d44da221', '144344433221', '.1134433211.', '..14433221..', '..ddddddaa..', '..14143121..', '..14133121..', '..143..231..', '.1443..2331.', '.1111..1111.']],
-    head: [-7, -10, [
-      '.........111..', '.......115551.', '......1554111.', '...11115431...', '..15555413331.', '.1555541443321', '15555414444321', '14444144444321', 'ddddddddddaaa1', '14##4##4##3321', '14##4##4##3321', '14444444433321', '14141414133221', '.144444433221.', '..1333333221..', '...11111111...']],
-    weapon: [2, -5.5, ['...S...', '..SdS..', ...rep('.SdaaS.', 7), '4555443', '.S4d3S.', '..131..', '...5...'], 2],
+  { id: 'genesis_k2', name: 'Genesis Knight', hero: 'knight', idea: 'Your Knight in a full suit of Genesis metal: a tall plume sweeping back, a long cape with a silver hem, a broad sword, and the token\'s swirl on his shield.', parts: {
+    body: [-10, 0, cape(['.1111111111.', '155414431321', '1443d44da221', '144344433221', '.1134433211.', '..14433221..', '..ddddddaa..', '..14143121..', '..14133121..', '..143..231..', '.1443..2331.', '.1111..1111.'], 4, 0, 11)],
+    head: [-10, -10, crown([
+      '.........111..', '.......115551.', '......1554111.', '...11115431...', '..15555413331.', '.1555541443321', '15555414444321', '14444144444321', 'ddddddddddaaa1', '14##4##4##3321', '14##4##4##3321', '14444444433321', '14141414133221', '.144444433221.', '..1333333221..', '...11111111...'], ['.....111111......', '...1155555511....', '.11554444444331..', '1554411111443311.', '1541.....1144331.', '1541...11114431..', '.11..11443331....'], 4, 3)],
+    weapon: [1, -5.5, ['....S....', '...SdS...', '..SddaS..', ...rep('..Sd5aS..', 8), '155d5a441', '1.S575S.1', '...131...', '...131...', '....5....'], 3],
     shield: [-11, -1, lay(['.ddddddddd.', ...rep('d222222222a', 8), '.a2222222a.', '..a22222a..', '...aaaaa...'], SWIRL, 2, 2)] } },
-  { id: 'genesis_r2', name: 'Genesis Rogue', hero: 'rogue', idea: 'Your Rogue in one full outfit: the hood is wound in wide metal bands that end in a curl, with a matching mask and tunic, silver collar and belt, and a bright sash that swirls around him.', parts: {
-    body: [-5, 0, ['..111111..', '.12222221.', '1222225521', 's12225521s', '.12255221.', '.dddd5aaa.', '.12552221.', '.15522221.', '.122..221.', '.133..331.', '.111..111.']],
+  { id: 'genesis_r2', name: 'Genesis Rogue', hero: 'rogue', idea: 'Your Rogue in one full outfit: a banded hood that ends in a curl, matching mask and tunic, a ragged cloak flying behind him, and a curved dagger.', parts: {
+    body: [-9, 0, cape(['..111111..', '.12222221.', '1222225521', 's12225521s', '.12255221.', '.dddd5aaa.', '.12552221.', '.15522221.', '.122..221.', '.133..331.', '.111..111.'], 4, 0, 9, true)],
     head: [-7, -9, [
       '........111...', '......115551..', '.....1554131..', '....15541431..', '...1554144321.', '..155414444321', '.1554144444321', '15541111111321', '141ss#sss#c131', '141ss#sss#c131', '14122222221131', '.112222222211.', '..dddddddaaa..', '...11111111...']],
-    weapon: [1, -6, ['...S..', '..SdS.', ...rep('..SdaS', 5), '.45543', 's5dds.', '.s31..'], 1] } },
-  { id: 'genesis_m2', name: 'Genesis Mage', hero: 'mage', idea: 'Your Mage in one full robe: his bent hat is wound in wide metal bands, the robe carries the same bright swirl, all with silver trim, and the token sits on top of a silver staff.', parts: {
-    body: [-6, 0, ['...111111...', '..12222221..', '.1222225221.', 's1222255221s', '.1dddd5aaa1.', '.1222552221.', '.1225522221.', '122552222221', 'dddddddaaaaa', '.1111111111.']],
-    head: [-7, -6, [
-      '.........111..', '.......115551.', '......1554131.', '.....15541431.', '....155414431.', '...1554144321.', '..155414444321', '.1554144444321', '.dddddddddaaa.', '15555555444331', '.1##uu##uu##1.', '.11ddddddda11.', '..1ddddddaa1..', '...dddddaaq...', '...dddddaaq...', '....ddddaa....', '.....ddaa.....', '......qq......']],
-    weapon: [2, 1, [...BALL(), '...1da1..', '....da...', '...sdas..', ...rep('....da...', 5)], 3] } },
-  { id: 'genesis_berserker', name: 'Genesis Berserker', hero: 'berserker', idea: 'Your Berserker: his bear hood is now a bear helm of wide Genesis bands with silver jaws, one bright strap across his bare chest, metal shoulders and boots, and a double axe.', parts: {
-    body: [-6, 0, ['.1111111111.', '155414431321', '1sss55sssss1', 's1sss55sss1s', '.1sssc55cs1.', '.ddddd5aaaa.', '..14433221..', '..14332341..', '..1ss11sc1..', '.1443..2331.', '.1111..1111.']],
-    head: [-7, -10, [
-      '..11......11..', '.1551....1551.', '15441111114431', '15555541444321', '15555414444321', '155#5414#44321', '14455414433321', '14dss#sss#cd21', '144ss#sss#c321', '144ddddddda321', '.14d#d#d#da21.', '..1ddddddda1..', '....111111....']],
-    weapon: [2, -4.5, ['.SS...SS.', 'SddS5SddS', 'Sdda5dadS', 'Sdaa4aaaS', 'SdaS4SaaS', '.SS.4.SS.', ...rep('....3....', 3), '...s3s...', '...s4s...', '....3....', '....5....'], 1] } },
-  { id: 'genesis_archer', name: 'Genesis Archer', hero: 'archer', idea: 'Your Archer: the hood is wound in wide bands that end in a curl where the feather was, a matching tunic with the bright swirl, silver trim, and a bow whose tips curl like the token.', parts: {
-    body: [-5, 0, ['..111111..', '.12222221.', '1222225521', 's122255221', '.1dddaaa1.', '.12255221.', '.12552221.', '.133..331.', '.133..331.', '.111..111.']],
-    head: [-7, -9, [
-      '.........111..', '.......115551.', '....11115411..', '...1555413321.', '..155541443321', '.1555414444321', '15554144444321', '1555ssssss4321', '155ss#sss#c321', '155ss#sss#c321', '.15ssssssc321.', '..15sssssc21..', '...dddddaaa...', '....111111....']],
-    weapon: [2, -0.5, ['.111...', '15541..', '111441.', '..d1431', '..d.141', '..d.141', '..ds3ss', '..d.131', '..d.131', '..d1431', '111331.', '15431..', '.111...'], 1] } },
-  { id: 'genesis_samurai', name: 'Genesis Samurai', hero: 'samurai', idea: 'Your Samurai: the straw hat is a wide hat of Genesis bands rising to a curl, one white eye in the shadow, a matching robe with the bright swirl, and his long blade.', parts: {
-    body: [-5, 0, ['.11111111.', '1222225521', '1222255221', 's12255221s', '.1ddd5aa1.', '.12255221.', '.12552221.', '.122..221.', '.133..331.', '.111..111.']],
-    head: [-7, -9, [
-      '.........11...', '.......1551...', '.....155441...', '....15541431..', '..155541444331', '15555414444321', 'dddddddddddaaa', '.1##########1.', '.1######O###1.', '.133333333221.', '.122222222221.', '..1222222221..', '...11111111...']],
-    weapon: [3, -4, ['....S.', '...SOS', '...SOS', '...SOS', '..SOdS', '..SOS.', '..SOS.', '..SOS.', '..SOS.', '.SOdS.', '.SOS..', '.SOS..', '.SOS..', '.d55d.', '3ss4..', '.413..', '..1...']] } },
-  { id: 'genesis_cleric', name: 'Genesis Cleric', hero: 'cleric', idea: 'Your Cleric: long silver hair, antlers of Genesis metal on a silver circlet, a pale robe with the swirl, and a staff that ends in a curl.', parts: {
-    body: [-5, 0, ['..111111..', '.15555541.', '1555553341', 's15533554s', '.1ddddaa1.', '.15533541.', '.15335541.', '1555555441', 'ddddddaaaa', '.11111111.']],
-    head: [-7, -9, [
-      '.1.1......1.1.', '15151....15151', '15551233215551', '.15ddd77aaa51.', '.SdddddddddaS.', 'SddddddddddaaS', 'SddssssssssaaS', 'Sddss#sss#caaS', 'Sddss#sss#caaS', 'SddassssscaaaS', 'Sdda555544aaaS', 'SddaS....SaaaS', '.SSS......SSS.']],
-    weapon: [2, 1, ['...1111..', '..155541.', '.15411431', '.141.1541', '.1431.11.', '..1431...', ...rep('...da....', 3), '..sdas...', ...rep('...da....', 6)], 1] } },
-  { id: 'genesis_necromage', name: 'Genesis Necromage', hero: 'necromancer', idea: 'Your Necromage: the same skull, but his flaming hair is now curling Genesis metal. A full robe with the bright swirl, silver trim, and a horned staff with a mint flame.', parts: {
-    body: [-5, 0, ['..111111..', '.12222221.', '1222225521', 'e12225521e', '.1ddd5aa1.', '.12255221.', '.12552221.', '1255222221', 'ddddddaaaa', '.11111111.']],
-    head: [-7, -9, [
-      '......111.....', '..11.15551.11.', '.1551.1541551.', '.1454155414541', '14554155414431', '144eeeeeeee431', '14eeeeeeeeew31', '14e##eeee##w31', '14e##eeee##w31', '.1eeee##eeew1.', '.1e#e#e#e#ww1.', '..1eeeeeeww1..', '...dddddaaa...']],
-    weapon: [2, 1, ['....7....', '.1.777.1.', '151.7.151', '1541.1431', '.1455431.', '..11d11..', ...rep('...da....', 2), '..edae...', ...rep('...da....', 6)], 1] } },
-  { id: 'genesis_warden', name: 'Genesis Warden', hero: 'bard', idea: 'Your Warden: the barred jail helmet in wide Genesis bands and silver rings, a matching suit, and his chain hook in the same metal.', parts: {
-    body: [-6, 0, ['.1111111111.', '155414431321', '144344433221', 's1143443311s', 'ss1ddd5aa1ss', '.1114433111.', '..14432231..', '..143..231..', '.1443..2331.', '.1111..1111.']],
+    weapon: [1, -6, ['.SS....', 'SddS...', '.SddS..', '..SddS.', '..S5daS', '..S5daS', '..S5daS', '..S5daS', '.155541', 's57ds..', '.s31...'], 1] } },
+  { id: 'genesis_m2', name: 'Genesis Mage', hero: 'mage', idea: 'Your Mage in one full robe: the bent hat has a long tip that hooks over, a wide cape hangs from his shoulders, and two metal claws hold the token on his silver staff.', parts: {
+    body: [-10, 0, cape(['...111111...', '..12222221..', '.1222225221.', 's1222255221s', '.1dddd5aaa1.', '.1222552221.', '.1225522221.', '122552222221', 'dddddddaaaaa', '.1111111111.'], 4, 0, 10)],
+    head: [-7, -6, crown([
+      '.........111..', '.......115551.', '......1554131.', '.....15541431.', '....155414431.', '...1554144321.', '..155414444321', '.1554144444321', '.dddddddddaaa.', '15555555444331', '.1##uu##uu##1.', '.11ddddddda11.', '..1ddddddaa1..', '...dddddaaq...', '...dddddaaq...', '....ddddaa....', '.....ddaa.....', '......qq......'], HOOK, 3, 0, 2)],
+    weapon: [1, 1, [...lay(['...........', '...........', '1.........1', '51.......15', '51.......15', '51.......15', '151.....151', '1551...1551', '.155515551.', '..1155511..'], BALL(), 1, 0), '....1d1....', '....da5....', '...sdas....', ...rep('....da5....', 5)], 4] } },
+  { id: 'genesis_berserker', name: 'Genesis Berserker', hero: 'berserker', idea: 'Your Berserker: a metal bear helm with silver jaws and curling horns, a bright strap across his bare chest, a ragged cape, and a huge double axe.', parts: {
+    body: [-10, 0, cape(['.1111111111.', '155414431321', '1sss55sssss1', 's1sss55sss1s', '.1sssc55cs1.', '.ddddd5aaaa.', '..14433221..', '..14332341..', '..1ss11sc1..', '.1443..2331.', '.1111..1111.'], 4, 0, 10, true)],
+    head: [-10, -10, lay(['.111............111.', '15551..........15551', '151451........154151', '1.1451........1541.1', '.1551..........1551.', '15541..........14551', '15441..........14451', '.14441........14441.', '..1111........1111..', ...rep('....................', 6)], ['..11......11..', '.1551....1551.', '15441111114431', '15555541444321', '15555414444321', '155#5414#44321', '14455414433321', '14dss#sss#cd21', '144ss#sss#c321', '144ddddddda321', '.14d#d#d#da21.', '..1ddddddda1..', '....111111....'], 3, 2)],
+    weapon: [1, -4.5, ['.SS.....SS.', 'SddS.5.SddS', 'SdddS5SdddS', 'Sd5da5da5aS', 'Sd5da7da5aS', 'SddaS5SdaaS', 'SdaS.4.SaaS', '.SS..4..SS.', ...rep('.....3.....', 2), '....s3s....', '....s4s....', '.....3.....', '.....5.....'], 3] } },
+  { id: 'genesis_archer', name: 'Genesis Archer', hero: 'archer', idea: 'Your Archer: a banded hood with a long bright feather, a short cape with a silver hem, and a tall bow whose tips curl like the token.', parts: {
+    body: [-9, 0, cape(['..111111..', '.12222221.', '1222225521', 's122255221', '.1dddaaa1.', '.12255221.', '.12552221.', '.133..331.', '.133..331.', '.111..111.'], 4, 0, 8)],
+    head: [-10, -9, crown([
+      '.........111..', '.......115551.', '....11115411..', '...1555413321.', '..155541443321', '.1555414444321', '15554144444321', '1555ssssss4321', '155ss#sss#c321', '155ss#sss#c321', '.15ssssssc321.', '..15sssssc21..', '...dddddaaa...', '....111111....'], ['.111..............', '15551.............', '.1d5551...........', '..1d55551...111...', '...11d5555115551..', '.....11dd5541411..'], 2, 3, 1)],
+    weapon: [2, 1.5, ['..1111..', '.155541.', '15411441', '141..141', '.1..1431', '..d1431.', '..d.1541', '..d..141', '..d..141', '..ds3ss.', '..d..131', '..d..131', '..d.1431', '..d1431.', '.1..1431', '131..131', '13311331', '.133331.', '..1111..'], 2] } },
+  { id: 'genesis_samurai', name: 'Genesis Samurai', hero: 'samurai', idea: 'Your Samurai: a wide metal hat with a silver crescent, one white eye in the shadow, a ragged cloak, and a broader long blade.', parts: {
+    body: [-9, 0, cape(['.11111111.', '1222225521', '1222255221', 's12255221s', '.1ddd5aa1.', '.12255221.', '.12552221.', '.122..221.', '.133..331.', '.111..111.'], 4, 0, 9, true)],
+    head: [-7, -9, crown([
+      '.........11...', '.......1551...', '.....155441...', '....15541431..', '..155541444331', '15555414444321', 'dddddddddddaaa', '.1##########1.', '.1######O###1.', '.133333333221.', '.122222222221.', '..1222222221..', '...11111111...'], ['.11........11.', '1d1........1d1', '1dd1..11..1dd1', '.1dd115511dd1.', '..1ddd55ddd1..'], 4)],
+    weapon: [3, -4, ['.....SS', '....SOS', '...SOdS', '...SOdS', '..SOdS.', '..SOdS.', '..SOdS.', '..SOdS.', '..SOdS.', '..SOdS.', '..SOdS.', '..SOdS.', '..SOdS.', '1555541', '.3ss41.', '..413..', '..151..']] } },
+  { id: 'genesis_cleric', name: 'Genesis Cleric', hero: 'cleric', idea: 'Your Cleric: tall branching antlers of Genesis metal, long silver hair, a pale robe with a long cape, and a staff that ends in a big curl.', parts: {
+    body: [-9, 0, cape(['..111111..', '.15555541.', '1555553341', 's15533554s', '.1ddddaa1.', '.15533541.', '.15335541.', '1555555441', 'ddddddaaaa', '.11111111.'], 4, 0, 10)],
+    head: [-8, -9, ['.1.............1.', '151.1.......1.151', '1511511...11511.1'.slice(0, 14) + '151', '.1555151.1515551.', '..11551.7.15511..', '...15541d14551...', '..15ddddd7dddd51.'.slice(0, 15) + '1.', '..SdddddddddaS...', '.SddddddddddaaS..', '.SddssssssssaaS..', '.Sddss#sss#caaS..', '.Sddss#sss#caaS..', '.SddassssscaaaS..', '.Sdda555544aaaS..', '.SddaS....SaaaS..', '..SSS......SSS...']],
+    weapon: [2, 1, ['...11111..', '..1555541.', '.155111441', '1541.1.141', '141.171141', '141.155141', '1441.11441', '.1431.111.', '..1431....', ...rep('...da.....', 3), '..sdas....', ...rep('...da.....', 6)], 3] } },
+  { id: 'genesis_necromage', name: 'Genesis Necromage', hero: 'necromancer', idea: 'Your Necromage: the same skull under tall curling metal hair, a ragged cape, a full robe with the bright swirl, and a horned staff with a big mint flame.', parts: {
+    body: [-9, 0, cape(['..111111..', '.12222221.', '1222225521', 'e12225521e', '.1ddd5aa1.', '.12255221.', '.12552221.', '1255222221', 'ddddddaaaa', '.11111111.'], 4, 0, 10, true)],
+    head: [-9, -9, ['.111....11....111.', '15551..1551..15551', '151451.15541.14151', '1.1451.15541.141.1', '..14551155411441..', '..155411554154431.', '..15441155414441..', '..144eeeeeeee431..', '..14eeeeeeeeew31..', '..14e##eeee##w31..', '..14e##eeee##w31..', '...1eeee##eeew1...', '...1e#e#e#e#ww1...', '....1eeeeeeww1....', '.....dddddaaa.....']],
+    weapon: [1, 1, ['.....7.....', '1...777...1', '51..777..15', '51.77677.15', '541.767.145', '1541.7.1431', '.154414431.', '..1155311..', '....1d1....', ...rep('....da.....', 2), '...edae....', ...rep('....da.....', 6)], 3] } },
+  { id: 'genesis_warden', name: 'Genesis Warden', hero: 'bard', idea: 'Your Warden: the barred jail helmet in wide Genesis bands, a ragged jailer\'s cape, and a much larger hook.', parts: {
+    body: [-10, 0, cape(['.1111111111.', '155414431321', '144344433221', 's1143443311s', 'ss1ddd5aa1ss', '.1114433111.', '..14432231..', '..143..231..', '.1443..2331.', '.1111..1111.'], 4, 0, 10, true)],
     head: [-7, -9, [
       '.........111..', '.......115551.', '...1111155411.', '..155554144321', '.1555541444321', 'dddddddddddaaa', ...rep('15#4#4#4#4#321', 4), 'dddddddddddaaa', '.144444433321.', '..11ssssc311..', '....222222....']],
-    weapon: [3, 0, ['.....111..', '....15551.', '...1551451', '...151.151', '...151.151', '...151.141', '...151..1.', '..3s51....', '.3ss31....', '..3331....', '...131....', '...131....', '...111....', '....1.....'], 1] } },
-  { id: 'genesis_alchemist', name: 'Genesis Alchemist', hero: 'alchemist', idea: 'Your Alchemist: a wound cap with a curl, big silver goggles, a bright coat over a dark tunic, and a larger flask of swirling mint.', parts: {
-    body: [-5, 0, ['..111111..', '.15522551.', '1552222551', 's15277251s', '.1ddd5aa1.', '.14422441.', '.14422441.', '.122..221.', '.133..331.', '.111..111.']],
+    weapon: [3, 0, ['.....11111..', '....1555541.', '...155111441', '...151...141', '...151..1141', '...151.15541', '...151..111.', '...1541.....', '...1551.....', '..3s51......', '.3ss31......', '..3331......', '...131......', '...131......', '...131......', '...151......', '....1.......'], 1] } },
+  { id: 'genesis_alchemist', name: 'Genesis Alchemist', hero: 'alchemist', idea: 'Your Alchemist: a banded cap that ends in a curl, silver goggles, a long coat with a silver hem, and a bigger flask of glowing mint.', parts: {
+    body: [-8, 0, cape(['..111111..', '.15522551.', '1552222551', 's15277251s', '.1ddd5aa1.', '.14422441.', '.14422441.', '.122..221.', '.133..331.', '.111..111.'], 3, 0, 9)],
     head: [-7, -9, [
       '.........111..', '.......115551.', '....11155411..', '..155541443321', '.1555414444321', '15554144444321', '1ddddddddddda1', '1dOmmmmmmmmda1', '1dmmmmmmmmmda1', '.WxssssssscxW.', '..WssOOOOscx..', '...sssssscx...', '....111111....']],
     weapon: [2, 2, ['...1d1...', '..sdaas..', '...dOa...', '..1dOa1..', '.1dO77a1.', '1dO7577a1', '1O7577731', '1d7755731', '.1777731.', '..11111..'], 1] } },

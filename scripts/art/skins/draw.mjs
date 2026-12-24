@@ -38,14 +38,14 @@ function part(base, left, bottom, rows, out = 0) {
 }
 const rep = (row, n) => Array(n).fill(row);
 
-// The token: a ball `d` pixels wide, three metal bands twisting into the middle, lit from the top left. `core` = mint light inside.
-function orb(d, core = false) {
+// The token: a ball `d` pixels wide, three metal bands twisting into the middle, lit from the top left. `rim` = a two-letter metal rim (a shield).
+function orb(d, rim = '') {
   const c = (d - 1) / 2, R = d / 2;
   return Array.from({ length: d }, (_, y) => Array.from({ length: d }, (_, x) => {
     const u = (x - c) / R, v = (y - c) / R, q = Math.hypot(u, v);
     if (q > 0.98) return '.';
+    if (rim && q > 0.8) return u + v < 0.2 ? rim[0] : rim[1];
     if (q > 0.86) return u + v < -0.75 ? '3' : '1'; // the edge, a soft light on the top left
-    if (core && q < 0.24) return '7';
     const t = (((Math.atan2(v, u) / (2 * Math.PI)) * 3 + q * 1.25) % 1 + 1) % 1, lit = -(u + v) / 2;
     let tone = t < 0.2 ? 1 : t < 0.38 ? 5 : t < 0.62 ? 4 : t < 0.84 ? 3 : 2;
     if (tone > 1 && lit < -0.25) tone -= 1;
@@ -62,25 +62,26 @@ function lay(rows, top, x, y, pad = [0, 0, 0, 0]) {
 }
 
 const SKINS = [
-  { id: 'genesis_knight', name: 'Genesis Knight', hero: 'knight', idea: 'His head and shield ARE the token: a ball of twisting metal, with a dark visor and mint eyes. Curved metal armour and a sword of light.', parts: {
-    body: [-8, 0, [
-      '...1111111111...', '.11544332233111.', '1554315443215431', '1543214332115321', '1432113772113221', '.111.1377321.111', '....15433221....', '....11544211....', '...1543113321...', '...1432..1321...', '...1543..1432...', '..11111..11111..']],
-    head: [-8, -10, lay(lay(orb(16), ['.111111111111.', '11777111177711', '11177111177111', '.111111111111.'], 1, 11, [0, 0, 4, 0]),
-      ['..........1111', '.......1115651', '.....11544431.', '...115433211..', '..15433211....'], 2, 0)],
-    weapon: [1, -4.5, ['....7....', '...767...', ...rep('..76657..', 8), '1.76657.1', '151343141', '.1144311.', '...141...', '...131...', '....7....'], 4],
-    shield: [-12, 0, orb(13, true)] } },
-  { id: 'genesis_rogue', name: 'Genesis Shade', hero: 'rogue', idea: 'A hood twisted out of metal ribbon, ending in a curl. Nothing inside but two mint eyes. A long ribbon flows behind, and the dagger is a crescent of light.', parts: {
-    body: [-14, 0, [
-      '..........11111111..', '.11......1543322331.', '15611...15431122321.', '1444411115431773211.', '.11433344331377321..', '...1122333111544311.', '......1111.15433211.', '..........154322331.', '..........143115431.', '..........132115321.', '...........11..11...']],
-    head: [-9, -9, [
-      '...........111...', '.........115651..', '.......11544131..', '......1544311.1..', '.....154433211...', '....15433112331..', '...1543311544321.', '...1432115433321.', '..15431111111321.', '..14311111111131.', '..14317711771131.', '..13311771177131.', '..13321111111231.', '...133222222331..', '....1155443311...']],
-    weapon: [1, -5, ['....7...', '..767...', '.7667...', '.7667...', '.76657..', '..7665..', '..17661.', '.1543321', '...141..', '...131..', '....1...'], 3] } },
-  { id: 'genesis_mage', name: 'Genesis Oracle', hero: 'mage', idea: 'A tall hat of metal bands winding up like a shell, a face of pure shadow with mint eyes, and a staff that holds a small token with a glowing heart.', parts: {
-    body: [-7, 0, ['...11111111...', '..1554332211..', '.154311154321.', '15431177113321', '14321137711321', '.131543322131.', '..1543113321..', '.155431154321.', '15443211543321', '11111111111111']],
-    head: [-10, -5, [
-      '..........1111......', '........1156511.....', '.......154431.1.....', '......15443321......', '.....1111543321.....', '....155443111321....', '....144332221111....', '...11111554433221...', '..1554433221111321..', '..1433322111544321..', '.111111115544332211.', '16554433322211111221', '11111111111111111111',
-      '...11111111111111...', '...11177111177111...', '...11177111177111...', '...15111111111131...', '...15431111113321...', '....154332233211....', '.....1154433211.....']],
-    weapon: [-0.5, 1, [...orb(10, true), '.1.1441.1.', '.15144131.', '..154431..', ...rep('...1541...', 2), '..715417..', ...rep('...1541...', 6), '....11....'], 8] } },
+  // SEEKER GENESIS SET. User rules, learned over three refused rounds: more than a few added details, but it must stay THE HERO in this
+  // game: refused = robots with a light sword ('did u forget what game are we in?') and whole new people ('i wouldnt even call it
+  // a skin, it's an entirely new character!'). So: the hero's own shape, face, weapon and one of their own colours stay; the
+  // gear is re-forged in the token's twisted metal.
+  { id: 'genesis_k', name: 'Genesis Knight', hero: 'knight', idea: 'Still your Knight: the same round helmet with its eye slits, red tabard, sword and red shield. The armour is re-forged from twisted Genesis metal, the plume is a metal curl, and the shield carries the token.', parts: {
+    body: [-6, 0, ['.1111111111.', '155433223321', '144rrrrrr221', '.14rrrrrr21.', '..1rrrrrr1..', '..GGGgGGGG..', '..1rrrrrr1..', '..154rr321..', '..143..221..', '.1111..1111.', '..111..111..']],
+    head: [-7, -10, [
+      '.........111..', '.......115651.', '......1554111.', '...11114431...', '..15544331331.', '.1554331133221', '15433115433221', '15555554444321', '15##5##4##4321', '15##5##4##4321', '15555444443321', '14414143413221', '.144433311221.', '..1333222221..', '...11111111...']],
+    weapon: [2, -5.5, ['...1...', '..1d1..', ...rep('.1daa1.', 7), '3451543', '.15731.', '..1x1..', '...W...'], 1],
+    shield: [-10, -1, lay(['.gggggggG.', 'gzzzzzzzrG', ...rep('gzzzzzzrrG', 6), '.GzzzzrrG.', '..GzzrrG..', '...GGGG...'], orb(7), 1, 1)] } },
+  { id: 'genesis_r', name: 'Genesis Rogue', hero: 'rogue', idea: 'Still your Rogue: the same pointed hood, eyes and purple mask, with his dagger. The hood is wound from bands of Genesis metal that end in a curl, with a metal collar and shoulder guards.', parts: {
+    body: [-5, 0, ['..111111..', '.15433221.', '1541pp3221', 's141pp311s', '.131pp321.', '.11xgGW11.', '.11544311.', '.1PP11PP1.', '.1PP##PP1.', '.########.', '..##..##..']],
+    head: [-7, -9, [
+      '........111...', '......115651..', '.....1554131..', '....15443111..', '...1554331321.', '..155433113321', '.1543311554321', '15431111111321', '141ss#sss#c131', '141ss#sss#c131', '141PpppppPP131', '.13PPPPPPPP31.', '..1554332211..', '...11111111...']],
+    weapon: [1, -6, ['...1..', '..1d1.', ...rep('..1da1', 5), '.35543', 's57xs.', '.sx1..'], 1] } },
+  { id: 'genesis_m', name: 'Genesis Mage', hero: 'mage', idea: 'Still your Mage: the same bent hat, orange eyes, grey beard and orange belt. The hat and robe are wound in Genesis metal bands, and the crystal on his staff is now the token.', parts: {
+    body: [-6, 0, ['...111111...', '..15443321..', '.1543113321.', 's1415543211s', '.11uuuuuu11.', '.1554332221.', '.1431154321.', '115431154321', 'Guuuuuuuuugg', '.GGGGGGGGGG.']],
+    head: [-7, -6, [
+      '.........111..', '.......115651.', '......1554131.', '.....15443111.', '....155433131.', '...1543311321.', '..154331154321', '.1543115543321', '11111111111111', '.11#uu##uu#11.', '.11ddddddda11.', '..1ddddddaa1..', '...dddddaaq...', '...dddddaaq...', '....ddddaa....', '.....ddaa.....', '......qq......']],
+    weapon: [2, 1, [...orb(8), '.WxccxW.', '...xW...', '..sxWs..', ...rep('...xW...', 5)], 2] } },
   // Its head = a knight's helmet (the user: 'more knight helmet, like davion the dragon knight'; dragon faces were refused).
   { id: 'dragon_knight', name: 'Dragon Knight', hero: 'knight', picked: true, idea: 'Polished steel helmet with long gold horns and a red crest, folded dragon wings, a flame sword and a dragon-eye shield.', parts: {
     head: [-10, -9, [

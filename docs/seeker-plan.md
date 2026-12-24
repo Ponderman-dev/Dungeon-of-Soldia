@@ -14,10 +14,12 @@ packages on 2026-12-24. The rest is our design or still to test.
   The shop's GEMS tab and the 500 gem prices are leftovers / placeholders.
 - SKINS PER HERO (user, 2026-12-24): 6 each. AFTER launch: collab skins with other projects.
   - 2 SOLD: brand new characters. The 5 drawn so far are these (Dragon Knight, Lion Knight, Fox Trickster, Mushroom Sage, Pumpkin Reaper).
-  - 1 SEEKER GENESIS (free for owners), for EVERY hero: an ENTIRELY NEW skin based on how the Genesis Token looks (user, corrected:
-    'i dont want just adding details'). The token = a ball of dark polished teal metal in thick twisting bands, bright edges, black
-    gaps; ours adds mint light inside. Drawn by `orb()` in `scripts/art/skins/draw.mjs`. First 3 (Knight, Rogue, Mage) are on the
-    review page to approve the direction; then the other 7. Read their brand rules before launch.
+  - 1 SEEKER GENESIS (free for owners), for EVERY hero. It must stay THE HERO (own shape, face, weapon kind, one own colour) in our
+    medieval game, with all the gear re-forged like the Genesis Token: a ball of dark polished teal metal in thick twisting bands,
+    bright edges, black gaps. REFUSED by the user: only a few added details; robots with light weapons ('did u forget what game are
+    we in?'); whole new people ('i wouldnt even call it a skin, it's an entirely new character!'). First 3 (Knight, Rogue, Mage) are
+    on the review page to approve the direction, then the other 7. Token drawn by `orb()` in `scripts/art/skins/draw.mjs`.
+    Read their brand rules before launch.
   - 2 more FREE types, unlocked by playing: what they are is OPEN, the user wants to work out each together.
   Suggested, not agreed yet: launch with a smaller first batch and add the rest in updates.
 - The shop still sells LOOKS only, never power.

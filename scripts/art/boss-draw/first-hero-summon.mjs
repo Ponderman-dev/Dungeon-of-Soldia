@@ -1,5 +1,5 @@
 // PHASE 2 of the First Hero: HE SUMMONS HIS PARTY (user: 'go ahead with the summon animation, make them float'). One scene with all four, for the review page:
-// the runes on his cape light up, for each its sign shows on the floor (no light flying from the cape: 'i dont like the blu light from his cape'), black smoke gathers there and one of his party forms out of it from the hood down;
+// the ends of his capes catch fire one after the other, for each a small flame shows on the floor (no light flying from the cape: 'i dont like the blu light from his cape'), black smoke gathers there and one of his party forms out of it from the hood down;
 // all their eyes light up at the same moment. They float: legs fade out, body rises and sinks slowly, head a bit later, loose cloth waves.
 // Usage: node scripts/art/boss-draw/first-hero-anims.mjs && node scripts/art/boss-draw/first-hero-summon.mjs -> docs/proposals/art-redraw/first-hero/summon.json
 import fs from 'node:fs';
@@ -19,7 +19,7 @@ function scene(length, heroClip, runes, eyesAt) { // runes = when each rune is l
     if (t % 40) continue;
     for (const id of Object.keys(SPOT)) { const s = runes?.[id]; for (const [n, [x, y, f]] of Object.entries(people[id].at(t, SPOT[id][2], runes ? s + WAIT : undefined, runes ? eyesAt : undefined))) put(`${id}_${n}`, t, x, y, f); } }
   return { length, tracks }; }
-clips.idle = scene(9600, 'idle');
+clips.idle = scene(9600, 'idle_embers');
 clips.summon = scene(him.anims.summon.length, 'summon', { archer: 760, rogue: 1360, mage: 1960 }, 4200);
 // only the pictures these clips use, cut to what is drawn (his other moves are not needed here)
 for (const [n, p] of Object.entries(parts)) { const used = [...new Set([0, ...Object.values(clips).flatMap((c) => (c.tracks[n]?.frame || []).map((k) => k.v))])].sort((a, b) => a - b), pics = used.map((f) => (f ? p.frames[f - 1] : p.art.rows)); let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
@@ -27,4 +27,4 @@ for (const [n, p] of Object.entries(parts)) { const used = [...new Set([0, ...Ob
   if (x1 < 0) { delete parts[n]; for (const c of Object.values(clips)) delete c.tracks[n]; continue; }
   const cut = pics.map((rows) => rows.slice(y0, y1 + 1).map((r) => r.slice(x0, x1 + 1))); parts[n] = { x: p.x + (x0 + x1 + 1 - p.w) / 2, y: p.y + (y0 + y1 + 1 - p.h) / 2, w: x1 - x0 + 1, h: y1 - y0 + 1, art: { ...p.art, rows: cut[0] }, frames: cut.slice(1) };
   for (const c of Object.values(clips)) for (const k of c.tracks[n]?.frame || []) k.v = used.indexOf(k.v); }
-fs.writeFileSync('docs/proposals/art-redraw/first-hero/summon.json', JSON.stringify({ id: 'first_hero_summon', name: 'He summons his party', boss: true, solo: true, below: 12, note: 'Phase 2. Idle = all four together, his party floating. Summon = one rune, one friend at a time. (picked by the user)', height: 80, bodyWidth: 120, parts, anims: clips }));
+fs.writeFileSync('docs/proposals/art-redraw/first-hero/summon.json', JSON.stringify({ id: 'first_hero_summon', name: 'He summons his party', boss: true, solo: true, below: 12, note: 'Phase 2. Idle = all four together, his party floating. Summon = one cape end catches fire, one friend rises. (picked by the user)', height: 80, bodyWidth: 120, parts, anims: clips }));

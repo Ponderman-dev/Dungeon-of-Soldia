@@ -11,6 +11,8 @@ export function part(maps) { const all = maps.flatMap((m) => [...m.keys()].map(x
   const rows = (m) => Array.from({ length: h }, (_, j) => Array.from({ length: w }, (_, i) => { const c = m.get(`${x0 + i},${y0 + j}`); return c ? pal.indexOf(c).toString(36) : '.'; }).join(''));
   return { x: x0 + w / 2 - 23.5, y: y0 + h / 2 - 41, w, h, art: { px: 1, palette: pal.map((c) => '0x' + c), rows: rows(maps[0]) }, frames: maps.slice(1).map(rows) }; }
 export const NONE = new Map();
+// a small flame on the floor where a friend will rise (it was a rune; the runes are gone)
+const FLAME = [['.....', '..4..', '..4..', '.44..', '.444.', '..4..'], ['..4..', '..44.', '.444.', '4444.', '44444', '.444.']];
 
 // ---- the smoke he forms out of: it creeps in over the floor, climbs into a column, then thins out and drifts away
 export const CLOUD = 18;
@@ -44,10 +46,10 @@ export function member(id) {
   const glare = (far) => { const m = new Map(); for (const [x, y] of eyes) for (let d = -far; d <= far; d++) m.set(`${x + d},${y}`, m.get(`${x + d},${y}`) || EYE); for (const [x, y] of eyes) m.set(`${x},${y}`, 'fff0dc'); return m; };
   parts.eyes = part([NONE, glare(3), glare(1)]);
   parts.mist = part([NONE, ...Array.from({ length: AURA }, (_, k) => smoke(k, true))]);
-  const sign = (c, far) => { const m = new Map(); P.rune.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') m.set(`${21 + i},${35 + j}`, c); })); for (const a of [20, 65, 115, 160, 200, 245, 295, 340]) for (let k = -7; k <= 7; k++) { const w = ((a + k) * Math.PI) / 180; m.set(`${Math.round(23 + Math.cos(w) * far)},${Math.round(38 + Math.sin(w) * far * 0.42)}`, c); } return m; };
+  const sign = (c, far) => { const m = new Map(); (c === LIT ? FLAME[1] : FLAME[0]).forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.') m.set(`${21 + i},${35 + j}`, c); })); for (const a of [20, 65, 115, 160, 200, 245, 295, 340]) for (let k = -7; k <= 7; k++) { const w = ((a + k) * Math.PI) / 180; m.set(`${Math.round(23 + Math.cos(w) * far)},${Math.round(38 + Math.sin(w) * far * 0.42)}`, c); } return m; };
   parts.sign = part([NONE, sign(RUNE, 9), sign(LIT, 11), sign(RUNE, 13)]);
   parts.cloud = part([NONE, ...Array.from({ length: CLOUD }, (_, k) => cloud(k))]);
-  // who is seen at time t: born = the rune touches the floor, eyesAt = all their eyes light up (null = he is simply there)
+  // who is seen at time t: born = the flame shows on the floor, eyesAt = all their eyes light up (null = he is simply there)
   const at = (t, shift, born = -99999, eyesAt = -99999) => { const age = t - born, o = {}, ph = t / 3200 + shift, bob = (ms) => third(-3 + 1.5 * Math.sin(((t - ms) / 3200 + shift) * Math.PI * 2)), rise = clamp((age - 1000) / 900), y = third(bob(0) * rise), beat = (n, ms) => Math.floor((((t / ms + shift) % 1) + 1) % 1 * n) + 1, live = t >= eyesAt;
     o.sign = [0, 0, age < 0 || age > 620 ? 0 : age < 90 ? 1 : age < 220 ? 2 : 3]; o.cloud = [0, 0, age < 120 || age >= 120 + CLOUD * 90 ? 0 : Math.floor((age - 120) / 90) + 1];
     const n = Math.floor((age - 620) / 80); o.form = [0, y, live || n < 0 ? 0 : Math.min(FORM, n + 1)]; o.formLow = [...o.form];

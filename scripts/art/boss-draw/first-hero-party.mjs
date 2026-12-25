@@ -4,7 +4,6 @@
 // Usage: node scripts/art/boss-draw/first-hero-party.mjs   -> docs/proposals/art-redraw/first-hero/party.json (review page: LOOKS=)
 import fs from 'node:fs';
 import { LAYERS } from './first-hero-looks.mjs';
-import { RUNES } from './first-hero-art.mjs';
 
 const STEEL = LAYERS.COLOURS;
 const flip = ([x, y, rows]) => { const w = Math.max(...rows.map((r) => r.length)), swap = { a: 'c', c: 'a' }; return [46 - x - w + 1, y, rows.map((r) => [...r.padEnd(w, '.')].reverse().map((c) => swap[c] || c).join(''))]; };
@@ -31,7 +30,7 @@ const A = {
 // the bow: where its limb is, row by row from the tip to the grip (the lower half is the same, upside down); barbs of steel on the back
 const LIMB = [2, 1, 1, 1, 2, 3, 4, 5, 6, 6, 7, 7, 6, 5, 4, 4];
 const bow = (() => { const half = LIMB.map((x, i) => { const r = Array(12).fill('.'); if (i > 1) r[1] = 't'; const m = i > 13 ? 'GwG' : i === 12 || i === 5 ? 'GgG' : 'dac'; [...m].forEach((c, k) => { r[x + k] = c; }); if (i === 7 || i === 10) r[x + 3] = 'd'; if (i === 8) { r[x + 3] = 'a'; r[x + 4] = 'd'; } if (i === 11) r[x + 3] = 'a'; return r.join(''); }); return [32, 9, [...half, ...[...half].reverse()]]; })();
-const archer = [A.arrows, A.cape, [6, 25, RUNES[0]], ...legs, bow, A.torso, A.skirt, A.arm, A.bowArm, A.pad, flip(A.pad), A.feathers, A.head];
+const archer = [A.arrows, A.cape, ...legs, bow, A.torso, A.skirt, A.arm, A.bowArm, A.pad, flip(A.pad), A.feathers, A.head];
 
 // ---- MAGICIAN: a bent torn hat over a steel mask, layered mantle, long split robe with a row of runes, a staff that holds a cold violet fire
 const M = {
@@ -58,7 +57,7 @@ const R = {
   scarf: [15, 20, ['..eeurrrrrrrRee..', '.eurruurrrrrrrRe.', '.errrruuurrrRRRe.', '..eeRRrrrrRRRee..', '....eeeeeeeee....']],
   head: [16, 8, ['.......e.......', '......eue......', '.....eurRe.....', '....eurrrRe....', '...eurrurrRe...', '..eurrrurrrRe..', '.eurrrrurrrrRe.', '.eurreeueerrRe.', '.ereeQQeQQeeRe.', 'eurreQkkkQerrRe', 'ereyykkkkkyyeRe', '.eReQyykyyQeRe.', '.erreakkkcerRe.', '..erabdbdbcRe..', '...eedabdcee...']],
 };
-const rogue = [R.tail2, R.tail, [-2, 19, RUNES[2]], ...legs, R.torso, R.cloth1, R.arm, flip(R.arm), R.knife, flip(R.knife), R.scarf, R.head];
+const rogue = [R.tail2, R.tail, ...legs, R.torso, R.cloth1, R.arm, flip(R.arm), R.knife, flip(R.knife), R.scarf, R.head];
 
 // ---- BLACK SMOKE and LEGS THAT FADE OUT (user, round 3: 'overkill on the aura, i think prolly a black smoky aura and make their legs fade out'; round 2
 // had tongues of smoke and a pool). A few soft puffs drift up from where the legs end. k = picture 0..AURA-1 of a loop.
@@ -75,7 +74,7 @@ export function smoke(k, front) { const m = new Map();
 export const mix = (a, b, t) => [0, 2, 4].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 
 // tail = what hangs loose and waves, head = what nods a little later than the body
-export const PARTY = { archer: { legs, layers: archer, cloth: A.cloth, tail: archer.slice(1, 3), head: [A.feathers, A.head], rune: RUNES[0] }, mage: { legs: [M.robe], layers: mage, cloth: M.cloth, tail: [], head: [M.hat], rune: RUNES[1] }, rogue: { legs, layers: rogue, cloth: R.cloth, tail: rogue.slice(0, 3), head: [R.head], rune: RUNES[2] } };
+export const PARTY = { archer: { legs, layers: archer, cloth: A.cloth, tail: archer.slice(1, 2), head: [A.feathers, A.head] }, mage: { legs: [M.robe], layers: mage, cloth: M.cloth, tail: [], head: [M.hat] }, rogue: { legs, layers: rogue, cloth: R.cloth, tail: rogue.slice(0, 2), head: [R.head] } };
 // a Map of 'x,y' -> colour as a part for the review page (soles on 0)
 function part(m) { const xy = [...m.keys()].map((k) => k.split(',').map(Number)), xs = xy.map((q) => q[0]), ys = xy.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = x1 - x0 + 1, h = y1 - y0 + 1, pal = [...new Set(m.values())];
   if (pal.length > 36) throw new Error('too many colours: ' + pal.length);
@@ -89,7 +88,7 @@ export function picture({ layers, cloth, legs: low }, k = 0) {
   return { smoke: part(smoke(k, false)), fade: part(fade), body: part(body), mist: part(smoke(k, true)) };
 }
 if (process.argv[1]?.endsWith('first-hero-party.mjs')) {
-  const text = { archer: ['Archer', 'His blue, duller. Hood with a feather, scarf over the mouth, torn half cape with a rune, a big war bow.'], mage: ['Magician', 'His violet, duller. Bent, torn hat over a steel mask, long robe with a row of runes, cold violet fire on the staff and in the other hand.'], rogue: ['Rogue', 'Between the two. Black leather, hood low over a steel mask, long scarf tails with a rune, two curved knives held upside down.'] };
+  const text = { archer: ['Archer', 'His blue, duller. Hood with a feather, scarf over the mouth, torn half cape, a big war bow.'], mage: ['Magician', 'His violet, duller. Bent, torn hat over a steel mask, long robe with a row of runes, cold violet fire on the staff and in the other hand.'], rogue: ['Rogue', 'Between the two. Black leather, hood low over a steel mask, long scarf tails with a rune, two curved knives held upside down.'] };
   const him = JSON.parse(fs.readFileSync('docs/proposals/art-redraw/first-hero/anims.json')).parts; for (const [k, q] of Object.entries(him)) { delete q.frames; // his box holds room for his slashes: keep only what is drawn
     const xs = [], ys = []; q.art.rows.forEach((r, j) => [...r].forEach((c, i) => { if (c !== '.') { xs.push(i); ys.push(j); } })); if (!xs.length) { delete him[k]; continue; }
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); q.x += (x0 + x1 + 1 - q.w) / 2; q.y += (y0 + y1 + 1 - q.h) / 2; q.w = x1 - x0 + 1; q.h = y1 - y0 + 1; q.art.rows = q.art.rows.slice(y0, y1 + 1).map((r) => r.slice(x0, x1 + 1)); }

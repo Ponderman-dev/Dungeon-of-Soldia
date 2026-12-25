@@ -141,12 +141,8 @@ function darkBlade(k, kind) { const { len, half, signs } = BLADES[kind], m = new
 
 // ---- PHASE 1 drawn again (user: 'how do we tackle his phase 1 looks?', then 'i like 8B' for phase 3): the SAME knight before he breaks, at his own size
 // (first-hero-art.mjs): the steel chest with gold straps, scarf, round sloping shoulders and fur of phase 3, all whole; no runes
-const CHEST1 = [16, 19, ['..dGwGdddGwGd..', '.dabGwGbGwGbcd.', '.dabGwwgwwGbcd.', '.dabbGGwGGbbcd.', '.dabbbbdbbbccd.', '..dabbbdbbccd..', '..ddabbdbbcdd..']];
-const SCARF1 = [12, 13, ['.ee.................ee.', 'eurre.............eerRe', 'eurrreeeeeeeeeeeeerrrRe', '.ettrrruurrruurrrrttRe.', '..eRttrrrrrrrrrrttRRe..', '....eRRttrrrrrttRRe....', '......eeRRrrrRRee......', '.........eeeee.........']];
-const PLATE1 = [28, 17, ['.ddd...', '.dabbd.', '.dabbcd', '.dabbcd', '.ddccdd', '.GgwwgG']], FUR1 = [10, 15, ['...PPPP.', '.PPqqpqP', 'PqqpPqpP', 'PqpqqpvP', 'PpvPqpvP', '.PvPPvP.', '..P..P..']];
-const SKIRT1 = [ONE.SKIRT[0], ONE.SKIRT[1], ONE.SKIRT[2].map((q, i) => (i === 0 ? '..errrtttrrRe..' : i === 1 ? '..errrrtrrrRe..' : q.replace(/t/g, 'r')))];
 const WHOLE_UP = { from: [29, 15], to: [61, 7], half: 4.1, whole: true }, WHOLE_LOW = { from: [31, 18], to: [55, 27], half: 3, whole: true, ph0: 1.4 };
-const phase1 = (k, capes) => { const leg = [14, 28, ONE.LEG.stand], T = ONE.TORSO; return [...capes.map((c) => cape(k, c)), flat(leg), flat(flip(leg)), flat(ONE.ARM.R), flat(SKIRT1), flat(ONE.ARM.L, ...ONE.SWORD), flat(CHEST1, [T[0], T[1] + 6, T[2].slice(6, 8)]), flat(PLATE1), flat(flip(PLATE1)), flat(FUR1), flat(SCARF1), flat(ONE.HEAD)]; };
+const phase1 = (k, capes) => { const leg = [14, 28, ONE.LEG.stand]; return [...capes.map((c) => cape(k, c)), flat(leg), flat(flip(leg)), flat(ONE.TORSO), flat(ONE.ARM.R), flat(ONE.SKIRT), flat(ONE.ARM.L, ...ONE.SWORD), flat(...ONE.MANTLE), flat(ONE.HEAD)]; };
 
 const CARDS = {
   final: ['Phase 3: your pick', 'first_hero_phase3_final', {

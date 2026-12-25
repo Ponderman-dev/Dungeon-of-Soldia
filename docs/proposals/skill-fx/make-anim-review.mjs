@@ -63,7 +63,8 @@ const designs = !fs.existsSync(OPT_DIR) ? [] : Object.keys(BATCH3).filter((id) =
     peers: (PEERS[id] || []).filter((x) => E[x]).map(slimPeer), options: o.options };
 });
 // BIG looks (a boss): LOOKS=<file.json> { id, name, zoom, options }: each option in a row of its own, under the character as it is now.
-if (process.env.LOOKS) { const o = JSON.parse(fs.readFileSync(process.env.LOOKS, 'utf8')); designs.unshift({ id: 'design_' + o.id, name: o.name, group: 'design', floors: '', zoom: o.zoom || 3, stack: true, verdict: !!o.verdict, peers: [{ name: 'Now', zoom: zoomOf(E[o.id]), parts: E[o.id].parts, alpha: 1 }], options: o.options }); }
+// An option with `film: { ms, pics: [parts, ...] }` is played on repeat instead of standing still; `note` = the id its notes are saved under.
+if (process.env.LOOKS) { const o = JSON.parse(fs.readFileSync(process.env.LOOKS, 'utf8')); designs.unshift({ id: 'design_' + (o.note || o.id), name: o.name, group: 'design', floors: '', zoom: o.zoom || 3, stack: true, verdict: !!o.verdict, peers: [{ name: 'Now', zoom: zoomOf(E[o.id]), parts: E[o.id].parts, alpha: 1 }], options: o.options }); }
 // LATEST: what was just built, first on the page in its own tab (its notes stay under the same id).
 const LATEST = { boss_vharox: 'New art and new moves. Buttons ending in 2 are second versions: in a fight he takes turns between the two. "Sky" = he takes off, "Lightning" = he calls a bolt down while he is up there.' };
 for (const c of cards) if (LATEST[c.id]) Object.assign(c, { group: 'latest', note: LATEST[c.id] });
@@ -200,8 +201,8 @@ function makeDesign(c) {
   const div = document.createElement('div'); div.className = 'card'; div.dataset.group = c.group;
   const row = [{ label: 'Knight', col: '#c8bdb0', d: DATA.knight, z: 3, idle: knightIdle }]
     .concat(c.peers.map((p) => ({ label: p.name, col: '#9fc7e0', d: p, z: p.zoom, idle: p.idle })))
-    .concat(c.options.map((o) => ({ label: o.label, col: '#ffd27a', d: { parts: o.parts, alpha: 1 }, z: c.zoom })));
-  for (const r of row) { r.box = boxOf(r.d.parts, r.z); r.slot = Math.max(r.box.w, 46); }
+    .concat(c.options.map((o) => ({ label: o.label, col: '#ffd27a', d: { parts: o.parts, alpha: 1 }, film: o.film, z: c.zoom })));
+  for (const r of row) { r.box = boxOf(r.film ? r.film.pics.flatMap((q) => Object.values(q)) : r.d.parts, r.z); r.slot = Math.max(r.box.w, 46); }
   const sets = c.stack ? [row.slice(0, 1 + c.peers.length), ...row.slice(1 + c.peers.length).map((r) => [r])] : [row];
   const sizes = sets.map((set) => ({ row: set, W: set.reduce((n, r) => n + r.slot + 6, 4), H: Math.max(...set.map((r) => r.box.h)) + 56 }));
   div.innerHTML = '<div class="top"><h2></h2><span class="grp"></span></div>' + sizes.map(({ W, H }) => '<div class="stage" style="overflow-x:auto"><canvas height="' + H + '" style="min-width:' + W + 'px"></canvas></div>').join('')
@@ -231,6 +232,7 @@ function drawRows(now) {
     let x = gap / 2;
     for (const r of row) {
       if (!r.parts) r.parts = prepare(r.d);
+      if (r.film) { r.film.ready ||= r.film.pics.map((q) => prepare({ parts: q })); r.parts = r.film.ready[Math.floor(now / r.film.ms / (slow ? 3 : 1)) % r.film.ready.length]; }
       const mid = Math.round(x + r.slot / 2);
       drawChar(k, r.parts, r.d.alpha || 1, r.z, Math.round(mid - r.box.w / 2 - r.box.x0 * r.z), ground, r.idle ? pose(r.idle, now % (r.idle.length || 1000)) : {});
       k.fillStyle = r.col;

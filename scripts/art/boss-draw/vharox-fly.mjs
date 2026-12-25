@@ -42,9 +42,9 @@ function flesh(cv, pts, { belly, marks = true, seed = 0 } = {}) {
 
 // his own parts, as he stands
 const P = vharox().parts;
-function own(cv, name, x, y) {
+function own(cv, name, x, y, pic = 0) {
   const p = P[name], pal = p.art.palette;
-  p.art.rows.forEach((r, k) => [...r].forEach((c, i) => c !== '.' && cv.put(x + i, y + k, pal[parseInt(c, 36)])));
+  (pic ? p.frames[pic - 1] : p.art.rows).forEach((r, k) => [...r].forEach((c, i) => c !== '.' && cv.put(x + i, y + k, pal[parseInt(c, 36)])));
 }
 // Something that grows out of him at `root`: closer than `join` the two skins run into each other with no line between them
 function grow(cv, draw, root, join) {
@@ -62,31 +62,40 @@ function leg(cv, [hx, hy], [ax, ay]) {
   FOOT.forEach((r, k) => [...r].forEach((c, i) => c !== '.' && cv.put(Math.round(ax) - 4 + i, Math.round(ay) + 1 + k, P.legR.art.palette[parseInt(c, 36)])));
 }
 // HIS HEAD FROM THE SIDE (user: 'go with A but I want the head facing sideway too'): the brow, eye and cheek are the right half
-// of his own face, same height; the snout in front, the skull behind; the horns are his own horn, twice.
+// of his own face, same height; the snout in front, the skull behind; the horns are his own horn, twice
+// ('the eyes should be more in front and the horns pushed back').
 const PROFILE = [
-  '..........jjjjjjj......', '.......jjg2222222gjj...', '......jg2221122224ggj..', '.....jg22114g22g2244gj.', '....jg2114444444g4aaagj', '...jg21144g444aaaag44gj',
-  '.jj22144444aaaabbb444gj', 'j222g44444444bb4444g4gj', 'jgaa44444444444g4444ggj', 'j44444g2g4444444g2g4gj.', '0444444g444444444g44gj.', '0cacacacacacac4444ggj..',
-  '0caaaaaaaaaaaac44ggj...', '.0gggggggggggggggjj....', '..jjjjjjjjjjjjjjj......'];
+  '..........jjjjjjj......', '.......jjg2222222gjj...', '......jg2221122224ggj..', '.....jg22114g22g2244gj.', '....jg2114444aaag4444gj',
+  '...jg21144aaaa4g44g44gj', '.jj2214aaaabbb444g444gj', 'j222g4444bb4444g4444g4j', 'jgaa44444444444g4444ggj', 'j44444g2g4444444g2g4gj.',
+  '0444444g444444444g44gj.', '0cacacacacacac4444ggj..', '0caaaaaaaaaaaac44ggj...', '.0gggggggggggggggjj....', '..jjjjjjjjjjjjjjj......',
+];
 const HORN = P.head.art.rows.slice(0, 9).map((r) => r.slice(20));
 const rowsAt = (cv, rows, x, y, pal = palette) => rows.forEach((r, k) => [...r].forEach((c, i) => c !== '.' && cv.put(x + i, y + k, pal[parseInt(c, 36)])));
 function sideHead(cv, x, y) {
-  far(cv, (b) => rowsAt(b, HORN, x + 7, y - 6, P.head.art.palette));
+  far(cv, (b) => rowsAt(b, HORN, x + 12, y - 6, P.head.art.palette));
   rowsAt(cv, PROFILE, x, y);
-  rowsAt(cv, HORN, x + 15, y - 5, P.head.art.palette);
+  rowsAt(cv, HORN, x + 18, y - 4, P.head.art.palette);
 }
 
 // FLYING LEFT (picked: A, the flat pose). COMPACT, as he is: chin to hips 16, about 20 wide (every stretched body was refused).
-export function side() {
-  const cv = canvas();
-  const tail = ([x, y], h) => [[x, y, 4.4 * h], [x + 12 * h, y + 3, 3.8 * h], [x + 22 * h, y, 3 * h], [x + 27 * h, y - 7, 1.8]];
-  far(cv, (b) => { own(b, 'wingR', 31, 10); leg(b, [48, 61], [56, 71]); own(b, 'armL', 23, 53); });
-  own(cv, 'wingR', 40, 13);
-  drawTail(cv, tail([56, 54], 0.85));
+// `q` 0..1 = where he is in one wingbeat: a quick push down, a slower lift. Wing pictures (vharox-anims LEVELS): 1 up .. 6 down.
+export const BEAT = { frames: 14, ms: 65 };
+const FLAP = [1, 2, 3, 4, 6, 6, 6, 5, 4, 3, 0, 0, 2, 1];
+export function side(q = 0) {
+  const cv = canvas(), f = Math.round(q * BEAT.frames) % BEAT.frames, w = (shift) => Math.sin((q + shift) * Math.PI * 2), pic = FLAP[f], late = FLAP[(f + BEAT.frames - 1) % BEAT.frames];
+  // the tails wave: the further out, the wider and the later
+  const tail = ([x, y], h, shift) => [[x, y, 4.4 * h], [x + 12 * h, y + 3 + 0.8 * w(shift), 3.8 * h], [x + 22 * h, y + 2.2 * w(shift - 0.15), 3 * h], [x + 27 * h, y - 7 + 3.4 * w(shift - 0.28), 1.8]];
+  far(cv, (b) => { own(b, 'wingR', 31, 10, late); leg(b, [48, 61], [56 + 1.6 * w(0.5), 71 + w(0.3)]); own(b, 'armL', 23, 53 + Math.round(w(0.55))); });
+  const near = () => own(cv, 'wingR', 40, 13, pic), front = pic >= 4;
+  if (!front) near();
+  drawTail(cv, tail([56, 54], 0.85, 0.5));
   flesh(cv, [[34, 50, 7], [42, 54, 8.8], [51, 57, 9.4]], { belly: -5.4 });
-  grow(cv, (b) => drawTail(b, tail([57, 57], 1)), [57, 57], 8);
-  leg(cv, [55, 60], [66, 67]);
-  own(cv, 'armL', 36, 55);
-  sideHead(cv, 13, 38);
+  const t2 = tail([57, 57], 1, 0.62);
+  grow(cv, (b) => drawTail(b, t2), [57, 57], 8);
+  leg(cv, [55, 60], [66 + 1.6 * w(0), 67 + w(0.8)]);
+  if (front) near(); // beaten down, the near wing passes in front of his side
+  own(cv, 'armL', 36, 55 + Math.round(w(0.3)));
+  sideHead(cv, 13, 38 + Math.round(0.8 * w(0.45)));
   return cv;
 }
 
@@ -97,11 +106,13 @@ const pack = (cv) => {
 };
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   const flip = (p) => ({ ...p, x: -p.x, art: { ...p.art, rows: p.art.rows.map((r) => [...r].reverse().join('')) } });
-  const l = pack(side());
+  // the whole body rises on the push of the wings
+  const pics = Array.from({ length: BEAT.frames }, (_, i) => { const q = i / BEAT.frames, p = pack(side(q)); return { ...p, y: p.y + Math.round(-3 - 2 * Math.sin((q - 0.3) * Math.PI * 2)) }; });
+  const film = (f) => ({ ms: BEAT.ms, pics: pics.map((p) => ({ body: f(p) })) });
   const options = [
-    { label: 'Left', idea: 'Pose A, with his head turned to the side: same brow, eye, teeth and horns.', parts: { body: l } },
-    { label: 'Right', idea: 'The same drawing, turned round.', parts: { body: flip(l) } },
+    { label: 'Left', idea: 'Flapping, tails waving, legs swinging. Eyes further forward, horns pushed back.', parts: { body: pics[0] }, film: film((p) => p) },
+    { label: 'Right', idea: 'The same, turned round.', parts: { body: flip(pics[0]) }, film: film(flip) },
   ];
   console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h}`).join(' | '));
-  fs.writeFileSync(new URL('../../../docs/proposals/art-redraw/vharox-upgrade/vharox-fly.json', import.meta.url), JSON.stringify({ id: 'vharox', name: 'Vharox flying: pose A, head to the side', zoom: 3, verdict: true, options }, null, 1));
+  fs.writeFileSync(new URL('../../../docs/proposals/art-redraw/vharox-upgrade/vharox-fly.json', import.meta.url), JSON.stringify({ id: 'vharox', note: 'vharox_fly', name: 'Vharox flying left and right', zoom: 3, verdict: true, options }));
 }

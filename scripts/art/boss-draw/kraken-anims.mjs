@@ -43,9 +43,9 @@ const limbPic = (kind, a, b, q, phase, big) => { const cv = canvas(); limb(cv, j
 
 // ---- her own arms: shoulder fixed, upper arm and forearm keep their length and turn (degrees, 90 = down, 180 = out, 270 = up) ----
 const ARM = { hip: [118, 55], out: [152, 196], up: [178, 258], high: [212, 272], low: [128, 112], chest: [112, -28], give: [140, 158] };
-function armPic(a, b, q) {
+export function armCanvas(a, b, q) {
   const cv = canvas();
-  if (a === 'hip' && (b === 'hip' || q === 0)) { armsOnHips(cv, false); return letters(cv); } // the drawn arm of the picked look
+  if (a === 'hip' && (b === 'hip' || q === 0)) { armsOnHips(cv, false); return cv; } // the drawn arm of the picked look
   const rad = (d) => (d * Math.PI) / 180, u = rad(lerp(ARM[a][0], ARM[b][0], q)), f = rad(lerp(ARM[a][1], ARM[b][1], q));
   const s = [44, 53], e = [s[0] + Math.cos(u) * 5.6, s[1] + Math.sin(u) * 5.6], w = [e[0] + Math.cos(f) * 6, e[1] + Math.sin(f) * 6];
   cv.lay(tube([[...s, 2.1], [...e, 2], [...w, 1.8]], [K.s, K.s, K.s]), K.d);
@@ -55,8 +55,9 @@ function armPic(a, b, q) {
   // the hand: closed when it hangs or rests on her, open fingers when it points up or out
   const [hx, hy] = R(w[0], w[1]), open = Math.sin(f) < -0.6 ? ['d.d.d', 'sdsds', 'dsssd'] : Math.cos(f) < -0.6 ? ['.dd', 'dss', '.ds', 'dss', '.dd'] : null;
   if (open) cv.lay(typed(open, { s: K.s, d: K.d }, hx - (open[0].length === 5 ? 2 : 3), hy - (open[0].length === 5 ? 3 : 2)), null);
-  return letters(cv);
+  return cv;
 }
+const armPic = (a, b, q) => letters(armCanvas(a, b, q));
 // where the palm is (for the water she holds)
 const palm = (a, b, q) => { const rad = (d) => (d * Math.PI) / 180, u = rad(lerp(ARM[a][0], ARM[b][0], q)), f = rad(lerp(ARM[a][1], ARM[b][1], q)); return [44 + Math.cos(u) * 5.6 + Math.cos(f) * 10, 53 + Math.sin(u) * 5.6 + Math.sin(f) * 10]; };
 

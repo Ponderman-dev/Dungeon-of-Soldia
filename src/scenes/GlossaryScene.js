@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, UI } from '../config.js';
-import { drawWindow, uiText, drawCursor, drawButton, buttonTextColor, drawStrip, pageEnter, pageLeave, markBar, pageBackdrop, backBox } from '../entities/uiKit.js';
+import { drawWindow, uiText, drawCursor, drawButton, buttonTextColor, drawStrip, pageEnter, pageLeave, markBar, pageBackdrop, backBox, colorStyle } from '../entities/uiKit.js';
 import Character from '../entities/Character.js';
 import { bareIconKey } from '../entities/itemIconTexture.js';
 import { basicVisualMethods } from './glossary/basicVisuals.js';
@@ -292,8 +292,10 @@ export default class GlossaryScene extends Phaser.Scene {
     const name = this.text(page, x + P, y + 14, def.name.toUpperCase(), 'normal', UI.gold, { wordWrap: { width: tw } });
     const rarY = y + 14 + Math.max(26, name.height + 8); // a long name takes two lines: the rest moves down
     this.text(page, x + P, rarY, rar.label || def.rarity.toUpperCase(), 'small', rar.color ? '#' + rar.color.slice(2) : UI.dim);
-    const desc = this.text(page, x + P, rarY + 22, def.description || '', 'small', UI.text, { wordWrap: { width: tw }, lineSpacing: 6 });
-    const warn = def.warning ? this.text(page, x + P, desc.y + desc.height + 8, def.warning, 'small', UI.red, { wordWrap: { width: tw }, lineSpacing: 6 }) : desc; // Sharpest Blade's drawback
+    const desc = this.text(page, x + P, rarY + 22, def.description || '', 'small', UI.text, colorStyle(def.description || '', { wordWrap: { width: tw }, lineSpacing: 6 }));
+    // The small details the reward card leaves out (items.json `details`), dimmer, under the description.
+    const more = def.details ? this.text(page, x + P, desc.y + desc.height + 8, def.details, 'small', UI.dim, { wordWrap: { width: tw }, lineSpacing: 6 }) : desc;
+    const warn = def.warning ? this.text(page, x + P, more.y + more.height + 8, def.warning, 'small', UI.red, { wordWrap: { width: tw }, lineSpacing: 6 }) : more; // Sharpest Blade's drawback
     const need = Math.max(I.cardH, warn.y + warn.height + P - y); // long text: the card grows down to fit it
     if (need > I.cardH) drawWindow(card.clear(), x, y, W, need, { line: gold() });
   }

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
-import { drawWindow, drawRarityFrame, drawBandCard, uiText, uiButton, hexNum, rarityShine, drawButton, buttonTextColor } from '../entities/uiKit.js';
+import { drawWindow, drawRarityFrame, drawBandCard, uiText, uiButton, hexNum, rarityShine, drawButton, buttonTextColor, colorStyle } from '../entities/uiKit.js';
 import { itemIconKey } from '../entities/itemIconTexture.js';
 import { itemsOff } from '../systems/items.js';
 import { FRAMED_SIZE } from '../systems/itemIcons.js';
@@ -216,7 +216,8 @@ export default class MerchantScene extends Phaser.Scene {
       const ok = !this.traded && !!item && canTrade(M, this.payload.itemDefs, heroes, t.rarity);
       // FLAUNTED (user): a tall band with the name big, the icon 4x on a pulsing glow of its rarity colour, a gentle
       // bob, the legendary shine round the card
-      const desc = uiText(this, x + 116, y + 48, item ? item.description + (item.warning ? `\n${item.warning}` : '') : 'Nothing left to sell.', 'small', UI.goldTheme.body, { wordWrap: { width: w - 130, useAdvancedWrap: true }, lineSpacing: 5 });
+      const about = item ? item.description + (item.warning ? `\n${item.warning}` : '') : 'Nothing left to sell.';
+      const desc = uiText(this, x + 116, y + 48, about, 'small', UI.goldTheme.body, colorStyle(about, { wordWrap: { width: w - 130, useAdvancedWrap: true }, lineSpacing: 5 }));
       const h = 48 + Math.max(116, desc.height) + 12 + 48;
       const card = this.add2(drawBandCard(this.add.graphics(), x, y, w, h, R, 36));
       if (t.rarity === 'legendary' && ok) rarityShine(this, this.add2(this.add.container(x, y)), w, h, R);

@@ -64,7 +64,8 @@ const designs = !fs.existsSync(OPT_DIR) ? [] : Object.keys(BATCH3).filter((id) =
 });
 // BIG looks (a boss): LOOKS=<file.json> { id, name, zoom, options }: each option in a row of its own, under the character as it is now.
 // An option with `film: { ms, pics: [parts, ...] }` is played on repeat instead of standing still; `note` = the id its notes are saved under.
-if (process.env.LOOKS) { const o = JSON.parse(fs.readFileSync(process.env.LOOKS, 'utf8')); designs.unshift({ id: 'design_' + (o.note || o.id), name: o.name, group: 'design', floors: '', zoom: o.zoom || 3, stack: true, verdict: !!o.verdict, peers: [{ name: 'Now', zoom: zoomOf(E[o.id]), parts: E[o.id].parts, alpha: 1 }], options: o.options }); }
+// The file may hold a LIST of these (one card each); `per` = options side by side, `bare` = only the options (no Knight, no 'Now').
+if (process.env.LOOKS) for (const o of [JSON.parse(fs.readFileSync(process.env.LOOKS, 'utf8'))].flat().reverse()) { designs.unshift({ id: 'design_' + (o.note || o.id), name: o.name, group: 'design', floors: '', zoom: o.zoom || 3, stack: true, per: o.per || 1, bare: !!o.bare, verdict: !!o.verdict, peers: [{ name: 'Now', zoom: zoomOf(E[o.id]), parts: E[o.id].parts, alpha: 1 }], options: o.options }); }
 // LATEST: what was just built, first on the page in its own tab (its notes stay under the same id).
 const LATEST = { boss_vharox: 'New art and new moves. Buttons ending in 2 are second versions: in a fight he takes turns between the two. "Sky" = he takes off, "Lightning" = he calls a bolt down while he is up there.' };
 for (const c of cards) if (LATEST[c.id]) Object.assign(c, { group: 'latest', note: LATEST[c.id] });
@@ -203,7 +204,8 @@ function makeDesign(c) {
     .concat(c.peers.map((p) => ({ label: p.name, col: '#9fc7e0', d: p, z: p.zoom, idle: p.idle })))
     .concat(c.options.map((o) => ({ label: o.label, col: '#ffd27a', d: { parts: o.parts, alpha: 1 }, film: o.film, z: c.zoom })));
   for (const r of row) { r.box = boxOf(r.film ? r.film.pics.flatMap((q) => Object.values(q)) : r.d.parts, r.z); r.slot = Math.max(r.box.w, 46); }
-  const sets = c.stack ? [row.slice(0, 1 + c.peers.length), ...row.slice(1 + c.peers.length).map((r) => [r])] : [row];
+  const first = 1 + c.peers.length, sets = c.stack ? (c.bare ? [] : [row.slice(0, first)]) : [row];
+  if (c.stack) for (let i = first; i < row.length; i += c.per || 1) sets.push(row.slice(i, i + (c.per || 1)));
   const sizes = sets.map((set) => ({ row: set, W: set.reduce((n, r) => n + r.slot + 6, 4), H: Math.max(...set.map((r) => r.box.h)) + 56 }));
   div.innerHTML = '<div class="top"><h2></h2><span class="grp"></span></div>' + sizes.map(({ W, H }) => '<div class="stage" style="overflow-x:auto"><canvas height="' + H + '" style="min-width:' + W + 'px"></canvas></div>').join('')
     + '<div class="body"><ul class="ideas"></ul><div class="verdict">' + (c.verdict ? '<button data-v="good">Good</button><button data-v="change">Change</button>' : c.options.map((o) => '<button data-v="pick' + o.label + '">Pick ' + o.label + '</button>').join('')) + '</div>'

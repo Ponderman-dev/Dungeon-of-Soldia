@@ -171,4 +171,11 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
   ];
   console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h}`).join(' | '));
   fs.writeFileSync(new URL('../../../docs/proposals/art-redraw/vharox-upgrade/vharox-fly.json', import.meta.url), JSON.stringify({ id: 'vharox', note: 'vharox_fly3', name: 'Vharox flying down, left and right', zoom: 3, verdict: true, options }));
+  // FEWER PICTURES PER SECOND ('do a comparison if the animation seems blocky with less fps'): the same beat (just under a second) in
+  // fewer pictures, each held longer; the few that stay are the telling ones (top, half way, bottom, folded lift).
+  const SPEEDS = [['A', 16, null], ['B', 8, null], ['C', 6, [0, 0.16, 0.28, 0.42, 0.6, 0.8]], ['D', 4, [0, 0.21, 0.42, 0.72]]], ALL = BEAT.frames * BEAT.ms;
+  const few = (draw, n, at) => Array.from({ length: n }, (_, i) => { const q = at ? at[i] : i / n, p = pack(draw(q)); return { ...p, y: p.y + Math.round(-3 - 2 * Math.sin((q - 0.3) * Math.PI * 2)) }; });
+  const IDEA = { A: 'as it is now: 16 pictures, about 17 a second.', B: '8 pictures, about 8 a second.', C: '6 pictures, about 6 a second.', D: '4 pictures, about 4 a second: the most old-school.' };
+  const card = (id, name, draw, f) => ({ id: 'vharox', note: 'vharox_fps_' + id, name, zoom: 2, per: id === 'down' ? 1 : 2, bare: true, options: SPEEDS.map(([label, n, at]) => { const list = few(draw, n, at).map(f); return { label, idea: IDEA[label], parts: { body: list[0] }, film: { ms: ALL / n, pics: list.map((body) => ({ body })) } }; }) });
+  fs.writeFileSync(new URL('../../../docs/proposals/art-redraw/vharox-upgrade/vharox-fps.json', import.meta.url), JSON.stringify([card('down', 'Flying down', down, (p) => p), card('left', 'Flying left', side, (p) => p), card('right', 'Flying right', side, flip)]));
 }

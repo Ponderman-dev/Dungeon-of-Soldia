@@ -1,99 +1,78 @@
-// FLOOR 200, the FINAL BOSS: THE FIRST HERO (user, 2026-12-25: 'I dont want the dragons', picked this idea): a hero who
-// reached the bottom long ago and never left.
-// ROUND 1 (tall armoured knights with small heads) REFUSED: 'I want him to look only 2x of the current hero. Also i dont like
-// these designs'. ROUND 2 = built exactly like a hero, two times the size: head 28 x 26 on a body 20 wide, 46 tall (the
-// Knight: 14 x 13, 10 wide, 23 tall), tiny arms, simple tall eyes, the right side a shade darker. Same 3x pixels.
+// FLOOR 200, the FINAL BOSS: THE FIRST HERO, drawn from the USER'S OWN SKETCH (2026-12-25): a knight 2x a hero's height, round
+// helmet with a tall crest, V-shaped brim, four slits, long chin; one spiky and one round shoulder; slim waist; pointed
+// boots; a big sword held low, pointing down and out; a long torn cape blowing to the right.
+// RULES (user): NO DARK OUTLINES (an edge = one step darker than that part's own colour), NO SIMPLE SHAPES (typed pixel
+// by pixel, in layers that can become moving parts), 2x a hero (rounds 1 and 2 were refused, see bosses.md).
 // Usage: node scripts/art/boss-draw/first-hero-looks.mjs   -> docs/proposals/art-redraw/first-hero/looks.json
 import fs from 'node:fs';
-import { canvas, poly, line } from './kit.mjs';
+import { canvas, typed } from './kit.mjs';
 import { C, finish } from './kraken-looks.mjs';
 
-// middle x = 52, floor y = 84, head y 38-64, body y 62-84
-const dot = (cv, pts, col) => cv.lay(line(pts, col), null);
-const box = (cv, x, y, w, h, col) => { const m = new Map(); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) m.set(`${x + i},${y + j}`, col); cv.lay(m, null); };
-// a flat shape shaded like the heroes: the last `band` pixels before its right edge are darker
-const solid = (cv, pts, fill, dark, edge, band = 3) => {
-  const cells = poly(pts, fill), out = new Map(cells);
-  if (dark) for (const k of cells.keys()) { const [x, y] = k.split(',').map(Number); if (!cells.has(`${x + band + 1},${y}`) || !cells.has(`${x + band - 1},${y + 2}`)) out.set(k, dark); }
-  cv.lay(out, edge);
-};
-const boots = (cv, K, x = 43) => { for (const [a, w] of [[x, 8], [x + 10, 8]]) { solid(cv, [[a + 1, 76], [a + w - 1, 76], [a + w - 1, 80], [a + 1, 80]], K.l, K.L, K.o, 1); solid(cv, [[a, 79], [a + w, 79], [a + w, 84], [a, 84]], K.t, null, K.T); } };
-const HEAD = [[45, 38], [59, 38], [63, 41], [66, 46], [66, 57], [62, 62], [58, 64], [46, 64], [42, 62], [38, 57], [38, 46], [41, 41]];
-
-// A: THE BROKEN KNIGHT: the Knight's own round helmet; the right side is broken open and only darkness looks out
-function A() {
-  const cv = canvas(), K = C({ o: '3a2e4a', s: 'c4cad8', d: '8e96ac', D: '5a6078', r: 'c8403a', R: '7a2030', u: 'f07850', k: '1a1020', e: 'e0559a', E: 'e986b2', g: 'f2b63c', G: 'b86a1e', w: 'f4f2ea', l: '8e96ac', L: '5a6078', t: '7a4e2e', T: '4a2e22' });
-  solid(cv, [[43, 62], [61, 62], [67, 74], [70, 82], [66, 80], [63, 84], [60, 80], [44, 80], [41, 84], [38, 80], [34, 82], [37, 73]], K.R, null, K.o); // cape
-  boots(cv, K);
-  solid(cv, [[43, 62], [61, 62], [62, 78], [42, 78]], K.r, K.R, K.R, 4);
-  box(cv, 42, 72, 20, 3, K.G); box(cv, 43, 73, 17, 1, K.g); box(cv, 50, 72, 4, 3, K.g);
-  solid(cv, [[38, 63], [44, 63], [44, 73], [38, 73]], K.s, K.d, K.o, 1); solid(cv, [[60, 63], [67, 63], [67, 73], [60, 73]], K.d, K.D, K.o, 1);
-  solid(cv, [[38, 71], [44, 71], [44, 76], [38, 76]], K.D, null, K.o);
-  // greatsword held upright beside him
-  solid(cv, [[72, 38], [75, 42], [75, 69], [69, 69], [69, 42]], K.s, K.d, K.o, 1); dot(cv, [[71, 43], [71, 66]], K.w);
-  solid(cv, [[65, 68], [79, 68], [79, 71], [65, 71]], K.g, null, K.G); solid(cv, [[70, 71], [74, 71], [74, 79], [70, 79]], K.t, null, K.T); solid(cv, [[69, 78], [75, 78], [75, 82], [69, 82]], K.g, null, K.G);
-  solid(cv, [[66, 71], [74, 71], [74, 76], [66, 76]], K.D, null, K.o);
-  // plume, helmet
-  solid(cv, [[50, 40], [51, 34], [57, 31], [65, 33], [70, 39], [71, 48], [68, 53], [66, 46], [62, 41]], K.r, K.R, K.R, 2); dot(cv, [[55, 34], [61, 35], [66, 40]], K.u);
-  solid(cv, HEAD, K.s, K.d, K.o, 5);
-  dot(cv, [[42, 45], [44, 42], [47, 41]], K.w);
-  for (const x of [41, 47]) box(cv, x, 49, 4, 6, K.k);          // the Knight's eye holes
-  for (const x of [43, 47]) box(cv, x, 58, 2, 2, K.D);
-  solid(cv, [[53, 44], [56, 46], [58, 42], [61, 45], [66, 46], [66, 57], [62, 62], [58, 60], [55, 61], [56, 57], [52, 56], [54, 52], [51, 49]], K.k, null, K.o); // the hole
-  box(cv, 57, 49, 3, 6, K.e); box(cv, 57, 50, 1, 3, K.E);       // the eye in the dark
-  dot(cv, [[52, 43], [50, 41], [51, 39]], K.D); dot(cv, [[52, 57], [50, 60], [51, 62]], K.D);
+// Letters: a b c d = armour light / base / shade / edge; n N = mail; w g G = gold light / base / edge; k = inside the helmet;
+// u r R e = cape light / base / shade / edge; x s S = blade light / base / edge
+export const HEAD = [21, 0, [
+  '.........g.........', '........wgG........', '........wgG........', '........wgG........', '........wgG........', '........wgG........',
+  '.....ddbwgGbdd.....', '....dbbbwgGbbcd....', '...dbaabwgGbbccd...', '..dbaabbwgGbbbccd..', '..dbabbbwgGbbbccd..', '.dbabbbbwgGbbbbccd.',
+  '.dbabbbbwgGbbbbccd.', 'dbbbbbbbwgGbbbbbccd', 'dccbbbbbwgGbbbbcccd', '.dddcbbbbgGbbbcddd.', '..bkddcbbbbbcddkc..', '..bkkkddcbcddkkkc..',
+  '..bakkkkdddkkkkcc..', '..babkakbbbkckbcc..', '..babkakbbbkckbcc..', '.dbabkakbbbkckbccd.', '.dbabkakbbbkckbccd.', '.dbabkakbbbkckbccd.',
+  '.dbabbbbbbbbbbbccd.', '.dcbbbbbabbbbbcccd.', '..ddcbbbabbbbccdd..', '....ddcbabbbcdd....', '......ddcbcdd......', '........ddd........']];
+export const TORSO = [23, 26, [
+  'dbbbbbbbbbbbbccd', 'dbbbbbbbbbbbbccd', 'dbabbbbbbbbbbccd', 'dbabbbbbbbbbbccd', 'dbaabbbbbbbbcccd', '.dbabbbdbbbbccd.', '.dcbbbddcbbcccd.',
+  '..ddcnnnnncddd..', '..nbddnnnddccN..', '..nnbbddnddcNN..', '..nnnbbbdccNNN..', '..GggggwwgggGG..', '..GGGGgwgGGGGG..',
+  '..dbbbdeedbbcd..', '.dbabbdrRdbbccd.', '.dbbbd.rR.dbccd.', '..dbd..rR..dcd..', '.......eR.......', '........e.......']];
+export const LEGS = [20, 41, [
+  '....nnnnnN..NnnnNN....', '....dbbbcN..Ndbbcd....', '...dbabbcd..dbabbcd...', '..ddbabbcd..dbabbcdd..', '....dbbcdn..ndbbcd....', '....ndddnn..nndddN....',
+  '....dbabcd..dbabcd....', '....dbabcd..dbabcd....', '....dbabcd..dbabcd....', '....dbbbcd..dbbbcd....', '...dGggggG..GggggGd...', '..dbaabbbd..dbaabbcd..',
+  '.dbaabbbcd..dbbaabbcd.', 'dddddddddd..dddddddddd']];
+export const ARM_L = [14, 21, [
+  '..........ddd.', '.......dddbabd', 'dd...ddbaaabbd', '.dbddbaabbbbbd', '..dbaabbbbbccd', 'ddccbbbbbbbccd', '..dddccccccdd.', '.....GgggggG..', '......nnnnN...', '......nnnnN...',
+  '.....dbbbcd...', '.....dabbcd...', '....dbabbccd..', '....ddddddd...', '.....babbc....', '.....bdbdc....', '.....cdcdc....']];
+export const GUARD = [13, 35, [
+  '.GG..............', 'GwggG............', '.GgwggGG.........', '..GGggwwggGG.....', '....GGGggwwggG...', '.......GGGggggGG.', '..........GGGggG.', '.............GG..']];
+export const ARM_R = [37, 24, [
+  '..dddd...', '.dbbbbd..', 'dbaabbcd.', 'dbabbbccd', 'dbbbbbccd', '.dccccccd', '..GgggGG.', '..nnnnN..', '..nnnNN..', '.dbabbcd.', '.ddddddd.', '.dbabbcd.', '.ddddddd.',
+  '.dbbbbcd.', '..babbc..', '..bdbdc..', '..cdcdc..']];
+export const COLLAR = [18, 24, [
+  '..................rrRe..', '................rrrRRe..', '......rr......rrrrRRe...', '.....erurr..rrrrrRRe....', '.....eerrurrrrrrRRe.....', '.......eerruurrRRe......',
+  '.........eerrrRRe.......', '...........eerRe........', '.............ee.........']];
+// the blade: leans down and out to the left, one row at a time; the last rows run to a point
+const blade = () => { const m = []; for (let y = 38; y <= 60; y++) m.push([Math.round(18.6 - 0.38 * (y - 38)), y, y < 57 ? 'SxssS' : ['Sxss', 'Sxs', 'Sx', 'S'][y - 57]]); return m; };
+// the cape, column by column: its upper and lower edge (read off the sketch), folds that run along it
+const at = (pts, x) => { let i = 0; while (i < pts.length - 2 && x > pts[i + 1][0]) i++; const [a, b] = [pts[i], pts[i + 1]], t = (x - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * t; };
+const TOP = [[34, 17], [38, 16], [42, 14.6], [47, 14], [50, 15], [53, 17], [56, 18.6], [60, 18.6], [65, 17], [69, 16.8], [72, 18], [74, 20], [76, 23], [78, 26]];
+const LOW = [[34, 28], [42, 27], [46, 28.4], [50, 28], [54, 27], [58, 27.6], [62, 28], [64, 26.6], [66, 24.4], [68, 24.6], [70, 27], [71, 27.6], [72, 24.6], [74, 24.4], [76, 25.6], [78, 26.4]];
+export function cape(cv, K) {
+  const m = new Map();
+  for (let x = 34; x <= 78; x++) {
+    const a = Math.round(at(TOP, x)), b = Math.round(at(LOW, x));
+    for (let y = a; y <= b; y++) {
+      const f = (y - a) / Math.max(1, b - a), wave = 0.1 * Math.sin(x / 4.2);
+      let col = f > 0.72 + wave ? 'R' : 'r';
+      if (x > 45 && x < 70 && Math.abs(f - 0.46 - wave) * (b - a) < 0.55) col = 'R';               // a fold along the middle
+      if ((x > 41 && x < 53 || x > 60 && x < 72) && y === a + 2) col = 'u';                         // light on the two crests
+      if (y === a || y === b) col = 'e';
+      m.set(`${x},${y}`, K[col]);
+    }
+  }
+  cv.lay(m, null);
+}
+export function hero(colours) {
+  const cv = canvas(12), K = C(colours), lay = ([x, y, rows]) => cv.lay(typed(rows, K, x + 8, y), null);
+  const shifted = { lay: (m) => cv.lay(new Map([...m].map(([k, v]) => { const [x, y] = k.split(','); return [`${+x + 8},${y}`, v]; })), null) };
+  cape(shifted, K); lay(LEGS); lay(TORSO); lay(ARM_R);
+  for (const [x, y, row] of blade()) lay([x, y, [row]]);
+  lay(GUARD); lay(ARM_L); lay(COLLAR); lay(HEAD);
   return finish(cv);
 }
-// B: THE FORGOTTEN BOY: a bare face like the Archer's, wild white hair, a long torn blue scarf, a broken sword
-function B() {
-  const cv = canvas(), K = C({ o: '3a2e4a', h: 'f4f2ea', d: 'c4cad8', D: '8e96ac', p: 'f4c9a0', P: 'c98d68', k: '1a1020', e: 'e0559a', b: '3b5fc4', B: '24306e', u: '6f9bea', n: '44385f', N: '2c2238', g: 'f2b63c', G: 'b86a1e', s: 'c4cad8', w: 'f4f2ea', l: '5a6078', L: '46465c', t: '7a4e2e', T: '4a2e22' });
-  solid(cv, [[46, 64], [38, 64], [30, 60], [22, 62], [16, 58], [19, 65], [15, 68], [23, 70], [31, 68], [38, 72], [46, 71]], K.b, null, K.B); dot(cv, [[23, 64], [30, 63], [37, 67]], K.u); // scarf tail
-  boots(cv, K);
-  solid(cv, [[43, 62], [61, 62], [62, 78], [59, 80], [57, 77], [53, 80], [49, 77], [45, 80], [42, 78]], K.n, K.N, K.N, 4);
-  box(cv, 42, 73, 20, 2, K.t); box(cv, 50, 72, 4, 4, K.g); box(cv, 51, 73, 2, 2, K.G);
-  solid(cv, [[38, 65], [44, 65], [44, 73], [38, 73]], K.n, null, K.N); solid(cv, [[60, 65], [67, 65], [67, 73], [60, 73]], K.N, null, K.N);
-  box(cv, 39, 73, 4, 3, K.p); 
-  solid(cv, [[68, 70], [76, 70], [76, 58], [74, 55], [73, 58], [71, 53], [68, 56]], K.s, K.D, K.o, 1); dot(cv, [[70, 58], [70, 68]], K.w); // broken sword
-  solid(cv, [[65, 69], [79, 69], [79, 72], [65, 72]], K.g, null, K.G); solid(cv, [[70, 72], [74, 72], [74, 80], [70, 80]], K.t, null, K.T); box(cv, 67, 73, 6, 3, K.p); box(cv, 67, 75, 6, 1, K.P);
-  solid(cv, [[42, 61], [62, 61], [64, 65], [60, 69], [44, 69], [40, 65]], K.b, null, K.B); dot(cv, [[44, 64], [50, 66], [55, 66]], K.u);
-  solid(cv, [[38, 44], [34, 50], [37, 52], [33, 59], [38, 59], [40, 64], [64, 64], [66, 59], [71, 60], [68, 53], [71, 50], [66, 44]], K.d, null, K.o); // hair behind
-  solid(cv, [[41, 45], [63, 45], [64, 57], [60, 63], [44, 63], [40, 57]], K.p, K.P, null, 1);
-  for (const x of [45, 56]) box(cv, x, 51, 3, 7, K.k); box(cv, 56, 52, 3, 5, K.e); box(cv, 57, 53, 1, 2, K.h);
-  for (const p of [[[57, 58], [57, 61]], [[59, 57], [60, 60]], [[60, 52], [62, 50]]]) dot(cv, p, K.e); // what grows out of his eye
-  dot(cv, [[50, 60], [53, 60]], K.P);
-  solid(cv, [[38, 57], [37, 45], [35, 42], [40, 41], [41, 36], [46, 38], [50, 33], [54, 37], [60, 34], [61, 39], [67, 39], [66, 44], [68, 48], [66, 58], [63, 52], [61, 47], [59, 52], [55, 46], [52, 51], [49, 46], [45, 51], [43, 47], [41, 52]], K.h, K.d, K.o, 3);
-  dot(cv, [[43, 43], [46, 41]], K.d); dot(cv, [[52, 40], [53, 44]], K.d); dot(cv, [[59, 42], [60, 45]], K.D);
-  return finish(cv);
-}
-// C: THE MASKED HERO: a cracked white mask, long black hair, a red coat with gold, a long thin blade
-function D() {
-  const cv = canvas(), K = C({ o: '2c2238', h: '3b3c51', H: '46465c', x: '5a6078', m: 'f4ecd7', M: 'b8ac90', k: '1a1020', e: '7a4fc0', E: 'c2a7e3', r: 'c8403a', R: '7a2030', u: 'f07850', g: 'f2b63c', G: 'b86a1e', s: 'c4cad8', d: '8e96ac', w: 'f4f2ea', l: '46465c', L: '3b3c51', t: '3b3c51', T: '2c2238' });
-  solid(cv, [[40, 44], [36, 52], [34, 64], [31, 74], [36, 72], [37, 78], [41, 73], [63, 73], [67, 78], [68, 72], [73, 74], [70, 64], [68, 52], [64, 44]], K.h, null, K.o); // long hair
-  dot(cv, [[37, 60], [36, 68]], K.x); dot(cv, [[68, 60], [69, 67]], K.H);
-  boots(cv, K);
-  solid(cv, [[43, 62], [61, 62], [64, 81], [60, 79], [54, 81], [53, 76], [51, 76], [50, 81], [44, 79], [40, 81]], K.r, K.R, K.R, 4);
-  dot(cv, [[50, 65], [50, 79]], K.g); dot(cv, [[53, 65], [53, 79]], K.G);
-  box(cv, 43, 71, 18, 3, K.o); box(cv, 50, 71, 4, 3, K.g);
-  solid(cv, [[38, 64], [45, 64], [44, 73], [37, 73]], K.r, null, K.R); solid(cv, [[60, 64], [67, 64], [68, 73], [60, 73]], K.R, null, K.o); box(cv, 37, 72, 7, 2, K.g); box(cv, 61, 72, 7, 2, K.G);
-  box(cv, 39, 74, 4, 3, K.m);
-  solid(cv, [[74, 32], [77, 38], [76, 54], [74, 70], [70, 70], [72, 54], [73, 40]], K.s, null, K.x); dot(cv, [[74, 38], [74, 52], [72, 67]], K.w);
-  solid(cv, [[67, 69], [77, 69], [77, 72], [67, 72]], K.g, null, K.G); solid(cv, [[69, 72], [73, 72], [72, 82], [68, 82]], K.R, null, K.o); box(cv, 66, 74, 6, 3, K.m); box(cv, 66, 76, 6, 1, K.M);
-  solid(cv, HEAD, K.h, null, K.o);
-  solid(cv, [[42, 46], [62, 46], [63, 55], [60, 61], [55, 65], [49, 65], [44, 61], [41, 55]], K.m, K.M, K.M, 1); // mask
-  for (const x of [45, 56]) box(cv, x, 51, 3, 7, K.k); box(cv, 56, 53, 3, 3, K.e); box(cv, 57, 54, 1, 1, K.E); box(cv, 45, 53, 3, 3, K.e); box(cv, 46, 54, 1, 1, K.E);
-  dot(cv, [[57, 58], [57, 63]], K.e); dot(cv, [[60, 48], [58, 50], [60, 53], [61, 57]], K.k);     // a dark tear, a crack
-  dot(cv, [[43, 58], [45, 60]], K.r); dot(cv, [[43, 60], [44, 61]], K.r); box(cv, 51, 47, 2, 4, K.r); // red war paint
-  solid(cv, [[38, 56], [38, 46], [41, 41], [45, 38], [59, 38], [63, 41], [66, 46], [66, 56], [63, 52], [61, 47], [57, 49], [53, 45], [49, 49], [44, 47], [41, 53]], K.H, K.h, K.o, 4); dot(cv, [[42, 44], [45, 41], [49, 40]], K.x);
-  solid(cv, [[59, 38], [63, 33], [70, 34], [66, 38], [71, 41], [64, 43]], K.r, null, K.R);              // ribbon
-  return finish(cv);
-}
+const GOLD = { w: 'ffe880', g: 'f2b63c', G: 'cf8a2c' }, BLADE = { x: 'f4f2ea', s: 'c4cad8', S: '98a1b8' };
 export const options = [
-  ['A', 'The Broken Knight: the same round helmet as your Knight. One side is broken open, and something in the dark looks out.', A()],
-  ['B', 'The Forgotten Boy: a young hero with a bare face, wild white hair, a long torn scarf and a broken sword. One eye is already taken.', B()],
-  ['C', 'The Masked Hero: a cracked white mask, long dark hair, a red coat and a long thin blade.', D()],
-].map(([label, idea, body]) => ({ label, idea, parts: { body } }));
+  ['A', 'Your Knight\'s colours: pale steel, gold and a red cape.', { a: 'f4f2ea', b: 'c4cad8', c: '9fa8be', d: '7f88a2', n: '6f7890', N: '5a6078', k: '3b3c51', ...GOLD, u: 'f07850', r: 'c8403a', R: 'a83238', e: '8f2a34', ...BLADE }],
+  ['B', 'Fallen: deep blue steel, gold and a violet cape.', { a: '9ab8ea', b: '5f7fc8', c: '4a68b0', d: '3d5798', n: '5a6078', N: '4c5168', k: '24306e', ...GOLD, u: 'a884e0', r: '7a4fc0', R: '6742a8', e: '573892', ...BLADE }],
+  ['C', 'Forgotten: old bone-white armour, worn gold and a sea-green cape.', { a: 'fffaf0', b: 'efe6cf', c: 'd3c7a8', d: 'b8ac90', n: '9a8c70', N: '83765c', k: '4a3a34', ...GOLD, u: 'a4dfe4', r: '5fa3b0', R: '4c8c9a', e: '3f7886', ...BLADE }],
+].map(([label, idea, colours]) => ({ label, idea, parts: { body: hero(colours) } }));
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
+  for (const [n, p] of Object.entries({ HEAD, TORSO, LEGS, ARM_L, GUARD, ARM_R, COLLAR })) p[2].forEach((r, i) => { if (r.length !== p[2][0].length) throw new Error(`${n} row ${i}: ${r.length} letters`); });
   console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h} ${o.parts.body.art.palette.length} colours`).join(' | '));
   const dir = new URL('../../../docs/proposals/art-redraw/first-hero/', import.meta.url); fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(new URL('looks.json', dir), JSON.stringify({ id: 'first_hero', note: 'first_hero2', name: 'Final boss, the First Hero: 2x a hero', zoom: 3, options }, null, 1));
+  fs.writeFileSync(new URL('looks.json', dir), JSON.stringify({ id: 'first_hero', note: 'first_hero3', name: 'Final boss, the First Hero: your sketch', zoom: 3, options }, null, 1));
 }

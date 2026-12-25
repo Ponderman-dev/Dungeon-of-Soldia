@@ -41,6 +41,11 @@ export function rage({ arms: A, hair: H, skin = {}, gold = {}, eye, trail, web, 
   layer(gown);
   sea(SKIRT.front, { ...LIMBS.front }); sea(SKIRT.mid, LIMBS.mid);
   layer((l) => hips(l, true), false, cloth);
+  if (front) { // a dark edge round her arms and hands, so they stand out from white hair
+    const a = armCanvas('out', 'up', 0.55), edge = new Map();
+    a.g.forEach((r, y) => r.forEach((q, x) => { if (q) for (const [i, j] of [[1, 0], [-1, 0], [0, -1]]) if (!a.g[y + j]?.[x + i]) edge.set(`${x + i},${y + j}`, c('2f6474')); }));
+    cv.lay(edge, null, true);
+  }
   layer((l) => { const a = armCanvas('out', 'up', 0.55); a.g.forEach((r, y) => r.forEach((q, x) => { if (q) l.put(x, y, q); })); }, true);
   layer((l) => paint(l, PLATES, Q, 41, 48));
   if (front) layer((l) => face(l, { ...K, k: K.s, e: K.s, x: K.s })); // (`mane` / `front`: other hair, see kraken-rage-hair.mjs)

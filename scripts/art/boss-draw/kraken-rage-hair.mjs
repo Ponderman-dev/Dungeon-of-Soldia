@@ -1,56 +1,56 @@
 // THE ABYSS KRAKEN, ENRAGED = look 1, INK FURY (the user's pick, 2026-12-25), with new hair ('The hair needs works tho'): the old locks
-// read as horns, the pink ran along them like neon, the fringe was a helmet. Now: FULL hair from fat overlapping locks, parted in the
-// middle like curtains, quiet strands inside, and the pink light only at the tips. Three shapes to pick from.
+// read as horns, the pink ran along them like neon, the fringe was a helmet. Round 1 = black fading to pink, in
+// pointed locks. The fringe is parted in the middle like curtains.
 // Usage: node scripts/art/boss-draw/kraken-rage-hair.mjs   -> docs/proposals/art-redraw/kraken/rage-hair.json
 import fs from 'node:fs';
 import { tube, curve } from './kit.mjs';
 import { c, C, paint } from './kraken-looks.mjs';
 import { LOOKS, rage } from './kraken-rage.mjs';
 
-export const INK = C({ b: '2c2238', r: '160f22', m: '5a3a78', q: '8a2f66', p: 'e0559a', t: 'ff8ac8' }); // base, outline, strand, warm, glowing tip
-// one lock, left side and mirrored: base colour, two quiet strands, its last part turns pink in two flat steps
-export function lock(cv, pts, H = INK) {
-  const path = curve(pts, 24), n = path.length, cells = tube(pts, [H.b, H.b, H.b]);
-  for (const k of cells.keys()) {
-    const [x, y] = k.split(',').map(Number); let best = 0, d = 1e9;
-    path.forEach(([a, b], i) => { const q = (a - x - 0.5) ** 2 + (b - y - 0.5) ** 2; if (q < d) { d = q; best = i; } });
-    const f = best / n; if (f > 0.66) cells.set(k, H.p); else if (f > 0.4) cells.set(k, H.q);
+// Round 2 (user: 'Make the hair white and not so spiky right now its hard to diffrientiate between tentacles and hair'): WHITE, one soft
+// mass of waves with ROUND ends and thin strands; only the mass as a whole has an outline (an octopus arm = its own outline, a point, suckers).
+export const WHITE = C({ b: 'f4f2ea', r: '5a6078', m: 'c4cad8', d: '8e96ac' }); // base, outline, strand, deep strand
+const at = (path, i, q) => { const [x, y, r] = path[i], [a, b] = path[Math.min(path.length - 1, i + 1)], L = Math.hypot(a - x, b - y) || 1; return `${Math.floor(x - ((b - y) / L) * r * q)},${Math.floor(y + ((a - x) / L) * r * q)}`; };
+export function hairMass(cv, locks, H = WHITE) {
+  const all = new Map(tube([[52, 41, 12], [52, 50, 11]], [H.m, H.m, H.m])); // behind her head and neck
+  for (const pts of locks) {
+    const path = curve(pts, 26), n = path.length, cells = tube(pts, [H.b, H.b, H.b]);
+    const own = new Map(cells);
+    for (const k of cells.keys()) { const [x, y] = k.split(',').map(Number); if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => !cells.has(`${x + a},${y + b}`))) own.set(k, H.m); } // a soft edge against the next lock
+    for (const [q, from, to, col] of [[-0.35, 0.1, 0.8, H.m], [0.3, 0.25, 0.9, H.m], [0.62, 0.3, 0.62, H.d]]) for (let i = Math.floor(n * from); i < n * to; i++) { const k = at(path, i, q); if (own.has(k)) own.set(k, col); }
+    for (const [k, v] of own) all.set(k, v);
   }
-  for (const side of [-0.3, 0.35]) for (let i = Math.floor(n * 0.12); i < n * (side < 0 ? 0.66 : 0.5); i++) {
-    const [x, y, r] = path[i], [a, b] = path[i + 1], L = Math.hypot(a - x, b - y) || 1; if (r < 2.4 && side > 0) continue;
-    const k = `${Math.floor(x - ((b - y) / L) * r * side)},${Math.floor(y + ((a - x) / L) * r * side)}`; if (cells.has(k)) cells.set(k, side < 0 ? (i > n * 0.4 ? H.p : H.m) : i > n * 0.4 ? H.b : H.r);
-  }
-  for (let i = Math.floor(n * 0.7); i < n * 0.86; i++) { const [x, y] = path[i], k = `${Math.floor(x)},${Math.floor(y)}`; if (cells.has(k)) cells.set(k, H.t); }
-  cv.lay(cells, H.r, true);
+  // both sides together, then one outline round the whole of it
+  for (const [k, v] of [...all]) { const [x, y] = k.split(',').map(Number); if (x < 52) all.set(`${103 - x},${y}`, v); }
+  for (const k of [...all.keys()]) { const [x] = k.split(',').map(Number); if (x >= 52 && !all.has(`${103 - x},${k.split(',')[1]}`)) all.delete(k); }
+  cv.lay(all, H.r);
 }
-export const FRONT = ['......oohhhh', '....oohhhhhh', '...ohhhhmhho', '..ohhhmmhhho', '.ohhhmhhhho.', '.ohhmhhhho..', '.ohhmhhho...', '.ohmhhho....', '.ohmhho.....', '.ohmhh......', '.ohmhh......', '.ohmhh......', 'ohhmhh......', 'ohmhhh......', 'ohmhhhg.....', 'ohmhqqg.....', '.ohqqp......', '..opp.......'];
-export const front = (cv, H = INK) => paint(cv, FRONT, { o: H.r, h: H.b, m: H.m, q: H.q, p: H.p, g: c('f2b63c') }, 40, 33);
+export const FRONT = ['......oohhhh', '....oohhhhhh', '...ohhhhmhho', '..ohhhmmhhho', '.ohhhmhhhho.', '.ohhmhhhho..', '.ohhmhhho...', '.ohmhhho....', '.ohmhho.....', '.ohmhh......', '.ohmhh......', '.ohmhh......', 'ohhmhh......', 'ohmhhh......', 'ohmhhhg.....', 'ohmhhhg.....', '.ohmhh......', '..ohh.......'];
+export const front = (cv, H = WHITE) => paint(cv, FRONT, { o: H.r, h: H.b, m: H.m, g: c('f2b63c') }, 40, 33);
 export const MANES = {
-  drift: [
-    [[47, 38, 4.8], [40, 39, 4.8], [34, 43, 4], [28, 44, 2.9], [24, 40, 2], [19, 40, 1.2]],
-    [[47, 41, 5], [40, 47, 5], [34, 52, 4.2], [28, 53, 3], [24, 49, 2], [19, 50, 1.2]],
-    [[47, 45, 5], [42, 54, 4.8], [37, 61, 4], [31, 63, 2.9], [27, 59, 1.9], [23, 61, 1.2]],
+  waves: [
+    [[46, 38, 6], [38, 43, 5.6], [33, 50, 4.8], [35, 57, 4.2], [30, 63, 3.4], [32, 68, 2.4]],
+    [[47, 38, 6], [41, 46, 6], [39, 54, 5], [42, 61, 4.2], [38, 67, 3.2], [40, 71, 2.2]],
   ],
-  flame: [
-    [[47, 46, 5], [39, 50, 4.8], [31, 48, 4], [26, 42, 2.9], [20, 40, 1.3]],
-    [[47, 41, 5], [39, 42, 5], [32, 38, 4.2], [29, 31, 3], [23, 28, 1.3]],
-    [[48, 37, 5], [42, 35, 5], [37, 30, 4], [36, 24, 2.8], [31, 20, 1.3]],
+  floating: [
+    [[46, 37, 6], [39, 37, 5.4], [33, 41, 4.8], [27, 39, 4], [22, 43, 3.2], [18, 41, 2.2]],
+    [[46, 46, 6], [41, 54, 5.2], [35, 59, 4.4], [30, 57, 3.6], [26, 61, 2.9], [22, 59, 2]],
+    [[46, 41, 6], [39, 45, 5.6], [33, 50, 4.8], [27, 48, 4], [22, 52, 3.2], [18, 50, 2.2]],
   ],
-  long: [
-    [[47, 39, 4.8], [39, 43, 4.8], [34, 50, 4.2], [31, 57, 3.3], [25, 60, 2.2], [20, 58, 1.2]],
-    [[47, 40, 5], [41, 47, 5], [38, 56, 4.8], [37, 64, 4], [32, 69, 2.8], [26, 68, 1.4]],
+  rising: [
+    [[46, 48, 6], [39, 52, 5.4], [32, 50, 5], [27, 44, 4.4], [27, 38, 3.6], [31, 35, 2.6]],
+    [[46, 43, 6.5], [38, 44, 6.2], [32, 39, 5.6], [31, 32, 4.8], [35, 28, 3.8], [38, 30, 2.8]],
+    [[48, 37, 6], [42, 35, 6], [38, 30, 5], [40, 25, 4], [44, 24, 3]],
   ],
 };
-// the hair behind her head and neck, so no floor shows between the locks
-const nape = (cv, H = INK) => cv.lay(tube([[52, 41, 12], [52, 50, 11]], [H.b, H.b, H.b]), H.r);
 const ink = LOOKS[0][2];
-export const furious = (mane) => rage({ ...ink, mane: (cv) => { nape(cv); MANES[mane].forEach((p) => lock(cv, p)); }, front });
+export const furious = (mane) => rage({ ...ink, mane: (cv) => hairMass(cv, MANES[mane]), front });
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   const options = [
-    ['A', 'Drifting ink: wide, full hair that floats out to both sides as if under water, the ends curling up.', furious('drift')],
-    ['B', 'Rising flame: all of it streams upwards around her crown, like black fire. The wildest.', furious('flame')],
-    ['C', 'Long and heavy: it falls past her hips in thick waves and curls at the ends. The closest to her calm hair, the most elegant.', furious('long')],
+    ['A', 'Soft waves: long white hair that falls in loose waves past her hips.', furious('waves')],
+    ['B', 'Floating: the white waves drift out to both sides, as if under water.', furious('floating')],
+    ['C', 'Seashell: the white hair rises and fans out behind her head and crown like a big round shell.', furious('rising')],
   ].map(([label, idea, body]) => ({ label, idea, parts: { body } }));
   console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h} ${o.parts.body.art.palette.length} colours`).join(' | '));
-  fs.writeFileSync(new URL('../../../docs/proposals/art-redraw/kraken/rage-hair.json', import.meta.url), JSON.stringify({ id: 'kraken', note: 'kraken_rage_hair', name: 'Ink Fury: pick her new hair', zoom: 3, peers: [{ name: 'Hair before', zoom: 3, parts: { body: rage(ink) }, alpha: 1 }], options }, null, 1));
+  fs.writeFileSync(new URL('../../../docs/proposals/art-redraw/kraken/rage-hair.json', import.meta.url), JSON.stringify({ id: 'kraken', note: 'kraken_rage_hair', name: 'Ink Fury: pick her white hair', zoom: 3, peers: [{ name: 'Hair before', zoom: 3, parts: { body: rage(ink) }, alpha: 1 }], options }, null, 1));
 }

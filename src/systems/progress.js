@@ -17,7 +17,7 @@ export function emptyProgress() {
     gems: 0, // Shop currency (paid packs later)
     looks: [], // looks bought in the Shop (shop.json ids)
     wearing: {}, // hero id -> the look worn (systems/looks.js wornLook; no entry = CLASSIC)
-    tokens: { reroll: 0, floors: 0, day: 0, used: 0 }, // reroll tokens (systems/tokens.js)
+    tokens: { reroll: 0, floors: 0, day: 0, used: 0, resurrect: 0, resurrectDay: 0, resurrectUsed: 0 }, // reroll and resurrection tokens (systems/tokens.js)
     wallet: '', // the connected wallet's public address (systems/wallet.js)
     seeker: false, // a Seeker owner (the wallet check will set it; an offline copy)
     seenUnlocked: [], // heroes the player has already seen unlocked on the squad screen (for the NEW badge)

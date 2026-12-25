@@ -2,7 +2,7 @@
 // After the fight: win, hero speech lines, the reward sheet, giving items / pages, loss and the defeat window (docs/systems/rewards.md).
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../../config.js';
-import { drawWindow, drawBox, uiText, uiButton } from '../../entities/uiKit.js';
+import { drawWindow, drawBox, drawButton, buttonTextColor, uiText, uiButton, sceneFadeIn } from '../../entities/uiKit.js';
 import allHeroDefs from '../../data/heroes.json';
 import combatRules from '../../data/combat.json';
 import rarities from '../../data/rarities.json';
@@ -14,7 +14,7 @@ import { rollChoices } from '../../systems/rewards.js';
 import bookData from '../../data/skillBooks.json';
 import { maybeAddBook, bossNumber } from '../../systems/books.js';
 import { loadProgress, saveProgress, recordRun, unlockedIds, checkpointRun, clearPendingRun } from '../../systems/progress.js';
-import { endTutorialRun } from '../../systems/tutorial.js';
+import { endTutorialRun, tutorialOn } from '../../systems/tutorial.js';
 import { newRunStats, finishRun } from '../../systems/runStats.js';
 import { packRun } from '../../systems/runShare.js';
 import { version } from '../../../package.json';
@@ -23,7 +23,8 @@ import { checkAchievements } from '../../systems/achievements.js';
 import { mergeSeen } from '../../systems/glossary.js';
 import unlocks from '../../data/unlocks.json';
 import tokenRules from '../../data/tokens.json';
-import { rerollCards, bankFloors } from '../../systems/tokens.js';
+import { rerollCards, bankFloors, spendToken } from '../../systems/tokens.js';
+import { resurrectOffer } from '../../systems/resurrection.js';
 import defeatData from '../../data/defeat.json';
 import { T, itemDefs, BANNER_Y, charScale, DEPTH } from './shared.js';
 import { SIM, simWon, nextSimSquad } from '../demoMode.js';
@@ -46,8 +47,8 @@ export const resultsMethods = {
     // ...and the RUN SO FAR is kept too (progress.js checkpointRun): if the game is closed before the run ends, it is
     // recorded as having reached the next floor (best floor, kills, play time, hero records). Not on the simulator page.
     if (!SIM) {
-      const soFar = finishRun(this.runStats || newRunStats(this.state.heroes), this.state.heroes, { floor: this.floor + 1, kills: this.state.kills || 0, ms: Date.now() - this.runStartedAt, bestBefore: saved.stats.bestFloor, bossFloors: [] });
-      checkpointRun(saved, { code: soFar.code, share: packRun(soFar, version), floor: this.floor + 1, kills: soFar.kills, ms: soFar.ms, bosses: soFar.bosses.map((b) => b.id), items: soFar.itemCount, heroes: soFar.heroes.map((h) => h.id), heroStats: soFar.heroes });
+      const soFar = finishRun(this.runStats || newRunStats(this.state.heroes), this.state.heroes, { floor: this.reached(this.floor + 1), kills: this.state.kills || 0, ms: Date.now() - this.runStartedAt, bestBefore: saved.stats.bestFloor, bossFloors: [] });
+      checkpointRun(saved, { code: soFar.code, share: packRun(soFar, version), floor: soFar.floor, kills: soFar.kills, ms: soFar.ms, bosses: soFar.bosses.map((b) => b.id), items: soFar.itemCount, heroes: soFar.heroes.map((h) => h.id), heroStats: soFar.heroes });
     }
     saveProgress(mergeSeen(saved, this.seenBuf, { enemies: this.state.enemies, heroes: this.state.heroes }));
     for (const h of this.state.heroes) {
@@ -190,7 +191,7 @@ export const resultsMethods = {
 
   // One more floor cleared (fights and rooms): every 50 give a reroll token (tokens.json). Not on the simulator page.
   bankFloor() {
-    if (SIM) return;
+    if (SIM || this.floor < this.fellAt) return; // floors walked again after a resurrection are not counted twice
     const saved = loadProgress(), got = bankFloors(saved, tokenRules);
     saveProgress(saved);
     if (got) this.gainText(this.livingHeroViews()[0], `+${got} Reroll token${got > 1 ? 's' : ''}`, UI.gold);
@@ -227,33 +228,71 @@ export const resultsMethods = {
     this.gainText(view, item.name, `#${Number(rarities[item.rarity].color).toString(16).padStart(6, '0')}`);
   },
 
-  onLoss() {
+  // The deepest floor this run got to (after a resurrection it fights on some floors higher up).
+  reached(floor = this.floor) {
+    return Math.max(floor, this.fellAt || 0);
+  },
+
+  // The squad fell (or gave up: then there is no resurrection). The run is recorded when it is really over (endRun).
+  onLoss({ gaveUp = false } = {}) {
     this.mode = 'lost';
     sfx.play('defeat');
     this.drawBossHud();
     this.banner.setText('');
     if (SIM) return void this.time.delayedCall(defeatData.simRestartMs, () => { nextSimSquad(); this.scene.restart(); }); // the simulator page: it just starts over
+    this.lostMs = Date.now() - this.runStartedAt; // the time on the defeat screen does not count
+    const saved = loadProgress();
+    const offer = gaveUp || tutorialOn(saved) ? null : resurrectOffer(saved, tokenRules, this.trail, { floor: this.floor, used: this.resurrections });
+    if (!offer) this.endRun();
+    this.showDefeat(() => { if (offer) this.endRun(); this.scene.start('GameOver', this.runResult); }, offer);
+  },
+
+  // A token is spent and the scene starts again as the same run, some floors back (BattleScene.create reads `resurrect`).
+  resurrect() {
+    const saved = loadProgress();
+    if (!spendToken(saved, tokenRules, 'resurrect')) return false;
+    saveProgress(mergeSeen(saved, this.seenBuf, { enemies: this.state.enemies, heroes: this.state.heroes }));
+    this.registry.set('resurrect', {
+      copy: this.trail[0], fellAt: this.reached(), used: this.resurrections + 1, kills: this.state.kills || 0, ms: this.lostMs,
+      rerollsUsed: this.state.rerollsUsed || 0, runStats: this.runStats, openAtStart: this.openAtStart,
+    });
+    sfx.play('heroBack');
+    const flash = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0xffffff).setOrigin(0).setAlpha(0).setDepth(2000);
+    this.tweens.add({ targets: flash, alpha: 1, duration: defeatData.offer.flashMs, ease: 'Quad.easeIn', onComplete: () => this.scene.restart() });
+    return true;
+  },
+
+  // The first thing on the floor it came back to: out of the white, RESURRECTED over the squad walking in.
+  risenBanner() {
+    const O = defeatData.offer;
+    sceneFadeIn(this);
+    this.banner.setText(O.banner).setColor(UI.gold);
+    this.time.delayedCall(O.bannerMs, () => { this.banner.setColor('#ffffff'); if (this.banner.text === O.banner) this.banner.setText(''); });
+  },
+
+  // The run is over: it goes into the save, and `runResult` is what the game-over page shows.
+  endRun() {
     // Save the run (floor reached, enemies defeated) and see which heroes it unlocked.
     const progress = clearPendingRun(loadProgress()); // the run ends here: its checkpoint is replaced by the real result
     const bestBefore = progress.stats.bestFloor;
     const summary = finishRun(this.runStats || newRunStats(this.state.heroes), this.state.heroes, {
-      floor: this.floor, kills: this.state.kills || 0, ms: Date.now() - this.runStartedAt, bestBefore, bossFloors: Object.keys(this.dungeon.bosses || {}),
+      floor: this.reached(), kills: this.state.kills || 0, ms: this.lostMs, bestBefore, bossFloors: Object.keys(this.dungeon.bosses || {}),
     });
     summary.share = packRun(summary, version); // what COPY copies: the code with the whole run in it
-    recordRun(progress, { code: summary.code, share: summary.share, floor: this.floor, kills: this.state.kills || 0, ms: summary.ms, bosses: summary.bosses.map((b) => b.id), items: summary.itemCount, heroes: summary.heroes.map((h) => h.id), heroStats: summary.heroes });
+    recordRun(progress, { code: summary.code, share: summary.share, floor: summary.floor, kills: this.state.kills || 0, ms: summary.ms, bosses: summary.bosses.map((b) => b.id), items: summary.itemCount, heroes: summary.heroes.map((h) => h.id), heroStats: summary.heroes });
     // Achievements (profile.json): kept in the save; the run's new ones ride along in the summary.
     mergeSeen(progress, this.seenBuf, { enemies: this.state.enemies, heroes: this.state.heroes });
     const newly = unlockedIds(allHeroDefs, progress, unlocks).filter((id) => !this.openAtStart.includes(id)); // goals fill up mid-run too: compared with the START of the run
     summary.achievements = checkAchievements(progress, profileData.achievements, { summary, itemDefs, heroesUnlocked: unlockedIds(allHeroDefs, { ...progress, unlockAll: false }, unlocks).length }); // the test toggle does not count
     endTutorialRun(progress); // HOW TO PLAY runs on the first run only (user): a lost run ends it too
     saveProgress(progress);
-    const lastRun = { floor: this.floor, kills: this.state.kills || 0, newly };
-    this.showDefeat(() => this.scene.start('GameOver', { summary, lastRun }));
+    this.runResult = { summary, lastRun: { floor: summary.floor, kills: this.state.kills || 0, newly } };
   },
 
   // The defeat screen (user): the screen dims first, then SQUAD DEFEATED pops in, then how far the squad got and a
   // random line on how it ended (naming the enemy that landed the last blow), then a Back button. Data: defeat.json.
-  showDefeat(onBack) {
+  // offer = { floor, left }: RESURRECT stands above it (systems/resurrection.js) and the button ends the run.
+  showDefeat(onBack, offer = null) {
     const D = defeatData;
     const top = 1000; // above everything (flying enemies sit high too)
     const dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, D.dimColor).setOrigin(0).setAlpha(0).setDepth(top).setInteractive(); // also blocks taps on the fight
@@ -272,20 +311,34 @@ export const resultsMethods = {
     const line = pool[Math.floor(Math.random() * pool.length)]
       .replace(/\ba \{enemy\}/, `${/^[aeiou]/i.test(name || '') ? 'an' : 'a'} {enemy}`)
       .replace(/\{enemy\}/g, name || '');
-    const story = uiText(this, GAME_WIDTH / 2, D.storyY, `${D.story.replace('{floor}', this.floor)} before ${line}`, 'normal', UI.text, {
+    const story = uiText(this, GAME_WIDTH / 2, D.storyY, `${D.story.replace('{floor}', this.reached())} before ${line}`, 'normal', UI.text, {
       align: 'center', lineSpacing: 8, wordWrap: { width: GAME_WIDTH - 80 },
     }).setOrigin(0.5, 0).setDepth(top + 1).setAlpha(0);
     this.time.delayedCall(D.storyDelayMs, () => this.tweens.add({ targets: story, alpha: 1, y: { from: story.y + 12, to: story.y }, duration: 400 }));
     this.time.delayedCall(D.buttonDelayMs, () => {
       // The one choice here: a flat box with a gold line and gold words (the same look as RESUME on the pause window).
-      const B = D.buttonBox, x = (GAME_WIDTH - B.w) / 2, y = Math.max(story.y + story.height + 40, B.y);
+      const O = D.offer, B = offer ? { w: O.endW, h: O.endH } : D.buttonBox, x = (GAME_WIDTH - B.w) / 2;
+      const oy = Math.max(O.y, story.y + story.height + 14); // a long story pushes the buttons down
+      const y = offer ? oy + O.endDy : Math.max(story.y + story.height + 40, B.y);
       const parts = [
-        drawBox(this.add.graphics(), x, y, B.w, B.h, { sel: true }),
-        uiText(this, GAME_WIDTH / 2, y + B.h / 2, D.button, 'normal', UI.gold).setOrigin(0.5),
+        drawBox(this.add.graphics(), x, y, B.w, B.h, { sel: !offer }),
+        uiText(this, GAME_WIDTH / 2, y + B.h / 2, offer ? O.end : D.button, 'normal', offer ? UI.text : UI.gold).setOrigin(0.5),
       ];
+      let chosen = false; // one choice only
+      if (offer) {
+        const ox = (GAME_WIDTH - O.w) / 2, cx = GAME_WIDTH / 2, words = buttonTextColor(true, false, true), say = (t) => t.replace('{floor}', offer.floor).replace('{n}', offer.left);
+        parts.push(
+          drawButton(this.add.graphics(), ox, oy, O.w, O.h, { primary: true }),
+          uiText(this, cx, oy + 24, O.button, 'normal', words).setOrigin(0.5),
+          uiText(this, cx, oy + 47, `${say(O.sub)}  -  ${say(O.left)}`, 'small', words).setOrigin(0.5),
+          uiText(this, cx, oy + O.textY, O.text, 'small', UI.text, { align: 'center', lineSpacing: 7 }).setOrigin(0.5, 0),
+        );
+        this.add.zone(ox, oy, O.w, O.h).setOrigin(0).setDepth(top + 3).setInteractive({ useHandCursor: true })
+          .onPress(() => { if (!chosen) chosen = this.resurrect(); });
+      }
       parts.forEach((o) => o.setDepth(top + 2).setAlpha(0));
       const zone = this.add.zone(x, y, B.w, B.h).setOrigin(0).setDepth(top + 3).setInteractive({ useHandCursor: true });
-      zone.onPress(() => { sfx.play('tap'); onBack(); });
+      zone.onPress(() => { if (chosen) return; chosen = true; sfx.play('tap'); onBack(); });
       this.tweens.add({ targets: parts, alpha: 1, duration: 300 });
     });
   },

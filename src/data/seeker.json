@@ -1,5 +1,5 @@
 {
-  "_about": "The SEEKER PERKS page (scenes/profile/seekerPage.js, docs/systems/seeker.md). perks = its rows, in order; {n} / {max} = the free rerolls left today / a day (tokens.json). heroes = who stands on the stage [hero id, x from the middle]. Icons: w = a pixel.",
+  "_about": "The SEEKER PERKS page (scenes/profile/seekerPage.js, docs/systems/seeker.md). perks = its rows, in order; {n} / {max} = the free tokens left today / a day; `rerolls` and `resurrect` are the two kinds (tokens.json). heroes = who stands on the stage [hero id, x from the middle]. Icons: w = a pixel.",
   "title": "SEEKER PERKS",
   "found": { "head": "OWN A SEEKER?", "text": "Owners of the Seeker Genesis Token\nget these perks for free.", "list": "WHAT YOU GET" },
   "none": { "head": "NO TOKEN FOUND", "text": "This wallet has no Seeker Genesis Token.\nUse the wallet on your Seeker phone.", "list": "WHAT OWNERS GET" },
@@ -7,7 +7,8 @@
   "perks": [
     { "id": "skins", "icon": "shirt", "name": "GENESIS SKINS", "off": "One for every hero", "on": "One for every hero" },
     { "id": "banner", "icon": "flag", "name": "BANNER AND BADGE", "off": "Shown on your profile", "on": "Shown on your profile" },
-    { "id": "rerolls", "icon": "reroll", "name": "REROLL TOKENS", "off": "{max} free every day", "on": "{n} of {max} left today" }
+    { "id": "rerolls", "icon": "reroll", "name": "REROLL TOKENS", "off": "{max} free every day", "on": "{n} of {max} left today" },
+    { "id": "resurrect", "icon": "heart", "name": "RESURRECTION", "off": "{max} free every day, after a defeat", "on": "{n} of {max} left today" }
   ],
   "wallet": {
     "_about": "CONNECT WALLET (scenes/profile/walletView.js). PRETEND for now: testAddress is no real wallet; the choices are for test builds only.",
@@ -25,6 +26,7 @@
     "wallet": ["..........www.", ".wwwwwwwwwwww.", "wwwwwwwwwwwwww", "w............w", "w............w", "w.........wwww", "w........ww..w", "w.........wwww", "w............w", "w............w", "wwwwwwwwwwwwww"],
     "shirt": ["..www..www..", ".wwwwwwwwww.", "wwwwwwwwwwww", "wwwwwwwwwwww", "ww.wwwwww.ww", "...wwwwww...", "...wwwwww...", "...wwwwww...", "...wwwwww...", "...wwwwww..."],
     "flag": ["wwwwwwwwww", "wwwwwwwwww", "wwwwwwwwww", "wwww..wwww", "www....www", "wwww..wwww", "wwwwwwwwww", "wwww..wwww", "www....www", "w........w"],
+    "heart": [".www..www.", "wwwwwwwwww", "wwww..wwww", "wwww..wwww", "ww......ww", "ww......ww", ".www..www.", "..ww..ww..", "...wwww...", "....ww...."],
     "reroll": ["...wwww..w", "..ww..wwww", ".ww....www", "ww....wwww", "ww........", "........ww", "wwww....ww", "www....ww.", "wwww..ww..", "w..wwww..."]
   }
 }

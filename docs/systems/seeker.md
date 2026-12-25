@@ -15,4 +15,4 @@ icons / layout: `src/data/seeker.json`, tests: `scripts/tests/seeker.test.mjs`.
 - **CONNECT WALLET** (user: on the profile, under the card; also on the perks page): `src/scenes/profile/walletView.js`, rules
   `src/systems/wallet.js`. The save keeps only the public address (`progress.wallet`). PRETEND for now, TEST builds only: the window offers a
   test wallet with or without a Seeker; perks come and go with the wallet. The real one replaces the window's choices (seeker-plan.md step 3).
-- **Resurrection:** its row comes with the mechanic (not built).
+- **Resurrection:** 1 free a day (`docs/systems/resurrection.md`).

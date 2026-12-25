@@ -465,7 +465,7 @@ export const hudMethods = {
   // GIVE UP (pause window): the run ends here like a defeat (game over summary, best floor kept).
   giveUp() {
     if (this.mode === 'lost') return;
-    this.onLoss();
+    this.onLoss({ gaveUp: true });
   },
 
   // The player's Settings (systems/settings.js): battle speed runs the whole scene (fight, tweens, timers) faster;

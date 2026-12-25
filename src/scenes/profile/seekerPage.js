@@ -13,7 +13,7 @@ import D from '../../data/profile.json';
 import { isSeeker, wearGenesis, wearsGenesis } from '../../systems/seeker.js';
 import { walletOf } from '../../systems/wallet.js';
 import { walletBar, pixelIcon } from './walletView.js';
-import { dailyRerolls } from '../../systems/tokens.js';
+import { dailyLeft } from '../../systems/tokens.js';
 import * as sfx from '../../audio/sfx.js';
 
 const TEST = import.meta.env.VITE_TESTER !== '1'; // a test build: has the pretend wallet
@@ -54,7 +54,7 @@ export function showSeekerPage(s) {
   page.add(drawWindow(s.add.graphics(), X, L.listY, W, listH));
   page.add(drawStrip(s.add.graphics(), X + 2, L.listY + 2, W - 4, 32));
   s.text(page, X + P, L.listY + 18, T.list, 'small').setOrigin(0, 0.5);
-  const rows = s.add.graphics(), max = tokenRules.reroll.seekerPerDay, n = dailyRerolls(s.progress, tokenRules);
+  const rows = s.add.graphics();
   page.add(rows);
   // What a row's button does (owners only): [label, tap].
   const worn = wearsGenesis(s.progress, shop.looks), genesis = D.banners.find((b) => b.seeker), using = s.profile.banner === genesis.id;
@@ -63,6 +63,7 @@ export function showSeekerPage(s) {
     banner: [using ? 'REMOVE' : 'USE', () => { s.profile.banner = using ? D.defaults.banner : genesis.id; s.save(); }],
   };
   S.perks.forEach((p, i) => {
+    const kind = { rerolls: 'reroll', resurrect: 'resurrect' }[p.id], max = kind && tokenRules[kind].seekerPerDay, n = kind && dailyLeft(s.progress, tokenRules, kind);
     const y = L.listY + 34 + i * L.rowH, m = y + L.rowH / 2;
     if (i) rows.fillStyle(RULE, 1).fillRect(X + P, y, W - P * 2, 2);
     pixelIcon(rows, p.icon, X + 36, m, on ? MINT : hexNum(S.colors.off));

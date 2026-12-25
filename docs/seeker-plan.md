@@ -97,14 +97,10 @@ packages on 2026-12-24. The rest is our design or still to test.
   that there is no leaderboard (see WHAT WE SELL). So: build the mechanic with free tokens first.
 - BALANCE: rerolls make runs stronger: teach the smart player to use them and run curve.mjs before release.
 
-## RESURRECTION TOKENS (user, 2026-12-25)
+## RESURRECTION TOKENS (user, 2026-12-25): BUILT, see `docs/systems/resurrection.md` (not sold yet)
 - USER'S IDEA: 'after a game over... one more try, like a resurrection for go back to previous 5 floors'; it 'consumes token that we can sell' too.
   DECIDED: Genesis owners get it 'only 1 time a day, so they need to be mindful of their run when to use'; more = resurrection tokens sold in our store.
-- NOTHING IS BUILT. Today a game over records the run at once (`onLoss()` in scenes/battle/results.js) and nothing keeps the squad as it was some
-  floors ago (`pendingRun` is only the run's record). Needed: a copy of the squad (heroes, levels, items, skill pages, relics) after each clear, the last 5
-  kept; the run is recorded only after the player says no; a mark on the run ('used a resurrection').
-- STILL TO SETTLE: come back with the items you had THEN (my offer: a true rewind, so no 5 extra rewards) or keep today's? Fallen heroes: all 3 back
-  (my offer) or as they were? Once per run (my offer: yes). Below floor 6 = back to floor 1. Does going back over a boss mean fighting it again (yes by rewind)?
+- Settled (offered by Claude, user: 'Build resurrection'): a true rewind with that floor's items, all 3 heroes back, once per run, a boss passed on the way is fought again.
 - Selling it has the same 3 checks as reroll tokens, except that it is not a random result (so no loot-box question).
 
 ## WALLET ACCOUNT + cNFT IDEA (user, 2026-12-25; NOT agreed, talk first)
@@ -143,7 +139,7 @@ User: login with a wallet, a Seeker section on the profile, Solana help, decide 
 2. **Android app, no wallet:** test app on a real phone: speed, sound, save, back button, offline.
    Needs `dl.google.com` allowed in the cloud environment.
 3. **Connect wallet** (Settings > WALLET) on Solana's test network. Needs `api.devnet.solana.com` allowed.
-4. **Seeker perk:** BUILT without the wallet (2026-12-25): page, badge, banner, Genesis skins, 3 rerolls a day (`docs/systems/seeker.md`). Left: the real check sets `progress.seeker`; resurrection.
+4. **Seeker perk:** BUILT without the wallet (2026-12-25): page, badge, banner, Genesis skins, 3 rerolls a day (`docs/systems/seeker.md`). Resurrection too. Left: the real wallet check.
 5. **Shop with SOL / SKR** on the test network: buy, restore, cancelled, no money, no internet, paid but the app closed.
 6. **Skins:** the first 5 for sale are IN THE SHOP (2026-12-24), prices are placeholders (500 gems). Drawn in
    `scripts/art/skins/draw.mjs`, rules in docs/systems/art.md 'Hero skins'. USER RULE: never only a recolour.

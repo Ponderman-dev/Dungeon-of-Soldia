@@ -10,6 +10,8 @@ import roomProps from '../data/roomProps.json';
 import bookData from '../data/skillBooks.json';
 import rewardRules from '../data/rewards.json';
 import rarities from '../data/rarities.json';
+import tokenRules from '../data/tokens.json';
+import { squadCopy, keepTrail } from '../systems/resurrection.js';
 import { itemDefs } from './battle/shared.js';
 import { roomForFloor } from '../systems/rooms.js';
 import { flipWins, wheelStop } from '../systems/gamble.js';
@@ -77,6 +79,7 @@ export const roomMethods = {
 
   // After the heroes walked in: a fight, or the room's props wake up.
   beginFloor() {
+    keepTrail(this.trail, squadCopy(this.state, this.floor, this.director), tokenRules.resurrect.floorsBack); // for a resurrection
     const go = () => (this.layer.room ? this.startRoom() : this.startFighting());
     // The first floor of a run: a hero says something as the fight starts (purely for show, BattleScene.sayLine; the
     // fight does not wait for it).

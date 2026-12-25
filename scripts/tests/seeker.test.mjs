@@ -28,7 +28,7 @@ ok('the save keeps it', isSeeker(back) && wearsGenesis(back, looks));
 back.seeker = false;
 ok('no token any more: every hero is back in plain clothes', gen.every((l) => !wornLook(l.hero, back, looks)));
 ok('the token is a round ball', tokenCell(0, 0, 8) >= 0 && tokenCell(-8, -8, 8) === -1);
-ok('the page only names perks that exist', page.perks.every((k) => page.icons[k.icon] && ['skins', 'banner', 'rerolls'].includes(k.id)) && page.heroes.every(([id]) => gen.some((l) => l.hero === id)) && sb.length === 1);
+ok('the page only names perks that exist', page.perks.every((k) => page.icons[k.icon] && ['skins', 'banner', 'rerolls', 'resurrect'].includes(k.id)) && page.heroes.every(([id]) => gen.some((l) => l.hero === id)) && sb.length === 1);
 { const same = (a, b) => a.pixels.every((c, i) => c === b.pixels[i]);
   ok('the token turns, and a full turn is back at the start', !same(tokenLayer(9), tokenLayer(9, true, 0.5)) && same(tokenLayer(9), tokenLayer(9, true, 1))); }
 { const w = emptyProgress(), a = page.wallet.testAddress;

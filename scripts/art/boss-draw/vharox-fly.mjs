@@ -4,7 +4,7 @@
 // limbs redrawn smooth but long and fat with tiny claws ('OBSERVE THE SIZE OF THE LEGS AND HANDS!'); true limbs on a body twice as
 // long as his ('HELL NO').
 // So: head, wings, arms and feet are his OWN art at true size, the body is COMPACT as his, and body, thighs and tails
-// run into each other (`grow`). side(k) = flying to the LEFT in three poses to pick from; right = flipped; down = after the pick.
+// run into each other (`grow`). side() = flying to the LEFT (three poses were shown, picked: A, flat); right = flipped; down = still to draw.
 // Usage: node scripts/art/boss-draw/vharox-fly.mjs   -> docs/proposals/art-redraw/vharox-upgrade/vharox-fly.json (review page)
 import fs from 'node:fs';
 import { W, H, canvas, tube, curve } from './kit.mjs';
@@ -61,25 +61,32 @@ function leg(cv, [hx, hy], [ax, ay]) {
   grow(cv, (b) => flesh(b, [[hx, hy, 5.2], [(hx + ax) / 2, (hy + ay) / 2, 4.4], [ax, ay, 3.5]], { seed: 3 }), [hx, hy], 6.5);
   FOOT.forEach((r, k) => [...r].forEach((c, i) => c !== '.' && cv.put(Math.round(ax) - 4 + i, Math.round(ay) + 1 + k, P.legR.art.palette[parseInt(c, 36)])));
 }
-// COMPACT, as he is: 16 from chin to hips, about 20 wide (every stretched body was refused).
-// Three poses from flat to upright; the head is the fixed point.
-const POSES = {
-  A: { torso: [[34, 50, 7], [42, 54, 8.8], [51, 57, 9.4]], belly: -5.4, legs: [[48, 61], [56, 71], [55, 60], [66, 67]], arms: [[23, 53], [36, 55]], wings: [[31, 10], [40, 13]], tails: [[56, 54], [57, 57]] },
-  B: { torso: [[33, 52, 7], [39, 57, 8.8], [45, 63, 9.6]], belly: -4.4, legs: [[42, 67], [47, 77], [49, 66], [58, 75]], arms: [[20, 55], [37, 56]], wings: [[29, 11], [37, 14]], tails: [[50, 61], [51, 64]] },
-  C: { head: 25, torso: [[40, 53, 7.2], [41, 59, 9.2], [44, 65, 10]], belly: -1.5, legs: [[39, 69], [42, 78], [48, 69], [56, 76]], arms: [[24, 57], [45, 56]], wings: [null, [42, 13]], tails: [[50, 63], [51, 67]] },
-};
-export function side(k = 'B') {
-  const cv = canvas(), o = POSES[k], [f1, f2, n1, n2] = o.legs, [t1, t2] = o.tails;
-  if (o.wings[0]) far(cv, (b) => own(b, 'wingR', ...o.wings[0])); else own(cv, 'wingL', 2, 13);
-  far(cv, (b) => { leg(b, f1, f2); own(b, 'armL', ...o.arms[0]); });
-  own(cv, 'wingR', ...o.wings[1]);
-  const tail = ([x, y], w, h) => [[x, y, 4.4 * h], [x + 12 * w, y + 3, 3.8 * h], [x + 22 * w, y, 3 * h], [x + 27 * w, y - 7, 1.8]];
-  drawTail(cv, tail(t1, 0.85, 0.85));
-  flesh(cv, o.torso, { belly: o.belly });
-  grow(cv, (b) => drawTail(b, tail(t2, 1, 1)), t2, 8);
-  leg(cv, n1, n2);
-  own(cv, 'armL', ...o.arms[1]);
-  own(cv, 'head', o.head || 16, 33);
+// HIS HEAD FROM THE SIDE (user: 'go with A but I want the head facing sideway too'): the brow, eye and cheek are the right half
+// of his own face, same height; the snout in front, the skull behind; the horns are his own horn, twice.
+const PROFILE = [
+  '..........jjjjjjj......', '.......jjg2222222gjj...', '......jg2221122224ggj..', '.....jg22114g22g2244gj.', '....jg2114444444g4aaagj', '...jg21144g444aaaag44gj',
+  '.jj22144444aaaabbb444gj', 'j222g44444444bb4444g4gj', 'jgaa44444444444g4444ggj', 'j44444g2g4444444g2g4gj.', '0444444g444444444g44gj.', '0cacacacacacac4444ggj..',
+  '0caaaaaaaaaaaac44ggj...', '.0gggggggggggggggjj....', '..jjjjjjjjjjjjjjj......'];
+const HORN = P.head.art.rows.slice(0, 9).map((r) => r.slice(20));
+const rowsAt = (cv, rows, x, y, pal = palette) => rows.forEach((r, k) => [...r].forEach((c, i) => c !== '.' && cv.put(x + i, y + k, pal[parseInt(c, 36)])));
+function sideHead(cv, x, y) {
+  far(cv, (b) => rowsAt(b, HORN, x + 7, y - 6, P.head.art.palette));
+  rowsAt(cv, PROFILE, x, y);
+  rowsAt(cv, HORN, x + 15, y - 5, P.head.art.palette);
+}
+
+// FLYING LEFT (picked: A, the flat pose). COMPACT, as he is: chin to hips 16, about 20 wide (every stretched body was refused).
+export function side() {
+  const cv = canvas();
+  const tail = ([x, y], h) => [[x, y, 4.4 * h], [x + 12 * h, y + 3, 3.8 * h], [x + 22 * h, y, 3 * h], [x + 27 * h, y - 7, 1.8]];
+  far(cv, (b) => { own(b, 'wingR', 31, 10); leg(b, [48, 61], [56, 71]); own(b, 'armL', 23, 53); });
+  own(cv, 'wingR', 40, 13);
+  drawTail(cv, tail([56, 54], 0.85));
+  flesh(cv, [[34, 50, 7], [42, 54, 8.8], [51, 57, 9.4]], { belly: -5.4 });
+  grow(cv, (b) => drawTail(b, tail([57, 57], 1)), [57, 57], 8);
+  leg(cv, [55, 60], [66, 67]);
+  own(cv, 'armL', 36, 55);
+  sideHead(cv, 13, 38);
   return cv;
 }
 
@@ -89,8 +96,12 @@ const pack = (cv) => {
   return { x: x0 + w / 2 - W / 2, y: y0 + h / 2 - H, w, h, anchor: [w / 2, h], art: { palette: pal, rows: g.slice(y0, y0 + h).map((r) => r.slice(x0, x0 + w).map((c) => (c ? pal.indexOf(c).toString(36) : '.')).join('')) } };
 };
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
-  const WHY = { A: 'Flat: body level, legs trailing behind.', B: 'Diagonal: chest up, legs trailing low.', C: 'Upright: like he stands, but hovering, legs swept back.' };
-  const options = Object.keys(POSES).map((k) => ({ label: k, idea: WHY[k], parts: { body: pack(side(k)) } }));
+  const flip = (p) => ({ ...p, x: -p.x, art: { ...p.art, rows: p.art.rows.map((r) => [...r].reverse().join('')) } });
+  const l = pack(side());
+  const options = [
+    { label: 'Left', idea: 'Pose A, with his head turned to the side: same brow, eye, teeth and horns.', parts: { body: l } },
+    { label: 'Right', idea: 'The same drawing, turned round.', parts: { body: flip(l) } },
+  ];
   console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h}`).join(' | '));
-  fs.writeFileSync(new URL('../../../docs/proposals/art-redraw/vharox-upgrade/vharox-fly.json', import.meta.url), JSON.stringify({ id: 'vharox', name: 'Vharox flying left: pick a pose', zoom: 3, options }, null, 1));
+  fs.writeFileSync(new URL('../../../docs/proposals/art-redraw/vharox-upgrade/vharox-fly.json', import.meta.url), JSON.stringify({ id: 'vharox', name: 'Vharox flying: pose A, head to the side', zoom: 3, verdict: true, options }, null, 1));
 }

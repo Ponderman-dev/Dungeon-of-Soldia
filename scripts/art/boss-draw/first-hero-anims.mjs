@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import { build, part } from '../anim-kit.mjs';
 import { canvas, typed, lerp } from './kit.mjs';
 import { LAYERS } from './first-hero-looks.mjs';
-import { HEAD, MANTLE, TORSO, LEG_AT, LEG_LOOKS, SKIRT, ARM, SWORD, SWORD_STRAIGHT, RUNES } from './first-hero-art.mjs';
+import { HEAD, MANTLE, TORSO, LEG, LEG_AT, SKIRT, ARM, SWORD, SWORD_STRAIGHT, RUNES } from './first-hero-art.mjs';
 
 const { COLOURS, STAR_CLOTH, EDGE, form: shape, signAt } = LAYERS;
 const DX = 36, UP = 30, COLS = 144, ROWS = 104; // the drawing grid: his own numbers + this margin (room for the slash and the cape)
@@ -85,14 +85,14 @@ const swordArm = (key) => { const [arm, sw] = key === 'still' ? [['down', 0, 0],
 const freeArm = (key) => picture(armLayers('R', key === 'still' ? ['down', 0, 0] : JSON.parse(key)));
 
 // ---- THE SLASH, seen from above: a piece of a ring round him [centre x, y, width, height, from, to in degrees, age 0..2]
-const slashPic = (key) => { if (key === 'none') return picture([]); const [cx, cy, rx, ry, from, to, age] = JSON.parse(key), m = new Map(), lo = Math.min(from, to);
-  for (let y = -26; y < 72; y++) for (let x = -34; x < 100; x++) { const X = (x - cx) / rx, Y = (y - cy) / ry; let a = (Math.atan2(Y, X) * 180) / Math.PI; while (a < lo) a += 360; const p = (a - from) / (to - from), d = Math.hypot(X, Y), tail = age * 0.3; if (p < tail || p > 1) continue;
-    const thick = (0.36 - age * 0.1) * Math.sin(((p - tail) / (1 - tail)) * Math.PI * 0.72) ** 0.8; if (d > 0.985 || d < 1 - thick) continue; m.set(`${x},${y}`, age < 2 && d < 1 - thick * 0.15 && d > 1 - thick * 0.62 ? 'W' : 't'); }
+const slashPic = (key) => { if (key === 'none') return picture([]); const [cx, cy, rx, ry, from, to, age, even] = JSON.parse(key), m = new Map(), lo = Math.min(from, to);
+  for (let y = -26; y < 72; y++) for (let x = -34; x < 100; x++) { const X = (x - cx) / rx, Y = (y - cy) / ry; let a = (Math.atan2(Y, X) * 180) / Math.PI; while (a < lo) a += 360; const p = (a - from) / (to - from), d = Math.hypot(X, Y), tail = even ? 0 : age * 0.3; if (p < tail || p > 1) continue;
+    const thick = (0.36 - age * 0.1) * Math.sin(((p - tail) / (1 - tail)) * Math.PI * (even ? 1 : 0.72)) ** 0.8; if (d > 0.985 || d < 1 - thick) continue; m.set(`${x},${y}`, age < 2 && d < 1 - thick * 0.15 && d > 1 - thick * 0.62 ? 'W' : 't'); }
   return picture([m]); };
 
 // ---- A LEG from the front: a typed pose (first-hero-art.mjs LEG), its hip `sink` lower; walking poses lose a thigh row when he sinks, so the foot stays
 const SINK = { '-2': 'tall2', '-1': 'tall1', 0: 'stand', 1: 'bend1', 2: 'bend2', 3: 'bend3', 4: 'bend4', 5: 'kneel', 6: 'kneel2' };
-const legPic = (side, LEG) => (key) => { const [name, sink] = key.split('|'), step = !Object.values(SINK).includes(name), rows = LEG[name].filter((_, i) => !(step && +sink > 0 && i === 2)), swap = { a: 'c', c: 'a' };
+const legPic = (side) => (key) => { const [name, sink] = key.split('|'), step = !Object.values(SINK).includes(name), rows = LEG[name].filter((_, i) => !(step && +sink > 0 && i === 2)), swap = { a: 'c', c: 'a' };
   return picture([side === 'L' ? [LEG_AT[0], LEG_AT[1] + +sink, rows] : [46 - LEG_AT[0] - 8, LEG_AT[1] + +sink, rows.map((q) => [...q].reverse().map((c) => swap[c] || c).join(''))]]); };
 
 // ---- HEAD and MANTLE pictures (runes normal, lit, out)
@@ -102,15 +102,15 @@ const chestPic = (map) => picture(swapInk([MANTLE], map));
 // the waist cloth: key = sink | sway (the hem follows the foot that comes forward, one pixel row by row)
 const skirtPic = (key) => { const [sink, sway] = key.split('|').map(Number); return picture(SKIRT[2].map((q, i) => [SKIRT[0] + (i > 5 ? sway : i > 3 ? Math.sign(sway) : 0), SKIRT[1] + sink + i, [q]]).filter(([, y]) => y < 41)); };
 
-export function firstHero(look = 'A') {
-  const { name: lookName, legs: LEG, skirt: hasSkirt } = LEG_LOOKS[look], skirt = store(skirtPic, '0|0');
-  const cape = store(capePic, 'rest|rest|0|0|3|0'), armL = store(swordArm, 'still'), armR = store(freeArm, 'still'), slash = store(slashPic, 'none'), legL = store(legPic('L', LEG), 'stand|0'), legR = store(legPic('R', LEG), 'stand|0');
+export function firstHero() {
+  const skirt = store(skirtPic, '0|0');
+  const cape = store(capePic, 'rest|rest|0|0|3|0'), armL = store(swordArm, 'still'), armR = store(freeArm, 'still'), slash = store(slashPic, 'none'), legL = store(legPic('L'), 'stand|0'), legR = store(legPic('R'), 'stand|0');
   // ---- one pose, whole pixels: y = how far he sinks; top / head / arms = the same for those parts when they come later; feet [left, right] = walking poses; L, R = arms; sw = sword [deg, len, stuck]
   const he = ({ y = 0, hips = y, top = y, head = top, arms = top, feet = null, L = ['down', 0, 0], sw = null, R = ['down', 0, 0], glow = 0, c = ['rest', 'rest', 0, 0], cut = 'none' }) => {
     head = Math.max(top, Math.min(top + 5, head)); // never off his shoulders
     const i = Math.round, still = (a) => a[0] === 'down' && !a[1] && !a[2], o = {}, [a, b, m, ph, amp = 3, lit = 0] = c, mix = i(m * 4) / 4;
     o.cape = [0, 0, i(top), cape.at([mix === 1 ? b : a, mix === 0 ? a : b, mix === 1 ? 0 : mix, ((Math.floor(ph * PH + 0.001) % PH) + PH) % PH, amp, lit].join('|'))];
-    o.legL = [0, 0, 0, legL.at(`${feet ? feet[0] : SINK[i(hips)]}|${i(hips)}`)]; o.legR = [0, 0, 0, legR.at(`${feet ? feet[1] : SINK[i(hips)]}|${i(hips)}`)]; o.torso = [0, 0, i(y)]; if (hasSkirt) { const front = (f) => f === 'land' || f === 'reach'; o.skirt = [0, 0, 0, skirt.at(`${i(hips)}|${!feet ? 0 : front(feet[0]) ? -1 : front(feet[1]) ? 1 : 0}`)]; }
+    o.legL = [0, 0, 0, legL.at(`${feet ? feet[0] : SINK[i(hips)]}|${i(hips)}`)]; o.legR = [0, 0, 0, legR.at(`${feet ? feet[1] : SINK[i(hips)]}|${i(hips)}`)]; o.torso = [0, 0, i(y)]; { const front = (f) => f === 'land' || f === 'reach'; o.skirt = [0, 0, 0, skirt.at(`${i(hips)}|${!feet ? 0 : front(feet[0]) ? -1 : front(feet[1]) ? 1 : 0}`)]; }
     o.armL = [0, 0, i(arms), armL.at(still(L) && !sw ? 'still' : JSON.stringify([L, sw]))]; o.armR = [0, 0, i(arms), armR.at(still(R) ? 'still' : JSON.stringify(R))];
     o.slash = [0, 0, 0, slash.at(cut === 'none' ? cut : JSON.stringify(cut))]; o.mantle = [0, 0, i(top), glow]; o.head = [0, 0, i(head), glow]; return o;
   };
@@ -119,6 +119,10 @@ export function firstHero(look = 'A') {
   const poses = (length, list, cp, hitAt) => film(length, 20, (t) => { const p = pick(t, ...list), [, a, m] = cp.reduce((v, w) => (t >= w[0] ? w : v), cp[0]), later = pick(t - 40, ...list); return { ...p, top: p.top ?? p.y ?? 0, head: p.head ?? later.y ?? 0, c: ['rest', a, m, t / 1200, 3, p.lit || 0] }; }, hitAt);
   const D = (s = 0, dx = 0) => ['down', s, dx], UP_ = (s = 0, dx = 0) => ['up', s, dx], OUT = (s = 0, dy = 0) => ['out', s, dy];
   const CHOP = (to, age) => [13, 23, 14, 22, 285, to, age], SWEEP = (to, age) => [17, 30, 23, 13, -8, to, age];
+
+  // SPELL poses: both hands on the sword, its tip in the ground; RING = a wave of rune light running out over the floor in front of him
+  const GRIP = (y, more = {}) => ({ y, L: D(5, 8), R: D(5, -8), sw: [90, 13 - y, 1], ...more }), RING = (w, age) => [23, 37, w, w * 0.32, -6, 186, age, 1];
+  const LET_GO = (t) => [[t, GRIP(3, { lit: 3, glow: 1 })], [t + 120, GRIP(2)], [t + 200, { y: 1, L: D(4, 4), sw: [117], R: D(3, -3) }], [t + 270, { y: 1, L: D(2, 1), sw: [117], R: D(1) }], [t + 340, {}]];
 
   const clips = {
     // He stands and waits: a slow breath goes up through shoulders, head and hands one after the other; the cape waves; now and then his runes light up in turn.
@@ -141,6 +145,25 @@ export function firstHero(look = 'A') {
       [370, { y: 2, L: D(3, 4), sw: [63], R: D(3), glow: 1, cut: SWEEP(75, 0) }], [395, { y: 2, L: D(2, 0), sw: [117], R: D(2), glow: 1, cut: SWEEP(130, 0) }], [420, { y: 1, L: OUT(), sw: [180], R: D(2), glow: 1, cut: SWEEP(190, 0) }], [470, { y: 1, L: OUT(), sw: [180], R: D(2), glow: 1, cut: SWEEP(190, 1) }], [520, { y: 1, L: OUT(), sw: [180], R: D(2), glow: 1, cut: SWEEP(190, 2) }],
       [570, { y: 1, L: OUT(), sw: [180], R: D(2) }], [680, { y: 2, L: OUT(2), sw: [180], R: D(2) }], [730, { y: 2, L: D(4, -2), sw: [153], R: D(1) }], [790, { y: 1, L: D(2), sw: [117] }], [850, {}],
     ], [[0, 'rest', 0], [380, 'pull', 0.25], [420, 'pull', 0.75], [560, 'pull', 0.5], [660, 'pull', 0.25], [760, 'rest', 0]], 410),
+    // SPELL (a gesture only): he sets the sword down in front of him with both hands; the runes on his cape light up one after the other and the cape
+    // starts to rise; then he lifts the sword a little and rams it into the floor: a wave of light runs out.
+    windup_spell: poses(960, [
+      [0, {}], [40, { y: 1, L: D(2), sw: [117], R: D(1) }], [100, { y: 1, L: D(4, 3), sw: [117], R: D(3, -2) }], [160, { y: 1, L: D(5, 6), sw: [90], R: D(5, -5) }], [220, GRIP(1)],
+      [400, GRIP(1, { lit: 1 })], [560, GRIP(1, { lit: 2 })], [720, GRIP(2, { lit: 3, glow: 1 })],
+    ], [[0, 'rest', 0], [420, 'up', 0.25], [600, 'up', 0.5], [780, 'up', 0.75]]),
+    release_spell: poses(860, [
+      [0, GRIP(2, { lit: 3, glow: 1 })], [40, GRIP(0, { sw: [90], lit: 3, glow: 1 })], [80, GRIP(-1, { sw: [90], lit: 3, glow: 1 })], [160, GRIP(3, { lit: 3, glow: 1, cut: RING(15, 0) })], [205, GRIP(3, { lit: 3, glow: 1, cut: RING(23, 0) })],
+      [250, GRIP(3, { lit: 3, glow: 1, cut: RING(30, 1) })], [300, GRIP(3, { lit: 3, glow: 1, cut: RING(35, 2) })], ...LET_GO(350),
+    ], [[0, 'up', 0.75], [160, 'up', 1], [320, 'up', 0.75], [440, 'up', 0.5], [540, 'up', 0.25], [640, 'rest', 0]], 160),
+    // SPELL 2: he holds the sword up beside his hood while the runes light up; then he brings it down into the floor in front of him with both hands.
+    windup_spell_2: poses(960, [
+      [0, {}], [40, { y: 1, L: D(1), sw: [117], R: D(1) }], [90, { y: 2, L: D(4), sw: [153], R: D(2) }], [150, { y: 2, L: UP_(4), sw: [207], R: D(3) }], [200, { y: 1, L: UP_(2), sw: [243], R: D(3) }], [250, { y: 0, L: UP_(), sw: [270], R: D(2) }],
+      [400, { y: 0, L: UP_(), sw: [270], R: D(2), lit: 1 }], [560, { y: 0, L: UP_(), sw: [270], R: D(2), lit: 2 }], [720, { y: -1, L: UP_(), sw: [270], R: D(2), lit: 3, glow: 1 }],
+    ], [[0, 'rest', 0], [420, 'pull', 0.5], [600, 'pull', 1], [780, 'pull', 1]]),
+    release_spell_2: poses(860, [
+      [0, { y: -1, L: UP_(), sw: [270], R: D(2), lit: 3, glow: 1 }], [40, { y: -2, L: UP_(), sw: [270], R: D(2), lit: 3, glow: 1 }], [100, { y: 1, L: D(5), sw: [180], R: D(4, -4), lit: 3, glow: 1, cut: CHOP(165, 0) }], [130, GRIP(3, { lit: 3, glow: 1, cut: CHOP(82, 0) })],
+      [170, GRIP(3, { lit: 3, glow: 1, cut: RING(17, 0) })], [215, GRIP(3, { lit: 3, glow: 1, cut: RING(25, 0) })], [260, GRIP(3, { lit: 3, glow: 1, cut: RING(31, 1) })], [310, GRIP(3, { lit: 3, glow: 1, cut: RING(36, 2) })], ...LET_GO(360),
+    ], [[0, 'pull', 1], [120, 'up', 0.5], [180, 'up', 1], [330, 'up', 0.75], [440, 'up', 0.5], [540, 'up', 0.25], [640, 'rest', 0]], 130),
     // A hard hit: his knees give and his hands jerk up; he catches himself.
     hurt: poses(340, [[0, {}], [20, { y: 2, L: D(3), sw: [117], R: D(4), head: 4 }], [100, { y: 2, L: D(3), sw: [117], R: D(3) }], [180, { y: 2, L: D(2), R: D(2) }], [260, { y: 1, L: D(1), R: D(1) }], [320, {}]], [[0, 'rest', 0]]),
     // Down on his knees, both hands on the sword, breathing hard.
@@ -154,7 +177,7 @@ export function firstHero(look = 'A') {
   };
   const P = (pics, ax, ay) => part(pics[0], pal, OX, OY, [OX + ax + DX, OY + ay + UP], pics.slice(1)), LIT = [{}, { t: 'W' }, { t: 'm' }];
   const parts = {
-    cape: P(cape.pics, 28, 16), legR: P(legR.pics, 27, 29), legL: P(legL.pics, 19, 29), ...(hasSkirt ? { skirt: P(skirt.pics, 23, 28) } : {}), torso: P([picture([TORSO])], 23, 27), armR: P(armR.pics, 31, 22), slash: P(slash.pics, 13, 22), armL: P(armL.pics, 15, 22),
+    cape: P(cape.pics, 28, 16), legR: P(legR.pics, 27, 29), legL: P(legL.pics, 19, 29), skirt: P(skirt.pics, 23, 28), torso: P([picture([TORSO])], 23, 27), armR: P(armR.pics, 31, 22), slash: P(slash.pics, 13, 22), armL: P(armL.pics, 15, 22),
     mantle: P(LIT.map(chestPic), 23, 18), head: P(LIT.map(headPic), 23, 16),
   };
   // at most 41 pictures per part: the rest goes to a twin part drawn at the same place (empty while the other one shows)
@@ -165,9 +188,10 @@ export function firstHero(look = 'A') {
   }
   const share = (pose) => { const o = { ...pose }; for (const [n, list] of Object.entries(twins)) list.forEach(([name, empty, from], k) => { const v = pose[n] || [0, 0, 0, 0], f = v[3] || 0; o[name] = [v[0], v[1], v[2], Math.floor(f / MOST) === k ? (f % MOST) + from : empty]; }); return o; };
   const lean = (clip) => { for (const T of Object.values(clip.tracks)) for (const [prop, keys] of Object.entries(T)) T[prop] = keys.filter((k, i) => !i || i === keys.length - 1 || k.v !== keys[i - 1].v || k.v !== keys[i + 1].v); return clip; };
-  return { id: look === 'A' ? 'first_hero' : 'first_hero_' + look.toLowerCase(), name: lookName, boss: true, note: 'Same moves, only the legs differ. Tap Walk to compare.', height: 41, bodyWidth: 30, parts: split, anims: Object.fromEntries(Object.entries(clips).map(([id, c]) => [id, lean(build(split, { ...c, keys: c.keys.map(([t, e, o]) => [t, e, share(o)]) }))])) };
+  return { id: 'first_hero', name: 'The First Hero', boss: true, note: 'With the waist cloth you picked. New: Spell and Spell 2. They are only a gesture for now; press the wind-up first, then the spell.', height: 41, bodyWidth: 30, parts: split, anims: Object.fromEntries(Object.entries(clips).map(([id, c]) => [id, lean(build(split, { ...c, keys: c.keys.map(([t, e, o]) => [t, e, share(o)]) }))])) };
 }
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
-  for (const look of Object.keys(LEG_LOOKS)) { const k = firstHero(look); if (look === 'A') console.log(Object.entries(k.parts).map(([n, p]) => `${n} ${p.w}x${p.h} ${1 + (p.frames || []).length}`).join(' | '));
-    fs.writeFileSync(new URL(`../../../docs/proposals/art-redraw/first-hero/anims${look === 'A' ? '' : '-legs-' + look.toLowerCase()}.json`, import.meta.url), JSON.stringify(k)); }
+  const k = firstHero();
+  console.log(Object.entries(k.parts).map(([n, p]) => `${n} ${p.w}x${p.h} ${1 + (p.frames || []).length}`).join(' | '));
+  fs.writeFileSync(new URL('../../../docs/proposals/art-redraw/first-hero/anims.json', import.meta.url), JSON.stringify(k));
 }

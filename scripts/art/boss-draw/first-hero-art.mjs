@@ -73,17 +73,5 @@ export const SWORD = [...Array.from({ length: 10 }, (_, i) => [11 - (i >> 1), 35
 export const SWORD_STRAIGHT = ['GwwgwwwwwgwwG', 'GGGGGGGGGGGGG', ...Array(10).fill('....daycd....'), '....dabcd....', '....dabd.....', '.....dd......'];
 export const RUNES = [['..t..', 't.t.t', '.ttt.', '..t..', '.t.t.', 't...t'], ['t.t.t', '.ttt.', '..t..', '.ttt.', 't...t'], ['t...t', '.t.t.', 't.t.t', '..t..', 't.t.t', '.t.t.']];
 
-// ---- FOUR LEG DESIGNS (user: 'gimme variation on the legs'), all on the same poses. A = LEG as typed (steel, gold ankles)
-const recolour = (row, map) => [...row].map((c) => map[c] || c).join('');
-const parted = (f) => Object.fromEntries(Object.entries(LEG).map(([name, rows]) => { const ring = rows.findIndex((q) => q.includes('G')), end = ring < 0 ? rows.length : ring, bar = rows.findIndex((q, i) => i > 1 && /^\.*d{4,5}\.*$/.test(q)), plate = rows.findIndex((q, i) => i > 2 && /daabd/.test(q)), knee = bar > 0 && bar < end ? bar : plate > 0 ? plate : rows.length - 1;
-  return [name, rows.map((q, i) => f(q, i < knee ? 'thigh' : i === knee ? 'knee' : i < end ? 'shin' : i === ring ? 'ring' : 'boot'))]; }));
-export const LEG_LOOKS = {
-  A: { name: 'Legs A: steel armour', legs: LEG },
-  // his cape's cloth hangs from the belt over the thighs
-  B: { name: 'Legs B: long waist cloth', legs: LEG, skirt: true },
-  // chain mail thighs, thin greaves
-  C: { name: 'Legs C: slim, chain mail', legs: parted((q, at) => { const thin = at === 'boot' || at === 'ring' ? q : q.replace('bb', 'b').padEnd(9, '.'); return at === 'thigh' ? recolour(thin, { a: 'n', b: 'n', c: 'N', d: 'N' }) : thin; }) },
-  // purple cloth trousers (as his shoulder), tucked into high steel boots with a gold cuff
-  D: { name: 'Legs D: purple trousers, high boots', legs: parted((q, at) => (at === 'thigh' ? recolour(q, { N: 'P', d: 'P', a: 'q', b: 'p', c: 'v' }) : at === 'knee' ? q.replace(/[a-z]+/, (m) => 'G' + 'g'.repeat(m.length - 2) + 'G') : at === 'ring' ? recolour(q, { G: 'd', g: 'b' }) : q)) },
-};
+// the torn cloth hanging from his belt over the thighs (user picked it: 'B' of four leg designs)
 export const SKIRT = [16, 28, ['..errrrrrrrRe..', '..errrrtrrrRe..', '.errrrtttrrrRe.', '.errrrrtrrrrRe.', '.errrRrrrRrrRe.', '.errRRrrrRRrRe.', 'errrRerrreRrrRe', 'erRRe.eRe.errRe', 'eeee...e...eeee']];

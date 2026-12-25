@@ -17,6 +17,9 @@ Tokens are plain numbers in the save (user: not NFTs). Nothing is sold yet (plan
 - **Button** (`RewardScene.drawReroll`): right of CHOOSE A REWARD (user), with how many are left; dim with the reason when
   it can't be used. Tall and narrow (user): icon on top, words under it. The banner and title then stand left. No token left = no button (user), and none on a new
   player's first run (HOW TO PLAY): the title is centred then.
+- **The show** (user: 'more swag, more dopamine'; `scenes/reward/rerollShow.js`, numbers `src/data/tokenFx.json` `reroll`): the arrows spin, the old item cards
+  shake and burst, new ones lie face down, charge up in their rarity's colour and turn over one by one, the RAREST LAST (epic: rays + shake; legendary: long charge,
+  flash, gold rain). A tap makes it 4x faster. Kept honest: the charge colour is always the card's real rarity, never a fake one or a near miss.
 - **Trying it:** TEST tools > `+5 reroll tokens` and `Seeker owner on / off` (next reward screen). Not in store builds.
 - **Balance:** `node scripts/tests/curve.mjs 1 smart rerolls=5` (the bot rerolls when all item cards are common).
 - **Before selling them:** show the rarity chances by the button (loot box rules), check the store's rules.

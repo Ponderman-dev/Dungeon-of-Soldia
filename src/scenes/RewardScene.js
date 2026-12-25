@@ -16,6 +16,8 @@ import { showTips } from './TutorialScene.js';
 import tokenRules from '../data/tokens.json';
 import { loadProgress, saveProgress } from '../systems/progress.js';
 import { tutorialOn } from '../systems/tutorial.js';
+import { rerollShow } from './reward/rerollShow.js';
+import fx from '../data/tokenFx.json';
 import { rerollState, spendReroll, rerollsLeft } from '../systems/tokens.js';
 
 // The interface look (config.js UI, entities/uiKit.js; session 70, mock-up docs/proposals/skill-fx/make-ui-reward.py):
@@ -278,10 +280,12 @@ export default class RewardScene extends Phaser.Scene {
 
     let y = top + TITLE_H + 8;
     this.tutCards = []; // where the cards end up (HOW TO PLAY spotlight)
+    this.pickCards = []; // the same with their card and item (rerollShow.js)
     this.payload.choices.forEach((item, i) => {
       const h = heights[i];
       this.tutCards.push({ x: PAD, y, w: CARD_W, h });
       const card = cards[i].setY(y);
+      this.pickCards.push({ card, item, x: PAD, y, w: CARD_W, h });
       const hit = this.track(this.add.zone(PAD + CARD_W / 2, y + h / 2, CARD_W, h).setInteractive());
       hit.on('pointerdown', () => {
         if (this.busy || this.closing) return;
@@ -305,11 +309,20 @@ export default class RewardScene extends Phaser.Scene {
     const s = rerollState(saved, tokenRules, { usedHere: this.rerolled, usedThisRun: this.payload.state.rerollsUsed || 0 });
     const under = s.can ? `${s.left} LEFT` : { used: 'USED', run: 'RUN LIMIT' }[s.why];
     drawBox(this.track(this.add.graphics()), x, y, w, h, { off: !s.can });
-    const icon = this.track(this.add.graphics()).fillStyle(s.can ? COLORS.gold : hexNum(UI.dim), 1), mid = x + w / 2;
-    REROLL_ICON.forEach((row, j) => [...row].forEach((c, i) => { if (c === 'w') icon.fillRect(mid - 15 + i * 3, y + 10 + j * 3, 3, 3); }));
+    const mid = x + w / 2, F = fx.reroll;
+    this.rerollIcon = this.track(this.rerollArrows(s.can ? COLORS.gold : hexNum(UI.dim), 3).setPosition(mid, y + 25));
+    // Ready to use: the arrows give a half turn now and then (they look the same after it).
+    if (s.can) this.idleSpin = this.tweens.add({ targets: this.rerollIcon, angle: 180, duration: F.idleSpinMs, delay: F.idleEveryMs / 2, repeat: -1, repeatDelay: F.idleEveryMs, ease: 'Back.easeInOut' });
     this.text(mid, y + 46, 'REROLL', 8, s.can ? UI.text : UI.dim).setOrigin(0.5, 0);
     this.text(mid, y + 60, under, 8, s.can ? UI.gold : UI.dim).setOrigin(0.5, 0);
     if (s.can) this.track(this.add.zone(x + w / 2, y + h / 2, w + 8, h + 12).setInteractive()).onPress(() => this.reroll());
+  }
+
+  // The two arrows, their middle at the graphics' own spot, `px` screen pixels a cell.
+  rerollArrows(color, px) {
+    const g = this.add.graphics().fillStyle(color, 1), half = (REROLL_ICON.length * px) / 2;
+    REROLL_ICON.forEach((row, j) => [...row].forEach((c, i) => { if (c === 'w') g.fillRect(i * px - half, j * px - half, px, px); }));
+    return g;
   }
 
   reroll() {
@@ -319,9 +332,8 @@ export default class RewardScene extends Phaser.Scene {
     saveProgress(saved); // paid first: the token is gone even if the game is closed now
     st.rerollsUsed = (st.rerollsUsed || 0) + 1;
     this.rerolled = true;
-    this.payload.choices = this.payload.reroll(this.payload.choices);
-    sfx.play('rewardUp');
-    this.showPick();
+    if (this.idleSpin) this.idleSpin.stop();
+    rerollShow(this, () => { this.payload.choices = this.payload.reroll(this.payload.choices); });
   }
 
   chooseCard(item) {

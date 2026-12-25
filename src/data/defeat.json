@@ -2,10 +2,10 @@
   "_about": "The defeat screen (BattleScene.onLoss): the screen dims to black (dimAlpha, over dimMs), then SQUAD DEFEATED pops in big (titleDelayMs after the dim starts, titlePx), then the story line (storyDelayMs): '<story>' with {floor}, then ' before ' + a random line. withKiller lines name the enemy that landed the last blow ({enemy}); noKiller lines are used when nobody did (a poison tick, a trap...). Then the CONTINUE button (buttonDelayMs) opens the game-over summary (GameOverScene). simRestartMs: the simulator page (build:sim-demo) starts over this long after a loss, no screen.",
   "offer": {
     "_about": "RESURRECT on the defeat screen (systems/resurrection.js), only with a token; the button under it then ends the run. {floor} = where the run goes on, {n} = tokens left. Screen px.",
-    "y": 560, "w": 300, "h": 64, "endDy": 162, "endW": 220, "endH": 46, "textY": 82,
+    "y": 560, "w": 300, "h": 68, "endDy": 142, "endW": 148, "endH": 38, "textY": 86,
     "button": "RESURRECT", "sub": "BACK TO FLOOR {floor}", "end": "END RUN",
     "text": "All 3 heroes stand again,\nwith the items they had there.", "left": "{n} LEFT",
-    "flashMs": 420, "banner": "RESURRECTED", "bannerMs": 1600
+    "banner": "RESURRECTED", "bannerMs": 1600
   },
   "simRestartMs": 2600,
   "dimMs": 700,

@@ -11,6 +11,7 @@ import bookData from '../data/skillBooks.json';
 import rewardRules from '../data/rewards.json';
 import rarities from '../data/rarities.json';
 import tokenRules from '../data/tokens.json';
+import { landSquad } from './battle/resurrectShow.js';
 import { squadCopy, keepTrail } from '../systems/resurrection.js';
 import { itemDefs } from './battle/shared.js';
 import { roomForFloor } from '../systems/rooms.js';
@@ -85,7 +86,9 @@ export const roomMethods = {
     // fight does not wait for it).
     const first = !this.saidStart;
     this.saidStart = true;
-    this.enterHeroes(() => {
+    const enter = this.landing ? (done) => landSquad(this, done) : (done) => this.enterHeroes(done);
+    this.landing = false;
+    enter(() => {
       if (first) this.sayLine('start');
       go();
     });

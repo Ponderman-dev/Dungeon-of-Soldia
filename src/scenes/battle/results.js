@@ -2,7 +2,7 @@
 // After the fight: win, hero speech lines, the reward sheet, giving items / pages, loss and the defeat window (docs/systems/rewards.md).
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../../config.js';
-import { drawWindow, drawBox, drawButton, buttonTextColor, uiText, uiButton, sceneFadeIn } from '../../entities/uiKit.js';
+import { drawWindow, drawBox, uiText, uiButton } from '../../entities/uiKit.js';
 import allHeroDefs from '../../data/heroes.json';
 import combatRules from '../../data/combat.json';
 import rarities from '../../data/rarities.json';
@@ -25,6 +25,7 @@ import unlocks from '../../data/unlocks.json';
 import tokenRules from '../../data/tokens.json';
 import { rerollCards, bankFloors, spendToken } from '../../systems/tokens.js';
 import { resurrectOffer } from '../../systems/resurrection.js';
+import { resurrectButton, resurrectShow, prepareFloors } from './resurrectShow.js';
 import defeatData from '../../data/defeat.json';
 import { T, itemDefs, BANNER_Y, charScale, DEPTH } from './shared.js';
 import { SIM, simWon, nextSimSquad } from '../demoMode.js';
@@ -256,18 +257,8 @@ export const resultsMethods = {
       copy: this.trail[0], fellAt: this.reached(), used: this.resurrections + 1, kills: this.state.kills || 0, ms: this.lostMs,
       rerollsUsed: this.state.rerollsUsed || 0, runStats: this.runStats, openAtStart: this.openAtStart,
     });
-    sfx.play('heroBack');
-    const flash = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0xffffff).setOrigin(0).setAlpha(0).setDepth(2000);
-    this.tweens.add({ targets: flash, alpha: 1, duration: defeatData.offer.flashMs, ease: 'Quad.easeIn', onComplete: () => this.scene.restart() });
+    resurrectShow(this, { from: this.floor, to: this.trail[0].floor, ui: this.defeatUi, dim: this.defeatDim }, () => this.scene.restart());
     return true;
-  },
-
-  // The first thing on the floor it came back to: out of the white, RESURRECTED over the squad walking in.
-  risenBanner() {
-    const O = defeatData.offer;
-    sceneFadeIn(this);
-    this.banner.setText(O.banner).setColor(UI.gold);
-    this.time.delayedCall(O.bannerMs, () => { this.banner.setColor('#ffffff'); if (this.banner.text === O.banner) this.banner.setText(''); });
   },
 
   // The run is over: it goes into the save, and `runResult` is what the game-over page shows.
@@ -294,6 +285,7 @@ export const resultsMethods = {
   // offer = { floor, left }: RESURRECT stands above it (systems/resurrection.js) and the button ends the run.
   showDefeat(onBack, offer = null) {
     const D = defeatData;
+    if (offer) prepareFloors(this, this.floor, offer.floor);
     const top = 1000; // above everything (flying enemies sit high too)
     const dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, D.dimColor).setOrigin(0).setAlpha(0).setDepth(top).setInteractive(); // also blocks taps on the fight
     this.tweens.add({ targets: dim, alpha: D.dimAlpha, duration: D.dimMs });
@@ -318,28 +310,23 @@ export const resultsMethods = {
     this.time.delayedCall(D.buttonDelayMs, () => {
       // The one choice here: a flat box with a gold line and gold words (the same look as RESUME on the pause window).
       const O = D.offer, B = offer ? { w: O.endW, h: O.endH } : D.buttonBox, x = (GAME_WIDTH - B.w) / 2;
-      const oy = Math.max(O.y, story.y + story.height + 14); // a long story pushes the buttons down
+      const oy = Math.max(O.y, story.y + story.height + 20); // a long story pushes the buttons down
       const y = offer ? oy + O.endDy : Math.max(story.y + story.height + 40, B.y);
       const parts = [
         drawBox(this.add.graphics(), x, y, B.w, B.h, { sel: !offer }),
-        uiText(this, GAME_WIDTH / 2, y + B.h / 2, offer ? O.end : D.button, 'normal', offer ? UI.text : UI.gold).setOrigin(0.5),
+        uiText(this, GAME_WIDTH / 2, y + B.h / 2, offer ? O.end : D.button, offer ? 'small' : 'normal', offer ? UI.text : UI.gold).setOrigin(0.5),
       ];
       let chosen = false; // one choice only
-      if (offer) {
-        const ox = (GAME_WIDTH - O.w) / 2, cx = GAME_WIDTH / 2, words = buttonTextColor(true, false, true), say = (t) => t.replace('{floor}', offer.floor).replace('{n}', offer.left);
-        parts.push(
-          drawButton(this.add.graphics(), ox, oy, O.w, O.h, { primary: true }),
-          uiText(this, cx, oy + 24, O.button, 'normal', words).setOrigin(0.5),
-          uiText(this, cx, oy + 47, `${say(O.sub)}  -  ${say(O.left)}`, 'small', words).setOrigin(0.5),
-          uiText(this, cx, oy + O.textY, O.text, 'small', UI.text, { align: 'center', lineSpacing: 7 }).setOrigin(0.5, 0),
-        );
-        this.add.zone(ox, oy, O.w, O.h).setOrigin(0).setDepth(top + 3).setInteractive({ useHandCursor: true })
-          .onPress(() => { if (!chosen) chosen = this.resurrect(); });
-      }
+      if (offer) parts.push(
+        resurrectButton(this, oy, offer, () => { if (!chosen) chosen = this.resurrect(); }),
+        uiText(this, GAME_WIDTH / 2, oy + O.textY, O.text, 'small', UI.text, { align: 'center', lineSpacing: 7 }).setOrigin(0.5, 0),
+      );
       parts.forEach((o) => o.setDepth(top + 2).setAlpha(0));
       const zone = this.add.zone(x, y, B.w, B.h).setOrigin(0).setDepth(top + 3).setInteractive({ useHandCursor: true });
       zone.onPress(() => { if (chosen) return; chosen = true; sfx.play('tap'); onBack(); });
       this.tweens.add({ targets: parts, alpha: 1, duration: 300 });
+      this.defeatDim = dim;
+      this.defeatUi = [title, story, ...parts];
     });
   },
 };

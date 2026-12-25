@@ -39,7 +39,7 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   BONE GUARD (user: 'I don't want percentage defense'; one skeleton must matter little, max at 10, he can still be hurt): `boneGuard` =
   +6 defense and +6 resist per living enemy beside him, at most 10 counted (`tickBoneGuard()`). A 950 hit = 890 with 1, 650 with 5, 370
   with 10. Real stats: Armor Break, Curse, piercing work on it. Boss bar shows DEFENSE +N and a thin bone line. A percentage was refused.
-  Health 3600 -> 4600 (5200 gave 17% wins with the crystal guards). Soul Drain and Curse Wave unchanged.
+  Health 3600 -> 4600 (5200 gave 17% wins with the crystal guards). Curse Wave unchanged. Soul Drain stays as it is (asked: user 'he sometimes do work is fine').
   BONE ABOMINATION (`bone_abomination`): slow, splits into 2 Skeletons on death, weak to fire. SKELETON DRAGON (`skeleton_dragon`):
   flies, Bone Breath every 9 s = 0.7x dark on all defenders, 1.2 s wind-up that a stun interrupts, weak to melee. Neither is in the
   floor roster.

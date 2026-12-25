@@ -9,14 +9,19 @@ import { canvas, tube, curve, line } from './kit.mjs';
 import { c, C, paint, finish } from './kraken-looks.mjs';
 
 // a flat octopus arm: base colour, soft outline, one light streak along it, a few pale suckers near the tip
-function limb(cv, pts, K, { twin = true, streak = [0.2, 0.62], cups = 0, side = 1 } = {}) {
+export function limb(cv, pts, K, { twin = true, streak = [0.2, 0.62], cups = 0, side = 1, rings = [], spots = [] } = {}) {
   cv.lay(tube(pts, [K.b, K.b, K.b]), K.r, twin);
   const path = curve(pts, 30), n = path.length;
   const off = (i, q) => { const [x, y, r] = path[i], [a, b] = path[Math.min(n - 1, i + 1)], L = Math.hypot(a - x, b - y) || 1; return [Math.floor(x - ((b - y) / L) * r * q), Math.floor(y + ((a - x) / L) * r * q)]; };
   if (streak) { const cells = []; for (let k = 0; k <= 5; k++) cells.push(off(Math.floor((streak[0] + ((streak[1] - streak[0]) * k) / 5) * (n - 2)), 0.3 * -side)); cv.lay(line(cells, K.t), null, twin); }
-  for (let k = 0; k < cups; k++) { const [x, y] = off(Math.floor((0.93 - k * 0.12) * (n - 2)), 0.25 * side); cv.lay(new Map([[`${x},${y}`, K.p], ...(k > 1 ? [[`${x + 1},${y}`, K.p]] : [])]), null, twin); }
+  for (const f of spots) { const [x, y] = off(Math.floor(f * (n - 2)), 0.45 * -side); cv.lay(new Map([[`${x},${y}`, K.r]]), null, twin); }
+  for (const f of rings) { // a gold ring round the arm: a band two pixels wide, darker at both ends
+    const cells = new Map(); for (const d of [0, 1]) for (let q = -1; q <= 1; q += 0.2) { const [x, y] = off(Math.floor(f * (n - 2)) + d * 3, q * 0.8); cells.set(`${x},${y}`, Math.abs(q) > 0.7 ? c('b86a1e') : c('f2b63c')); }
+    cv.lay(cells, null, twin);
+  }
+  for (let k = 0; k < cups; k++) { if (rings.some((f) => Math.abs(0.93 - k * 0.12 - f) < 0.09)) continue; const [x, y] = off(Math.floor((0.93 - k * 0.12) * (n - 2)), 0.25 * side); cv.lay(new Map([[`${x},${y}`, K.p], ...(k > 1 ? [[`${x + 1},${y}`, K.p]] : [])]), null, twin); }
 }
-const SKIRT = {
+export const SKIRT = {
   back: [[46, 66, 4], [38, 66, 3.6], [31, 61, 3], [28, 53, 2.4], [31, 48, 1.6]],
   side: [[46, 67, 4.4], [38, 72, 4], [30, 74, 3.2], [24, 70, 2.5], [24, 64, 1.6]],
   front: [[47, 67, 4.6], [42, 75, 4], [35, 80, 3], [28, 80.5, 2.3], [24, 78, 1.5]],
@@ -25,17 +30,17 @@ const SKIRT = {
 const skirtBack = (cv, K) => { limb(cv, SKIRT.back, K, { cups: 4 }); limb(cv, SKIRT.side, K, { cups: 4, side: -1 }); };
 const skirtFront = (cv, K) => { limb(cv, SKIRT.front, K, { cups: 4, side: -1 }); limb(cv, SKIRT.mid, K, { streak: [0.25, 0.6], cups: 2, side: -1 }); };
 // neck, shoulders and gown (left half): r outline, b gown, t its light streak, g / G gold
-const TORSO = [
+export const TORSO = [
   '....dsss', '..ddssss', '.dssssss', 'dsssssss', 'rGgsssss', 'rbtGggss', 'rbtbbbGg', 'rbtbbbbb', '.rbtbbbb', '..rtbbbb', '..rtbbbb', '..GGgggg',
   '..rtbbbb', '.rbtbbbb', '.rbtbbbb', 'rbtbbbbb', 'rbtbbbbb', 'rbtbbbbb', '.bbbbbbb', '...bbbbb', '....bbbb'];
-const torso = (cv, K) => paint(cv, TORSO, key(K), 44, 48);
-const key = (K) => ({ ...K, G: c('b86a1e'), g: c('f2b63c'), w: c('f4f2ea') });
+export const torso = (cv, K) => paint(cv, TORSO, key(K), 44, 48);
+export const key = (K) => ({ ...K, G: c('b86a1e'), g: c('f2b63c'), w: c('f4f2ea') });
 // slim arms with a gold band: hand on the hip / held out
-const HIP = ['....ddd', '...dssd', '..dssd.', '..dssd.', '.dssd..', '.dssd..', '.GggG..', '.dssd..', '.dssd..', '..dssd.', '...dssd', '....ddd'];
+export const HIP = ['....ddd', '...dssd', '..dssd.', '..dssd.', '.dssd..', '.dssd..', '.GggG..', '.dssd..', '.dssd..', '..dssd.', '...dssd', '....ddd'];
 const UP = ['.d.d......', 'dsdsd.....', 'dsssd.....', '.dsd......', '.GgG......', '.dssd...dd', '..dssddsss', '..dsssssss', '...dssssd.', '....dddd..'];
 // the face (left half): a dark lash line, a slit of light, small lips
 const FACE = ['ssssss', 'ssssss', 'sssssw', 'skkkss', 'sseees', 'ssssss', 'ssssss', 'dssssx', '.dssss', '..dddd'];
-const face = (cv, K, x = 46, y = 39) => paint(cv, FACE, { ...key(K), w: K.s }, x, y);
+export const face = (cv, K, x = 46, y = 39) => paint(cv, FACE, { ...key(K), w: K.s }, x, y);
 
 // A: THE SEA QUEEN: long coral hair, a gold band with a pearl
 function A() {
@@ -48,7 +53,7 @@ function A() {
   return finish(cv);
 }
 // the gown again over the tops of the front arms, so there is no hem
-function torso2(cv, K) { paint(cv, TORSO.slice(12, 20).map((r) => r.replace(/^(\.*)r/, '$1.')), key(K), 44, 60); }
+export function torso2(cv, K) { paint(cv, TORSO.slice(12, 20).map((r) => r.replace(/^(\.*)r/, '$1.')), key(K), 44, 60); }
 // B: THE KRAKEN EMPRESS: octopus arms for hair, a gold crown, a trident
 function B() {
   const cv = canvas(), K = C({ b: 'c8403a', r: '7a2030', t: 'f07850', p: 'f4ecd7', s: 'c2a7e3', d: '7a4fc0', k: '4a2e80', e: 'f4f2ea', x: '7a2030' });
@@ -77,10 +82,12 @@ function D() {
   paint(cv, ['......oooooo', '....oohhhhhh', '..oohhhhhhhh', '.ohhllhhhhoo', '.ohllhhhhhoo', 'ohhlhhoohhhh', 'ohhlhhoohhhh', 'ohhhhhhhhhhh', 'ohhohhhhhhhh', '.ohhhhhhhhoo', '..ohhhhhoo..', '..ohlhoo....', '..ohlho.....', '..ohlho.....', '..ohlho.....', '..ohlho.....', '...ohho.....', '...ohho.....', '...ohhho....', '....ohho....', '.....oo.....'].map((r) => r.replace(/o/g, 'r').replace(/h/g, 'b').replace(/l/g, 't')), key(K), 40, 29);
   return finish(cv);
 }
-const options = [
+export const options = [
   ['A', 'Sea Queen: pale sea-green skin, long coral hair, a gold band, hands on her hips, a dark skirt of octopus arms.', A()],
   ['B', 'Kraken Empress: violet skin, red octopus arms for hair as well, a gold crown and a trident.', B()],
   ['C', 'Ink Witch: pale skin, a pink octopus cap instead of hair, a green glow in both hands.', D()],
 ].map(([label, idea, body]) => ({ label, idea, parts: { body } }));
+if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
 console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h} ${o.parts.body.art.palette.length} colours`).join(' | '));
 fs.writeFileSync(new URL('../../../docs/proposals/art-redraw/kraken/looks.json', import.meta.url), JSON.stringify({ id: 'kraken', name: 'Abyss Kraken (floor 180): pick a look', zoom: 3, options }, null, 1));
+}

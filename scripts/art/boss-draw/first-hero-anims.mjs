@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import { build, part } from '../anim-kit.mjs';
 import { canvas, typed, lerp } from './kit.mjs';
 import { LAYERS } from './first-hero-looks.mjs';
-import { HEAD, MANTLE, TORSO, LEG, LEG_AT, ARM, SWORD, SWORD_STRAIGHT, RUNES } from './first-hero-art.mjs';
+import { HEAD, MANTLE, TORSO, LEG_AT, LEG_LOOKS, SKIRT, ARM, SWORD, SWORD_STRAIGHT, RUNES } from './first-hero-art.mjs';
 
 const { COLOURS, STAR_CLOTH, EDGE, form: shape, signAt } = LAYERS;
 const DX = 36, UP = 30, COLS = 144, ROWS = 104; // the drawing grid: his own numbers + this margin (room for the slash and the cape)
@@ -92,21 +92,25 @@ const slashPic = (key) => { if (key === 'none') return picture([]); const [cx, c
 
 // ---- A LEG from the front: a typed pose (first-hero-art.mjs LEG), its hip `sink` lower; walking poses lose a thigh row when he sinks, so the foot stays
 const SINK = { '-2': 'tall2', '-1': 'tall1', 0: 'stand', 1: 'bend1', 2: 'bend2', 3: 'bend3', 4: 'bend4', 5: 'kneel', 6: 'kneel2' };
-const legPic = (side) => (key) => { const [name, sink] = key.split('|'), step = !Object.values(SINK).includes(name), rows = LEG[name].filter((_, i) => !(step && +sink > 0 && i === 2)), swap = { a: 'c', c: 'a' };
+const legPic = (side, LEG) => (key) => { const [name, sink] = key.split('|'), step = !Object.values(SINK).includes(name), rows = LEG[name].filter((_, i) => !(step && +sink > 0 && i === 2)), swap = { a: 'c', c: 'a' };
   return picture([side === 'L' ? [LEG_AT[0], LEG_AT[1] + +sink, rows] : [46 - LEG_AT[0] - 8, LEG_AT[1] + +sink, rows.map((q) => [...q].reverse().map((c) => swap[c] || c).join(''))]]); };
 
 // ---- HEAD and MANTLE pictures (runes normal, lit, out)
 const headPic = (map) => picture(swapInk([HEAD], map));
 const chestPic = (map) => picture(swapInk([MANTLE], map));
 
-export function firstHero() {
-  const cape = store(capePic, 'rest|rest|0|0|3|0'), armL = store(swordArm, 'still'), armR = store(freeArm, 'still'), slash = store(slashPic, 'none'), legL = store(legPic('L'), 'stand|0'), legR = store(legPic('R'), 'stand|0');
+// the waist cloth: key = sink | sway (the hem follows the foot that comes forward, one pixel row by row)
+const skirtPic = (key) => { const [sink, sway] = key.split('|').map(Number); return picture(SKIRT[2].map((q, i) => [SKIRT[0] + (i > 5 ? sway : i > 3 ? Math.sign(sway) : 0), SKIRT[1] + sink + i, [q]]).filter(([, y]) => y < 41)); };
+
+export function firstHero(look = 'A') {
+  const { name: lookName, legs: LEG, skirt: hasSkirt } = LEG_LOOKS[look], skirt = store(skirtPic, '0|0');
+  const cape = store(capePic, 'rest|rest|0|0|3|0'), armL = store(swordArm, 'still'), armR = store(freeArm, 'still'), slash = store(slashPic, 'none'), legL = store(legPic('L', LEG), 'stand|0'), legR = store(legPic('R', LEG), 'stand|0');
   // ---- one pose, whole pixels: y = how far he sinks; top / head / arms = the same for those parts when they come later; feet [left, right] = walking poses; L, R = arms; sw = sword [deg, len, stuck]
   const he = ({ y = 0, hips = y, top = y, head = top, arms = top, feet = null, L = ['down', 0, 0], sw = null, R = ['down', 0, 0], glow = 0, c = ['rest', 'rest', 0, 0], cut = 'none' }) => {
     head = Math.max(top, Math.min(top + 5, head)); // never off his shoulders
     const i = Math.round, still = (a) => a[0] === 'down' && !a[1] && !a[2], o = {}, [a, b, m, ph, amp = 3, lit = 0] = c, mix = i(m * 4) / 4;
     o.cape = [0, 0, i(top), cape.at([mix === 1 ? b : a, mix === 0 ? a : b, mix === 1 ? 0 : mix, ((Math.floor(ph * PH + 0.001) % PH) + PH) % PH, amp, lit].join('|'))];
-    o.legL = [0, 0, 0, legL.at(`${feet ? feet[0] : SINK[i(hips)]}|${i(hips)}`)]; o.legR = [0, 0, 0, legR.at(`${feet ? feet[1] : SINK[i(hips)]}|${i(hips)}`)]; o.torso = [0, 0, i(y)];
+    o.legL = [0, 0, 0, legL.at(`${feet ? feet[0] : SINK[i(hips)]}|${i(hips)}`)]; o.legR = [0, 0, 0, legR.at(`${feet ? feet[1] : SINK[i(hips)]}|${i(hips)}`)]; o.torso = [0, 0, i(y)]; if (hasSkirt) { const front = (f) => f === 'land' || f === 'reach'; o.skirt = [0, 0, 0, skirt.at(`${i(hips)}|${!feet ? 0 : front(feet[0]) ? -1 : front(feet[1]) ? 1 : 0}`)]; }
     o.armL = [0, 0, i(arms), armL.at(still(L) && !sw ? 'still' : JSON.stringify([L, sw]))]; o.armR = [0, 0, i(arms), armR.at(still(R) ? 'still' : JSON.stringify(R))];
     o.slash = [0, 0, 0, slash.at(cut === 'none' ? cut : JSON.stringify(cut))]; o.mantle = [0, 0, i(top), glow]; o.head = [0, 0, i(head), glow]; return o;
   };
@@ -128,12 +132,12 @@ export function firstHero() {
     attack: poses(900, [
       [0, {}], [40, { y: 1, L: D(2), sw: [117], R: D(1) }], [90, { y: 2, L: D(4), sw: [153], R: D(2) }], [150, { y: 2, L: UP_(4), sw: [207], R: D(3) }], [200, { y: 1, L: UP_(2), sw: [243], R: D(3) }],
       [240, { y: -1, L: UP_(), sw: [270], R: D(2), glow: 1 }], [290, { y: -2, L: UP_(), sw: [270], R: D(2), glow: 1 }], [390, { y: -1, L: UP_(1), sw: [270], R: D(2), glow: 1 }],
-      [410, { y: 2, L: D(5, -1), sw: [180], R: D(3), glow: 1, cut: CHOP(165, 0) }], [440, { y: 4, L: D(2, 3), sw: [90], R: D(4), glow: 1, cut: CHOP(82, 0) }], [490, { y: 4, L: D(2, 3), sw: [90], R: D(4), glow: 1, cut: CHOP(82, 1) }], [540, { y: 3, L: D(2, 3), sw: [90], R: D(4), glow: 1, cut: CHOP(82, 2) }],
-      [590, { y: 3, L: D(2, 3), sw: [90], R: D(3) }], [700, { y: 2, L: D(2, 2), sw: [90], R: D(2) }], [760, { y: 2, L: D(2, 1), sw: [117], R: D(2) }], [810, { y: 1, L: D(1), sw: [117], R: D(1) }], [860, {}],
+      [410, { y: 2, L: D(5, -1), sw: [180], R: D(3), glow: 1, cut: CHOP(165, 0) }], [440, { y: 3, L: D(2, 3), sw: [90], R: D(4), glow: 1, cut: CHOP(82, 0) }], [490, { y: 3, L: D(2, 3), sw: [90], R: D(4), glow: 1, cut: CHOP(82, 1) }], [540, { y: 2, L: D(2, 3), sw: [90], R: D(4), glow: 1, cut: CHOP(82, 2) }],
+      [590, { y: 2, L: D(2, 3), sw: [90], R: D(3) }], [700, { y: 2, L: D(2, 2), sw: [90], R: D(2) }], [760, { y: 2, L: D(2, 1), sw: [117], R: D(2) }], [810, { y: 1, L: D(1), sw: [117], R: D(1) }], [860, {}],
     ], [[0, 'rest', 0], [90, 'fall', 0.25], [240, 'rest', 0], [430, 'up', 0.25], [470, 'up', 0.5], [520, 'up', 0.75], [640, 'up', 0.5], [720, 'up', 0.25], [800, 'rest', 0]], 440),
     // SWEEP: draws the sword in across his waist and waits; then round in front of him to the other side, the arm stretched out.
     attack_2: poses(900, [
-      [0, {}], [40, { y: 1, L: D(1, 2), sw: [90] }], [90, { y: 2, L: D(2, 4), sw: [63], R: D(2) }], [140, { y: 2, L: D(4, 5), sw: [27], R: D(3) }], [190, { y: 2, L: D(5, 6), sw: [0], R: D(4), glow: 1 }], [280, { y: 3, L: D(5, 7), sw: [0], R: D(4), glow: 1 }],
+      [0, {}], [40, { y: 1, L: D(1, 2), sw: [90] }], [90, { y: 2, L: D(2, 4), sw: [63], R: D(2) }], [140, { y: 2, L: D(4, 5), sw: [27], R: D(3) }], [190, { y: 2, L: D(5, 6), sw: [0], R: D(4), glow: 1 }], [280, { y: 2, L: D(5, 7), sw: [0], R: D(4), glow: 1 }],
       [370, { y: 2, L: D(3, 4), sw: [63], R: D(3), glow: 1, cut: SWEEP(75, 0) }], [395, { y: 2, L: D(2, 0), sw: [117], R: D(2), glow: 1, cut: SWEEP(130, 0) }], [420, { y: 1, L: OUT(), sw: [180], R: D(2), glow: 1, cut: SWEEP(190, 0) }], [470, { y: 1, L: OUT(), sw: [180], R: D(2), glow: 1, cut: SWEEP(190, 1) }], [520, { y: 1, L: OUT(), sw: [180], R: D(2), glow: 1, cut: SWEEP(190, 2) }],
       [570, { y: 1, L: OUT(), sw: [180], R: D(2) }], [680, { y: 2, L: OUT(2), sw: [180], R: D(2) }], [730, { y: 2, L: D(4, -2), sw: [153], R: D(1) }], [790, { y: 1, L: D(2), sw: [117] }], [850, {}],
     ], [[0, 'rest', 0], [380, 'pull', 0.25], [420, 'pull', 0.75], [560, 'pull', 0.5], [660, 'pull', 0.25], [760, 'rest', 0]], 410),
@@ -150,7 +154,7 @@ export function firstHero() {
   };
   const P = (pics, ax, ay) => part(pics[0], pal, OX, OY, [OX + ax + DX, OY + ay + UP], pics.slice(1)), LIT = [{}, { t: 'W' }, { t: 'm' }];
   const parts = {
-    cape: P(cape.pics, 28, 16), legR: P(legR.pics, 27, 31), legL: P(legL.pics, 19, 31), torso: P([picture([TORSO])], 23, 29), armR: P(armR.pics, 31, 22), slash: P(slash.pics, 13, 22), armL: P(armL.pics, 15, 22),
+    cape: P(cape.pics, 28, 16), legR: P(legR.pics, 27, 29), legL: P(legL.pics, 19, 29), ...(hasSkirt ? { skirt: P(skirt.pics, 23, 28) } : {}), torso: P([picture([TORSO])], 23, 27), armR: P(armR.pics, 31, 22), slash: P(slash.pics, 13, 22), armL: P(armL.pics, 15, 22),
     mantle: P(LIT.map(chestPic), 23, 18), head: P(LIT.map(headPic), 23, 16),
   };
   // at most 41 pictures per part: the rest goes to a twin part drawn at the same place (empty while the other one shows)
@@ -161,10 +165,9 @@ export function firstHero() {
   }
   const share = (pose) => { const o = { ...pose }; for (const [n, list] of Object.entries(twins)) list.forEach(([name, empty, from], k) => { const v = pose[n] || [0, 0, 0, 0], f = v[3] || 0; o[name] = [v[0], v[1], v[2], Math.floor(f / MOST) === k ? (f % MOST) + from : empty]; }); return o; };
   const lean = (clip) => { for (const T of Object.values(clip.tracks)) for (const [prop, keys] of Object.entries(T)) T[prop] = keys.filter((k, i) => !i || i === keys.length - 1 || k.v !== keys[i - 1].v || k.v !== keys[i + 1].v); return clip; };
-  return { id: 'first_hero', name: 'The First Hero', boss: true, note: 'New legs: thigh, knee and calf, drawn pose by pose. One sword that keeps its shape. The rest moves as before. "Attack 2" is a second version of the attack.', height: 41, bodyWidth: 30, parts: split, anims: Object.fromEntries(Object.entries(clips).map(([id, c]) => [id, lean(build(split, { ...c, keys: c.keys.map(([t, e, o]) => [t, e, share(o)]) }))])) };
+  return { id: look === 'A' ? 'first_hero' : 'first_hero_' + look.toLowerCase(), name: lookName, boss: true, note: 'Same moves, only the legs differ. Tap Walk to compare.', height: 41, bodyWidth: 30, parts: split, anims: Object.fromEntries(Object.entries(clips).map(([id, c]) => [id, lean(build(split, { ...c, keys: c.keys.map(([t, e, o]) => [t, e, share(o)]) }))])) };
 }
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
-  const k = firstHero();
-  console.log(Object.entries(k.parts).map(([n, p]) => `${n} ${p.w}x${p.h} ${1 + (p.frames || []).length}`).join(' | '), '| colours', pal.length);
-  fs.writeFileSync(new URL('../../../docs/proposals/art-redraw/first-hero/anims.json', import.meta.url), JSON.stringify(k));
+  for (const look of Object.keys(LEG_LOOKS)) { const k = firstHero(look); if (look === 'A') console.log(Object.entries(k.parts).map(([n, p]) => `${n} ${p.w}x${p.h} ${1 + (p.frames || []).length}`).join(' | '));
+    fs.writeFileSync(new URL(`../../../docs/proposals/art-redraw/first-hero/anims${look === 'A' ? '' : '-legs-' + look.toLowerCase()}.json`, import.meta.url), JSON.stringify(k)); }
 }

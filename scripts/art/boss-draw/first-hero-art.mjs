@@ -33,41 +33,36 @@ export const MANTLE = [8, 13, [
   '...........GwG.............',
   '...........GgG.............',
   '............G..............']];
-export const TORSO = [17, 20, [
+export const TORSO = [17, 20, [ // the belt sits high (y 26): long legs, not squatting
   'ddddddddddddd',
   'dbbbbbbbbbbcd',
   'dbabbbbbbbccd',
-  'dbabbbbbbbccd',
-  '.dbabbbbbccd.',
   '.dcbbbbbbccd.',
   '..dcbbbbccd..',
   '..NnddbddnN..',
   '.GgggwwwgggG.',
   '.GGGGgwgGGGG.',
-  '..dbbdddbcd..',
-  '..dbb...bcd..']];
+  '.....ddd.....',
+  '......d......']];
 // HIS LEGS (user, round 3: 'good animation but i need the legs not looking like robot'): every pose of a leg is typed by hand: thigh, knee plate, calf,
 // ankle, boot. This is the leg on the LEFT of the screen (hip at x 14-22, y 30); the other one is its mirror, lit from the same side.
-export const LEG_AT = [14, 30];
-export const LEG = {
-  tall2: ['...NNNNNN', '..dabbbcd', '..dabbbcd', '..dabbbcd', '..dabbcd.', '..daabd..', '..dbbcd..', '.dabbcd..', '.dabbcd..', '..dabcd..', '..GggG...', '.dabbd...', 'ddaabcd..'],
-  tall1: ['...NNNNNN', '..dabbbcd', '..dabbbcd', '..dabbcd.', '..daabd..', '..dbbcd..', '.dabbcd..', '.dabbcd..', '..dabcd..', '..GggG...', '.dabbd...', 'ddaabcd..'],
-  stand: ['...NNNNNN', '..dabbbcd', '..dabbbcd', '..dabbcd.', '..daabd..', '.dabbcd..', '.dabbcd..', '..dabcd..', '..GggG...', '.dabbd...', 'ddaabcd..'],
-  // knees bend: they come out and towards us, the shin goes under them
-  bend1: ['...NNNNNN', '..dabbbcd', '.dabbbcd.', '.daabcd..', '.dddddd..', '..dabcd..', '..dabcd..', '..GggG...', '.dabbd...', 'ddaabcd..'],
-  bend2: ['...NNNNNN', '..dabbbcd', '.daabbcd.', '.daabbd..', '.dddddd..', '..dabcd..', '..GggG...', '.dabbd...', 'ddaabcd..'],
-  bend3: ['...NNNNNN', '.dabbbbcd', 'daaabbcd.', 'daabbbd..', '.dddddd..', '..GggG...', '.dabbd...', 'ddaabcd..'],
-  bend4: ['...NNNNNN', '.daabbbcd', 'daaabbcd.', 'dabbbcd..', '.dddGgG..', '.dabbd...', 'ddaabcd..'],
-  // kneeling: thigh and knee plate on the ground in front, the shin is behind him
-  kneel: ['..NNNNNNN', '.dabbbbcd', 'daaabbbcd', 'daabbbccd', '.dbbbccd.', '..ddddd..'],
-  kneel2: ['..NNNNNNN', 'daabbbbcd', 'daabbbccd', '.dbbbccd.', '..ddddd..'],
-  // walking towards us: lands in front (long, the boot seen from the front) / under him / left behind on its toe / picked up / knee high, foot hanging / reaching out
-  land: ['...NNNNNN', '..dabbbcd', '..dabbbcd', '..dabbbcd', '...daabcd', '...dabbd.', '...dabbcd', '...dabbcd', '...dabcd.', '...GggG..', '..dabbbcd', '..dabbbcd', '..ddddddd'],
-  under: ['...NNNNNN', '..dabbbcd', '..dabbbcd', '..dabbcd.', '..daabd..', '..dabbcd.', '..dabbcd.', '...dabcd.', '...GggG..', '..dabbcd.', '..dddddd.'],
-  toe: ['...NNNNNN', '..dabbbcd', '..dabbbcd', '..daabcd.', '..dabbd..', '..dbbccd.', '...dbccd.', '...GgGG..', '...dbcd..', '...dddd..'],
-  lift: ['...NNNNNN', '..dabbbcd', '.daabbbcd', '.daabbcd.', '..ddddd..', '...dbccd.', '...GgGG..', '...dbcd..', '....dd...'],
-  knee: ['...NNNNNN', '.daabbbcd', 'daaabbbcd', 'daabbbcd.', '.dbbbcd..', '..ddddd..', '..dbccd..', '..GgGG...', '..dbcd...', '..ddd....'],
-  reach: ['...NNNNNN', '..dabbbcd', '.daabbbcd', '.daabbcd.', '..daabd..', '..dabbcd.', '..dabcd..', '..GggGG..', '.daabbcd.', '.dabbbcd.', '..ddddd..'],
+export const LEG_AT = [14, 28];
+export const LEG = { // straight under his hips, the knee comes towards us and not out to the side (user: 'like he's squatting')
+  tall2: ['...NNNNN.', '...dabbcd', '...dabbcd', '...dabbcd', '...dabbcd', '...dabcd.', '...daabd.', '...dabcd.', '..dabbcd.', '..dabbcd.', '..dabbcd.', '...dabcd.', '...GggG..', '..dabbcd.', '.ddaabcd.'],
+  tall1: ['...NNNNN.', '...dabbcd', '...dabbcd', '...dabbcd', '...dabbcd', '...dabcd.', '...daabd.', '...dabcd.', '..dabbcd.', '..dabbcd.', '...dabcd.', '...GggG..', '..dabbcd.', '.ddaabcd.'],
+  stand: ['...NNNNN.', '...dabbcd', '...dabbcd', '...dabbcd', '...dabcd.', '...daabd.', '...dabcd.', '..dabbcd.', '..dabbcd.', '...dabcd.', '...GggG..', '..dabbcd.', '.ddaabcd.'],
+  bend1: ['...NNNNN.', '...dabbcd', '...dabbcd', '..daabbcd', '..daabcd.', '...dddd..', '...dabcd.', '..dabbcd.', '...dabcd.', '...GggG..', '..dabbcd.', '.ddaabcd.'],
+  bend2: ['...NNNNN.', '...dabbcd', '...dabbcd', '..daabbcd', '..daabcd.', '...dddd..', '...dabcd.', '...dabcd.', '...GggG..', '..dabbcd.', '.ddaabcd.'],
+  bend3: ['...NNNNN.', '...dabbcd', '..daabbcd', '..daabbcd', '...dddd..', '...dabcd.', '...dabcd.', '...GggG..', '..dabbcd.', '.ddaabcd.'],
+  bend4: ['...NNNNN.', '...dabbcd', '..daabbcd', '..daabbcd', '...dddd..', '...dabcd.', '...GggG..', '..dabbcd.', '.ddaabcd.'],
+  kneel: ['...NNNNN.', '..dabbbcd', '..dabbbcd', '.daabbbcd', '.daaabbcd', '.daabbccd', '..dbbccd.', '...dddd..'],
+  kneel2: ['...NNNNN.', '..dabbbcd', '.daabbbcd', '.daaabbcd', '.daabbccd', '..dbbccd.', '...dddd..'],
+  land: ['...NNNNN.', '...dabbcd', '...dabbcd', '...dabbcd', '...dabbcd', '...daabd.', '...dabcd.', '...dabbcd', '...dabbcd', '...dabcd.', '...dabcd.', '...GggG..', '...dabbcd', '...dabbcd', '...dddddd'],
+  under: ['...NNNNN.', '...dabbcd', '...dabbcd', '...dabbcd', '...dabcd.', '...daabd.', '...dabcd.', '..dabbcd.', '..dabbcd.', '...dabcd.', '...GggG..', '..dabbcd.', '..dddddd.'],
+  toe: ['...NNNNN.', '...dabbcd', '...dabbcd', '...dabbcd', '...daabd.', '...dabcd.', '...dbbcd.', '...dbccd.', '...dbccd.', '...GgGG..', '...dbcd..', '...dddd..'],
+  lift: ['...NNNNN.', '...dabbcd', '...dabbcd', '..daabbcd', '..daabcd.', '...dddd..', '...dbccd.', '...GgGG..', '...dbcd..', '....dd...'],
+  knee: ['...NNNNN.', '...dabbcd', '..daabbcd', '..daaabcd', '..daabbcd', '...ddddd.', '...dbccd.', '...dbccd.', '...GgGG..', '...dbcd..', '...dddd..'],
+  reach: ['...NNNNN.', '...dabbcd', '...dabbcd', '..daabbcd', '..daabcd.', '...dddd..', '...dabcd.', '...dabcd.', '...dabcd.', '...GggG..', '..dabbcd.', '..dabbcd.', '...dddd..'],
 };
 // an arm hanging down: gold ring, mail, forearm plates, gauntlet
 export const ARM = { L: [13, 22, ['GgggG', 'NnnnN', 'NnnnN', 'dabcd', 'dabcd', 'ddddd', 'dabcd', '.ddd.', 'dabcd', 'dbdbd', '.ddd.']],
@@ -77,3 +72,18 @@ export const SWORD = [...Array.from({ length: 10 }, (_, i) => [11 - (i >> 1), 35
 // the same sword held straight, under his fist (middle of the fist = the middle column, 2 rows above): same width, same length
 export const SWORD_STRAIGHT = ['GwwgwwwwwgwwG', 'GGGGGGGGGGGGG', ...Array(10).fill('....daycd....'), '....dabcd....', '....dabd.....', '.....dd......'];
 export const RUNES = [['..t..', 't.t.t', '.ttt.', '..t..', '.t.t.', 't...t'], ['t.t.t', '.ttt.', '..t..', '.ttt.', 't...t'], ['t...t', '.t.t.', 't.t.t', '..t..', 't.t.t', '.t.t.']];
+
+// ---- FOUR LEG DESIGNS (user: 'gimme variation on the legs'), all on the same poses. A = LEG as typed (steel, gold ankles)
+const recolour = (row, map) => [...row].map((c) => map[c] || c).join('');
+const parted = (f) => Object.fromEntries(Object.entries(LEG).map(([name, rows]) => { const ring = rows.findIndex((q) => q.includes('G')), end = ring < 0 ? rows.length : ring, bar = rows.findIndex((q, i) => i > 1 && /^\.*d{4,5}\.*$/.test(q)), plate = rows.findIndex((q, i) => i > 2 && /daabd/.test(q)), knee = bar > 0 && bar < end ? bar : plate > 0 ? plate : rows.length - 1;
+  return [name, rows.map((q, i) => f(q, i < knee ? 'thigh' : i === knee ? 'knee' : i < end ? 'shin' : i === ring ? 'ring' : 'boot'))]; }));
+export const LEG_LOOKS = {
+  A: { name: 'Legs A: steel armour', legs: LEG },
+  // his cape's cloth hangs from the belt over the thighs
+  B: { name: 'Legs B: long waist cloth', legs: LEG, skirt: true },
+  // chain mail thighs, thin greaves
+  C: { name: 'Legs C: slim, chain mail', legs: parted((q, at) => { const thin = at === 'boot' || at === 'ring' ? q : q.replace('bb', 'b').padEnd(9, '.'); return at === 'thigh' ? recolour(thin, { a: 'n', b: 'n', c: 'N', d: 'N' }) : thin; }) },
+  // purple cloth trousers (as his shoulder), tucked into high steel boots with a gold cuff
+  D: { name: 'Legs D: purple trousers, high boots', legs: parted((q, at) => (at === 'thigh' ? recolour(q, { N: 'P', d: 'P', a: 'q', b: 'p', c: 'v' }) : at === 'knee' ? q.replace(/[a-z]+/, (m) => 'G' + 'g'.repeat(m.length - 2) + 'G') : at === 'ring' ? recolour(q, { G: 'd', g: 'b' }) : q)) },
+};
+export const SKIRT = [16, 28, ['..errrrrrrrRe..', '..errrrtrrrRe..', '.errrrtttrrrRe.', '.errrrrtrrrrRe.', '.errrRrrrRrrRe.', '.errRRrrrRRrRe.', 'errrRerrreRrrRe', 'erRRe.eRe.errRe', 'eeee...e...eeee']];

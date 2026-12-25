@@ -537,6 +537,7 @@ export const hudMethods = {
     if (!this.bossG) {
       this.bossG = this.add.graphics().setDepth(DEPTH.hud);
       this.bossNames = [];
+      this.bossGuards = [];
     }
     const g = this.bossG;
     g.clear();
@@ -557,12 +558,18 @@ export const hudMethods = {
         g.fillStyle(0x000000, 1).fillRect(px - 1, y - 13, 12, 9);
         g.fillStyle(k < u.plates ? 0xbfe0ff : 0x30384a, 1).fillRect(px, y - 12, 10, 7);
       }
+      // Morthul's Bone Guard: the defense his army gives him now, over the right end of his bar; the thin bone line = how full it is.
+      let q = this.bossGuards[i];
+      if (!q) q = this.bossGuards[i] = this.add.text(X + W, 0, '', { fontFamily: UI.font, fontSize: '8px', color: '#efe6cf', stroke: '#000000', strokeThickness: 3 }).setOrigin(1, 1).setDepth(DEPTH.hud);
+      const guard = u.def.boneGuard && u.alive && !u.dust ? u.guardCount || 0 : 0;
+      q.setText(guard ? `DEFENSE +${guard * u.def.boneGuard.defense}` : '').setPosition(X + W, y - 3).setVisible(guard > 0);
+      if (guard) { g.fillStyle(0xefe6cf, 0.9).fillRect(X, y + 9, (W * guard) / u.def.boneGuard.maxCount, 2); }
       if (u.def.heat) {
         const hp = Math.min(1, u.heat / u.def.heat.max);
         g.fillStyle(0x000000, 0.85).fillRect(X - 2, y + 11, W + 4, 6);
         g.fillStyle(hp > 0.8 ? 0xffe060 : 0xff8a2a, 1).fillRect(X, y + 12, W * hp, 4);
       }
     });
-    for (let i = bosses.length; i < this.bossNames.length; i++) this.bossNames[i].setVisible(false);
+    for (let i = bosses.length; i < this.bossNames.length; i++) { this.bossNames[i].setVisible(false); this.bossGuards[i].setVisible(false); }
   },
 };

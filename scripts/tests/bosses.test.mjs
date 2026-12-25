@@ -280,6 +280,18 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   run(s, 5000); m.hp = m.maxHp * 0.05;
   const names = run(s, 12000).filter((e) => e.type === 'bossAbility' && e.ability.army).map((e) => e.ability.name);
   ok('...a huge hit skips no wave', new Set(names).size === n - 1, names.join(' > ')); }
+// Bone Guard: every living skeleton gives him flat defense and resist, up to maxCount of them.
+{ const { s, es, h } = mk(['morthul'], 100); const m = es[0], B = m.def.boneGuard, d0 = m.stats.defense, r0 = m.stats.resist;
+  h[0].stats.attack = 1000;
+  const hit = (n) => { for (const e of s.enemies) if (e !== m) e.alive = false; for (let i = 0; i < n; i++) s.spawnEnemyUnit('risen_skeleton', m, []); s.tickBoneGuard(m); m.hp = m.maxHp = 1e6; s.strike(h[0], m, []); return m.maxHp - m.hp; };
+  const at = [0, 1, 5, B.maxCount, B.maxCount + 5].map((n) => [hit(n), m.stats.defense, m.stats.resist]);
+  ok('Bone Guard: flat defense and resist per skeleton', at[1][1] === d0 + B.defense && at[2][1] === d0 + 5 * B.defense && at[2][2] === r0 + 5 * B.resist);
+  ok('...one skeleton matters little, more matter more, he can always be hurt', at[1][0] > at[0][0] * 0.9 && at[2][0] < at[1][0] && at[3][0] < at[2][0] && at[3][0] > at[0][0] * 0.3, at.map((x) => x[0]).join(' > '));
+  ok('...it stops growing at maxCount', at[4][1] === at[3][1] && at[3][1] === d0 + B.maxCount * B.defense);
+  hit(0); ok('...army gone: his own defense again', m.stats.defense === d0 && m.stats.resist === r0); }
+{ const { s, es } = mk(['morthul'], 100); const a = es[0].def.abilities.find((x) => x.army);
+  let most = 0; for (let t = 0; t < 60000; t += 50) { s.update(50); most = Math.max(most, s.enemies.filter((e) => e.alive).length - 1); }
+  ok('...the army stops growing at armyMax', most > 3 && most <= a.armyMax, most); }
 { const { s } = mk(['bone_abomination'], 100); const a = s.enemies[0]; a.hp = 0; s.killUnit(a, [], s.heroes[0]);
   ok('Bone Abomination falls apart into skeletons', s.enemies.filter((e) => e.alive && e.def.id === a.def.split.into).length === a.def.split.count); }
 // He comes back only maxReforms times: the crystal after that ends him (a fight could never end before).

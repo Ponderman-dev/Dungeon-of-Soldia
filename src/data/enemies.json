@@ -49536,8 +49536,8 @@
       {
         "id": "raise_dead",
         "name": "Raise Dead",
-        "everyMs": 11000,
-        "firstMs": 4000,
+        "everyMs": 6000,
+        "firstMs": 2000,
         "castMs": 800,
         "army": [
           {
@@ -49547,7 +49547,7 @@
               {
                 "id": "risen_skeleton",
                 "count": 3,
-                "max": 5
+                "max": 8
               }
             ]
           },
@@ -49562,8 +49562,8 @@
               },
               {
                 "id": "risen_skeleton",
-                "count": 1,
-                "max": 4
+                "count": 2,
+                "max": 7
               }
             ]
           },
@@ -49580,6 +49580,11 @@
                 "id": "skeletonArcher",
                 "count": 1,
                 "max": 2
+              },
+              {
+                "id": "risen_skeleton",
+                "count": 2,
+                "max": 6
               }
             ]
           },
@@ -49595,12 +49600,18 @@
               },
               {
                 "id": "risen_skeleton",
-                "count": 2,
-                "max": 4
+                "count": 3,
+                "max": 7
+              },
+              {
+                "id": "skeletonArcher",
+                "count": 1,
+                "max": 2
               }
             ]
           }
-        ]
+        ],
+        "armyMax": 10
       },
       {
         "id": "soul_drain",
@@ -67397,6 +67408,11 @@
           }
         }
       }
+    },
+    "boneGuard": {
+      "defense": 6,
+      "resist": 6,
+      "maxCount": 10
     }
   },
   "ignatius": {

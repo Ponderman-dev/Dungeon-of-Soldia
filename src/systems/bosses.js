@@ -12,7 +12,7 @@
 //       radius (meleeNear), damageMultiplier, damageType, apply: [status specs], healAllies (% of their max health),
 //       summon: { id, count, max, near, beside (px to the sides), hpPercent (summons' health) } (or a list of them), swap: 'partnerId', daggers: { count, damageMultiplier, apply },
 //       summon.once: true (that one comes once a fight), army: [{ below, name, summon }] (Morthul: what Raise Dead calls,
-//         by his health; one wave at a time, never back, a new wave comes at once: armyWave()),
+//         by his health; one wave at a time, never back, a new wave comes at once: armyWave()) + armyMax (enemies alive at most),
 //       channel: { intervalMs, ticks, target, damageMultiplier, damageType, apply, drain: { percentMaxHp }, healSelfPercent (per tick), selfFreeze (looks) },
 //       percentMaxHp: every target loses that % of ITS OWN max health (shields still absorb; Hailstorm),
 //       sweep: { ms }: the move crosses the screen left to right in `ms`; each target is hit (percentMaxHp, apply)
@@ -46,6 +46,7 @@
 //   link: { partner, enrage: [mods], reviveMs, revivePercent }        twin bosses (Rask & Vesh)
 //   bomber: { damageMultiplier, stunMs }     Powder Bandit: runs at ONE random hero (keeps it) and blows itself up when in
 //                                            reach: that hero is hit and stunned; it never attacks normally
+//   boneGuard: { defense, resist, maxCount } Morthul: + that many points per living enemy beside him (tickBoneGuard())
 //   phylactery: { id, hpPercent, reformMs, reformPercent, toughen, maxReforms }   a second life (Morthul; back at most maxReforms times)
 //   heat: { max, perSec, perFireHit, perIceHit, freezeDrop, chillDrop, eruption: { damageMultiplier, damageType, apply } }
 //   mirror: { atStart, atHp: [..], statPercent }                       glass clones of the heroes (Sela)
@@ -138,6 +139,7 @@ export const bossMethods = {
       if (u.sweeps && u.sweeps.length) this.tickSweeps(u, dt, events);
       if (d.reformFor) this.tickPhylactery(u, dt, events);
       if (d.heat) this.tickHeat(u, dt, events);
+      if (d.boneGuard) this.tickBoneGuard(u);
       if (u.reviveTimer > 0) this.tickRevive(u, dt, events);
       if (d.sky) this.tickSky(u, dt, events);
       if (d.mirror) this.checkMirror(u, events);
@@ -426,10 +428,11 @@ export const bossMethods = {
         if ((u.calledOnce ||= []).includes(sm.id)) continue;
         u.calledOnce.push(sm.id);
       }
+      const room = a.armyMax && !sm.once ? a.armyMax - this.enemies.filter((e) => e.alive && e !== u && !e.def.object).length : Infinity; // Morthul: the whole army has a limit
       const have = this.enemies.filter((e) => e.alive && e.def.id === sm.id).length;
       const first = this.rng() < 0.5 ? -1 : 1; // `beside` (px): to its sides, every other one on the other side
       const count = u.enraged && sm.enragedCount ? sm.enragedCount : sm.count; // an enraged twin calls more
-      for (let i = 0; i < count && have + i < (sm.max ?? Infinity); i++) {
+      for (let i = 0; i < Math.min(count, room) && have + i < (sm.max ?? Infinity); i++) {
         const sp = this.spawnEnemyUnit(sm.id, u, events, sm.near ? 90 : 60, sm.beside ? { px: sm.beside, side: i % 2 ? -first : first } : null);
         if (sp && sm.hpPercent) sp.hp = sp.maxHp = Math.max(1, Math.round((sp.maxHp * sm.hpPercent) / 100)); // War Drum: weaker summoned goblins
       }
@@ -541,6 +544,19 @@ export const bossMethods = {
         if (h.alive && sp.spec.freezeMs) this.applyStatus(h, { status: 'freeze', durationMs: sp.spec.freezeMs }, u, 'ice_spike', events);
       }
     }
+  },
+
+  // ---- Morthul: Bone Guard ------------------------------------------------------------------------
+  // Each other living enemy (not objects) gives him `defense` and `resist` POINTS, counting at most `maxCount` of them
+  // (user: flat points that grow with the army, no percentage; one skeleton must matter little, he can always be hurt).
+  // Real stats, so Armor Break, Curse and piercing work on them.
+  tickBoneGuard(u) {
+    const B = u.def.boneGuard, had = u.guardCount || 0;
+    const n = Math.min(B.maxCount, this.enemies.filter((e) => e !== u && e.alive && !e.def.object).length);
+    if (n === had) return;
+    u.stats.defense += (n - had) * B.defense;
+    u.stats.resist += (n - had) * B.resist;
+    u.guardCount = n;
   },
 
   // ---- Frost Warden: armor plates ----------------------------------------------------------------

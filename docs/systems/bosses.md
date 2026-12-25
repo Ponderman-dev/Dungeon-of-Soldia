@@ -31,9 +31,14 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sela 39% (28 s), Vharox 15% (18 s).
 - MORTHUL (user: 'tankier and harder', 'rework his skeleton army', 'summon in phases, skeleton basics, skeleton archers, skeleton
   abominations, skeleton dragon'): BUILT, new art still missing. Raise Dead has an `army` (enemies.json, `armyWave()` in bosses.js):
-  1 start: 3 Skeletons | 2 under 75%: 2 Archers + 1 Skeleton | 3 under 50%: 1 Bone Abomination + 1 Archer | 4 under 25%: Skeleton
-  Dragon (`once` a fight) + 2 Skeletons. A new wave comes at once, one step at a time (a big hit skips none), never goes back (also
-  not after he reforms); interrupting the wind-up delays that wave. Then again every 11 s (was 12), with a max of each kind alive.
+  1 start: 3 Skeletons | 2 under 75%: 2 Archers + 2 Skeletons | 3 under 50%: 1 Bone Abomination + 1 Archer + 2 Skeletons | 4 under
+  25%: Skeleton Dragon (`once` a fight) + 3 Skeletons + 1 Archer. A new wave comes at once, one step at a time (a big hit skips none),
+  never goes back (also not after he reforms); interrupting the wind-up delays that wave. Then again every 6 s (user: 'just spam
+  skeletons'), a max of each kind and `armyMax` 10 alive in all (the dragon always comes; an Abomination's split can go over).
+  BONE GUARD (user: 'the more skeletons he has, the more defenses'; 'I don't want percentage defense'; one skeleton must matter
+  little, max at 10, he can still be hurt): `boneGuard` = +6 defense and +6 resist per living enemy beside him, at most 10 counted
+  (`tickBoneGuard()`). A 950 hit = 890 with 1, 650 with 5, 370 with 10. Real stats: Armor Break, Curse, piercing work on it. Boss bar
+  shows DEFENSE +N and a thin bone line. A percentage cut was tried first and refused.
   Health 3600 -> 5200. Soul Drain, Curse Wave and the crystal unchanged.
   BONE ABOMINATION (`bone_abomination`): big, slow, splits into 2 Skeletons on death, weak to fire. SKELETON DRAGON
   (`skeleton_dragon`): flies, Bone Breath every 9 s = 0.7x dark on all defenders, 1.2 s wind-up that a stun interrupts, weak to melee.
@@ -42,6 +47,6 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   review page as its own file `bone-army.js`, notes in db `anims1` under `design_bone_dragon` / `design_bone_abomination`). After the
   pick: cut into parts, animate (idle, walk, attack, hurt, stunned, death, Bone Breath), put in enemies.json. Keep them no bigger
   than Morthul (first try was 58 tall and 98 wide: cut down).
-  Bot wins now 34% (35/102), 40 s fights; not tuned further.
+  Bot wins now 33% (12/36), 40 s fights (the bot never aims at the skeletons on purpose).
 - Ignatius, Sela, Vharox: no ideas shown yet (Vharox's parked SWOOP idea is above).
 - The full `bosscheck.mjs` (120 squads) takes minutes on floors 100+: use a scratchpad copy that takes a random sample of squads.

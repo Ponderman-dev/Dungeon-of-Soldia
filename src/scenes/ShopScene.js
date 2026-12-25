@@ -54,7 +54,7 @@ export default class ShopScene extends Phaser.Scene {
   }
 
   gems() { return this.progress.gems || 0; }
-  owned(id) { return ownsLook(id, this.progress); }
+  owned(look) { return ownsLook(look, this.progress); }
   worn(look) { return wornLook(look.hero, this.progress, S.looks) === look; }
 
   // ---- helpers -----------------------------------------------------------------------------------
@@ -169,7 +169,7 @@ export default class ShopScene extends Phaser.Scene {
       const tag = this.text(page, x + W - 16, y + 18, `-${d.discount}%`, 'small', '#ffffff').setOrigin(1, 0);
       page.addAt(this.add.graphics().fillStyle(RED, 1).fillRect(tag.x - tag.width - 6, y + 14, tag.width + 12, tag.height + 8), page.list.indexOf(tag));
       const pw = W - R.tileW - 34, py = y + R.h - 58;
-      const owned = this.owned(lk.id);
+      const owned = this.owned(lk);
       this.button(page, tx, py, pw, 44, owned ? (this.worn(lk) ? S.wear.worn : S.wear.owned) : null, () => { sfx.play('tap'); this.showTryOn(lk, d.price); }, owned ? DIM : gold(), UI.dim);
       if (!owned) this.price(page, tx + pw / 2, py + 22, d.price, lk.price);
     });
@@ -179,7 +179,7 @@ export default class ShopScene extends Phaser.Scene {
   drawLooks(page) {
     const x = L.side, G2 = L.grid, cw = (W - G2.gap * (G2.cols - 1)) / G2.cols;
     SOLD.forEach((lk, i) => {
-      const cx = x + (i % G2.cols) * (cw + G2.gap), cy = G2.y + Math.floor(i / G2.cols) * (G2.h + G2.gap), owned = this.owned(lk.id);
+      const cx = x + (i % G2.cols) * (cw + G2.gap), cy = G2.y + Math.floor(i / G2.cols) * (G2.h + G2.gap), owned = this.owned(lk);
       page.add(drawWindow(this.add.graphics(), cx, cy, cw, G2.h, { line: owned ? gold() : UI.line }));
       this.lookTile(page, lk, cx + 2, cy + 2, cw - 4, G2.tileH, 3);
       page.add(this.add.graphics().fillStyle(UI.line, 1).fillRect(cx + 2, cy + G2.tileH + 2, cw - 4, 2));
@@ -232,7 +232,7 @@ export default class ShopScene extends Phaser.Scene {
     }
     const note = this.text(page, cx, T.y + T.h - 30, 'Looks only. No stat change.', 'small').setOrigin(0.5);
     page.addAt(this.add.graphics().fillStyle(0x000000, 1).fillRect(x + 24, T.y + T.h - 46, W - 48, 32), page.list.indexOf(note));
-    const by = T.y + T.h + 16, owned = this.owned(look.id);
+    const by = T.y + T.h + 16, owned = this.owned(look);
     if (owned) {
       const worn = this.worn(look); // WEAR = this hero wears it everywhere from now on (camp, squad, fights); TAKE OFF = CLASSIC
       this.button(page, x, by, W, 72, worn ? S.wear.off : S.wear.on, () => {

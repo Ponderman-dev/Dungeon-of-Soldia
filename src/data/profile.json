@@ -29,12 +29,14 @@
     { "id": "night", "name": "Night Tower", "crop": [0, 72], "unlock": null },
     { "id": "moon", "name": "Full Moon", "crop": [18, 18], "unlock": "floor_10" },
     { "id": "stars", "name": "Moonrise", "crop": [9, 0], "unlock": "floor_25" },
-    { "id": "forest", "name": "Deep Forest", "crop": [9, 150], "unlock": "first_boss" }
+    { "id": "forest", "name": "Deep Forest", "crop": [9, 150], "unlock": "first_boss" },
+    { "id": "genesis", "name": "Genesis Moon", "crop": [18, 14], "seeker": true, "token": { "r": 10, "tint": "0x1f5a68", "mix": 0.4 } }
   ],
   "layout": {
     "side": 24,
     "pad": 16,
     "back": { "x": 24, "y": 20, "w": 76, "h": 34 },
+    "seeker": { "x": 270, "w": 96 },
     "titleY": 76,
     "card": { "y": 124, "h": 180, "bannerH": 120, "artW": 112, "artH": 40, "heroX": 72, "heroScale": 4, "nameX": 136, "edit": { "w": 64, "h": 30 }, "change": { "w": 92, "h": 28 } },
     "tabs": { "y": 340, "h": 44, "gap": 12 },

@@ -57,6 +57,7 @@ and suggest a fresh session per task.
 - `docs/systems/items.md`: item rules, icons, procs, stacking, all item batches (G1-G8, phase H rework).
 - `docs/systems/rewards.md`: reward screen, drop roll, potion, who-gets-it.
 - `docs/systems/tokens.md`: reroll tokens (earning, Seeker daily ones, limits, the REROLL button).
+- `docs/systems/seeker.md`: Seeker owner perks (page on the Profile, Genesis skins / banner / badge, the one switch).
 - `docs/systems/floors-rooms.md`: door walk between floors, special rooms, dungeons.
 - `docs/systems/enemies.md`: roster, enemy traits, floor director, elites, Monster House, new enemy batches.
 - `docs/systems/bosses.md`: the 8 bosses (`bosses.js`), boss HUD, `bosscheck.mjs`.

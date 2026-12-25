@@ -94,8 +94,8 @@ Next ideas: real screens behind the NPCs, settings.
 ## 4b. HUB v2 (session 42, user: 'everything, more like a hub' -> 'mobile game menu', 'neater and more concise') — BUILT
 - Tried in a scratch copy: A mobile menu, B dungeon entrance (gate + NPC stations), then neater A1 (no side buttons) / A2
   (icon column), headers H1 / H2. User picked A1 + H1 + a GOLD BORDER on EXPEDITION.
-- Header = ONE gold panel (camp.json `ui.header`): portrait + name + BEST FLOOR n (tap = Profile) | gems (progress.gems,
-  pixel gem `gem`) | gear (tap = Settings), thin frameDark dividers.
+- Header = ONE gold panel (camp.json `ui.header`): portrait + name + BEST FLOOR n (tap = Profile) | gear (tap = Settings).
+  The portrait = the PROFILE hero's head in the skin it wears; a Seeker owner's turning token beside it (user, 2026-12-25; the gems were removed).
 - EXPEDITION (`ui.expedition`): gold window + crimson button inset `frame` px, crossed swords (`swords` rows), sub line
   'NEXT BOSS: FLOOR n' (`dungeon.js nextBossFloor`: first boss floor past the best floor; `subDone` after the last).
 - Tab bar (`ui.tabs`): gold line + dark band, 4 raised buttons HEROES / GLOSSARY / LEADERS / SHOP (icon 4x + label).

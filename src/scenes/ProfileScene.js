@@ -8,7 +8,11 @@ import { profileBannerKey } from '../entities/profileBanner.js';
 import D from '../data/profile.json';
 import heroes from '../data/heroes.json';
 import shop from '../data/shop.json';
-import { dressed } from '../systems/looks.js';
+import { dressed, lookDef } from '../systems/looks.js';
+import { isSeeker } from '../systems/seeker.js';
+import { showSeekerPage, seekerPageOpen, SEEKER_LINE } from './profile/seekerPage.js';
+import { genesisToken } from '../entities/genesisToken.js';
+import title from '../data/title.json';
 import items from '../data/items.json';
 import unlocks from '../data/unlocks.json';
 import dungeons from '../data/dungeons.json';
@@ -50,6 +54,7 @@ export default class ProfileScene extends Phaser.Scene {
     this.progress = loadProgress();
     this.profile = { ...D.defaults, ...this.progress.profile };
     if (!heroDef(this.profile.hero) || !this.isOpen(this.profile.hero)) this.profile.hero = D.defaults.hero;
+    this.fixBanner();
     pageBackdrop(this, Number(L.bg)).setInteractive();
     this.page = null;
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.closeInput());
@@ -59,6 +64,11 @@ export default class ProfileScene extends Phaser.Scene {
 
   isOpen(heroId) {
     return isUnlocked(heroId, this.progress, unlocks);
+  }
+
+  // A banner the player may not use (any more: no Seeker) falls back to the plain one.
+  fixBanner() {
+    if (!openBanners(this.progress, D.banners).includes(this.profile.banner)) this.profile.banner = D.defaults.banner;
   }
 
   save() {
@@ -98,9 +108,9 @@ export default class ProfileScene extends Phaser.Scene {
     this.text(page, GAME_WIDTH / 2, L.titleY, name, 'big').setOrigin(0.5, 0);
   }
 
-  // A hero standing at (x, feet); `shadow` = a dark shape (locked).
-  hero(page, id, x, feet, scale, shadow = false) {
-    const ch = new Character(this, x, feet, dressed(heroDef(id), this.progress, shop.looks)).setScale(scale);
+  // A hero standing at (x, feet); `shadow` = a dark shape (locked); `look` = in this skin (default: the one they wear).
+  hero(page, id, x, feet, scale, shadow = false, look = null) {
+    const ch = new Character(this, x, feet, look ? lookDef(heroDef(id), look) : dressed(heroDef(id), this.progress, shop.looks)).setScale(scale);
     if (shadow) for (const p of Object.values(ch.parts)) p.image.setTint(SHADOW).setTintMode(Phaser.TintModes.FILL);
     page.add(ch);
     return ch;
@@ -111,6 +121,9 @@ export default class ProfileScene extends Phaser.Scene {
     const key = profileBannerKey(this, id), f = this.textures.getFrame(key);
     const img = this.add.image(x + w / 2, y + h / 2, key).setScale(Math.min(w / f.width, h / f.height));
     page.add(img);
+    // The Seeker banner's moon is the turning token, laid over the one in the picture.
+    const b = D.banners.find((v) => v.id === id), k = img.scaleX;
+    if (b && b.token) page.add(genesisToken(this, img.x + (title.moon.x - b.crop[0] - f.width / 2) * k, img.y + (title.moon.y - b.crop[1] - f.height / 2) * k, b.token.r, k));
     return img;
   }
 
@@ -119,16 +132,25 @@ export default class ProfileScene extends Phaser.Scene {
   showMain() {
     const page = this.newPage(), x = L.side, C = L.card, y = C.y, hero = heroDef(this.profile.hero);
     this.top(page, '< CAMP', 'PROFILE', () => this.close());
+    const seeker = isSeeker(this.progress);
+    if (seekerPageOpen(this.progress)) { // the way to the SEEKER PERKS page, top right
+      const S = L.seeker;
+      this.button(page, S.x, L.back.y, S.w, L.back.h, '', () => { sfx.play('tap'); showSeekerPage(this); }, 'plain', 'small');
+      page.add(genesisToken(this, S.x + 20, L.back.y + L.back.h / 2, 5, 2, { lit: seeker }));
+      this.text(page, S.x + 38, L.back.y + L.back.h / 2, 'SEEKER', 'small', seeker ? UI.text : UI.dim).setOrigin(0, 0.5);
+    }
     // The card: banner on top, black name strip under it, the profile hero standing on the strip (head over the art).
     page.add(drawWindow(this.add.graphics(), x, y, W, C.h));
     this.banner(page, this.profile.banner, x + 2, y + 2, W - 4, C.bannerH);
     this.hero(page, hero.id, x + C.heroX, y + C.h - 18, C.heroScale);
+    if (seeker) page.add(this.add.graphics().lineStyle(2, SEEKER_LINE, 1).strokeRect(x + 1, y + 1, W - 2, C.h - 2)); // an owner's card: a teal line...
     const E = C.edit;
     this.button(page, x + W - E.w - 10, y + 10, E.w, E.h, 'EDIT', () => { sfx.play('tap'); this.showBanners(); }, 'solid', 'small');
     const Ch = C.change;
     this.button(page, x + C.heroX - Ch.w / 2, y + C.h - Ch.h / 2, Ch.w, Ch.h, 'CHANGE', () => { sfx.play('tap'); this.showHeroPicker(); }, 'solid', 'small');
     const name = this.text(page, x + C.nameX, y + C.bannerH + 14, this.profile.name.toUpperCase(), 'normal');
     this.text(page, x + C.nameX, y + C.bannerH + 38, `${hero.name} main`, 'small', UI.gold);
+    if (seeker) page.add(genesisToken(this, x + W - 26, y + C.bannerH + 43, 5, 2)); // ...and the badge
     page.add(this.add.zone(x + C.nameX - 6, y + C.bannerH + 4, W - C.nameX, C.h - C.bannerH - 8).setOrigin(0)
       .setInteractive({ useHandCursor: true }).onPress(() => { if (!this.modal) this.rename(name); }));
     // Tabs.
@@ -326,6 +348,7 @@ export default class ProfileScene extends Phaser.Scene {
       else this.text(page, tx + B.tileW / 2, ty + B.tileH / 2, 'LOCKED', 'small', UI.dim).setOrigin(0.5);
       page.add(this.add.zone(tx, ty, B.tileW, B.tileH).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(() => {
         if (this.modal) return;
+        if (!on && b.seeker) { this.soon(b.name, 'For Seeker owners', 'LOCKED'); return; }
         if (!on) { const a = D.achievements.find((v) => v.id === b.unlock); this.soon(b.name, `Unlock: ${a ? a.text : '???'}`, 'LOCKED'); return; }
         if (b.id !== chosen) { sfx.play('tap'); this.showBanners(b.id); }
       }));

@@ -3,9 +3,7 @@
 // reroll = tokens that keep (earned, later also bought), floors = floors cleared since the last earned one,
 // day / used = how many of the Seeker owner's free daily ones went today.
 import { localDay } from './looks.js';
-
-// Is this a Seeker owner? Off for everyone until the wallet check exists (docs/seeker-plan.md); test tools can switch it.
-export const isSeeker = (progress) => progress.seeker === true;
+import { isSeeker } from './seeker.js';
 
 // The free daily tokens left today (0 without a Seeker).
 export function dailyRerolls(progress, rules, day = localDay()) {

@@ -11,6 +11,8 @@
 //       target: 'frontHero' | 'backHero' | 'randomHero' | 'randomHeroes' (+ count) | 'lowestHero' | 'allHeroes' | 'self' | 'allies' | 'meleeNear',
 //       radius (meleeNear), damageMultiplier, damageType, apply: [status specs], healAllies (% of their max health),
 //       summon: { id, count, max, near, beside (px to the sides), hpPercent (summons' health) } (or a list of them), swap: 'partnerId', daggers: { count, damageMultiplier, apply },
+//       summon.once: true (that one comes once a fight), army: [{ below, name, summon }] (Morthul: what Raise Dead calls,
+//         by his health; one wave at a time, never back, a new wave comes at once: armyWave()),
 //       channel: { intervalMs, ticks, target, damageMultiplier, damageType, apply, drain: { percentMaxHp }, healSelfPercent (per tick), selfFreeze (looks) },
 //       percentMaxHp: every target loses that % of ITS OWN max health (shields still absorb; Hailstorm),
 //       sweep: { ms }: the move crosses the screen left to right in `ms`; each target is hit (percentMaxHp, apply)
@@ -257,7 +259,7 @@ export const bossMethods = {
     }
     if (this.isStunned(u) || this.has(u, 'fear')) return;
     for (const ab of u.abilities) {
-      const a = ab.def;
+      const a = ab.def.army ? this.armyWave(u, ab) : ab.def;
       if (a.unstoppable) continue; // tickUnstoppable()
       // A heal with nobody hurt waits (it stays ready).
       if (a.needsHurt && !this.enemies.some((e) => e.alive && !e.def.object && e.hp < e.maxHp)) { if (ab.timer > 0) ab.timer -= dt; continue; }
@@ -273,6 +275,18 @@ export const bossMethods = {
       this.startAbility(u, a, events);
       return; // one at a time
     }
+  },
+
+  // Morthul's army (`army` on Raise Dead): the move as it is in the current wave. The wave follows his health but never
+  // goes back, and goes up ONE step at a time: each new wave is raised at once, so a big hit cannot skip one. A new wave
+  // that is interrupted comes at the next Raise Dead.
+  armyWave(u, ab) {
+    const army = ab.def.army, pct = (u.hp / u.maxHp) * 100;
+    if (u.armyWave === undefined) u.armyWave = 0;
+    const next = army[u.armyWave + 1];
+    if (next && pct < next.below && !u.armyWaiting) { u.armyWave++; u.armyWaiting = true; ab.timer = 0; }
+    const w = army[u.armyWave];
+    return { ...ab.def, name: w.name, summon: w.summon };
   },
 
   // `unstoppable` moves (Frost Warden's Hailstorm): their clock runs even while the boss is stunned or busy with another
@@ -406,7 +420,12 @@ export const bossMethods = {
 
   // A move's `summon`: one spec, or a list (War Drum: goblin + archer).
   summonFor(u, a, events) {
+    if (a.army) u.armyWaiting = false; // this wave is up: his health may bring the next one
     for (const sm of a.summon ? [].concat(a.summon) : []) {
+      if (sm.once) { // the Skeleton Dragon comes once a fight
+        if ((u.calledOnce ||= []).includes(sm.id)) continue;
+        u.calledOnce.push(sm.id);
+      }
       const have = this.enemies.filter((e) => e.alive && e.def.id === sm.id).length;
       const first = this.rng() < 0.5 ? -1 : 1; // `beside` (px): to its sides, every other one on the other side
       const count = u.enraged && sm.enragedCount ? sm.enragedCount : sm.count; // an enraged twin calls more

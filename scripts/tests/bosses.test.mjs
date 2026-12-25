@@ -264,6 +264,24 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   const crystal = s.enemies.find((e) => e.def.id === 'phylactery'); crystal.hp = crystal.maxHp = 1e6;
   const ev = run(s, 10200);
   ok('...a crystal left alone: he REFORMS at 50% health', m.alive && !m.dust && ev.some((e) => e.type === 'reform') && Math.abs(m.hp / m.maxHp - 0.5) < 0.1, (m.hp / m.maxHp).toFixed(2)); }
+// His army: four waves by health, one at a time, never back.
+{ const { s, es } = mk(['morthul'], 100); const m = es[0]; const army = m.def.abilities.find((a) => a.army).army;
+  m.stats.attack = 0; m.def = { ...m.def, abilities: [] }; m.abilities = m.abilities.filter((a) => a.def.army);
+  const came = (ev) => [...new Set(ev.filter((e) => e.type === 'enemySpawn').map((e) => e.unit.def.id))].sort().join();
+  const want = (i) => [...new Set(army[i].summon.map((x) => x.id))].sort().join();
+  const clear = () => { for (const e of s.enemies) if (e !== m) e.alive = false; };
+  ok('Morthul army: wave 1 at full health', came(run(s, 6000)) === want(0));
+  for (let i = 1; i < army.length; i++) { clear(); m.hp = m.maxHp * (army[i].below - 1) / 100; ok(`...wave ${i + 1} (${army[i].name}) comes at once under ${army[i].below}%`, came(run(s, 1500)) === want(i), came([])); }
+  clear(); m.hp = m.maxHp;
+  const later = came(run(s, 12000));
+  const once = army.at(-1).summon.filter((x) => x.once).map((x) => x.id);
+  ok('...healed up he stays in the last wave, and the dragon does not come twice', once.length && later && !once.some((id) => later.includes(id)), later); }
+{ const { s, es } = mk(['morthul'], 100); const m = es[0]; const n = m.def.abilities.find((a) => a.army).army.length;
+  run(s, 5000); m.hp = m.maxHp * 0.05;
+  const names = run(s, 12000).filter((e) => e.type === 'bossAbility' && e.ability.army).map((e) => e.ability.name);
+  ok('...a huge hit skips no wave', new Set(names).size === n - 1, names.join(' > ')); }
+{ const { s } = mk(['bone_abomination'], 100); const a = s.enemies[0]; a.hp = 0; s.killUnit(a, [], s.heroes[0]);
+  ok('Bone Abomination falls apart into skeletons', s.enemies.filter((e) => e.alive && e.def.id === a.def.split.into).length === a.def.split.count); }
 // He comes back only maxReforms times: the crystal after that ends him (a fight could never end before).
 { const { s, es, h } = mk(['morthul']); const m = es[0]; const max = m.def.phylactery.maxReforms;
   let reforms = 0;

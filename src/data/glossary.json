@@ -49,7 +49,7 @@
     "guarded": { "tab": "good", "text": "An ally takes hits for it." },
     "reflect": { "tab": "good", "text": "Sends damage back to the attacker." }
   },
-  "shortNames": { "puffshroom": "SHROOM", "spiderling": "HATCHLING", "shieldbearer": "BEARER" },
+  "shortNames": { "bone_abomination": "ABOMIN.", "puffshroom": "SHROOM", "spiderling": "HATCHLING", "shieldbearer": "BEARER" },
   "hiddenEnemies": ["war_drum", "egg_sac", "phylactery", "mimic"],
   "layout": {
     "side": 24,

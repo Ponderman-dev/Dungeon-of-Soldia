@@ -92,7 +92,7 @@ function tint(hex, hue) {
   return '0x' + to(r) + to(g) + to(b);
 }
 
-function borrowLook(src, hue, abilities = []) {
+export function borrowLook(src, hue, abilities = []) {
   const look = JSON.parse(JSON.stringify(Object.fromEntries(LOOK_KEYS.filter((k) => k in src).map((k) => [k, src[k]]))));
   for (const p of Object.values(look.parts || {})) if (p.art && p.art.palette) p.art.palette = p.art.palette.map((c) => tint(c, hue));
   // The borrowed enemy's move clips (release_<its move>) are renamed to this enemy's first move.

@@ -61,21 +61,22 @@ const tailPic = (set, name) => {
 // a sway: s -1 (in) .. 1 (out)
 const sway = (s) => (s > 0.75 ? T.out : s > 0.25 ? T.out5 : s < -0.75 ? T.in : s < -0.25 ? T.in5 : T.rest);
 
-// ---- THE LEG ('the knees part needs to be better': it was a straight post): a round thigh, a kneecap, a narrower shin, his own foot.
-// `up` = how far the foot is drawn up: the knee bends out and up for it. The hip stays hidden behind his belly.
-const LEGS = 7, LEG = [
-  '.....jg444444444', '.....jg444444444', '....jg4444444444', '....jg4444444444', '....jg4444444444', // (only seen when the leg is stretched)
-  '...jg22444444444', '...jg24444444444', '..jg22444444444.', '..jg2244444444gj', // the thigh
-  '..j212244444ggj.', '..j42124444ggj..', '..jg4224444gj...', '...jggg444gj....', // the kneecap, lit from above, and the crease under it
-  '....jg4444gj....', '..jg44g2g44j....', // the shin, the foot
-];
-const CLAWS = ['..354545453.....', '.353535353......', '..3.3.3.3.......'];
-function legPic(up) {
-  const cv = canvas(), key = Object.fromEntries([...'12345gj'].map((c) => [c, pal[parseInt(c, 36)]])), out = Math.round(up * 0.4);
-  LEG.forEach((r, k) => cv.lay(typed([r], key, 35 - (k < 13 ? out : k === 13 ? Math.round(out / 2) : 0), 66 + k - up), null));
-  cv.lay(typed(CLAWS, key, 35, 81 - up), null);
+// ---- THE LEG: his picked leg, pixel for pixel (a redrawn one with a kneecap: 'no, old legs is good but in the animation the thigh
+// and legs always separate'). So the HIP NEVER MOVES off his belly: when the foot is drawn up (`up`) rows are left out in the
+// middle of the leg, when it hangs lower rows are doubled, and when it steps out (`out`) the leg leans row by row.
+const LEG = ['.....jg4444444', '.....jg4444444', '.....jg4444444', '..jg44224444gj', '..jg4424444gj.', '..jg4g2g44gj..', '..jg44g44gj...', '..jg4444gj....', '.jg444444j....', '.jg44g2g4j....', '.354545453....', '353535353.....', '.3.3.3.3......'];
+const UPS = [-3, -2, -1, 0, 1, 2, 3, 4], OUTS = [0, 1, 2], SKIP = [6, 4, 7, 5], TWICE = [5, 6, 4];
+function legPic(up, out) {
+  const cv = canvas(), key = Object.fromEntries([...'12345gj'].map((c) => [c, pal[parseInt(c, 36)]]));
+  const rows = LEG.flatMap((r, k) => (up > 0 && SKIP.slice(0, up).includes(k) ? [] : up < 0 && TWICE.slice(0, -up).includes(k) ? [r, r] : [r]));
+  rows.forEach((r, k) => cv.lay(typed([r], key, 36 - Math.round(out * clamp((k - 3) / (rows.length - 7), 0, 1)), 71 - LOW + k), null));
   return letters(cv);
 }
+const legAt = (up, out) => OUTS.indexOf(clamp(Math.round(out), 0, 2)) * UPS.length + UPS.indexOf(clamp(Math.round(up), -3, 4));
+const LOW = 6; // (drawn this much higher and put back by the part, so a stretched leg fits the drawing area)
+const LEG_LIST = OUTS.flatMap((o) => UPS.map((u) => [u, o])), LEG_REST = 3;
+const LEG_ORDER = [LEG_LIST[LEG_REST], ...LEG_LIST.filter((_, k) => k !== LEG_REST)]; // picture 0 = as he stands
+const legPicAt = (up, out) => { const k = legAt(up, out); return k === LEG_REST ? 0 : k < LEG_REST ? k + 1 : k; };
 
 // ---- the old body: legs, torso, arms, head
 function bodyParts() {
@@ -127,26 +128,26 @@ const BELLY = { low: 1, mid: 2, high: 3, all: 4 };
 const SPREAD = 1, CHARGED = 2;
 
 export function vharox() {
-  const at = (x, y) => [OX + x, OY + y], P = (pics, a) => part(pics[0], pal, OX, OY, a, pics.slice(1));
+  const at = (x, y) => [OX + x, OY + y], P = (pics, a, low = 0) => part(pics[0], pal, OX, OY + low, a, pics.slice(1));
   const flip = (gg) => gg.map((q) => [...q].reverse());
-  const b = bodyParts(), legPics = Array.from({ length: LEGS }, (_, k) => legPic(k));
+  const b = bodyParts(), legPics = LEG_ORDER.map(([u, o]) => legPic(u, o));
   const parts = {
     wingL: P(wingPics, at(43, 60)), wingR: P(wingPics.map(flip), at(61, 60)),
     tailS: P(TAILS.map((n) => tailPic(POSES.small, n)), at(61, 72)), tailB: P(TAILS.map((n) => tailPic(POSES.big, n)), at(61, 77)),
-    legL: P(legPics, at(45, 71)), legR: P(legPics.map(flip), at(59, 71)), body: b.body, armL: b.armL, armR: b.armR, head: b.head,
+    legL: P(legPics, at(45, 71), LOW), legR: P(legPics.map(flip), at(59, 71), LOW), body: b.body, armL: b.armL, armR: b.armR, head: b.head,
   };
   // ---- one pose. wing: level (or [left, right], or 'fold'); lit: 0 / 1 / 2 lightning in the wings; tails: [small, big] pictures;
-  // head [angle, x, y, face]; l / r (arms) [angle out, out, down, hand]; feet [out, down]; chest [y, belly picture]
+  // head [angle, x, y, face]; l / r (arms) [angle out, out, down, hand]; feet [out, down] (the hip stays put); chest [y, belly picture]
   let peek = null, heading = null; // the wing levels a moment later (set by film)
   const he = ({ Y = 0, wing = 0, lit = 0, tail = [0, 0], head = [], l = [], r: right = l, feet = [0, 0], chest = [0, 0] }) => {
     const now = Array.isArray(wing) ? wing : [wing, wing], [pa, pz] = now.map((u, i) => wingAt(u, lit, heading && typeof heading[i] === 'number' ? heading[i] : u));
     if (peek) { peek = now; return {}; }
     const [cy, cp = 0] = chest;
-    // the hip moves with the belly; the foot keeps its own height, so the KNEE takes up the difference
-    const lift = cy - feet[1] + (feet[2] || 0) * 0.4, bend = clamp(Math.round(lift), 0, LEGS - 1), legY = cy + Math.max(0, -lift);
+    // the hip goes where the belly goes; the foot keeps its own height
+    const leg = legPicAt(cy - feet[1], feet[0]);
     return {
       Y, wingL: [0, 0, cy, pa], wingR: [0, 0, cy, pz], tailS: [0, 0, 0, tail[0]], tailB: [0, 0, 0, tail[1]],
-      legL: [0, -Math.round(feet[0]), legY, bend], legR: [0, Math.round(feet[0]), legY, bend], body: [0, 0, cy, cp],
+      legL: [0, 0, cy, leg], legR: [0, 0, cy, leg], body: [0, 0, cy, cp],
       armL: [l[0] || 0, -(l[1] || 0), cy + (l[2] || 0), l[3] || 0], armR: [-(right[0] || 0), right[1] || 0, cy + (right[2] || 0), right[3] || 0],
       head: [head[0] || 0, head[1] || 0, cy + (head[2] || 0), head[3] || 0],
     };
@@ -160,7 +161,7 @@ export function vharox() {
   const shake = (t, amount) => (Math.floor(t / 45) % 2 ? amount : -amount);
   // THE WINGBEAT: a quick push down, a slower lift, nearly the whole way; the body rises on the push
   const beat = (t, ms, size = 1) => { const q = (t / ms) % 1, u = q < 0.38 ? go(q, [0, -0.9], [0.38, 1.75]) : go(q, [0.38, 1.75], [1, -0.9]); return { wing: clamp(0.4 + (u - 0.4) * size, -1, 2), Y: -1.8 * size * Math.sin((q - 0.22) * Math.PI * 2) }; };
-  const calm = (t, ms = 1200) => { const w = beat(t, ms); return { ...w, tail: [sway(wave(t, ms * 2, 0.1)), sway(wave(t, ms * 2))], head: [0, 0, -0.35 * w.Y], l: [4 + 3 * wave(t, ms, 0.3), 0, -0.3 * w.Y], feet: [0, -1.1 * w.Y - 0.6] }; };
+  const calm = (t, ms = 1200) => { const w = beat(t, ms); return { ...w, tail: [sway(wave(t, ms * 2, 0.1)), sway(wave(t, ms * 2))], head: [0, 0, -0.35 * w.Y], l: [4 + 3 * wave(t, ms, 0.3), 0, -0.3 * w.Y], feet: [0, -0.5 * w.Y] }; };
   const STILL = he({});
   const ends = (clip) => { clip.keys[0][2] = STILL; clip.keys[clip.keys.length - 1][2] = STILL; return clip; };
 
@@ -187,7 +188,7 @@ export function vharox() {
     }, 380)),
     hurt: { length: 280, keys: [
       [0, 'ease', {}],
-      [70, 'ease', { Y: 1, head: [-7, 0, 1.5, FACE.hurt], wingL: [-12, 0, 0], wingR: [12, 0, 0], armL: [20, 0, -1], armR: [-20, 0, -1], legL: [0, -0.5, 1], legR: [0, 0.5, 1], tailB: [5, 0, 0], tailS: [-5, 0, 0] }],
+      [70, 'ease', { Y: 1, head: [-7, 0, 1.5, FACE.hurt], wingL: [-12, 0, 0], wingR: [12, 0, 0], armL: [20, 0, -1], armR: [-20, 0, -1], tailB: [5, 0, 0], tailS: [-5, 0, 0] }],
       [280, 'ease', {}],
     ] },
     // Down on the floor (also when he is dragged out of the sky): wings folded, tails flat, his head rolls

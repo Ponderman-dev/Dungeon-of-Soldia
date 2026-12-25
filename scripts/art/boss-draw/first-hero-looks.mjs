@@ -268,12 +268,49 @@ const CLOTHES = {
   D: { back: () => [cloak({ low: RAGGED, deco: ember })], look: { head: HOODS.B, collar: shoulders((x) => [8, 9, 11, 9, 7, 9, 10, 8][x % 8], (x, y, up) => (up === 0 ? 'y' : up === 1 ? 'o' : null)), over: [[RAG[0], RAG[1], RAG[2].map((q, i) => (i > 8 ? q.replace(/[a-zA-Z]/g, 'y') : i === 8 ? q.replace(/[rRe]/g, 'o') : q))]] } },
   E: { back: () => [FINAL.E.back()[1], standing(4, 'g')], look: { ...FINAL.E.look, behind: [] } },
 };
-export const options = [['A', 'The King: crimson and gold. A tall standing collar, a wide cloak down to the ground with gold hems.', CLOTH.A], ['B', 'The Ghost: ash white. A torn cloak in long strips and two long scarf ends blowing behind him.', CLOTH.F],
+export const CLOTHES_OPTIONS = () => [['A', 'The King: crimson and gold. A tall standing collar, a wide cloak down to the ground with gold hems.', CLOTH.A], ['B', 'The Ghost: ash white. A torn cloak in long strips and two long scarf ends blowing behind him.', CLOTH.F],
   ['C', 'The Raven: violet. The whole cloak is made of feathers, with long feathers standing up round the hood.', WEAVE.C], ['D', 'The Burnt One: dark burnt red. The torn edges of all his clothes are still glowing and burning away.', { u: '9a4a4c', r: '6a2f3a', R: '572733', e: '46202c', Q: '2c1a24', Z: 'f2b63c' }], ['E', 'The Night: midnight blue with gold stars. The hood is down, a standing collar, a cloak with gold hems.', WEAVE.E]]
   .map(([label, idea, cloth]) => ({ label, idea, parts: { body: finalBoss({ ...COLOURS, ...HOT, ...cloth }, { ...CLOTHES[label], look: { ...CLOTHES[label].look, horned: false, burn: 'none' }, arms: OWN_SWORD }) } }));
+// ---- RICH (user: 'tone it down, also can you change the colors and theme? i dont want all of themes right now', then 'no not plain muted
+// clothes'): the small cape again and no props, but strong new colours and real detail in the cloth: embroidery, scales, bands, stripes.
+// Themes not used any more: King, Ghost, Raven, Burnt One, Night, Hunter; colours: crimson, white, violet, burnt red, blue, forest green.
+const SOFT_TOP = ['.........eee', '.......eerrRee', '.....eerrrrrRRe', '....erurrrrRrRRe', '...erurrrrRrrrRRe', '..erurrrrRrrrrrRRe', '..erurrrRrrrrrrrRRe', '..erurrRRRRRRRRRrRRe'];
+const BENT_TOP = ['...........eeeee', '........eeerrrrRee', '......eerurrRrrRRRe', '.....erurrrrrRrrRRRe', '....erurrrRrrrRrrrRRe', '...erurrrRrrrrrRrrrRRe', '..erurrrRrrrrrrrRrrRRe', '..erurrRRRRRRRRRRrRRe'];
+const inked = ([x, y, rows], f) => [x, y, rows.map((q, j) => [...q].map((c, i) => (/[urR]/.test(c) && f(i, j)) || c).join(''))]; // a pattern on typed cloth, never on its rim
+const tab = (hem) => [24, 39, ['eeeeeeeeeeeeee', ...Array(6).fill('errrRrrrrRrrRe'), hem, 'eeeeeeeeeeeeee']];
+const scale = (x, y) => { const k = Math.floor(y / 3), q = (((x + (k % 2) * 2) % 4) + 4) % 4; return y % 3 === 2 ? (q === 0 ? null : 'e') : y % 3 === 1 && q === 0 ? 'e' : y % 3 === 0 && q === 2 ? 'u' : null; };
+const wave = [[34, 30], [40, 28], [46, 30], [52, 27.6], [58, 30], [64, 27.4], [69, 29], [74, 26], [78, 27]], calm = [[34, 29], [44, 30], [54, 29.4], [62, 30], [70, 28.4], [78, 27]];
+const RICH = {
+  // A: THE BLACK GUARD: black cloth, gold embroidery that winds along the cape, gold trim round the hood, a gold fringe
+  A: { head: HOODS.A, collar: shoulders((x) => 8 + (x % 2), (x, y, up) => (y === 8 || y === 9 ? (y === 8 ? 'g' : 'G') : y === 7 ? 'g' : y > 2 && y < 6 && Math.abs(x % 6 - 3) + Math.abs(y - 4) === 1 ? 'G' : null)),
+    cape: { low: calm, deco: (x, y, up, down, rim) => { if (up === 0) return 'G'; if (up === 1) return 'g'; if (rim || down < 3) return null; const v = up - 5.5 - Math.sin(x * 0.62) * 1.7; return Math.abs(v) < 0.55 ? 'g' : x % 5 === 0 && Math.abs(v) < 1.8 ? 'G' : null; } },
+    over: [inked(tab('egggggggggggge'), (x, y) => (Math.abs(x - 6.5) + Math.abs(y - 3.5) === 2 || Math.abs(x - 6.5) + Math.abs(y - 3.5) === 3 ? 'g' : (x === 2 || x === 11) && y > 0 && y < 7 ? 'G' : null))] },
+  // B: THE TIDE KNIGHT: bright sea teal made of fish scales, a row of pearls along the hems, a bent hood
+  B: { head: inked(hood(BENT_TOP, plain), (x, y) => (y === 7 && x % 3 === 1 ? 't' : null)), collar: shoulders((x) => 8 + Math.round(Math.sin(x * 0.8) * 1.2), (x, y, up) => (up === 1 && x % 3 === 1 ? 't' : up > 1 && y > 0 ? scale(x, y) : null)),
+    cape: { low: wave, deco: (x, y, up, down, rim) => (rim ? null : up === 1 && x % 3 === 1 ? 't' : up === 3 ? 'T' : up > 3 && down > 1 ? scale(x, down) : null) },
+    over: [inked([RAG[0], RAG[1], RAG[2]], (x, y) => (y === 0 ? null : y === 6 ? 'T' : y < 6 ? scale(x, y) : null))] },
+  // C: THE SUN NOMAD: saffron orange, a wound scarf, turquoise zigzag bands and small gold coins along the hems; no hood
+  C: { head: swap(HEAD, EMBER), collar: inked(pad([18, 23, ['...eee.............eee', '..eurree.........eerrRe', '.eurrrrreeeeeeeeerrrrRRe', '.erRrrrrrrrrrrrrrrrrRRRe', 'eurrRRrrrrrrrrrrrRRRrrRRe', 'errrrrRRRRRRRRRRRrrrrrRRe', '.erRrrrrrrrrrrrrrrrrRRRe', '..eeRRrrrrrrrrrrrrRRRee', '....eeeRRRRRRRRRRReee', '......GeeeeeeeeeeeG', '.......g.g.g.g.g.g']]), (x, y) => (y === 7 && x % 2 ? 't' : y === 6 && x % 4 === 1 ? 't' : y === 6 && x % 4 === 3 ? 'T' : null)),
+    cape: { low: calm.map(([x, y]) => [x, y - 1]), deco: (x, y, up, down, rim) => { if (up === 0) return x % 3 === 0 ? 'g' : 'e'; if (rim || down < 3) return null; const z = Math.abs(x % 6 - 3); return up === 3 + z - 1 ? 't' : up === 2 + z - 1 ? 'T' : up === 8 && x % 3 === 0 ? 't' : null; } },
+    over: [inked([24, 39, ['errrrrrrrrrrRe', 'eurrrrrrrRRRRe', 'errrrrrrRRRrRe', 'eeeerrRRrrrrRe', '...eeeRrrrrrRe', '......errrrrRe', '......errrrrRe', '.......errrRe.', '.......errrRe.', '........eege..']], (x, y) => (y === 5 ? (x % 2 ? 't' : 'T') : y === 7 ? 't' : null))] },
+  // D: THE ROSE KNIGHT: rose pink, the shoulders are two rows of petals, a dark thorn vine with pale roses along the cape
+  D: { head: inked(hood(BENT_TOP, plain), (x, y) => (y === 7 ? (x % 4 === 1 ? 'e' : 'u') : null)), collar: shoulders((x) => 9 - Math.round(Math.abs((x % 8) / 4 - 1) ** 2 * 2), (x, y, up) => { const low = 5 - Math.round(Math.abs(((x + 4) % 8) / 4 - 1) ** 2 * 2); return y === low ? 'e' : y === low - 1 || up === 1 ? 'u' : null; }),
+    cape: { low: Array.from({ length: 23 }, (_, i) => [34 + i * 2, at(calm, 34 + i * 2) + [0, 1.4, 1.8, 1][i % 4]]), deco: (x, y, up, down, rim) => { if (rim) return null; const mid = (q) => Math.round(24 + Math.sin(q * 0.42) * 1.6), v = y - mid(x);
+      for (const c of [51, 61, 71]) { const d = Math.abs(x - c) + Math.abs(y - mid(c)); if (!d) return 'r'; if (d === 1 || (d === 2 && Math.abs(x - c) === 1)) return 'T'; } return v === 0 || (v === -1 && x % 5 === 0) || (v === 1 && x % 5 === 2) ? 't' : up === 1 ? 'u' : null; } },
+    over: [[24, 39, ['errrrrrrrrrrRe', 'errRrrrrrrRrRe', 'errRrrTTrrRrRe', 'errRrTrrTrRrRe', 'errRrrTTrrRrRe', 'errrRrttrRrrRe', 'eurrRrtrrRrrRe', 'eeurrRtrRrruee', '..eeurrrrruee.', '....eeuruee...', '......eee.....']]] },
+  // E: THE CHAMPION OF THE GAMES: jade green with broad cream bands, like a tournament flag, and a gold edge
+  E: { head: inked(hood(SOFT_TOP, plain), (x, y) => (Math.abs(x - 11.5) < 2 && y < 8 ? 't' : null)), collar: even(7, (x, y, up) => (up === 0 ? 'G' : up === 1 ? 'g' : y > 0 && [2, 3, 4, 9, 10, 22, 23, 28, 29, 30].includes(Math.round(x + (x < 16 ? 1 : -1) * (y - 4) * 0.5)) ? 't' : null)),
+    cape: { low: calm, deco: (x, y, up, down, rim) => (up === 0 ? 'G' : up === 1 ? 'g' : !rim && (x + Math.round(down * 0.5)) % 11 < 4 ? (down < 2 || up > 3 ? 't' : 'T') : null) },
+    over: [inked(tab('egggggggggggge'), (x, y) => (y > 0 && y < 7 && (x < 4 || x > 9) ? (x < 12 ? 't' : 'T') : null))] },
+};
+function even(n, deco) { return shoulders((x) => n + Math.round(2 * Math.sin((x / 32) * Math.PI)), deco); }
+export const options = [['A', 'The Black Guard: black and gold. Gold embroidery winding along the cape, gold trim on the hood and a gold fringe.', { u: '676374', r: '474453', R: '3c3947', e: '32303c', Q: '1e1c26' }], ['B', 'The Tide Knight: bright sea teal. Cloth made of fish scales, with pearls along the edges.', { u: '62d2c8', r: '23949a', R: '1c7a84', e: '16606c', Q: '12303a', t: 'eef6ee', T: '8fe6d8' }],
+  ['C', 'The Sun Nomad: saffron orange. No hood: a wound scarf, turquoise zigzag bands and small gold coins.', { u: 'ffc45c', r: 'e08c34', R: 'c2722c', e: '985428', Q: '3c2420', t: '22909a', T: 'fbe6b8' }], ['D', 'The Rose Knight: rose pink. Shoulders cut like petals, and a thorn vine with pale roses along the cape.', { u: 'f08cb0', r: 'cc4a7e', R: 'ac3a6c', e: '842c56', Q: '34182a', t: '5a2044', T: 'ffd0de' }],
+  ['E', 'The Champion: jade green and cream. Broad stripes like a tournament flag, with a gold edge.', { u: '8ee0a4', r: '3aa270', R: '2f8862', e: '246a4e', Q: '14302a', t: 'efe6cc', T: 'cdbd96' }]]
+  .map(([label, idea, cloth]) => ({ label, idea, parts: { body: hero({ ...COLOURS, ...cloth }, { ...F, ...RICH[label] }) } }));
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   for (const [n, p] of Object.entries({ HEAD, HEAD_B, HEAD_C, HEAD_D, HEAD_E, HEAD_F, RAG, TABARD, TORSO, LEGS, ARM_L, GUARD, ARM_R, COLLAR })) p[2].forEach((r, i) => { if (r.length !== p[2][0].length) throw new Error(`${n} row ${i}: ${r.length} letters`); });
   console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h} ${o.parts.body.art.palette.length} colours`).join(' | '));
   const dir = new URL('../../../docs/proposals/art-redraw/first-hero/', import.meta.url); fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(new URL('looks.json', dir), JSON.stringify({ id: 'first_hero', note: 'first_hero10', name: 'Final boss, the First Hero: new clothes', zoom: 3, options }, null, 1));
+  fs.writeFileSync(new URL('looks.json', dir), JSON.stringify({ id: 'first_hero', note: 'first_hero11', name: 'Final boss, the First Hero: new themes', zoom: 3, options }, null, 1));
 }

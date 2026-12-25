@@ -66,6 +66,13 @@ packages on 2026-12-24. The rest is our design or still to test.
   signed message and remembers each token's mint address (official advice for rewards).
 - **Reading the blockchain** needs a provider ('RPC'). Its key is visible inside the app, so use one that can be limited.
 
+## WHAT WE SELL (user, 2026-12-25)
+- USER'S RULE: tokens are 'like services... you use it inside the game, and there is nothing to gain except the progress inside your game'; besides that
+  'we're just gonna sell skins that they use inside the game that never have anything monetary in value that can be exchanged'.
+- So: no cash-out, no trading, no selling on, of tokens, run items or skins. Skins are always sold as the exact one shown, never random.
+- CLASHES with skins as normal cNFTs (those can be resold). Fits: a plain unlock tied to the wallet, or an NFT locked to its owner. Not decided yet.
+- Not legal advice: paid rerolls are still 'pay for a random result' (Belgium is strict); read the store policy and ask someone qualified before selling them.
+
 ## REROLL TOKENS + SKIN PROGRESSION (user, 2026-12-25)
 - USER'S IDEA: 'one token consume one reroll', 'reroll one time the items reward screen'; Seeker owners get them free, 'daily we can have like 5 times'
   (replaces the 'daily boost for one run'); monetization = 'reselling the reroll tokens to make their run way better'.

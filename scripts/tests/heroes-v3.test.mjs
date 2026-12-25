@@ -319,7 +319,7 @@ const raise = (s, n, k = 1) => { for (let i = 0; i < k; i++) s.spawnMinion(n, { 
   ok('...Grace with nobody hurt blesses the strongest attacker', blessed(g.h.slice().sort((x, y) => y.stats.attack - x.stats.attack)[0]));
   const lv = mk(['cleric']); const s1 = lv.s.clericHealScale(lv.a); lv.a.level = 11;
   ok('...her heals grow with her level', s1 === 1 && Math.abs(lv.s.clericHealScale(lv.a) - (1 + G.healPerLevelPercent * 10 / 100)) < 0.001);
-  const nv = mk(['cleric', 'knight'], ['goblin']); nv.a.stats.critChance = 0; const e = nv.es[0], ally = nv.h[1]; ally.hp = ally.maxHp - 1; e.x = ally.x; e.y = ally.y - 20;
+  const nv = mk(['cleric', 'knight'], ['goblin']); nv.a.stats.crit = 0; const e = nv.es[0], ally = nv.h[1]; ally.hp = ally.maxHp - 1; e.x = ally.x; e.y = ally.y - 20;
   const raw = nv.s.healAmount(nv.a, ally, N.heal) * nv.s.regenAura().factor; const ev = []; nv.s.holyNova(nv.a, { ...skills[hero('cleric').skills.attack] }, 'x', ally, ev);
   const hit = ev.find((x) => x.type === 'attack' && x.target === e);
   ok('...Holy Nova hits for its share of the heal', hit && Math.abs(hit.result.amount / (N.damageMultiplier * nv.a.stats.attack + raw * N.healSharePercent / 100) - 1) < 0.1, hit && `${hit.result.amount} vs heal ${raw}`); }

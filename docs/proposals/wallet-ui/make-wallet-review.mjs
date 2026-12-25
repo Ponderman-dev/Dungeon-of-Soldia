@@ -1,6 +1,6 @@
 // WALLET UI review page (round 1). Pictures come from shoot.cjs (the game's own drawing code, mock.js).
 // Usage: node docs/proposals/wallet-ui/make-wallet-review.mjs <folder with the pictures> <out.html>
-// Goes on the shared REVIEW PAGE as index.html (patch mode): bosses.js puts the boss cards into <main>, under this review.
+// Goes on the shared REVIEW PAGE as index.html (patch mode): bosses.js and last3x.js (other chats' cards) go into <main>, under this review: keep both lines.
 // Answers: db collection `wallet1`: doc per group { pick 'A' / 'B' / 'C' or 'good' / 'change', text }.
 import fs from 'node:fs';
 const [, , dir, out] = process.argv;
@@ -88,6 +88,7 @@ for (const id of IDS) {
 }
 </script>
 <script src="bosses.js"></script>
+<script src="last3x.js"></script>
 </body></html>`;
 fs.writeFileSync(out, html);
 console.log('wrote', out, Math.round(html.length / 1024), 'KB');

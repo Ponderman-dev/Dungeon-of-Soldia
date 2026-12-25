@@ -44,6 +44,7 @@ const BARE = [16, -8, ['.......d.......', '.....ddadd.....', '....daabccd....', 
 const FINGERS = [ARMR[0], ARMR[1] + 20, ARMR[2].slice(20)];
 // ---- INSTEAD OF RUNES (user: 'hm nah is there anything we can do other than runes?'). DECO = null: runes; else how cape, chest and blade are lit
 let DECO = null;
+const tune = { fire: 0.32 }; // where the burning part of the capes begins (first-hero-break.mjs lets it climb)
 const deco = (name, draw) => (k) => { DECO = name; try { return draw(k); } finally { DECO = null; } };
 const noise = (n) => { const v = Math.sin(n * 91.7 + 17.3) * 43758.5453; return v - Math.floor(v); };
 // pixels [x, y] of a jagged line through points; glow = light on it, one soft step round it
@@ -55,7 +56,7 @@ const PAIR = ['44...44', '.44.44.'], pairOfEyes = (m, x, y, k, i) => { if ((k + 
 const burn = (m, where, k) => { const all = new Set(m.keys()), ring = (set) => [...set].filter((q) => { const [x, y] = xy(q); return NEXT.some(([a, b]) => !set.has(`${x + a},${y + b}`)); }), one = new Set(ring(all)), rest = new Set([...all].filter((q) => !one.has(q))), two = ring(rest); for (const q of one) { const [x, y] = xy(q), h = where(x, y); if (h <= 0) continue; const f = noise(x * 7 + y * 13 + (k >> 1) * 31); m.set(q, f < h * 0.45 ? INK[4] : INK[5]); } for (const q of two) { const [x, y] = xy(q); if (where(x, y) > 0.25) m.set(q, INK[6]); } };
 function capeDeco(m, { whole, k, x0, L, half, mid, cut, runes }) { const at = (t, v) => [Math.round(x0 + L * t), Math.round(mid(t) + v * half)];
   if (DECO === 'cracks') { const line = [[0.08, 0], [0.24, -0.3], [0.32, 0.25], [0.5, -0.15], [0.58, 0.3], [0.78, -0.1], [0.92, 0]].map((q) => at(...q)); glowLine(m, [...jag(line), ...(half > 4 ? jag([line[3], at(0.6, -0.8)]) : []), ...jag([line[2], at(0.42, 0.8)])], '6', [[0, 1]]); }
-  if (DECO === 'burn') burn(m, (x) => ((x - x0) / L - 0.32) / 0.5, k);
+  if (DECO === 'burn') burn(m, (x) => ((x - x0) / L - tune.fire) / 0.5, k);
   if (DECO === 'ember') burn(m, (x) => ((x - x0) / L - 0.74) / 0.55, k);
   if (DECO === 'eyes') { const all = new Set(m.keys()); for (const q of all) { const [x, y] = xy(q); if ((x - x0) / L > 0.06 && [1, 2].every((d) => all.has(`${x},${y + d}`) && all.has(`${x},${y - d}`) && all.has(`${x + d},${y}`))) m.set(q, INK.x); } (half > 4 ? [0.24, 0.45, 0.66] : [0.42]).forEach((t, i) => pairOfEyes(m, ...at(t, -0.05), k, i + half)); }
   if (DECO === 'gold') { const all = new Set(m.keys()), inner = (n) => [...all].filter((q) => { const [x, y] = xy(q); return (x - x0) / L < 0.97 && [n, -n].some((d) => all.has(q) && !all.has(`${x},${y + d}`)) && ![1, -1].some((d) => !all.has(`${x},${y + d}`)); }); for (const q of inner(2)) { const [x, y] = xy(q); m.set(q, all.has(`${x},${y - 2}`) ? INK.G : (x + 2) % 7 < 2 ? INK.w : INK.g); } if (whole) for (const q of all) { const [x, y] = xy(q); if (all.has(`${x + 1},${y}`) && !all.has(`${x + 2},${y}`) && (x - x0) / L > 0.7 && all.has(`${x},${y - 1}`) && all.has(`${x},${y + 1}`)) m.set(q, y % 5 < 2 ? INK.w : INK.g); } } }
@@ -94,7 +95,8 @@ const HELM_HALF = [[22, -9], [24, -5], [22, -3], [23, 0], [23, 4], [25, 6], [22,
 const chestWith = (hole, rows, x, y, k, soft) => { const c = flat(CHEST); return torn(c, [hole], light(inner(c), rows, x, y, k, soft)); };
 const UPPER = { from: [29, 7], to: [78, -5], half: 5, runes: [[0.2, 0], [0.4, 1], [0.6, 2]] }, LOWER = { from: [33, 9], to: [68, 22], half: 3.6, ends: [-0.4, 0.5], runes: [[0.36, 3]], ph0: 1.4 };
 
-const heldHelmet = () => torn(flat(...[BARE].map((l) => move([l[0], l[1], l[2].map((r) => r.replace(/y/g, 'k'))], 13, 34))), [[[27, 24], [27, 32], [32, 31], [34, 33], [36, 30], [38, 34], [40, 31], [45, 32], [45, 24]], [[36, 32], [38, 32], [37.5, 36], [36.5, 38]]]), emptyHood = () => ragged(faceless(flat(HELM)), [[[11, -5], [16, -5], [14, -2], [16, 0], [10, 1]], [[29, -10], [28, -7], [31, -5], [36, -5], [36, -10]], [[34, 5], [31, 6], [32, 8], [30, 11], [36, 11]]]);
+const heldHelmet = () => torn(flat(...[BARE].map((l) => move([l[0], l[1], l[2].map((r) => r.replace(/y/g, 'k'))], 13, 34))), [[[27, 24], [27, 32], [32, 31], [34, 33], [36, 30], [38, 34], [40, 31], [45, 32], [45, 24]], [[36, 32], [38, 32], [37.5, 36], [36.5, 38]]]);
+const HOOD_HOLES = [[[11, -5], [16, -5], [14, -2], [16, 0], [10, 1]], [[29, -10], [28, -7], [31, -5], [36, -5], [36, -10]], [[34, 5], [31, 6], [32, 8], [30, 11], [36, 11]]], emptyHood = () => ragged(faceless(flat(HELM)), HOOD_HOLES), fullHood = () => ragged(flat(HELM), HOOD_HOLES);
 const smokeArm = (k) => torn(flat(ARMR), [[[30, 18], [34, 21], [36, 18], [39, 21], [44, 18], [44, 40], [30, 40]]], light(inner(flat([ARMR[0], ARMR[1], ARMR[2].slice(0, 20)])), ['.4..', '.44.', '..4.', '..4.', '.44.', '.4..'], 34, 21, k));
 
 // ---- 4A: half of him is smoke
@@ -128,8 +130,8 @@ const BLADES = {
   great: { len: 42, half: (u) => (u < 6 ? 1.5 + u * 0.5 : u > 32 ? Math.max(0, (42 - u) * 0.5) : 4.5 + (u - 6) * 0.03), signs: [[22.2, 2], [31, 0]] },
   flame: { len: 41, half: (u, side, k) => { const t = (((u * 0.17 + side * 0.23) % 1) + 1) % 1, big = u < 6 ? 0.3 + u * 0.11 : 1, end = u > 32 ? Math.max(0, (41 - u) / 9) : 1; return (3.8 + (1 - t) * 2.4 + Math.sin((k / PICS) * Math.PI * 2 + u * 0.7 + side) * 0.5) * big * end; }, signs: [[22.2, 2], [30.6, 0]] },
 };
-function darkBlade(k, kind) { const { len, half, signs } = BLADES[kind], m = new Map();
-  for (let y = 30; y < 72; y++) for (let x = -24; x < 24; x++) { const dx = x - HILT[0], dy = y - HILT[1], u = dx * ALONG[0] + dy * ALONG[1], v = dx * ALONG[1] - dy * ALONG[0]; if (u < 1 || u > len) continue; const h = half(u, Math.sign(v) || 1, k); if (h > 0.35 && Math.abs(v) <= h) m.set(`${x},${y}`, INK.x); }
+function darkBlade(k, kind, grow = 1) { const reach = 12 + (BLADES[kind].len - 12) * grow; const { len, half, signs } = BLADES[kind], m = new Map();
+  for (let y = 30; y < 72; y++) for (let x = -24; x < 24; x++) { const dx = x - HILT[0], dy = y - HILT[1], u = dx * ALONG[0] + dy * ALONG[1], v = dx * ALONG[1] - dy * ALONG[0]; if (u < 1 || u > len) continue; const h = u > reach ? 0 : half(u, Math.sign(v) || 1, k) * (grow < 1 ? Math.min(1, (reach - u) / 6) : 1); if (h > 0.35 && Math.abs(v) <= h) m.set(`${x},${y}`, INK.x); }
   const all = new Set(m.keys()); for (const q of all) { const [x, y] = xy(q); if (NEXT.some(([a, b]) => !all.has(`${x + a},${y + b}`))) m.set(q, all.has(`${x - 1},${y}`) ? INK.s : INK.i); }
   const spot = (u, v) => [Math.round(HILT[0] + ALONG[0] * u + ALONG[1] * v), Math.round(HILT[1] + ALONG[1] * u - ALONG[0] * v)], along = (x, y) => (x - HILT[0]) * ALONG[0] + (y - HILT[1]) * ALONG[1];
   if (DECO === 'cracks') { const line = [[13, 0], [18, 1.6], [21, -1.2], [25, 1.4], [28, -1.6], [32, 1], [35, -0.8], [39, 0]].map((q) => spot(...q)); glowLine(m, [...jag(line), ...jag([line[2], spot(24.5, -3.6)]), ...jag([line[3], spot(28, 3.8)]), ...jag([spot(3, 3.4), spot(7, 2.6), spot(11, 4)])], '5'); }
@@ -188,4 +190,6 @@ const CARDS = {
 };
 const box = (m) => { const p = part([m]); delete p.frames; return p; };
 export const look = (card, id, k) => Object.fromEntries(CARDS[card][2][id][2](k).map((m, i) => ['p' + i, box(m)]));
-for (const [c, [name, note, looks]] of Object.entries(CARDS)) fs.writeFileSync(`docs/proposals/art-redraw/first-hero/phase3-${c.length > 1 ? c : '4' + c}.json`, JSON.stringify({ id: 'first_hero_phase3', note, name, zoom: 3, per: 1, bare: true, verdict: true, options: Object.entries(looks).map(([id, [label, idea]]) => ({ label, idea, parts: look(c, id, 0), film: { ms: 110, pics: Array.from({ length: PICS }, (_, k) => look(c, id, k)) } })) }));
+// for the moment his armour breaks (first-hero-break.mjs)
+export const PIECES = { INK, PICS, NEXT, EYES, FIRE, UPPER, LOWER, CLAW, THIN, SMOKE_FINGERS, CHEST_HALF, SKIRT, BELT, ARM, FUR, COLLAR, LEGL, LEGR, sword, tune, deco, xy, flat, torn, inner, smoke, light, move, cape, chestWith, darkBlade, heldHelmet, emptyHood, fullHood, mixed };
+if (process.argv[1]?.endsWith('first-hero-phase3-refine.mjs')) for (const [c, [name, note, looks]] of Object.entries(CARDS)) fs.writeFileSync(`docs/proposals/art-redraw/first-hero/phase3-${c.length > 1 ? c : '4' + c}.json`, JSON.stringify({ id: 'first_hero_phase3', note, name, zoom: 3, per: 1, bare: true, verdict: true, options: Object.entries(looks).map(([id, [label, idea]]) => ({ label, idea, parts: look(c, id, 0), film: { ms: 110, pics: Array.from({ length: PICS }, (_, k) => look(c, id, k)) } })) }));

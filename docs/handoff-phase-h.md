@@ -25,7 +25,7 @@
   A character not in the game yet: `EXTRA=<file.json>`. Notes: db collection `anims1`.
 - SESSION 80 DID: FLOOR 180 = THE ABYSS KRAKEN, art + animation, on the review page, NOT in the game (bosses.md 'FLOOR 180'): calm look
   (picked) + moves; enraged look INK FURY with smaller white hair (picked) + all moves; the change from her death (made longer);
-  a tentacle-only sprite. NO verdict saved yet on the moves: read `anims1` ids `boss_kraken`, `boss_kraken_change`, `boss_kraken_rage`, `boss_kraken_tentacle` first.
+  a tentacle-only sprite. ALL APPROVED (user: 'Kraken moves good. Gameplay for later'): don't ask about her again, don't plan her fight until they ask.
 - PIXEL SIZE (user asked): all heroes, all 9 bosses and the Kraken are 3x. Not 3x: Ice Knight (3.45x) and the minions Rat, Wisp, Imp,
   Mimic, Phoenix, Dark Spirit (2x). Offered to redraw them, no answer yet.
 - LATER: her gameplay and putting both bosses in the game; Vharox's flying swoop is parked (bosses.md). The game page was not

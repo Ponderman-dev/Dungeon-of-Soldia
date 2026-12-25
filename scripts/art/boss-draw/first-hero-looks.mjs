@@ -182,12 +182,78 @@ const OUTFITS = {
     over: [[24, 39, ['errrrrrrrrrrRe', 'eurrrrrrrRRRRe', 'eeeerrrrRRRrRe', '...eeeRRRrrrRe', '......eerrgrRe', '.......ergwgRe', '.......errgrRe', '.......errrrRe', '........errrRe', '........errRe.', '.........eRe..', '..........e...']]] },
 };
 const WEAVE = { C: { u: '9a78d8', r: '5f3da0', R: '4d3088', e: '3a2468', Q: '241a3a' }, D: { ...CLOTH.E, h: 'e2d4b4', H: 'b09a74' }, E: { u: '6f86d0', r: '34478e', R: '2b3b7a', e: '222f64', Q: '1a2044' } };
-export const options = [['A', 'The King\'s Champion: crimson and gold. Beak hood, a full cape and long skirt with gold hems and gold diamonds.', CLOTH.A], ['B', 'The Ghost: ash white grave cloth. A sharp bent hood and long torn strips hanging everywhere.', CLOTH.F],
+export const OUTFIT_OPTIONS = () => [['A', 'The King\'s Champion: crimson and gold. Beak hood, a full cape and long skirt with gold hems and gold diamonds.', CLOTH.A], ['B', 'The Ghost: ash white grave cloth. A sharp bent hood and long torn strips hanging everywhere.', CLOTH.F],
   ['C', 'The Raven: violet feathers on the shoulders, cape and waist, and long feathers swept back from the hood.', WEAVE.C], ['D', 'The Hunter: forest green with thick cream fur round the face, on the shoulders and along the cape.', WEAVE.D], ['E', 'The Stargazer: midnight blue with gold stars. The hood is down, so the whole helmet and crest show. The cape has two tails.', WEAVE.E]]
   .map(([label, idea, cloth]) => ({ label, idea, parts: { body: hero({ ...COLOURS, ...cloth }, { ...F, ...OUTFITS[label] }) } }));
+// ---- FINAL BOSS ROUND (user: 'u understand what i want, but all these design doesnt scream final boss'): his BODY stays 2x a hero;
+// the outline round him grows: a greatsword as long as he is tall, a cloak down to the ground, horned shoulders, burning eyes,
+// and one huge thing per look (crown, ring of blades, wings, antlers, black sun). Everything is mirrored round x = 30.5.
+const MID = 30.5, DX = 22, UP = 20;
+Object.assign(EDGE, { A: 'D', B: 'D', X: 'Z', Y: 'Z', y: 'y', k: 'k', Q: 'Q' });
+// a free form: f(x, y) = a letter or null; its rim becomes the darker shade of the same colour
+const form = (f, x0 = -21, y0 = -20, x1 = 81, y1 = 63) => { const m = new Map(); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const c = f(x, y); if (c) m.set(`${x},${y}`, c); }
+  return new Map([...m].map(([k, c]) => { const [x, y] = k.split(',').map(Number); return [k, [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => !m.has(`${x + i},${y + j}`)) ? EDGE[c] || c : c]; })); };
+const twin = (m) => new Map([...m].map(([k, c]) => { const [x, y] = k.split(','); return [`${MID * 2 - x},${y}`, c]; }));
+// a sword laid along a line: hilt point, direction (degrees, 90 = down), blade length, half width; tone(u, v, w) = a letter
+const sword = ([hx, hy], deg, len, half, tone, wide = () => 1) => { const a = deg * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a);
+  return form((x, y) => { const u = (x - hx) * dx + (y - hy) * dy, v = -(x - hx) * dy + (y - hy) * dx; if (u < 0 || u > len) return null; const w = half * wide(u, v) * Math.min(1, (len - u) / (half * 2.4)); return Math.abs(v) <= w ? tone(u, v, w) : null; }); };
+const guard = ([hx, hy], deg, span, thick = 1.7, [mid, lit, base] = 'ywg') => { const a = deg * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a); // a crossguard whose ends hook towards the blade
+  return form((x, y) => { const u = (x - hx) * dx + (y - hy) * dy, v = -(x - hx) * dy + (y - hy) * dx, c = (v / span) ** 2 * 4; return Math.abs(v) <= span && Math.abs(u - c) <= thick * (1.15 - Math.abs(v) / span * 0.7) ? (Math.abs(v) < 1.6 ? mid : u < c ? lit : base) : null; }); };
+// the cloak: hangs from his shoulders to the ground on both sides and blows out to the right; folds run out from the neck
+const cloak = ({ left = [[5, 50], [7, 40], [10, 30], [14, 22], [30, 17]], top = [[30, 17], [40, 15], [50, 17], [58, 22], [66, 23], [72, 20], [76, 20], [80, 23]], low, deco = () => null }) => form((x, y) => {
+  if (x < left[0][0] || x > 80 || y < at(x < 30 ? left : top, x) || y > at(low, x)) return null;
+  const up = at(low, x) - y, down = y - at(x < 30 ? left : top, x), d = deco(x, y, up, down); if (d) return d;
+  if (x > 13 && x < 48 && y > 30 && y > 30 + Math.abs(x - MID) * 0.25) return (x * 3 + (y >> 2)) % 11 < 2 ? 'e' : 'Q'; // the dark inside, behind his legs
+  const f = (Math.atan2(y - 10, x - 28) * 7.5 + Math.sin(x * 0.16) * 0.35 + 20) % 1; return f < 0.16 ? 'u' : f < 0.62 ? 'r' : f < 0.9 ? 'R' : 'e'; });
+// a shoulder plate with two horns (typed; the other one is its mirror)
+const HORNED = [35, 14, ['................d.', '...............dd.', '..............dad.', '..............dabd', '........d....dabcd', '.......dd...dabbcd', '......dad..dabbbcd', '.....dabd.dabbbccd', '..dddabbdddabbbcd.', '.dbaabbbbbabbbccd.', 'dbaabbbbbbbbbbccd.', 'dbabbbbbbbbbbcccd.', 'GggwwwggggggggGGG.', '.dbabbbbbbbbbccd..', '..dbabbbbbbbccd...', '...ddbbbbbbccd....', '.....ddddddd......']];
+// fire streaming from both eyes (typed for the left eye, mirrored)
+const BURN = [[17, 7, ['o.........', '.o........', '.oo.......', '..oy......', '..ooy.....', '...oyy....', '...ooyyo..', '....oyyyyo', '......yYYy', '.......yy.']]];
+const CROWN = [20, -8, ['..........g..........', '..........w..........', '.........gwG.........', '....g....gwG....g....', '....w....gwG....w....', 'g..gwG..ggwgG..gwG..g', 'w..gwG..gwwgG..gwG..w', 'gG.gwgG.gwwgG.ggwG.gG', 'gwGgwggGgwwgGGggwgGwG', 'ggggwwggwwwggggwwgggG', '.gwwggggwyywggggwwgG.', '.GgggyygGyyGgyygggGG.', '..GGGGGGGGGGGGGGGGG..']];
+// one feather: from root to tip, a light rib, rounded, narrowing at both ends
+const feather = ([ax, ay], [bx, by], half, [lit, base, dark]) => { const L = Math.hypot(bx - ax, by - ay), dx = (bx - ax) / L, dy = (by - ay) / L;
+  return form((x, y) => { const u = (x - ax) * dx + (y - ay) * dy, bend = Math.sin(Math.max(0, Math.min(1, u / L)) * Math.PI) * L * 0.07, v = -(x - ax) * dy + (y - ay) * dx + bend; if (u < 0 || u > L) return null; const w = half * Math.min(1, (L - u) / (half * 2.6), 0.55 + u / L); return Math.abs(v) > w ? null : Math.abs(v) < 0.5 && u < L * 0.8 ? lit : v < 0 ? base : dark; }); };
+const stick = (pts, r0, r1) => { const n = 60, c = []; for (let i = 0; i <= n; i++) { const t = i / n * (pts.length - 1), k = Math.min(pts.length - 2, Math.floor(t)), q = t - k; const P = (o) => pts[Math.max(0, Math.min(pts.length - 1, k + o))]; c.push([0, 1].map((d) => 0.5 * (2 * P(0)[d] + (P(1)[d] - P(-1)[d]) * q + (2 * P(-1)[d] - 5 * P(0)[d] + 4 * P(1)[d] - P(2)[d]) * q * q + (3 * P(0)[d] - P(-1)[d] - 3 * P(1)[d] + P(2)[d]) * q ** 3)).concat(r0 + (r1 - r0) * i / n)); }
+  return form((x, y) => { let b = null, m = 1; for (const [cx, cy, r] of c) { const q = Math.hypot(x - cx, y - cy) / r; if (q <= m) { m = q; b = (x - cx) + (y - cy) > r * 0.3 ? 'H' : 'h'; } } return b; }); };
+const crack = (u, v) => Math.abs(v - Math.sin(u * 0.9) * 0.9) < 0.75 && u > 1;               // the glowing crack down a blade
+const black = (u, v, w) => (crack(u, v) ? (Math.floor(u) % 7 < 2 ? 'Y' : 'y') : v > w * 0.45 ? 'a' : v < -w * 0.35 ? 'c' : 'b');
+const HILT = [16.5, 45];
+const FINAL = {
+  // A: THE BURNT KING: a tall gold crown on the hood, horned shoulders, a crimson cloak to the ground with a gold hem
+  A: { back: () => [cloak({ low: [[5, 53], [10, 54], [16, 51], [22, 52], [40, 52], [45, 51], [51, 54], [57, 49], [62, 48], [67, 41], [71, 39], [75, 31], [80, 24]], deco: (x, y, up) => (up < 1 ? 'G' : up < 2.6 ? 'g' : up < 3.6 ? 'e' : null) })],
+    look: { head: HOODS.D, collar: OUTFITS.A.collar, over: OUTFITS.A.over, horned: true }, front: () => [CROWN], arms: () => [sword(HILT, 151, 38, 4.6, black), guard(HILT, 151, 10)] },
+  // B: THE GRAVE OF KINGS: six pale swords of dead heroes hang in the air behind him, white strips down to the ground
+  B: { back: () => [...[8, 34, 60].flatMap((g) => { const s = g * Math.PI / 180, p = [MID + Math.cos(s) * 21, 19 - Math.sin(s) * 17], parts = [sword(p, -g, 27 - g * 0.09, 2.3, (u, v) => (Math.abs(v) < 0.6 ? 'Y' : v < 0 ? 'X' : 'Y')), guard(p, -g, 4.6, 1.4, 'XXX'), sword(p, 180 - g, 6, 0.9, () => 'X')]; return parts.flatMap((q) => [q, twin(q)]); }),
+      cloak({ low: [[5, 52], [8, 44], [12, 56], [16, 46], [21, 57], [25, 47], [32, 56], [38, 47], [43, 57], [47, 45], [53, 55], [57, 41], [63, 50], [66, 35], [72, 43], [74, 28], [77, 31], [80, 24]] })],
+    look: { head: OUTFITS.B.head, collar: OUTFITS.B.collar, over: OUTFITS.B.over }, arms: () => [sword(HILT, 151, 38, 3.4, (u, v, w) => (crack(u, v * 1.3) ? 'Y' : v > w * 0.3 ? 'X' : 'b')), guard(HILT, 151, 8)] },
+  // C: THE RAVEN KING: two huge wings, a curved black blade in EACH hand
+  C: { back: () => { const long = [[[56, 8], [80, -14]], [[57, 9], [81, -4]], [[56, 11], [81, 7]], [[54, 13], [79, 18]], [[51, 15], [75, 28]], [[48, 17], [69, 37]], [[45, 19], [62, 44]], [[42, 21], [55, 49]], [[39, 22], [48, 52]]], mid = [[[50, 5], [70, -8]], [[52, 6], [71, 1]], [[51, 8], [70, 10]], [[49, 10], [67, 18]], [[46, 12], [62, 26]], [[43, 14], [56, 33]], [[40, 17], [49, 38]]], short = [[[46, 5], [60, -4]], [[46, 7], [61, 4]], [[44, 9], [58, 11]], [[42, 12], [54, 18]], [[39, 15], [49, 25]]];
+      const all = [...long.reverse().map(([a, b]) => feather(a, b, 3.4, ['R', 'e', 'Q'])), ...mid.reverse().map(([a, b]) => feather(a, b, 3, ['r', 'R', 'e'])), ...short.reverse().map(([a, b]) => feather(a, b, 2.7, ['u', 'r', 'R']))]; return all.flatMap((q) => [twin(q), q]); },
+    look: { head: OUTFITS.C.head, collar: OUTFITS.C.collar, over: OUTFITS.C.over }, arms: () => { const b = [sword(HILT, 118, 20, 3, (u, v, w) => (v > w * 0.3 ? 'y' : v > -w * 0.2 ? 'a' : 'b'), (u) => 1 + Math.sin(u / 20 * Math.PI) * 0.35), guard(HILT, 118, 6)]; return [...b, ...b.map(twin)]; } },
+  // D: THE HORNED HUNTER: antlers wider than he is, fur to the ground, a jagged cleaver
+  D: { back: () => [cloak({ low: [[5, 53], [10, 54], [16, 52], [22, 52], [40, 52], [46, 52], [52, 53], [58, 49], [64, 46], [69, 40], [73, 36], [77, 30], [80, 25]], deco: (x, y, up) => (up < 5 + (x * 7 % 3) ? (up < 1 + (x % 3) || (x * 3 + y * 5) % 9 === 0 ? 'H' : 'h') : null) }),
+      ...[[[[37, 9], [45, 5], [54, 2], [61, -6], [60, -18]], 2.5, 0.8], [[[46, 5], [47, -3], [44, -11]], 1.7, 0.7], [[[54, 2], [63, 2], [71, -5]], 1.7, 0.7], [[[60, -5], [67, -10], [69, -17]], 1.5, 0.7], [[[55, 1], [54, -6], [52, -13]], 1.5, 0.7]].flatMap(([p, a, b]) => { const q = stick(p, a, b); return [q, twin(q)]; })],
+    look: { head: OUTFITS.D.head, collar: OUTFITS.D.collar, over: OUTFITS.D.over }, arms: () => [sword(HILT, 151, 37, 5, black, (u, v) => (v < 0 ? 0.62 + ((u % 6) / 6) * 0.55 : 1)), guard(HILT, 151, 7, 2)] },
+  // E: THE BLACK SUN: a burning black sun behind the tall crest, horned shoulders, the night sky as a cloak
+  E: { back: () => [form((x, y) => { const dx = x - MID, dy = y - 10, r = Math.hypot(dx, dy), a = Math.atan2(dy, Math.abs(dx)), turn = ((Math.atan2(dy, dx) + (r - 18) * 0.035) / Math.PI / 2 + 1) * 15, q = Math.abs(turn % 1 - 0.5) * 2, ray = 19 + [10, 5, 7][Math.floor(turn) % 3] * (1 - q) ** 1.2; return r < 16.4 ? 'Q' : r < 17.8 ? 'Y' : r < 19 || r < ray - 2.6 ? 'y' : r < ray ? 'o' : null; }),
+      cloak({ low: [[5, 53], [10, 54], [16, 52], [22, 52], [40, 52], [46, 52], [53, 55], [60, 49], [64, 41], [66, 38], [70, 42], [75, 40], [78, 33], [80, 25]], deco: (x, y, up) => { for (const [i, k] of [[9, 46], [46, 21], [53, 29], [51, 40], [57, 47], [61, 34], [68, 29], [73, 38], [75, 29]]) { const n = Math.abs(x - i) + Math.abs(y - k); if (!n) return 'w'; if (n === 1) return 'g'; } return up < 2 ? 'g' : null; } })],
+    look: { head: OUTFITS.E.head, collar: OUTFITS.E.collar, over: OUTFITS.E.over, behind: OUTFITS.E.behind, horned: true, burn: [[17, 11]] }, arms: () => [sword(HILT, 151, 38, 4.2, (u, v, w) => (crack(u, v) ? 'w' : v > w * 0.45 ? 'a' : (Math.floor(u) * 5 + Math.round(v)) % 13 === 0 ? 'g' : 'b')), guard(HILT, 151, 10)] },
+};
+export function finalBoss(colours, { back, look, front = () => [], arms }) {
+  const cv = canvas(UP), K = C(colours);
+  const lay = (p) => { if (p instanceof Map) { cv.lay(new Map([...p].filter(([, c]) => K[c]).map(([k, c]) => { const [x, y] = k.split(','); return [`${+x + DX},${y}`, K[c]]; })), null); return; } const [x, y, rows, whole] = p; cv.lay(typed(rows.length > 1 && !whole ? outlined(rows) : rows, K, x + DX, y), null); };
+  back().forEach(lay); lay(LEGS); lay(TORSO); (look.over || []).forEach(lay); lay(ARM_R); arms().forEach(lay); lay(cutTop(ARM_L, 8)); lay(mirror(ARM_R, 0, 7));
+  lay(look.collar); (look.behind || []).forEach(lay); if (look.horned) { lay(HORNED); lay(mirror(HORNED)); } lay(look.head); front().forEach(lay);
+  for (const [x, y, rows] of BURN) { const [bx, by] = look.burn ? look.burn[0] : [x, y]; const b = [bx, by, rows, 'whole']; lay(b); lay(mirror(b)); }
+  return finish(cv);
+}
+const HOT = { y: 'f07850', Y: 'ffd890', o: 'c84a3c', X: 'b4c4de', Z: '7486b0' };
+export const options = [['A', 'The Burnt King: a tall gold crown, horned shoulders, a crimson cloak down to the ground and a greatsword with a burning crack.', CLOTH.A], ['B', 'The Grave of Kings: the swords of six dead heroes float behind him. White torn cloth down to the ground.', { ...CLOTH.F, Y: 'e8f2ff' }],
+  ['C', 'The Raven King: two huge violet wings and a burning blade in each hand.', WEAVE.C], ['D', 'The Horned Hunter: giant antlers, a green cloak with thick fur and a jagged sword.', WEAVE.D], ['E', 'The Black Sun: a burning black sun behind his crest, horned shoulders and a cloak like the night sky.', WEAVE.E]]
+  .map(([label, idea, cloth]) => ({ label, idea, parts: { body: finalBoss({ ...COLOURS, ...HOT, ...cloth }, FINAL[label]) } }));
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   for (const [n, p] of Object.entries({ HEAD, HEAD_B, HEAD_C, HEAD_D, HEAD_E, HEAD_F, RAG, TABARD, TORSO, LEGS, ARM_L, GUARD, ARM_R, COLLAR })) p[2].forEach((r, i) => { if (r.length !== p[2][0].length) throw new Error(`${n} row ${i}: ${r.length} letters`); });
   console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h} ${o.parts.body.art.palette.length} colours`).join(' | '));
   const dir = new URL('../../../docs/proposals/art-redraw/first-hero/', import.meta.url); fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(new URL('looks.json', dir), JSON.stringify({ id: 'first_hero', note: 'first_hero8', name: 'Final boss, the First Hero: five outfits', zoom: 3, options }, null, 1));
+  fs.writeFileSync(new URL('looks.json', dir), JSON.stringify({ id: 'first_hero', note: 'first_hero9', name: 'Final boss, the First Hero: five final bosses', zoom: 3, options }, null, 1));
 }

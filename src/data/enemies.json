@@ -67386,6 +67386,7 @@
     "armyScale": {
       "healthPercent": 200,
       "attackPercent": 25,
+      "squeeze": 0.75,
       "enrage": {
         "afterMs": 100000,
         "everyMs": 10000,
@@ -207706,7 +207707,11 @@
           }
         ]
       }
-    ]
+    ],
+    "boneThrow": {
+      "reach": 1.4,
+      "hitMs": 420
+    }
   },
   "skeleton_dragon": {
     "name": "Skeleton Dragon",

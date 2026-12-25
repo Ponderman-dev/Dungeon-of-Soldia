@@ -54,6 +54,22 @@ export const motionMethods = {
     a.ch.shoot(); // weapon kick + lean back (works wherever it stands)
   },
 
+  // Bone Abomination's basic attack (enemies.json `boneThrow`): its arm smash is the throw; the bone leaves the hand half-way
+  // (as the arm comes down) and arrives as the hit lands. Stopped before that (stun): no bone. A hero right next to it gets the smash or the bite instead.
+  throwBone(a, t, hitInMs) {
+    this.landArrow(a);
+    const go = hitInMs / 2, hand = this.center(a), side = t.ch.x < a.ch.x ? -1 : 1;
+    const bone = this.add.container(hand.x + side * 12 * CHAR_SCALE, hand.y).setVisible(false);
+    bone.kind = 'bone';
+    a.arrow = bone;
+    a.ch.swing(go, true); // the arm smash, never the bite
+    this.time.delayedCall(go, () => {
+      if (a.arrow !== bone || !bone.active || !t.ch.active) return;
+      bone.setVisible(true);
+      this.flyArrow(a, bone, t, hitInMs - go);
+    });
+  },
+
   // Flies an arrow from where it is now to a target (which may move), arriving after `ms`.
   // Called again with a new target if the old one dies while the arrow is in the air.
   flyArrow(a, arrow, t, ms) {

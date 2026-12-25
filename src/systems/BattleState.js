@@ -573,6 +573,7 @@ export default class BattleState {
     const timing = (this.rules.attackTiming && this.rules.attackTiming[unit.side]) || {};
     const lob = unit.def.passive && unit.def.passive.lobbed; // the Alchemist's flask flies slower (`lobbed.flightMs`)
     if (lob && lob.flightMs && unit.damageType !== 'melee') return lob.flightMs;
+    if (unit.def.boneThrow) return unit.def.boneThrow.hitMs; // Bone Abomination: the arm swings back, then the bone flies
     return (unit.damageType === 'melee' ? timing.swingMs : timing.rangedHitMs) || 0;
   }
 

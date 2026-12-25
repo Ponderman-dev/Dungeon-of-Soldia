@@ -92,6 +92,13 @@ export const MELEE_LOOKS = {
 export const MELEE_LOOK_MS = 420;
 
 // ---- shot looks per damage type ----
+const BONE_C = { a: 0xf4ead0, b: 0xd9c49a, e: 0x7a4e2e };
+const BONE = [ // four turns of the tumble, 45 degrees each
+  ['.ee.....ee.', 'eaae...eaae', 'eaaaeeeaaae', '.eaaaaaaabe', '.ebbbbbbbbe', 'eabbeeebbbe', 'ebbe...ebbe', '.ee.....ee.'],
+  ['.ee......', 'eaaee....', 'eaaaae...', '.eaaabe..', '.eeaaabe.', '...eaabee', '....ebbbbe', '....eebbbe', '.....ebbe.', '......ee..'],
+  ['.ee.ee.', 'eaaeabe', 'eaaaabe', '.eaabe.', '..eabe.', '..eabe.', '..eabe.', '.eaabe.', 'eaaabbe', 'eabebbe', '.ee.ee.'],
+  ['......ee.', '....eeaae', '...eaaaae', '..eaaabe.', '.eaaabee.', 'eeabbe...', 'eabbbe...', 'eabbee...', '.ebbe....', '..ee.....'],
+];
 const dirOf = (a, b) => { if (!a) return [-1, 0]; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1; return [dx / d, dy / d]; };
 const LOOKS = {
   realArrow: { ms: 300,
@@ -125,6 +132,13 @@ const LOOKS = {
       sparks(g, x, y, 10, [K.ghost, K.ghost2, K.ghost3], ph(q, 0, 0.8), 10, 5, 0.8);
       for (let i = 0; i < 4; i++) { const p = ph(q, 0.25 + i * 0.06, 1); if (p > 0 && p < 1) g.disc(x + (i - 1.5) * 3, y - 2 - p * 8, 1 + p, K.ghost4, (1 - p) * 0.7); }
       return { draws: g.out, tint: [K.ghost, 0.45 * (1 - q)], dx: 0 }; } },
+  // A thrown bone, tumbling (Bone Abomination, enemies.json `boneThrow`): Morthul's bone colours, brown edge, two dust specks behind.
+  bone: { ms: 300,
+    shot(s, h, t) { const g = pen(), [ux, uy] = dirOf(s, h), rows = BONE[Math.floor(t / 45) % BONE.length], w = rows[0].length, n = rows.length;
+      for (let i = 1; i < 3; i++) g.px(h.x - ux * (5 + i * 3) + (rnd(i + Math.floor(t / 60)) - 0.5) * 3, h.y - uy * (5 + i * 3), BONE_C.b, 0.6 - i * 0.2);
+      rows.forEach((row, y) => [...row].forEach((c, x) => { if (BONE_C[c]) g.px(Math.round(h.x - w / 2 + x), Math.round(h.y - n / 2 + y), BONE_C[c]); })); return g.out; },
+    hit(q, u) { const g = pen(), { x, y } = front(u); sparks(g, x, y, 7, [BONE_C.a, BONE_C.b, BONE_C.e], ph(q, 0, 0.9), 8, 4, 1);
+      return { draws: g.out, tint: q < 0.2 ? [C.white, 0.35] : null, dx: 0 }; } },
   spear: { ms: 400,
     shot(s, h, t) { const g = pen(), [ux, uy] = dirOf(s, h); g.line(h.x - ux * 7, h.y - uy * 7, h.x - ux * 3, h.y - uy * 3, C.holy); g.line(h.x - ux * 3, h.y - uy * 3, h.x, h.y, C.white);
       g.px(h.x - ux * 3 - uy, h.y - uy * 3 + ux, C.gold, 0.8); g.px(h.x - ux * 3 + uy, h.y - uy * 3 - ux, C.gold, 0.8); star(g, h.x, h.y, Math.floor(t / 70) % 2 ? 2 : 1, C.gold2, 0.9);
@@ -171,4 +185,4 @@ const LOOKS = {
       for (let i = 0; i < 3; i++) { const p = ph(q, i * 0.12, 0.7 + i * 0.1); if (p <= 0 || p >= 1) continue; const nx = x + (i - 1) * 4 + Math.sin(p * 6 + i) , ny = y - 2 - p * 10; g.px(nx, ny, i % 2 ? C.gold : K.pink, 1 - p); g.px(nx + 1, ny, i % 2 ? C.gold : K.pink, 1 - p); g.line(nx + 1, ny, nx + 1, ny - 3, i % 2 ? C.gold : K.pink, 1 - p); }
       return { draws: g.out, tint: q < 0.3 ? [K.pink, 0.3] : null, dx: 0 }; } },
 };
-export const SHOT_LOOKS = { note: LOOKS.note, ranged: LOOKS.realArrow, fire: LOOKS.fireball, holy: LOOKS.spear, dark: LOOKS.soulWisp, ice: LOOKS.frostOrb, electric: LOOKS.ballLightning, ghostFire: LOOKS.ghostFire }; // ghostFire = the Skeleton Dragon's spit (enemies.json `shotLook`)
+export const SHOT_LOOKS = { note: LOOKS.note, ranged: LOOKS.realArrow, fire: LOOKS.fireball, holy: LOOKS.spear, dark: LOOKS.soulWisp, ice: LOOKS.frostOrb, electric: LOOKS.ballLightning, ghostFire: LOOKS.ghostFire, bone: LOOKS.bone }; // ghostFire = the Skeleton Dragon's spit (enemies.json `shotLook`)

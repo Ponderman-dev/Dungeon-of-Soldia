@@ -91,19 +91,19 @@ export const movementMethods = {
   // on that ring that is on the floor and not taken by a fighter who stands there, or null when the ring is full.
   // Walkers aim for that spot instead of the target's middle, so they go round to where there is room.
   freeSpot(unit, target) {
-    const M = this.rules.movement, L = M.layout;
+    const M = this.rules.movement, L = M.layout, ring = M.spotRing * this.throwReach(unit);
     const big = (target.size || 1) + (unit.size || 1) - 2, N = 20;
     const others = this.allUnits().filter((o) => o !== unit && o !== target && o.alive && this.hasPositions(o) && !o.minion && !(o.speed > 0) && !o.dust && !o.burrowed);
     let best = null, bestDist = Infinity;
     for (let i = 0; i < N; i++) {
       const cos = Math.cos((i * 2 * Math.PI) / N), sin = Math.sin((i * 2 * Math.PI) / N);
       const tall = 1 + (((sin >= 0 ? unit : target).size || 1) - 1) * 0.25; // tallY(): the lower one's size counts
-      const p = { x: target.x + M.reachX * (1 + big * 0.5) * M.spotRing * cos, y: target.y + M.reachY * (1 + (tall - 1) * 1.2) * M.spotRing * sin, size: unit.size };
+      const p = { x: target.x + M.reachX * (1 + big * 0.5) * ring * cos, y: target.y + M.reachY * (1 + (tall - 1) * 1.2) * ring * sin, size: unit.size };
       if (p.x < L.marginX || p.x > L.width - L.marginX || p.y < L.enemyY + L.topMarginY || p.y > L.heroY) continue;
       if (unit.side === 'hero' && target.def.boss && M.bossFrontPx !== undefined && p.y < target.y - M.bossFrontPx) continue; // nobody behind a boss
       const dist = Math.hypot(p.x - unit.x, p.y - unit.y);
       if (dist >= bestDist) continue;
-      if (others.some((o) => Math.hypot((p.x - o.x) / (M.separateX * (((unit.size || 1) + (o.size || 1)) / 2)), (p.y - o.y) / (M.separateY * this.tallY(p, o))) < 1)) continue;
+      if (others.some((o) => Math.hypot((p.x - o.x) / (M.separateX * (((unit.size || 1) + (o.size || 1)) / 2)), (p.y - o.y) / (M.separateY * this.tallY(p, o))) < this.squeeze(unit, o))) continue;
       best = p; bestDist = dist;
     }
     return best;
@@ -179,16 +179,29 @@ export const movementMethods = {
     return 1 + ((low.size || 1) - 1) * 0.25;
   },
 
+  // Bone Abomination (`boneThrow: { reach, hitMs }`; user: 'can throw bones but need to be in range, looks melee because his
+  // range is so near'): a melee fighter that hits from a little further back, so it fights from the second row.
+  throwReach(unit) {
+    return (unit.def && unit.def.boneThrow && unit.def.boneThrow.reach) || 1;
+  },
+
+  // SQUEEZE TOGETHER (Morthul's `armyScale.squeeze`; user, after skeletons stood waiting behind a full ring): two fighters
+  // of a boss's army keep only this share of the normal room between them, so more of them fit around a hero.
+  squeeze(a, b) {
+    return a.armyScale && b.armyScale ? Math.max(a.armyScale.squeeze || 1, b.armyScale.squeeze || 1) : 1;
+  },
+
   // A melee unit is close enough to hit: inside an oval around the target (`reachX` sideways, `reachY`
   // up/down, a little more up/down because the fighters are tall). Without positions: always.
-  inReach(unit, target) {
+  // `far` = how much further this unit reaches (default: `boneThrow.reach` in enemies.json, the Bone Abomination).
+  inReach(unit, target, far = this.throwReach(unit)) {
     if (!this.hasPositions(unit) || !this.hasPositions(target)) return true;
     const M = this.rules.movement;
     // A big target can be hit from its edge, and a big attacker swings from its own edge (bug: a boss walked into
     // the hero's middle, got pushed out, walked back in: overlapping and jittering).
     const big = (target.size || 1) + (unit.size || 1) - 2;
-    const dx = (target.x - unit.x) / (M.reachX * (1 + big * 0.5));
-    const dy = (target.y - unit.y) / (M.reachY * (1 + (this.tallY(unit, target) - 1) * 1.2));
+    const dx = (target.x - unit.x) / (M.reachX * (1 + big * 0.5) * far);
+    const dy = (target.y - unit.y) / (M.reachY * (1 + (this.tallY(unit, target) - 1) * 1.2) * far);
     return dx * dx + dy * dy <= 1;
   },
 
@@ -337,7 +350,7 @@ export const movementMethods = {
         const ghost = (m, o) => m.minion && !walking.has(m) && walking.has(o); // a minion standing still lets walkers pass through it
         if (ghost(a, b) || ghost(b, a)) continue;
         const k = ((a.size || 1) + (b.size || 1)) / 2; // big bodies (bosses) keep others further away
-        const d = Math.hypot((b.x - a.x) / (M.separateX * k), (b.y - a.y) / (M.separateY * this.tallY(a, b))); // < 1 = too close
+        const d = Math.hypot((b.x - a.x) / (M.separateX * k), (b.y - a.y) / (M.separateY * this.tallY(a, b))) / this.squeeze(a, b); // < 1 = too close
         if (d >= 1) continue;
         // SQUEEZE PAST (movement.walkBodyShare): a walker only bumps into the MIDDLE of someone who stands, so it can
         // slip through the gap between two standing fighters instead of being walled off by them.
@@ -397,7 +410,7 @@ export const movementMethods = {
           }
           continue;
         }
-        const amount = Math.min(push, (1 - d) * M.separateX * k);
+        const amount = Math.min(push, (1 - d) * M.separateX * k * this.squeeze(a, b));
         // Two fighters both standing still only drift apart slowly (no jostling while they swing).
         const calm = !walking.has(a) && !walking.has(b) && !a.knock && !b.knock && wa + wb < 2 ? M.settledPairPush ?? 1 : 1;
         const fa = (amount * calm * wa) / (wa + wb);
@@ -450,7 +463,7 @@ export const movementMethods = {
       // in, was nudged out again, and so on: a stutter at the edge of its reach).
       if (M.holdInReach && !walking.has(u) && !knocked.has(u) && u.damageType === 'melee' && u.foe != null && (u.x !== b.x || u.y !== b.y)) {
         const foe = byUid.get(u.foe);
-        if (foe && foe.alive && foe.side !== u.side && !this.inReach(u, foe) && this.inReach({ x: b.x, y: b.y, size: u.size }, foe)) {
+        if (foe && foe.alive && foe.side !== u.side && !this.inReach(u, foe) && this.inReach({ x: b.x, y: b.y, size: u.size, def: u.def }, foe)) {
           u.x = b.x; u.y = b.y; // it keeps its place this update
         }
       }

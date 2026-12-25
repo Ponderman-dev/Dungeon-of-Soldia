@@ -317,6 +317,20 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   ok('Bone Breath leaves a pile of poison on every hero', psn.stacks >= 4 && h.every((x) => s.stacks(x, 'poison') === psn.stacks), h.map((x) => s.stacks(x, 'poison')).join()); }
 { const { s, es, h } = mk(['skeleton_dragon'], 100); const d = es[0]; s.placeLines(); d.abilities.forEach((a) => (a.timer = 1e9)); const hurt = new Set(); d.stats.attackEfficiency = 300; const y0 = d.y; for (let t = 0; t < 12000; t += 50) { for (const x of h) x.hp = x.maxHp; for (const e of s.update(50)) if (e.type === 'attack' && e.attacker === d) hurt.add(e.target.uid); d.hp = d.maxHp; }
   ok('Skeleton Dragon attacks from range: it stays back and hits any hero', d.damageType === 'ranged' && Math.abs(d.y - y0) < 30 && hurt.size === h.length, `${hurt.size} heroes, moved ${Math.round(d.y - y0)}`); }
+// Bone Abomination `boneThrow`: it hits from the second row, a skeleton does not; still short range.
+{ const { s, es, h } = mk(['bone_abomination', 'risen_skeleton'], 100); const [ab, sk] = es, R = ab.def.boneThrow.reach; s.placeLines(); const hero = h[0];
+  const at = (u, k) => { hero.x = 195; hero.y = 500; u.x = 195; let y = hero.y; while (s.inReach({ x: 195, y, size: u.size, def: {} }, hero)) y -= 1; u.y = hero.y - (hero.y - y) * k; return s.inReach(u, hero); };
+  ok('Abomination: throws from a little further than a melee hit, not from afar', at(ab, 0.9) && at(ab, (1 + R) / 2) && !at(ab, R * 1.1) && !at(sk, (1 + R) / 2) && R < 1.7);
+  at(ab, (1 + R) / 2); ab.foe = hero.uid; ab.abilities.forEach((a) => (a.timer = 1e9)); sk.hp = 0; sk.alive = false; for (const x of h.slice(1)) x.alive = false; hero.stats.attack = 0; hero.skills = []; ab.hp = ab.maxHp = 1e6;
+  let start = null, hit = false; hero.x = 195; for (let t = 0; t < 6000 && !hit; t += 50) { hero.hp = hero.maxHp; ab.x = 195; ab.y = Math.min(ab.y, 500); for (const e of s.update(50)) { if (e.type === 'attackStart' && e.attacker === ab) start = e.hitInMs; if (e.type === 'attack' && e.attacker === ab) hit = true; } }
+  ok('...and its throw lands as a melee hit', hit && start === ab.def.boneThrow.hitMs && ab.damageType === 'melee', start); }
+// armyScale.squeeze: his army stands closer together, so more skeletons reach one hero and fewer wait behind the others.
+{ const reach = (squeeze) => { const { s, es, h } = mk(['morthul'], 100), m = es[0]; m.abilities = []; m.def = { ...m.def, opening: null, hpCalls: null, armyScale: { ...m.def.armyScale, squeeze } }; s.placeLines();
+    for (const x of h.slice(1)) x.alive = false; const hero = h[0]; hero.x = 195; hero.y = 520; hero.stats.attack = 0; hero.skills = []; hero.passive = null;
+    const sk = Array.from({ length: 10 }, () => s.spawnEnemyUnit('risen_skeleton', m, [])); let n = 0;
+    for (let t = 0; t < 9000; t += 50) { hero.hp = hero.maxHp; for (const u of sk) u.hp = u.maxHp; hero.x = 195; hero.y = 520; s.update(50); if (t >= 6000) n += sk.filter((u) => s.inReach(u, hero)).length / 60; } return n; };
+  const wide = reach(1), tight = reach(mk(['morthul'], 100).es[0].def.armyScale.squeeze);
+  ok('his army squeezes together: more skeletons reach the same hero', tight > wide + 0.5, `${wide.toFixed(1)} > ${tight.toFixed(1)} of 10`); }
 // His army hits softly, so a fight that drags on makes it angry (armyScale.enrage): no fight lasts for ever.
 { const { s, es } = mk(['morthul'], 100); const m = es[0], E = m.def.armyScale.enrage; m.abilities = []; s.update(50);
   const sk = s.enemies.find((e) => e.def.id === 'risen_skeleton'), steps = () => sk.statuses.filter((x) => x.type === 'buff').length, a0 = sk.stats.attack;

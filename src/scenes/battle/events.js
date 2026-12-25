@@ -84,6 +84,7 @@ export const eventsMethods = {
       // Melee: it already walked up (the fight rules move it), now it swings. Ranged: an arrow.
       const lob = e.attacker.def.passive && e.attacker.def.passive.lobbed;
       if (lob) this.lobFlask(a, t, e.hitInMs, lob); // Alchemist: his shots are flasks
+      else if (e.attacker.def.boneThrow && !this.state.inReach(e.attacker, e.target, 1)) this.throwBone(a, t, e.hitInMs);
       else if (e.attacker.damageType !== 'melee') this.shootArrow(a, t, e.hitInMs);
       else { a.ch.swing(e.hitInMs); this.stepIn(a, t, e.hitInMs); }
     } else if (e.type === 'attackRetarget') {

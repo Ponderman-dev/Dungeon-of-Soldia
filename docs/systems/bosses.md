@@ -42,6 +42,11 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   nearest takes 30% of every hit on the boss (two do not add up; `bodyguardHit()`), TAUNT every 10 s (all heroes, 3 s, clip
   `grave_taunt`), defense 10 -> 60 (no resist: magic is the answer), attack speed 65 -> 35, health 420 -> 300 to pay for the defense.
   Bot wins 25% (8/32), ~60 s; user keeps the difficulty ('keep it', was 29%).
+  NOBODY STANDS WAITING (user: 'some skeleton not hitting the heroes': up to 24% of a skeleton's time went to waiting behind a full ring).
+  User's fix: 'squeeze together' = `armyScale.squeeze` 0.75 (`squeeze()` in movement.js: the army keeps 75% of the normal room), waiting now
+  ~4%; 'abomination can throw bones but need to be in range' = `boneThrow: { reach 1.4, hitMs 420 }` (`throwReach()`): still melee damage, it
+  fights from the second row and leaves the front to the skeletons; `throwBone()` in motion.js, shot look `bone`; a hero right next to it gets
+  the smash / bite. Taunted skeletons that can't get to the Knight still wait: that is his taunt working. Bot wins 29% (6/21), ~80 s.
   DRAGON IS RANGED (user: 'the skeleton dragon have long range attack'): `damageType` ranged (physical, so Curse Wave helps it), stays back and
   spits green fire at any hero (`shotLook` ghostFire = the fireball in green, hitLooks.js); melee heroes who come to it get the Tail Sweep.
   SKELETON DRAGON (user: 'tail sweep chance to stun, bone breath give lots of poison stacks, treat it stat like a mini boss'):

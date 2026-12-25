@@ -230,9 +230,9 @@ export default class Character extends Phaser.GameObjects.Container {
   }
 
   // Starts an action clip (if the character has it). dur = how long it should take (ms), stretched.
-  playClip(id, dur, hold = false) {
+  playClip(id, dur, hold = false, exact = false) {
     if (!this.anims[id]) return false;
-    const clip = this.pickClip(id);
+    const clip = exact ? id : this.pickClip(id); // exact: this very clip, not its `_2` turn
     this.action = { id, clip, start: this.now(), dur: dur ?? this.anims[clip].length, hold };
     return true;
   }
@@ -602,12 +602,12 @@ export default class Character extends Phaser.GameObjects.Container {
   }
 
   // Swings the weapon part (if there is one) down and back up again.
-  swing(duration) {
+  swing(duration, exact = false) {
     // An attack clip with a "hit" marker (`hitAt`) is stretched so the marker lands as the hit lands
     // (the part after it plays as follow-through); without one the whole clip fits the swing time.
     const atk = this.anims.attack;
     if (atk && atk.hitAt) duration = (duration * atk.length) / atk.hitAt;
-    if (this.playClip('attack', duration)) return;
+    if (this.playClip('attack', duration, false, exact)) return;
     const weapon = this.parts.weapon;
     if (!weapon) return;
     if (this.swingTween) this.swingTween.stop();

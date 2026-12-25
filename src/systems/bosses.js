@@ -11,7 +11,7 @@
 //       target: 'frontHero' | 'backHero' | 'randomHero' | 'randomHeroes' (+ count) | 'lowestHero' | 'allHeroes' | 'self' | 'allies' | 'meleeNear' | 'near',
 //       radius (meleeNear, near), damageMultiplier, damageType, apply: [status specs, + chance %], healAllies (% of their max health),
 //       summon: { id, count, max, near, beside (px to the sides), hpPercent (summons' health) } (or a list of them), swap: 'partnerId', daggers: { count, damageMultiplier, apply },
-//   armyScale: { healthPercent, attackPercent, enrage (like combat.json fightEnrage) } (on the boss: everything it summons has that much of its normal health / attack)
+//   armyScale: { healthPercent, attackPercent, squeeze (movement.js), enrage (like combat.json fightEnrage) } (on the boss: everything it summons has that much of its normal health / attack)
 //       army: [{ name, summon, hpBelow }] (Morthul: the kinds Raise Dead calls in turn; one with hpBelow comes once, under
 //         that health %: armyCall()) + armyMax (enemies alive at most), everyMaxMs (a random wait everyMs..everyMaxMs),
 //       channel: { intervalMs, ticks, target, damageMultiplier, damageType, apply, drain: { percentMaxHp }, healSelfPercent (per tick), selfFreeze (looks) },

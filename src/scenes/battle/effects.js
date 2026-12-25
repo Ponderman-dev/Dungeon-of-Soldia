@@ -231,7 +231,7 @@ export const effectsMethods = {
     // Shots in the air.
     for (const v of this.views.values()) {
       const arrow = v.arrow;
-      if (!arrow || !arrow.active) continue;
+      if (!arrow || !arrow.active || !arrow.visible) continue;
       const head = { x: arrow.x / S, y: arrow.y / S };
       const start = arrow.kind === 'electric' && v.ch.active ? at(v) : { x: arrow.startX / S, y: arrow.startY / S };
       draw(TUNE.paint('shot', arrow.kind, projectileFx(arrow.kind, start, head, now * TUNE.speed('shot', arrow.kind), v.unit.uid)));

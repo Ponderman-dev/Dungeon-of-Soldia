@@ -4,6 +4,7 @@
 // Published over the review page (CLAUDE.md: reuse it; the page declares `db`, omit capabilities on republish).
 // Usage: node docs/proposals/skill-fx/make-anim-review.mjs <out.html>      env COLLECTION = where the notes go
 import fs from 'node:fs';
+import zlib from 'node:zlib';
 import { CLIPS } from '../../../src/systems/animClips.js';
 import { RULES as BATCH3 } from '../../../scripts/art/add-enemies-batch3.mjs';
 
@@ -37,7 +38,7 @@ function clipLabel(id, d, hero) {
 // ALT=<file.json> { <id>: anims }: a second version of the same moves, played under the first one by the same buttons (A / B).
 const ALT = process.env.ALT ? JSON.parse(fs.readFileSync(process.env.ALT, 'utf8')) : {};
 const card = (id, group, d, extra = {}) => ({
-  id: group + '_' + id + (ALT[id] ? '_ab' : ''), name: d.name, group, zoom: zoomOf(d), hover: d.flying ? d.hover || 30 : 0, below: d.below || 0, solo: !!d.solo, alpha: d.alpha || 1,
+  id: group + '_' + id + (ALT[id] ? '_ab' : ''), name: d.name, group, zoom: zoomOf(d), hover: d.flying ? d.hover || 30 : 0, below: d.below || 0, head: d.head || 0, solo: !!d.solo, alpha: d.alpha || 1,
   parts: d.parts, anims: d.anims, alt: ALT[id], clips: Object.keys(d.anims).map((c) => [c, clipLabel(c, d, extra.hero)]), note: extra.note || '',
 });
 
@@ -176,6 +177,7 @@ function makeCard(c) {
   const div = document.createElement('div'); div.className = 'card'; div.dataset.group = c.group;
   // room for the sprite: its height at battle zoom + head room for jumps and swings
   let top = 0; for (const p of Object.values(c.parts)) top = Math.min(top, p.y - p.h / 2);
+  if (c.head) top = Math.max(top, -c.head); // head = room above his feet when an effect is meant to run off the screen
   const H = Math.max(150, Math.round(-top * c.zoom + c.hover + 70 + (c.below || 0) * c.zoom)); // below = floor under his feet (in character pixels) for moves that go down the screen
   div.innerHTML = '<div class="top"><h2></h2><span class="grp"></span></div><div class="stage"><canvas height="' + (c.alt ? H * 2 : H) + '"></canvas></div><div class="clips"></div>'
     + '<div class="body"><p class="note"></p><div class="verdict">' + (c.alt ? '<button data-v="pickA">Pick A</button><button data-v="pickB">Pick B</button>' : '<button data-v="good" class="good">Good</button><button data-v="change">Change</button>') + '</div>'
@@ -269,6 +271,8 @@ function frame(now) {
     const fx = Math.round(cv.width * (hero || c.solo ? 0.5 : 0.6)), fy = ground - c.hover;
     if (c.hover) { k.fillStyle = 'rgba(0,0,0,0.3)'; k.beginPath(); k.ellipse(fx, ground - 2, 22, 5, 0, 0, Math.PI * 2); k.fill(); }
     drawChar(k, s.parts, c.alpha, c.zoom, fx, fy, pose(clip, t));
+    // a clip can fade the whole screen to white: white = [[time, 0..1], ...]
+    const W = (clip && clip.white) || []; for (let i = 1; i < W.length; i++) if (t >= W[i - 1][0] && t <= W[i][0]) { k.fillStyle = 'rgba(255,255,255,' + (W[i - 1][1] + ((W[i][1] - W[i - 1][1]) * (t - W[i - 1][0])) / (W[i][0] - W[i - 1][0] || 1)) + ')'; k.fillRect(0, n * H, cv.width, H); break; }
     }
   }
   requestAnimationFrame(frame);
@@ -324,7 +328,9 @@ function embed(page) {
   const css = page.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/:root/g, ':host').replace(/\bbody \{/, ':host { display: block;').replace(/main \{[^}]*\}/, 'main { padding: 0 0 24px; } #list { max-width: 640px; }');
   const markup = page.match(/<main>([\s\S]*?)<\/main>/)[0].replace(/<h1>[\s\S]*?(?=<div class="bar")/, `<h1>${process.env.TITLE || 'Just built'}</h1><p class="lead">${process.env.LEAD || 'Tap a button to see that move, then tap Good or Change.'}</p>`);
   const code = page.match(/<script>([\s\S]*)<\/script>/)[1].replace(/document\.(getElementById|activeElement)/g, 'root.$1');
-  return `{\nconst host = document.createElement('section'), root = host.attachShadow({ mode: 'open' });\nroot.innerHTML = ${JSON.stringify(`<style>${css}</style>${markup}`)};\n(document.querySelector('main') || document.body).prepend(host);\n${code}\n}\n`;
+  // the data travels packed (gzip + base64, about a tenth of the size) and is unpacked in the browser
+  const packed = code.replace(/const DATA = .*;\n/, () => `const DATA = JSON.parse(await new Response(new Blob([Uint8Array.from(atob('${zlib.gzipSync(JSON.stringify(data), { level: 9 }).toString('base64')}'), (c) => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text());\n`);
+  return `(async () => {\nconst host = document.createElement('section'), root = host.attachShadow({ mode: 'open' });\nroot.innerHTML = ${JSON.stringify(`<style>${css}</style>${markup}`)};\n(document.querySelector('main') || document.body).prepend(host);\n${packed}\n})();\n`;
 }
 fs.writeFileSync(out, process.env.EMBED ? embed(html) : html);
 console.log('wrote', out, Math.round(html.length / 1024), 'KB,', cards.length, 'cards; no clips:', missing.join(', ') || 'none');

@@ -15,6 +15,8 @@ export function emptyProgress() {
     gems: 0, // Shop currency (paid packs later)
     looks: [], // looks bought in the Shop (shop.json ids)
     wearing: {}, // hero id -> the look worn (systems/looks.js wornLook; no entry = CLASSIC)
+    tokens: { reroll: 0, floors: 0, day: 0, used: 0 }, // reroll tokens (systems/tokens.js)
+    seeker: false, // a Seeker owner (the wallet check will set it; an offline copy)
     seenUnlocked: [], // heroes the player has already seen unlocked on the squad screen (for the NEW badge)
     revealed: [], // heroes whose 'NEW HERO' reveal has played on the squad screen (unlockReveals)
     unlockAll: false, // the "unlock every hero" toggle
@@ -92,6 +94,8 @@ export function cleanProgress(data) {
   const tutorial = tut ? { done: tut.done === true, seen: strings(tut.seen) } : { done: stats.runs > 0, seen: [] };
   const pendingRun = cleanRun(data.pendingRun);
   const deeds = counts(data.deeds);
+  // Reroll tokens: a save from before them gets its floors so far counted (bankFloors turns them into tokens).
+  const tokens = isObj(data.tokens) ? counts(data.tokens) : { floors: stats.totalFloors };
   return {
     ...fresh,
     stats,
@@ -103,6 +107,8 @@ export function cleanProgress(data) {
     gems: count(data.gems),
     looks: strings(data.looks),
     wearing: Object.fromEntries(Object.entries(isObj(data.wearing) ? data.wearing : {}).filter(([, v]) => typeof v === 'string')),
+    tokens: Object.fromEntries(Object.keys(fresh.tokens).map((k) => [k, tokens[k] || 0])),
+    seeker: data.seeker === true,
     seenUnlocked: strings(data.seenUnlocked),
     revealed: strings(data.revealed),
     unlockAll: data.unlockAll === true,

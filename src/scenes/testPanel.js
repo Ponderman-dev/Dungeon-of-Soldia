@@ -6,6 +6,8 @@ import rarities from '../data/rarities.json';
 import roomRules from '../data/rooms.json';
 import { loadProgress, saveProgress } from '../systems/progress.js';
 import { resetTutorial } from '../systems/tutorial.js';
+import tokenRules from '../data/tokens.json';
+import { rerollsLeft } from '../systems/tokens.js';
 
 const RARITY_ORDER = ['common', 'rare', 'epic', 'legendary'];
 let panel = null;
@@ -38,6 +40,8 @@ export function toggleTestPanel(game) {
     <div style="margin-bottom:10px"><button data-a="level" style="${btn}">All heroes +1 level</button>
       <button data-a="heal" style="${btn}">Heal all</button></div>
     <div style="margin-bottom:10px"><button data-a="tutorial" style="${btn}">Replay HOW TO PLAY (back to camp)</button></div>
+    <div style="margin-bottom:10px"><button data-a="tokens" style="${btn}">+5 reroll tokens</button>
+      <button data-a="seeker" style="${btn}">Seeker owner on / off</button></div>
     <div style="margin-bottom:6px">Give to <select data-r="hero" style="${field}"></select>
       <input data-r="find" placeholder="search item" style="${field}width:120px"></div>
     <div data-r="items"></div>`;
@@ -83,6 +87,12 @@ export function toggleTestPanel(game) {
       for (const k of ['Battle', 'Reward', 'Puzzle', 'Merchant', 'Gamble', 'Pause', 'Tutorial', 'Squad', 'GameOver', 'Settings', 'Base', 'Title']) game.scene.stop(k);
       game.scene.start('Base', { fromTitle: true });
       return toggleTestPanel(game);
+    }
+    if (a === 'tokens' || a === 'seeker') { // seen on the next reward screen
+      const p = loadProgress();
+      if (a === 'tokens') p.tokens.reroll += 5; else p.seeker = !p.seeker;
+      saveProgress(p);
+      return say(`Seeker owner: ${p.seeker ? 'yes' : 'no'}. Rerolls now: ${rerollsLeft(p, tokenRules)}`);
     }
     if (!s) return say('Start a run first', true);
     if (a === 'jump') {

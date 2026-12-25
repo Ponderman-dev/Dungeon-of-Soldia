@@ -89,9 +89,9 @@ packages on 2026-12-24. The rest is our design or still to test.
   reward screen', never 'win' / 'lucky'; rarity chances beside the button; policy + law check before selling is switched on.
 - USER on skins: 'progression to unlock skin, like how many enemies you have to kill to unlock the next' = the free skins open by KILLS, one after the
   other. The save already counts kills per hero (`stats.heroRecords[id].kills`). Numbers: measure kills per run first, then propose.
-- NOTHING IS BUILT. There is no reroll in the game today (RewardScene, `rollChoices()` in rewards.js).
-- STILL TO SETTLE: Boss rewards (2 epic + 1 legendary):
-  reroll allowed? Potion / book cards: only the 3 item cards change (my offer). A limit per run (my offer: 5, so money cannot buy endless rerolls).
+- BUILT (2026-12-25): the free part of rerolls: earning, the REROLL button, the Seeker daily ones (off until the wallet check). See `docs/systems/tokens.md`.
+  Measured (120 bot runs each, stopped at floor 80): 5 rerolls a run = average floor 55.9 > 58.7.
+- MY PICKS, not confirmed by the user: boss rewards can be rerolled (same rarities), potion / book cards stay, at most 5 per run.
 - BEFORE SELLING ANY: (1) it sells POWER, unlike skins: show it on shared runs. (2) Paying for a random result can count as a loot
   box: read the store policy and get advice on local rules, show the odds. (3) A phone-only count (and the phone's clock) can be edited: OK now
   that there is no leaderboard (see WHAT WE SELL). So: build the mechanic with free tokens first.

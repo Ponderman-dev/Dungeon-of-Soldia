@@ -143,4 +143,4 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - Special rooms do not checkpoint (only won fights), so a cut-off run can be one room floor behind.
 - The simulator / demo pages never checkpoint or settle; a TEST floor jump drops the checkpoint (same run).
 - `cleanProgress` repairs or drops a damaged `pendingRun`. Tests: `progress.test.mjs`.
-
+- **Reroll tokens** are saved as `tokens` (+ `seeker`): `docs/systems/tokens.md`.

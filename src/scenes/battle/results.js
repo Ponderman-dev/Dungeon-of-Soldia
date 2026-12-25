@@ -22,6 +22,8 @@ import profileData from '../../data/profile.json';
 import { checkAchievements } from '../../systems/achievements.js';
 import { mergeSeen } from '../../systems/glossary.js';
 import unlocks from '../../data/unlocks.json';
+import tokenRules from '../../data/tokens.json';
+import { rerollCards, bankFloors } from '../../systems/tokens.js';
 import defeatData from '../../data/defeat.json';
 import { T, itemDefs, BANNER_Y, charScale, DEPTH } from './shared.js';
 import { SIM, simWon, nextSimSquad } from '../demoMode.js';
@@ -143,21 +145,24 @@ export const resultsMethods = {
     if (this.state.monsterHouse) return this.itemPick('MONSTER HOUSE CLEARED', next, this.dungeon.director.monsterHouse.rewardOdds, this.state.floorHadElite ? combatRules.elites.rewardBump : 0);
     const bossFloor = !!(this.dungeon.bosses && this.dungeon.bosses[this.floor]) && this.state.heroes.some((h) => h.alive);
     // A BOSS floor: set rarities (rewards.json bossRarities: 2 epic + 1 legendary), no potion or book card.
-    let choices = bossFloor ? this.rollItems(null, 0, rewardRules.bossRarities) : this.rollItems(null, this.state.floorHadElite ? combatRules.elites.rewardBump : 0); // an elite: one card a rarity higher
+    const roll = bossFloor ? [null, 0, rewardRules.bossRarities] : [null, this.state.floorHadElite ? combatRules.elites.rewardBump : 0]; // an elite: one card a rarity higher
+    let choices = this.rollItems(...roll);
     if (!bossFloor) choices = maybeAddBook(choices, bookData, this.state.heroes, bookData.bookChancePerScreen); // a skill book card, about 1 in 15 screens
     // After a BOSS the squad also gets a free golden book (3 modifier pages), after the item reward.
     const afterNormal = bossFloor ? () => this.openRewardSheet([{ ...bookData.cards.golden, bossNo: bossNumber(this.dungeon, this.floor) }], next, 'BOSS DEFEATED: A GOLDEN BOOK') : next; // bossNo: the prize grows with every boss
     if (!choices.length) return afterNormal();
-    this.openRewardSheet(choices, afterNormal);
+    this.openRewardSheet(choices, afterNormal, null, roll);
   },
 
   // 3 item cards for a reward sheet (odds = optional rarity odds instead of the floor's).
-  rollItems(odds = null, bump = 0, rarities = null) {
-    return rollChoices({ itemDefs, rules: rewardRules, floor: this.floor, count: rewardRules.choices, heroes: this.state.heroes, potionChance: odds || rarities ? 0 : rewardRules.potionChance, offered: (this.state.offeredOnce = this.state.offeredOnce || new Set()), odds, bump, rarities });
+  // again = a reroll: { exclude: the old cards' ids, count } (no potion roll).
+  rollItems(odds = null, bump = 0, rarities = null, again = null) {
+    return rollChoices({ itemDefs, rules: rewardRules, floor: this.floor, count: again ? again.count : rewardRules.choices, exclude: again ? again.exclude : [], heroes: this.state.heroes, potionChance: odds || rarities || again ? 0 : rewardRules.potionChance, offered: (this.state.offeredOnce = this.state.offeredOnce || new Set()), odds, bump, rarities });
   },
 
-  // The reward sheet with these cards; `next` runs after the pick has been applied.
-  openRewardSheet(choices, next, banner = null) {
+  // The reward sheet with these cards; `next` runs after the pick has been applied. `roll` = the rollItems arguments the
+  // item cards came from: with it the sheet has the REROLL button (systems/tokens.js); without = no reroll (books, trades).
+  openRewardSheet(choices, next, banner = null, roll = null) {
     // A speech bubble goes away just after the reward screen pops up (user: never seen after the reward). The battle is
     // paused under the reward screen, so the reward screen's clock removes it.
     const bubble = this.speech && this.speech.c.active ? this.speech : null;
@@ -171,6 +176,7 @@ export const resultsMethods = {
       choices,
       floor: this.floor,
       banner,
+      reroll: roll && ((cards) => rerollCards(cards, (exclude, count) => this.rollItems(roll[0], roll[1], roll[2], { exclude, count }))),
       onDone: (itemId, heroUid, book) => {
         this.scene.stop('Reward');
         this.scene.resume();
@@ -180,6 +186,14 @@ export const resultsMethods = {
       },
     });
     this.scene.pause();
+  },
+
+  // One more floor cleared (fights and rooms): every 50 give a reroll token (tokens.json). Not on the simulator page.
+  bankFloor() {
+    if (SIM) return;
+    const saved = loadProgress(), got = bankFloors(saved, tokenRules);
+    saveProgress(saved);
+    if (got) this.gainText(this.livingHeroViews()[0], `+${got} Reroll token${got > 1 ? 's' : ''}`, UI.gold);
   },
 
   // A skill book page goes on the chosen skill (BattleState.addPage); the hero shows it.

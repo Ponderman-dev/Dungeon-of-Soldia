@@ -13,6 +13,10 @@ import bookData from '../data/skillBooks.json';
 import { rollBookPages, pageFit, groupMate } from '../systems/books.js';
 import { SKILL_COLORS } from '../config.js';
 import { showTips } from './TutorialScene.js';
+import tokenRules from '../data/tokens.json';
+import { loadProgress, saveProgress } from '../systems/progress.js';
+import { tutorialOn } from '../systems/tutorial.js';
+import { rerollState, spendReroll, floorsToNext } from '../systems/tokens.js';
 
 // The interface look (config.js UI, entities/uiKit.js; session 70, mock-up docs/proposals/skill-fx/make-ui-reward.py):
 // no sheet window, the cards stand alone on a dark scrim; a rarity band on top of each card; gold = chosen.
@@ -44,6 +48,11 @@ const BACK_W = 72; // the '< BACK' box (top left, on the FLOOR N CLEARED row)
 const BACK_H = 32;
 const TITLE_H = 42; // the step title above the cards
 const BTN_H = 72; // the confirm button at the bottom (Give / Enhance): a flat box (user, session 70: bigger; was 52)
+const REROLL_H = 48; // the REROLL button under the cards
+const REROLL_GAP = 16; // ...and the room above it
+const REROLL_SMALL = { h: 40, gap: 8 }; // ...when the cards need the room
+// Two arrows in a circle, 2px a cell.
+const REROLL_ICON = ['...wwww..w', '..ww..wwww', '.ww....www', 'ww....wwww', 'ww........', '........ww', 'wwww....ww', 'www....ww.', 'wwww..ww..', 'w..wwww...'];
 const CARD_GAP = 24; // room between two reward cards (user, session 70: 'more breathing space'; was 12)
 const CARD_PAD = 20; // room inside a reward card, above and below its icon / text (was 14)
 // When the cards do not fit the screen at that spacing (4 cards: 3 items + the Shared Potion), the pick step tries
@@ -61,7 +70,7 @@ export default class RewardScene extends Phaser.Scene {
   }
 
   init(payload) {
-    this.payload = payload; // { state, choices, floor, onDone }
+    this.payload = payload; // { state, choices, floor, onDone, reroll: (cards) => new cards, or null = no REROLL button }
   }
 
   // The living heroes' ids: hero-only skill book pages are only offered for them (books.js rollBookPages).
@@ -77,6 +86,9 @@ export default class RewardScene extends Phaser.Scene {
     this.stepObjects = [];
     this.busy = false;
     this.closing = false;
+    this.rerolled = false; // one reroll per reward screen
+    // No REROLL on a new player's first run: the HOW TO PLAY tips need the screen simple.
+    this.canReroll = !!this.payload.reroll && !tutorialOn(loadProgress());
     // The animations wait until the sheet has drawn twice (session 50: building the cards takes one long frame on a
     // phone, and the slide then jumped to catch up = a stutter). timeScale 0 holds every tween at its start.
     this.holdTweens(() => sfx.play('rewardUp'));
@@ -242,7 +254,7 @@ export default class RewardScene extends Phaser.Scene {
     // The sheet fits the title and the cards (screen review: smaller, the dungeon shows above it).
     // The cards are made at the roomy spacing; only when they would run off the screen are they remade tighter.
     const room = SHEET_MAX_BOTTOM - SHEET_TOP - HEAD - 16;
-    let cards, heights, total, CARD_GAP;
+    let cards, heights, total, CARD_GAP, btn = null;
     for (const fit of CARD_FITS) {
       if (cards) for (const c of cards) { this.stepObjects.splice(this.stepObjects.indexOf(c), 1); c.destroy(); }
       this.cardPad = fit.pad;
@@ -251,7 +263,8 @@ export default class RewardScene extends Phaser.Scene {
       CARD_GAP = fit.gap;
       cards = this.payload.choices.map((item) => this.drawCard(item, PAD, 0)); // each as tall as it needs
       heights = cards.map((c) => c.h);
-      total = TITLE_H + 8 + heights.reduce((a, b) => a + b, 0) + CARD_GAP * (heights.length - 1);
+      btn = this.canReroll ? (fit === CARD_FITS[0] ? { h: REROLL_H, gap: REROLL_GAP } : REROLL_SMALL) : null;
+      total = TITLE_H + 8 + heights.reduce((a, b) => a + b, 0) + CARD_GAP * (heights.length - 1) + (btn ? btn.h + btn.gap : 0);
       if (total <= room) break;
     }
     this.cardPad = null;
@@ -280,6 +293,47 @@ export default class RewardScene extends Phaser.Scene {
       }
       y += h + CARD_GAP;
     });
+    if (btn) this.drawReroll(y - CARD_GAP + btn.gap, btn.h, first);
+  }
+
+  // REROLL under the cards (systems/tokens.js): one token = new item cards, once per screen. Dim, with the reason, when
+  // it can't be used.
+  drawReroll(y, h, first) {
+    const saved = loadProgress();
+    const s = rerollState(saved, tokenRules, { usedHere: this.rerolled, usedThisRun: this.payload.state.rerollsUsed || 0 });
+    const box = this.add.container(0, 0);
+    this.track(box);
+    const g = this.add.graphics(), mid = y + h / 2;
+    const say = (x, str, size, color) => this.add.text(x, mid, str, { fontFamily: FONT, fontSize: `${size}px`, color });
+    const paint = (pressed) => drawBox(g.clear(), PAD, y, CARD_W, h, s.can ? { pressed } : { off: true });
+    paint(false);
+    box.add(g);
+    if (s.can) {
+      const label = say(0, 'REROLL', 16, UI.text).setOrigin(0, 0.5);
+      const x = Math.round((GAME_WIDTH - (20 + 12 + label.width)) / 2);
+      label.setX(x + 32);
+      const icon = this.add.graphics().fillStyle(COLORS.gold, 1);
+      REROLL_ICON.forEach((row, j) => [...row].forEach((c, i) => { if (c === 'w') icon.fillRect(x + i * 2, Math.round(mid) - 10 + j * 2, 2, 2); }));
+      box.add([icon, label, say(PAD + CARD_W - 14, `${s.left} LEFT`, 8, UI.gold).setOrigin(1, 0.5)]);
+      this.track(this.add.zone(GAME_WIDTH / 2, mid, CARD_W, h).setInteractive()).onPress(() => this.reroll());
+    } else {
+      const n = floorsToNext(saved, tokenRules);
+      const why = { used: 'REROLL USED', run: `${tokenRules.reroll.maxPerRun} REROLLS USED THIS RUN`, none: `NO REROLLS. NEXT ONE IN ${n} FLOOR${n > 1 ? 'S' : ''}` }[s.why];
+      box.add(say(GAME_WIDTH / 2, why, 8, UI.dim).setOrigin(0.5));
+    }
+    if (first) { box.setAlpha(0); this.tweens.add({ targets: box, alpha: 1, duration: 200, delay: 700 }); }
+  }
+
+  reroll() {
+    if (this.busy || this.closing || this.step !== 'pick') return;
+    const saved = loadProgress(), st = this.payload.state;
+    if (!rerollState(saved, tokenRules, { usedHere: this.rerolled, usedThisRun: st.rerollsUsed || 0 }).can || !spendReroll(saved, tokenRules)) return;
+    saveProgress(saved); // paid first: the token is gone even if the game is closed now
+    st.rerollsUsed = (st.rerollsUsed || 0) + 1;
+    this.rerolled = true;
+    this.payload.choices = this.payload.reroll(this.payload.choices);
+    sfx.play('rewardUp');
+    this.showPick();
   }
 
   chooseCard(item) {

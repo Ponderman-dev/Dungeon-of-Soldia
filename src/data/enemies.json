@@ -49533,8 +49533,8 @@
       "maxReforms": 2,
       "summon": {
         "id": "risen_skeleton",
-        "count": 6,
-        "max": 6
+        "count": 10,
+        "max": 10
       }
     },
     "abilities": [

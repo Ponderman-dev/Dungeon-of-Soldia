@@ -72,6 +72,11 @@ packages on 2026-12-24. The rest is our design or still to test.
 - So: no cash-out, no trading, no selling on, of tokens, run items or skins. Skins are always sold as the exact one shown, never random.
 - CLASHES with skins as normal cNFTs (those can be resold). Fits: a plain unlock tied to the wallet, or an NFT locked to its owner. Not decided yet.
 - Not legal advice: paid rerolls are still 'pay for a random result' (Belgium is strict); read the store policy and ask someone qualified before selling them.
+- TOKENS ARE NOT NFTs (user): reroll and resurrection tokens 'can just be inside the game'.
+- NO LEADERBOARD (user: 'we don't need to make the leaderboard actually'). The game still has a SAMPLE board with made-up players (Herald in camp,
+  LeadersScene, leaders.json): must not ship like that; removing it waits for the user's OK (and what the Herald does then).
+- What this changes: nobody competes, so cheating only touches the cheater's own game, and sold tokens can be counted on the phone, WITHOUT a server.
+  The price of that: bought tokens are lost if the app is deleted or the phone changes. Say so before buying; skins come back with the wallet.
 
 ## REROLL TOKENS + SKIN PROGRESSION (user, 2026-12-25)
 - USER'S IDEA: 'one token consume one reroll', 'reroll one time the items reward screen'; Seeker owners get them free, 'daily we can have like 5 times'
@@ -81,9 +86,9 @@ packages on 2026-12-24. The rest is our design or still to test.
 - NOTHING IS BUILT. There is no reroll in the game today (RewardScene, `rollChoices()` in rewards.js).
 - STILL TO SETTLE: do players without a Seeker get free tokens too (my offer: 1 a day, Seeker 5)? Do unused ones pile up? Boss rewards (2 epic + 1 legendary):
   reroll allowed? Potion / book cards: only the 3 item cards change (my offer). A limit per run (my offer: 5, so money cannot buy endless rerolls).
-- BEFORE SELLING ANY: (1) it sells POWER, unlike skins: show it on shared runs / the leaderboard. (2) Paying for a random result can count as a loot
-  box: read the store policy and get advice on local rules, show the odds. (3) A phone-only count (and the phone's clock) can be edited: fine for free
-  tokens, not for sold ones, so selling needs the small server (KIV). So: build the mechanic with free tokens first.
+- BEFORE SELLING ANY: (1) it sells POWER, unlike skins: show it on shared runs. (2) Paying for a random result can count as a loot
+  box: read the store policy and get advice on local rules, show the odds. (3) A phone-only count (and the phone's clock) can be edited: OK now
+  that there is no leaderboard (see WHAT WE SELL). So: build the mechanic with free tokens first.
 - BALANCE: rerolls make runs stronger: teach the smart player to use them and run curve.mjs before release.
 
 ## RESURRECTION TOKENS (user, 2026-12-25)

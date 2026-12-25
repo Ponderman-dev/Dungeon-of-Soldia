@@ -280,6 +280,17 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   ok('...with a random gap: the wait + the wind-up (5-8 s)', gaps.every((g) => g >= rd.everyMs + rd.castMs - 100 && g <= rd.everyMaxMs + rd.castMs + 100) && new Set(gaps).size > 1, gaps.join());
   const low = calls(60000, (dragon.hpBelow - 1) / 100).map((c) => c.name);
   ok('...the Dragon comes once, only under its health %', !full.some((c) => c.name === dragon.name) && low.slice(0, 2).includes(dragon.name) && low.filter((n) => n === dragon.name).length === 1 && low.length > 4, low.slice(0, 4).join(' > ')); }
+// Bone Abomination = BODYGUARD: takes a share of the hits on the boss, taunts the heroes, very high defense, slow attacks.
+{ const { s, es, h } = mk(['morthul'], 100); const m = es[0]; h[0].stats.attack = 1000;
+  const hit = () => { s.tickBoneGuard(m); m.hp = m.maxHp = 1e6; s.strike(h[0], m, [], { sure: true, fixedAmount: 1000 }); return m.maxHp - m.hp; };
+  const alone = hit(), ab = s.spawnEnemyUnit('bone_abomination', m, []), sk = s.enemyDefs.risen_skeleton.stats; ab.hp = ab.maxHp = 1e6;
+  const share = ab.def.bodyguard.sharePercent, kept = hit(), took = ab.maxHp - ab.hp;
+  ok('Bodyguard: the Abomination takes its share of a hit on Morthul', alone === 1000 && took === 10 * share && kept === 1000 - took, `${kept} + ${took}`);
+  const b2 = s.spawnEnemyUnit('bone_abomination', m, []); b2.hp = b2.maxHp = 1e6; ok('...two of them do not add up', hit() === kept);
+  ab.alive = b2.alive = false; ok('...dead: Morthul takes it all again', hit() === 1000);
+  ab.alive = true; s.releaseAbility(ab, ab.abilities.find((a) => a.def.id === 'grave_taunt').def, []);
+  ok('...its taunt pulls every hero onto it', s.heroes.every((x) => s.pickTarget(x) === ab));
+  ok('...much more defense and slower than a skeleton', ab.def.stats.defense > 10 * sk.defense && ab.def.stats.attackEfficiency < sk.attackEfficiency / 2); }
 // Curse Wave: every hero loses defense for a while, so his army's (physical) hits hurt more; then it wears off.
 { const { s, es } = mk(['morthul'], 100); const m = es[0], cw = m.abilities.find((a) => a.def.id === 'curse_wave').def, spec = cw.apply[0];
   const cut = (h) => h.statuses.filter((x) => x.type === spec.status).reduce((n, x) => n + (x.defenseFlat || 0), 0);

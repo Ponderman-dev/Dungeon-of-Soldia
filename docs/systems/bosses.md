@@ -35,6 +35,10 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   the kinds in turn: 4 Skeletons, 3 Archers, 2 Bone Abominations, again... NO waves by health (tried, refused). Only the SKELETON DRAGON
   has a health rule (`hpBelow` 50): once a fight, 1, as the next call. `armyMax` 10 alive in all (the dragon always comes; an
   Abomination's split can go over). An interrupted call comes again next time.
+  BONE ABOMINATION (user: 'bodyguard, very high defense. slow attacks', 'and taunt'): `bodyguard.sharePercent` 30 = while one lives, the
+  nearest takes 30% of every hit on the boss (two do not add up; `bodyguardHit()`), TAUNT every 10 s (all heroes, 3 s, clip
+  `grave_taunt`), defense 10 -> 60 (no resist: magic is the answer), attack speed 65 -> 35, health 420 -> 300 to pay for the defense.
+  Bot wins 25% (8/32), ~60 s; user keeps the difficulty ('keep it', was 29%).
   CRYSTAL: when he turns to dust he fills the Skeletons up to 10 (`phylactery.summon`; user: '10 skeletons guarding', was 6). Bot wins with 10: 48% (19/40), 49 s fights.
   BONE GUARD (user: 'I don't want percentage defense'; one skeleton must matter little, max at 10, he can still be hurt): `boneGuard` =
   +8 defense and +8 resist per living enemy beside him, at most 10 counted (`tickBoneGuard()`; was 6, user: 'weak'; 10 = 15% bot wins).

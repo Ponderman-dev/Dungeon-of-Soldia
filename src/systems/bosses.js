@@ -560,6 +560,21 @@ export const bossMethods = {
     u.guardCount = n;
   },
 
+  // Bone Abomination (`bodyguard: { sharePercent }` in enemies.json): while one lives, it takes that share of every hit on the
+  // boss (the nearest one to him; several do not add up). Returns the amount the boss still takes.
+  bodyguardHit(attacker, boss, amount, events) {
+    const pool = this.enemies.filter((e) => e.alive && e !== boss && e.def.bodyguard);
+    if (!pool.length || amount <= 1) return amount;
+    const g = this.hasPositions(boss) ? this.nearest(boss, pool) : pool[0];
+    const part = Math.min(amount - 1, Math.round((amount * g.def.bodyguard.sharePercent) / 100));
+    if (part <= 0) return amount;
+    const d = this.dealDamage(g, part, events);
+    events.push({ type: 'intercepted', unit: g, ally: boss, amount: d.immune ? 0 : part - d.absorbed });
+    this.breakEffects(g, d.broken, events, attacker);
+    if (g.hp <= 0 && g.alive) this.killUnit(g, events, attacker);
+    return amount - part;
+  },
+
   // ---- Frost Warden: armor plates ----------------------------------------------------------------
   // A hit on a plated boss: it takes `cutPercent` less, and the plate loses health (x fireMultiplier for fire).
   plateHit(target, amount, type, events) {

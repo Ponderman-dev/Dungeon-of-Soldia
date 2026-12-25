@@ -127,6 +127,11 @@ function abomination() {
   // second attack, the BIG BITE: all three skulls rear back, then the big one drops on the target with its jaw and snaps shut
   A.attack_2 = { length: 560, hitAt: 280, keys: [[0, 'ease', up(0)], [190, 'ease', up(-0.5, { head: [0, 0, -4, 1], headL: [-10, 0, -1, 0], headR: [10, 0, -1, 0], armL: [16, 0, 0, 0], armR: [-16, 0, 0, 0] })], [260, 'linear', up(2.5, { head: [0, 0, 6, 1], headL: [6, 0, 2, 0], headR: [-6, 0, 2, 0], armL: [28, 0, 0, 0], armR: [-28, 0, 0, 0] })], [280, 'ease', up(3, { head: [0, 0, 7, 0], headL: [6, 0, 2, 0], headR: [-6, 0, 2, 0], armL: [28, 0, 0, 0], armR: [-28, 0, 0, 0] })], [390, 'ease', up(2, { head: [0, 0, 5, 0], armL: [16, 0, 0, 0], armR: [-16, 0, 0, 0] })], [560, 'ease', up(0)]] };
   A.hurt = { length: 220, keys: [[0, 'ease', {}], [60, 'ease', { head: [0, 0, -1, 0], headL: [-8, 0, -1, 0], headR: [8, 0, -1, 0] }], [220, 'ease', {}]] };
+  // TAUNT (bodyguard): it crouches with its arms spread, then all three skulls roar at the heroes (existing pictures only)
+  const crouch = up(2, { headL: [6, 0, 1, 0], headR: [-6, 0, 1, 0], armL: [20, 0, 0, 0], armR: [-20, 0, 0, 0] });
+  const roar = (x) => up(-1, { head: [x * 2, 0, -2, 1], headL: [-14, -1, -1, 0], headR: [14, 1, -1, 0], armL: [38, 0, 0, 0], armR: [-38, 0, 0, 0] });
+  A.windup_grave_taunt = { length: 500, keys: [[0, 'ease', up(0)], [350, 'ease', crouch], [500, 'ease', crouch]] };
+  A.release_grave_taunt = { length: 700, keys: [[0, 'ease', crouch], [90, 'ease', roar(0)], [180, 'ease', roar(1)], [270, 'ease', roar(-1)], [360, 'ease', roar(1)], [450, 'ease', roar(0)], [700, 'ease', up(0)]] };
   A.stunned = { length: 1200, keys: [[0, 0], [300, 1], [600, 0], [900, -1], [1200, 0]].map(([t, d]) => [t, 'ease', up(2, { head: [d * 6, d, 1, 1], headL: [-6 - d * 6, 0, 1, 0], headR: [6 - d * 6, 0, 1, 0], armL: [d * 4, 0, 0, 0], armR: [d * 4, 0, 0, 0] })]) };
   // falls apart: the small skulls roll off, the arms drop flat, the ribs sit down, the big skull lands in front
   const END = { headL: [-90, -13, 10, 0], headR: [90, 13, 10, 0], body: [0, 0, 5, 0], armL: [68, 0, 9, 0], armR: [-68, 0, 9, 0], head: [-7, 0, 13, 0] };

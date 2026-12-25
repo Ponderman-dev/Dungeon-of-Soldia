@@ -712,6 +712,7 @@ export default class BattleState {
       result.amount = this.plateHit(target, result.amount, opts.damageType || attacker.damageType, events); // Frost Warden's ice plates
       this.heatFromHit(target, opts.damageType || attacker.damageType, events); // Ignatius: fire heats him, ice cools him
     }
+    if (!result.dodged && target.side === 'enemy' && target.def.boss) result.amount = this.bodyguardHit(attacker, target, result.amount, events); // Bone Abomination takes its share
     if (!result.dodged) for (const [itemId, label] of this.bonusItems || []) events.push({ type: 'proc', unit: attacker, label, itemId, target });
     // Tough Skin: EVERY hit the holder takes deals `toughSkin` less (2 per copy), never below 1. Silent (no icon pop).
     if (!result.dodged && target.side === 'hero' && target.specials.toughSkin && result.amount > 1) {

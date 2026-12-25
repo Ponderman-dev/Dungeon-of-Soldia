@@ -204421,10 +204421,10 @@
       "dark"
     ],
     "stats": {
-      "health": 420,
+      "health": 300,
       "attack": 10,
-      "defense": 10,
-      "attackEfficiency": 65
+      "defense": 60,
+      "attackEfficiency": 35
     },
     "split": {
       "into": "risen_skeleton",
@@ -206028,6 +206028,728 @@
           }
         }
       },
+      "windup_grave_taunt": {
+        "length": 500,
+        "tracks": {
+          "headL": {
+            "y": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease"
+              },
+              {
+                "t": 350,
+                "v": 3,
+                "ease": "ease"
+              },
+              {
+                "t": 500,
+                "v": 3,
+                "ease": "ease"
+              }
+            ],
+            "angle": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease"
+              },
+              {
+                "t": 350,
+                "v": 6,
+                "ease": "ease"
+              },
+              {
+                "t": 500,
+                "v": 6,
+                "ease": "ease"
+              }
+            ]
+          },
+          "headR": {
+            "y": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease"
+              },
+              {
+                "t": 350,
+                "v": 3,
+                "ease": "ease"
+              },
+              {
+                "t": 500,
+                "v": 3,
+                "ease": "ease"
+              }
+            ],
+            "angle": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease"
+              },
+              {
+                "t": 350,
+                "v": -6,
+                "ease": "ease"
+              },
+              {
+                "t": 500,
+                "v": -6,
+                "ease": "ease"
+              }
+            ]
+          },
+          "body": {
+            "y": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease"
+              },
+              {
+                "t": 350,
+                "v": 2,
+                "ease": "ease"
+              },
+              {
+                "t": 500,
+                "v": 2,
+                "ease": "ease"
+              }
+            ]
+          },
+          "armL": {
+            "y": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease"
+              },
+              {
+                "t": 350,
+                "v": 2,
+                "ease": "ease"
+              },
+              {
+                "t": 500,
+                "v": 2,
+                "ease": "ease"
+              }
+            ],
+            "angle": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease"
+              },
+              {
+                "t": 350,
+                "v": 20,
+                "ease": "ease"
+              },
+              {
+                "t": 500,
+                "v": 20,
+                "ease": "ease"
+              }
+            ]
+          },
+          "armR": {
+            "y": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease"
+              },
+              {
+                "t": 350,
+                "v": 2,
+                "ease": "ease"
+              },
+              {
+                "t": 500,
+                "v": 2,
+                "ease": "ease"
+              }
+            ],
+            "angle": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease"
+              },
+              {
+                "t": 350,
+                "v": -20,
+                "ease": "ease"
+              },
+              {
+                "t": 500,
+                "v": -20,
+                "ease": "ease"
+              }
+            ]
+          },
+          "head": {
+            "y": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease"
+              },
+              {
+                "t": 350,
+                "v": 2,
+                "ease": "ease"
+              },
+              {
+                "t": 500,
+                "v": 2,
+                "ease": "ease"
+              }
+            ]
+          }
+        }
+      },
+      "release_grave_taunt": {
+        "length": 700,
+        "tracks": {
+          "headL": {
+            "x": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease"
+              },
+              {
+                "t": 90,
+                "v": -1,
+                "ease": "ease"
+              },
+              {
+                "t": 180,
+                "v": -1,
+                "ease": "ease"
+              },
+              {
+                "t": 270,
+                "v": -1,
+                "ease": "ease"
+              },
+              {
+                "t": 360,
+                "v": -1,
+                "ease": "ease"
+              },
+              {
+                "t": 450,
+                "v": -1,
+                "ease": "ease"
+              },
+              {
+                "t": 700,
+                "v": 0,
+                "ease": "ease"
+              }
+            ],
+            "y": [
+              {
+                "t": 0,
+                "v": 3,
+                "ease": "ease"
+              },
+              {
+                "t": 90,
+                "v": -2,
+                "ease": "ease"
+              },
+              {
+                "t": 180,
+                "v": -2,
+                "ease": "ease"
+              },
+              {
+                "t": 270,
+                "v": -2,
+                "ease": "ease"
+              },
+              {
+                "t": 360,
+                "v": -2,
+                "ease": "ease"
+              },
+              {
+                "t": 450,
+                "v": -2,
+                "ease": "ease"
+              },
+              {
+                "t": 700,
+                "v": 0,
+                "ease": "ease"
+              }
+            ],
+            "angle": [
+              {
+                "t": 0,
+                "v": 6,
+                "ease": "ease"
+              },
+              {
+                "t": 90,
+                "v": -14,
+                "ease": "ease"
+              },
+              {
+                "t": 180,
+                "v": -14,
+                "ease": "ease"
+              },
+              {
+                "t": 270,
+                "v": -14,
+                "ease": "ease"
+              },
+              {
+                "t": 360,
+                "v": -14,
+                "ease": "ease"
+              },
+              {
+                "t": 450,
+                "v": -14,
+                "ease": "ease"
+              },
+              {
+                "t": 700,
+                "v": 0,
+                "ease": "ease"
+              }
+            ]
+          },
+          "headR": {
+            "x": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease"
+              },
+              {
+                "t": 90,
+                "v": 1,
+                "ease": "ease"
+              },
+              {
+                "t": 180,
+                "v": 1,
+                "ease": "ease"
+              },
+              {
+                "t": 270,
+                "v": 1,
+                "ease": "ease"
+              },
+              {
+                "t": 360,
+                "v": 1,
+                "ease": "ease"
+              },
+              {
+                "t": 450,
+                "v": 1,
+                "ease": "ease"
+              },
+              {
+                "t": 700,
+                "v": 0,
+                "ease": "ease"
+              }
+            ],
+            "y": [
+              {
+                "t": 0,
+                "v": 3,
+                "ease": "ease"
+              },
+              {
+                "t": 90,
+                "v": -2,
+                "ease": "ease"
+              },
+              {
+                "t": 180,
+                "v": -2,
+                "ease": "ease"
+              },
+              {
+                "t": 270,
+                "v": -2,
+                "ease": "ease"
+              },
+              {
+                "t": 360,
+                "v": -2,
+                "ease": "ease"
+              },
+              {
+                "t": 450,
+                "v": -2,
+                "ease": "ease"
+              },
+              {
+                "t": 700,
+                "v": 0,
+                "ease": "ease"
+              }
+            ],
+            "angle": [
+              {
+                "t": 0,
+                "v": -6,
+                "ease": "ease"
+              },
+              {
+                "t": 90,
+                "v": 14,
+                "ease": "ease"
+              },
+              {
+                "t": 180,
+                "v": 14,
+                "ease": "ease"
+              },
+              {
+                "t": 270,
+                "v": 14,
+                "ease": "ease"
+              },
+              {
+                "t": 360,
+                "v": 14,
+                "ease": "ease"
+              },
+              {
+                "t": 450,
+                "v": 14,
+                "ease": "ease"
+              },
+              {
+                "t": 700,
+                "v": 0,
+                "ease": "ease"
+              }
+            ]
+          },
+          "body": {
+            "y": [
+              {
+                "t": 0,
+                "v": 2,
+                "ease": "ease"
+              },
+              {
+                "t": 90,
+                "v": -1,
+                "ease": "ease"
+              },
+              {
+                "t": 180,
+                "v": -1,
+                "ease": "ease"
+              },
+              {
+                "t": 270,
+                "v": -1,
+                "ease": "ease"
+              },
+              {
+                "t": 360,
+                "v": -1,
+                "ease": "ease"
+              },
+              {
+                "t": 450,
+                "v": -1,
+                "ease": "ease"
+              },
+              {
+                "t": 700,
+                "v": 0,
+                "ease": "ease"
+              }
+            ]
+          },
+          "armL": {
+            "y": [
+              {
+                "t": 0,
+                "v": 2,
+                "ease": "ease"
+              },
+              {
+                "t": 90,
+                "v": -1,
+                "ease": "ease"
+              },
+              {
+                "t": 180,
+                "v": -1,
+                "ease": "ease"
+              },
+              {
+                "t": 270,
+                "v": -1,
+                "ease": "ease"
+              },
+              {
+                "t": 360,
+                "v": -1,
+                "ease": "ease"
+              },
+              {
+                "t": 450,
+                "v": -1,
+                "ease": "ease"
+              },
+              {
+                "t": 700,
+                "v": 0,
+                "ease": "ease"
+              }
+            ],
+            "angle": [
+              {
+                "t": 0,
+                "v": 20,
+                "ease": "ease"
+              },
+              {
+                "t": 90,
+                "v": 38,
+                "ease": "ease"
+              },
+              {
+                "t": 180,
+                "v": 38,
+                "ease": "ease"
+              },
+              {
+                "t": 270,
+                "v": 38,
+                "ease": "ease"
+              },
+              {
+                "t": 360,
+                "v": 38,
+                "ease": "ease"
+              },
+              {
+                "t": 450,
+                "v": 38,
+                "ease": "ease"
+              },
+              {
+                "t": 700,
+                "v": 0,
+                "ease": "ease"
+              }
+            ]
+          },
+          "armR": {
+            "y": [
+              {
+                "t": 0,
+                "v": 2,
+                "ease": "ease"
+              },
+              {
+                "t": 90,
+                "v": -1,
+                "ease": "ease"
+              },
+              {
+                "t": 180,
+                "v": -1,
+                "ease": "ease"
+              },
+              {
+                "t": 270,
+                "v": -1,
+                "ease": "ease"
+              },
+              {
+                "t": 360,
+                "v": -1,
+                "ease": "ease"
+              },
+              {
+                "t": 450,
+                "v": -1,
+                "ease": "ease"
+              },
+              {
+                "t": 700,
+                "v": 0,
+                "ease": "ease"
+              }
+            ],
+            "angle": [
+              {
+                "t": 0,
+                "v": -20,
+                "ease": "ease"
+              },
+              {
+                "t": 90,
+                "v": -38,
+                "ease": "ease"
+              },
+              {
+                "t": 180,
+                "v": -38,
+                "ease": "ease"
+              },
+              {
+                "t": 270,
+                "v": -38,
+                "ease": "ease"
+              },
+              {
+                "t": 360,
+                "v": -38,
+                "ease": "ease"
+              },
+              {
+                "t": 450,
+                "v": -38,
+                "ease": "ease"
+              },
+              {
+                "t": 700,
+                "v": 0,
+                "ease": "ease"
+              }
+            ]
+          },
+          "head": {
+            "y": [
+              {
+                "t": 0,
+                "v": 2,
+                "ease": "ease"
+              },
+              {
+                "t": 90,
+                "v": -3,
+                "ease": "ease"
+              },
+              {
+                "t": 180,
+                "v": -3,
+                "ease": "ease"
+              },
+              {
+                "t": 270,
+                "v": -3,
+                "ease": "ease"
+              },
+              {
+                "t": 360,
+                "v": -3,
+                "ease": "ease"
+              },
+              {
+                "t": 450,
+                "v": -3,
+                "ease": "ease"
+              },
+              {
+                "t": 700,
+                "v": 0,
+                "ease": "ease"
+              }
+            ],
+            "angle": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "ease"
+              },
+              {
+                "t": 90,
+                "v": 0,
+                "ease": "ease"
+              },
+              {
+                "t": 180,
+                "v": 2,
+                "ease": "ease"
+              },
+              {
+                "t": 270,
+                "v": -2,
+                "ease": "ease"
+              },
+              {
+                "t": 360,
+                "v": 2,
+                "ease": "ease"
+              },
+              {
+                "t": 450,
+                "v": 0,
+                "ease": "ease"
+              },
+              {
+                "t": 700,
+                "v": 0,
+                "ease": "ease"
+              }
+            ],
+            "frame": [
+              {
+                "t": 0,
+                "v": 0,
+                "ease": "hold"
+              },
+              {
+                "t": 90,
+                "v": 1,
+                "ease": "hold"
+              },
+              {
+                "t": 180,
+                "v": 1,
+                "ease": "hold"
+              },
+              {
+                "t": 270,
+                "v": 1,
+                "ease": "hold"
+              },
+              {
+                "t": 360,
+                "v": 1,
+                "ease": "hold"
+              },
+              {
+                "t": 450,
+                "v": 1,
+                "ease": "hold"
+              },
+              {
+                "t": 700,
+                "v": 0,
+                "ease": "hold"
+              }
+            ]
+          }
+        }
+      },
       "stunned": {
         "length": 1200,
         "tracks": {
@@ -206935,7 +207657,26 @@
     "height": 30,
     "minZoom": 3,
     "bodyWidth": 23,
-    "hitLook": "thump"
+    "hitLook": "thump",
+    "bodyguard": {
+      "sharePercent": 30
+    },
+    "abilities": [
+      {
+        "id": "grave_taunt",
+        "name": "Taunt",
+        "everyMs": 10000,
+        "firstMs": 1200,
+        "castMs": 500,
+        "target": "allHeroes",
+        "apply": [
+          {
+            "status": "taunt",
+            "durationMs": 3000
+          }
+        ]
+      }
+    ]
   },
   "skeleton_dragon": {
     "name": "Skeleton Dragon",

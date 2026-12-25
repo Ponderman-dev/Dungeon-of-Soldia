@@ -48,7 +48,14 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   `scripts/art/boss-draw/bone-army-simple.mjs` -> `docs/proposals/art-redraw/bone-army/*-simple.json`: the basic Skeleton's own style and
   colours and the same edge (user: 'the outline is not the same'), which is now MORTHUL'S BROWN 7a4e2e on every
   skeleton (user; `scripts/art/bone-edge.mjs`, see art.md); 'the dragon looks less shading' = more tones on its bone and wings; the dragon 'should feel like a mini boss' = big, but flat.
-  Review page file `bone-army.js`, notes in db `anims1` under `design_bone2_dragon` / `design_bone2_abomination`. After the pick: cut
+  PICKED: B for both, with notes: abomination 'B but 25% bigger and more detail i dont like that simple hand'; dragon 'B but maybe have
+  hands, and the tails look more spine like and the wings too must look skeleton part'. ROUND 3 = `bone-army-final.mjs` -> `*-final.json`
+  (abomination 38x30, dragon about 80x45), then made simpler: 'not too much detail, they both looks more detailed than morthul' = only
+  Morthul's two bone tones, one outline round a whole limb, short simple fingers. Nothing beside a boss may be drawn finer than the boss.
+  WAITING FOR THE OK.
+  Then the DRAGON again: 'Gimme different look of dragon. Different design', 'Make 4 variation' = `bone-dragon-designs.mjs` ->
+  `dragon-designs.json`: A Bone Serpent, B Bone Beast, C The Cloaked One, D Bone Bird; waiting for the pick (the final.json dragon is out).
+  Review page file `bone-army.js`, notes in db `anims1` under `design_bone4_dragon` / `design_bone3_abomination`. After the OK: cut
   into parts, animate (idle, walk, attack, hurt, stunned, death, Bone Breath), put in enemies.json.
   Bot wins now 25% (10/40), 35 s fights (the bot never aims at the skeletons on purpose).
 - Ignatius, Sela, Vharox: no ideas shown yet (Vharox's parked SWOOP idea is above).

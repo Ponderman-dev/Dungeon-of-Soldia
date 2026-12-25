@@ -49522,7 +49522,7 @@
       "attack": 12,
       "defense": 5,
       "resist": 25,
-      "attackEfficiency": 80
+      "attackEfficiency": 40
     },
     "phylactery": {
       "id": "phylactery",
@@ -67387,6 +67387,10 @@
       "defense": 6,
       "resist": 6,
       "maxCount": 10
+    },
+    "armyScale": {
+      "healthPercent": 200,
+      "attackPercent": 50
     }
   },
   "ignatius": {

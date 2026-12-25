@@ -277,6 +277,16 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   ok('...with a random gap: the wait + the wind-up (5-8 s)', gaps.every((g) => g >= rd.everyMs + rd.castMs - 100 && g <= rd.everyMaxMs + rd.castMs + 100) && new Set(gaps).size > 1, gaps.join());
   const low = calls(60000, (dragon.hpBelow - 1) / 100).map((c) => c.name);
   ok('...the Dragon comes once, only under its health %', !full.some((c) => c.name === dragon.name) && low.slice(0, 2).includes(dragon.name) && low.filter((n) => n === dragon.name).length === 1 && low.length > 4, low.slice(0, 4).join(' > ')); }
+// armyScale: what Morthul calls is tougher and hits softer than the same enemy elsewhere, also after an Abomination splits.
+{ const { s, es } = mk(['morthul'], 100); const m = es[0], A = m.def.armyScale;
+  const near = (a, b) => Math.abs(a / b - 1) < 0.03, plain = (id) => s.makeUnit(s.enemyDefs[id], 'enemy', s.floorNo || 1, 1);
+  const same = (u) => near(u.maxHp, (plain(u.def.id).maxHp * A.healthPercent) / 100) && near(u.stats.attack, (plain(u.def.id).stats.attack * A.attackPercent) / 100);
+  const ab = s.spawnEnemyUnit('bone_abomination', m, []), before = s.enemies.length;
+  ok('armyScale: his army has more health and a softer hit', same(ab), `${ab.maxHp} hp, ${ab.stats.attack} attack`);
+  s.killUnit(ab, [], s.heroes[0]); const bits = s.enemies.slice(before);
+  ok('...and so do the skeletons an Abomination falls apart into', bits.length > 0 && bits.every(same), bits.length);
+  const free = s.spawnEnemyUnit('risen_skeleton', null, []);
+  ok('...the same skeleton elsewhere stays normal', near(free.maxHp, plain('risen_skeleton').maxHp)); }
 // Bone Guard: every living skeleton gives him flat defense and resist, up to maxCount of them.
 { const { s, es, h } = mk(['morthul'], 100); const m = es[0], B = m.def.boneGuard, d0 = m.stats.defense, r0 = m.stats.resist;
   h[0].stats.attack = 1000;

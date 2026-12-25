@@ -66,6 +66,9 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   take turns; keep the same length and `hitAt` as `attack`), and the dragon's DEATH got pictures of its own (2.6 s: roars, wings lose
   their blades, crashes, a horn and the jaw break off, eyes fade, a green soul leaves). Review page file `bone-army.js`, notes in db `anims1` under
   `boss_skeleton_dragon` / `boss_bone_abomination`.
-  Bot wins now 25% (10/40), 35 s fights (the bot never aims at the skeletons on purpose).
+  LONGER FIGHT (user: 'make the skeletons tanky but hit less hurt, to prolonged the fight', 'make morthul attack less times, like he's
+  leaving the hard work to the skeletons'): `armyScale` on Morthul = everything he calls has 200% health and 50% attack (only HIS army;
+  the same Skeletons on other floors are normal), his own attack speed 80 -> 40. Tougher skeletons keep his Bone Guard up longer, so
+  their hits had to drop a lot (200% / 60% gave 20% wins). Bot wins 48% (28/58), 49 s fights (before: 43%, 37 s) (the bot never aims at the skeletons on purpose).
 - Ignatius, Sela, Vharox: no ideas shown yet (Vharox's parked SWOOP idea is above).
 - The full `bosscheck.mjs` (120 squads) takes minutes on floors 100+: use a scratchpad copy that takes a random sample of squads.

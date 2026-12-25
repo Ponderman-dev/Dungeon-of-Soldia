@@ -11,6 +11,7 @@
 //       target: 'frontHero' | 'backHero' | 'randomHero' | 'randomHeroes' (+ count) | 'lowestHero' | 'allHeroes' | 'self' | 'allies' | 'meleeNear',
 //       radius (meleeNear), damageMultiplier, damageType, apply: [status specs], healAllies (% of their max health),
 //       summon: { id, count, max, near, beside (px to the sides), hpPercent (summons' health) } (or a list of them), swap: 'partnerId', daggers: { count, damageMultiplier, apply },
+//   armyScale: { healthPercent, attackPercent } (on the boss: everything it summons has that much of its normal health / attack)
 //       army: [{ name, summon, hpBelow }] (Morthul: the kinds Raise Dead calls in turn; one with hpBelow comes once, under
 //         that health %: armyCall()) + armyMax (enemies alive at most), everyMaxMs (a random wait everyMs..everyMaxMs),
 //       channel: { intervalMs, ticks, target, damageMultiplier, damageType, apply, drain: { percentMaxHp }, healSelfPercent (per tick), selfFreeze (looks) },
@@ -90,9 +91,13 @@ export const bossMethods = {
   // `beside` = { px, side: -1 | 1 }: at that distance to one side of `near`, level with it (Brood Mother's eggs: heroes
   // must walk over to them); a side without room flips to the other.
   spawnEnemyUnit(defOrId, near, events, spread = 60, beside = null) {
-    const def = typeof defOrId === 'string' ? this.enemyDefs[defOrId] : defOrId;
+    let def = typeof defOrId === 'string' ? this.enemyDefs[defOrId] : defOrId;
     if (!def) return null;
+    // Morthul: HIS army is tougher and hits softer than the same enemies elsewhere (also what an Abomination splits into).
+    const A = !def.object && near && (near.def.armyScale || near.armyScale);
+    if (A) def = { ...def, stats: { ...def.stats, health: (def.stats.health * A.healthPercent) / 100, attack: (def.stats.attack * A.attackPercent) / 100 } };
     const u = this.makeUnit(def, 'enemy', this.floorNo || 1, 1);
+    if (A) u.armyScale = A;
     if (near && this.hasPositions(near)) {
       const L = this.rules.movement.layout;
       const lo = L.marginX, hi = L.width - L.marginX;

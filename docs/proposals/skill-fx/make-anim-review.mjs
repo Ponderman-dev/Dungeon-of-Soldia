@@ -69,7 +69,7 @@ const designs = !fs.existsSync(OPT_DIR) ? [] : Object.keys(BATCH3).filter((id) =
 // The file may hold a LIST of these (one card each); `per` = options side by side, `bare` = only the options (no Knight, no 'Now').
 if (process.env.LOOKS) for (const o of [JSON.parse(fs.readFileSync(process.env.LOOKS, 'utf8'))].flat().reverse()) { designs.unshift({ id: 'design_' + (o.note || o.id), name: o.name, group: 'design', floors: '', zoom: o.zoom || 3, stack: true, per: o.per || 1, bare: !!o.bare, verdict: !!o.verdict, peers: o.peers ? o.peers : E[o.id] ? [{ name: 'Now', zoom: zoomOf(E[o.id]), parts: E[o.id].parts, alpha: 1 }] : ['sela'].map((q) => ({ name: E[q].name.split(' ')[0], zoom: zoomOf(E[q]), parts: E[q].parts, alpha: 1 })), options: o.options }); }
 // EXTRA=<file.json>[,...] { id, name, parts, anims, note }: a character that is not in the game data yet (kraken-anims.mjs).
-for (const f of (process.env.EXTRA || '').split(',').filter(Boolean)) { const d = JSON.parse(fs.readFileSync(f, 'utf8')); cards.push({ ...card(d.id, 'boss', d), group: 'latest', note: d.note || '' }); }
+for (const f of (process.env.EXTRA || '').split(',').filter(Boolean)) { const d = JSON.parse(fs.readFileSync(f, 'utf8')); cards.push({ ...card(d.id, 'boss', d), group: 'latest', note: d.note || '', was: d.was && { zoom: zoomOf(d.was), parts: d.was.parts, anims: d.was.anims } }); } // `was` = the old look, playing the same move beside the new one
 // LATEST: what was just built, first on the page in its own tab (its notes stay under the same id).
 const LATEST = { boss_vharox: 'New art and new moves. Buttons ending in 2 are second versions: in a fight he takes turns between the two. "Sky" = he takes off, "Lightning" = he calls a bolt down while he is up there.' };
 for (const c of cards) if (LATEST[c.id]) Object.assign(c, { group: 'latest', note: LATEST[c.id] });
@@ -266,8 +266,15 @@ function frame(now) {
     const clip = anims[s.clip], len = (clip && clip.length) || 1000;
     let t = (now - s.start) * (slow ? 0.35 : 1);
     t = DATA.loops.includes(s.clip) ? t % len : Math.min(t % (len + 900), len); // one-shot moves: play, hold a moment, again
-    const fx = Math.round(cv.width * (hero ? 0.5 : 0.6)), fy = ground - c.hover;
+    const fx = Math.round(cv.width * (hero ? 0.5 : c.was ? 0.76 : 0.6)), fy = ground - c.hover;
     if (c.hover) { k.fillStyle = 'rgba(0,0,0,0.3)'; k.beginPath(); k.ellipse(fx, ground - 2, 22, 5, 0, 0, Math.PI * 2); k.fill(); }
+    if (c.was) {
+      s.was ||= prepare(c.was);
+      const ox = Math.round(cv.width * 0.42);
+      if (c.hover) { k.fillStyle = 'rgba(0,0,0,0.3)'; k.beginPath(); k.ellipse(ox, ground - 2, 22, 5, 0, 0, Math.PI * 2); k.fill(); }
+      drawChar(k, s.was, c.alpha, c.was.zoom, ox, fy, pose(c.was.anims[s.clip], t));
+      k.font = 'bold 14px system-ui'; k.textAlign = 'center'; k.fillStyle = '#d8cfe0'; k.fillText('Before', ox, 20); k.fillStyle = '#ffd27a'; k.fillText('New', fx, 20);
+    }
     drawChar(k, s.parts, c.alpha, c.zoom, fx, fy, pose(clip, t));
     }
   }

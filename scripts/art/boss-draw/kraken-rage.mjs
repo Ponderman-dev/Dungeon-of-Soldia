@@ -5,11 +5,12 @@
 import fs from 'node:fs';
 import { canvas, poly } from './kit.mjs';
 import { c, C, paint, finish } from './kraken-looks.mjs';
-import { limb, SKIRT } from './sea-witch-looks.mjs';
+import { limb, SKIRT, face } from './sea-witch-looks.mjs';
 import { K, Q, LIMBS, gown, hips, head, kraken } from './kraken-detail.mjs';
 import { armCanvas } from './kraken-anims.mjs';
 
 const CROWN = ['...........w', '.....g.....g', '.g...gG...Gg', '.P...PG...Gg', '.GP..GPG.GPg', 'g.GP.GPG.GPg', 'PG.GPGPGGPGg', '.GGPGGPGGPGg', '..GGGGPGGGgg', '...GGggggggg'];
+const EARS = ['D....', 'DTD..', '.DLTD', 'DTTLD', '.DDTD', '...DD'];
 const PLATES = ['g.....', 'Gg..g.', '.GgGG.', '.GgggG', 'gGgGgG', '.g.g.G'];
 export const ARMS = {
   far: [[47, 65, 3.8], [41, 58, 3.4], [35, 51, 2.8], [31, 42, 2.2], [35, 35, 1.4]], // the new pair, tallest, behind everything
@@ -21,7 +22,7 @@ const LOCKS = [ // her hair, left side: back to front
   [[46, 42, 3.6], [40, 43, 3.4], [35, 39, 2.8], [33, 33, 2], [37, 30, 1.2]],
   [[48, 38, 3.8], [42, 35, 3.4], [39, 29, 2.6], [41, 23, 1.9], [45, 22, 1.2]],
 ];
-export function rage({ arms: A, hair: H, skin = {}, gold = {}, eye, trail, web, bands = [], far = true, sash = {} }) {
+export function rage({ arms: A, hair: H, skin = {}, gold = {}, eye, trail, web, bands = [], far = true, sash = {}, mane, front }) {
   const cv = canvas(), S = { ...K, ...Object.fromEntries(Object.entries(skin)) };
   // draws one of her layers on its own sheet and lays it down in the enraged colours
   const swap = new Map([[K.b, A.b], [K.r, A.r], [K.t, A.t], [K.p, A.p], [K.s, S.s], [K.d, S.d], [K.h, H.b], [K.o, H.r], [K.l, H.t], [Q.g, gold.g || Q.g], [Q.G, gold.G || Q.G], [Q.P, A.p]]);
@@ -36,19 +37,20 @@ export function rage({ arms: A, hair: H, skin = {}, gold = {}, eye, trail, web, 
   if (far) sea(ARMS.far, { cups: 4, rings: bands });
   sea(ARMS.back, { ...LIMBS.back, rings: bands });
   sea(ARMS.side, { ...LIMBS.side, rings: bands });
-  for (const p of LOCKS) limb(cv, p, H, { streak: [0.25, 0.8] });
+  if (mane) mane(cv); else for (const p of LOCKS) limb(cv, p, H, { streak: [0.25, 0.8] });
   layer(gown);
   sea(SKIRT.front, { ...LIMBS.front }); sea(SKIRT.mid, LIMBS.mid);
   layer((l) => hips(l, true), false, cloth);
   layer((l) => { const a = armCanvas('out', 'up', 0.55); a.g.forEach((r, y) => r.forEach((q, x) => { if (q) l.put(x, y, q); })); }, true);
   layer((l) => paint(l, PLATES, Q, 41, 48));
-  layer((l) => head(l, true, (g) => paint(g, ['ssssss', 'ssssss', 'ssssss', 'ssssss', 'ssssss', 'ssssss'], Q, 46, 41))); // a bare face
+  if (front) layer((l) => face(l, { ...K, k: K.s, e: K.s, x: K.s })); // (`mane` / `front`: other hair, see kraken-rage-hair.mjs)
+  else layer((l) => head(l, true, (g) => paint(g, ['ssssss', 'ssssss', 'ssssss', 'ssssss', 'ssssss', 'ssssss'], Q, 46, 41))); // a bare face
   // her own face, angry: lashes slanted down to the nose, a solid slit of light under them that burns out over the temple
   paint(cv, ['kk....', '.kkk..', '...kk.'], { k: K.k }, 46, 41);
   paint(cv, ['e.....', 'eeee..', '..eee.'], { e: eye }, 46, 42);
-  paint(cv, ['f..', '.f.', 'ff.', '..f'], { f: trail }, 43, 39);
+  if (front) { front(cv); paint(cv, ['f..', '.ff'], { f: trail }, 44, 41); layer((l) => paint(l, EARS, Q, 38, 41)); } else paint(cv, ['f..', '.f.', 'ff.', '..f'], { f: trail }, 43, 39);
   paint(cv, ['x'], { x: K.x }, 51, 46); // the same small lips
-  paint(cv, ['bbbbbbbbb', 'bbtbbbbbb', 'btbbbbbbb', 'btbbb'], H, 43, 34); // a smooth fringe
+  if (!front) paint(cv, ['bbbbbbbbb', 'bbtbbbbbb', 'btbbbbbbb', 'btbbb'], H, 43, 34); // a smooth fringe
   layer((l) => paint(l, CROWN, Q, 41, 24));
   return finish(cv);
 }

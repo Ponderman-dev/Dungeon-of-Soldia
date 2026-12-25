@@ -39,6 +39,10 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   nearest takes 30% of every hit on the boss (two do not add up; `bodyguardHit()`), TAUNT every 10 s (all heroes, 3 s, clip
   `grave_taunt`), defense 10 -> 60 (no resist: magic is the answer), attack speed 65 -> 35, health 420 -> 300 to pay for the defense.
   Bot wins 25% (8/32), ~60 s; user keeps the difficulty ('keep it', was 29%).
+  SKELETON DRAGON (user: 'tail sweep chance to stun, bone breath give lots of poison stacks, treat it stat like a mini boss'):
+  TAIL SWEEP every 7 s (ability `tail_sweep`, target `near` = everyone within 110 px, 60% attack, `chance` 40% to stun 1.2 s; it took over the
+  `attack_2` clip, the basic attack is the bite), BONE BREATH every 9 s = 30% attack + 6 poison stacks for 5 s on all heroes. Stats: health
+  900 -> 1300 (x2 in his army), defense 8 -> 20, resist 10 -> 20, XP 60 -> 100. (Attack 15 and double poison: 2/32 wins.) Bot wins 25% (10/40), ~55 s.
   CRYSTAL: when he turns to dust he fills the Skeletons up to 10 (`phylactery.summon`; user: '10 skeletons guarding', was 6). Bot wins with 10: 48% (19/40), 49 s fights.
   BONE GUARD (user: 'I don't want percentage defense'; one skeleton must matter little, max at 10, he can still be hurt): `boneGuard` =
   +8 defense and +8 resist per living enemy beside him, at most 10 counted (`tickBoneGuard()`; was 6, user: 'weak'; 10 = 15% bot wins).
@@ -70,7 +74,7 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   animation on these two, they are minion, I reserve most pixel animation for bosses'): parts are moved and tilted; extra pictures only
   for the dragon's wings (3), head (3: shut, open, fire in the jaw), one puff of breath, and the abomination's big jaw (2). Clips: idle,
   walk, attack, hurt, stunned, death; the dragon also `windup_bone_breath` / `release_bone_breath`. Then 'add another attack
-  animation, and dragon needs detailed death animation': `attack_2` for both (dragon = tail whip, abomination = the big skull bites; they
+  animation, and dragon needs detailed death animation': `attack_2` for both (dragon = tail whip, later its own move `tail_sweep`, abomination = the big skull bites; they
   take turns; keep the same length and `hitAt` as `attack`), and the dragon's DEATH got pictures of its own (2.6 s: roars, wings lose
   their blades, crashes, a horn and the jaw break off, eyes fade, a green soul leaves). Review page file `bone-army.js`, notes in db `anims1` under
   `boss_skeleton_dragon` / `boss_bone_abomination`.

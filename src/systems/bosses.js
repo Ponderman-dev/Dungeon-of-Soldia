@@ -8,8 +8,8 @@
 //       desperate: { hpBelow, minMs, maxMs } (under that health % the next one comes after a random minMs..maxMs; Hailstorm),
 //       unstoppable: true (its clock runs while stunned/busy, never cancelled; Hailstorm), minionPercent: { weak, greater }
 //         (percentMaxHp / spikes: minions lose that % instead; 100 = a weak minion is destroyed at once),
-//       target: 'frontHero' | 'backHero' | 'randomHero' | 'randomHeroes' (+ count) | 'lowestHero' | 'allHeroes' | 'self' | 'allies' | 'meleeNear',
-//       radius (meleeNear), damageMultiplier, damageType, apply: [status specs], healAllies (% of their max health),
+//       target: 'frontHero' | 'backHero' | 'randomHero' | 'randomHeroes' (+ count) | 'lowestHero' | 'allHeroes' | 'self' | 'allies' | 'meleeNear' | 'near',
+//       radius (meleeNear, near), damageMultiplier, damageType, apply: [status specs, + chance %], healAllies (% of their max health),
 //       summon: { id, count, max, near, beside (px to the sides), hpPercent (summons' health) } (or a list of them), swap: 'partnerId', daggers: { count, damageMultiplier, apply },
 //   armyScale: { healthPercent, attackPercent } (on the boss: everything it summons has that much of its normal health / attack)
 //       army: [{ name, summon, hpBelow }] (Morthul: the kinds Raise Dead calls in turn; one with hpBelow comes once, under
@@ -348,6 +348,7 @@ export const bossMethods = {
       case 'strongestHero': return [heroes.reduce((a, b) => (b.stats.attack > a.stats.attack ? b : a))]; // Bog Hag's hex
       case 'allHeroes': return all;
       case 'meleeNear': return all.filter((h) => h.damageType === 'melee' && (!this.hasPositions(h) || dist(h) <= (radius || 100)));
+      case 'near': return all.filter((h) => !this.hasPositions(h) || dist(h) <= (radius || 100)); // everyone close by: Skeleton Dragon's Tail Sweep
       case 'self': return [u];
       case 'allies': return this.enemies.filter((e) => e.alive);
       case 'otherAllies': return this.enemies.filter((e) => e.alive && e !== u && !e.def.object); // Lava Hound's howl
@@ -392,7 +393,7 @@ export const bossMethods = {
       if (!t.alive) continue;
       if (a.damageMultiplier) this.strike(u, t, events, { multiplier: a.damageMultiplier, damageType: a.damageType, ability: true });
       if (!t.alive) continue;
-      for (const spec of a.apply || []) this.applyStatus(t, spec, u, `boss_${a.id}`, events);
+      for (const spec of a.apply || []) if (spec.chance == null || this.rng() * 100 < spec.chance) this.applyStatus(t, spec, u, `boss_${a.id}`, events); // `chance` %: Tail Sweep's stun
       if (a.healAllies) this.healUnit(t, (t.maxHp * a.healAllies) / 100, events, { aura: false });
       // Shieldbearer: a shield of `percentOwnHp` of ITS OWN max health on the target (the same move refills it).
       if (a.shield) this.applyStatus(t, { status: 'shield', amount: Math.round((u.maxHp * a.shield.percentOwnHp) / 100), durationMs: a.shield.durationMs }, u, `ability_${a.id}`, events);

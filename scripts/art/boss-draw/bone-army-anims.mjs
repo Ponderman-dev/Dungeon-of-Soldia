@@ -88,9 +88,10 @@ function dragon() {
   A.idle = beat(1000, 1);
   A.walk = beat(680, 1.8);
   A.attack = { length: 480, hitAt: 240, keys: [[0, 'ease', p(0, R)], [150, 'ease', p(-3, UP, { head: [0, 0, -1, 1] })], [240, 'ease', p(3, LOW, { head: [0, 0, 3, 0] })], [330, 'ease', p(2, LOW, { head: [0, 0, 2, 0] })], [480, 'ease', p(0, R)]] };
-  // second attack, the TAIL WHIP: jaw open, the tail stretches out and cracks round in front of it, through the target
+  // TAIL SWEEP (a move of its own since the stun: was attack_2, the TAIL WHIP): jaw open, the tail stretches out and cracks round in front of it, through the target
   const whip = (Y, w, a, h = 1) => p(Y, w, { tail: [a, 0, 0, 1], head: [0, 0, 0, h] });
-  A.attack_2 = { length: 480, hitAt: 240, keys: [[0, 'ease', p(0, R)], [110, 'ease', whip(-3, UP, -30)], [170, 'linear', whip(-2, UP, -10)], [240, 'linear', whip(1, LOW, 85)], [310, 'ease', whip(1, LOW, 165)], [380, 'ease', whip(0, R, 195, 0)], [381, 'ease', p(0, R)], [480, 'ease', p(0, R)]] };
+  A.windup_tail_sweep = { length: 700, keys: [[0, 'ease', p(0, R)], [250, 'ease', whip(-3, UP, -20)], [600, 'ease', whip(-4, UP, -35)], [700, 'ease', whip(-4, UP, -35)]] };
+  A.release_tail_sweep = { length: 420, keys: [[0, 'linear', whip(-3, UP, -20)], [70, 'linear', whip(1, LOW, 85)], [150, 'ease', whip(1, LOW, 165)], [250, 'ease', whip(0, R, 195, 0)], [251, 'ease', p(0, R)], [420, 'ease', p(0, R)]] };
   A.hurt = { length: 220, keys: [[0, 'ease', {}], [60, 'ease', { Y: -1, head: [-4, 0, -1, 0] }], [220, 'ease', {}]] };
   A.stunned = { length: 1000, keys: [[0, 0], [250, 1], [500, 0], [750, -1], [1000, 0]].map(([t, d]) => [t, 'ease', p(2, LOW, { head: [d * 6, d, 1, 1], tail: [d * -5, 0, 0, 0] })]) };
   // DETAILED DEATH (user): rears up roaring, its fire sputters; the wings lose blade after blade; it falls out of the air (6 = its
@@ -141,7 +142,7 @@ function abomination() {
 
 const url = new URL('../../../src/data/enemies.json', import.meta.url), E = JSON.parse(fs.readFileSync(url, 'utf8'));
 const LOOK = {
-  skeleton_dragon: { ...dragon(), set: { height: 46, hover: 18, inFront: 60 }, note: 'Attack = bite, Attack 2 = tail whip (it takes turns). New detailed death.' },
+  skeleton_dragon: { ...dragon(), set: { height: 46, hover: 18, inFront: 60 }, note: 'Attack = bite, Tail Sweep = its own move. New detailed death.' },
   bone_abomination: { ...abomination(), set: { height: 30 }, note: 'Attack = arm smash, Attack 2 = the big skull bites (it takes turns).' },
 };
 for (const [id, { parts, anims, set, note }] of Object.entries(LOOK)) {

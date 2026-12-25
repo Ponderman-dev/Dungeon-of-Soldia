@@ -291,6 +291,17 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   ab.alive = true; s.releaseAbility(ab, ab.abilities.find((a) => a.def.id === 'grave_taunt').def, []);
   ok('...its taunt pulls every hero onto it', s.heroes.every((x) => s.pickTarget(x) === ab));
   ok('...much more defense and slower than a skeleton', ab.def.stats.defense > 10 * sk.defense && ab.def.stats.attackEfficiency < sk.attackEfficiency / 2); }
+// Skeleton Dragon = MINI BOSS: Tail Sweep (everyone close, chance to stun), Bone Breath (all heroes, a pile of poison).
+{ const { s, es, h } = mk(['skeleton_dragon'], 100); const d = es[0], move = (id) => d.abilities.find((a) => a.def.id === id).def;
+  const sweep = move('tail_sweep'), breath = move('bone_breath'), stun = sweep.apply.find((x) => x.status === 'stun'), psn = breath.apply.find((x) => x.status === 'poison');
+  const fresh = () => { for (const x of h) { x.hp = x.maxHp = 1e6; x.statuses = []; x.stats.evasion = 0; } };
+  s.placeLines(); h[0].x = d.x + 20; h[0].y = d.y; h[1].x = d.x - 20; h[1].y = d.y; h[2].x = d.x; h[2].y = d.y + sweep.radius + 60;
+  fresh(); s.releaseAbility(d, sweep, []);
+  ok('Tail Sweep hits everyone close to the dragon, not the far one', h[0].hp < h[0].maxHp && h[1].hp < h[1].maxHp && h[2].hp === h[2].maxHp, h.map((x) => [x.name, x.maxHp - x.hp, Math.round(s.distance(d, x))]).join(' | '));
+  let n = 0; for (let i = 0; i < 2000; i++) { h[0].statuses = []; s.releaseAbility(d, sweep, []); if (s.isStunned(h[0])) n++; }
+  ok(`...and stuns about ${stun.chance}% of the time`, Math.abs(n / 20 - stun.chance) < 6, n / 20);
+  fresh(); s.releaseAbility(d, breath, []);
+  ok('Bone Breath leaves a pile of poison on every hero', psn.stacks >= 4 && h.every((x) => s.stacks(x, 'poison') === psn.stacks), h.map((x) => s.stacks(x, 'poison')).join()); }
 // Curse Wave: every hero loses defense for a while, so his army's (physical) hits hurt more; then it wears off.
 { const { s, es } = mk(['morthul'], 100); const m = es[0], cw = m.abilities.find((a) => a.def.id === 'curse_wave').def, spec = cw.apply[0];
   const cut = (h) => h.statuses.filter((x) => x.type === spec.status).reduce((n, x) => n + (x.defenseFlat || 0), 0);

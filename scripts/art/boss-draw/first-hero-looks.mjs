@@ -304,13 +304,29 @@ const RICH = {
     over: [inked(tab('egggggggggggge'), (x, y) => (y > 0 && y < 7 && (x < 4 || x > 9) ? (x < 12 ? 't' : 'T') : null))] },
 };
 function even(n, deco) { return shoulders((x) => n + Math.round(2 * Math.sin((x / 32) * Math.PI)), deco); }
-export const options = [['A', 'The Black Guard: black and gold. Gold embroidery winding along the cape, gold trim on the hood and a gold fringe.', { u: '676374', r: '474453', R: '3c3947', e: '32303c', Q: '1e1c26' }], ['B', 'The Tide Knight: bright sea teal. Cloth made of fish scales, with pearls along the edges.', { u: '62d2c8', r: '23949a', R: '1c7a84', e: '16606c', Q: '12303a', t: 'eef6ee', T: '8fe6d8' }],
+export const RICH_OPTIONS = () => [['A', 'The Black Guard: black and gold. Gold embroidery winding along the cape, gold trim on the hood and a gold fringe.', { u: '676374', r: '474453', R: '3c3947', e: '32303c', Q: '1e1c26' }], ['B', 'The Tide Knight: bright sea teal. Cloth made of fish scales, with pearls along the edges.', { u: '62d2c8', r: '23949a', R: '1c7a84', e: '16606c', Q: '12303a', t: 'eef6ee', T: '8fe6d8' }],
   ['C', 'The Sun Nomad: saffron orange. No hood: a wound scarf, turquoise zigzag bands and small gold coins.', { u: 'ffc45c', r: 'e08c34', R: 'c2722c', e: '985428', Q: '3c2420', t: '22909a', T: 'fbe6b8' }], ['D', 'The Rose Knight: rose pink. Shoulders cut like petals, and a thorn vine with pale roses along the cape.', { u: 'f08cb0', r: 'cc4a7e', R: 'ac3a6c', e: '842c56', Q: '34182a', t: '5a2044', T: 'ffd0de' }],
   ['E', 'The Champion: jade green and cream. Broad stripes like a tournament flag, with a gold edge.', { u: '8ee0a4', r: '3aa270', R: '2f8862', e: '246a4e', Q: '14302a', t: 'efe6cc', T: 'cdbd96' }]]
   .map(([label, idea, cloth]) => ({ label, idea, parts: { body: hero({ ...COLOURS, ...cloth }, { ...F, ...RICH[label] }) } }));
+// ---- DARK (user, about the five colourful outfits: 'what is this fashion show tim??'): ONE dark knight in dark red, no costumes; only
+// small changes to the red clothes, step by step: A = deeper hood, B = A + a longer torn cape, C = B + cloth gone dark and full of holes.
+const DEEP_TOP = ['..........eee', '........eerrRe', '......eerrrrrRe', '.....eurrrrrRrRe', '....eurrrrRrrrRRe', '...eurrrrRrrrrrRRe', '..eurrrrRrrrrrRrRRe', '..eurrrRrrrrrrrRrRRe'];
+const SHADE = { 0: 'rrRrrRrrRrR', 1: 'eRReRRRRReR', 2: 'QeeReRReeeQ', 3: 'QQQeQeeQQQQ', 4: 'QyQQQeQQQyQ', 5: 'QyyyQQQyyyQ', 6: 'QQyyQQQyyQQ', 7: 'QQQkccckQQQ', 8: 'QQckcbckcQQ', 9: 'QQQcccccQQQ', 10: 'eQQQcccQQQe', 11: 'reQQQcQQQer', 12: 'RreeQQQeerR' }; // the hood hangs over the brow: only the eyes and a bit of the helmet show
+const TATTER = shoulders((x) => [8, 9, 11, 8, 6, 8, 10, 12, 9, 7][x % 10]);
+const LONG = [[34, 38], [37, 47], [40, 36], [44, 44], [47, 33], [51, 41], [54, 30], [58, 38], [61, 27.6], [65, 34], [68, 24.6], [72, 30], [74, 23], [78, 27]];
+const holes = (x, y) => [[46, 24, 1.6], [56, 25, 2], [66, 22, 1.4], [41, 31, 1.5]].some(([a, b, r]) => Math.abs(x - a) * 0.8 + Math.abs(y - b) * 0.7 < r);
+const DARK = {
+  A: { head: hood(DEEP_TOP, plain, SHADE), collar: MANTLES.C },
+  B: { head: hood(DEEP_TOP, plain, SHADE), collar: TATTER, cape: { low: LONG } },
+  C: { head: hood(DEEP_TOP, plain, SHADE), collar: inked(TATTER, (x, y) => (y > 6 ? 'e' : y > 4 && (x + y) % 2 ? 'R' : null)), cape: { low: LONG, cut: holes, deco: (x, y, up, down, rim) => (rim ? null : up < 4 ? 'e' : up < 9 && down > 3 ? ((x + y) % 2 && up > 6 ? 'r' : 'R') : null) },
+    over: [inked([RAG[0], RAG[1], RAG[2]], (x, y) => (y > 6 ? 'e' : y > 4 ? 'R' : null))] },
+};
+const BLOOD = { u: 'a03c3c', r: '7a2831', R: '64222d', e: '501e2a', Q: '22161e' };
+export const options = [['A', 'Deeper hood: it hangs low over his face, so you see only his burning eyes and a little of the helmet.'], ['B', 'Deeper hood and a longer torn cape, with ragged cloth on the shoulders.'], ['C', 'Like B, but the cloth is older: the edges have gone dark and the cape has holes.']]
+  .map(([label, idea]) => ({ label, idea, parts: { body: hero({ ...COLOURS, ...BLOOD }, { ...F, ...DARK[label] }) } }));
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   for (const [n, p] of Object.entries({ HEAD, HEAD_B, HEAD_C, HEAD_D, HEAD_E, HEAD_F, RAG, TABARD, TORSO, LEGS, ARM_L, GUARD, ARM_R, COLLAR })) p[2].forEach((r, i) => { if (r.length !== p[2][0].length) throw new Error(`${n} row ${i}: ${r.length} letters`); });
   console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h} ${o.parts.body.art.palette.length} colours`).join(' | '));
   const dir = new URL('../../../docs/proposals/art-redraw/first-hero/', import.meta.url); fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(new URL('looks.json', dir), JSON.stringify({ id: 'first_hero', note: 'first_hero11', name: 'Final boss, the First Hero: new themes', zoom: 3, options }, null, 1));
+  fs.writeFileSync(new URL('looks.json', dir), JSON.stringify({ id: 'first_hero', note: 'first_hero12', name: 'Final boss, the First Hero: dark red', zoom: 3, options }, null, 1));
 }

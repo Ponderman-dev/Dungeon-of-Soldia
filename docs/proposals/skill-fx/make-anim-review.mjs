@@ -34,9 +34,11 @@ function clipLabel(id, d, hero) {
   const ab = (d.abilities || []).find((a) => a.id === m[2]);
   return (ab ? ab.name : title(m[2])) + (m[1] === 'windup' ? ' (wind-up)' : '');
 }
+// ALT=<file.json> { <id>: anims }: a second version of the same moves, played under the first one by the same buttons (A / B).
+const ALT = process.env.ALT ? JSON.parse(fs.readFileSync(process.env.ALT, 'utf8')) : {};
 const card = (id, group, d, extra = {}) => ({
-  id: group + '_' + id, name: d.name, group, zoom: zoomOf(d), hover: d.flying ? d.hover || 30 : 0, alpha: d.alpha || 1,
-  parts: d.parts, anims: d.anims, clips: Object.keys(d.anims).map((c) => [c, clipLabel(c, d, extra.hero)]), note: extra.note || '',
+  id: group + '_' + id + (ALT[id] ? '_ab' : ''), name: d.name, group, zoom: zoomOf(d), hover: d.flying ? d.hover || 30 : 0, alpha: d.alpha || 1,
+  parts: d.parts, anims: d.anims, alt: ALT[id], clips: Object.keys(d.anims).map((c) => [c, clipLabel(c, d, extra.hero)]), note: extra.note || '',
 });
 
 const cards = [], missing = [];
@@ -173,8 +175,8 @@ function makeCard(c) {
   // room for the sprite: its height at battle zoom + head room for jumps and swings
   let top = 0; for (const p of Object.values(c.parts)) top = Math.min(top, p.y - p.h / 2);
   const H = Math.max(150, Math.round(-top * c.zoom + c.hover + 70));
-  div.innerHTML = '<div class="top"><h2></h2><span class="grp"></span></div><div class="stage"><canvas height="' + H + '"></canvas></div><div class="clips"></div>'
-    + '<div class="body"><p class="note"></p><div class="verdict"><button data-v="good" class="good">Good</button><button data-v="change">Change</button></div>'
+  div.innerHTML = '<div class="top"><h2></h2><span class="grp"></span></div><div class="stage"><canvas height="' + (c.alt ? H * 2 : H) + '"></canvas></div><div class="clips"></div>'
+    + '<div class="body"><p class="note"></p><div class="verdict">' + (c.alt ? '<button data-v="pickA">Pick A</button><button data-v="pickB">Pick B</button>' : '<button data-v="good" class="good">Good</button><button data-v="change">Change</button>') + '</div>'
     + '<textarea placeholder="What should change? (which move, what looks wrong)"></textarea><div class="status"></div></div>';
   div.querySelector('h2').textContent = c.name;
   div.querySelector('.grp').textContent = GROUP_NAME[c.group];
@@ -251,17 +253,21 @@ function frame(now) {
     const { c, cv, H } = s;
     if (!s.parts) s.parts = prepare(c);
     const w = cv.clientWidth || 360; if (cv.width !== w) cv.width = w;
-    const k = cv.getContext('2d'); k.imageSmoothingEnabled = false; k.clearRect(0, 0, cv.width, H);
-    const ground = H - 14;
+    const k = cv.getContext('2d'); k.imageSmoothingEnabled = false; k.clearRect(0, 0, cv.width, cv.height);
+    for (const [n, anims] of [c.anims, c.alt].entries()) {
+    if (!anims) continue;
+    const ground = H - 14 + n * H;
+    if (c.alt) { k.fillStyle = '#ffd27a'; k.font = 'bold 15px system-ui'; k.textAlign = 'left'; k.fillText(n ? 'B  blocky' : 'A  smooth (now)', 10, ground - H + 34); }
     k.fillStyle = 'rgba(0,0,0,0.25)'; k.fillRect(0, ground, cv.width, 2);
     const hero = c.group === 'hero';
     if (!hero) drawChar(k, knightParts, 1, 3, 44, ground, pose(knightIdle, now % (knightIdle.length || 1000)));
-    const clip = c.anims[s.clip], len = (clip && clip.length) || 1000;
+    const clip = anims[s.clip], len = (clip && clip.length) || 1000;
     let t = (now - s.start) * (slow ? 0.35 : 1);
     t = DATA.loops.includes(s.clip) ? t % len : Math.min(t % (len + 900), len); // one-shot moves: play, hold a moment, again
     const fx = Math.round(cv.width * (hero ? 0.5 : 0.6)), fy = ground - c.hover;
     if (c.hover) { k.fillStyle = 'rgba(0,0,0,0.3)'; k.beginPath(); k.ellipse(fx, ground - 2, 22, 5, 0, 0, Math.PI * 2); k.fill(); }
     drawChar(k, s.parts, c.alpha, c.zoom, fx, fy, pose(clip, t));
+    }
   }
   requestAnimationFrame(frame);
 }

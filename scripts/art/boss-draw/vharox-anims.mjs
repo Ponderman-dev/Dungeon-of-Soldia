@@ -127,7 +127,9 @@ const FACE = { shut: 1, glare: 2, spark1: 3, spark2: 4, roar: 5, breath1: 6, bre
 const BELLY = { low: 1, mid: 2, high: 3, all: 4 };
 const SPREAD = 1, CHARGED = 2;
 
-export function vharox() {
+// `held` (ms): 0 = smooth; 120 = BLOCKY, about 8 pictures a second: every pose is held that long, then jumps to the next, and moves
+// in whole art pixels only (user, about his flying: 'if we can do the animation blocky with less fps').
+export function vharox(_, held = 0) {
   const at = (x, y) => [OX + x, OY + y], P = (pics, a, low = 0) => part(pics[0], pal, OX, OY + low, a, pics.slice(1));
   const flip = (gg) => gg.map((q) => [...q].reverse());
   const b = bodyParts(), legPics = LEG_ORDER.map(([u, o]) => legPic(u, o));
@@ -152,13 +154,21 @@ export function vharox() {
       head: [head[0] || 0, head[1] || 0, cy + (head[2] || 0), head[3] || 0],
     };
   };
-  const film = (length, step, f, hitAt) => { const n = Math.round(length / step); const pose = (t) => { peek = true; f(t + 12); heading = peek; peek = null; const o = f(t); heading = null; return o; }; return { length, hitAt, keys: Array.from({ length: n + 1 }, (_, i) => [(length * i) / n, 'linear', pose((length * i) / n)]) }; };
+  let each = 0; // the real length of one held picture in the clip being made (0 = smooth)
+  const whole = (o) => Object.fromEntries(Object.entries(o).map(([n, v]) => [n, n === 'Y' ? Math.round(v) : [v[0], Math.round(v[1] || 0), Math.round(v[2] || 0), v[3]]]));
+  const film = (length, step, f, hitAt) => {
+    const n = Math.round(length / (held || step)); each = held ? length / n : 0;
+    const pose = (t) => { peek = true; f(t + 12); heading = peek; peek = null; const o = f(t); heading = null; return held ? whole(o) : o; };
+    const clip = { length, hitAt, keys: Array.from({ length: n + 1 }, (_, i) => [(length * i) / n, held ? 'hold' : 'linear', pose((length * i) / n)]) };
+    each = 0; return clip;
+  };
   // a value along [time, value] marks, eased
   const go = (t, ...marks) => { if (t <= marks[0][0]) return marks[0][1]; for (let i = 1; i < marks.length; i++) if (t < marks[i][0]) { const [t0, v0] = marks[i - 1], [t1, v1] = marks[i], q = 0.5 - Math.cos(((t - t0) / (t1 - t0)) * Math.PI) / 2; return lerp(v0, v1, q); } return marks.at(-1)[1]; };
   const pick = (t, ...marks) => { let v = marks[0][1]; for (const [at0, x] of marks) if (t >= at0) v = x; return v; }; // steps, no in-between
   const wave = (t, ms, shift = 0) => Math.sin((t / ms + shift) * Math.PI * 2);
-  const flick = (t, ms = 70) => 1 + (Math.floor(t / ms) % 2);
-  const shake = (t, amount) => (Math.floor(t / 45) % 2 ? amount : -amount);
+  const count = (t, ms) => Math.floor(t / Math.max(ms, each) + 0.001); // (blocky: a flicker changes with every picture, never faster)
+  const flick = (t, ms = 70) => 1 + (count(t, ms) % 2);
+  const shake = (t, amount) => (count(t, 45) % 2 ? amount : -amount) * (each ? 1.6 : 1);
   // THE WINGBEAT: a quick push down, a slower lift, nearly the whole way; the body rises on the push
   const beat = (t, ms, size = 1) => { const q = (t / ms) % 1, u = q < 0.38 ? go(q, [0, -0.9], [0.38, 1.75]) : go(q, [0.38, 1.75], [1, -0.9]); return { wing: clamp(0.4 + (u - 0.4) * size, -1, 2), Y: -1.8 * size * Math.sin((q - 0.22) * Math.PI * 2) }; };
   const calm = (t, ms = 1200) => { const w = beat(t, ms); return { ...w, tail: [sway(wave(t, ms * 2, 0.1)), sway(wave(t, ms * 2))], head: [0, 0, -0.35 * w.Y], l: [4 + 3 * wave(t, ms, 0.3), 0, -0.3 * w.Y], feet: [0, -0.5 * w.Y] }; };
@@ -225,5 +235,6 @@ export function vharox() {
     release_lightning: film(560, 40, (t) => he({ Y: go(t, [0, 0], [120, -2], [220, 2], [520, 0]), wing: go(t, [0, 0], [120, -1], [230, 1], [540, 0]), lit: t < 380 ? flick(t, 60) : 0, tail: t < 380 ? [T['up*'], T['rest*']] : [T.up5, 0], head: [0, 0, go(t, [0, 0], [120, -2], [220, 1.5], [520, 0]), t < 420 ? FACE.glare : 0], l: [go(t, [0, 0], [120, 100], [230, -14], [500, 0]), 0, 0, t < 420 ? CHARGED : 0], r: [go(t, [0, 0], [120, 14], [500, 0]), 0, 0, 0] })),
     release_lightning_2: film(560, 40, (t) => he({ Y: go(t, [0, 0], [120, -2], [220, 2], [520, 0]), wing: go(t, [0, 0], [120, 1], [230, -1], [540, 0]), lit: t < 380 ? flick(t, 60) : 0, tail: t < 380 ? [T['rest*'], T['up*']] : [0, T.up5], head: [0, 0, go(t, [0, 0], [120, -2], [220, 2.5], [520, 0]), t < 100 ? FACE.glare : t < 380 ? FACE.roar : t < 460 ? FACE.glare : 0], r: [go(t, [0, 0], [120, 100], [230, -14], [500, 0]), 0, 0, t < 420 ? CHARGED : 0], l: [go(t, [0, 0], [120, 14], [500, 0]), 0, 0, 0] })),
   };
+  if (held) anims.hurt = { length: 280, keys: [[0, 'hold', anims.hurt.keys[1][2]], [held, 'hold', { Y: 0, head: [-3, 0, 1, FACE.hurt] }], [280, 'hold', {}]] };
   return { parts, anims, height: 48 };
 }

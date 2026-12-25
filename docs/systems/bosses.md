@@ -60,7 +60,10 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   `--apply` puts parts + clips into enemies.json (NOT DONE YET: waits for the user's OK on the moves). ROUND 2 = SIMPLE (user: 'Limit the pixel
   animation on these two, they are minion, I reserve most pixel animation for bosses'): parts are moved and tilted; extra pictures only
   for the dragon's wings (3), head (3: shut, open, fire in the jaw), one puff of breath, and the abomination's big jaw (2). Clips: idle,
-  walk, attack, hurt, stunned, death; the dragon also `windup_bone_breath` / `release_bone_breath`. Review page file `bone-army.js`, notes in db `anims1` under
+  walk, attack, hurt, stunned, death; the dragon also `windup_bone_breath` / `release_bone_breath`. Then 'add another attack
+  animation, and dragon needs detailed death animation': `attack_2` for both (dragon = tail whip, abomination = the big skull bites; they
+  take turns; keep the same length and `hitAt` as `attack`), and the dragon's DEATH got pictures of its own (2.6 s: roars, wings lose
+  their blades, crashes, a horn and the jaw break off, eyes fade, a green soul leaves). Review page file `bone-army.js`, notes in db `anims1` under
   `boss_skeleton_dragon` / `boss_bone_abomination`.
   Bot wins now 25% (10/40), 35 s fights (the bot never aims at the skeletons on purpose).
 - Ignatius, Sela, Vharox: no ideas shown yet (Vharox's parked SWOOP idea is above).

@@ -198,4 +198,4 @@ blades keep slate. New bone monsters: edge 7a4e2e, shade b8ac90, base efe6cf, li
 
 ## Pixel animation is mostly for BOSSES (user, 2026-12-25)
 'Limit the pixel animation on these two, they are minion, I reserve most pixel animation for bosses.' Minions and regular enemies: few
-parts, moved and tilted, 1-3 pictures per part at most (wings, a jaw). Many redrawn pictures per pose = bosses only.
+parts, moved and tilted, 1-3 pictures per part at most (wings, a jaw). Many redrawn pictures per pose = bosses only. (Exception the user asked for: the Skeleton Dragon's death.)

@@ -799,7 +799,7 @@ export const LOOKS = {
     if (!u) return { draws: [] };
     const fade = 1 - ph(ms, hit + 700, LOOK_MS.wardenLockdown);
     if (ms < 160) for (let i = 0; i < 8; i++) { const p = ms / 160, an = (i / 8) * Math.PI * 2; g.px(u.x + Math.cos(an) * (3 + 8 * p), u.y + Math.sin(an) * (1 + 3 * p), WARD.dust, 1 - p); } // the slam: dust
-    const rp = easeOut(ph(ms, 60, hit)), rr = R * rp, ry = rr * 0.42;
+    const rp = easeOut(ph(ms, 60, hit)), rr = Math.min(R, LOCKDOWN_RING) * rp, ry = rr * 0.42; // the ring is smaller than the real reach (user: too big); the chains show who is caught
     for (let an = 0; an < Math.PI * 2; an += 0.11) { const k = Math.round(an / 0.11); g.px(u.x + Math.cos(an) * rr, u.y + Math.sin(an) * ry, k % 2 ? WARD.light : WARD.dark, 0.85 * fade); } // the chain ring
     const [list, hitList] = hitsOf(c, u, R);
     hitList.forEach((e, j) => {
@@ -810,7 +810,7 @@ export const LOOKS = {
       const ht = ms - hit - j * (c.staggerMs || 40);
       if (ht >= 0) {
         // the shackle (user: 'in the middle of their body, simpler'): one iron band round its middle, snapping shut
-        const close = easeOut(ph(ht, 0, 120)), w = Math.round(e.hw + 1 + 3 * (1 - close));
+        const close = easeOut(ph(ht, 0, 120)), w = Math.round(Math.min(e.hw, LOCKDOWN_BAND) + 1 + 3 * (1 - close)); // never wider than a hero-sized band (a boss had a bar right across)
         g.rect(e.x - w, e.mid - 1, w * 2 + 1, 1, WARD.light, fade); g.rect(e.x - w, e.mid, w * 2 + 1, 1, WARD.dark, fade);
         if (ht < 160) for (let i = 0; i < 6; i++) { const pp = ht / 160, an = rnd(i + j * 9) * Math.PI * 2; g.px(e.x + Math.cos(an) * (w + 4 * pp), e.mid + Math.sin(an) * 3 * pp - pp * 4, i % 2 ? WARD.spark : C.white, 1 - pp); }
       }
@@ -819,6 +819,9 @@ export const LOOKS = {
     return { draws: g.out, tints };
   },
 };
+// Warden's Lockdown: the widest its floor ring is drawn (character pixels); his reach in the rules is 50.
+const LOCKDOWN_RING = 26;
+const LOCKDOWN_BAND = 8; // half the widest iron band round a caught enemy
 // How long each look runs (ms). A look's hit moment is c.hitMs (combat.json skillFx.look / wave / flask).
 export const LOOK_MS = {
   berserkerCharge: 600, savageLeapNew: 1300, bloodFeast: 1700,

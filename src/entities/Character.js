@@ -1,6 +1,6 @@
 import { drawZoom } from '../systems/drawZoom.js';
 import Phaser from 'phaser';
-import { CHAR_SCALE, SHOOT_MOTION, BLESS_MOTION } from '../config.js';
+import { CHAR_SCALE, SHOOT_MOTION, BLESS_MOTION, isWhiteFlash } from '../config.js';
 import { partArt, artSize, partAnchor, artPixels, artKey } from '../systems/pixelArt.js';
 import { samplePose, addPose } from '../systems/animClips.js';
 import { iceColor, snapIce } from '../systems/statusFx.js';
@@ -675,6 +675,7 @@ export default class Character extends Phaser.GameObjects.Container {
 
   // Lights up all parts in one colour for a moment (white = a normal hit).
   flash(color = 0xffffff, ms = 80) {
+    if (isWhiteFlash(color)) return; // no white flashes on a body (config.js)
     for (const part of Object.values(this.parts)) part.image.setTint(color).setTintMode(Phaser.TintModes.FILL);
     this.flashing = true;
     this.scene.time.delayedCall(ms, () => {

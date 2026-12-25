@@ -124,7 +124,7 @@
       "stun",
       "freeze"
     ],
-    "ms": 3000
+    "ms": 9000
   },
   "minions": {
     "_about": "Minion rules (D4b). upkeep: while a hero's MINION ITEMS have live minions the holder pays this per minion item (percent of the level stat, like item effects; hero passives like the Necromancer's skeletons cost nothing). revivalFloors: a dead greater minion comes back after this many floors are cleared. copyStatBonus: each extra copy of a greater-minion item adds this share of its health and attack (no second minion). itemWeakCap: the shared cap of weak minions from a hero's items. upkeepWeakScale: weak spawner items cost this much of the full upkeep (greater = full). rangedTargetWeight: in an enemy's random target pick a RANGED minion counts as this much of a normal target (user: half as often). Boosters (Bone Charm, Overseer's Whistle, Grave Dust, Necro Crown) cost nothing and reach every minion.",
@@ -219,7 +219,7 @@
       "discord": { "hitMs": 320, "staggerMs": 40, "stopMs": 40, "shakeMs": 120, "shakeIntensity": 0.005, "jitterPx": 5, "jitterMs": 150, "allHit": true, "radius": "area", "move": { "type": "recoil", "px": 4 }, "swallow": ["note"] },
       "change_song": { "hitMs": 400, "targets": "squad" },
       "chain_hook": { "hitMs": 150, "stopMs": 60, "shakeMs": 120, "shakeIntensity": 0.005, "jitterPx": 3, "jitterMs": 120, "move": { "type": "recoil", "px": -3 } },
-      "lockdown": { "hitMs": 300, "staggerMs": 40, "stopMs": 50, "shakeMs": 160, "shakeIntensity": 0.006, "jitterPx": 3, "jitterMs": 150, "allHit": true, "radius": "area" },
+      "lockdown": { "noZone": true, "hitMs": 300, "staggerMs": 40, "stopMs": 50, "shakeMs": 160, "shakeIntensity": 0.006, "jitterPx": 3, "jitterMs": 150, "allHit": true, "radius": "area" },
       "wind_cutter3": { "hitMs": 520, "staggerMs": 30, "stopMs": 90, "shakeMs": 220, "shakeIntensity": 0.01, "jitterPx": 9, "jitterMs": 220, "allHit": true, "move": { "type": "recoil", "px": -12 }, "swallow": ["crescent"] },
       "counter_stance": {  }
     },

@@ -195,8 +195,8 @@ export const eventsMethods = {
       const caster = this.views.get(e.unit.uid);
       this.stopStep(caster); // an instant skill also cuts the attack short
       if (e.unit.side === 'hero' && !e.unit.minion && !sfx.atHit(`skill_${e.skillId}`)) sfx.play(sfx.has(`skill_${e.skillId}`) ? `skill_${e.skillId}` : 'skillCast'); // each skill its own sound (an `atHit` sound waits for the hit instead)
-      if (e.zone) this.showZone(e.zone, FX.areaMs);
       const look = e.unit.side === 'hero' ? LOOK_BY_NAME[e.skill.name] : null;
+      if (e.zone && !(look && look.noZone)) this.showZone(e.zone, FX.areaMs); // noZone: its own look shows the area
       if (look) this.lookMoves(caster, e, look); // before the burst: the look wants to know where he lands
       this.skillBurst(caster, e);
       if (e.skill.leap && e.targets[0] && !(look && look.leap)) this.leapAt(caster, this.views.get(e.targets[0].uid), null, e.moved); // Savage Leap

@@ -37,7 +37,7 @@ function clipLabel(id, d, hero) {
 // ALT=<file.json> { <id>: anims }: a second version of the same moves, played under the first one by the same buttons (A / B).
 const ALT = process.env.ALT ? JSON.parse(fs.readFileSync(process.env.ALT, 'utf8')) : {};
 const card = (id, group, d, extra = {}) => ({
-  id: group + '_' + id + (ALT[id] ? '_ab' : ''), name: d.name, group, zoom: zoomOf(d), hover: d.flying ? d.hover || 30 : 0, below: d.below || 0, alpha: d.alpha || 1,
+  id: group + '_' + id + (ALT[id] ? '_ab' : ''), name: d.name, group, zoom: zoomOf(d), hover: d.flying ? d.hover || 30 : 0, below: d.below || 0, solo: !!d.solo, alpha: d.alpha || 1,
   parts: d.parts, anims: d.anims, alt: ALT[id], clips: Object.keys(d.anims).map((c) => [c, clipLabel(c, d, extra.hero)]), note: extra.note || '',
 });
 
@@ -262,11 +262,11 @@ function frame(now) {
     if (c.alt) { k.fillStyle = '#ffd27a'; k.font = 'bold 15px system-ui'; k.textAlign = 'left'; k.fillText(n ? 'B  blocky' : 'A  smooth (now)', 10, ground - H + 34); }
     k.fillStyle = 'rgba(0,0,0,0.25)'; k.fillRect(0, ground, cv.width, 2);
     const hero = c.group === 'hero';
-    if (!hero) drawChar(k, knightParts, 1, 3, 44, ground, pose(knightIdle, now % (knightIdle.length || 1000)));
+    if (!hero && !c.solo) drawChar(k, knightParts, 1, 3, 44, ground, pose(knightIdle, now % (knightIdle.length || 1000)));
     const clip = anims[s.clip], len = (clip && clip.length) || 1000;
     let t = (now - s.start) * (slow ? 0.35 : 1);
     t = DATA.loops.includes(s.clip) ? t % len : Math.min(t % (len + 900), len); // one-shot moves: play, hold a moment, again
-    const fx = Math.round(cv.width * (hero ? 0.5 : 0.6)), fy = ground - c.hover;
+    const fx = Math.round(cv.width * (hero || c.solo ? 0.5 : 0.6)), fy = ground - c.hover;
     if (c.hover) { k.fillStyle = 'rgba(0,0,0,0.3)'; k.beginPath(); k.ellipse(fx, ground - 2, 22, 5, 0, 0, Math.PI * 2); k.fill(); }
     drawChar(k, s.parts, c.alpha, c.zoom, fx, fy, pose(clip, t));
     }

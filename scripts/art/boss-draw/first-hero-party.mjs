@@ -63,24 +63,25 @@ const rogue = [R.tail2, R.tail, [-2, 19, RUNES[2]], ...legs, R.torso, R.cloth1, 
 // ---- BLACK SMOKE and LEGS THAT FADE OUT (user, round 3: 'overkill on the aura, i think prolly a black smoky aura and make their legs fade out'; round 2
 // had tongues of smoke and a pool). A few soft puffs drift up from where the legs end. k = picture 0..AURA-1 of a loop.
 export const AURA = 12;
-const rnd = (n) => { const v = Math.sin(n * 91.7 + 17.3) * 43758.5453; return v - Math.floor(v); };
-const BLACK = '1f1b28', GREY = '332c3e', PALE = '483f54';
+export const rnd = (n) => { const v = Math.sin(n * 91.7 + 17.3) * 43758.5453; return v - Math.floor(v); };
+export const BLACK = '1f1b28', GREY = '332c3e', PALE = '483f54';
 const PUFFS = [...Array.from({ length: 11 }, (_, i) => [13 + i * 2, 40 - rnd(i) * 2, 8 + rnd(i + 20) * 7, 3.2 + rnd(i + 40) * 1.4]), [11, 33, 13, 3.4], [35, 32, 14, 3.4], [14, 23, 13, 3], [32, 22, 13, 3]]; // [x, y, how far it rises, size]
-function smoke(k, front) { const m = new Map();
+export function smoke(k, front) { const m = new Map();
   PUFFS.forEach(([x, y, rise, size], i) => { if (front !== (i < 11 && i % 5 === 2)) return; const u = (k / AURA + rnd(i + 70)) % 1, cx = x + (x < 23 ? -1 : 1) * u * 2.5 + Math.sin(u * 6 + i) * 0.8, cy = y - u * rise, r = size * Math.min(1, u * 5) * (1 - u) ** 0.6;
     for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const a = Math.atan2(dy, dx), d = Math.hypot(dx, dy * 1.1), soft = r * (0.9 + 0.16 * Math.sin(a * 3 + i * 2 + u * 3)); if (r < 0.6 || d > soft) continue;
       const q = `${Math.round(cx) + dx},${Math.round(cy) + dy}`, shade = d < soft * 0.5 && u < 0.45 ? 2 : d < soft * 0.8 && u < 0.75 ? 1 : 0; if (shade >= (m.get(q) ?? -1)) m.set(q, shade); } });
   for (const [q, v] of m) m.set(q, [PALE, GREY, BLACK][v]);
   return m; }
-const mix = (a, b, t) => [0, 2, 4].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+export const mix = (a, b, t) => [0, 2, 4].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 
-export const PARTY = { archer: { legs, layers: archer, cloth: A.cloth }, mage: { legs: [M.robe], layers: mage, cloth: M.cloth }, rogue: { legs, layers: rogue, cloth: R.cloth } };
+// tail = what hangs loose and waves, head = what nods a little later than the body
+export const PARTY = { archer: { legs, layers: archer, cloth: A.cloth, tail: archer.slice(1, 3), head: [A.feathers, A.head], rune: RUNES[0] }, mage: { legs: [M.robe], layers: mage, cloth: M.cloth, tail: [], head: [M.hat], rune: RUNES[1] }, rogue: { legs, layers: rogue, cloth: R.cloth, tail: rogue.slice(0, 3), head: [R.head], rune: RUNES[2] } };
 // a Map of 'x,y' -> colour as a part for the review page (soles on 0)
 function part(m) { const xy = [...m.keys()].map((k) => k.split(',').map(Number)), xs = xy.map((q) => q[0]), ys = xy.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = x1 - x0 + 1, h = y1 - y0 + 1, pal = [...new Set(m.values())];
   if (pal.length > 36) throw new Error('too many colours: ' + pal.length);
   return { x: x0 + w / 2 - 23.5, y: y0 + h / 2 - 41, w, h, art: { px: 1, palette: pal.map((c) => '0x' + c), rows: Array.from({ length: h }, (_, j) => Array.from({ length: w }, (_, i) => { const c = m.get(`${x0 + i},${y0 + j}`); return c ? pal.indexOf(c).toString(36) : '.'; }).join('')) } }; }
 // the character in picture k of his smoke: from FADE down the legs (the magician: the robe) turn black step by step and fall apart into single pixels
-const FADE = 32, KEEP = { 37: 0.85, 38: 0.6, 39: 0.35, 40: 0.12 };
+export const FADE = 32, KEEP = { 37: 0.85, 38: 0.6, 39: 0.35, 40: 0.12 };
 export function picture({ layers, cloth, legs: low }, k = 0) {
   const ink = { ...STEEL, ...cloth }, body = new Map(), fade = new Map();
   for (const layer of layers) { const [x, y, rows] = layer; rows.forEach((r, j) => [...r].forEach((c, i) => { if (c === '.' || y + j > 40) return; if (!ink[c]) throw new Error('no colour ' + c); const X = x + i, Y = y + j, q = `${X},${Y}`; body.delete(q); fade.delete(q);

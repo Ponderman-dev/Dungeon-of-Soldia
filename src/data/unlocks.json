@@ -1,26 +1,13 @@
 {
-  "_about": "How heroes unlock (Phase F). Knight, Rogue and Archer start unlocked. Each other hero has its OWN requirement: type bestFloor (reach floor N in any run), totalKills (enemies killed over all runs), totalFloors (floors cleared over all runs), runs (runs played). Progress is saved in the browser (src/systems/progress.js). A toggle on the squad screen unlocks everyone (for testing).",
+  "_about": "How heroes unlock (session 79, one goal per hero that fits them). Knight, Rogue and Archer start unlocked. Each other hero has its OWN requirement; everything counts over all runs. type beaten = enemies of these `ids` beaten (a boss counts too; progress.seen.beaten), type deed = a counter in progress.deeds (fountains rested at, elites beaten, controls = times an enemy was stunned or frozen; systems/glossary.js). Texts: label = the full goal, tile = the short one on the Heroes page, stat = after the numbers ('4 / 15 elementals'). A hero opened under the OLD goals stays open (progress.js keptHeroes). Rules: src/systems/progress.js.",
   "start": ["knight", "rogue", "archer"],
   "requirements": {
-    "berserker": { "type": "bestFloor", "value": 5 },
-    "mage": { "type": "totalKills", "value": 100 },
-    "cleric": { "type": "bestFloor", "value": 15 },
-    "samurai": { "type": "totalFloors", "value": 60 },
-    "bard": { "type": "runs", "value": 10 },
-    "alchemist": { "type": "bestFloor", "value": 30 },
-    "necromancer": { "type": "totalKills", "value": 1000 }
-  },
-  "labels": {
-    "bestFloor": "Reach floor {value}",
-    "totalKills": "Defeat {value} enemies",
-    "totalFloors": "Clear {value} floors in total",
-    "runs": "Play {value} runs"
-  },
-  "short": {"_about": "A locked tile's goal in two tiny lines (squad screen, session 47).", "bestFloor": ["FLOOR", "{value}"], "totalKills": ["{value}", "KILLS"], "totalFloors": ["{value}", "FLOORS"], "runs": ["{value}", "RUNS"]},
-  "statNames": {
-    "bestFloor": "best floor",
-    "totalKills": "enemies",
-    "totalFloors": "floors",
-    "runs": "runs"
+    "berserker": { "type": "beaten", "ids": ["grukk"], "value": 1, "label": "Beat Grukk, the boss of floor 20", "tile": "Beat Grukk", "stat": "Grukk beaten" },
+    "mage": { "type": "beaten", "ids": ["fireImp", "frostWisp", "stormSprite"], "value": 15, "label": "Defeat {value} Fire Imps, Frost Wisps or Storm Sprites", "tile": "{value} elementals", "stat": "elementals" },
+    "cleric": { "type": "deed", "deed": "fountains", "value": 3, "label": "Rest at {value} fountains", "tile": "{value} fountains", "stat": "fountains" },
+    "samurai": { "type": "deed", "deed": "elites", "value": 10, "label": "Defeat {value} elite enemies", "tile": "{value} elites", "stat": "elites" },
+    "bard": { "type": "deed", "deed": "controls", "value": 100, "label": "Stun or freeze enemies {value} times", "tile": "{value} stuns", "stat": "stuns and freezes" },
+    "alchemist": { "type": "beaten", "ids": ["puffshroom", "mushling"], "value": 40, "label": "Defeat {value} Puffshrooms or Mushlings", "tile": "{value} mushrooms", "stat": "mushrooms" },
+    "necromancer": { "type": "beaten", "ids": ["skeletonArcher", "boneRat", "ghost", "risen_skeleton", "acolyte", "rimeArcher", "banshee", "frostRevenant", "morthul"], "value": 100, "label": "Defeat {value} undead (skeletons, ghosts, Bone Rats...)", "tile": "{value} undead", "stat": "undead" }
   }
 }

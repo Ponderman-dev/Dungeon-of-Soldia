@@ -10,6 +10,8 @@ export function emptyProgress() {
     profile: {}, // name, profile hero, banner (ProfileScene; defaults in profile.json)
     achievements: [], // ids earned (systems/achievements.js)
     seen: { met: [], beaten: {}, statuses: [], items: [] }, // the Glossary's memory (systems/glossary.js)
+    deeds: { fountains: 0, elites: 0, controls: 0 }, // lifetime counters for the hero goals (unlocks.json type 'deed'; filled by glossary.js)
+    kept: [], // heroes opened under the goals before session 79: they stay open (keptHeroes)
     gems: 0, // Shop currency (paid packs later)
     looks: [], // looks bought in the Shop (shop.json ids)
     seenUnlocked: [], // heroes the player has already seen unlocked on the squad screen (for the NEW badge)
@@ -87,19 +89,23 @@ export function cleanProgress(data) {
   // The tutorial: a save from before it existed (no `tutorial`) that has played a run counts as done (not a new player).
   const tut = isObj(data.tutorial) ? data.tutorial : null;
   const tutorial = tut ? { done: tut.done === true, seen: strings(tut.seen) } : { done: stats.runs > 0, seen: [] };
+  const pendingRun = cleanRun(data.pendingRun);
+  const deeds = counts(data.deeds);
   return {
     ...fresh,
     stats,
     profile,
     achievements: strings(data.achievements),
     seen: { met: strings(seen.met), beaten: counts(seen.beaten), statuses: strings(seen.statuses), items: strings(seen.items) },
+    deeds: Object.fromEntries(Object.keys(fresh.deeds).map((k) => [k, deeds[k] || 0])),
+    kept: Array.isArray(data.kept) ? strings(data.kept) : keptHeroes(stats, pendingRun),
     gems: count(data.gems),
     looks: strings(data.looks),
     seenUnlocked: strings(data.seenUnlocked),
     revealed: strings(data.revealed),
     unlockAll: data.unlockAll === true,
     lastSquad: squad.length ? squad.slice(0, 3) : null,
-    pendingRun: cleanRun(data.pendingRun),
+    pendingRun,
     tutorial,
     settings,
   };
@@ -197,22 +203,32 @@ export function topHero(progress) {
   return Object.keys(runs).sort((a, b) => runs[b] - runs[a])[0] || null;
 }
 
-// How far along a requirement is: { have, need, done }.
+// How far along a requirement is (unlocks.json): { have, need, done }.
 export function requirementProgress(req, progress) {
-  const have = {
-    bestFloor: progress.stats.bestFloor,
-    totalKills: progress.stats.totalKills,
-    totalFloors: progress.stats.totalFloors,
-    runs: progress.stats.runs,
-  }[req.type] || 0;
+  let have = 0;
+  if (req.type === 'beaten') {
+    const beaten = (progress.seen && progress.seen.beaten) || {}, bosses = progress.stats.bossIds || [];
+    for (const id of req.ids) have += Math.max(beaten[id] || 0, bosses.includes(id) ? 1 : 0);
+  } else if (req.type === 'deed') have = (progress.deeds && progress.deeds[req.deed]) || 0;
   return { have, need: req.value, done: have >= req.value };
 }
 
-export function isUnlocked(heroId, progress, unlocks) {
-  if (progress.unlockAll) return true;
-  if (unlocks.start.includes(heroId)) return true;
+// The goals before session 79 (frozen, only for old saves). A save from then has no `kept` list: the heroes it had
+// opened, its unfinished run included, are kept for good, so new goals never lock a hero again.
+const OLD_GOALS = { berserker: ['bestFloor', 5], mage: ['totalKills', 100], cleric: ['bestFloor', 15], samurai: ['totalFloors', 60], bard: ['runs', 10], alchemist: ['bestFloor', 30], necromancer: ['totalKills', 1000] };
+function keptHeroes(stats, run) {
+  const s = !run ? stats : { bestFloor: Math.max(stats.bestFloor, run.floor), totalKills: stats.totalKills + run.kills, totalFloors: stats.totalFloors + run.floor - 1, runs: stats.runs + 1 };
+  return Object.keys(OLD_GOALS).filter((id) => s[OLD_GOALS[id][0]] >= OLD_GOALS[id][1]);
+}
+
+// Opened by the player: kept from an old save, or its goal is met (the test toggle does not count).
+function isEarned(heroId, progress, unlocks) {
   const req = unlocks.requirements[heroId];
-  return req ? requirementProgress(req, progress).done : true; // a hero with no requirement is never locked away
+  return (progress.kept || []).includes(heroId) || !req || requirementProgress(req, progress).done;
+}
+
+export function isUnlocked(heroId, progress, unlocks) {
+  return progress.unlockAll || unlocks.start.includes(heroId) || isEarned(heroId, progress, unlocks); // a hero with no requirement is never locked away
 }
 
 export function unlockedIds(heroDefs, progress, unlocks) {
@@ -229,23 +245,21 @@ export function newHeroes(heroDefs, progress, unlocks) {
 export function unlockReveals(heroDefs, progress, unlocks) {
   const revealed = progress.revealed || [];
   return heroDefs.map((h) => h.id).filter((id) => {
-    const req = unlocks.requirements[id];
-    return req && !unlocks.start.includes(id) && requirementProgress(req, progress).done && !progress.seenUnlocked.includes(id) && !revealed.includes(id);
+    return unlocks.requirements[id] && !unlocks.start.includes(id) && isEarned(id, progress, unlocks) && !progress.seenUnlocked.includes(id) && !revealed.includes(id);
   });
 }
 
-// "Reach floor 15" and "best floor 9 / 15".
-export function describeRequirement(req, unlocks) {
-  return unlocks.labels[req.type].replace('{value}', req.value);
+// "Rest at 3 fountains", "1 / 3 fountains" and the short "3 fountains" (texts: unlocks.json).
+const fill = (text, req) => text.replace('{value}', req.value);
+export function describeRequirement(req) {
+  return fill(req.label, req);
 }
-export function describeProgress(req, progress, unlocks) {
+export function describeProgress(req, progress) {
   const p = requirementProgress(req, progress);
-  return `${Math.min(p.have, p.need)} / ${p.need} ${unlocks.statNames[req.type]}`;
+  return `${Math.min(p.have, p.need)} / ${p.need} ${req.stat}`;
 }
-
-// A locked hero's goal in two short lines (unlocks.json short): ['FLOOR', '5'], ['100', 'KILLS'].
-export function shortGoal(req, unlocks) {
-  return unlocks.short[req.type].map((t) => t.replace('{value}', req.value));
+export function tileGoal(req) {
+  return fill(req.tile, req);
 }
 // The locked hero closest to unlocking (the biggest share of its goal done; ties: the earlier hero). null = none locked.
 export function nextUnlock(heroDefs, progress, unlocks) {

@@ -141,7 +141,7 @@ Next ideas: real screens behind the NPCs, settings.
   counts; entries fill in as you meet them (??? / dark shadow until then). Enemies = sprite grid + tap for a stat card.
   Heroes chapter = hero list + a page (stats, attack/support skill, perk, passive). Not picked yet in detail.
 - HEROES — BUILT (session 37): `HeroesScene` (camp HEROES button: camp.json menu button `scene`, opened over the
-  camp like Settings), data `heroPage.json` (lore drafts, shortGoals, shortNames, lookName, layout). LIST (2 columns,
+  camp like Settings), data `heroPage.json` (lore drafts, shortNames, lookName, layout). LIST (2 columns,
   locked = shadow + short goal + bar; tap = full goal) -> HERO PAGE C (YOUR PIXEL ART box, hero 6x on the floor, name
   window + role, look 'CLASSIC' + 1 dot, no arrows: one look each until skins exist; HP/ATK/DEF/RES strip) -> LORE
   (story + summary + first tip) / STATS (RECORDS = progress.stats.heroRecords from recordRun heroStats; KIT = stats,

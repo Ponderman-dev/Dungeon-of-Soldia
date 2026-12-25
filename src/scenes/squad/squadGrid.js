@@ -29,7 +29,7 @@ const D = SQUAD_DEPTH;
 export const SQUAD_VIEW = {
   slots: [{ x: 90, y: 350 }, { x: GAME_WIDTH / 2, y: 336 }, { x: GAME_WIDTH - 90, y: 350 }], // outer ones nearer the middle (user)
   heroScale: 4, sideOffPx: 48, lockedWash: 0x4a4458, edge: 8,
-  lockedCard: { h: 350, goalY: 250, barY: 296, barH: 8 }, // a locked hero's small card (SquadScene.lockedCardBody)
+  lockedCard: { h: 396, goalY: 292, barY: 350, barH: 8 }, // a locked hero's small card; goalY = the MIDDLE of the goal text (1 to 3 lines) (SquadScene.lockedCardBody)
   // The hero card (SquadScene.openPanel): bright body text, the gap between its lines, the skill boxes' fill / edge /
   // inner padding / gap between boxes, the tip's colour.
   // Body text = the user's pick A (session 47: 'more space between text, not bold'): 1px between letters, more between

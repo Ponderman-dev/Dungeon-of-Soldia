@@ -1,7 +1,31 @@
 # Handoff (phase H). Short on purpose: only the current state. Old sessions: `docs/handoff-archive.md` (search it).
 
-## START HERE (session 78 done): NEXT = THE NEW ENEMIES' GIMMICKS (user: 'later we talk about these new enemies gimmick')
-- BRANCH: `main` has EVERYTHING (session 78 brought it up). Start the next branch from `main`. Version 0.2.7.
+## START HERE (session 79 done): NEXT = THE LAST TWO BOSSES, floor 180 and floor 200 (user: "handoff for the last two boss")
+- BRANCH: `main` has EVERYTHING (session 79 brought it up). Start the next branch from `main`.
+- THE TASK: ART + ANIMATION of two NEW bosses. **No gameplay planning yet** (user: 'we dont want to plan gameplay yet'):
+  no moves / numbers / data until they ask. Floor 200 = the FINAL boss (Vharox at 160 no longer is). They have no name,
+  no theme and no entry in the game; `dungeons.json` bosses stop at 160.
+- ORDER: 1. ask what the floor 180 boss should be (offer 2-3 simple ideas, one question). 2. show 3 drawn options on the
+  review page, user picks. 3. small tweaks. 4. cut into parts + clips. 5. verdict. THEN floor 200.
+- FLOOR 200: three huge dragon drawings are kept as ideas (`docs/proposals/art-redraw/vharox-upgrade/floor200-ideas.json`;
+  they were 'overkill' for Vharox). Show them again before drawing new ones.
+- NO HOLY (memory). Start SMALL and simple, near the other bosses' size ('chill', 'SUPER BIG' came up twice).
+- WHAT THIS USER REFUSED (don't repeat): tilted or stretched pixels, long thin bodies, stick arms, limbs bigger or smaller
+  than his own, hands / thighs that detach from the body when he moves, eyes that look like an iris, a second mouth,
+  a weapon across the face, wings swapping in front of / behind the body, wing skin on the wrong side when flying,
+  messy armpits, sideways lean in normal moves (the fight is seen from above). A new VIEW of an approved character = HIS OWN face,
+  hands and feet at true size, a body as short as his; compare next to the standing one before showing it.
+- ANIMATION STAYS SMOOTH (blocky 8 fps was tried and dropped: only he would look different). Each move gets a second version (`_2`).
+- HOW TO BUILD: copy the pattern of `scripts/art/boss-draw/vharox-anims.mjs` (parts + `film()` clips; wings = a skeleton,
+  legs = hip locked to the belly, the leg itself changes), run by `node scripts/art/boss-anims.mjs <id>`. Rules: `docs/systems/art.md`.
+- REVIEW PAGE (always, never a file, never the simulator unasked): https://claude.ai/artifact/Rds4ttodddqTnoDaac4vWd ,
+  shared with the hero skins; update ONLY `bosses.js`: how = art.md 'REVIEW PAGE'. Notes: db collection `anims1`.
+- SESSION 79 DID (all approved, in the game data): new art + animations for MORTHUL, IGNATIUS, SELA, VHAROX (new wings, two
+  tails). Vharox FLYING down / left / right is drawn + animated (`vharox-fly.mjs` -> `vharox-fly.json`) but NOT in the game: how
+  the fight uses it is parked (bosses.md, 'Idea for a SWOOP'). A Holy Nova test that failed at random now uses fixed dice.
+- NOT DONE: the game page was not republished with the new boss art (only on "show me"); no balance runs (no fight numbers changed).
+
+## STILL OPEN (session 78): THE NEW ENEMIES' GIMMICKS (user: 'later we talk about these new enemies gimmick')
 - ROADMAP (user): 10-12 more enemies -> 5 mini-bosses for floor 61+ -> 3 skins per hero -> Seeker store.
 - THE TASK: a TALK first (the user wants to discuss, not have things changed unasked): go through the 15 batch-3 enemies'
   gimmicks one by one in simple words, ask what should change, THEN change. NO holy (memory rule). Batch the design,
@@ -29,7 +53,7 @@
   3. Spiderling legs + walk, chest-look MIMIC (`mimic-chest.mjs`), ORC BRUTE + CAVE WORM at true 3x + the worm's BURROW
      clips (`chunky-3x.mjs`, bossView.js), Bandit King shoulder plates follow his arms (`boss-anims.mjs` rask()).
   4. ANIMATION REVIEW PAGE (reuse it; user rule in memory: review page every time, the simulator only when asked):
-     https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN , builder `docs/proposals/skill-fx/make-anim-review.mjs <out>`
+     (that page no longer opens: use the one in START HERE), builder `docs/proposals/skill-fx/make-anim-review.mjs <out>`
      (every character's clips; tab 'New designs' = `SHOW` in hand.mjs; notes in db `anims1`, id `<group>_<id>`).
 - NEVER re-run `enemy-anims.mjs` / `batch3-anims.mjs` for: the 15 true-3x small enemies, mimic, orcBrute, worm, the 15
   batch-3 enemies; after re-running it for war_drum / phylactery run `shatter-deaths.mjs` again.

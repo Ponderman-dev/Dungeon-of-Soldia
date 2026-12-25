@@ -866,11 +866,11 @@ export const effectsMethods = {
   },
 
   // Where a row stands: over the fighter where it is right now (a hero may be away at an enemy), above its health bar and
-  // its status icons.
+  // its status icons (upper rows always leave the icons' room: icons that come or go never push two words together).
   popSpot(view, row) {
     const P = combatRules.popups;
     const bar = view.ch.y + view.ch.hopOffset - view.unit.def.height * charScale(view.unit.def) - 10;
-    return { x: Math.round(view.ch.x), y: Math.round(bar - (view.icons && view.icons.length ? P.iconGapPx : P.barGapPx) - (row ? P.firstRowPx + (row - 1) * P.rowPx : 0)) };
+    return { x: Math.round(view.ch.x), y: Math.round(bar - (row || (view.icons && view.icons.length) ? P.iconGapPx : P.barGapPx) - (row ? P.firstRowPx + (row - 1) * P.rowPx : 0)) };
   },
 
   // Draws one pop-up: stands holdMs, then rises and fades. hopPx = it lands from this much higher (a whole-pixel hop

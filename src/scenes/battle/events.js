@@ -384,8 +384,7 @@ export const eventsMethods = {
         return;
       }
       if (e.absorbed > 0) this.popNumber(v, 'soak', e.absorbed, '#6fd0ff');
-      if (e.amount > 0) {
-        v.ch.flash();
+      if (e.amount > 0) { // no white flash on a tick (user): in a big fight every body blinked white all the time; the status' own look shows it
         this.popNumber(v, 'hit', e.amount, e.crit ? UI.fightGold : damageTypes[e.damageType].color, { big: e.crit, tick: true }); // Catalyst Vial: a crit tick is big and gold
       }
     } else if (e.type === 'morale') {

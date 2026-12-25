@@ -1,6 +1,6 @@
 // The SEEKER PERKS page of the Profile (docs/systems/seeker.md; look = the wallet mock-ups, docs/proposals/wallet-ui). `s` =
 // the ProfileScene (its helpers draw). An owner sees what is active, with WEAR and USE; anyone else what a Seeker gives.
-// There is no wallet yet, so store builds show the way in only to owners; TEST builds can pretend.
+// There is no real wallet yet, so store builds show the way in only to owners; TEST builds connect a pretend one.
 import { GAME_WIDTH, UI } from '../../config.js';
 import { drawWindow, drawStrip, uiText, hexNum } from '../../entities/uiKit.js';
 import { genesisToken } from '../../entities/genesisToken.js';
@@ -11,23 +11,19 @@ import tokenRules from '../../data/tokens.json';
 import S from '../../data/seeker.json';
 import D from '../../data/profile.json';
 import { isSeeker, wearGenesis, wearsGenesis } from '../../systems/seeker.js';
+import { walletOf } from '../../systems/wallet.js';
+import { walletBar, pixelIcon } from './walletView.js';
 import { dailyRerolls } from '../../systems/tokens.js';
 import * as sfx from '../../audio/sfx.js';
 
-const TEST = import.meta.env.VITE_TESTER !== '1'; // a test build: may pretend to own a Seeker
+const TEST = import.meta.env.VITE_TESTER !== '1'; // a test build: has the pretend wallet
 const X = D.layout.side, W = GAME_WIDTH - X * 2, P = D.layout.pad, CX = GAME_WIDTH / 2, L = S.layout;
 const MINT = hexNum(S.colors.mint), RULE = 0x2a3050;
 export const SEEKER_LINE = hexNum(S.colors.line);
 export const seekerPageOpen = (progress) => TEST || isSeeker(progress);
 
-function icon(g, id, cx, cy, color) {
-  const R = S.icons[id], x = Math.round(cx - R[0].length), y = Math.round(cy - R.length);
-  g.fillStyle(color, 1);
-  R.forEach((row, j) => [...row].forEach((c, i) => { if (c === 'w') g.fillRect(x + i * 2, y + j * 2, 2, 2); }));
-}
-
 export function showSeekerPage(s) {
-  const page = s.newPage(), on = isSeeker(s.progress), T = on ? S.active : S.found;
+  const page = s.newPage(), on = isSeeker(s.progress), T = on ? S.active : walletOf(s.progress) ? S.none : S.found;
   const again = () => showSeekerPage(s);
   s.top(page, '< BACK', S.title, () => s.showMain());
   const mid = (y, str, size, color) => page.add(uiText(s, CX, y, str, size, color, { align: 'center', lineSpacing: 6 }).setOrigin(0.5));
@@ -69,17 +65,10 @@ export function showSeekerPage(s) {
   S.perks.forEach((p, i) => {
     const y = L.listY + 34 + i * L.rowH, m = y + L.rowH / 2;
     if (i) rows.fillStyle(RULE, 1).fillRect(X + P, y, W - P * 2, 2);
-    icon(rows, p.icon, X + 36, m, on ? MINT : hexNum(S.colors.off));
+    pixelIcon(rows, p.icon, X + 36, m, on ? MINT : hexNum(S.colors.off));
     s.text(page, X + 66, m - 14, p.name, 'small');
     s.text(page, X + 66, m + 4, (on ? p.on : p.off).replace('{n}', n).replace('{max}', max), 'small', UI.dim);
     if (on && act[p.id]) s.button(page, X + W - P - 82, m - 18, 82, 36, act[p.id][0], () => { sfx.play('tap'); act[p.id][1](); again(); }, 'plain', 'small');
   });
-  if (!TEST) return;
-  s.button(page, X, L.listY + listH + 16, W, 48, on ? 'TEST: STOP PRETENDING' : 'TEST: PRETEND I OWN ONE', () => {
-    sfx.play('tap');
-    s.progress.seeker = !on;
-    s.fixBanner(); // the Genesis banner goes with the perks
-    s.save();
-    again();
-  }, 'plain', 'small');
+  if (TEST) walletBar(s, page, L.listY + listH + 16, D.layout.wallet.h, again); // connect, or leave this wallet
 }

@@ -1,6 +1,8 @@
 // Saved progress and hero unlocks (no Phaser here). Stored in the browser's localStorage, which also
 // works inside Capacitor. Every storage call is wrapped, so a blocked/full storage never breaks the game.
 
+import { cleanAddress } from './wallet.js';
+
 export const SAVE_KEY = 'dungeon-of-soldia-save-v1';
 
 export function emptyProgress() {
@@ -16,6 +18,7 @@ export function emptyProgress() {
     looks: [], // looks bought in the Shop (shop.json ids)
     wearing: {}, // hero id -> the look worn (systems/looks.js wornLook; no entry = CLASSIC)
     tokens: { reroll: 0, floors: 0, day: 0, used: 0 }, // reroll tokens (systems/tokens.js)
+    wallet: '', // the connected wallet's public address (systems/wallet.js)
     seeker: false, // a Seeker owner (the wallet check will set it; an offline copy)
     seenUnlocked: [], // heroes the player has already seen unlocked on the squad screen (for the NEW badge)
     revealed: [], // heroes whose 'NEW HERO' reveal has played on the squad screen (unlockReveals)
@@ -108,6 +111,7 @@ export function cleanProgress(data) {
     looks: strings(data.looks),
     wearing: Object.fromEntries(Object.entries(isObj(data.wearing) ? data.wearing : {}).filter(([, v]) => typeof v === 'string')),
     tokens: Object.fromEntries(Object.keys(fresh.tokens).map((k) => [k, tokens[k] || 0])),
+    wallet: cleanAddress(data.wallet),
     seeker: data.seeker === true,
     seenUnlocked: strings(data.seenUnlocked),
     revealed: strings(data.revealed),

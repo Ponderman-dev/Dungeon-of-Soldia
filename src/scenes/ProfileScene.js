@@ -11,6 +11,7 @@ import shop from '../data/shop.json';
 import { dressed, lookDef } from '../systems/looks.js';
 import { isSeeker } from '../systems/seeker.js';
 import { showSeekerPage, seekerPageOpen, SEEKER_LINE } from './profile/seekerPage.js';
+import { walletBar, walletShown } from './profile/walletView.js';
 import { genesisToken } from '../entities/genesisToken.js';
 import title from '../data/title.json';
 import items from '../data/items.json';
@@ -84,12 +85,12 @@ export default class ProfileScene extends Phaser.Scene {
     return this.page;
   }
 
-  // A window button. look: 'plain', 'gold' (gold line + text), 'filled' (gold, black text), 'dim'. Returns the zone.
+  // A window button. look: 'plain', 'gold' (gold line + text), 'filled' (gold, black text), 'primary' (the red one), 'dim'. Returns the zone.
   button(page, x, y, w, h, label, onTap, look = 'plain', size = 'normal') {
-    const line = { plain: UI.line, gold: gold(), filled: gold(), dim: DIM }[look];
-    const solid = look === 'filled' || look === 'solid'; // a solid button (the framed theme's gold / crimson button)
-    page.add(solid ? drawButton(this.add.graphics(), x, y, w, h) : drawWindow(this.add.graphics(), x, y, w, h, { line }));
-    page.add(uiText(this, x + w / 2, y + h / 2, label, size, solid ? buttonTextColor() : { plain: UI.text, gold: UI.gold, dim: UI.dim }[look]).setOrigin(0.5));
+    const line = { plain: UI.line, gold: gold(), filled: gold(), dim: DIM }[look], primary = look === 'primary';
+    const solid = primary || look === 'filled' || look === 'solid'; // a solid button (the framed theme's gold / crimson button)
+    page.add(solid ? drawButton(this.add.graphics(), x, y, w, h, { primary }) : drawWindow(this.add.graphics(), x, y, w, h, { line }));
+    page.add(uiText(this, x + w / 2, y + h / 2, label, size, solid ? buttonTextColor(true, false, primary) : { plain: UI.text, gold: UI.gold, dim: UI.dim }[look]).setOrigin(0.5));
     const z = this.add.zone(x, y, w, h).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(() => { if (!this.modal) onTap(); });
     page.add(z);
     return z;
@@ -101,11 +102,11 @@ export default class ProfileScene extends Phaser.Scene {
     return t;
   }
 
-  top(page, back, name, onBack) {
+  top(page, back, name, onBack, titleY = L.titleY) {
     const B = L.back, n0 = page.list.length;
     page.add(backBox(this, B, back, () => { if (this.modal) return; sfx.play('tap'); onBack(); })); // menu look 2: a flat box, small text
     markBar(page.list.slice(n0)); // the page's top bar (uiKit)
-    this.text(page, GAME_WIDTH / 2, L.titleY, name, 'big').setOrigin(0.5, 0);
+    this.text(page, GAME_WIDTH / 2, titleY, name, 'big').setOrigin(0.5, 0);
   }
 
   // A hero standing at (x, feet); `shadow` = a dark shape (locked); `look` = in this skin (default: the one they wear).
@@ -131,7 +132,7 @@ export default class ProfileScene extends Phaser.Scene {
 
   showMain() {
     const page = this.newPage(), x = L.side, C = L.card, y = C.y, hero = heroDef(this.profile.hero);
-    this.top(page, '< CAMP', 'PROFILE', () => this.close());
+    this.top(page, '< CAMP', 'PROFILE', () => this.close(), L.mainTitleY);
     const seeker = isSeeker(this.progress);
     if (seekerPageOpen(this.progress)) { // the way to the SEEKER PERKS page, top right
       const S = L.seeker;
@@ -153,6 +154,7 @@ export default class ProfileScene extends Phaser.Scene {
     if (seeker) page.add(genesisToken(this, x + W - 26, y + C.bannerH + 43, 5, 2)); // ...and the badge
     page.add(this.add.zone(x + C.nameX - 6, y + C.bannerH + 4, W - C.nameX, C.h - C.bannerH - 8).setOrigin(0)
       .setInteractive({ useHandCursor: true }).onPress(() => { if (!this.modal) this.rename(name); }));
+    if (walletShown(this.progress)) walletBar(this, page, L.wallet.y, L.wallet.h, () => this.showMain());
     // Tabs.
     const T = L.tabs, tabs = [['stats', 'STATS'], ['runs', 'RUNS'], ['achieve', 'ACHIEVE.']], tw = (W - T.gap * (tabs.length - 1)) / tabs.length;
     tabs.forEach(([id, label], i) => {

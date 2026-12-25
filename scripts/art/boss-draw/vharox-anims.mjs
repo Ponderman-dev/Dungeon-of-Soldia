@@ -3,7 +3,7 @@
 // Parts: wingL, wingR / tailS, tailB (both on one side) / legL, legR / body / armL, armR / head.
 // Every clip is a FUNCTION OF TIME (`film(length, step, t => he({...}))`): he never hangs still, his wings always carry him.
 import { grid, part, copy, paint } from '../anim-kit.mjs';
-import { canvas, lerp } from './kit.mjs';
+import { canvas, lerp, typed } from './kit.mjs';
 import { palette as pal, drawWing, drawTail, oldBody, LOOKS, TAIL_BIG, TAIL_SMALL } from './vharox-detail.mjs';
 
 const OX = -52, OY = -84, BX = 21, BY = 37; // the drawing grid's corner in character pixels; the old body's corner on that grid
@@ -61,6 +61,22 @@ const tailPic = (set, name) => {
 // a sway: s -1 (in) .. 1 (out)
 const sway = (s) => (s > 0.75 ? T.out : s > 0.25 ? T.out5 : s < -0.75 ? T.in : s < -0.25 ? T.in5 : T.rest);
 
+// ---- THE LEG ('the knees part needs to be better': it was a straight post): a round thigh, a kneecap, a narrower shin, his own foot.
+// `up` = how far the foot is drawn up: the knee bends out and up for it. The hip stays hidden behind his belly.
+const LEGS = 7, LEG = [
+  '.....jg444444444', '.....jg444444444', '....jg4444444444', '....jg4444444444', '....jg4444444444', // (only seen when the leg is stretched)
+  '...jg22444444444', '...jg24444444444', '..jg22444444444.', '..jg2244444444gj', // the thigh
+  '..j212244444ggj.', '..j42124444ggj..', '..jg4224444gj...', '...jggg444gj....', // the kneecap, lit from above, and the crease under it
+  '....jg4444gj....', '..jg44g2g44j....', // the shin, the foot
+];
+const CLAWS = ['..354545453.....', '.353535353......', '..3.3.3.3.......'];
+function legPic(up) {
+  const cv = canvas(), key = Object.fromEntries([...'12345gj'].map((c) => [c, pal[parseInt(c, 36)]])), out = Math.round(up * 0.4);
+  LEG.forEach((r, k) => cv.lay(typed([r], key, 35 - (k < 13 ? out : k === 13 ? Math.round(out / 2) : 0), 66 + k - up), null));
+  cv.lay(typed(CLAWS, key, 35, 81 - up), null);
+  return letters(cv);
+}
+
 // ---- the old body: legs, torso, arms, head
 function bodyParts() {
   const g = oldBody(), H = g.length, W = g[0].length;
@@ -71,15 +87,14 @@ function bodyParts() {
   const headG = take((y) => y <= 20);
   const armG = take((y, x) => y >= 26 && y <= 36 && x <= (y <= 30 ? 20 : y <= 32 ? 18 : 19) && !(y >= 34 && x > 17));
   take((y, x) => y >= 26 && y <= 36 && x >= W - 1 - (y <= 30 ? 20 : y <= 32 ? 18 : 19) && !(y >= 34 && x < W - 18));
-  const legG = take((y, x) => y >= 37 && x <= 28);
+  take((y, x) => y >= 37 && x <= 28);
   take((y, x) => y >= 37 && x >= 33);
   // THE ARM: a closed round shoulder with its own outline; the chest has a straight side of its own under it
   ['....jjjj.', '...jg22gj', '..jg2444j', '..j44444j', '.jg4444gj', '.0g444gj.', '.00g40j..'].forEach((t, k) => { armG[26 + k].fill('.', 0, 22); paint(armG, 26 + k, 12, t.replace(/\./g, ' ')); });
   const side = (y, x, t) => { paint(g, y, x, t); paint(g, y, W - x - t.length, [...t].reverse().join('')); };
   for (let y = 26; y <= 32; y++) side(y, 20, y === 26 ? '0g' : 'jg');
-  // his neck (behind the head), the tops of the legs (behind the belly)
+  // his neck (behind the head)
   for (let y = 15; y <= 20; y++) paint(g, y, 25, `0g44${'cdhcdh'[y - 15].repeat(4)}44g0`);
-  ['jg4444444', 'jg4444444', 'jg4444444'].forEach((t, k) => paint(legG, 34 + k, 20, t));
   // ---- faces. One mouth, that gets taller; eyes are plain light, never an iris.
   const eyes = (gg, map) => gg.map((q, y) => q.map((c, x) => ((y === 12 || y === 13) && map[c] ? map[c] : c)));
   const shut = eyes(headG, { b: 'g' }); paint(shut, 13, 26, 'aaa'); paint(shut, 13, 33, 'aaa');
@@ -102,7 +117,6 @@ function bodyParts() {
   const charged = spread.map((q, y) => q.map((c) => (y >= 34 && c === '5' ? 'b' : y >= 34 && c === '3' ? 'f' : c)));
   const at = (x, y) => [OX + BX + x, OY + BY + y], P = (gg, a, extra) => part(gg, pal, OX + BX, OY + BY, a, extra);
   return {
-    legL: P(legG, at(24, 36)), legR: P(flip(legG), at(37, 36)),
     body: P(g, at(30.5, 34), bellies),
     armL: P(armG, at(17.5, 29), [spread, charged]), armR: P(flip(armG), at(43.5, 29), [spread, charged].map(flip)),
     head: P(headG, at(30.5, 19), faces),
@@ -115,11 +129,11 @@ const SPREAD = 1, CHARGED = 2;
 export function vharox() {
   const at = (x, y) => [OX + x, OY + y], P = (pics, a) => part(pics[0], pal, OX, OY, a, pics.slice(1));
   const flip = (gg) => gg.map((q) => [...q].reverse());
-  const b = bodyParts();
+  const b = bodyParts(), legPics = Array.from({ length: LEGS }, (_, k) => legPic(k));
   const parts = {
     wingL: P(wingPics, at(43, 60)), wingR: P(wingPics.map(flip), at(61, 60)),
     tailS: P(TAILS.map((n) => tailPic(POSES.small, n)), at(61, 72)), tailB: P(TAILS.map((n) => tailPic(POSES.big, n)), at(61, 77)),
-    legL: b.legL, legR: b.legR, body: b.body, armL: b.armL, armR: b.armR, head: b.head,
+    legL: P(legPics, at(45, 71)), legR: P(legPics.map(flip), at(59, 71)), body: b.body, armL: b.armL, armR: b.armR, head: b.head,
   };
   // ---- one pose. wing: level (or [left, right], or 'fold'); lit: 0 / 1 / 2 lightning in the wings; tails: [small, big] pictures;
   // head [angle, x, y, face]; l / r (arms) [angle out, out, down, hand]; feet [out, down]; chest [y, belly picture]
@@ -128,9 +142,11 @@ export function vharox() {
     const now = Array.isArray(wing) ? wing : [wing, wing], [pa, pz] = now.map((u, i) => wingAt(u, lit, heading && typeof heading[i] === 'number' ? heading[i] : u));
     if (peek) { peek = now; return {}; }
     const [cy, cp = 0] = chest;
+    // the hip moves with the belly; the foot keeps its own height, so the KNEE takes up the difference
+    const lift = cy - feet[1] + (feet[2] || 0) * 0.4, bend = clamp(Math.round(lift), 0, LEGS - 1), legY = cy + Math.max(0, -lift);
     return {
       Y, wingL: [0, 0, cy, pa], wingR: [0, 0, cy, pz], tailS: [0, 0, 0, tail[0]], tailB: [0, 0, 0, tail[1]],
-      legL: [feet[2] || 0, -feet[0], feet[1], 0], legR: [-(feet[2] || 0), feet[0], feet[1], 0], body: [0, 0, cy, cp],
+      legL: [0, -Math.round(feet[0]), legY, bend], legR: [0, Math.round(feet[0]), legY, bend], body: [0, 0, cy, cp],
       armL: [l[0] || 0, -(l[1] || 0), cy + (l[2] || 0), l[3] || 0], armR: [-(right[0] || 0), right[1] || 0, cy + (right[2] || 0), right[3] || 0],
       head: [head[0] || 0, head[1] || 0, cy + (head[2] || 0), head[3] || 0],
     };
@@ -144,7 +160,7 @@ export function vharox() {
   const shake = (t, amount) => (Math.floor(t / 45) % 2 ? amount : -amount);
   // THE WINGBEAT: a quick push down, a slower lift, nearly the whole way; the body rises on the push
   const beat = (t, ms, size = 1) => { const q = (t / ms) % 1, u = q < 0.38 ? go(q, [0, -0.9], [0.38, 1.75]) : go(q, [0.38, 1.75], [1, -0.9]); return { wing: clamp(0.4 + (u - 0.4) * size, -1, 2), Y: -1.8 * size * Math.sin((q - 0.22) * Math.PI * 2) }; };
-  const calm = (t, ms = 1200) => { const w = beat(t, ms); return { ...w, tail: [sway(wave(t, ms * 2, 0.1)), sway(wave(t, ms * 2))], head: [0, 0, -0.35 * w.Y], l: [4 + 3 * wave(t, ms, 0.3), 0, -0.3 * w.Y], feet: [0, -0.5 * w.Y] }; };
+  const calm = (t, ms = 1200) => { const w = beat(t, ms); return { ...w, tail: [sway(wave(t, ms * 2, 0.1)), sway(wave(t, ms * 2))], head: [0, 0, -0.35 * w.Y], l: [4 + 3 * wave(t, ms, 0.3), 0, -0.3 * w.Y], feet: [0, -1.1 * w.Y - 0.6] }; };
   const STILL = he({});
   const ends = (clip) => { clip.keys[0][2] = STILL; clip.keys[clip.keys.length - 1][2] = STILL; return clip; };
 

@@ -56,10 +56,10 @@ function grow(cv, draw, root, join) {
   }));
 }
 // his leg at true size (10 wide at the thigh, 7 at the ankle) from hip to ankle, with his own foot on it
-const FOOT = P.legR.art.rows.slice(9).map((r) => r.slice(4));
+const FOOT = ['j4g2g44gj.', '354545453.', '.353535353', '..3.3.3.3.'];
 function leg(cv, [hx, hy], [ax, ay]) {
   grow(cv, (b) => flesh(b, [[hx, hy, 5.2], [(hx + ax) / 2, (hy + ay) / 2, 4.4], [ax, ay, 3.5]], { seed: 3 }), [hx, hy], 6.5);
-  FOOT.forEach((r, k) => [...r].forEach((c, i) => c !== '.' && cv.put(Math.round(ax) - 4 + i, Math.round(ay) + 1 + k, P.legR.art.palette[parseInt(c, 36)])));
+  FOOT.forEach((r, k) => [...r].forEach((c, i) => c !== '.' && cv.put(Math.round(ax) - 4 + i, Math.round(ay) + 1 + k, hex(c))));
 }
 // HIS HEAD FROM THE SIDE (user: 'go with A but I want the head facing sideway too'): the brow, eye and cheek are the right half
 // of his own face, same height; the snout in front, the skull behind; the horns are his own horn, twice

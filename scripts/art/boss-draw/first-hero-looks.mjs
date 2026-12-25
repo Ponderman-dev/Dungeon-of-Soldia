@@ -11,32 +11,26 @@ import { C, finish } from './kraken-looks.mjs';
 // Letters: a b c d = armour light / base / shade / edge; n N = mail; w g G = gold light / base / edge; k = inside the helmet;
 // u r R e = cape light / base / shade / edge; x s S = blade light / base / edge
 export const HEAD = [21, 0, [
-  '.........g.........', '........wgG........', '........wgG........', '........wgG........', '........wgG........', '........wgG........',
-  '.....ddbwgGbdd.....', '....dbbbwgGbbcd....', '...dbaabwgGbbccd...', '..dbaabbwgGbbbccd..', '..dbabbbwgGbbbccd..', '.dbabbbbwgGbbbbccd.',
-  '.dbabbbbwgGbbbbccd.', 'dbbbbbbbwgGbbbbbccd', 'dccbbbbbwgGbbbbcccd', '.dddcbbbbgGbbbcddd.', '..bkddcbbbbbcddkc..', '..bkkkddcbcddkkkc..',
-  '..bakkkkdddkkkkcc..', '..babkakbbbkckbcc..', '..babkakbbbkckbcc..', '.dbabkakbbbkckbccd.', '.dbabkakbbbkckbccd.', '.dbabkakbbbkckbccd.',
+  '.........g.........', '........GwG........', '........GwG........', '........GwG........', '........GwG........', '........GwG........',
+  '.....ddbGwGbdd.....', '....dbbbGwGbbcd....', '...dbaabGwGbbccd...', '..dbaabbGwGbbbccd..', '..dbabbbGwGbbbccd..', '.dbabbbbGwGbbbbccd.',
+  '.dbabbbbGwGbbbbccd.', 'dbbbbbbbGwGbbbbbccd', 'dccbbbbbGwGbbbbcccd', '.GgggbbbGwGbbbgggG.', '..bkgggbbbbbgggkc..', '..bkkkgggbgggkkkc..',
+  '..bakkkkgggkkkkcc..', '..babkbkbbbkbkbcc..', '..babkbkbbbkbkbcc..', '.dbabkbkbbbkbkbccd.', '.dbabkbkbbbkbkbccd.', '.dbabkbkbbbkbkbccd.',
   '.dbabbbbbbbbbbbccd.', '.dcbbbbbabbbbbcccd.', '..ddcbbbabbbbccdd..', '....ddcbabbbcdd....', '......ddcbcdd......', '........ddd........']];
 export const TORSO = [23, 26, [
-  'dbbbbbbbbbbbbccd', 'dbbbbbbbbbbbbccd', 'dbabbbbbbbbbbccd', 'dbabbbbbbbbbbccd', 'dbaabbbbbbbbcccd', '.dbabbbdbbbbccd.', '.dcbbbddcbbcccd.',
-  '..ddcnnnnncddd..', '..nbddnnnddccN..', '..nnbbddnddcNN..', '..nnnbbbdccNNN..', '..GggggwwgggGG..', '..GGGGgwgGGGGG..',
-  '..dbbbdeedbbcd..', '.dbabbdrRdbbccd.', '.dbbbd.rR.dbccd.', '..dbd..rR..dcd..', '.......eR.......', '........e.......']];
+  'dbbbbbbbbbbbbccd', 'dbbbbbbbbbbbbccd', 'dbabbbbbbbbbbccd', 'dbabbbbbbbbbbccd', 'dbabbbbbbbbbcccd', '.dbabbbbbbbbccd.', '.dcbbbbbbbbcccd.', '..dcbbbbbbbccd..', '..ddcbbbbbccdd..', '...ddcbbbccdd...', '...nnndddnnnN...', '..GgggwwwwgggG..', '..GGGGgwwgGGGG..', '..dbbbdeedbbcd..', '.dbabbdrrdbbccd.', '.dbbbd.rr.dbccd.', '..dbd..rr..dcd..', '.......rr.......', '.......ee.......']];
 export const LEGS = [20, 41, [
-  '....nnnnnN..NnnnNN....', '....dbbbcN..Ndbbcd....', '...dbabbcd..dbabbcd...', '..ddbabbcd..dbabbcdd..', '....dbbcdn..ndbbcd....', '....ndddnn..nndddN....',
-  '....dbabcd..dbabcd....', '....dbabcd..dbabcd....', '....dbabcd..dbabcd....', '....dbbbcd..dbbbcd....', '...dGggggG..GggggGd...', '..dbaabbbd..dbaabbcd..',
-  '.dbaabbbcd..dbbaabbcd.', 'dddddddddd..dddddddddd']];
+  '....nnnnnN..NnnnNN....', '....dbbbcd..dbbbcd....', '....dbabcd..dbabcd....', '..dbbabbcd..dbabbcd...', '...ddbbcdd..dbbbcd....', '....dddddd..dddddd....', '....dbabcd..dbabcd....', '....dbabcd..dbabcd....', '....dbabcd..dbabcd....', '....dbbbcd..dbbbcd....', '...GggggG....GggggG...', '..dbaabbbd..dbaabbcd..', '.dbaabbbcd..dbbaabbcd.', 'dddddddddd..dddddddddd']];
 export const ARM_L = [14, 21, [
-  '..........ddd.', '.......dddbabd', 'dd...ddbaaabbd', '.dbddbaabbbbbd', '..dbaabbbbbccd', 'ddccbbbbbbbccd', '..dddccccccdd.', '.....GgggggG..', '......nnnnN...', '......nnnnN...',
-  '.....dbbbcd...', '.....dabbcd...', '....dbabbccd..', '....ddddddd...', '.....babbc....', '.....bdbdc....', '.....cdcdc....']];
-export const GUARD = [13, 35, [
-  '.GG..............', 'GwggG............', '.GgwggGG.........', '..GGggwwggGG.....', '....GGGggwwggG...', '.......GGGggggGG.', '..........GGGggG.', '.............GG..']];
+  '..........ddd.', '........ddbbbd', '......ddbaabbd', '...dddbaabbbcd', 'dddbbbbbbbbccd', '.ddccccccccccd', '...dddddddddd.', '.....GgggggG..', '......nnnnN...', '......nnnnN...', '......nnnnN...', '.....dbbbcd...', '.....dabbcd...', '.....dabbcd...', '....dbabbccd..', '....dbabbccd..', '....ddddddd...', '....dabbbd....', '....dabbcd....', '....dbbbcd....', '.....dddd.....']];
+export const GUARD = [12, 39, [
+  'GGG..............', 'GwgGGG...........', '.GgwwgGGG........', '...GGgwwgGGG.....', '......GGgwwgGGG..', '.........GGgwwgGG', '............GGGGG']];
 export const ARM_R = [37, 24, [
-  '..dddd...', '.dbbbbd..', 'dbaabbcd.', 'dbabbbccd', 'dbbbbbccd', '.dccccccd', '..GgggGG.', '..nnnnN..', '..nnnNN..', '.dbabbcd.', '.ddddddd.', '.dbabbcd.', '.ddddddd.',
-  '.dbbbbcd.', '..babbc..', '..bdbdc..', '..cdcdc..']];
+  '..dddd...', '.dbbbbd..', 'dbaabbcd.', 'dbabbbccd', 'dbbbbbccd', '.dccccccd', '..GgggGG.', '..nnnnN..', '..nnnNN..', '..nnnNN..', '.dbabbcd.', '.dbabbcd.', '.dbabbcd.', '.ddddddd.', '.dbabbcd.', '.dbbbbcd.', '..ddddd..', '..dabbcd.', '..dabdcd.', '..dbdbdc.', '...d.dd..']];
 export const COLLAR = [18, 24, [
   '..................rrRe..', '................rrrRRe..', '......rr......rrrrRRe...', '.....erurr..rrrrrRRe....', '.....eerrurrrrrrRRe.....', '.......eerruurrRRe......',
   '.........eerrrRRe.......', '...........eerRe........', '.............ee.........']];
 // the blade: leans down and out to the left, one row at a time; the last rows run to a point
-const blade = () => { const m = []; for (let y = 38; y <= 60; y++) m.push([Math.round(18.6 - 0.38 * (y - 38)), y, y < 57 ? 'SxssS' : ['Sxss', 'Sxs', 'Sx', 'S'][y - 57]]); return m; };
+const blade = () => { const m = []; for (let y = 42; y <= 62; y++) m.push([Math.round(17.6 - 0.46 * (y - 42)), y, y < 59 ? 'SxssS' : ['Sxss', 'Sxs', 'Sx', 'S'][y - 59]]); return m; };
 // the cape, column by column: its upper and lower edge (read off the sketch), folds that run along it
 const at = (pts, x) => { let i = 0; while (i < pts.length - 2 && x > pts[i + 1][0]) i++; const [a, b] = [pts[i], pts[i + 1]], t = (x - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * t; };
 const TOP = [[34, 17], [38, 16], [42, 14.6], [47, 14], [50, 15], [53, 17], [56, 18.6], [60, 18.6], [65, 17], [69, 16.8], [72, 18], [74, 20], [76, 23], [78, 26]];
@@ -46,33 +40,33 @@ export function cape(cv, K) {
   for (let x = 34; x <= 78; x++) {
     const a = Math.round(at(TOP, x)), b = Math.round(at(LOW, x));
     for (let y = a; y <= b; y++) {
-      const f = (y - a) / Math.max(1, b - a), wave = 0.1 * Math.sin(x / 4.2);
-      let col = f > 0.72 + wave ? 'R' : 'r';
-      if (x > 45 && x < 70 && Math.abs(f - 0.46 - wave) * (b - a) < 0.55) col = 'R';               // a fold along the middle
-      if ((x > 41 && x < 53 || x > 60 && x < 72) && y === a + 2) col = 'u';                         // light on the two crests
+      let col = b - y < Math.min(4, (66 - x) / 3) ? 'R' : 'r';                                                    // the shaded underside
+      if (x > 47 && x < 62 && y === Math.round(20.5 + (x - 47) * 0.2)) col = 'R';                  // one fold
+      if ((x > 42 && x < 49 || x > 64 && x < 71) && y === a + 2) col = 'u';                         // light on the two crests
       if (y === a || y === b) col = 'e';
       m.set(`${x},${y}`, K[col]);
     }
   }
   cv.lay(m, null);
 }
+const EDGE = { a: 'd', b: 'd', c: 'd', n: 'N', w: 'G', g: 'G', u: 'e', r: 'e', R: 'e', x: 'S', s: 'S' };
+const outlined = (rows) => rows.map((row, y) => [...row].map((c, x) => ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => { const q = (rows[y + j] || '')[x + i]; return !q || q === '.'; }) ? EDGE[c] || c : c)).join(''));
 export function hero(colours) {
-  const cv = canvas(12), K = C(colours), lay = ([x, y, rows]) => cv.lay(typed(rows, K, x + 8, y), null);
+  const cv = canvas(12), K = C(colours), lay = ([x, y, rows]) => cv.lay(typed(rows.length > 1 ? outlined(rows) : rows, K, x + 8, y), null);
   const shifted = { lay: (m) => cv.lay(new Map([...m].map(([k, v]) => { const [x, y] = k.split(','); return [`${+x + 8},${y}`, v]; })), null) };
   cape(shifted, K); lay(LEGS); lay(TORSO); lay(ARM_R);
   for (const [x, y, row] of blade()) lay([x, y, [row]]);
   lay(GUARD); lay(ARM_L); lay(COLLAR); lay(HEAD);
   return finish(cv);
 }
-const GOLD = { w: 'ffe880', g: 'f2b63c', G: 'cf8a2c' }, BLADE = { x: 'f4f2ea', s: 'c4cad8', S: '98a1b8' };
+// PICKED COLOURS (user): 'black armor, red scarf with some golden highlights', outline 'just a bit darker'
+export const COLOURS = { a: '8088a0', b: '4a4f62', c: '3b3f50', d: '2b2e3c', n: '33364a', N: '2b2e3c', k: '14151d', w: 'ffe880', g: 'f2b63c', G: 'b87424', u: 'f07850', r: 'c8403a', R: 'a02f36', e: '7a2430', x: 'f4f2ea', s: 'c4cad8', S: '7f88a2' };
 export const options = [
-  ['A', 'Your Knight\'s colours: pale steel, gold and a red cape.', { a: 'f4f2ea', b: 'c4cad8', c: '9fa8be', d: '7f88a2', n: '6f7890', N: '5a6078', k: '3b3c51', ...GOLD, u: 'f07850', r: 'c8403a', R: 'a83238', e: '8f2a34', ...BLADE }],
-  ['B', 'Fallen: deep blue steel, gold and a violet cape.', { a: '9ab8ea', b: '5f7fc8', c: '4a68b0', d: '3d5798', n: '5a6078', N: '4c5168', k: '24306e', ...GOLD, u: 'a884e0', r: '7a4fc0', R: '6742a8', e: '573892', ...BLADE }],
-  ['C', 'Forgotten: old bone-white armour, worn gold and a sea-green cape.', { a: 'fffaf0', b: 'efe6cf', c: 'd3c7a8', d: 'b8ac90', n: '9a8c70', N: '83765c', k: '4a3a34', ...GOLD, u: 'a4dfe4', r: '5fa3b0', R: '4c8c9a', e: '3f7886', ...BLADE }],
+  ['A', 'Black armour, a red scarf, golden highlights, and a slightly darker outline. Cleaner, with longer arms.', COLOURS],
 ].map(([label, idea, colours]) => ({ label, idea, parts: { body: hero(colours) } }));
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   for (const [n, p] of Object.entries({ HEAD, TORSO, LEGS, ARM_L, GUARD, ARM_R, COLLAR })) p[2].forEach((r, i) => { if (r.length !== p[2][0].length) throw new Error(`${n} row ${i}: ${r.length} letters`); });
   console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h} ${o.parts.body.art.palette.length} colours`).join(' | '));
   const dir = new URL('../../../docs/proposals/art-redraw/first-hero/', import.meta.url); fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(new URL('looks.json', dir), JSON.stringify({ id: 'first_hero', note: 'first_hero3', name: 'Final boss, the First Hero: your sketch', zoom: 3, options }, null, 1));
+  fs.writeFileSync(new URL('looks.json', dir), JSON.stringify({ id: 'first_hero', note: 'first_hero4', name: 'Final boss, the First Hero: black, red and gold', zoom: 3, verdict: true, options }, null, 1));
 }

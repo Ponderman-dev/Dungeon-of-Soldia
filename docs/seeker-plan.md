@@ -67,6 +67,7 @@ packages on 2026-12-24. The rest is our design or still to test.
 - **Reading the blockchain** needs a provider ('RPC'). Its key is visible inside the app, so use one that can be limited.
 
 ## WHAT WE SELL (user, 2026-12-25)
+- DECK with all store / money ideas (user asked, 2026-12-25; private): https://claude.ai/artifact/2g1RNmXFXND3G2if2osSzo. Keep it in step with this section.
 - USER'S RULE: tokens are 'like services... you use it inside the game, and there is nothing to gain except the progress inside your game'; besides that
   'we're just gonna sell skins that they use inside the game that never have anything monetary in value that can be exchanged'.
 - So: no cash-out, no trading, no selling on, of tokens, run items or skins. Skins are always sold as the exact one shown, never random.

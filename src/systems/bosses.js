@@ -824,6 +824,7 @@ export const bossMethods = {
   // comes back at `reformPercent` health; the next crystal is `toughen` times tougher. After `maxReforms` comebacks the
   // next crystal running out ends him for good.
   turnToDust(u, events) {
+    if (u.dust) { u.hp = 1; return; } // already dust: one crystal at a time
     const ph = u.def.phylactery;
     u.dust = true;
     u.hp = 1;

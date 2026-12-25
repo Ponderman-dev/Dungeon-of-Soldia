@@ -47,6 +47,8 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   ~4%; 'abomination can throw bones but need to be in range' = `boneThrow: { reach 1.4, hitMs 420 }` (`throwReach()`): still melee damage, it
   fights from the second row and leaves the front to the skeletons; `throwBone()` in motion.js, shot look `bone`; a hero right next to it gets
   the smash / bite. Taunted skeletons that can't get to the Knight still wait: that is his taunt working. Bot wins 29% (6/21), ~80 s.
+  ONE CRYSTAL (bug fixed): poison put on his dust pile 'killed' him again and made extra crystals (up to 6 in a fight); `applyStatus()` skips dust,
+  `turnToDust()` runs once. Bot wins after it 17% (4/24; small sample, was 29% of 21).
   DRAGON IS RANGED (user: 'the skeleton dragon have long range attack'): `damageType` ranged (physical, so Curse Wave helps it), stays back and
   spits green fire at any hero (`shotLook` ghostFire = the fireball in green, hitLooks.js); melee heroes who come to it get the Tail Sweep.
   SKELETON DRAGON (user: 'tail sweep chance to stun, bone breath give lots of poison stacks, treat it stat like a mini boss'):

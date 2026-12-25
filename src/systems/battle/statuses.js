@@ -73,6 +73,7 @@ export const statusesMethods = {
   },
 
   applyStatus(target, spec, source, skillId, events) {
+    if (target.dust) return; // Morthul's dust pile: nothing sticks to it (bug: poison 'killed' him again and made a second crystal)
     const info = this.statusDefs[spec.status] || {};
     if (info.dot && source && target.side === 'enemy' && this.steelType(source, spec.damageType || info.damageType)) return; // Sharpest Blade: no burn from its holder
     if ((target.def.statusImmune || []).includes(spec.status)) {

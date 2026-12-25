@@ -331,6 +331,10 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
     for (let t = 0; t < 9000; t += 50) { hero.hp = hero.maxHp; for (const u of sk) u.hp = u.maxHp; hero.x = 195; hero.y = 520; s.update(50); if (t >= 6000) n += sk.filter((u) => s.inReach(u, hero)).length / 60; } return n; };
   const wide = reach(1), tight = reach(mk(['morthul'], 100).es[0].def.armyScale.squeeze);
   ok('his army squeezes together: more skeletons reach the same hero', tight > wide + 0.5, `${wide.toFixed(1)} > ${tight.toFixed(1)} of 10`); }
+// Dust is dust: poison (or a late hit) on the pile never makes a second crystal.
+{ const { s, es, h } = mk(['morthul'], 100), m = es[0]; s.killUnit(m, [], h[0]); const n = () => s.enemies.filter((e) => e.def.reformFor).length, one = n();
+  s.applyStatus(m, { status: 'poison', durationMs: 5000, damageMultiplier: 5, damageType: 'poison', stacks: 5 }, h[0], 'x', []); for (let t = 0; t < 4000; t += 50) s.update(50); s.killUnit(m, [], h[0]);
+  ok('Morthul: only one crystal at a time, also when he is poisoned as dust', one === 1 && n() === 1 && m.dust && m.hp === 1, n()); }
 // His army hits softly, so a fight that drags on makes it angry (armyScale.enrage): no fight lasts for ever.
 { const { s, es } = mk(['morthul'], 100); const m = es[0], E = m.def.armyScale.enrage; m.abilities = []; s.update(50);
   const sk = s.enemies.find((e) => e.def.id === 'risen_skeleton'), steps = () => sk.statuses.filter((x) => x.type === 'buff').length, a0 = sk.stats.attack;

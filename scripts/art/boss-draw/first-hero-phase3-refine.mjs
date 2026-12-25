@@ -44,7 +44,7 @@ const BARE = [16, -8, ['.......d.......', '.....ddadd.....', '....daabccd....', 
 const FINGERS = [ARMR[0], ARMR[1] + 20, ARMR[2].slice(20)];
 // ---- INSTEAD OF RUNES (user: 'hm nah is there anything we can do other than runes?'). DECO = null: runes; else how cape, chest and blade are lit
 let DECO = null;
-const tune = { fire: 0.32 }; // where the burning part of the capes begins (first-hero-break.mjs lets it climb)
+const tune = { fire: 0.32, spine: false }; // where the burning part of the capes begins (first-hero-break.mjs lets it climb)
 const deco = (name, draw) => (k) => { DECO = name; try { return draw(k); } finally { DECO = null; } };
 const noise = (n) => { const v = Math.sin(n * 91.7 + 17.3) * 43758.5453; return v - Math.floor(v); };
 // pixels [x, y] of a jagged line through points; glow = light on it, one soft step round it
@@ -107,6 +107,11 @@ function half(k, { capes = [LOWER, UPPER], back = [], big = false, hood = false,
     bareArm ? torn(arm, [[[4, 16.5], [16, 16.5], [15, 19], [12, 21], [10, 19], [7, 22], [4, 20]]], inner(arm)) : arm, flat(...sword), flat(FUR), flat(COLLAR), ...top].filter((m) => m.size); }
 
 // ---- 4B: his broken helmet in his hand
+// HIS SPINE hangs from the helmet (user: 'adds like a spine under the helmet like he ripped his head apart'): typed bones, upright and lying; embers between them
+const BONE = { L: 'eadfd0', m: 'c2ad9c', n: '94796e' }, BONES = { big: ['mLLLn', 'n.m.n', '..*..'], small: ['mLLn.', '.nm.n', '..*..'], tip: ['.LLn.', '..m..', '.....'] }, JOINTS = 6;
+const spine = (points, k) => { const m = new Map(); points.forEach(([x, y, dx, dy], j) => { const rows = BONES[j === 5 ? 'tip' : j % 3 === 2 ? 'small' : 'big'], lying = Math.abs(dx) > Math.abs(dy), way = (lying ? dx : dy) < 0 ? -1 : 1;
+  rows.forEach((q, b) => [...q].forEach((c, a) => { if (c === '.') return; const u = (b - 1) * way, v = a - 2; m.set(`${Math.round(x) + (lying ? u : v)},${Math.round(y) + (lying ? v : u)}`, c === '*' ? INK[(k + j * 2) % 6 < 3 ? 5 : 6] : BONE[c]); })); }); return m; };
+const hangingSpine = (k) => Array.from({ length: JOINTS }, (_, j) => [36 + [0, 0, 1, 1, 1, 0][j] + Math.sin((k / PICS) * Math.PI * 2 - j * 0.6) * j * 0.24, 44 + j * 3, 0, 1]);
 const SMOKE_FINGERS = [31, 28, ['..ixxxxxs.', '.ixxxxxxs.', '.ixxixxixs', 'ixxsixsixs', 'ixs.ixsixs', 'ixs.ixs.is', '.s..is..s.', '.....s....']], TRAIL = { from: [31, 8], to: [72, 19], half: 6, ends: [-0.6, 0.05, 0.7], cut: 0.68, runes: [[0.42, 0], [0.64, 1]] };
 function bare(k, { capes = [TRAIL], back = [], head = 'hood', arm = 'steel', wound = [CHEST_HOLE, FIRE, 21, 13, '5'], mantle = false, cracks = null } = {}) { const armR = flat(ARMR), chest = chestWith(...wound.slice(0, 4), k, wound[4]); if (cracks) for (const [x, y] of cracks) if (chest.has(`${x},${y}`)) chest.set(`${x},${y}`, pulse(k) ? INK[5] : INK[6]);
   const helmet = heldHelmet();
@@ -121,7 +126,7 @@ const hanging = (k) => { const m = new Map(), ph = (k / PICS) * Math.PI * 2; for
 
 // ---- THE USER'S MIX: '4A-3 body, 4B-2 head, and helmet' (the half broken body, the empty hood, his helmet in his hand)
 function mixed(k, steel, blade) { const claw = light(smoke([CLAW[0], CLAW[1], CLAW[2].slice(0, 21)]), THIN, 34, 13, k);
-  return [cape(k, LOWER), cape(k, UPPER), flat(LEGL), torn(flat(LEGR), [[[26, 24], [34, 24], [34, 33], [31, 31], [29, 34], [26, 31]]], inner(flat(LEGR))), ...(steel ? [] : [claw]), (DECO ? chestWith(CHEST_HALF, { cracks: ['...4.', '..4..', '..44.', '...4.', '..4..', '.4...', '.44..', '..4..'], burn: FIRE, eyes: ['.......', '.......', ...PAIR], gold: FIRE }[DECO], DECO === 'eyes' ? 25 : 26, 14, k, DECO === 'eyes' ? null : '5') : chestWith(CHEST_HALF, RUNES[4], 26, 14, k, '6')), flat(move(SKIRT, 0, 1)), flat(BELT), ...(steel ? [smokeArm(k)] : []), heldHelmet(), flat(SMOKE_FINGERS), ...(blade ? [darkBlade(k, blade)] : []), flat(ARM, ...sword), flat(FUR), flat(COLLAR), emptyHood()]; }
+  return [cape(k, LOWER), cape(k, UPPER), flat(LEGL), torn(flat(LEGR), [[[26, 24], [34, 24], [34, 33], [31, 31], [29, 34], [26, 31]]], inner(flat(LEGR))), ...(steel ? [] : [claw]), (DECO ? chestWith(CHEST_HALF, { cracks: ['...4.', '..4..', '..44.', '...4.', '..4..', '.4...', '.44..', '..4..'], burn: FIRE, eyes: ['.......', '.......', ...PAIR], gold: FIRE }[DECO], DECO === 'eyes' ? 25 : 26, 14, k, DECO === 'eyes' ? null : '5') : chestWith(CHEST_HALF, RUNES[4], 26, 14, k, '6')), flat(move(SKIRT, 0, 1)), flat(BELT), ...(steel ? [smokeArm(k)] : []), ...(tune.spine ? [spine(hangingSpine(k), k)] : []), heldHelmet(), flat(SMOKE_FINGERS), ...(blade ? [darkBlade(k, blade)] : []), flat(ARM, ...sword), flat(FUR), flat(COLLAR), emptyHood()]; }
 
 // ---- THE DARK SWORD (user: 'also make his sword extend with darkness and rune'): his own sword stays inside, black smoke makes it longer, runes burn in the dark part
 const HILT = [13, 34], ALONG = [-0.53, 0.848], SMALL = [['4..', '444', '4.4', '4.4'], ['444', '4.4', '4.4', '..4'], ['44.', '.4.', '.44', '.4.']];
@@ -148,7 +153,7 @@ const phase1 = (k, capes) => { const leg = [14, 28, ONE.LEG.stand]; return [...c
 
 const CARDS = {
   final: ['Phase 3: your pick', 'first_hero_phase3_final', {
-    F1: ['8B + 6C', 'The burning edges on his capes, and the black flame sword burning the same way.', deco('burn', (k) => mixed(k, false, 'flame'))],
+    F1: ['8B + 6C', 'The burning edges on his capes, and the black flame sword burning the same way.', (k) => { tune.spine = true; const layers = deco('burn', (n) => mixed(n, false, 'flame'))(k); tune.spine = false; return layers; }],
   }],
   one: ['Phase 1: his new look', 'first_hero_phase1', {
     P1: ['9A: One cape', 'The same knight as phase 3, but nothing is broken yet. One clean cape with a gold border, no runes.', deco('gold', (k) => phase1(k, [WHOLE_UP]))],
@@ -191,5 +196,5 @@ const CARDS = {
 const box = (m) => { const p = part([m]); delete p.frames; return p; };
 export const look = (card, id, k) => Object.fromEntries(CARDS[card][2][id][2](k).map((m, i) => ['p' + i, box(m)]));
 // for the moment his armour breaks (first-hero-break.mjs)
-export const PIECES = { INK, PICS, NEXT, EYES, FIRE, UPPER, LOWER, CLAW, THIN, SMOKE_FINGERS, CHEST_HALF, SKIRT, BELT, ARM, FUR, COLLAR, LEGL, LEGR, sword, tune, deco, xy, flat, torn, inner, smoke, light, move, cape, chestWith, darkBlade, heldHelmet, emptyHood, fullHood, mixed };
+export const PIECES = { INK, PICS, NEXT, EYES, FIRE, UPPER, LOWER, CLAW, THIN, SMOKE_FINGERS, CHEST_HALF, SKIRT, BELT, ARM, FUR, COLLAR, LEGL, LEGR, sword, tune, deco, xy, flat, torn, inner, smoke, light, move, cape, chestWith, darkBlade, heldHelmet, emptyHood, fullHood, mixed, spine, hangingSpine, JOINTS };
 if (process.argv[1]?.endsWith('first-hero-phase3-refine.mjs')) for (const [c, [name, note, looks]] of Object.entries(CARDS)) fs.writeFileSync(`docs/proposals/art-redraw/first-hero/phase3-${c.length > 1 ? c : '4' + c}.json`, JSON.stringify({ id: 'first_hero_phase3', note, name, zoom: 3, per: 1, bare: true, verdict: true, options: Object.entries(looks).map(([id, [label, idea]]) => ({ label, idea, parts: look(c, id, 0), film: { ms: 110, pics: Array.from({ length: PICS }, (_, k) => look(c, id, k)) } })) }));

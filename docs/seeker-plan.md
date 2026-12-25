@@ -87,6 +87,12 @@ User: login with a wallet, a Seeker section on the profile, Solana help, decide 
   - TRADING: a player who sells the cNFT loses the skin, so the game must re-check the wallet and take it off.
   - Reading cNFTs needs a provider that supports them (the 'DAS' service), not every free one.
   - It touches money (minting costs, resale fees) = the KIV topic. Never promise value; read the store policy first.
+- COSTS looked up 2026-12-25 (official pages): Cloudflare Workers free up to 100 000 requests a day, then from $5 a month; Helius (reads cNFTs) free
+  with 2 lookups a second, then $49 a month; cNFT storage once: 0.34 SOL for 16 384, about 8.5 SOL for 1 million. User: 'not so sure
+  yet, cant decide atm' = server and cNFTs are KIV; do the UI first.
+- UI MOCK-UPS, ROUND 1 (2026-12-25, on the REVIEW PAGE, waiting for picks; answers in db `wallet1`): login A two buttons / B welcome window /
+  C quiet corner; profile A two new boxes / B wallet tab / C adventurer pass; guest, signing, Seeker (found / active / none), help. Drawn with the
+  game's own code: `docs/proposals/wallet-ui/` (`mock.js`; `shoot.cjs` = pictures; `make-wallet-review.mjs` = the page). None is in the game.
 - FIRST QUESTIONS (one at a time): 1. All skins as cNFTs, or only the sold ones first? 2. Is a small server OK (monthly cost)?
   3. Should records and unlocked heroes follow the wallet to a new phone? 4. What does the daily boost do?
 

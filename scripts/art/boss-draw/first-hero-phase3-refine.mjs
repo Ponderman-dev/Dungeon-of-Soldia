@@ -41,6 +41,23 @@ const lick = (m, k, above) => new Map([...m].map(([q, c]) => { const [x, y] = xy
 // his bare helmet, without the hood
 const BARE = [16, -8, ['.......d.......', '.....ddadd.....', '....daabccd....', '...daabdbccd...', '..daabbdbbccd..', '..dabbbdbbbcd..', '.daabbbdbbbccd.', '.dkkbbbdbbbkkd.', '.dkkkkbdbkkkkd.', '.dkkyykbkyykkd.', '.dakkkykykkkcd.', '.dabkkkdkkkbcd.', '.dabbkkdkkbbcd.', '.daabbkdkbbccd.', '..dabbkdkbbcd..', '..daabkdkbccd..', '...dabbdbbcd...', '....ddddddd....']];
 const FINGERS = [ARMR[0], ARMR[1] + 20, ARMR[2].slice(20)];
+// ---- INSTEAD OF RUNES (user: 'hm nah is there anything we can do other than runes?'). DECO = null: runes; else how cape, chest and blade are lit
+let DECO = null;
+const deco = (name, draw) => (k) => { DECO = name; try { return draw(k); } finally { DECO = null; } };
+const noise = (n) => { const v = Math.sin(n * 91.7 + 17.3) * 43758.5453; return v - Math.floor(v); };
+// pixels [x, y] of a jagged line through points; glow = light on it, one soft step round it
+const jag = (points) => { const out = []; for (let i = 1; i < points.length; i++) { const [x1, y1] = points[i - 1], [x2, y2] = points[i], n = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1); for (let j = 0; j <= n; j++) out.push([Math.round(x1 + ((x2 - x1) * j) / n), Math.round(y1 + ((y2 - y1) * j) / n)]); } return out; };
+const glowLine = (m, pixels, soft, sides = [[0, 1], [1, 0]]) => { const on = new Set(pixels.map((q) => q.join()).filter((q) => m.has(q))); for (const q of on) { m.set(q, INK[4]); const [x, y] = xy(q); for (const [a, b] of sides) { const n = `${x + a},${y + b}`; if (m.has(n) && !on.has(n)) m.set(n, INK[soft]); } } };
+// a pair of eyes like his own; now and then they blink
+const PAIR = ['44...44', '.44.44.'], pairOfEyes = (m, x, y, k, i) => { if ((k + i * 4) % PICS === 0) return; PAIR.forEach((l, b) => [...l].forEach((c, a) => { const q = `${x - 3 + a},${y + b}`; if (c === '4' && m.has(q)) m.set(q, INK.y); })); };
+// burning edge: the last pixels glow, the next ones are still hot; it flickers
+const burn = (m, where, k) => { const all = new Set(m.keys()), ring = (set) => [...set].filter((q) => { const [x, y] = xy(q); return NEXT.some(([a, b]) => !set.has(`${x + a},${y + b}`)); }), one = new Set(ring(all)), rest = new Set([...all].filter((q) => !one.has(q))), two = ring(rest); for (const q of one) { const [x, y] = xy(q), h = where(x, y); if (h <= 0) continue; const f = noise(x * 7 + y * 13 + (k >> 1) * 31); m.set(q, f < h * 0.45 ? INK[4] : INK[5]); } for (const q of two) { const [x, y] = xy(q); if (where(x, y) > 0.25) m.set(q, INK[6]); } };
+function capeDeco(m, { k, x0, L, half, mid, cut, runes }) { const at = (t, v) => [Math.round(x0 + L * t), Math.round(mid(t) + v * half)];
+  if (DECO === 'cracks') { const line = [[0.08, 0], [0.24, -0.3], [0.32, 0.25], [0.5, -0.15], [0.58, 0.3], [0.78, -0.1], [0.92, 0]].map((q) => at(...q)); glowLine(m, [...jag(line), ...(half > 4 ? jag([line[3], at(0.6, -0.8)]) : []), ...jag([line[2], at(0.42, 0.8)])], '6', [[0, 1]]); }
+  if (DECO === 'burn') burn(m, (x) => ((x - x0) / L - 0.32) / 0.5, k);
+  if (DECO === 'eyes') { const all = new Set(m.keys()); for (const q of all) { const [x, y] = xy(q); if ((x - x0) / L > 0.06 && [1, 2].every((d) => all.has(`${x},${y + d}`) && all.has(`${x},${y - d}`) && all.has(`${x + d},${y}`))) m.set(q, INK.x); } (half > 4 ? [0.24, 0.45, 0.66] : [0.42]).forEach((t, i) => pairOfEyes(m, ...at(t, -0.05), k, i + half)); }
+  if (DECO === 'gold') { const all = new Set(m.keys()), inner = (n) => [...all].filter((q) => { const [x, y] = xy(q); return (x - x0) / L < 0.97 && [n, -n].some((d) => all.has(q) && !all.has(`${x},${y + d}`)) && ![1, -1].some((d) => !all.has(`${x},${y + d}`)); }); for (const q of inner(2)) { const [x, y] = xy(q); m.set(q, all.has(`${x},${y - 2}`) ? INK.G : (x + 2) % 7 < 2 ? INK.w : INK.g); } } }
+
 const pulse = (k) => Math.sin((k / PICS) * Math.PI * 2) > -0.3;
 const put = (...maps) => new Map(maps.flatMap((m) => [...m]));
 // steel broken off: the hole shows what is under it; the steel at the break gets a pale torn rim
@@ -58,6 +75,7 @@ function cape(k, { from, to, half, ends = [-0.55, 0.15, 0.75], cut = 0.66, runes
       const fold = Math.abs(v - 0.12 - 0.2 * Math.sin(t * 5 + 1)) < 0.12 && t > 0.12; m.set(`${x},${y}`, v < -0.45 ? INK.u : v > 0.45 || fold ? INK.R : INK.r); } }
   for (let n = 0; n < 3; n++) for (const q of [...m.keys()]) { const [x, y] = xy(q); if (x > x0 && NEXT.filter(([a, b]) => m.has(`${x + a},${y + b}`)).length < 1 + (n < 2)) m.delete(q); }
   const shape = new Set(m.keys()); for (const q of shape) { const [x, y] = xy(q); if (x > x0 && NEXT.some(([a, b]) => !shape.has(`${x + a},${y + b}`))) m.set(q, INK.e); }
+  if (DECO) { capeDeco(m, { k, x0, L, half, mid, cut, runes }); return m; }
   for (const [t, i] of runes) light(m, RUNES[i], Math.round(x0 + L * t) - 2, Math.round(mid(t)) - 3, k, null); return m; }
 // the hood without a helmet in it: dark, with the eyes
 const faceless = (m) => new Map([...m].map(([q, c]) => { const [x, y] = xy(q); return [q, EYES.has(q) ? INK.y : 'abcdQk'.split('').some((l) => INK[l] === c) && y > -7 ? (y > 6 ? INK.x : INK.k) : c]; }));
@@ -99,7 +117,7 @@ const hanging = (k) => { const m = new Map(), ph = (k / PICS) * Math.PI * 2; for
 
 // ---- THE USER'S MIX: '4A-3 body, 4B-2 head, and helmet' (the half broken body, the empty hood, his helmet in his hand)
 function mixed(k, steel, blade) { const claw = light(smoke([CLAW[0], CLAW[1], CLAW[2].slice(0, 21)]), THIN, 34, 13, k);
-  return [cape(k, LOWER), cape(k, UPPER), flat(LEGL), torn(flat(LEGR), [[[26, 24], [34, 24], [34, 33], [31, 31], [29, 34], [26, 31]]], inner(flat(LEGR))), ...(steel ? [] : [claw]), chestWith(CHEST_HALF, RUNES[4], 26, 14, k, '6'), flat(move(SKIRT, 0, 1)), flat(BELT), ...(steel ? [smokeArm(k)] : []), heldHelmet(), flat(SMOKE_FINGERS), ...(blade ? [darkBlade(k, blade)] : []), flat(ARM, ...sword), flat(FUR), flat(COLLAR), emptyHood()]; }
+  return [cape(k, LOWER), cape(k, UPPER), flat(LEGL), torn(flat(LEGR), [[[26, 24], [34, 24], [34, 33], [31, 31], [29, 34], [26, 31]]], inner(flat(LEGR))), ...(steel ? [] : [claw]), (DECO ? chestWith(CHEST_HALF, { cracks: ['...4.', '..4..', '..44.', '...4.', '..4..', '.4...', '.44..', '..4..'], burn: FIRE, eyes: ['.......', '.......', ...PAIR], gold: FIRE }[DECO], DECO === 'eyes' ? 25 : 26, 14, k, DECO === 'eyes' ? null : '5') : chestWith(CHEST_HALF, RUNES[4], 26, 14, k, '6')), flat(move(SKIRT, 0, 1)), flat(BELT), ...(steel ? [smokeArm(k)] : []), heldHelmet(), flat(SMOKE_FINGERS), ...(blade ? [darkBlade(k, blade)] : []), flat(ARM, ...sword), flat(FUR), flat(COLLAR), emptyHood()]; }
 
 // ---- THE DARK SWORD (user: 'also make his sword extend with darkness and rune'): his own sword stays inside, black smoke makes it longer, runes burn in the dark part
 const HILT = [13, 34], ALONG = [-0.53, 0.848], SMALL = [['4..', '444', '4.4', '4.4'], ['444', '4.4', '4.4', '..4'], ['44.', '.4.', '.44', '.4.']];
@@ -111,9 +129,21 @@ const BLADES = {
 function darkBlade(k, kind) { const { len, half, signs } = BLADES[kind], m = new Map();
   for (let y = 30; y < 72; y++) for (let x = -24; x < 24; x++) { const dx = x - HILT[0], dy = y - HILT[1], u = dx * ALONG[0] + dy * ALONG[1], v = dx * ALONG[1] - dy * ALONG[0]; if (u < 1 || u > len) continue; const h = half(u, Math.sign(v) || 1, k); if (h > 0.35 && Math.abs(v) <= h) m.set(`${x},${y}`, INK.x); }
   const all = new Set(m.keys()); for (const q of all) { const [x, y] = xy(q); if (NEXT.some(([a, b]) => !all.has(`${x + a},${y + b}`))) m.set(q, all.has(`${x - 1},${y}`) ? INK.s : INK.i); }
+  const spot = (u, v) => [Math.round(HILT[0] + ALONG[0] * u + ALONG[1] * v), Math.round(HILT[1] + ALONG[1] * u - ALONG[0] * v)], along = (x, y) => (x - HILT[0]) * ALONG[0] + (y - HILT[1]) * ALONG[1];
+  if (DECO === 'cracks') { const line = [[13, 0], [18, 1.6], [21, -1.2], [25, 1.4], [28, -1.6], [32, 1], [35, -0.8], [39, 0]].map((q) => spot(...q)); glowLine(m, [...jag(line), ...jag([line[2], spot(24.5, -3.6)]), ...jag([line[3], spot(28, 3.8)]), ...jag([spot(3, 3.4), spot(7, 2.6), spot(11, 4)])], '5'); }
+  if (DECO === 'burn') burn(m, (x, y) => (along(x, y) - 4) / 16, k);
+  if (DECO === 'eyes') [[21, 0.2], [28.2, 0]].forEach(([u, v], i) => pairOfEyes(m, ...spot(u, v), k, i + 7));
+  if (DECO === 'gold') for (const [x, y] of jag([spot(13, 0), spot(37, 0)])) for (const [a, c] of [[0, 'y'], [1, '5']]) if (m.has(`${x + a},${y}`)) m.set(`${x + a},${y}`, INK[c]);
+  if (DECO) return m;
   for (const [u, sign] of signs) { const rows = Array.isArray(sign) ? sign : RUNES[sign]; light(m, rows, Math.round(HILT[0] + ALONG[0] * u - rows[0].length / 2), Math.round(HILT[1] + ALONG[1] * u - rows.length / 2), k, null); } return m; }
 
 const CARDS = {
+  deco: ['Instead of runes: 4 ideas', 'first_hero_phase3_deco', {
+    D1: ['8A: Cracks of light', 'One long crack of light runs through his cape, his chest and the dark blade, like the one in his smoke arm.', deco('cracks', (k) => mixed(k, false, 'great'))],
+    D2: ['8B: Burning edges', 'The ends of his cape and the edge of the dark blade glow and burn away, like paper in a fire.', deco('burn', (k) => mixed(k, false, 'great'))],
+    D3: ['8C: Eyes in the dark', 'Eyes like his own look out of the cape and the blade, and they blink: the fallen heroes are in there.', deco('eyes', (k) => mixed(k, false, 'great'))],
+    D4: ['8D: Gold trim', 'No magic signs at all: a gold border on the cape, and the orange line of his own sword runs on through the dark blade.', deco('gold', (k) => mixed(k, false, 'great'))],
+  }],
   runes: ['New runes: 3 sets', 'first_hero_phase3_runes', {
     R1: ['7A: Carved', 'Straight cuts, like signs scratched into stone with a knife.', using('carved', (k) => mixed(k, false, 'great'))],
     R2: ['7B: Seals', 'Old seals: a moon, an hourglass, an eye, a trident, a gate.', using('seals', (k) => mixed(k, false, 'great'))],

@@ -66,7 +66,7 @@ export function armCanvas(a, b, q) {
 }
 const armPic = (a, b, q) => letters(armCanvas(a, b, q));
 // where the palm is (for the water she holds)
-const palm = (a, b, q) => { const rad = (d) => (d * Math.PI) / 180, u = rad(lerp(ARM[a][0], ARM[b][0], q)), f = rad(lerp(ARM[a][1], ARM[b][1], q)); return [44 + Math.cos(u) * 5.6 + Math.cos(f) * 10, 53 + Math.sin(u) * 5.6 + Math.sin(f) * 10]; };
+export const palm = (a, b, q) => { const rad = (d) => (d * Math.PI) / 180, u = rad(lerp(ARM[a][0], ARM[b][0], q)), f = rad(lerp(ARM[a][1], ARM[b][1], q)); return [44 + Math.cos(u) * 5.6 + Math.cos(f) * 10, 53 + Math.sin(u) * 5.6 + Math.sin(f) * 10]; };
 
 // ---- her long hair: rows slide by whole pixels, more towards the ends; `flare` = both sides drift out as if under water
 function hairPic(phase, flare) {

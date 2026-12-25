@@ -2,7 +2,7 @@
 // Also make a tentacles rising from the ground animation a new tentacle only sprites. And then som spinning and whipping animations too'.
 // Art + animation only, no fight rules. Three characters for the review page:
 //   change.json    her normal death, her own arms close round her like a bud, two eyes open in it, it bursts: the enraged form
-//   rage-anims.json  the enraged form: idle, spin (+ _2), whip (+ _2)
+//   rage-anims.json  the enraged form: all her moves, plus spin (+ _2), whip (+ _2) and rise
 //   tentacle.json  ONE tentacle out of the floor: rise, idle, slam, whip, spin, sink
 // A SPIN is never a tilted or squeezed picture: her front and her back are wrapped round a column and read off again at each angle,
 // and the octopus arms are eight arms on a circle, drawn anew at every step. Usage: node scripts/art/boss-draw/kraken-rage-anims.mjs
@@ -12,7 +12,7 @@ import { canvas, tube, typed, lerp, curve } from './kit.mjs';
 import { c, paint } from './kraken-looks.mjs';
 import { limb, SKIRT, face } from './sea-witch-looks.mjs';
 import { K, Q, LIMBS, gown, hips } from './kraken-detail.mjs';
-import { kraken, armCanvas, bones, turn, go, pick, pose, wave, shake } from './kraken-anims.mjs';
+import { kraken, armCanvas, palm, bones, turn, go, pick, pose, wave, shake } from './kraken-anims.mjs';
 import { LOOKS, ARMS, PLATES, EARS, CROWN } from './kraken-rage.mjs';
 import { MANES, WHITE, hairMass, front } from './kraken-rage-hair.mjs';
 
@@ -33,12 +33,13 @@ const spread = (pts, n) => { const p = curve(pts, 30); return Array.from({ lengt
 const R3 = (l) => l.map((p) => p[2]);
 const S = {
   far: { rest: spread(ARMS.far, 7), wind: [[47, 65], [42, 55], [36, 46], [33, 36], [36, 27], [43, 23], [47, 28]], mid: [[47, 65], [41, 57], [33, 50], [25, 42], [19, 32], [23, 23], [31, 22]], roll: [[47, 65], [40, 58], [31, 53], [21, 49], [12, 45], [8, 37], [14, 32]],
-    crack: [[47, 65], [39, 58], [30, 55], [22, 58], [15, 63], [8, 64], [4, 59]], floor: [[47, 65], [39, 61], [31, 62], [23, 69], [16, 77], [9, 79], [4.5, 74]], droop: [[47, 65], [39, 60], [31, 63], [23, 68], [16, 74], [12, 78], [15, 81]], up: [[47, 65], [42, 57], [37, 49], [33, 41], [32, 33], [34, 26], [39, 22]] },
-  back: { rest: ARMS.back, up: [[46, 66], [37, 62], [30, 55], [25, 47], [27, 39]], curl: [[46, 66], [39, 62], [34, 55], [36, 48], [41, 46]], slam: [[46, 66], [37, 63], [28, 64], [22, 70], [17, 77]] },
-  side: { rest: ARMS.side, up: [[46, 67], [37, 68], [28, 64], [21, 57], [19, 49]], curl: [[46, 67], [39, 71], [32, 70], [30, 63], [34, 58]], slam: [[46, 67], [38, 71], [29, 75], [21, 79], [14, 81.5]] },
-  front: { rest: SKIRT.front, up: [[47, 67], [41, 73], [33, 74], [26, 70], [23, 65]], curl: [[47, 67], [43, 74.5], [37, 78], [32, 75.5], [34, 71.5]], slam: [[47, 67], [42, 75], [35, 80], [28, 81], [22, 81.5]] },
-  mid: { rest: SKIRT.mid, up: [[49.5, 68], [47, 75], [42, 78], [38, 75]], curl: [[49.5, 68], [48.5, 75], [46, 79], [42.5, 79.5]], slam: [[49.5, 68], [47, 75], [42, 80], [36, 81.5]] },
+    crack: [[47, 65], [39, 58], [30, 55], [22, 58], [15, 63], [8, 64], [4, 59]], floor: [[47, 65], [39, 61], [31, 62], [23, 69], [16, 77], [9, 79], [4.5, 74]], droop: [[47, 65], [39, 60], [31, 63], [23, 68], [16, 74], [12, 78], [15, 81]], up: [[47, 65], [42, 57], [37, 49], [33, 41], [32, 33], [34, 26], [39, 22]], limp: [[47, 71], [40, 68], [34, 70], [28, 75], [22, 79], [16, 81], [10, 81.5]], curl: [[47, 65], [42, 59], [38, 52], [36, 44], [39, 37], [44, 34], [47, 37]] },
+  back: { rest: ARMS.back, up: [[46, 66], [37, 62], [30, 55], [25, 47], [27, 39]], curl: [[46, 66], [39, 62], [34, 55], [36, 48], [41, 46]], slam: [[46, 66], [37, 63], [28, 64], [22, 70], [17, 77]], limp: [[46, 72], [38, 73], [31, 76], [25, 79], [20, 81.5]] },
+  side: { rest: ARMS.side, up: [[46, 67], [37, 68], [28, 64], [21, 57], [19, 49]], curl: [[46, 67], [39, 71], [32, 70], [30, 63], [34, 58]], slam: [[46, 67], [38, 71], [29, 75], [21, 79], [14, 81.5]], limp: [[46, 73], [38, 76], [31, 79], [24, 81], [18, 81.5]] },
+  front: { rest: SKIRT.front, up: [[47, 67], [41, 73], [33, 74], [26, 70], [23, 65]], curl: [[47, 67], [43, 74.5], [37, 78], [32, 75.5], [34, 71.5]], slam: [[47, 67], [42, 75], [35, 80], [28, 81], [22, 81.5]], step: [[47, 67], [41, 74], [33, 78], [26, 78], [22, 74]], limp: [[47, 73], [42, 78], [35, 80.5], [28, 81], [23, 81.5]] },
+  mid: { rest: SKIRT.mid, up: [[49.5, 68], [47, 75], [42, 78], [38, 75]], curl: [[49.5, 68], [48.5, 75], [46, 79], [42.5, 79.5]], slam: [[49.5, 68], [47, 75], [42, 80], [36, 81.5]], step: [[49.5, 68], [47, 75], [42, 79], [36, 79]], limp: [[49.5, 74], [48, 78], [43, 81], [37, 81.5]] },
 };
+const LASHES = ['wind', 'mid', 'roll', 'crack', 'floor', 'droop'], SINK = 6; // the lash pictures are a part of their own (at most 41 pictures per part)
 const bend = (P, a, b, q, phase, amount, radii) => {
   const X = P[a], Y = P[b], ba = bones(X), bb = bones(Y), pts = [[lerp(X[0][0], Y[0][0], q), lerp(X[0][1], Y[0][1], q)]];
   ba.forEach(([an, len], i) => { const w = phase * Math.PI * 2, sway = amount * ((i + 0.5) / ba.length) * (Math.sin(w - i * 0.9) + Math.sin(i * 0.9)), g = turn(an, bb[i][0], q) + sway, L = lerp(len, bb[i][1], q), [x, y] = pts[i]; pts.push([x + Math.cos(g) * L, y + Math.sin(g) * L]); });
@@ -70,16 +71,16 @@ const BUD = { outer: [[44, 82, 7], [27, 74, 7.6], [21, 58, 7.4], [25, 42, 6.4], 
 const BUD_OPEN = { outer: [[44, 82, 6], [29, 78, 6], [16, 69, 5.2], [8, 55, 4.2], [7, 42, 3], [13, 34, 1.7]], inner: [[48, 82, 5], [36, 74, 5], [24, 60, 4.6], [18, 43, 3.8], [21, 28, 2.8], [30, 22, 1.6]] };
 const partOf = (pts, f) => { const q = curve(pts, 20).slice(0, Math.max(8, Math.round(f * (pts.length - 1) * 21))), n = 6; return Array.from({ length: n }, (_, i) => { const [x, y, w] = q[Math.round((i / (n - 1)) * (q.length - 1))]; return [x, y, f < 1 ? w * (1 - 0.75 * (i / (n - 1)) ** 2) : w]; }); };
 const mound = (cv, rx, top) => { const m = new Map(); for (let y = top; y < H; y++) for (let x = 0; x < W; x++) if (Math.hypot((x + 0.5 - 52) / rx, (y + 0.5 - 84) / (84 - top)) <= 1) m.set(`${x},${y}`, A.r); cv.lay(m, A.b); };
-function drop(cv, k) {
+function drop(cv, k, grown = 1) { // k 1 = growing (`grown` 0..1), 4 closed, 5 eyes, 6 light, 7 / 8 the burst
   if (!k) return;
   const o = { cups: 5, side: -1 };
   if (k === 7) { limb(cv, BUD_OPEN.outer, A, o); return; }
   if (k === 8) { for (const [x, y, w] of [[8, 38, 2.4], [16, 26, 2], [28, 19, 1.7], [42, 15, 1.5], [6, 56, 2]]) cv.lay(tube([[x, y, w], [x, y + 1.4, w * 0.9]], [A.b, A.b, A.b]), A.r, true); return; }
-  const f = [0, 0.3, 0.55, 0.8, 1, 1, 1][k];
+  const f = k === 1 ? grown : 1;
   if (k >= 4) { const m = new Map(); for (let y = 28; y < 80; y++) for (let x = 34; x < 70; x++) m.set(`${x},${y}`, A.r); cv.lay(m, null); } // the dark inside
-  if (k < 5) mound(cv, [0, 34, 44, 46, 40][k], [0, 77, 73, 72, 75][k]);
+  if (k < 5) mound(cv, k === 4 ? 40 : 30 + 16 * f, k === 4 ? 75 : Math.round(79 - 7 * f));
   limb(cv, partOf(BUD.outer, f), A, o); limb(cv, partOf(BUD.inner, f), A, o);
-  if (k === 3 || k === 4) mound(cv, k === 3 ? 44 : 38, k === 3 ? 76 : 78);
+  if (k === 4 || (k === 1 && f > 0.6)) mound(cv, k === 4 ? 38 : 44, k === 4 ? 78 : 77);
   if (k >= 5) { // the gap in front of her face opens a little: her eyes, right where they will be
     const m = new Map(); for (let y = 36; y < 51; y++) for (let x = 41; x < 63; x++) if (Math.hypot((x + 0.5 - 52) / 10.6, (y + 0.5 - 43.5) / 6.4) <= 1) m.set(`${x},${y}`, A.r); cv.lay(m, k === 6 ? A.p : null);
     paint(cv, ['e.....', 'eeee..', '..eee.'], { e: look.eye }, 46, 42); paint(cv, ['f..', '.ff'], { f: look.trail }, 44, 41);
@@ -91,15 +92,17 @@ function drop(cv, k) {
 }
 const snap = (cv, k, x, y) => { const r = [[], ['..w..', '.pwp.', 'wwwww', '.pwp.', '..w..'], ['p...w...p', '.p..w..p.', '..p.w.p..', '...www...', 'wwwwwwwww', '...www...', '..p.w.p..', '.p..w..p.', 'p...w...p'], ['p..p..p', '.......', 'p.....p', '.......', 'p..p..p']][k]; if (r.length) cv.lay(typed(r, { w: c('f4f2ea'), p: A.p }, x - Math.floor(r[0].length / 2), y - Math.floor(r.length / 2)), null); };
 
+const RISE_BURST = 4700; // when the bud bursts
 // ================================================ the enraged form ===========================================================
-const FACES = ['rest', 'shut', 'shout', 'glare'];
 function headOf(cv, id, crown = true) {
   layer(cv, (l) => face(l, { ...K, k: K.s, e: K.s, x: K.s }));
-  if (id === 'shut') paint(cv, ['kk....', '.kkkk.'], { k: K.k }, 46, 42);
+  const closed = id === 'shut' || id === 'sing', open = id === 'shout' || id === 'sing' || id === 'hurt';
+  if (id === 'hurt') { paint(cv, ['..kk..', '.k..kk'], { k: K.k }, 46, 41); paint(cv, ['..eee.'], { e: look.eye }, 46, 43); } // one brow up, the light in her eyes low
+  else if (closed) paint(cv, ['kk....', '.kkkk.'], { k: K.k }, 46, 42);
   else { paint(cv, ['kk....', '.kkk..', '...kk.'], { k: K.k }, 46, 41); paint(cv, id === 'glare' || id === 'shout' ? ['e.....', 'eeee..', '.eeee.'] : ['e.....', 'eeee..', '..eee.'], { e: id === 'glare' ? c('f4f2ea') : look.eye }, 46, 42); }
-  front(cv); if (id !== 'shut') paint(cv, ['f..', '.ff'], { f: look.trail }, 44, 41);
+  front(cv); if (!closed && id !== 'hurt') paint(cv, ['f..', '.ff'], { f: look.trail }, 44, 41);
   layer(cv, (l) => paint(l, EARS, Q, 38, 41));
-  paint(cv, id === 'shout' ? ['.x', 'xn', 'xn', '.x'] : ['x'], { x: K.x, n: K.o }, id === 'shout' ? 50 : 51, id === 'shout' ? 45 : 46);
+  paint(cv, id === 'shout' ? ['.x', 'xn', 'xn', '.x'] : open ? ['.x', 'xn', '.x'] : id === 'smile' ? ['x.', '.x'] : ['x'], { x: K.x, n: K.o }, open || id === 'smile' ? 50 : 51, open || id === 'smile' ? 45 : 46);
   if (crown) layer(cv, (l) => paint(l, CROWN, Q, 41, 24));
 }
 // her hair: the locks sway; `flare` lifts them out to the sides
@@ -130,26 +133,40 @@ function twirl(cv, k) {
   layer(cv, (l) => paint(l, CROWN, Q, 41, 24));
 }
 
+// her end: the whole of her, limp, sinks into her own ink a step at a time (the crown is a part of its own and stays)
+const MELT = (() => { const cv = canvas(), low = (draw) => { const l = canvas(); draw(l); l.g.forEach((q, y) => q.forEach((v, x) => { if (v) cv.put(x, y + SINK, v); })); }, arms = (k) => limb(cv, ground(S[k].limp.map(([x, y], i) => [x, y, R3(S[k].rest)[i]])), A, LIMB[k]);
+  arms('far'); arms('back'); arms('side'); low((l) => mane(l)); low((l) => layer(l, gown)); arms('front'); arms('mid'); low((l) => layer(l, (m) => hips(m, true), false, cloth));
+  low((l) => { const a = canvas(); armOf(a, 'low', 'low', 0); a.g.forEach((q, y) => q.forEach((v, x) => { if (v) { l.put(x, y, v); l.put(W - 1 - x, y, v); } })); }); low((l) => layer(l, (m) => paint(m, PLATES, Q, 41, 48))); low((l) => headOf(l, 'shut', false)); return cv.g; })();
+const melt = (cv, n) => MELT.forEach((q, y) => q.forEach((v, x) => { if (v && y + n <= 82 - Math.min(2, n / 4)) cv.put(x, y + n, v); }));
+// ink she holds in her hands, with light in it; 4, 5 = it bursts
+const ORB = [[], ['.t.', 'tpt', '.t.'], ['.tt.', 'tbpt', 'tppt', '.tt.'], ['..ttt..', '.tbbbt.', 'tbbpbbt', 'tbpwpbt', 'tbbpbbt', '.tbbbt.', '..ttt..'], ['t..t..t', '.pbbbp.', '.bpwpb.', 'tbwwwbt', '.bpwpb.', '.pbbbp.', 't..t..t'], ['t...p...t', '..b...b..', '....w....', '.b.www.b.', 'p.wwwww.p', '.b.www.b.', '....w....', '..b...b..', 't...p...t']];
+const orb = (cv, k) => { const g = ORB[k]; if (g.length) cv.lay(typed(g, { t: A.t, b: A.b, p: A.p, w: c('f4f2ea') }, 52 - Math.floor(g[0].length / 2), 42 - Math.floor(g.length / 2)), null); };
+
 function enraged() {
   const { pal, letters } = palette(), pic = (f) => (id) => { const cv = canvas(); f(cv, ...String(id).split('|').map((v) => (v !== '' && !Number.isNaN(+v) ? +v : v))); return letters(cv); };
   const OFF = 'off', or = (f) => (cv, ...v) => { if (v[0] !== OFF) f(cv, ...v); };
   const kinds = Object.keys(S), REST = 'rest|rest|0|0';
-  const limbS = Object.fromEntries(kinds.map((k) => [k, store(pic(or((cv, a, b, q, ph) => { const rest = S[k].rest; limb(cv, a === 'rest' && !q && !ph ? (k === 'far' ? ARMS.far : rest) : ground(bend(S[k], a, b, q, ph / PH, SWAY[k], k === 'far' ? THICK.map((w, i) => lerp(w, rest[i][2], (a === 'rest' ? 1 - q : 0) + (b === 'rest' && a !== b ? q : a === b && a === 'rest' ? q : 0))) : R3(rest))), A, { ...LIMB[k], twin: false }); })), REST)]));
+  const limbS = Object.fromEntries(kinds.map((k) => [k, store(pic(or((cv, a, b, q, ph) => { const rest = S[k].rest; limb(cv, a === 'rest' && !q && !ph ? (k === 'far' ? ARMS.far : rest) : ground(bend(S[k], a, b, q, ph / PH, SWAY[k], R3(rest))), A, { ...LIMB[k], twin: false }); })), REST)]));
+  const lashS = store(pic(or((cv, a, b, q) => limb(cv, ground(bend(S.far, a, b, q, 0, 0, THICK.map((w, i) => lerp(w, S.far.rest[i][2], (a === 'rest' ? 1 - q : 0) + (b === 'rest' ? q : 0))))), A, { ...LIMB.far, twin: false }))), OFF);
   const st = { hair: store(pic(or(mane)), '0|0'), arm: store(pic(or(armOf)), 'rage|rage|0'), gown: store(pic(or((cv) => layer(cv, gown))), '0'), hips: store(pic(or((cv, n) => layer(cv, (l) => hips(l, true, n), false, cloth))), '0'), plates: store(pic(or((cv) => layer(cv, (l) => paint(l, PLATES, Q, 41, 48)))), '0'), head: store(pic(or(headOf)), 'rest') };
   const half = (f, left) => (cv, ...v) => { const l = canvas(); f(l, ...v); l.g.forEach((r, y) => r.forEach((q, x) => { if (q && x < 52 === left) cv.put(x, y, q); })); };
   const ringS = {}; for (const [n, near] of [['ringBack', false], ['ringFront', true]]) for (const s of ['L', 'R']) ringS[n + s] = store(pic(or(half((cv, h, a) => ring(cv, h, (a * Math.PI) / 12, near), s === 'L'))), OFF);
-  const twirlS = store(pic(or(twirl)), OFF), windS = store(pic(or(wind)), OFF), inkS = store(pic(ink), '0'), dropS = store(pic(drop), '0'), snapS = store(pic(or((cv, k, low) => snap(cv, k, 5, low ? 74 : 59))), '0|0');
+  const twirlS = store(pic(or(twirl)), OFF), windS = store(pic(or(wind)), OFF), inkS = store(pic(ink), '0'), dropS = store(pic(drop), '0'), orbS = store(pic(orb), '0'), meltS = store(pic(or(melt)), OFF), crownS = store(pic(or((cv) => layer(cv, (l) => paint(l, CROWN, Q, 41, 24)))), OFF), snapS = store(pic(or((cv, k, low) => snap(cv, k, 5, low ? 74 : 59))), '0|0');
   // one pose. spin: null, or { h: height of the ring 0..2, step: 15 degrees each }: then she is drawn by `twirl` + `ring` alone
   const pair = (v) => (Array.isArray(v[0]) ? v : [v, v]);
-  const she = ({ Y = 0, y = 0, limbs = {}, arm = ['rage'], hair = [0, 0], head: hd = [0, 0, 'rest'], sash = 0, spin = null, ink: ik = 0, drop: dr = 0, dx = 0, snaps = [0, 0], low = 0, hide = false }) => {
-    const o = { Y }, off = !!spin || hide;
+  const she = ({ Y = 0, y = 0, limbs = {}, arm = ['rage'], hair = [0, 0], head: hd = [0, 0, 'rest'], sash = 0, spin = null, ink: ik = 0, drop: dr = 0, dx = 0, snaps = [0, 0], low = 0, hide = false, orbs = [0, 0], melted = null }) => {
+    const o = { Y }, off = !!spin || hide || melted !== null;
     for (const k of kinds) pair(limbs[k] || ['rest']).forEach((v, i) => {
       let [a, b = a, q = 0, ph = 0] = v; const steps = k === 'far' ? 4 : 3; q = Math.round(q * steps) / steps; if (q === 1) { a = b; q = 0; } if (!q) b = a;
       ph = q || !['rest', 'up'].includes(a) ? 0 : mod(Math.round(ph * PH), PH);
-      o[k + 'LR'[i]] = [0, 0, k === 'front' || k === 'mid' ? Math.min(0, y) : y, limbS[k].at(off ? OFF : [a, b, q, ph].join('|'))];
+      const lash = k === 'far' && (LASHES.includes(a) || LASHES.includes(b)), sunk = SINK * ((a === 'limp' ? 1 - q : 0) + (b === 'limp' && a !== b ? q : 0)); // (a limp arm's joints are already that much lower)
+      const own = k === 'front' || k === 'mid' || sunk > SINK * 0.9 ? Math.min(0, y - sunk) : y - sunk;
+      o[k + 'LR'[i]] = [0, 0, own, limbS[k].at(off || lash ? OFF : [a, b, q, ph].join('|'))];
+      if (k === 'far') o['lash' + 'LR'[i]] = [0, 0, own, lashS.at(lash && !off ? [a, b, q].join('|') : OFF)];
     });
-    pair(arm).forEach((v, i) => { let [a, b = a, q = 0] = v; q = Math.round(q * 4) / 4; if (q === 1) { a = b; q = 0; } if (!q) b = a; o['arm' + 'LR'[i]] = [0, 0, y, st.arm.at(off ? OFF : [a, b, q].join('|'))]; });
-    const fl = Math.round(hair[1] * 2) / 2; o.hair = [0, 0, y, st.hair.at(off ? OFF : [mod(Math.round(hair[0] * PH), PH) / PH, fl].join('|'))];
+    pair(arm).forEach((v, i) => { let [a, b = a, q = 0] = v; q = Math.round(q * 4) / 4; if (q === 1) { a = b; q = 0; } if (!q) b = a; const [px, py] = palm(a, b, q); o['orb' + 'LR'[i]] = [0, i ? 52 - px : px - 52, y + py - 42, orbS.at(String(orbs[i]))]; o['arm' + 'LR'[i]] = [0, 0, y, st.arm.at(off ? OFF : [a, b, q].join('|'))]; });
+    const fl = Math.round(hair[1] * 2) / 2, hp = mod(Math.round(hair[0] * PH), PH); o.hair = [0, 0, y, st.hair.at(off ? OFF : [(fl ? hp - (hp % 2) : hp) / PH, fl].join('|'))];
+    o.melt = [0, 0, 0, meltS.at(melted === null ? OFF : String(Math.round(melted / 5) * 5))]; o.crown = [0, 0, Math.min(47, SINK + (melted || 0)), crownS.at(melted === null ? OFF : '0')];
     for (const n of ['gown', 'plates']) o[n] = [0, 0, y, st[n].at(off ? OFF : '0')];
     o.hips = [0, 0, y, st.hips.at(off ? OFF : String(Math.round(sash)))]; o.head = [hd[0] || 0, 0, y + (hd[1] || 0), st.head.at(off ? OFF : hd[2] || 'rest')];
     const k = spin ? mod(spin.step, 24) : 0, h = spin ? Math.round(spin.h * 4) / 4 : 0;
@@ -185,25 +202,59 @@ function enraged() {
     // second version: both together, a crack to the sides and at once another one along the floor
     whip_2: ends(F(1680, 30, (t) => { const q = boil(t); const L = pose(t, ...LASH(0).slice(0, 7), [780, 'wind'], [860, 'wind'], [930, 'mid'], [980, 'roll'], [1030, 'floor'], [1200, 'floor'], [1600, 'rest']); return { ...q, y: go(t, [0, 0], [280, -1.5], [500, 1.5], [800, -2.5], [1030, 2], [1600, 0]), limbs: { ...q.limbs, far: L, side: pose(t, [600, 'rest'], [800, 'up'], [950, 'up'], [1030, 'slam'], [1200, 'slam'], [1600, 'rest']) },
       arm: pose(t, [0, 'rage'], [240, 'high'], [380, 'high'], [500, 'out'], [600, 'out'], [780, 'high'], [920, 'high'], [1030, 'low'], [1200, 'low'], [1600, 'rage']), hair: [t / 840, go(t, [350, 0], [500, 1.5], [780, 0.5], [1030, 2], [1500, 0])], head: [0, go(t, [0, 0], [280, -1], [500, 1], [800, -1], [1030, 1.5], [1600, 0]), pick(t, [0, 'rest'], [90, 'glare'], [430, 'shout'], [640, 'glare'], [960, 'shout'], [1240, 'glare'], [1560, 'rest'])], snaps: [0, 1].map(() => Math.max(star(t, 490), star(t, 1020))), low: t > 800 ? 1 : 0 }; }, 500)),
-    // RISE: out of the ink (change.json plays it straight after her normal death)
-    rise: F(3000, 40, (t) => {
-      const open = t >= 1800, dr = pick(t, [0, 0], [60, 1], [180, 2], [320, 3], [470, 4], [1040, 5], [1480, 6], [1800, 7], [1880, 8], [1960, 0]), beat = t > 1040 && t < 1800 ? shake(t, t > 1480 ? 1 : 0.5) * (t > 1480 || (t % 400) < 180 ? 1 : 0) : 0;
-      const burst = (s, to) => pose(t, [1800, 'curl'], [1920 + s, to], [2350 + s, to], [2920, 'rest']);
-      return { hide: !open, drop: dr, dx: beat, ink: pick(t, [0, 2], [1800, 1], [2300, 3], [2550, 4], [2750, 0]), y: go(t, [1800, 4], [1960, -3], [2350, -2.5], [2900, 0]), limbs: { far: pose(t, [1800, 'wind'], [1940, 'up'], [2400, 'up'], [2920, 'rest']), back: burst(0, 'up'), side: burst(40, 'up'), front: burst(20, 'slam'), mid: burst(20, 'slam') },
-        arm: pose(t, [1800, 'chest'], [1930, 'high'], [2400, 'high'], [2900, 'rage']), hair: [t / 500, go(t, [1800, 0], [1960, 2], [2350, 2], [2850, 0])], sash: open && t < 2400 ? shake(t, 1) : 0, head: [t > 1960 && t < 2400 ? shake(t, 1) : 0, go(t, [1800, 1], [1960, -1], [2850, 0]), open ? pick(t, [1800, 'glare'], [1900, 'shout'], [2440, 'glare'], [2800, 'rest']) : 'rest'] };
-    }, 1800),
+    // RISE: the bud (change.json plays it straight after her normal death; user: 'the transition prolly can be longer'). It closes slowly,
+    // stays dark and still, two eyes open, blink, look up; the light beats like a heart, faster and faster; the burst; a long roar.
+    rise: F(6600, 40, (t) => {
+      const B = RISE_BURST, open = t >= B, grow = go(t, [120, 0.12], [1250, 1]), dr = t < 120 ? 0 : t < 1250 ? `1|${Math.round(grow * 11) / 11}` : pick(t, [1250, 4], [2150, 5], [2420, 4], [2560, 5], [3300, 6], [3420, 5], [3820, 6], [3940, 5], [4200, 6], [4290, 5], [4420, 6], [4490, 5], [4560, 6], [B, 7], [B + 120, 8], [B + 260, 0]);
+      const lit = [3300, 3820, 4200, 4420].some((x) => t >= x && t < x + 160), beat = open || t < 1250 ? 0 : t > 4560 ? shake(t, 1.5) : lit ? shake(t, 1) : 0, R = B + 1150; // R: the roar ends
+      const burst = (s, to) => pose(t, [B, 'curl'], [B + 130 + s, to], [R + s, to], [6500, 'rest']), held = (v) => (v.length === 1 && v[0] === 'up' ? ['up', 'up', 0, (t - B) / 600] : v);
+      return { hide: !open, drop: dr, dx: beat, ink: pick(t, [0, 2], [B, 1], [R, 3], [R + 250, 4], [R + 450, 0]), y: go(t, [B, 5], [B + 170, -3.5], [R, -3], [6450, 0]) + (open && t > B + 170 && t < R ? shake(t, 0.5) : 0),
+        limbs: { far: pose(t, [B, 'curl'], [B + 150, 'up'], [R, 'up'], [6520, 'rest']), back: held(burst(0, 'up')), side: held(burst(40, 'up')), front: burst(20, 'slam'), mid: burst(20, 'slam') },
+        arm: pose(t, [B, 'chest'], [B + 140, 'high'], [R, 'high'], [R + 300, 'out'], [R + 420, 'out'], [6480, 'rage']), hair: [t / 500, go(t, [B, 0], [B + 170, 2], [R, 2], [6400, 0])], sash: open && t < R ? shake(t, 1) : 0,
+        head: [open && t > B + 170 && t < R ? shake(t, 1.5) : 0, go(t, [B, 1], [B + 170, -1.5], [R, -1], [6400, 0]), open ? pick(t, [B, 'glare'], [B + 90, 'shout'], [R + 60, 'glare'], [6350, 'rest']) : 'rest'] };
+    }, RISE_BURST),
+    // she storms forward: the front arms claw in turn, everything else streams behind
+    walk: F(800, 50, (t) => { const st2 = (q0) => { const q = mod(t / 800 + q0, 1) * 2; return ['rest', 'step', q < 1 ? 0.5 - Math.cos(q * Math.PI * 2) / 2 : 0]; }; return { y: 1 * (wave(t, 400, 0.25) - 1), limbs: { far: ['rest', 'rest', 0, t / 800], back: ['rest', 'rest', 0, t / 800], side: ['rest', 'rest', 0, t / 800], front: [st2(0), st2(0.5)], mid: [st2(0.5), st2(0)] }, hair: [t / 800, 0.5], sash: 1.8 * wave(t, 800), head: [0, 0.6 * wave(t, 400), 'glare'] }; }),
+    // ATTACK: every arm she has goes up, all of them come down at once
+    attack: ends(F(860, 30, (t) => { const a = (up) => pose(t, [0, 'rest'], [280, up], [350, up], [430, 'slam'], [560, 'slam'], [830, 'rest']); return { y: go(t, [0, 0], [280, -3], [350, -3], [430, 2.5], [560, 2], [830, 0]), limbs: { far: pose(t, [0, 'rest'], [280, 'wind'], [340, 'wind'], [390, 'mid'], [440, 'floor'], [570, 'floor'], [840, 'rest']), back: a('up'), side: a('up'), front: a('curl'), mid: a('curl') },
+      arm: pose(t, [0, 'rage'], [260, 'high'], [350, 'high'], [430, 'low'], [580, 'low'], [830, 'rage']), hair: [0, go(t, [0, 0], [280, 0], [430, 2], [600, 1.5], [820, 0])], head: [0, go(t, [0, 0], [280, -1.5], [430, 1.5], [820, 0]), pick(t, [0, 'rest'], [80, 'glare'], [330, 'shout'], [580, 'glare'], [780, 'rest'])], snaps: [star(t, 430), star(t, 430)], low: 1 }; }, 430)),
+    // second version: a double rake, her left side tears outwards, at once the right side after it
+    attack_2: ends(F(980, 30, (t) => { const rake = (t0) => pose(t, [t0, 'rest'], [t0 + 210, 'curl'], [t0 + 260, 'curl'], [t0 + 330, 'slam'], [t0 + 440, 'slam'], [t0 + 680, 'rest']), hand = (t0) => pose(t, [t0, 'rage'], [t0 + 200, 'chest'], [t0 + 260, 'chest'], [t0 + 330, 'out'], [t0 + 460, 'out'], [t0 + 680, 'rage']), two = (f) => [f(0), f(270)];
+      return { y: go(t, [0, 0], [230, 1.5], [330, -1.5], [480, 1], [600, -1.5], [940, 0]), limbs: { far: pose(t, [0, 'rest'], [250, 'up'], [640, 'up'], [950, 'rest']), back: two(rake), side: two(rake), front: two(rake), mid: ['rest'] }, arm: two(hand), hair: [0, go(t, [200, 0], [340, 1.5], [640, 1.5], [940, 0])],
+        head: [go(t, [0, 0], [230, 4], [330, -6], [500, -3], [600, 6], [760, 4], [940, 0]), 0, pick(t, [0, 'rest'], [80, 'glare'], [290, 'shout'], [440, 'glare'], [560, 'shout'], [730, 'glare'], [920, 'rest'])] }; }, 330)),
+    hurt: { length: 280, keys: [[0, 'ease', {}], [70, 'ease', { Y: 1, head: [-7, 0, 1, st.head.at('hurt')], farL: [7, 0, 0], farR: [-7, 0, 0], backL: [-6, 0, 0], backR: [6, 0, 0], sideL: [5, 0, 0], sideR: [-5, 0, 0] }], [280, 'ease', {}]] },
+    stunned: F(1600, 80, (t) => { const l = ['rest', 'limp', 0.67]; return { y: SINK * 0.7 + 0.4 * wave(t, 800), limbs: { far: ['rest', 'limp', 0.75], back: l, side: l, front: l, mid: l }, arm: ['low'], hair: [t / 1600, 0], sash: wave(t, 1600), head: [8 * wave(t, 1600), 1.5 + 0.5 * wave(t, 800), 'hurt'] }; }),
+    // DEATH, for good this time: a last fight, the arms fall one pair after the other, she goes down into her own ink and only the crown is left
+    death: F(4600, 50, (t) => {
+      const M = 2650, wild = (s, z) => pose(t, [0, 'rest'], [150 + s, 'up'], [320 + s, 'curl'], [490 + s, 'up'], [660 + s, 'slam'], [830 + s, 'up'], [1150 + z, 'up'], [1550 + z, 'limp']);
+      return { melted: t >= M ? go(t, [M, 0], [3900, 60]) : null, y: go(t, [0, 0], [200, -3], [1150, -3], [1750, SINK]), ink: pick(t, [0, 0], [1900, 4], [2100, 3], [2350, 2], [3900, 3]),
+        limbs: { far: pose(t, [0, 'rest'], [200, 'up'], [1500, 'up'], [2000, 'limp']), back: wild(100, 150), side: wild(0, 0), front: pose(t, [0, 'rest'], [200, 'curl'], [450, 'slam'], [700, 'curl'], [950, 'slam'], [1250, 'slam'], [1600, 'limp']), mid: pose(t, [1100, 'rest'], [1550, 'limp']) },
+        arm: pose(t, [0, 'rage'], [200, 'high'], [520, 'out'], [760, 'high'], [1200, 'high'], [1750, 'low']), hair: [t < 1700 ? t / 450 : 0, t < 1200 ? 2 : go(t, [1200, 2], [1750, 0])], sash: t < 1300 ? shake(t, 1) : 0,
+        head: [t < 1200 ? shake(t, 2.5) : go(t, [1200, 0], [1750, -6], [2150, 5], [2550, 0]), go(t, [0, 0], [200, -1], [1200, -1], [1750, 0]), pick(t, [0, 'hurt'], [120, 'shout'], [1250, 'hurt'], [2100, 'shut'])] };
+    }),
+    // SPELL 1: ink with light in it wells up in both hands, her hair and all her arms lift...
+    windup_spell: F(900, 45, (t) => ({ y: go(t, [0, 0], [420, -3]) + (t > 520 ? shake(t, 0.4) : 0), limbs: { far: pose(t, [0, 'rest'], [420, 'up']), back: pose(t, [40, 'rest'], [460, 'up']), side: pose(t, [80, 'rest'], [500, 'up']) }, arm: pose(t, [0, 'rage'], [360, 'up']), hair: [t / 600, go(t, [100, 0], [560, 2])], head: [0, go(t, [0, 0], [420, -1]), pick(t, [0, 'rest'], [120, 'shut'], [560, 'glare'])], orbs: [0, 0].map(() => pick(t, [0, 0], [300, 1], [500, 2], [680, 3])) })),
+    // ...and she flings it out with a scream
+    release_spell: F(1200, 40, (t) => ({ y: go(t, [0, -3], [120, 1.5], [340, -1.5], [760, -1], [1140, 0]), limbs: { far: pose(t, [0, 'up'], [60, 'wind'], [120, 'mid'], [180, 'crack'], [420, 'crack'], [620, 'droop'], [1100, 'rest']), back: pose(t, [0, 'up'], [140, 'slam'], [420, 'slam'], [1080, 'rest']), side: pose(t, [0, 'up'], [160, 'slam'], [420, 'slam'], [1080, 'rest']), front: pose(t, [0, 'rest'], [140, 'slam'], [640, 'slam'], [1050, 'rest']) },
+      arm: pose(t, [0, 'up'], [130, 'out'], [700, 'out'], [1100, 'rage']), hair: [t / 500, t < 700 ? 2 : go(t, [700, 2], [1100, 0])], sash: t < 700 ? shake(t, 1) : 0, head: [t > 120 && t < 640 ? shake(t, 1.5) : 0, go(t, [0, -1], [120, 1], [1100, 0]), pick(t, [0, 'glare'], [60, 'shout'], [680, 'glare'], [1080, 'rest'])], orbs: [0, 0].map(() => pick(t, [0, 3], [40, 4], [110, 5], [240, 0])) })),
+    // SPELL 2: everything closes in, she hums with her eyes shut, the ink gathers under her...
+    windup_spell_2: F(1000, 40, (t) => ({ y: go(t, [0, 0], [460, 3]) + (t > 600 ? shake(t, 0.5) : 0), limbs: { far: pose(t, [0, 'rest'], [440, 'up']), back: pose(t, [0, 'rest'], [420, 'curl']), side: pose(t, [40, 'rest'], [460, 'curl']), front: pose(t, [80, 'rest'], [500, 'curl']), mid: pose(t, [80, 'rest'], [500, 'curl']) }, arm: pose(t, [0, 'rage'], [400, 'chest']), hair: [t / 700, go(t, [600, 0], [950, 1])], head: [0, go(t, [0, 0], [460, 2]), pick(t, [0, 'rest'], [120, 'sing'], [640, 'glare'])], ink: pick(t, [0, 0], [500, 4], [680, 3], [860, 2]) })),
+    // ...she shoots up, laughs, and brings the whole sea down
+    release_spell_2: F(1400, 40, (t) => ({ y: go(t, [0, 3], [180, -4], [420, -4], [520, 2.5], [760, 2], [1300, 0]), limbs: { far: pose(t, [0, 'up'], [180, 'wind'], [400, 'wind'], [460, 'mid'], [530, 'floor'], [800, 'floor'], [1320, 'rest']), ...Object.fromEntries(['back', 'side'].map((k) => [k, pose(t, [0, 'curl'], [180, 'up'], [420, 'up'], [520, 'slam'], [800, 'slam'], [1280, 'rest'])])), front: pose(t, [0, 'curl'], [420, 'curl'], [520, 'slam'], [820, 'slam'], [1280, 'rest']), mid: pose(t, [0, 'curl'], [420, 'curl'], [520, 'slam'], [820, 'slam'], [1240, 'rest']) },
+      arm: pose(t, [0, 'chest'], [180, 'high'], [410, 'high'], [520, 'low'], [820, 'low'], [1300, 'rage']), hair: [t / 700, go(t, [0, 1], [180, 0], [520, 2], [820, 2], [1280, 0])], head: [0, go(t, [0, 2], [180, -2], [420, -2], [520, 2], [1280, 0]), pick(t, [0, 'glare'], [110, 'shout'], [840, 'smile'], [1300, 'rest'])], orbs: [0, 0].map(() => pick(t, [0, 0], [140, 2], [220, 3], [380, 4], [450, 5], [540, 0])), ink: pick(t, [0, 2], [180, 3], [320, 4], [420, 0], [520, 4], [580, 3], [640, 2], [860, 3], [980, 4], [1080, 0]), snaps: [star(t, 520), star(t, 520)], low: 1 }), 520),
   };
-  clips.rise.keys.at(-1)[2] = she({});
+  for (const id of ['rise', 'release_spell', 'release_spell_2']) clips[id].keys.at(-1)[2] = she({});
   const P = (pics, ax, ay) => part(pics[0], pal, OX, OY, [OX + ax, OY + ay], pics.slice(1)), both = (k, s, ax, ay) => ({ [k + 'L']: P(s.pics, ax, ay), [k + 'R']: P(s.pics.map(flip), W - ax, ay) });
-  const parts = { ink: P(inkS.pics, 52, 80), ringBackL: P(ringS.ringBackL.pics, 52, 66), ringBackR: P(ringS.ringBackR.pics, 52, 66), ...both('far', limbS.far, 47, 65), ...both('back', limbS.back, 46, 66), ...both('side', limbS.side, 46, 67), hair: P(st.hair.pics, 52, 46), gown: P(st.gown.pics, 52, 60),
-    ...both('front', limbS.front, 47, 67), ...both('mid', limbS.mid, 49, 68), hips: P(st.hips.pics, 52, 62), ...both('arm', st.arm, 44, 53), plates: P(st.plates.pics, 52, 52), head: P(st.head.pics, 52, 49), twirl: P(twirlS.pics, 52, 60), ringFrontL: P(ringS.ringFrontL.pics, 52, 66), ringFrontR: P(ringS.ringFrontR.pics, 52, 66), wind: P(windS.pics, 52, 70), ...both('snap', snapS, 5, 63), drop: P(dropS.pics, 52, 80) };
-  const anims = Object.fromEntries(Object.entries(clips).map(([id, q]) => [id, lean(build(parts, q))]));
-  return { id: 'kraken_rage', name: 'Abyss Kraken, enraged', boss: true, note: 'Buttons ending in 2 are second versions.', height: 59, bodyWidth: 68, parts, anims };
+  const parts = { ink: P(inkS.pics, 52, 80), ringBackL: P(ringS.ringBackL.pics, 52, 66), ringBackR: P(ringS.ringBackR.pics, 52, 66), ...both('far', limbS.far, 47, 65), ...both('lash', lashS, 47, 65), ...both('back', limbS.back, 46, 66), ...both('side', limbS.side, 46, 67), hair: P(st.hair.pics, 52, 46), gown: P(st.gown.pics, 52, 60),
+    ...both('front', limbS.front, 47, 67), ...both('mid', limbS.mid, 49, 68), hips: P(st.hips.pics, 52, 62), ...both('arm', st.arm, 44, 53), plates: P(st.plates.pics, 52, 52), head: P(st.head.pics, 52, 49), twirl: P(twirlS.pics, 52, 60), ringFrontL: P(ringS.ringFrontL.pics, 52, 66), ringFrontR: P(ringS.ringFrontR.pics, 52, 66), wind: P(windS.pics, 52, 70), ...both('orb', orbS, 52, 42), melt: P(meltS.pics, 52, 80), crown: P(crownS.pics, 52, 30), ...both('snap', snapS, 5, 63), drop: P(dropS.pics, 52, 80) };
+  const order = ['idle', 'walk', 'attack', 'attack_2', 'spin', 'spin_2', 'whip', 'whip_2', 'hurt', 'stunned', 'death', 'windup_spell', 'release_spell', 'windup_spell_2', 'release_spell_2', 'rise'];
+  const anims = Object.fromEntries(order.map((id) => [id, lean(build(parts, clips[id]))]));
+  return { id: 'kraken_rage', name: 'Abyss Kraken, enraged', boss: true, note: 'Buttons ending in 2 are second versions. "Spell" is only a gesture for now.', height: 59, bodyWidth: 68, parts, anims };
 }
 
 // ---- her normal death and then `rise`, as ONE character: calm parts at the back, enraged parts over them ----------------------
 function change(rage) {
-  const calm = kraken(), T0 = calm.anims.death.length, COVER = 560, length = T0 + rage.anims.rise.length, parts = {}, tracks = {};
+  const calm = kraken(), T0 = calm.anims.death.length, COVER = 1260, length = T0 + rage.anims.rise.length, parts = {}, tracks = {};
   const take = (src, clip, name, p, shift, from, to) => { // keeps only the pictures this clip shows; empty before `from` and after `to`
     const T = structuredClone(clip.tracks[p] || {}), all = [src.parts[p].art.rows, ...(src.parts[p].frames || [])], used = [], blank = all[0].map((r) => '.'.repeat(r.length));
     const id = (v) => { if (!used.includes(v)) used.push(v); return used.indexOf(v) + (from ? 1 : 0); };
@@ -215,8 +266,8 @@ function change(rage) {
     const o = { frame: fr }; for (const k of ['x', 'y', 'angle']) if (T[k]) o[k] = T[k].map((q) => ({ ...q, t: q.t + shift })); tracks[name] = o;
   };
   for (const p of Object.keys(calm.parts)) take(calm, calm.anims.death, p, p, 0, 0, T0 + COVER);
-  for (const p of Object.keys(rage.parts)) { const f = rage.anims.rise.tracks[p]; if (/^(ring|twirl|wind|snap)/.test(p) || (!f && p === 'ink')) continue; take(rage, rage.anims.rise, 'r' + p[0].toUpperCase() + p.slice(1), p, T0, T0 + (p === 'drop' ? 1 : COVER), 0); }
-  return { id: 'kraken_change', name: 'Phase 2: death becomes rage', boss: true, note: 'Her normal death, then her tentacles close around her and the enraged form bursts out.', height: 59, bodyWidth: 68, parts, anims: { transform: lean({ length, hitAt: T0 + 1800, tracks }) } };
+  for (const p of Object.keys(rage.parts)) { const f = rage.anims.rise.tracks[p]; if (/^(ring|twirl|wind|snap|orb|melt|crown)/.test(p) || (!f && p === 'ink')) continue; take(rage, rage.anims.rise, 'r' + p[0].toUpperCase() + p.slice(1), p, T0, T0 + (p === 'drop' ? 1 : COVER), 0); }
+  return { id: 'kraken_change', name: 'Phase 2: death becomes rage', boss: true, note: 'Her normal death, then her tentacles close around her and the enraged form bursts out.', height: 59, bodyWidth: 68, parts, anims: { transform: lean({ length, hitAt: T0 + RISE_BURST, tracks }) } };
 }
 
 // ================================================ one tentacle, out of the floor =============================================

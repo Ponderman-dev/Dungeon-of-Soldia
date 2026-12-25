@@ -1,5 +1,5 @@
 // PHASE 2 of the First Hero: HE SUMMONS HIS PARTY (user: 'go ahead with the summon animation, make them float'). One scene with all four, for the review page:
-// the runes on his cape light up, a spark of each flies to the floor, black smoke gathers there and one of his party forms out of it from the hood down;
+// the runes on his cape light up, for each its sign shows on the floor (no light flying from the cape: 'i dont like the blu light from his cape'), black smoke gathers there and one of his party forms out of it from the hood down;
 // all their eyes light up at the same moment. They float: legs fade out, body rises and sinks slowly, head a bit later, loose cloth waves.
 // Usage: node scripts/art/boss-draw/first-hero-anims.mjs && node scripts/art/boss-draw/first-hero-summon.mjs -> docs/proposals/art-redraw/first-hero/summon.json
 import fs from 'node:fs';
@@ -61,21 +61,18 @@ function member(id) {
 }
 
 // ---- THE SCENE: he stands behind, his party in front of him
-const HERO = [0, -34], SPOT = { archer: [-45, -2, 0], rogue: [45, -2, 0.36], mage: [0, 7, 0.68] }, CAPE_RUNE = { archer: [13, -26], rogue: [22, -31], mage: [31, -30] };
+const HERO = [0, -34], SPOT = { archer: [-45, -2, 0], rogue: [45, -2, 0.36], mage: [0, 7, 0.68] };
 const him = JSON.parse(fs.readFileSync('docs/proposals/art-redraw/first-hero/anims.json'));
 const value = (keys, t) => { let v = 0; for (const k of keys || []) if (k.t <= t) v = k.v; return v; };
 const people = Object.fromEntries(Object.keys(SPOT).map((id) => [id, member(id)]));
-const star = [NONE, new Map([['23,40', LIT], ['22,40', RUNE], ['24,40', RUNE], ['23,39', RUNE], ['23,41', RUNE]]), new Map([['23,40', RUNE], ['23,39', RUNE]]), new Map([['23,40', '666bb4']])];
 const parts = {}, clips = {};
-for (const id of Object.keys(SPOT)) for (const k of [3, 2, 1]) parts[`${id}_spark${k}`] = part(star); // behind him: a spark never crosses his face
 for (const [n, p] of Object.entries(him.parts)) parts['him_' + n] = { ...p, x: p.x + HERO[0], y: p.y + HERO[1] };
 for (const id of Object.keys(SPOT)) { for (const [n, p] of Object.entries(people[id].parts)) parts[id + '_' + n] = { ...p, x: p.x + SPOT[id][0], y: p.y + SPOT[id][1] }; }
-function scene(length, heroClip, runes, eyesAt) { // runes = when each rune lets go of its spark
-  const tracks = {}, put = (name, t, x, y, f) => { const T = (tracks[name] ||= { x: [], y: [], frame: [] }); for (const [k, v] of [['x', x], ['y', y], ['frame', f]]) { if (!T[k].length || T[k].at(-1).v !== v) T[k].push({ t, v, ease: 'hold' }); } }, FLY = 320;
+function scene(length, heroClip, runes, eyesAt) { // runes = when each rune is lit; WAIT later its sign is on the floor
+  const tracks = {}, put = (name, t, x, y, f) => { const T = (tracks[name] ||= { x: [], y: [], frame: [] }); for (const [k, v] of [['x', x], ['y', y], ['frame', f]]) { if (!T[k].length || T[k].at(-1).v !== v) T[k].push({ t, v, ease: 'hold' }); } }, WAIT = 180;
   for (let t = 0; t <= length; t += 20) { const h = him.anims[heroClip], ht = t % h.length; for (const n of Object.keys(him.parts)) { const T = h.tracks[n] || {}; put('him_' + n, t, value(T.x, ht), value(T.y, ht), value(T.frame, ht)); }
     if (t % 40) continue;
-    for (const id of Object.keys(SPOT)) { const s = runes?.[id]; for (const [n, [x, y, f]] of Object.entries(people[id].at(t, SPOT[id][2], runes ? s + FLY : undefined, runes ? eyesAt : undefined))) put(`${id}_${n}`, t, x, y, f);
-      for (const k of [1, 2, 3]) { const u = runes ? (t - s - (k - 1) * 40) / FLY : -1, on = u >= 0 && u <= 1, [ax, ay] = CAPE_RUNE[id], [bx, by] = SPOT[id]; put(`${id}_spark${k}`, t, on ? Math.round(ax + (bx - ax) * u ** 1.5) : 0, on ? Math.round(HERO[1] + ay + (by - HERO[1] - ay) * u ** 1.5 - Math.sin(u * Math.PI) * 12) : 0, on ? k : 0); } } }
+    for (const id of Object.keys(SPOT)) { const s = runes?.[id]; for (const [n, [x, y, f]] of Object.entries(people[id].at(t, SPOT[id][2], runes ? s + WAIT : undefined, runes ? eyesAt : undefined))) put(`${id}_${n}`, t, x, y, f); } }
   return { length, tracks }; }
 clips.idle = scene(9600, 'idle');
 clips.summon = scene(him.anims.summon.length, 'summon', { archer: 760, rogue: 1360, mage: 1960 }, 4200);

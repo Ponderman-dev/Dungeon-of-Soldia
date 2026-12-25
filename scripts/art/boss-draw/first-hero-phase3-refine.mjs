@@ -1,6 +1,6 @@
 // PHASE 3 of the First Hero, REFINING (user: "let's get 1A and 3C for now, we can start refine from there"). 4A = 1A 'half broken', 4B = 3C 'helmet in his hand'.
 // Broken steel gets a pale torn rim; the salmon light is only in the wound and the runes (no light line round every break, no loose chips, no crumbs).
-// PICKED BY THE USER: 5A (look('mix', 'M1', k)) = his phase 3 look. The other looks stay here only as history.
+// PICKED BY THE USER: the body 5A + burning edges 8B + the black flame sword 6C = look('final', 'F1', k) = his phase 3 look. The other looks stay here only as history.
 // Usage: node scripts/art/boss-draw/first-hero-phase3-refine.mjs   -> docs/proposals/art-redraw/first-hero/phase3-4a.json and phase3-4b.json (one card each). [x, y, rows]; middle = x 23, soles = y 40.
 import fs from 'node:fs';
 import * as ONE from './first-hero-art.mjs';
@@ -149,11 +149,13 @@ const WHOLE_UP = { from: [29, 15], to: [61, 7], half: 4.1, whole: true }, WHOLE_
 const phase1 = (k, capes) => { const leg = [14, 28, ONE.LEG.stand], T = ONE.TORSO; return [...capes.map((c) => cape(k, c)), flat(leg), flat(flip(leg)), flat(ONE.ARM.R), flat(SKIRT1), flat(ONE.ARM.L, ...ONE.SWORD), flat(CHEST1, [T[0], T[1] + 6, T[2].slice(6, 8)]), flat(PLATE1), flat(flip(PLATE1)), flat(FUR1), flat(SCARF1), flat(ONE.HEAD)]; };
 
 const CARDS = {
+  final: ['Phase 3: your pick', 'first_hero_phase3_final', {
+    F1: ['8B + 6C', 'The burning edges on his capes, and the black flame sword burning the same way.', deco('burn', (k) => mixed(k, false, 'flame'))],
+  }],
   one: ['Phase 1: his new look', 'first_hero_phase1', {
     P1: ['9A: One cape', 'The same knight as phase 3, but nothing is broken yet. One clean cape with a gold border, no runes.', deco('gold', (k) => phase1(k, [WHOLE_UP]))],
     P2: ['9B: Two capes', 'Two capes, just like in phase 3, both whole and with the gold border.', deco('gold', (k) => phase1(k, [WHOLE_LOW, WHOLE_UP]))],
     P3: ['9C: Embers', 'Two torn capes without gold. Only the tips glow a little: the fire of phase 3 has already started.', deco('ember', (k) => phase1(k, [{ ...WHOLE_LOW, whole: false, ends: [-0.4, 0.5] }, { ...WHOLE_UP, whole: false }]))],
-    P4: ['Phase 3 (your 8B)', 'Your pick, here to compare.', deco('burn', (k) => mixed(k, false, 'great'))],
   }],
   deco: ['Instead of runes: 4 ideas', 'first_hero_phase3_deco', {
     D1: ['8A: Cracks of light', 'One long crack of light runs through his cape, his chest and the dark blade, like the one in his smoke arm.', deco('cracks', (k) => mixed(k, false, 'great'))],

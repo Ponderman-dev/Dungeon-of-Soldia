@@ -75,6 +75,7 @@ export const effectsMethods = {
       if (v.ch.parentContainer) continue;
       this.nudge(v, look.dx * Math.abs(v.ch.scaleY));
       this.paintFx(g, v, look.draws);
+      if (u.def.reformFor) this.drawCrystal(g, v, now);
       // Frost Warden's plates as PART PICTURES (`plates.parts`, in break order; picture 1 = that part without its plate).
       // Ignatius: his seams glow as his heat gauge fills (`heat.glow` = those parts; picture 1 from half full, 2 near bursting).
       if (u.def.heat && u.def.heat.glow) { const q = u.heat / u.def.heat.max; for (const name of u.def.heat.glow) v.ch.setPicture(name, q >= 0.8 ? 2 : q >= 0.5 ? 1 : 0); }
@@ -105,6 +106,18 @@ export const effectsMethods = {
     for (const b of this.iceBreaks) this.paintFx(g, b.view, iceBreak(b.view.box || bodyBox(b.view.unit.def.parts, b.view.unit.def.height), (now - b.start) / 400));
   },
 
+  // Morthul's crystal: a shine over it; while his dragon lives, the DRAGON BARRIER and the thread that feeds it.
+  drawCrystal(g, v, now) {
+    const h = v.unit.def.height;
+    this.paintFx(g, v, bossFx.crystalShineFx(h, now));
+    const by = this.state.barrierOf(v.unit), dv = by && this.views.get(by.uid);
+    if (!by) return;
+    if (v.barHp !== undefined && v.unit.hp < v.barHp) v.barHit = now; // struck: the scales light up
+    v.barHp = v.unit.hp;
+    if (dv && dv.ch.active) for (const [x, y, w, hh, c, a] of bossFx.barrierThreadFx(this.fxPoint(dv), { x: v.ch.x / CHAR_SCALE, y: v.ch.y / CHAR_SCALE - h }, now)) g.fillStyle(c, a).fillRect(x * CHAR_SCALE, y * CHAR_SCALE, w * CHAR_SCALE, hh * CHAR_SCALE);
+    this.paintFx(g, v, bossFx.dragonBarrierFx(h, now, Math.max(0, 1 - (now - (v.barHit || -1e9)) / 180)));
+  },
+
   // ELITES (systems/eliteFx.js): a glow in the element colour, drawn BEHIND every fighter (a halo on the floor and
   // motes rising along the body), and a small gold crown just left of the health bar. Only once the enemy has left
   // its floor container (the fight has started).
@@ -118,6 +131,7 @@ export const effectsMethods = {
     const crown = (this.crown = this.crown || crownPixels());
     for (const v of this.views.values()) {
       const u = v.unit;
+      if (u.def.reformFor && u.alive && v.ch.active) this.paintFx(g, v, bossFx.crystalGlowFx(u.def.height, now)); // Morthul's crystal: its light
       if (u.adapt && u.alive && v.ch.active && !v.ch.parentContainer) { // Crystal Sentinel: a glow in the colour of what it resists
         if (!v.box) v.box = bodyBox(u.def.parts, u.def.height);
         this.paintFx(g, v, eliteGlow(v.box, Phaser.Display.Color.HexStringToColor(damageTypes[u.adapt.type].color).color, now + u.uid * 97));

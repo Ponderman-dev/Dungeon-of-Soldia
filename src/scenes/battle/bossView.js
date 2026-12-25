@@ -86,6 +86,16 @@ export const bossViewMethods = {
       case 'raiseDead': // Bone Acolyte: a green-black puff where the enemy fell, a popup over the acolyte
         if (v) this.popText(v, 'Rise!', '#9fe07a', true);
         return true;
+      case 'dragonBarrier': // Morthul's crystal: the dragon's barrier closes / breaks
+        if (!v) return true;
+        if (e.on) this.popText(v, 'Dragon Barrier!', '#c3a4ff', true);
+        else if (e.unit.alive) {
+          const h = e.unit.def.height, x = v.ch.x / CHAR_SCALE, y = v.ch.y / CHAR_SCALE;
+          this.addFx(600, (q) => bossFx.barrierBreakFx(h, q).map(([a, b, ...r]) => [a + x, b + y, ...r]));
+          this.popText(v, 'Barrier broken!', '#eee2ff', true);
+          sfx.play('shieldBreak');
+        }
+        return true;
       case 'adapt': // Crystal Sentinel: says what it resists now (its glow in that colour is drawn in drawElites)
         if (v && e.damageType) this.popText(v, `Resists ${e.damageType}!`, damageTypes[e.damageType].color);
         return true;

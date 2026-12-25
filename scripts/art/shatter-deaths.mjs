@@ -11,17 +11,21 @@ const FILE = new URL('../../src/data/enemies.json', import.meta.url);
 // seeds = [row, col] points in the body picture; keepFrom = picture rows from here down stay standing (the Phylactery's base)
 const WHAT = {
   war_drum: { seeds: [[3, 3], [3, 10], [8, 2], [9, 11], [10, 6], [16, 3], [16, 10]] },
-  phylactery: { seeds: [[2, 6], [6, 3], [6, 9], [10, 3], [10, 9], [14, 6]], keepFrom: 16 },
+  phylactery: { seeds: [[4, 12], [11, 9], [11, 16], [18, 13], [22, 3], [22, 23], [25, 9], [25, 17], [30, 13]], keep: 'wvuo' }, // v2 (boss-draw/crystal.mjs): the bony hand stays standing
 };
 const data = JSON.parse(fs.readFileSync(FILE, 'utf8'));
-for (const [id, { seeds, keepFrom = Infinity }] of Object.entries(WHAT)) {
+// `node shatter-deaths.mjs phylactery` = only that one. keep = colours that stay (letters of crystal.mjs PAL, by their place in it).
+const only = process.argv.slice(2), LETTERS = 'abcdefgwvuo';
+for (const [id, { seeds, keepFrom = Infinity, keep = '' }] of Object.entries(WHAT)) {
+  if (only.length && !only.includes(id)) continue;
+  const stays = new Set([...keep].map((c) => LETTERS.indexOf(c).toString(36)));
   const def = data[id], B = def.parts.body, pal = B.art.palette, ox = B.x - B.w / 2, oy = B.y - B.h / 2;
   const blank = (p) => p.art.rows.map((r) => '.'.repeat(r.length));
   const nearest = (y, x) => seeds.reduce((best, s, i) => { const d = (s[0] - y) ** 2 + (s[1] - x) ** 2; return d < best[1] ? [i, d] : best; }, [0, Infinity])[0];
   const g = grid(B.art.rows), parts = { body: { ...B } };
   delete parts.body.frames;
   seeds.forEach((_, i) => {
-    const piece = cut(g, (y, x) => y < keepFrom && nearest(y, x) === i);
+    const piece = cut(g, (y, x) => y < keepFrom && !stays.has(g[y][x]) && nearest(y, x) === i);
     if (!piece.some((r) => r.some((c) => c !== '.'))) return;
     const flat = piece.flatMap((r, y) => r.map((c, x) => (c !== '.' ? [x, y] : null)).filter(Boolean));
     const mx = flat.reduce((n, c) => n + c[0], 0) / flat.length + 0.5, my = flat.reduce((n, c) => n + c[1], 0) / flat.length + 0.5;

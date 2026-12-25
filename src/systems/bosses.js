@@ -144,7 +144,7 @@ export const bossMethods = {
       if (u.chargeHits && u.chargeHits.length) this.tickChargeHits(u, dt, events);
       if (u.chargeAway > 0) u.chargeAway -= dt; // Gang Charge: off the screen / leaping back in
       if (u.sweeps && u.sweeps.length) this.tickSweeps(u, dt, events);
-      if (d.reformFor) this.tickPhylactery(u, dt, events);
+      if (d.reformFor) { this.tickBarrier(u, events); this.tickPhylactery(u, dt, events); }
       if (d.heat) this.tickHeat(u, dt, events);
       if (d.opening && !u.opened) { u.opened = true; this.summonFor(u, d.opening, events); } // Morthul: skeletons stand with him from the start
       if (d.hpCalls && !u.dust) this.tickHpCalls(u, events);
@@ -589,6 +589,24 @@ export const bossMethods = {
     return amount - part;
   },
 
+  // DRAGON BARRIER (`barrier: { on, cutPercent }` in enemies.json; user's pick): while the Skeleton Dragon lives, Morthul's crystal takes
+  // that much less damage. Its 10 seconds keep running. Returns the damage that is left.
+  barrierOf(target) {
+    return target.def.reformFor ? this.enemies.find((e) => e.alive && e.def.barrier && e.def.barrier.on === target.def.id) || null : null;
+  },
+
+  barrierCut(target, amount) {
+    const by = amount > 1 ? this.barrierOf(target) : null;
+    return by ? Math.max(1, Math.round(amount * (1 - by.def.barrier.cutPercent / 100))) : amount;
+  },
+
+  // Tells the scene when the barrier closes or breaks (the dragon fell while the crystal still stands).
+  tickBarrier(crystal, events) {
+    const on = !!this.barrierOf(crystal);
+    if (on !== !!crystal.barrierUp) events.push({ type: 'dragonBarrier', unit: crystal, on });
+    crystal.barrierUp = on;
+  },
+
   // ---- Frost Warden: armor plates ----------------------------------------------------------------
   // A hit on a plated boss: it takes `cutPercent` less, and the plate loses health (x fireMultiplier for fire).
   plateHit(target, amount, type, events) {
@@ -838,6 +856,11 @@ export const bossMethods = {
     const def = { ...this.enemyDefs[ph.id], id: ph.id, reformFor: u.uid, ...(ph.boneGuard ? { boneGuard: u.def.boneGuard } : {}) }; // his skeletons guard the crystal the same way
     const crystal = this.spawnEnemyUnit({ ...def, noFloorScaling: true, stats: { ...def.stats, health: Math.round((u.maxHp * ph.hpPercent * u.toughness) / 100) } }, u, events, 40);
     crystal.reformTimer = ph.reformMs;
+    // In plain sight (user: 'hard to see'): in front of his dust, on the side away from his dragon.
+    if (ph.place && this.hasPositions(u)) {
+      const L = this.rules.movement.layout, d = this.enemies.find((e) => e.alive && e.def.barrier && this.hasPositions(e)), side = (d ? d.x : L.width / 2) > u.x ? -1 : 1;
+      this.place(crystal, Math.min(L.width - L.marginX, Math.max(L.marginX, u.x + side * ph.place.x)), u.y + ph.place.y);
+    }
     events.push({ type: 'dust', unit: u, crystal });
     if (ph.summon) this.summonFor(u, { summon: ph.summon }, events); // skeletons to guard the crystal (filled up to `max`)
   },

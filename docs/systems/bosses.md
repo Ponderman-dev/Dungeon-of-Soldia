@@ -49,6 +49,12 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   the smash / bite. Taunted skeletons that can't get to the Knight still wait: that is his taunt working. Bot wins 29% (6/21), ~80 s.
   ONE CRYSTAL (bug fixed): poison put on his dust pile 'killed' him again and made extra crystals (up to 6 in a fight); `applyStatus()` skips dust,
   `turnToDust()` runs once. Bot wins after it 17% (4/24; small sample, was 29% of 21).
+  DRAGON BARRIER (user: 'they destroy the crystal before the dragon', picked B 'give it like a dragon barrier on the crystal'): while the Skeleton
+  Dragon lives the crystal takes 50% less (`skeleton_dragon.barrier: { on, cutPercent }`, `barrierCut()`: hits and DoTs); his 10 s keep running.
+  Event `dragonBarrier { on }`. Look (`bossFx.js`): shell of purple scales, two dragon wings, horned head, a soul thread from the dragon; it bursts
+  when he falls. CRYSTAL v2 (user: 'bigger and glowier, hard to see'): 27 x 40 (was 13 x 21), `scripts/art/boss-draw/crystal.mjs --apply`, then
+  `shatter-deaths.mjs phylactery`; `crystalGlowFx()` behind + `crystalShineFx()` in front; `phylactery.place` puts it in front of his dust, on the
+  side away from the dragon. Bot wins 17% (4/24), ~75 s. In the same wins the crystal still often breaks first, later than before.
   DRAGON IS RANGED (user: 'the skeleton dragon have long range attack'): `damageType` ranged (physical, so Curse Wave helps it), stays back and
   spits green fire at any hero (`shotLook` ghostFire = the fireball in green, hitLooks.js); melee heroes who come to it get the Tail Sweep.
   SKELETON DRAGON (user: 'tail sweep chance to stun, bone breath give lots of poison stacks, treat it stat like a mini boss'):

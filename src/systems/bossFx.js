@@ -281,3 +281,101 @@ export function kunaiFanFx(q, knives, flyQ = 0.6, maxY = Infinity) {
   }
   return g.out;
 }
+
+// ---- Morthul's crystal (Phylactery) ----------------------------------------------------------------
+const CRY = { deep: 0x1f7a3c, mid: 0x5fce52, light: 0x9bee68, pale: 0xd4ff96, white: 0xfbffe8 };
+// BEHIND it (user: 'bigger and glowier'): a breathing green light round it and on the floor, light beams, soul sparks rising.
+// b = fxBody-like { h } height of the crystal in character pixels (feet at y 0); t = ms.
+export function crystalGlowFx(h, t) {
+  const g = pen(), beat = 0.5 + 0.5 * Math.sin(t / 330), cy = -h * 0.55;
+  for (const [r, a] of [[27, 0.05], [22, 0.08], [17, 0.12]]) g.disc(0, cy, r + beat * 2.5, CRY.mid, a + beat * 0.05);
+  for (const [r, a] of [[25, 0.10], [19, 0.16], [12, 0.24]]) for (let y = -Math.round(r * 0.36); y <= r * 0.36; y++) { const w = Math.round(r * Math.sqrt(Math.max(0, 1 - (y / (r * 0.36 + 0.5)) ** 2))); g.rect(-w, y, w * 2 + 1, 1, CRY.mid, a * (0.7 + 0.3 * beat)); }
+  for (let i = 0; i < 7; i++) { // beams fan out from the skull and turn slowly
+    const an = -Math.PI / 2 + (i - 3) * 0.42 + Math.sin(t / 1700 + i) * 0.12, a = 0.16 + 0.16 * Math.sin(t / 420 + i * 1.9);
+    for (let d = 13; d < 33 + (i % 3) * 4; d++) { const k = 1 - (d - 13) / 28; if (k <= 0) break; g.px(Math.cos(an) * d, cy + Math.sin(an) * d, CRY.light, a * k); if (d > 20) g.px(Math.cos(an) * d + 1, cy + Math.sin(an) * d, CRY.light, a * k * 0.6); }
+  }
+  for (let i = 0; i < 12; i++) {
+    const life = 1500 + rnd(i * 7.1) * 900, p = ((t + rnd(i * 3.3) * life) % life) / life, x = (rnd(i * 5.7) - 0.5) * 40 + Math.sin(t / 260 + i) * 1.5, y = 3 - p * (h + 16);
+    g.px(x, y, p < 0.4 ? CRY.pale : CRY.light, 1 - p); g.px(x, y + 1, CRY.mid, (1 - p) * 0.6);
+  }
+  return g.out;
+}
+// IN FRONT: a band of light slides over the crystal, stars twinkle on its tips.
+export function crystalShineFx(h, t) {
+  const g = pen(), star = (x, y, k) => { if (k <= 0) return; const r = k > 0.6 ? 3 : 2; for (let i = 1; i <= r; i++) for (const [dx, dy] of [[i, 0], [-i, 0], [0, i], [0, -i]]) g.px(x + dx, y + dy, CRY.pale, k * (1 - i / (r + 1))); g.px(x, y, CRY.white, k); };
+  for (const [x, y, s] of [[-1, -h + 1, 0], [-11, -h * 0.58, 700], [10, -h * 0.55, 1300], [3, -h * 0.72, 1900]]) star(x, Math.round(y), Math.sin((((t + s) % 2400) / 700) * Math.PI) * (((t + s) % 2400) < 700 ? 1 : 0));
+  return g.out;
+}
+
+// DRAGON BARRIER (user: 'a dragon barrier on the crystal'): while the Skeleton Dragon lives, a shell of ghostly dragon SCALES
+// closes round the crystal with two folded dragon wings over it. k = 1 whole; `hit` 0..1 = just struck (it lights up).
+const BAR = { deep: 0x5a2fb0, mid: 0x8f62e8, light: 0xc3a4ff, pale: 0xeee2ff };
+const BAR_WING = [ // the right one (mirrored for the left): claw on top, three long fingers, torn skin between them
+  '........p.......',
+  '.......pl.......',
+  '......lllp......',
+  '.....llmmllp....',
+  '....llmddmmllp..',
+  '...llmdddddmmllp',
+  '..llmddddmdddmll',
+  '.llmdddddmddddml',
+  '.lmddddddmddddml',
+  'llmdddmddmdddd.l',
+  'lmddddmddmdddd..',
+  'lmddddmddmd.dm..',
+  'lmdddmdddm..d...',
+  'lmdddmddd.......',
+  'lmdddmd.d.......',
+  'lmddm.d.........',
+  'lmddm...........',
+  'lmd.............',
+  'lm..............',
+  'l...............',
+];
+const BAR_HEAD = [ // seen from the front: two swept horns, brow, burning eyes, snout with teeth
+  'p...............p',
+  'll.............ll',
+  '.lm...........ml.',
+  '.llm..mllm...mll.',
+  '..llmllllllmmll..',
+  '...lllmmmmmlll...',
+  '...lmppmlmppml...',
+  '...llmpmlmpmll...',
+  '....llmlllmll....',
+  '.....llmlmll.....',
+  '.....lplmlpl.....',
+  '......p.l.p......',
+];
+const barrierIn = (x, y, h) => ((x / 21) ** 2 + ((y + h * 0.5) / (h * 0.62)) ** 2);
+export function dragonBarrierFx(h, t, hit = 0, k = 1) {
+  const g = pen(), top = -Math.round(h * 1.12);
+  const wave = ((t / 1500) % 1) * (h * 1.6); // a shimmer runs up the scales
+  for (let y = 4; y >= top; y--) for (let x = -21; x <= 21; x++) {
+    const d = barrierIn(x, y, h); if (d > 1) continue;
+    const row = Math.floor((y + 200) / 5), sx = (((x + 105 + (row % 2) * 4) % 8) + 8) % 8, sy = (y + 200) % 5;
+    const edge = (sy === 4 && sx >= 2 && sx <= 5) || (sy === 3 && (sx === 1 || sx === 6)) || (sy <= 2 && (sx === 0 || sx === 7)); // the round lower lip of a scale
+    const near = Math.max(0, 1 - Math.abs(4 - y - wave) / 7), rim = d > 0.8;
+    if (rim) g.px(x, y, d > 0.91 ? BAR.light : BAR.mid, (0.6 + 0.4 * hit) * k);
+    else if (edge) g.px(x, y, near > 0.4 ? BAR.pale : BAR.mid, (0.08 + d * 0.36 + near * 0.25 + hit * 0.4) * k);
+    else g.px(x, y, BAR.deep, (0.02 + d * 0.16 + hit * 0.25) * k);
+  }
+  // two ghostly dragon wings grow out of the shell's sides, and a horned dragon head watches from the top
+  const cols = { l: hit > 0.3 ? BAR.pale : BAR.light, m: BAR.mid, d: BAR.deep, p: BAR.pale }, beat = Math.round(Math.sin(t / 480) * 1.2);
+  const stamp = (rows, x0, y0, flip) => rows.forEach((r, y) => [...r].forEach((c, x) => { if (cols[c]) g.px(flip ? -(x0 + x) : x0 + x, y0 + y, cols[c], (c === 'd' ? 0.5 : 0.92) * k); }));
+  stamp(BAR_WING, 16, -Math.round(h * 0.98) + beat, false); stamp(BAR_WING, 16, -Math.round(h * 0.98) + beat, true);
+  stamp(BAR_HEAD, -8, top - 12, false);
+  return g.out;
+}
+// The soul thread that feeds it: wisps run from the dragon to the crystal. a, b = { x, y } in character pixels.
+export function barrierThreadFx(a, b, t) {
+  const g = pen(), n = Math.max(8, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / 2));
+  for (let i = 0; i <= n; i++) { const p = i / n, w = Math.sin(p * 9 - t / 140) * 2.5 * Math.sin(p * Math.PI), run = (p * 3 - t / 500) % 1, lit = (run + 1) % 1 < 0.3; g.px(a.x + (b.x - a.x) * p, a.y + (b.y - a.y) * p + w, lit ? BAR.pale : BAR.mid, lit ? 0.95 : 0.4); }
+  return g.out;
+}
+// It breaks (the dragon fell): the scales burst off and fall. q = 0..1.
+export function barrierBreakFx(h, q) {
+  const g = pen();
+  for (let i = 0; i < 34; i++) { const an = rnd(i * 2.3) * Math.PI * 2, r = 0.75 + rnd(i) * 0.25, d = 1 + q * (0.5 + rnd(i * 4.1) * 0.7), x = Math.cos(an) * 21 * r * d, y = -h * 0.5 + Math.sin(an) * h * 0.6 * r * d + q * q * 18, c = i % 3 ? BAR.light : BAR.pale, a = 1 - q;
+    g.px(x, y, c, a); g.px(x + 1, y, c, a); g.px(x - 1, y - 1, BAR.mid, a); g.px(x + 2, y - 1, BAR.mid, a); g.px(x, y + 1, c, a * 0.8); }
+  return g.out;
+}

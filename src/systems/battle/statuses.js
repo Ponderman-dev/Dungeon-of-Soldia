@@ -326,6 +326,7 @@ export const statusesMethods = {
           carry[type] -= amount;
           if (amount < 1) continue; // too small to show yet: it is added to the next tick
         } else amount = computeDotDamage(unit, total, damageType, this.rules, this.damageTypes, { ignoresArmor });
+        amount = this.barrierCut(unit, amount);
         const d = this.dealDamage(unit, amount, events);
         const shares = {}; // who put the stacks on, as parts of the tick (run stats)
         for (const st of stacks) if (st.sourceUid != null && total > 0) shares[st.sourceUid] = (shares[st.sourceUid] || 0) + (st.damage * mult(st)) / total;

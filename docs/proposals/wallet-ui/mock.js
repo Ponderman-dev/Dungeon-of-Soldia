@@ -20,6 +20,7 @@ const ICONS = {
   phone: ['..wwwwwwww..', '..w......w..', '..w.wwww.w..', '..w......w..', '..w......w..', '..w......w..', '..w......w..', '..w......w..', '..w......w..', '..wwwwwwww..', '..www..www..', '..wwwwwwww..'],
   shirt: ['..www..www..', '.wwwwwwwwww.', 'wwwwwwwwwwww', 'wwwwwwwwwwww', 'ww.wwwwww.ww', '...wwwwww...', '...wwwwww...', '...wwwwww...', '...wwwwww...', '...wwwwww...'],
   flag: ['wwwwwwwwww', 'wwwwwwwwww', 'wwwwwwwwww', 'wwww..wwww', 'www....www', 'wwww..wwww', 'wwwwwwwwww', 'wwww..wwww', 'www....www', 'w........w'],
+  revive: ['...ww.....', '..w..w....', '.w....w...', '..w..w....', '...ww.....', 'wwwwwwwww.', '...ww.....', '...ww.....', '...ww.....', '...ww.....', '...ww.....'],
   reroll: ['...wwww..w', '..ww..wwww', '.ww....www', 'ww....wwww', 'ww........', '........ww', 'wwww....ww', 'www....ww.', 'wwww..ww..', 'w..wwww...'],
   shield: ['wwwwwwwwww', 'w........w', 'w.......ww', 'w......www', 'w.w...ww.w', 'w.ww.ww..w', '.w.www..w.', '.w..w...w.', '..w....w..', '...wwww...'],
   tick: ['........w', '.......ww', 'w.....ww.', 'ww...ww..', '.ww.ww...', '..www....', '...w.....'],
@@ -79,7 +80,7 @@ export class Mock extends Phaser.Scene {
     if (btn) this.btn(X + W - P - 76, m - 16, 76, 32, btn, { size: 'small' });
   }
   perkRows(y, h, on) {
-    [['shirt', 'GENESIS SKINS', 'One for every hero', 'WEAR'], ['flag', 'BANNER AND BADGE', 'Shown on your profile', 'USE'], ['reroll', 'REROLL TOKENS', on ? '5 left today' : '5 free every day', null]]
+    [['shirt', 'GENESIS SKINS', 'One for every hero', 'WEAR'], ['flag', 'BANNER AND BADGE', 'Shown on your profile', 'USE'], ['reroll', 'REROLL TOKENS', on ? '5 left today' : '5 free every day', null], ['revive', 'SECOND CHANCE', on ? 'Ready for today' : 'After a defeat, go back 5 floors', null]]
       .forEach(([i, a, b, k], n) => this.row(y + n * h, h, i, a, b, { btn: on ? k : null, col: MINT, line: n > 0, off: !on }));
   }
   helpBtn() { this.btn(X + W - 34, 20, 34, 34, '?', { size: 'normal' }); }
@@ -135,9 +136,9 @@ export class Mock extends Phaser.Scene {
     this.page('< CAMP', 'PROFILE'); this.helpBtn(); this.card(124, { seeker: true });
     this.tabs(332, ['STATS', 'RUNS', 'ACHIEVE.', 'WALLET'], 'WALLET');
     this.win(X, 386, W, 62); this.row(386, 62, 'wallet', ADDR, 'Wallet connected', { btn: 'COPY' });
-    this.win(X, 460, W, 248); this.row(460, 62, 'token', 'SEEKER PERKS', 'Active on this wallet', { aCol: MINT_CSS });
+    this.win(X, 460, W, 310); this.row(460, 62, 'token', 'SEEKER PERKS', 'Active on this wallet', { aCol: MINT_CSS });
     this.g().fillStyle(0x2a3050, 1).fillRect(X + P, 522, W - P * 2, 2); this.perkRows(522, 62, true);
-    this.btn(X, 720, W, 46, 'DISCONNECT', { size: 'small' });
+    this.btn(X, 782, W, 44, 'DISCONNECT', { size: 'small' });
   }
 
   profileC() {
@@ -153,7 +154,7 @@ export class Mock extends Phaser.Scene {
     this.g().fillStyle(0x2a3050, 1).fillRect(X + P, y + 266, W - P * 2, 2);
     this.icon('wallet', X + 36, y + 289, GOLD); this.t(X + 66, y + 289, ADDR, 'small').setOrigin(0, 0.5);
     const q = this.t(X + W - P, y + 289, 'SEEKER', 'small', MINT_CSS).setOrigin(1, 0.5); this.token(X + W - P - q.width - 20, y + 289, 6, 2);
-    [['swords', 'STATS', 'Best floor 38'], ['book', 'RUNS', '20 saved'], ['medal', 'ACHIEVEMENTS', '12 / 20'], ['reroll', 'SEEKER PERKS', '5 rerolls'], ['wallet', 'WALLET', 'Connected']].forEach(([i, a, b], n) => {
+    [['swords', 'STATS', 'Best floor 38'], ['book', 'RUNS', '20 saved'], ['medal', 'ACHIEVEMENTS', '12 / 20'], ['reroll', 'SEEKER PERKS', 'Active'], ['wallet', 'WALLET', 'Connected']].forEach(([i, a, b], n) => {
       const yy = 392 + n * 80, seek = i === 'reroll'; this.win(X, yy, W, 68); this.icon(i, X + 36, yy + 34, seek ? MINT : GOLD); this.t(X + 66, yy + 34, a).setOrigin(0, 0.5);
       this.t(X + W - 34, yy + 34, b, 'small', UI.dim).setOrigin(1, 0.5); this.t(X + W - P, yy + 34, '>', 'small', UI.dim).setOrigin(1, 0.5);
     });
@@ -181,13 +182,13 @@ export class Mock extends Phaser.Scene {
     this.page('< BACK', 'SEEKER PERKS'); this.helpBtn(); this.stage(true); this.stand(true);
     this.c(CX, 366, 'TOKEN FOUND', 'normal', MINT_CSS); this.c(CX, 392, 'It stays in your wallet. Nothing is paid.', 'small', BODY);
     this.btn(X, 418, W, 58, 'ACTIVATE PERKS', { primary: true });
-    this.win(X, 488, W, 34 + 62 * 3); this.head(488, 'WHAT YOU GET'); this.perkRows(522, 62, false);
+    this.win(X, 488, W, 34 + 62 * 4); this.head(488, 'WHAT YOU GET'); this.perkRows(522, 62, false);
   }
   seekerActive() {
     this.page('< BACK', 'SEEKER PERKS'); this.helpBtn(); this.stage(true);
     [['mage', 'genesis_mage', -100], ['archer', 'genesis_archer', 100], ['knight', 'genesis_knight', 0]].forEach(([h, l, dx]) => { this.root.add(this.add.ellipse(CX + dx, 306, 70, 12, 0, 0.45)); this.hero(h, l, CX + dx, 306, 4); });
     this.c(CX, 366, 'PERKS ACTIVE', 'normal', MINT_CSS); this.c(CX, 392, `Token found in ${ADDR}`, 'small', BODY);
-    this.win(X, 418, W, 34 + 62 * 3); this.head(418, 'YOUR PERKS'); this.perkRows(452, 62, true);
+    this.win(X, 418, W, 34 + 62 * 4); this.head(418, 'YOUR PERKS'); this.perkRows(452, 62, true);
   }
   seekerNone() {
     this.page('< BACK', 'SEEKER PERKS'); this.helpBtn(); this.stage(false); this.stand(false);

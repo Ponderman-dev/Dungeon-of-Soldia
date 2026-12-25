@@ -15,6 +15,13 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const pal = [], letters = (cv) => cv.g.map((r) => r.map((q) => { if (!q) return '.'; if (!pal.includes(q)) pal.push(q); return pal.indexOf(q).toString(36); }));
 const flip = (g) => g.map((r) => [...r].reverse());
 
+// ---- time helpers
+export const go = (t, ...m) => { if (t <= m[0][0]) return m[0][1]; for (let i = 1; i < m.length; i++) if (t < m[i][0]) { const [t0, v0] = m[i - 1], [t1, v1] = m[i]; return lerp(v0, v1, 0.5 - Math.cos(((t - t0) / (t1 - t0)) * Math.PI) / 2); } return m.at(-1)[1]; };
+export const pick = (t, ...m) => { let v = m[0][1]; for (const [a, x] of m) if (t >= a) v = x; return v; };
+// from pose to pose along [time, name] marks -> [a, b, how far]
+export const pose = (t, ...m) => { if (t <= m[0][0]) return [m[0][1]]; for (let i = 1; i < m.length; i++) if (t < m[i][0]) return [m[i - 1][1], m[i][1], go(t, [m[i - 1][0], 0], [m[i][0], 1])]; return [m.at(-1)[1]]; };
+export const wave = (t, ms, shift = 0) => Math.sin((t / ms + shift) * Math.PI * 2);
+export const shake = (t, n) => (Math.floor(t / 45) % 2 ? n : -n);
 // ---- the octopus arms (left side; the right side is the mirror) -----------------------------------------------------------
 const POSES = {
   back: { up: [[46, 66], [38, 63], [32, 57], [28, 49], [30, 41]], slam: [[46, 66], [38, 62], [30, 63], [25, 70], [20, 77]], curl: [[46, 66], [39, 62], [35, 55], [37, 48], [42, 46]], limp: [[46, 72], [38, 73], [31, 76], [25, 79], [20, 81.5]] },
@@ -23,8 +30,8 @@ const POSES = {
   mid: { up: [[49.5, 68], [47, 75], [42, 78], [38, 75]], slam: [[49.5, 68], [47, 75], [42, 80], [36, 81.5]], curl: [[49.5, 68], [48.5, 75], [46, 79], [42.5, 79.5]], step: [[49.5, 68], [47, 75], [42, 79], [36, 79]], limp: [[49.5, 74], [48, 78], [43, 81], [37, 81.5]] },
 };
 for (const k of Object.keys(POSES)) POSES[k].rest = SKIRT[k].map(([x, y]) => [x, y]);
-const bones = (pts) => pts.slice(1).map(([x, y], i) => [Math.atan2(y - pts[i][1], x - pts[i][0]), Math.hypot(x - pts[i][0], y - pts[i][1])]);
-const turn = (a, b, q) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * q; };
+export const bones = (pts) => pts.slice(1).map(([x, y], i) => [Math.atan2(y - pts[i][1], x - pts[i][0]), Math.hypot(x - pts[i][0], y - pts[i][1])]);
+export const turn = (a, b, q) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * q; };
 const PHASES = 16;
 // `sway`: a wave runs from the hip to the tip; phase 0 = exactly the pose itself
 function joints(kind, a, b, q, phase, amount) {
@@ -42,7 +49,7 @@ const GROWN = { back: 0.8, side: 0.3 }; // a slapping arm comes towards you: a l
 const limbPic = (kind, a, b, q, phase, big) => { const cv = canvas(); limb(cv, joints(kind, a, b, q, phase, AMOUNT[kind] * (big ? 1.7 : 1)), K, { ...LIMBS[kind], twin: false }); return letters(cv); };
 
 // ---- her own arms: shoulder fixed, upper arm and forearm keep their length and turn (degrees, 90 = down, 180 = out, 270 = up) ----
-const ARM = { hip: [118, 55], out: [152, 196], up: [178, 258], high: [212, 272], low: [128, 112], chest: [112, -28], give: [140, 158] };
+const ARM = { hip: [118, 55], out: [152, 196], up: [178, 258], high: [212, 272], low: [128, 112], chest: [112, -28], give: [140, 158], rage: [166.3, 230.1] };
 export function armCanvas(a, b, q) {
   const cv = canvas();
   if (a === 'hip' && (b === 'hip' || q === 0)) { armsOnHips(cv, false); return cv; } // the drawn arm of the picked look
@@ -126,13 +133,7 @@ export function kraken() {
     o.head = [hd[0] || 0, 0, y + (hd[1] || 0), FACES.indexOf(hd[2] || 'rest')]; o.ink = [0, 0, -Y, ink];
     return o;
   };
-  // ---- time helpers
-  const go = (t, ...m) => { if (t <= m[0][0]) return m[0][1]; for (let i = 1; i < m.length; i++) if (t < m[i][0]) { const [t0, v0] = m[i - 1], [t1, v1] = m[i]; return lerp(v0, v1, 0.5 - Math.cos(((t - t0) / (t1 - t0)) * Math.PI) / 2); } return m.at(-1)[1]; };
-  const pick = (t, ...m) => { let v = m[0][1]; for (const [a, x] of m) if (t >= a) v = x; return v; };
-  // from pose to pose along [time, name] marks -> [a, b, how far]
-  const pose = (t, ...m) => { if (t <= m[0][0]) return [m[0][1]]; for (let i = 1; i < m.length; i++) if (t < m[i][0]) return [m[i - 1][1], m[i][1], go(t, [m[i - 1][0], 0], [m[i][0], 1])]; return [m.at(-1)[1]]; };
-  const wave = (t, ms, shift = 0) => Math.sin((t / ms + shift) * Math.PI * 2);
-  const shake = (t, n) => (Math.floor(t / 45) % 2 ? n : -n);
+  // ---- time helpers: see the top level
   const film = (length, step, f, hitAt) => { const n = Math.round(length / step); return { length, hitAt, keys: Array.from({ length: n + 1 }, (_, i) => [(length * i) / n, 'linear', she(f((length * i) / n))]) }; };
   const ends = (clip) => { clip.keys[0][2] = she({}); clip.keys.at(-1)[2] = she({}); return clip; };
   // the calm sea in her: each pair of arms waves in its own time, she floats a little

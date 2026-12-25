@@ -9,9 +9,9 @@ import { limb, SKIRT, face } from './sea-witch-looks.mjs';
 import { K, Q, LIMBS, gown, hips, head, kraken } from './kraken-detail.mjs';
 import { armCanvas } from './kraken-anims.mjs';
 
-const CROWN = ['...........w', '.....g.....g', '.g...gG...Gg', '.P...PG...Gg', '.GP..GPG.GPg', 'g.GP.GPG.GPg', 'PG.GPGPGGPGg', '.GGPGGPGGPGg', '..GGGGPGGGgg', '...GGggggggg'];
-const EARS = ['D....', 'DTD..', '.DLTD', 'DTTLD', '.DDTD', '...DD'];
-const PLATES = ['g.....', 'Gg..g.', '.GgGG.', '.GgggG', 'gGgGgG', '.g.g.G'];
+export const CROWN = ['...........w', '.....g.....g', '.g...gG...Gg', '.P...PG...Gg', '.GP..GPG.GPg', 'g.GP.GPG.GPg', 'PG.GPGPGGPGg', '.GGPGGPGGPGg', '..GGGGPGGGgg', '...GGggggggg'];
+export const EARS = ['D....', 'DTD..', '.DLTD', 'DTTLD', '.DDTD', '...DD'];
+export const PLATES = ['g.....', 'Gg..g.', '.GgGG.', '.GgggG', 'gGgGgG', '.g.g.G'];
 export const ARMS = {
   far: [[47, 65, 3.8], [41, 58, 3.4], [35, 51, 2.8], [31, 42, 2.2], [35, 35, 1.4]], // the new pair, tallest, behind everything
   back: [[46, 66, 4], [37, 64, 3.6], [29, 59, 3], [24, 51, 2.4], [26, 45, 1.6]],

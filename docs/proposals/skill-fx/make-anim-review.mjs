@@ -37,7 +37,7 @@ function clipLabel(id, d, hero) {
 // ALT=<file.json> { <id>: anims }: a second version of the same moves, played under the first one by the same buttons (A / B).
 const ALT = process.env.ALT ? JSON.parse(fs.readFileSync(process.env.ALT, 'utf8')) : {};
 const card = (id, group, d, extra = {}) => ({
-  id: group + '_' + id + (ALT[id] ? '_ab' : ''), name: d.name, group, zoom: zoomOf(d), hover: d.flying ? d.hover || 30 : 0, alpha: d.alpha || 1,
+  id: group + '_' + id + (ALT[id] ? '_ab' : ''), name: d.name, group, zoom: zoomOf(d), hover: d.flying ? d.hover || 30 : 0, below: d.below || 0, alpha: d.alpha || 1,
   parts: d.parts, anims: d.anims, alt: ALT[id], clips: Object.keys(d.anims).map((c) => [c, clipLabel(c, d, extra.hero)]), note: extra.note || '',
 });
 
@@ -176,7 +176,7 @@ function makeCard(c) {
   const div = document.createElement('div'); div.className = 'card'; div.dataset.group = c.group;
   // room for the sprite: its height at battle zoom + head room for jumps and swings
   let top = 0; for (const p of Object.values(c.parts)) top = Math.min(top, p.y - p.h / 2);
-  const H = Math.max(150, Math.round(-top * c.zoom + c.hover + 70));
+  const H = Math.max(150, Math.round(-top * c.zoom + c.hover + 70 + (c.below || 0) * c.zoom)); // below = floor under his feet (in character pixels) for moves that go down the screen
   div.innerHTML = '<div class="top"><h2></h2><span class="grp"></span></div><div class="stage"><canvas height="' + (c.alt ? H * 2 : H) + '"></canvas></div><div class="clips"></div>'
     + '<div class="body"><p class="note"></p><div class="verdict">' + (c.alt ? '<button data-v="pickA">Pick A</button><button data-v="pickB">Pick B</button>' : '<button data-v="good" class="good">Good</button><button data-v="change">Change</button>') + '</div>'
     + '<textarea placeholder="What should change? (which move, what looks wrong)"></textarea><div class="status"></div></div>';
@@ -258,7 +258,7 @@ function frame(now) {
     const k = cv.getContext('2d'); k.imageSmoothingEnabled = false; k.clearRect(0, 0, cv.width, cv.height);
     for (const [n, anims] of [c.anims, c.alt].entries()) {
     if (!anims) continue;
-    const ground = H - 14 + n * H;
+    const ground = H - 14 - (c.below || 0) * c.zoom + n * H;
     if (c.alt) { k.fillStyle = '#ffd27a'; k.font = 'bold 15px system-ui'; k.textAlign = 'left'; k.fillText(n ? 'B  blocky' : 'A  smooth (now)', 10, ground - H + 34); }
     k.fillStyle = 'rgba(0,0,0,0.25)'; k.fillRect(0, ground, cv.width, 2);
     const hero = c.group === 'hero';

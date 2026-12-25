@@ -76,3 +76,12 @@ export const RUNES = [['..t..', 't.t.t', '.ttt.', '..t..', '.t.t.', 't...t'], ['
 
 // the torn cloth hanging from his belt over the thighs (user picked it: 'B' of four leg designs)
 export const SKIRT = [16, 28, ['..errrrrrrrRe..', '..errrrtrrrRe..', '.errrrtttrrrRe.', '.errrrrtrrrrRe.', '.errrRrrrRrrRe.', '.errRRrrrRRrRe.', 'errrRerrreRrrRe', 'erRRe.eRe.errRe', 'eeee...e...eeee']];
+// his free arm across the chest to the hilt beside his hood (two hands on the sword); [x of the fist's left edge, y]
+export const CROSS = [9, 16, [
+  '.ddd.ddd.dd.........',
+  'dbabdaaddaanNN......',
+  'dabbdbbdbbbnnnNNN...',
+  'dbbcdccdccbnnnnnnNN.',
+  '.ddd.ddd.ddNNnnnnnnN',
+  '............NNNNnnnN',
+  '................NNN.']];

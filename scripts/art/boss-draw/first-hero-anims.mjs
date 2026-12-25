@@ -9,12 +9,12 @@ import fs from 'node:fs';
 import { build, part } from '../anim-kit.mjs';
 import { canvas, typed, lerp } from './kit.mjs';
 import { LAYERS } from './first-hero-looks.mjs';
-import { HEAD, MANTLE, TORSO, LEG, LEG_AT, SKIRT, ARM, SWORD, SWORD_STRAIGHT, RUNES } from './first-hero-art.mjs';
+import { HEAD, MANTLE, TORSO, LEG, LEG_AT, SKIRT, CROSS, ARM, SWORD, SWORD_STRAIGHT, RUNES } from './first-hero-art.mjs';
 
 const { COLOURS, STAR_CLOTH, EDGE, form: shape, signAt } = LAYERS;
-const DX = 36, UP = 30, COLS = 144, ROWS = 104; // the drawing grid: his own numbers + this margin (room for the slash and the cape)
+const DX = 36, UP = 30, COLS = 144, ROWS = 134; // the drawing grid: his own numbers + this margin (room for the slash and the cape)
 const form = (f) => shape(f, -34, -28, 104, 70);
-const INK = { ...COLOURS, ...STAR_CLOTH, W: 'eef0ff', m: '6468b8' }; // W = a rune / slash at full light, m = a rune gone out
+const INK = { ...COLOURS, ...STAR_CLOTH, W: 'eef0ff', m: '6468b8', 1: '3f63d8', 2: '6f9bff', 3: 'b4d0ff' }; // W = a rune / slash at full light, m = a rune gone out
 const hex = (c) => '0x' + String(c).replace(/^(#|0x)/, ''), pal = [...new Set(Object.values(INK).map(hex))], ink = Object.fromEntries(Object.entries(INK).map(([k, c]) => [k, pal.indexOf(hex(c)).toString(36)]));
 const OX = -23.5 - DX, OY = -41 - UP; // the drawing grid's corner in character pixels: his middle = 0, his soles = 0
 
@@ -81,14 +81,24 @@ const SLANT = cellsOf(SWORD, [15, 31]), STRAIGHT = cellsOf([[-6, 2, SWORD_STRAIG
 const TURN = { 90: (x, y) => [x, y], 270: (x, y) => [x, -y], 180: (x, y) => [-y, x], 0: (x, y) => [y, x], 117: (x, y) => [x, y], 63: (x, y) => [-x, y], 243: (x, y) => [x, -y], 297: (x, y) => [-x, -y], 153: (x, y) => [-y, -x], 207: (x, y) => [-y, x], 27: (x, y) => [y, -x], 333: (x, y) => [y, x] };
 const angle = (deg) => Object.keys(TURN).map(Number).reduce((v, w) => (Math.abs(((w - deg + 540) % 360) - 180) < Math.abs(((v - deg + 540) % 360) - 180) ? w : v));
 function swordAt([hx, hy], deg, len = 0, stuck = 0) { const a = angle(deg), out = new Map(); for (const [k, c] of a % 90 ? SLANT : STRAIGHT) { const [x, y] = k.split(',').map(Number); if (stuck && y > 3 + len) continue; const [X, Y] = TURN[a](x, y); out.set(`${hx + X},${hy + Y}`, c); } return [out]; }
-const swordArm = (key) => { const [arm, sw] = key === 'still' ? [['down', 0, 0], null] : JSON.parse(key), blade = swordAt(hand(arm), ...(sw || [117])); return picture([...((sw || [])[2] > 1 ? swapInk(blade, { y: 'd' }) : blade), ...armLayers('L', arm)]); };
-const freeArm = (key) => picture(armLayers('R', key === 'still' ? ['down', 0, 0] : JSON.parse(key)));
+const swordArm = (key) => { const [arm, sw] = key === 'still' ? [['down', 0, 0], null] : JSON.parse(key), blade = swordAt(hand(arm), ...(sw || [117])); return picture([...((sw || [])[2] > 1 ? swapInk(blade, { y: 'd' }) : (sw || [])[3] ? swapInk(blade, sw[3] > 1 ? { y: 'W', a: 't', b: 't', c: 't', d: 'm' } : { y: 'W', a: 't' }) : blade), ...armLayers('L', arm)]); };
+const freeArm = (key) => key.includes('cross') ? picture([]) : picture(armLayers('R', key === 'still' ? ['down', 0, 0] : JSON.parse(key)));
 
-// ---- THE SLASH, seen from above: a piece of a ring round him [centre x, y, width, height, from, to in degrees, age 0..2]
-const slashPic = (key) => { if (key === 'none') return picture([]); const [cx, cy, rx, ry, from, to, age, even] = JSON.parse(key), m = new Map(), lo = Math.min(from, to);
-  for (let y = -26; y < 72; y++) for (let x = -34; x < 100; x++) { const X = (x - cx) / rx, Y = (y - cy) / ry; let a = (Math.atan2(Y, X) * 180) / Math.PI; while (a < lo) a += 360; const p = (a - from) / (to - from), d = Math.hypot(X, Y), tail = even ? 0 : age * 0.3; if (p < tail || p > 1) continue;
-    const thick = (0.36 - age * 0.1) * Math.sin(((p - tail) / (1 - tail)) * Math.PI * (even ? 1 : 0.72)) ** 0.8; if (d > 0.985 || d < 1 - thick) continue; m.set(`${x},${y}`, age < 2 && d < 1 - thick * 0.15 && d > 1 - thick * 0.62 ? 'W' : 't'); }
+// ---- THE SLASH, seen from above: pieces of rings round him, each [centre x, y, width, height, from, to in degrees, age 0..2, even = thick in the middle, turned, thickness]
+const slashPic = (key) => { if (key === 'none') return picture([]); const given = JSON.parse(key), m = new Map();
+  for (const [cx, cy, rx, ry, from, to, age, even, turned = 0, fat = 0.36] of typeof given[0] === 'number' ? [given] : given) { const lo = Math.min(from, to), T = (turned * Math.PI) / 180;
+    for (let y = -28; y < 102; y++) for (let x = -35; x < 106; x++) { const ux = (x - cx) * Math.cos(T) + (y - cy) * Math.sin(T), uy = -(x - cx) * Math.sin(T) + (y - cy) * Math.cos(T), X = ux / rx, Y = uy / ry; let a = (Math.atan2(Y, X) * 180) / Math.PI; while (a < lo) a += 360; const p = (a - from) / (to - from), d = Math.hypot(X, Y), tail = even ? 0 : age * 0.3; if (p < tail || p > 1) continue;
+      const thick = fat * (1 - age * 0.28) * Math.sin(((p - tail) / (1 - tail)) * Math.PI * (even ? 1 : 0.72)) ** 0.8; if (d > 0.985 || d < 1 - thick) continue; m.set(`${x},${y}`, age < 2 && d < 1 - thick * 0.15 && d > 1 - thick * 0.62 ? 'W' : 't'); } }
   return picture([m]); };
+
+// ---- THE BLUE SWORD he summons: his own sword made of rune light. key = list of [x, y of its grip, degrees, rows of it that are there, tail behind it]
+const ghostPic = (key) => { if (key === 'none') return picture([]); const layers = [];
+  for (const [x, y, deg, rows = 99, tail = 0] of JSON.parse(key)) { const a = angle(deg), m = new Map(), T = tail && new Map();
+    for (const [k, c] of a % 90 ? SLANT : STRAIGHT) { const [u, v] = k.split(',').map(Number); if (v > rows) continue; const [X, Y] = TURN[a](u, v); m.set(`${x + X},${y + Y}`, v === rows ? 'W' : { d: '1', a: '3', b: '2', c: '2', y: 'W', G: '1', g: '2', w: '3' }[c] || c); }
+    if (T) { for (let i = 0; i < tail; i++) for (const w of i < tail * 0.4 ? [-3, -2, 0, 2, 3] : i < tail * 0.75 ? [-2, 0, 2] : [0]) T.set(`${x + w},${y + 1 - i}`, i < tail * 0.35 && !w ? '3' : i < tail * 0.6 ? '2' : '1'); layers.push(T); }
+    layers.push(m); }
+  return picture(layers); };
+const crossPic = (key) => (key === 'none' ? picture([]) : picture([[CROSS[0], CROSS[1] + Number(key), CROSS[2]]]));
 
 // ---- A LEG from the front: a typed pose (first-hero-art.mjs LEG), its hip `sink` lower; walking poses lose a thigh row when he sinks, so the foot stays
 const SINK = { '-2': 'tall2', '-1': 'tall1', 0: 'stand', 1: 'bend1', 2: 'bend2', 3: 'bend3', 4: 'bend4', 5: 'kneel', 6: 'kneel2' };
@@ -104,14 +114,15 @@ const skirtPic = (key) => { const [sink, sway] = key.split('|').map(Number); ret
 
 export function firstHero() {
   const skirt = store(skirtPic, '0|0');
-  const cape = store(capePic, 'rest|rest|0|0|3|0'), armL = store(swordArm, 'still'), armR = store(freeArm, 'still'), slash = store(slashPic, 'none'), legL = store(legPic('L'), 'stand|0'), legR = store(legPic('R'), 'stand|0');
+  const cape = store(capePic, 'rest|rest|0|0|3|0'), armL = store(swordArm, 'still'), armR = store(freeArm, 'still'), slash = store(slashPic, 'none'), ghost = store(ghostPic, 'none'), cross = store(crossPic, 'none'), legL = store(legPic('L'), 'stand|0'), legR = store(legPic('R'), 'stand|0');
   // ---- one pose, whole pixels: y = how far he sinks; top / head / arms = the same for those parts when they come later; feet [left, right] = walking poses; L, R = arms; sw = sword [deg, len, stuck]
-  const he = ({ y = 0, hips = y, top = y, head = top, arms = top, feet = null, L = ['down', 0, 0], sw = null, R = ['down', 0, 0], glow = 0, c = ['rest', 'rest', 0, 0], cut = 'none' }) => {
+  const he = ({ y = 0, hips = y, top = y, head = top, arms = top, feet = null, L = ['down', 0, 0], sw = null, R = ['down', 0, 0], glow = 0, c = ['rest', 'rest', 0, 0], cut = 'none', blue = null }) => {
     head = Math.max(top, Math.min(top + 5, head)); // never off his shoulders
     const i = Math.round, still = (a) => a[0] === 'down' && !a[1] && !a[2], o = {}, [a, b, m, ph, amp = 3, lit = 0] = c, mix = i(m * 4) / 4;
     o.cape = [0, 0, i(top), cape.at([mix === 1 ? b : a, mix === 0 ? a : b, mix === 1 ? 0 : mix, ((Math.floor(ph * PH + 0.001) % PH) + PH) % PH, amp, lit].join('|'))];
     o.legL = [0, 0, 0, legL.at(`${feet ? feet[0] : SINK[i(hips)]}|${i(hips)}`)]; o.legR = [0, 0, 0, legR.at(`${feet ? feet[1] : SINK[i(hips)]}|${i(hips)}`)]; o.torso = [0, 0, i(y)]; { const front = (f) => f === 'land' || f === 'reach'; o.skirt = [0, 0, 0, skirt.at(`${i(hips)}|${!feet ? 0 : front(feet[0]) ? -1 : front(feet[1]) ? 1 : 0}`)]; }
     o.armL = [0, 0, i(arms), armL.at(still(L) && !sw ? 'still' : JSON.stringify([L, sw]))]; o.armR = [0, 0, i(arms), armR.at(still(R) ? 'still' : JSON.stringify(R))];
+    o.ghost = [0, 0, 0, ghost.at(blue ? JSON.stringify(blue) : 'none')]; o.cross = [0, 0, i(arms), cross.at(R[0] === 'cross' ? String(R[1] || 0) : 'none')];
     o.slash = [0, 0, 0, slash.at(cut === 'none' ? cut : JSON.stringify(cut))]; o.mantle = [0, 0, i(top), glow]; o.head = [0, 0, i(head), glow]; return o;
   };
   const film = (length, step, f, hitAt) => { const n = Math.round(length / step); return { length, hitAt, keys: Array.from({ length: n + 1 }, (_, k) => [(length * k) / n, 'hold', he(f((length * k) / n))]) }; };
@@ -123,6 +134,21 @@ export function firstHero() {
   // SPELL poses: both hands on the sword, its tip in the ground; RING = a wave of rune light running out over the floor in front of him
   const GRIP = (y, more = {}) => ({ y, L: D(5, 8), R: D(5, -8), sw: [90, 13 - y, 1], ...more }), RING = (w, age) => [23, 37, w, w * 0.32, -6, 186, age, 1];
   const LET_GO = (t) => [[t, GRIP(3, { lit: 3, glow: 1 })], [t + 120, GRIP(2)], [t + 200, { y: 1, L: D(4, 4), sw: [117], R: D(3, -3) }], [t + 270, { y: 1, L: D(2, 1), sw: [117], R: D(1) }], [t + 340, {}]];
+
+  const X = (dy = 0) => ['cross', dy], LEFT = { y: 1, L: OUT(), sw: [180], R: D(3) }, RIGHT = { y: 2, L: D(5, 6), sw: [0], R: D(4) }, RIGHTLOW = { y: 2, L: D(5, 5), sw: [27], R: D(4) }, HIGH = { y: 0, L: UP_(), sw: [270], R: D(3) }, DOWN = { y: 3, L: D(2, 3), sw: [90], R: D(4) }, MID = { y: 2, L: D(5, 2), sw: [90], R: D(4) }, LOWLEFT = { y: 2, L: D(4, -1), sw: [153], R: D(4) };
+  // BARRAGE: his slices one after the other, each in another direction: [pose after the slice, its ring]
+  const SLICES = [[LEFT, [17, 30, 25, 14, -8, 190]], [RIGHT, [23, 29, 27, 15, 192, -10, 0, 0, -16]], [DOWN, [14, 23, 16, 24, 285, 82]], [HIGH, [13, 23, 18, 25, 80, 285]], [RIGHTLOW, [24, 27, 28, 19, 215, 5, 0, 0, 18]], [LEFT, [19, 29, 27, 16, -14, 188, 0, 0, 14]], [DOWN, [18, 23, 21, 26, 290, 70, 0, 0, -8]], [RIGHT, [23, 30, 30, 16, 190, -8, 0, 0, -8]], [LOWLEFT, [20, 27, 29, 21, -30, 170, 0, 0, 22]], [HIGH, [12, 23, 18, 26, 85, 290]]];
+  const aged = (ring, age, fat = 0.36) => [ring[0], ring[1], ring[2], ring[3], ring[4], ring[5], age, 0, ring[8] || 0, fat];
+  // every slice: a quick pass through the middle, the cut, and the one before still fading; keep = all marks stay in the air
+  const flurry = (t0, step, keep) => SLICES.flatMap(([pose, ring], i) => { const t = t0 + i * step, before = SLICES[i - 1], old = keep ? SLICES.slice(0, i).map((q) => aged(q[1], 1, 0.13)) : before ? [aged(before[1], 2)] : [], on = { lit: 3, glow: 1 };
+    return [[t, { ...MID, ...on, ...(old.length ? { cut: old } : {}) }], [t + 20, { ...pose, ...on, cut: [...old, aged(ring, 0)] }], [t + 60, { ...pose, ...on, cut: [...(keep ? old : []), aged(ring, 1)] }]]; });
+  const HOME = (t) => [[t, { y: 2, L: D(3, 2), sw: [90], R: D(3) }], [t + 90, { y: 1, L: D(2, 1), sw: [117], R: D(2) }], [t + 170, { y: 1, L: D(1), sw: [117], R: D(1) }], [t + 240, {}]], CAPE_HOME = (t) => [[t, 'pull', 0.5], [t + 110, 'pull', 0.25], [t + 220, 'rest', 0]];
+  // THROW: his free hand goes up beside the hood; row by row a sword of blue light grows out of it
+  const CALL = (y, more = {}) => ({ y, R: UP_(), L: D(1), ...more }), grow = (rows) => [[38, 11, 270, rows]], three = (n, rows) => [[38, 11, 270], [47, 5, 270], [56, 11, 270]].slice(0, n + 1).map((q, i) => (i === n ? [...q, rows] : q));
+  const FLUNG = { y: 3, R: D(4, -4), L: D(3, -1), sw: [153], lit: 3, glow: 1 }, FLY = [[31, 30, 8], [30, 43, 16], [29, 58, 22], [28, 75, 26]], flight = (x, i) => (i < 0 || i > 3 ? [] : [[x + FLY[i][0] - 31, FLY[i][1], 90, 99, FLY[i][2]]]);
+  // BIG SLASH: both hands on the hilt beside his hood
+  const TWO = (y, sw = [270], more = {}) => ({ y, L: UP_(0, 2), R: X(), sw, ...more }), SIDE = (y, sw = [180], more = {}) => ({ y, L: OUT(3, -1), R: X(5), sw, ...more }), charged = (n) => [undefined, 0, 0, n];
+  const GIANT = (k, age, dy = 0, fat = 0.42) => [23, 20 + dy, 30 * k, 22 * k, -14, 194, age, 1, 0, fat];
 
   const clips = {
     // He stands and waits: a slow breath goes up through shoulders, head and hands one after the other; the cape waves; now and then his runes light up in turn.
@@ -164,6 +190,28 @@ export function firstHero() {
       [0, { y: -1, L: UP_(), sw: [270], R: D(2), lit: 3, glow: 1 }], [40, { y: -2, L: UP_(), sw: [270], R: D(2), lit: 3, glow: 1 }], [100, { y: 1, L: D(5), sw: [180], R: D(4, -4), lit: 3, glow: 1, cut: CHOP(165, 0) }], [130, GRIP(3, { lit: 3, glow: 1, cut: CHOP(82, 0) })],
       [170, GRIP(3, { lit: 3, glow: 1, cut: RING(17, 0) })], [215, GRIP(3, { lit: 3, glow: 1, cut: RING(25, 0) })], [260, GRIP(3, { lit: 3, glow: 1, cut: RING(31, 1) })], [310, GRIP(3, { lit: 3, glow: 1, cut: RING(36, 2) })], ...LET_GO(360),
     ], [[0, 'pull', 1], [120, 'up', 0.5], [180, 'up', 1], [330, 'up', 0.75], [440, 'up', 0.5], [540, 'up', 0.25], [640, 'rest', 0]], 130),
+    // BARRAGE (user: 'a barrage of slice animation'): sinks, draws the sword back; ten slices in every direction, faster than you can follow; the last one is a heavy chop.
+    windup_barrage: poses(520, [[0, {}], [40, { y: 1, L: D(2), sw: [117], R: D(1) }], [90, { y: 1, L: D(3, 3), sw: [90], R: D(2) }], [140, { y: 2, L: D(5, 5), sw: [27], R: D(3) }], [200, { ...RIGHT, y: 3, lit: 1 }], [290, { ...RIGHT, y: 3, lit: 2 }], [380, { ...RIGHT, y: 3, lit: 3, glow: 1 }]], [[0, 'rest', 0], [240, 'pull', 0.25], [400, 'pull', 0.5]]),
+    release_barrage: poses(1700, [...flurry(0, 100), [1000, { ...HIGH, y: -1, lit: 3, glow: 1 }], [1090, { ...DOWN, y: 4, lit: 3, glow: 1, cut: [[16, 22, 26, 31, 290, 70, 0, 0, 0, 0.42]] }], [1140, { ...DOWN, y: 4, lit: 3, glow: 1, cut: [[16, 22, 26, 31, 290, 70, 1, 0, 0, 0.42]] }], [1190, { ...DOWN, y: 3, lit: 3, glow: 1, cut: [[16, 22, 26, 31, 290, 70, 2, 0, 0, 0.42]] }], [1240, { ...DOWN }], ...HOME(1410)], [[0, 'pull', 0.75], [200, 'pull', 1], [360, 'up', 0.25], [520, 'pull', 1], [700, 'up', 0.25], [860, 'pull', 1], [1090, 'up', 0.75], [1260, 'up', 0.5], [1420, 'up', 0.25], [1520, 'rest', 0]], 20),
+    // BARRAGE 2: the marks of all his slices stay hanging in the air; he lowers the sword, and they all flash at once.
+    windup_barrage_2: poses(520, [[0, {}], [40, { y: 1, L: D(2), sw: [117], R: D(1) }], [90, { y: 1, L: D(3, 3), sw: [90], R: D(2) }], [140, { y: 2, L: D(5, 5), sw: [27], R: D(3) }], [200, { ...RIGHT, y: 3, lit: 1 }], [290, { ...RIGHT, y: 3, lit: 2 }], [380, { ...RIGHT, y: 3, lit: 3, glow: 1 }]], [[0, 'rest', 0], [240, 'pull', 0.25], [400, 'pull', 0.5]]),
+    release_barrage_2: poses(1900, [...flurry(0, 90, true), ...[[900, 1, HIGH], [980, 1, MID], [1060, 1, DOWN], [1300, 0, DOWN], [1370, 1, DOWN], [1430, 0, DOWN], [1500, 2, DOWN]].map(([t, age, pose]) => [t, { ...pose, lit: 3, glow: 1, cut: SLICES.map((q) => aged(q[1], age, t < 1300 ? 0.13 : age === 0 ? 0.22 : 0.13)) }]), [1560, { ...DOWN, y: 2 }], ...HOME(1640)], [[0, 'pull', 0.75], [200, 'pull', 1], [360, 'up', 0.25], [520, 'pull', 1], [700, 'up', 0.25], [860, 'pull', 0.75], [1060, 'pull', 0.25], [1300, 'up', 0.75], [1500, 'up', 0.5], ...CAPE_HOME(1640)], 1300),
+    // SWORD THROW (user: 'he lift right hand he is summoning a bluish sword projectile from his left hand and throws')
+    windup_throw: poses(900, [[0, {}], [50, { y: 1, R: D(3) }], [100, { y: 1, R: D(5, 2) }], [150, { y: 1, R: UP_(3), L: D(1) }], [200, CALL(0)], [280, CALL(0, { lit: 1, blue: grow(3) })], [340, CALL(0, { lit: 1, blue: grow(5) })], [400, CALL(0, { lit: 2, blue: grow(8) })], [460, CALL(0, { lit: 2, blue: grow(11) })], [520, CALL(0, { lit: 3, glow: 1, blue: grow(14) })], [580, CALL(0, { lit: 3, glow: 1, blue: grow(99) })]], [[0, 'rest', 0], [400, 'up', 0.25], [600, 'up', 0.5]]),
+    release_throw: poses(760, [[0, CALL(0, { lit: 3, glow: 1, blue: grow(99) })], [40, { ...CALL(-1), lit: 3, glow: 1, blue: [[38, 10, 270]] }], [130, { ...CALL(1), R: UP_(3), lit: 3, glow: 1, blue: [[38, 15, 333]] }], [170, { ...FLUNG, blue: flight(31, 0) }], [210, { ...FLUNG, blue: flight(31, 1) }], [250, { ...FLUNG, blue: flight(31, 2) }], [290, { ...FLUNG, blue: flight(31, 3) }], [330, FLUNG], [440, { y: 2, R: D(3, -2), L: D(2) }], [530, { y: 1, R: D(2, -1), L: D(1) }], [610, {}]], [[0, 'up', 0.5], [170, 'up', 0.75], [330, 'up', 0.5], [440, 'up', 0.25], [560, 'rest', 0]], 170),
+    // SWORD THROW 2: three blue swords come up one after the other and fly out together.
+    windup_throw_2: poses(1300, [[0, {}], [50, { y: 1, R: D(3) }], [100, { y: 1, R: D(5, 2) }], [150, { y: 1, R: UP_(3), L: D(1) }], [200, CALL(0)], ...[0, 1, 2].flatMap((n) => [3, 7, 11, 99].map((rows, i) => [280 + n * 280 + i * 60, CALL(0, { lit: n + 1, glow: n > 1 ? 1 : 0, blue: three(n, rows) })]))], [[0, 'rest', 0], [400, 'pull', 0.5], [700, 'pull', 1]]),
+    release_throw_2: poses(860, [[0, CALL(0, { lit: 3, glow: 1, blue: three(2, 99) })], [40, { ...CALL(-1), lit: 3, glow: 1, blue: three(2, 99) }], [130, { ...CALL(1), R: UP_(3), lit: 3, glow: 1, blue: [[38, 15, 333], [47, 9, 333], [56, 15, 333]] }], ...[0, 1, 2, 3, 4, 5].map((i) => [170 + i * 45, { ...FLUNG, blue: [...flight(31, i), ...flight(12 - i * 3, i - 1), ...flight(50 + i * 3, i - 2)] }]), [440, { ...FLUNG }], [540, { y: 2, R: D(3, -2), L: D(2) }], [630, { y: 1, R: D(2, -1), L: D(1) }], [710, {}]], [[0, 'pull', 1], [170, 'up', 0.5], [260, 'up', 0.75], [440, 'up', 0.5], [540, 'up', 0.25], [660, 'rest', 0]], 170),
+    // BIG SLASH (user: 'he lift his sword with two hands long wind up to unleash a very big slash'): both hands lift the sword beside his hood; he waits and waits,
+    // sinking, the runes light up and the blade fills with light; then one cut, and a giant crescent rolls out in front of him.
+    windup_bigslash: poses(2200, [[0, {}], [50, { y: 1, L: D(2), sw: [117], R: D(2) }], [110, { y: 1, L: D(4, 4), sw: [117], R: D(4, -4) }], [180, { y: 2, L: D(5, 5), sw: [153], R: D(5, -8) }], [250, { ...TWO(2, [207]), L: UP_(3, 2), R: X(3) }], [310, { ...TWO(1, [243]), L: UP_(1, 2), R: X(1) }], [370, TWO(-1)], [500, TWO(0)], [800, TWO(0, [270], { lit: 1 })], [1000, TWO(1, [270], { lit: 1 })], [1150, TWO(1, [270, 0, 0, 1], { lit: 2 })], [1350, TWO(2, [270, 0, 0, 1], { lit: 2 })], [1550, TWO(2, [270, 0, 0, 2], { lit: 3, glow: 1 })],
+      [1700, TWO(3, [270, 0, 0, 2], { lit: 3, glow: 1 })], [1800, TWO(3, [270, 0, 0, 1], { lit: 3, glow: 1 })], [1860, TWO(3, [270, 0, 0, 2], { lit: 3, glow: 1 })], [1960, TWO(3, [270, 0, 0, 1], { lit: 3, glow: 1 })], [2020, TWO(3, [270, 0, 0, 2], { lit: 3, glow: 1 })]], [[0, 'rest', 0], [800, 'pull', 0.25], [1100, 'pull', 0.5], [1400, 'pull', 0.75], [1650, 'pull', 1]]),
+    release_bigslash: poses(1500, [[0, TWO(3, [270, 0, 0, 2], { lit: 3, glow: 1 })], [40, TWO(-1, [270, 0, 0, 2], { lit: 3, glow: 1 })], [70, TWO(-2, [270, 0, 0, 2], { lit: 3, glow: 1 })], [130, { ...MID, y: 2, L: D(5, -1), R: D(5, -6), sw: [180, 0, 0, 2], lit: 3, glow: 1, cut: [[12, 22, 30, 36, 282, 160, 0, 0, 0, 0.45]] }], [160, GRIP(4, { sw: [90, 0, 0, 2], lit: 3, glow: 1, cut: [[12, 22, 32, 38, 282, 75, 0, 0, 0, 0.45]] })],
+      ...[[205, 1.1, 0, 4, 0.5], [255, 1.3, 0, 10, 0.5], [305, 1.45, 0, 17, 0.46], [360, 1.55, 1, 24, 0.44], [420, 1.6, 1, 31, 0.4], [480, 1.62, 2, 37, 0.36], [540, 1.62, 2, 42, 0.24]].map(([t, k, age, dy, fat]) => [t, GRIP(4, { sw: [90, 0, 0, t < 400 ? 2 : 1], lit: 3, glow: 1, cut: [GIANT(k, age, dy, fat)] })]), [600, GRIP(4, { sw: [90], lit: 3 })], [800, GRIP(3, { sw: [90] })], [1000, GRIP(2, { sw: [90] })], [1100, { y: 1, L: D(4, 4), sw: [117], R: D(3, -3) }], [1190, { y: 1, L: D(2, 1), sw: [117], R: D(1) }], [1280, {}]], [[0, 'pull', 1], [130, 'up', 0.5], [200, 'up', 1], [600, 'up', 0.75], [800, 'up', 0.5], [1000, 'up', 0.25], [1150, 'rest', 0]], 160),
+    // BIG SLASH 2: the same long wait with the sword drawn back at his side; the cut goes flat round in front of him, twice as wide.
+    windup_bigslash_2: poses(2200, [[0, {}], [50, { y: 1, L: D(2), sw: [117], R: D(2) }], [120, { y: 1, L: D(4), sw: [153], R: D(4, -4) }], [200, SIDE(2, [153])], [280, SIDE(2)], [800, SIDE(2, [180], { lit: 1 })], [1000, SIDE(3, [180], { lit: 1 })], [1150, SIDE(3, [180, 0, 0, 1], { lit: 2 })], [1550, SIDE(3, [180, 0, 0, 2], { lit: 3, glow: 1 })], [1700, SIDE(4, [180, 0, 0, 2], { lit: 3, glow: 1 })], [1800, SIDE(4, [180, 0, 0, 1], { lit: 3, glow: 1 })], [1860, SIDE(4, [180, 0, 0, 2], { lit: 3, glow: 1 })], [1960, SIDE(4, [180, 0, 0, 1], { lit: 3, glow: 1 })], [2020, SIDE(4, [180, 0, 0, 2], { lit: 3, glow: 1 })]], [[0, 'rest', 0], [800, 'up', 0.25], [1100, 'up', 0.5], [1400, 'up', 0.75], [1650, 'up', 1]]),
+    release_bigslash_2: poses(1500, [[0, SIDE(4, [180, 0, 0, 2], { lit: 3, glow: 1 })], [50, { ...LOWLEFT, R: D(5, -5), sw: [153, 0, 0, 2], lit: 3, glow: 1, cut: [[23, 24, 44, 24, 195, 130, 0, 0, 0, 0.45]] }], [80, { ...MID, R: D(5, -6), sw: [90, 0, 0, 2], lit: 3, glow: 1, cut: [[23, 24, 46, 26, 195, 60, 0, 0, 0, 0.48]] }],
+      ...[[110, 0, 26, 0.5], [160, 0, 27, 0.5], [220, 1, 28, 0.48], [290, 1, 28, 0.4], [360, 2, 29, 0.36]].map(([t, age, h, fat]) => [t, { ...RIGHT, y: 3, R: D(5, -2), sw: [0, 0, 0, t < 300 ? 2 : 1], lit: 3, glow: 1, cut: [[23, 24, 50, h, 195, -14, age, 0, 0, fat]] }]), [440, { ...RIGHT, y: 3, lit: 3 }], [800, { ...RIGHT }], [1000, { ...RIGHTLOW }], ...HOME(1090)], [[0, 'up', 1], [80, 'pull', 0.75], [160, 'pull', 1], [500, 'pull', 0.75], [800, 'pull', 0.5], ...CAPE_HOME(1000)], 80),
     // A hard hit: his knees give and his hands jerk up; he catches himself.
     hurt: poses(340, [[0, {}], [20, { y: 2, L: D(3), sw: [117], R: D(4), head: 4 }], [100, { y: 2, L: D(3), sw: [117], R: D(3) }], [180, { y: 2, L: D(2), R: D(2) }], [260, { y: 1, L: D(1), R: D(1) }], [320, {}]], [[0, 'rest', 0]]),
     // Down on his knees, both hands on the sword, breathing hard.
@@ -178,7 +226,7 @@ export function firstHero() {
   const P = (pics, ax, ay) => part(pics[0], pal, OX, OY, [OX + ax + DX, OY + ay + UP], pics.slice(1)), LIT = [{}, { t: 'W' }, { t: 'm' }];
   const parts = {
     cape: P(cape.pics, 28, 16), legR: P(legR.pics, 27, 29), legL: P(legL.pics, 19, 29), skirt: P(skirt.pics, 23, 28), torso: P([picture([TORSO])], 23, 27), armR: P(armR.pics, 31, 22), slash: P(slash.pics, 13, 22), armL: P(armL.pics, 15, 22),
-    mantle: P(LIT.map(chestPic), 23, 18), head: P(LIT.map(headPic), 23, 16),
+    mantle: P(LIT.map(chestPic), 23, 18), cross: P(cross.pics, 20, 20), ghost: P(ghost.pics, 38, 12), head: P(LIT.map(headPic), 23, 16),
   };
   // at most 41 pictures per part: the rest goes to a twin part drawn at the same place (empty while the other one shows)
   const MOST = 40, twins = {}, split = {};
@@ -188,7 +236,7 @@ export function firstHero() {
   }
   const share = (pose) => { const o = { ...pose }; for (const [n, list] of Object.entries(twins)) list.forEach(([name, empty, from], k) => { const v = pose[n] || [0, 0, 0, 0], f = v[3] || 0; o[name] = [v[0], v[1], v[2], Math.floor(f / MOST) === k ? (f % MOST) + from : empty]; }); return o; };
   const lean = (clip) => { for (const T of Object.values(clip.tracks)) for (const [prop, keys] of Object.entries(T)) T[prop] = keys.filter((k, i) => !i || i === keys.length - 1 || k.v !== keys[i - 1].v || k.v !== keys[i + 1].v); return clip; };
-  return { id: 'first_hero', name: 'The First Hero', boss: true, note: 'With the waist cloth you picked. New: Spell and Spell 2. They are only a gesture for now; press the wind-up first, then the spell.', height: 41, bodyWidth: 30, parts: split, anims: Object.fromEntries(Object.entries(clips).map(([id, c]) => [id, lean(build(split, { ...c, keys: c.keys.map(([t, e, o]) => [t, e, share(o)]) }))])) };
+  return { id: 'first_hero', name: 'The First Hero', boss: true, note: 'New: Barrage, Throw and Big Slash. Buttons ending in 2 are second versions. All special moves are only gestures for now.', height: 41, bodyWidth: 30, parts: split, anims: Object.fromEntries(Object.entries(clips).map(([id, c]) => [id, lean(build(split, { ...c, keys: c.keys.map(([t, e, o]) => [t, e, share(o)]) }))])) };
 }
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   const k = firstHero();

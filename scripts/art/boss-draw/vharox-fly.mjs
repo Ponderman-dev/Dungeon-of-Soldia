@@ -8,7 +8,7 @@
 // Usage: node scripts/art/boss-draw/vharox-fly.mjs   -> docs/proposals/art-redraw/vharox-upgrade/vharox-fly.json (review page)
 import fs from 'node:fs';
 import { W, H, canvas, tube, curve } from './kit.mjs';
-import { vharox, bones, W0 } from './vharox-anims.mjs';
+import { vharox } from './vharox-anims.mjs';
 import { palette, drawWing, drawTail } from './vharox-detail.mjs';
 
 const hex = (c) => palette[parseInt(c, 36)], KEY = Object.fromEntries([...'0123456789abcdefghij'].map((c) => [c, hex(c)]));
@@ -91,10 +91,10 @@ const SWEEP = [
 ];
 const mix = (a, b, t) => (typeof a === 'number' ? a + (b - a) * t : a.map((v, k) => mix(v, b[k], t)));
 const ease = (t) => 0.5 - Math.cos(t * Math.PI) / 2;
-function wingAt(q) {
+function wingAt(q, keys = SWEEP) {
   q = ((q % 1) + 1) % 1;
   const lift = q >= 0.42, u = 4 * (lift ? 1 - ease((q - 0.42) / 0.58) : ease(q / 0.42)), k = Math.min(3, Math.floor(u)), o = {};
-  for (const n of ['shoulder', 'elbow', 'wrist', 'tips', 'root']) o[n] = mix(SWEEP[k][n], SWEEP[k + 1][n], u - k);
+  for (const n of ['shoulder', 'elbow', 'wrist', 'tips', 'root']) o[n] = mix(keys[k][n], keys[k + 1][n], u - k);
   if (lift) o.tips = o.tips.map((t) => mix(t, o.wrist, 0.14 * Math.sin(((q - 0.42) / 0.58) * Math.PI))); // half folded on the way up
   return { ...o, sag: 0.12, spark: false };
 }
@@ -115,14 +115,23 @@ export function side(q = 0) {
   return cv;
 }
 
-// FLYING DOWN the screen, towards you: his own face, arms and feet, and his FRONT wings (`bones`), mirrored round x 51.5.
+// FLYING DOWN the screen, towards you: his own face, hands and feet, mirrored round x 51.5. His front wings reused here were refused
+// ('the wings don't look good': their skin hung in FRONT of him). Here the arm of the wing is the front edge and the skin and
+// fingers stream out BEHIND it (up the screen), rooted on his back. Left wing, from thrown up (0) over level to beaten down (4).
+const DIVE = [
+  { shoulder: [45, 49], elbow: [36, 39], wrist: [27, 32], tips: [[13, 23], [13, 11], [22, 6], [33, 15]], root: [46, 40] },
+  { shoulder: [45, 49], elbow: [34, 43], wrist: [23, 39], tips: [[7, 32], [8, 20], [18, 14], [31, 21]], root: [46, 40] },
+  { shoulder: [45, 49], elbow: [33, 47], wrist: [21, 47], tips: [[4, 45], [5, 32], [15, 24], [30, 27]], root: [46, 40] },
+  { shoulder: [45, 49], elbow: [33, 50], wrist: [22, 54], tips: [[7, 58], [5, 46], [14, 35], [30, 33]], root: [46, 40] },
+  { shoulder: [45, 49], elbow: [34, 52], wrist: [24, 60], tips: [[13, 70], [8, 58], [14, 45], [30, 38]], root: [46, 41] },
+];
 const flipped = (draw) => (cv) => { const b = canvas(); draw(b); b.g.forEach((r, y) => r.forEach((c, x) => c && cv.put(W - 1 - x, y, c))); };
 const both = (cv, draw) => { draw(cv); flipped(draw)(cv); };
-const frontWing = (q, dy) => { const r = ((q % 1) + 1) % 1, dn = r < 0.42, u = dn ? -0.9 + 2.65 * ease(r / 0.42) : 1.75 - 2.65 * ease((r - 0.42) / 0.58); return moved({ ...W0, ...bones(u, dn ? 1 : -1), sag: 0.13, spark: false }, 0, dy); };
+const frontWing = (q) => wingAt(q, DIVE);
 const SOLE = [...FOOT].reverse(); // a foot that trails behind: claws up
+const HAND = P.armL.art.rows.slice(6);
 export function down(q = 0) { // flat: his back behind his head, legs and tails trailing up the screen (a half upright one looked like sitting)
   const cv = canvas(), w = (s) => Math.sin((q + s) * Math.PI * 2), nod = Math.round(0.8 * w(0.45)), paw = Math.round(w(0.3));
-  both(cv, (b) => drawWing(b, frontWing(q, -9), false));
   flesh(cv, [[52, 42, 8.2], [52, 48, 9.6], [52, 54, 10]], {});
   const hind = (s) => (b) => {
     const k = Math.round(1.2 * w(s));
@@ -134,8 +143,12 @@ export function down(q = 0) { // flat: his back behind his head, legs and tails 
   const t1 = [[50.5, 41, 4.4], [50 + 0.6 * w(0.5), 31, 3.8], [54 + 1.6 * w(0.35), 22, 3], [62 + 2.6 * w(0.22), 16.5, 1.8]];
   const t2 = [[55, 42, 3.7], [59 + 0.6 * w(0.6), 33.5, 3.1], [66 + 1.4 * w(0.45), 28, 2.4], [74 + 2 * w(0.32), 27 + w(0.32), 1.6]];
   grow(cv, (b) => drawTail(b, t2), [55, 42], 6); grow(cv, (b) => drawTail(b, t1), [50.5, 41], 6.5);
-  const arm = (b) => own(b, 'armL', 32, 53 + paw);
-  arm(cv); flipped(arm)(cv);
+  // the arms grow out of his shoulders ('the hand is detached'): a round upper arm that runs into the body, his own hand on it
+  const arm = (b) => { flesh(b, [[45, 53, 5], [39.5, 55.5, 4.6], [36.5, 59 + paw, 3.7]], { seed: 5 }); HAND.forEach((r, k) => [...r].forEach((c, i) => c !== '.' && b.put(32 + i, 60 + paw + k, P.armL.art.palette[parseInt(c, 36)]))); };
+  grow(cv, arm, [45, 53], 7); grow(cv, flipped(arm), [58, 53], 7);
+  // the wings sit on top of his back, always in front of the body, always behind the head
+  const wing = (b) => drawWing(b, frontWing(q), false);
+  grow(cv, wing, [45, 49], 4); grow(cv, flipped(wing), [58, 49], 4);
   own(cv, 'head', 38, 44 + nod);
   return cv;
 }
@@ -152,10 +165,10 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
   const pics = beat(side), dive = beat(down);
   const film = (f, list = pics) => ({ ms: BEAT.ms, pics: list.map((p) => ({ body: f(p) })) });
   const options = [
-    { label: 'Down', idea: 'Flying down the screen, towards your heroes: his own face, claws and new wings. His back, legs and tails trail behind him.', parts: { body: dive[0] }, film: film((p) => p, dive) },
+    { label: 'Down', idea: 'Flying down the screen, towards your heroes: new wings for this view, their skin streams out behind him, and his arms grow out of his shoulders. Same body as before.', parts: { body: dive[0] }, film: film((p) => p, dive) },
     { label: 'Left', idea: 'New wings, drawn for the side view: they sweep all the way from up to down. The near wing stays in front of his body, the far wing stays behind it.', parts: { body: pics[0] }, film: film((p) => p) },
     { label: 'Right', idea: 'The same, turned round.', parts: { body: flip(pics[0]) }, film: film(flip) },
   ];
   console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h}`).join(' | '));
-  fs.writeFileSync(new URL('../../../docs/proposals/art-redraw/vharox-upgrade/vharox-fly.json', import.meta.url), JSON.stringify({ id: 'vharox', note: 'vharox_fly2', name: 'Vharox flying down, left and right', zoom: 3, verdict: true, options }));
+  fs.writeFileSync(new URL('../../../docs/proposals/art-redraw/vharox-upgrade/vharox-fly.json', import.meta.url), JSON.stringify({ id: 'vharox', note: 'vharox_fly3', name: 'Vharox flying down, left and right', zoom: 3, verdict: true, options }));
 }

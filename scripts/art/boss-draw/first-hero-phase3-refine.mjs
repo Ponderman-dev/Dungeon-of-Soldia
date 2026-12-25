@@ -3,7 +3,7 @@
 // PICKED BY THE USER: 5A (look('mix', 'M1', k)) = his phase 3 look. The other looks stay here only as history.
 // Usage: node scripts/art/boss-draw/first-hero-phase3-refine.mjs   -> docs/proposals/art-redraw/first-hero/phase3-4a.json and phase3-4b.json (one card each). [x, y, rows]; middle = x 23, soles = y 40.
 import fs from 'node:fs';
-import { SWORD, LEG, RUNES } from './first-hero-art.mjs';
+import { SWORD, LEG } from './first-hero-art.mjs';
 import { LAYERS } from './first-hero-looks.mjs';
 import { part } from './first-hero-party-rig.mjs';
 
@@ -18,6 +18,14 @@ const ARM = [5, 9, ['......dddd.', '....ddabbbd', '...daabbbcd', '..daabbbbcd', 
 const FUR = [5, 7, ['......PPPP..', '....PPqqqpPP', '..PPqqpqqppP', '.PqqqpPqqpvP', 'PqqppPqqppvP', 'PqpvPPqppvP.', '.PpvPPppvP..', '.PvP..PvP...', '..P....P....']];
 const FLAME = [11, -14, ['...........s.............', '...........ss............', '......s....sis...........', '......ss..sixs.....s.....', '......sis.sixxs...ss.....', '.......sixsixxxs.sxs.....', '...s...sixxxxxxs.sxs.....', '...ss..sixxxxxxxsxxs..s..', '...sis.sixxxxxxxxxxs.ss..', '....sixsixxxxxxxxxxxsxs..', '....sixxxxxxxxxxxxxxxxs..', '.....sixxxxxxxxxxxxxxs...', '.....sixxxkkkkkkkxxxxs...', '......sixkkkkkkkkkxxs....', '......sixkkkkkkkkkxxs....',
   '......sixyykkkyykxxs.....', '......sixkkykykkkxxs.....', '......sixkkkkkkkkxxs.....', '.......sixkkkkkkxxs......', '........sixkkkkxxs.......', '.........sixxxxxs........', '.........sixxxxxs........', '.......sixxxxxxxxxs......', '.....sixxxxxxxxxxxxxs....']];
+// THE RUNES, drawn again (user: 'we need to change these runes they almost all looks like *'): own invented signs, no lines crossing in the middle, every outline different
+const SIGNS = {
+  carved: [['4..4.', '4.4.4', '44.4.', '4.4..', '44...', '4....', '4....'], ['..4..', '.4.4.', '4...4', '.4.4.', '..4..', '..4..', '.44..'], ['..4..', '.4.4.', '4...4', '..4..', '.4.4.', '4...4'], ['4....', '44...', '4.4..', '4..4.', '4.4..', '44...', '4....'], ['44444', '4...4', '4...4', '.4.4.', '.4.4.', '..4..', '..4..']],
+  seals: [['.444.', '4..4.', '4.4..', '4.4..', '4.4..', '4..4.', '.444.'], ['44444', '4...4', '.4.4.', '..4..', '.4.4.', '4...4', '44444'], ['..4..', '.4.4.', '4...4', '4.4.4', '4...4', '.4.4.', '..4..'], ['4.4.4', '4.4.4', '44444', '..4..', '..4..', '..4..', '.444.'], ['44444', '4...4', '4.4.4', '4.4.4', '4.4.4', '4.4.4']],
+  maze: [['44444', '....4', '444.4', '4.4.4', '4...4', '44444'], ['4.444', '4.4.4', '4.4.4', '4.4.4', '4.4.4', '444.4'], ['..4..', '..4..', '44444', '4...4', '4.4.4', '4.4.4', '4.444'], ['4.4.4', '4.4.4', '4.444', '4....', '4....', '44444'], ['4...4', '4.4.4', '4.4.4', '444.4', '....4', '44444']],
+};
+let RUNES = SIGNS.carved;
+const using = (set, draw) => (k) => { RUNES = SIGNS[set]; try { return draw(k); } finally { RUNES = SIGNS.carved; } };
 const LEGL = [13, 26, LEG.tall2], LEGR = flip(LEGL), ARMR = flip(ARM), sword = SWORD.map((l) => move(l, -4, 1));
 const SKIRT = [13, 22, ['...errrrrrrrrrrrRe...', '..eurrrrtttrrrrrRRe..', '..eurrrrrtrrrrrrrRe..', '.eurrRrrrrrrrRrrrRRe.', '.eurrRrrrrrrrRrrrrRe.', 'eurrRRrrrrrrrRRrrrRRe', 'eurrRRerrrrrReRRrrrRe', 'errRRe.errrRRe.eRrrRe', 'eRRe...eerrRe...eRrRe', 'eRe......eRRe....eRRe', 'ee........ee......ee.']];
 const COLLAR = [10, 6, ['.ee....................ee..', 'eurree..............eeerrRe', 'eurrrreeeeeeeeeeeeeerrrrrRe', '.errttrrrruurrruurrrrttrRRe', '..eRrrttrrrrrrrrrrrttrRRRe.', '...eeRRrttrrrrrrttrRRRee...', '.....eeeRRRrrrrRRReee......', '.........eeRRRRee..........', '...........eeee............']];
@@ -64,7 +72,7 @@ const LOW_HOLE = [[18, 13], [21, 14], [24, 12], [28, 14], [29, 17], [27, 18], [2
 const CHEST_HALF = [[24, 8], [22, 12], [25, 14], [22, 17], [25, 20], [23, 26], [38, 26], [38, 8]], CHEST_HOLE = [[19, 12], [22, 13], [24, 11], [27, 13], [28, 17], [26, 18], [25, 21], [22, 19], [19, 19], [20, 16]];
 const HELM_HALF = [[22, -9], [24, -5], [22, -3], [23, 0], [23, 4], [25, 6], [22, 11], [34, 11], [34, -10]];
 const chestWith = (hole, rows, x, y, k, soft) => { const c = flat(CHEST); return torn(c, [hole], light(inner(c), rows, x, y, k, soft)); };
-const UPPER = { from: [29, 7], to: [78, -5], half: 5, runes: [[0.2, 0], [0.4, 1], [0.6, 2]] }, LOWER = { from: [33, 9], to: [68, 22], half: 3.6, ends: [-0.4, 0.5], runes: [[0.36, 2]], ph0: 1.4 };
+const UPPER = { from: [29, 7], to: [78, -5], half: 5, runes: [[0.2, 0], [0.4, 1], [0.6, 2]] }, LOWER = { from: [33, 9], to: [68, 22], half: 3.6, ends: [-0.4, 0.5], runes: [[0.36, 3]], ph0: 1.4 };
 
 const heldHelmet = () => torn(flat(...[BARE].map((l) => move([l[0], l[1], l[2].map((r) => r.replace(/y/g, 'k'))], 13, 34))), [[[27, 24], [27, 32], [32, 31], [34, 33], [36, 30], [38, 34], [40, 31], [45, 32], [45, 24]], [[36, 32], [38, 32], [37.5, 36], [36.5, 38]]]), emptyHood = () => ragged(faceless(flat(HELM)), [[[11, -5], [16, -5], [14, -2], [16, 0], [10, 1]], [[29, -10], [28, -7], [31, -5], [36, -5], [36, -10]], [[34, 5], [31, 6], [32, 8], [30, 11], [36, 11]]]);
 const smokeArm = (k) => torn(flat(ARMR), [[[30, 18], [34, 21], [36, 18], [39, 21], [44, 18], [44, 40], [30, 40]]], light(inner(flat([ARMR[0], ARMR[1], ARMR[2].slice(0, 20)])), ['.4..', '.44.', '..4.', '..4.', '.44.', '.4..'], 34, 21, k));
@@ -91,21 +99,26 @@ const hanging = (k) => { const m = new Map(), ph = (k / PICS) * Math.PI * 2; for
 
 // ---- THE USER'S MIX: '4A-3 body, 4B-2 head, and helmet' (the half broken body, the empty hood, his helmet in his hand)
 function mixed(k, steel, blade) { const claw = light(smoke([CLAW[0], CLAW[1], CLAW[2].slice(0, 21)]), THIN, 34, 13, k);
-  return [cape(k, LOWER), cape(k, UPPER), flat(LEGL), torn(flat(LEGR), [[[26, 24], [34, 24], [34, 33], [31, 31], [29, 34], [26, 31]]], inner(flat(LEGR))), ...(steel ? [] : [claw]), chestWith(CHEST_HALF, RUNES[0], 26, 14, k, '6'), flat(move(SKIRT, 0, 1)), flat(BELT), ...(steel ? [smokeArm(k)] : []), heldHelmet(), flat(SMOKE_FINGERS), ...(blade ? [darkBlade(k, blade)] : []), flat(ARM, ...sword), flat(FUR), flat(COLLAR), emptyHood()]; }
+  return [cape(k, LOWER), cape(k, UPPER), flat(LEGL), torn(flat(LEGR), [[[26, 24], [34, 24], [34, 33], [31, 31], [29, 34], [26, 31]]], inner(flat(LEGR))), ...(steel ? [] : [claw]), chestWith(CHEST_HALF, RUNES[4], 26, 14, k, '6'), flat(move(SKIRT, 0, 1)), flat(BELT), ...(steel ? [smokeArm(k)] : []), heldHelmet(), flat(SMOKE_FINGERS), ...(blade ? [darkBlade(k, blade)] : []), flat(ARM, ...sword), flat(FUR), flat(COLLAR), emptyHood()]; }
 
 // ---- THE DARK SWORD (user: 'also make his sword extend with darkness and rune'): his own sword stays inside, black smoke makes it longer, runes burn in the dark part
-const HILT = [13, 34], ALONG = [-0.53, 0.848], SMALL = [['4.4', '.4.', '4.4', '.4.'], ['.4.', '444', '.4.', '4.4'], ['4.4', '444', '.4.', '.4.'], ['.4.', '4.4', '.4.', '444']];
+const HILT = [13, 34], ALONG = [-0.53, 0.848], SMALL = [['4..', '444', '4.4', '4.4'], ['444', '4.4', '4.4', '..4'], ['44.', '.4.', '.44', '.4.']];
 const BLADES = {
-  long: { len: 38, half: (u) => (u < 5 ? 1.5 + u * 0.3 : u > 30 ? Math.max(0, (38 - u) * 0.4) : 2.9), signs: [[19.5, SMALL[0]], [25, SMALL[1]], [30.5, SMALL[2]]] },
-  great: { len: 38, half: (u) => (u < 6 ? 1.5 + u * 0.5 : u > 28 ? Math.max(0, (38 - u) * 0.5) : 4.5 + (u - 6) * 0.03), signs: [[19.6, RUNES[0]], [28, RUNES[1]]] },
-  flame: { len: 37, half: (u, side, k) => { const t = (((u * 0.17 + side * 0.23) % 1) + 1) % 1, big = u < 6 ? 0.3 + u * 0.11 : 1, end = u > 28 ? Math.max(0, (37 - u) / 9) : 1; return (3.8 + (1 - t) * 2.4 + Math.sin((k / PICS) * Math.PI * 2 + u * 0.7 + side) * 0.5) * big * end; }, signs: [[19.6, RUNES[0]], [27.6, RUNES[1]]] },
+  long: { len: 41, half: (u) => (u < 5 ? 1.5 + u * 0.3 : u > 33 ? Math.max(0, (41 - u) * 0.4) : 2.9), signs: [[21, SMALL[0]], [26.5, SMALL[1]], [32, SMALL[2]]] },
+  great: { len: 42, half: (u) => (u < 6 ? 1.5 + u * 0.5 : u > 32 ? Math.max(0, (42 - u) * 0.5) : 4.5 + (u - 6) * 0.03), signs: [[22.2, 2], [31, 0]] },
+  flame: { len: 41, half: (u, side, k) => { const t = (((u * 0.17 + side * 0.23) % 1) + 1) % 1, big = u < 6 ? 0.3 + u * 0.11 : 1, end = u > 32 ? Math.max(0, (41 - u) / 9) : 1; return (3.8 + (1 - t) * 2.4 + Math.sin((k / PICS) * Math.PI * 2 + u * 0.7 + side) * 0.5) * big * end; }, signs: [[22.2, 2], [30.6, 0]] },
 };
 function darkBlade(k, kind) { const { len, half, signs } = BLADES[kind], m = new Map();
   for (let y = 30; y < 72; y++) for (let x = -24; x < 24; x++) { const dx = x - HILT[0], dy = y - HILT[1], u = dx * ALONG[0] + dy * ALONG[1], v = dx * ALONG[1] - dy * ALONG[0]; if (u < 1 || u > len) continue; const h = half(u, Math.sign(v) || 1, k); if (h > 0.35 && Math.abs(v) <= h) m.set(`${x},${y}`, INK.x); }
   const all = new Set(m.keys()); for (const q of all) { const [x, y] = xy(q); if (NEXT.some(([a, b]) => !all.has(`${x + a},${y + b}`))) m.set(q, all.has(`${x - 1},${y}`) ? INK.s : INK.i); }
-  for (const [u, rows] of signs) light(m, rows, Math.round(HILT[0] + ALONG[0] * u - rows[0].length / 2), Math.round(HILT[1] + ALONG[1] * u - rows.length / 2), k, null); return m; }
+  for (const [u, sign] of signs) { const rows = Array.isArray(sign) ? sign : RUNES[sign]; light(m, rows, Math.round(HILT[0] + ALONG[0] * u - rows[0].length / 2), Math.round(HILT[1] + ALONG[1] * u - rows.length / 2), k, null); } return m; }
 
 const CARDS = {
+  runes: ['New runes: 3 sets', 'first_hero_phase3_runes', {
+    R1: ['7A: Carved', 'Straight cuts, like signs scratched into stone with a knife.', using('carved', (k) => mixed(k, false, 'great'))],
+    R2: ['7B: Seals', 'Old seals: a moon, an hourglass, an eye, a trident, a gate.', using('seals', (k) => mixed(k, false, 'great'))],
+    R3: ['7C: Maze', 'Square lines that turn in on themselves, like a labyrinth.', using('maze', (k) => mixed(k, false, 'great'))],
+  }],
   sword: ['Phase 3: the dark sword', 'first_hero_phase3_sword', {
     S1: ['6A: Long and thin', 'The smoke carries on in the line of his sword, twice as long, with three small runes.', (k) => mixed(k, false, 'long')],
     S2: ['6B: Great sword', 'The dark grows into a wide, heavy blade with two big runes. His own sword is its core.', (k) => mixed(k, false, 'great')],

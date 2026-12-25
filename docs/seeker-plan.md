@@ -34,8 +34,9 @@ packages on 2026-12-24. The rest is our design or still to test.
     review page WAITING FOR A YES: Berserker Raider / Pit Fighter, Archer Hunter / Watchman, Samurai Ronin / House Guard, Cleric Herbalist / Pilgrim,
     Necromage Gravedigger / Crypt Monk, Warden Gatekeeper / Dungeon Keeper, Alchemist Apothecary / Brewer. User on these 14 (2026-12-25): 'most of these new
     skin i wouldnt pick because its super mundane design. But i like samurai house guard' = House Guard KEPT. New recipe = like him: a WARRIOR in one full
-    matching armour set, bold colour + a little gold, helmet / mask with a clear shape, bigger weapon; never a townsman with a job. First three to
-    check the direction, waiting for a yes: Iron Boar (Berserker), Hawk Guard (Archer), Bone Lord (Necromage). How to unlock them: OPEN. TYPE 2: OPEN.
+    matching armour set, bold colour + a little gold, helmet / mask with a clear shape, bigger weapon; never a townsman with a job. KEPT: Bone Lord
+    (Necromage); Iron Boar (Berserker) 'good', only the shoulders were unclear (redrawn). Archer: goggles mask refused + new name = Skytalon (the hood is
+    the hawk). New, waiting for a yes: Skytalon, Thornrose (Cleric), Dreadgate (Warden), Viper (Alchemist). How to unlock them: OPEN. TYPE 2: OPEN.
   Suggested, not agreed yet: launch with a smaller first batch and add the rest in updates.
 - The shop still sells LOOKS only, never power.
 

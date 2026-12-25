@@ -189,7 +189,7 @@ export const OUTFIT_OPTIONS = () => [['A', 'The King\'s Champion: crimson and go
 // the outline round him grows: a greatsword as long as he is tall, a cloak down to the ground, horned shoulders, burning eyes,
 // and one huge thing per look (crown, ring of blades, wings, antlers, black sun). Everything is mirrored round x = 30.5.
 const MID = 30.5, DX = 22, UP = 20;
-Object.assign(EDGE, { A: 'D', B: 'D', X: 'Z', Y: 'Z', y: 'y', k: 'k', Q: 'Q' });
+Object.assign(EDGE, { A: 'D', B: 'D', X: 'Z', Y: 'Z', y: 'y', k: 'k', Q: 'Q', t: 'e' });
 // a free form: f(x, y) = a letter or null; its rim becomes the darker shade of the same colour
 const form = (f, x0 = -21, y0 = -20, x1 = 81, y1 = 63) => { const m = new Map(); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const c = f(x, y); if (c) m.set(`${x},${y}`, c); }
   return new Map([...m].map(([k, c]) => { const [x, y] = k.split(',').map(Number); return [k, [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => !m.has(`${x + i},${y + j}`)) ? EDGE[c] || c : c]; })); };
@@ -242,7 +242,7 @@ const FINAL = {
 export function finalBoss(colours, { back, look, front = () => [], arms }) {
   const cv = canvas(UP), K = C(colours);
   const lay = (p) => { if (p instanceof Map) { cv.lay(new Map([...p].filter(([, c]) => K[c]).map(([k, c]) => { const [x, y] = k.split(','); return [`${+x + DX},${y}`, K[c]]; })), null); return; } const [x, y, rows, whole] = p; cv.lay(typed(rows.length > 1 && !whole ? outlined(rows) : rows, K, x + DX, y), null); };
-  back().forEach(lay); lay(LEGS); lay(TORSO); (look.over || []).forEach(lay); lay(ARM_R); arms().forEach(lay); lay(cutTop(ARM_L, 8)); lay(mirror(ARM_R, 0, 7));
+  back().forEach(lay); lay(LEGS); lay(look.torso || TORSO); (look.over || []).forEach(lay); lay(ARM_R); arms().forEach(lay); lay(cutTop(ARM_L, 8)); lay(mirror(ARM_R, 0, 7));
   lay(look.collar); (look.behind || []).forEach(lay); if (look.horned) { lay(HORNED); lay(mirror(HORNED)); } lay(look.head); front().forEach(lay);
   if (look.burn !== 'none') for (const [x, y, rows] of BURN) { const [bx, by] = look.burn ? look.burn[0] : [x, y]; const b = [bx, by, rows, 'whole']; lay(b); lay(mirror(b)); }
   return finish(cv);
@@ -322,11 +322,44 @@ const DARK = {
     over: [inked([RAG[0], RAG[1], RAG[2]], (x, y) => (y > 6 ? 'e' : y > 4 ? 'R' : null))] },
 };
 const BLOOD = { u: 'a03c3c', r: '7a2831', R: '64222d', e: '501e2a', Q: '22161e' };
-export const options = [['A', 'Deeper hood: it hangs low over his face, so you see only his burning eyes and a little of the helmet.'], ['B', 'Deeper hood and a longer torn cape, with ragged cloth on the shoulders.'], ['C', 'Like B, but the cloth is older: the edges have gone dark and the cape has holes.']]
+export const DARK_OPTIONS = () => [['A', 'Deeper hood: it hangs low over his face, so you see only his burning eyes and a little of the helmet.'], ['B', 'Deeper hood and a longer torn cape, with ragged cloth on the shoulders.'], ['C', 'Like B, but the cloth is older: the edges have gone dark and the cape has holes.']]
   .map(([label, idea]) => ({ label, idea, parts: { body: hero({ ...COLOURS, ...BLOOD }, { ...F, ...DARK[label] }) } }));
+// ---- THE USER'S SECOND SKETCH (2026-12-25): the clothes drawn by the user over the grey knight. Read off the sketch (15.5 px = 1 pixel):
+// a sharp kite-shaped hood, a kite-shaped opening with a Y visor, indigo cloth with periwinkle four-point stars, purple edges, a smooth
+// scarf-like cape in an S wave with a flared end, purple pleats on the sword shoulder, gold buttons with a draped cord and a tassel.
+// No cloth at the waist. The grey parts of the sketch (body, sword, legs) = unchanged.
+const within = (pts) => (x, y) => { let q = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [a, b] = pts[i], [c, d] = pts[j]; if ((b > y) !== (d > y) && x < ((c - a) * (y - b)) / (d - b) + a) q = !q; } return q; };
+// RUNES instead of the sketch's stars (user: 'can the stars be more runic instead'): our own angular signs, copied from no real alphabet
+const SMALL_RUNES = [['t..', 't.t', 'ttt', 't.t', '..t'], ['.t.', 't.t', '.t.', '.t.', 'ttt'], ['t.t', 'ttt', '.t.', 'ttt', 't.t'], ['t..', '.t.', 't.t', '.t.', '..t'], ['t.t', '.t.', 't.t', '.t.', '.t.']];
+const BIG_RUNES = [['...t...', '.t.t.t.', '..ttt..', '...t...', '..t.t..', '.t.t.t.', '...t...'], ['t..t..t', '.t.t.t.', '..ttt..', '...t...', '..ttt..', '.t...t.', 't.....t'], ['t...t', '.t.t.', 't.t.t', '..t..', 't.t.t', '.t.t.', '..t..']];
+const FACE_RUNES = [['.t', 't.', '.t', 'tt', '.t', 't.'], ['t.', '.t', 't.', 'tt', 't.', '.t']], CHEST_RUNES = [['t.t', '.t.', 't.t'], ['.t.', 't.t', 'ttt'], ['t.t', 'ttt', '.t.']];
+const signAt = (cx, cy, pic) => (x, y) => (pic[y - cy + (pic.length >> 1)] || '')[x - cx + (pic[0].length >> 1)] === 't';
+const any = (list) => (x, y) => list.some((f) => f(x, y));
+const KITE = within([[29.4, -0.6], [31.6, -0.6], [41.6, 14.6], [37.6, 22.4], [21.8, 22.4], [17.6, 13.6]]), HOLE = within([[29.5, 4], [35, 14.8], [32.6, 23], [26.6, 23], [24, 14.8]]);
+const hoodStars = any([signAt(22, 13, FACE_RUNES[0]), signAt(36, 13, FACE_RUNES[1])]);
+const S_HOOD = form((x, y) => { if (!KITE(x, y)) return null; if (HOLE(x, y)) return 'Q'; const right = 31.6 + (y + 0.6) * 0.66; return x > right - 2.6 && y < 16 ? 'R' : hoodStars(x, y) ? 't' : x < 29.4 - (y + 0.6) * 0.83 + 2.2 && y < 8 ? 'u' : x > 35 && y > 16 ? 'R' : 'r'; });
+const S_RIM = form((x, y) => (KITE(x, y) && !HOLE(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => HOLE(x + i, y + j)) ? 'e' : null)); // the purple edge round the opening
+// the helmet in the opening: forehead diamond, a Y-shaped slit with the eyes in its arms, two long cheek plates
+const S_FACE = [24, 6, ['.....d.....', '.....a.....', '....dab....', '....abc....', '...dabbc...', '...aabbc...', 'k..dabbc..k', 'kk..dbc..kk', 'kyyk.d.kyyk', 'dkyykkkyykd', 'abkkkkkkkcd', 'abbckkkbbcd', '.abbckbbcd.', '.abbckbbcd.', '.dabckbcd..', '..dbckbcd..', '...dckcd...']];
+const TOP_S = [[38, 15.5], [46.6, 15.4], [51, 13], [55.7, 9.2], [59, 8.6], [64, 8.6], [68, 9.6], [73, 11.4], [76, 11], [78, 9.6], [80, 8.4]], LOW_S = [[38, 27], [44.4, 26], [51, 24.6], [55.7, 21.8], [59.5, 18.2], [65, 16.2], [70, 18.2], [76, 21], [80, 22]];
+const capeRunes = { small: any([[46, 21], [53, 18], [60, 13], [67, 13], [74, 16]].map(([x, y], i) => signAt(x, y, SMALL_RUNES[i]))), big: any([[50, 20], [62, 13], [73, 16]].map(([x, y], i) => signAt(x, y, BIG_RUNES[i]))) };
+const S_CAPE = (runes) => form((x, y) => { const a = at(TOP_S, x), b = at(LOW_S, x); if (x < 38 || y < a || y > b || x > 79.6 - (y - 8) * 0.25) return null; if (capeRunes[runes](x, y)) return 't'; const t = (y - a) / (b - a); return t > 0.78 ? 'R' : 'r'; });
+const CHEST = within([[21, 21], [26, 22.6], [32, 23], [38, 20.4], [42.4, 21.6], [45.4, 29], [38, 30.8], [31.8, 31], [26, 28.6], [21, 27]]);
+const S_CHEST = form((x, y) => (!CHEST(x, y) ? null : any([signAt(29, 25, CHEST_RUNES[0]), signAt(33, 26, CHEST_RUNES[1]), signAt(42, 26, CHEST_RUNES[2])])(x, y) ? 't' : y > 28 ? 'R' : 'r'));
+// the pleats on the sword shoulder: typed, fanning out to the left, a bright fold on each
+const PLEAT = [10, 17, ['.......P.....', '......PPP..P.', '....P.PpqPPqP', '...PPPPpqqpqq', '...PpqPPpqqpq', '..PppqqPPpqqp', '..PpvpqqPPpqq', '.PppvvpqqPPpq', '.PpvvvvppqPPp', 'PPpvvvvvvpqPP', 'PPPPvvvvvvvPP', '...PPPPvvvvPP', '.......PPPPPP']];
+const ROUND = ([x, y], r) => form((a, b) => (Math.hypot(a - x, b - y) <= r ? (a - x + b - y < -r * 0.3 ? 'w' : 'g') : null));
+const DRAPE = [[25, 26.6], [27, 28.4], [30, 29.8], [33, 29.6], [36, 27.8], [37.6, 25.4], [38.4, 22.6]];
+const S_GOLD = () => [new Map(Array.from({ length: 14 }, (_, i) => 25 + i).flatMap((x) => { const y = Math.round(at(DRAPE, x)); return [[`${x},${y - 1}`, x % 4 === 1 ? 'w' : 'g'], [`${x},${y}`, 'g'], [`${x},${y + 1}`, 'G']]; })),
+  [23, 26, ['GgG', 'GwG', 'ggG', 'wgG', 'wgG', 'wgG', 'wgG', 'wgG', 'GgG', '.G.'], 'whole'], ROUND([38.4, 22.4], 1.6), ROUND([24, 25], 1.6), ROUND([23, 20.8], 2.5)];
+const BARE = [TORSO[0], TORSO[1], TORSO[2].map((q, i) => (i < 13 ? q : q.replace(/[re]/g, i < 15 ? 'c' : '.')))]; // the strip of cloth under the belt is gone
+const SKETCH2 = (runes) => ({ back: () => [S_CAPE(runes)], look: { torso: BARE, collar: S_CHEST, behind: [[...PLEAT, 'whole']], head: S_HOOD, burn: 'none' }, front: () => [S_RIM, [...S_FACE, 'whole'], ...S_GOLD()], arms: OWN_SWORD });
+const STAR_CLOTH = { u: '666bb4', r: '4a4f94', R: '3d3c82', e: '46207c', Q: '231a44', t: 'a0a5ff', p: 'a44af0', q: '7a3cb8', v: '63309c', P: '46207c' };
+export const options = [['A', 'Your sketch with a line of small runes running along the cape.', 'small'], ['B', 'Your sketch with three big runes on the cape, in the places of your stars.', 'big']]
+  .map(([label, idea, runes]) => ({ label, idea, parts: { body: finalBoss({ ...COLOURS, ...STAR_CLOTH }, SKETCH2(runes)) } })); // y: 'a9aeff' = the eyes and the sword line glow violet instead of orange
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   for (const [n, p] of Object.entries({ HEAD, HEAD_B, HEAD_C, HEAD_D, HEAD_E, HEAD_F, RAG, TABARD, TORSO, LEGS, ARM_L, GUARD, ARM_R, COLLAR })) p[2].forEach((r, i) => { if (r.length !== p[2][0].length) throw new Error(`${n} row ${i}: ${r.length} letters`); });
   console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h} ${o.parts.body.art.palette.length} colours`).join(' | '));
   const dir = new URL('../../../docs/proposals/art-redraw/first-hero/', import.meta.url); fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(new URL('looks.json', dir), JSON.stringify({ id: 'first_hero', note: 'first_hero12', name: 'Final boss, the First Hero: dark red', zoom: 3, options }, null, 1));
+  fs.writeFileSync(new URL('looks.json', dir), JSON.stringify({ id: 'first_hero', note: 'first_hero13', name: 'Final boss, the First Hero: your sketch, with runes', zoom: 3, options }, null, 1));
 }

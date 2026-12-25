@@ -14,7 +14,7 @@ import { HEAD, MANTLE, TORSO, LEG, LEG_AT, SKIRT, CROSS, ARM, SWORD, SWORD_STRAI
 const { COLOURS, STAR_CLOTH, EDGE, form: shape, signAt } = LAYERS;
 const DX = 36, UP = 30, COLS = 144, ROWS = 134; // the drawing grid: his own numbers + this margin (room for the slash and the cape)
 const form = (f) => shape(f, -34, -28, 104, 70);
-const INK = { ...COLOURS, ...STAR_CLOTH, W: 'eef0ff', m: '6468b8', 1: '3f63d8', 2: '6f9bff', 3: 'b4d0ff' }; // W = a rune / slash at full light, m = a rune gone out
+const INK = { ...COLOURS, ...STAR_CLOTH, W: 'eef0ff', m: '6468b8', 1: '3f63d8', 2: '6f9bff', 3: 'b4d0ff', 4: 'ffc4ae', 5: 'e2745f', 6: '8f4a78' }; // W = a rune / slash at full light, m = a rune gone out
 const hex = (c) => '0x' + String(c).replace(/^(#|0x)/, ''), pal = [...new Set(Object.values(INK).map(hex))], ink = Object.fromEntries(Object.entries(INK).map(([k, c]) => [k, pal.indexOf(hex(c)).toString(36)]));
 const OX = -23.5 - DX, OY = -41 - UP; // the drawing grid's corner in character pixels: his middle = 0, his soles = 0
 
@@ -43,7 +43,7 @@ const CAPE = {
 };
 const PH = 12;
 function capePic(key) {
-  const [a, b, q, ph, amp, lit] = key.split('|').map((v) => (isNaN(v) ? v : Number(v)));
+  const [a, b, q, ph, amp, glow] = key.split('|').map((v) => (isNaN(v) ? v : Number(v))), warm = glow > 10, lit = warm ? glow - 10 : glow; // 11..13 = lit in salmon, with a glow on the cloth round it (the summoning)
   const pts = CAPE[a].map((p, i) => { const u = i / 5; return [lerp(p[0], CAPE[b][i][0], q), lerp(p[1], CAPE[b][i][1], q) + amp * 0.75 * u ** 0.8 * Math.sin((u * 1.15 - ph / PH) * Math.PI * 2)]; });
   const line = []; // the points joined by a smooth curve: [x, y, how far along 0..1]
   for (let i = 0; i < 5; i++) for (let k = 0; k < 14; k++) { const t = k / 14, P = (o) => pts[Math.max(0, Math.min(5, i + o))]; line.push([0, 1].map((d) => 0.5 * (2 * P(0)[d] + (P(1)[d] - P(-1)[d]) * t + (2 * P(-1)[d] - 5 * P(0)[d] + 4 * P(1)[d] - P(2)[d]) * t * t + (3 * P(0)[d] - P(-1)[d] - 3 * P(1)[d] + P(2)[d]) * t ** 3)).concat((i + t) / 5)); }
@@ -54,7 +54,8 @@ function capePic(key) {
     let best = 99, at = 0; line.forEach(([px, py], i) => { const d = Math.hypot(x - px, y - py); if (d < best) { best = d; at = i; } });
     const [dx, dy] = dir(at), [px, py, u] = line[at], v = -(x - px) * dy + (y - py) * dx, along = (x - px) * dx + (y - py) * dy, half = u < 0.6 ? 4.3 - u : 3.7 + (u - 0.6) * 2.6;
     if (Math.abs(v) > half || (at === line.length - 1 && along > 0.5) || (at === 0 && along < -3) || y > 41) return null;
-    const r = runes.findIndex((f) => f(x, y)); if (r >= 0) return lit < 0 ? (r < -lit ? 'm' : 't') : r < lit ? 'W' : 't';
+    const r = runes.findIndex((f) => f(x, y)); if (r >= 0) return lit < 0 ? (r < -lit ? 'm' : 't') : r < lit ? (warm ? '4' : 'W') : 't';
+    if (warm) { const near = (list) => list.some(([i, j]) => { const n = runes.findIndex((f) => f(x + i, y + j)); return n >= 0 && n < lit; }); if (near([[1, 0], [-1, 0], [0, 1], [0, -1]])) return '5'; if (near(ph % 6 < 3 ? [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 1], [-1, 1], [1, -1], [-1, -1]] : [[1, 1], [-1, 1], [1, -1], [-1, -1]])) return '6'; }
     return v > half * 0.55 ? 'R' : 'r';
   });
   return picture([new Map([...cloth].map(([k, c]) => [k, c]))]);
@@ -156,7 +157,7 @@ export function firstHero() {
 
   // SPELL poses: both hands on the sword, its tip in the ground; RING = a wave of rune light running out over the floor in front of him
   const GRIP = (y, more = {}) => ({ y, L: D(5, 8), R: D(5, -8), sw: [90, 13 - y, 1], ...more }), RING = (w, age) => [23, 37, w, w * 0.32, -6, 186, age, 1];
-  const LET_GO = (t) => [[t, GRIP(3, { lit: 3, glow: 1 })], [t + 120, GRIP(2)], [t + 200, { y: 1, L: D(4, 4), sw: [117], R: D(3, -3) }], [t + 270, { y: 1, L: D(2, 1), sw: [117], R: D(1) }], [t + 340, {}]];
+  const LET_GO = (t, lit = 3) => [[t, GRIP(3, { lit, glow: lit > 10 ? 3 : 1 })], [t + 120, GRIP(2)], [t + 200, { y: 1, L: D(4, 4), sw: [117], R: D(3, -3) }], [t + 270, { y: 1, L: D(2, 1), sw: [117], R: D(1) }], [t + 340, {}]];
 
   const X = (dy = 0) => ['cross', dy], LEFT = { y: 1, L: OUT(), sw: [180], R: D(3) }, RIGHT = { y: 2, L: D(5, 6), sw: [0], R: D(4) }, RIGHTLOW = { y: 2, L: D(5, 5), sw: [27], R: D(4) }, HIGH = { y: 0, L: UP_(), sw: [270], R: D(3) }, DOWN = { y: 3, L: D(2, 3), sw: [90], R: D(4) }, MID = { y: 2, L: D(5, 2), sw: [90], R: D(4) }, LOWLEFT = { y: 2, L: D(4, -1), sw: [153], R: D(4) };
   // BARRAGE: his slices one after the other, each in another direction: [pose after the slice, its ring]
@@ -223,14 +224,14 @@ export function firstHero() {
     // SUMMON (phase 2; the party itself: first-hero-summon.mjs): sword in the floor, a rune lights up for each friend; when all three stand there he rams it
     // once and their eyes light up. SUMMON 2: sword held up, all three runes, one slam calls all three at once.
     summon: poses(6200, [
-      [0, {}], [40, { y: 1, L: D(2), sw: [117], R: D(1) }], [100, { y: 1, L: D(4, 3), sw: [117], R: D(3, -2) }], [160, { y: 1, L: D(5, 6), sw: [90], R: D(5, -5) }], [220, GRIP(2)], [420, GRIP(1)], [640, GRIP(1, { lit: 1 })], [1240, GRIP(1, { lit: 2 })], [1840, GRIP(2, { lit: 3, glow: 1 })],
-      [3980, GRIP(1, { sw: [90], lit: 3, glow: 1 })], [4040, GRIP(-1, { sw: [90], lit: 3, glow: 1 })], [4200, GRIP(3, { lit: 3, glow: 1, cut: RING(15, 0) })], [4245, GRIP(3, { lit: 3, glow: 1, cut: RING(23, 0) })], [4290, GRIP(3, { lit: 3, glow: 1, cut: RING(30, 1) })], [4340, GRIP(3, { lit: 3, glow: 1, cut: RING(35, 2) })], [4400, GRIP(3, { lit: 3, glow: 1 })], ...LET_GO(4900),
+      [0, {}], [40, { y: 1, L: D(2), sw: [117], R: D(1) }], [100, { y: 1, L: D(4, 3), sw: [117], R: D(3, -2) }], [160, { y: 1, L: D(5, 6), sw: [90], R: D(5, -5) }], [220, GRIP(2)], [420, GRIP(1)], [640, GRIP(1, { lit: 11 })], [1240, GRIP(1, { lit: 12 })], [1840, GRIP(2, { lit: 13, glow: 3 })],
+      [3980, GRIP(1, { sw: [90], lit: 13, glow: 3 })], [4040, GRIP(-1, { sw: [90], lit: 13, glow: 3 })], [4200, GRIP(3, { lit: 13, glow: 3, cut: RING(15, 0) })], [4245, GRIP(3, { lit: 13, glow: 3, cut: RING(23, 0) })], [4290, GRIP(3, { lit: 13, glow: 3, cut: RING(30, 1) })], [4340, GRIP(3, { lit: 13, glow: 3, cut: RING(35, 2) })], [4400, GRIP(3, { lit: 13, glow: 3 })], ...LET_GO(4900, 13),
     ], [[0, 'rest', 0], [640, 'up', 0.25], [1240, 'up', 0.5], [1840, 'up', 0.75], [4200, 'up', 1], [4500, 'up', 0.75], [4900, 'up', 0.5], [5050, 'up', 0.25], [5200, 'rest', 0]], 4200),
     summon_2: poses(5400, [
       [0, {}], [40, { y: 1, L: D(1), sw: [117], R: D(1) }], [90, { y: 2, L: D(4), sw: [153], R: D(2) }], [150, { y: 2, L: UP_(4), sw: [207], R: D(3) }], [200, { y: 1, L: UP_(2), sw: [243], R: D(3) }], [250, { y: 0, L: UP_(), sw: [270], R: D(2) }],
-      ...[1, 2, 3].map((n) => [250 + n * 200, { y: n > 2 ? -1 : 0, L: UP_(), sw: [270], R: D(2), lit: n, glow: n > 2 ? 1 : 0 }]), [1060, { y: -2, L: UP_(), sw: [270], R: D(2), lit: 3, glow: 1 }],
-      [1130, { y: 1, L: D(5), sw: [180], R: D(4, -4), lit: 3, glow: 1, cut: CHOP(165, 0) }], [1160, GRIP(3, { lit: 3, glow: 1, cut: CHOP(82, 0) })], [1200, GRIP(3, { lit: 3, glow: 1, cut: RING(17, 0) })], [1245, GRIP(3, { lit: 3, glow: 1, cut: RING(25, 0) })], [1290, GRIP(3, { lit: 3, glow: 1, cut: RING(31, 1) })], [1340, GRIP(3, { lit: 3, glow: 1, cut: RING(36, 2) })], [1400, GRIP(3, { lit: 3, glow: 1 })],
-      [2000, GRIP(2, { lit: 3, glow: 1 })], ...LET_GO(4000),
+      ...[1, 2, 3].map((n) => [250 + n * 200, { y: n > 2 ? -1 : 0, L: UP_(), sw: [270], R: D(2), lit: 10 + n, glow: n > 2 ? 3 : 0 }]), [1060, { y: -2, L: UP_(), sw: [270], R: D(2), lit: 13, glow: 3 }],
+      [1130, { y: 1, L: D(5), sw: [180], R: D(4, -4), lit: 13, glow: 3, cut: CHOP(165, 0) }], [1160, GRIP(3, { lit: 13, glow: 3, cut: CHOP(82, 0) })], [1200, GRIP(3, { lit: 13, glow: 3, cut: RING(17, 0) })], [1245, GRIP(3, { lit: 13, glow: 3, cut: RING(25, 0) })], [1290, GRIP(3, { lit: 13, glow: 3, cut: RING(31, 1) })], [1340, GRIP(3, { lit: 13, glow: 3, cut: RING(36, 2) })], [1400, GRIP(3, { lit: 13, glow: 3 })],
+      [2000, GRIP(2, { lit: 13, glow: 3 })], ...LET_GO(4000, 13),
     ], [[0, 'rest', 0], [420, 'pull', 0.5], [650, 'pull', 1], [1150, 'up', 0.5], [1200, 'up', 1], [1700, 'up', 0.75], [4000, 'up', 0.5], [4150, 'up', 0.25], [4300, 'rest', 0]], 1160),
     // BARRAGE (user: 'a barrage of slice animation'): sinks, draws the sword back; ten slices in every direction, faster than you can follow; the last one is a heavy chop.
     windup_barrage: poses(520, [[0, {}], [40, { y: 1, L: D(2), sw: [117], R: D(1) }], [90, { y: 1, L: D(3, 3), sw: [90], R: D(2) }], [140, { y: 2, L: D(5, 5), sw: [27], R: D(3) }], [200, { ...RIGHT, y: 3, lit: 1 }], [290, { ...RIGHT, y: 3, lit: 2 }], [380, { ...RIGHT, y: 3, lit: 3, glow: 1 }]], [[0, 'rest', 0], [240, 'pull', 0.25], [400, 'pull', 0.5]]),
@@ -266,7 +267,7 @@ export function firstHero() {
       return { y, ...arms, head: y + pick(t, [0, 0], [40, 1], [300, 0], [760, 1], [1400, 2], [2700, 3], [2760, 4]), glow: flare ? 1 : t < 2550 ? 0 : 2,
         c: [...(t < 1100 ? ['rest', 'fall', go(t, [500, 0], [1100, 0.5])] : ['fall', 'floor', go(t, [1100, 0], [1800, 1])]), t < 1800 ? t / 1600 : 0, t < 1100 ? 2 : t < 1800 ? 1 : 0, flare ? 3 : pick(t, [0, 0], [1850, -1], [2200, -2], [2550, -3])] }; }),
   };
-  const P = (pics, ax, ay) => part(pics[0], pal, OX, OY, [OX + ax + DX, OY + ay + UP], pics.slice(1)), LIT = [{}, { t: 'W' }, { t: 'm' }];
+  const P = (pics, ax, ay) => part(pics[0], pal, OX, OY, [OX + ax + DX, OY + ay + UP], pics.slice(1)), LIT = [{}, { t: 'W' }, { t: 'm' }, { t: '4' }];
   const parts = {
     floor: P(floor.pics, 23, 38), cape: P(cape.pics, 28, 16), legR: P(legR.pics, 27, 29), legL: P(legL.pics, 19, 29), skirt: P(skirt.pics, 23, 28), torso: P([picture([TORSO])], 23, 27), armR: P(armR.pics, 31, 22), slash: P(slash.pics, 13, 22), armL: P(armL.pics, 15, 22),
     power: P(power.pics, 9, 5), mantle: P(LIT.map(chestPic), 23, 18), cross: P(cross.pics, 20, 20), ghost: P(ghost.pics, 38, 12), head: P(LIT.map(headPic), 23, 16),

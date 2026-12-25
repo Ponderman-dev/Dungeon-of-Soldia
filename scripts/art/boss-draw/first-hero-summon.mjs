@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { LAYERS } from './first-hero-looks.mjs';
 import { PARTY, AURA, BLACK, FADE, KEEP, rnd, smoke, mix } from './first-hero-party.mjs';
 
-const GREY = '332c3e', PALE = '483f54', RUNE = 'a0a5ff', LIT = 'eef0ff', EYE = 'e07a52', WAVES = 8;
+const GREY = '332c3e', PALE = '483f54', RUNE = 'e2745f', LIT = 'ffc4ae', EYE = 'e07a52', WAVES = 8;
 const xy = (q) => q.split(',').map(Number), clamp = (v) => Math.max(0, Math.min(1, v)), third = (v) => Math.round(v * 3) / 3;
 // pictures (Maps of 'x,y' -> colour) as one part, soles on 0, middle on 0
 function part(maps) { const all = maps.flatMap((m) => [...m.keys()].map(xy)), xs = all.map((q) => q[0]), ys = all.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = x1 - x0 + 1, h = y1 - y0 + 1, pal = [...new Set(maps.flatMap((m) => [...m.values()]))];

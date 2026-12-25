@@ -82,14 +82,14 @@ packages on 2026-12-24. The rest is our design or still to test.
 - USER'S IDEA: 'one token consume one reroll', 'reroll one time the items reward screen'; Seeker owners get them free, 'daily we can have like 5 times'
   (replaces the 'daily boost for one run'); monetization = 'reselling the reroll tokens to make their run way better'.
 - CHANGED (user, same day): Seeker owners get 3 a day, not 5 ('3 daily is enough'). Everyone else can EARN rerolls: 'play enough games to unlock a
-  free reroll if you don't buy it, or if you don't have the Seeker Genesis token'. My offer (not agreed): 1 per 20 floors cleared in total, not per
+  free reroll if you don't buy it, or if you don't have the Seeker Genesis token'. DECIDED (user): 1 token per 50 floors cleared, added up over all runs, not per
   run played (else quick losses farm them); the save already counts `totalFloors`. Earned and bought ones keep; the 3 daily ones reset each day.
 - PAID REROLLS stay in the plan (user: 'they are paying for the service to re-roll', not for the items). Shop words: 'shows 3 new item choices, once per
   reward screen', never 'win' / 'lucky'; rarity chances beside the button; policy + law check before selling is switched on.
 - USER on skins: 'progression to unlock skin, like how many enemies you have to kill to unlock the next' = the free skins open by KILLS, one after the
   other. The save already counts kills per hero (`stats.heroRecords[id].kills`). Numbers: measure kills per run first, then propose.
 - NOTHING IS BUILT. There is no reroll in the game today (RewardScene, `rollChoices()` in rewards.js).
-- STILL TO SETTLE: how many floors per earned token. Boss rewards (2 epic + 1 legendary):
+- STILL TO SETTLE: Boss rewards (2 epic + 1 legendary):
   reroll allowed? Potion / book cards: only the 3 item cards change (my offer). A limit per run (my offer: 5, so money cannot buy endless rerolls).
 - BEFORE SELLING ANY: (1) it sells POWER, unlike skins: show it on shared runs. (2) Paying for a random result can count as a loot
   box: read the store policy and get advice on local rules, show the odds. (3) A phone-only count (and the phone's clock) can be edited: OK now

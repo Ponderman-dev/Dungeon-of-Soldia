@@ -30,6 +30,18 @@ export const statsMethods = {
     this.refreshStats();
   },
 
+  // A hero's stats at its level, before items, with the global hero tuning of combat.json (heroHealth, heroDefense for
+  // defense and resist, heroAttack: percents).
+  levelStats(hero) {
+    const st = statsAtLevel(hero.baseStats, hero.def, hero.level);
+    const up = (rule) => 1 + ((this.rules[rule] && this.rules[rule].percent) || 0) / 100;
+    st.health = (st.health || 0) * up('heroHealth');
+    st.defense = (st.defense || 0) * up('heroDefense');
+    st.resist = (st.resist || 0) * up('heroDefense');
+    st.attack = (st.attack || 0) * up('heroAttack');
+    return st;
+  },
+
   // Works out every living hero's stats again (level + items + buffs). If max health goes up,
   // current health goes up by the same amount; if it goes down, current health is capped to the
   // new max.
@@ -37,11 +49,7 @@ export const statsMethods = {
     this.morale = moraleTier(this.heroes);
     for (const hero of this.heroes) {
       if (!hero.alive) continue;
-      const levelStats = statsAtLevel(hero.baseStats, hero.def, hero.level);
-      const tough = 1 + ((this.rules.heroDefense && this.rules.heroDefense.percent) || 0) / 100; // combat.json heroDefense
-      levelStats.defense = (levelStats.defense || 0) * tough;
-      levelStats.resist = (levelStats.resist || 0) * tough;
-      levelStats.attack = (levelStats.attack || 0) * (1 + ((this.rules.heroAttack && this.rules.heroAttack.percent) || 0) / 100); // combat.json heroAttack
+      const levelStats = this.levelStats(hero);
       const { stats, damageBonus, specials, procs, minionSources } = computeHeroStats(hero, this.heroes, this.itemDefs, levelStats, this.rules.morale, this.statUpkeep(hero), this.squadItemMult());
       hero.minionSources = this.buildSources(hero, minionSources);
       // Max health from a temporary BUFF (Titan page: +20% for 3s) comes and goes by SHARE: 50/100 becomes 60/120 and
@@ -163,7 +171,7 @@ export const statsMethods = {
   previewStats(heroUid, itemId) {
     const hero = this.heroes.find((h) => h.uid === heroUid);
     hero.items.push(itemId);
-    const levelStats = statsAtLevel(hero.baseStats, hero.def, hero.level);
+    const levelStats = this.levelStats(hero);
     const result = computeHeroStats(hero, this.heroes, this.itemDefs, levelStats, this.rules.morale, this.statUpkeep(hero), this.squadItemMult()); // same state bonuses as now, so before > after compares like with like
     hero.items.pop();
     return result;

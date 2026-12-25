@@ -2,13 +2,14 @@
 // The fight HUD: hero slots and skill squares, health bars, status chips, cast bars, the pause / speed buttons, the boss bar (docs/systems/ui.md).
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, CHAR_SCALE, SKILL_COLORS, UI } from '../../config.js';
-import { drawWindow, uiText, uiStyle, drawOct, drawBox, hexNum } from '../../entities/uiKit.js';
+import { drawWindow, uiText, uiStyle, drawOct, drawBox, drawOffCross, hexNum } from '../../entities/uiKit.js';
 import combatRules from '../../data/combat.json';
 import damageTypes from '../../data/damageTypes.json';
 import statusInfo from '../../data/statuses.json';
 import * as sfx from '../../audio/sfx.js';
 import { statusIconKey, stackNumberKey } from '../../entities/statusIconTexture.js';
 import { itemIconKey } from '../../entities/itemIconTexture.js';
+import { itemsOff } from '../../systems/items.js';
 import { smallFontKey, SMALL_TEXT_PAD } from '../../entities/popFont.js';
 import { skillIconKey } from '../../entities/skillIconTexture.js';
 import itemFxData from '../../data/itemFx.json';
@@ -408,10 +409,13 @@ export const hudMethods = {
     const n = kinds.length + (more ? 1 : 0);
     const gap = Math.min(22, SLOT_HUD.itemsW / Math.max(1, n - 1));
     const at = (i) => { const row = Math.floor(i / perRow), inRow = Math.min(perRow, n - row * perRow); return [Math.round(((i % perRow) - (inRow - 1) / 2) * gap), row * rowH]; };
+    const off = new Set(itemsOff(view.unit, itemDefs)); // Sharpest Blade: its holder's element items do nothing (dim, red X)
     kinds.forEach(([id, count], i) => {
       const def = itemDefs[id];
       const [x, y] = at(i);
-      view.dots.add(this.add.image(x, y, itemIconKey(this, id, def.rarity)));
+      const icon = this.add.image(x, y, itemIconKey(this, id, def.rarity));
+      view.dots.add(icon);
+      if (off.has(id)) { icon.setAlpha(0.4); view.dots.add(drawOffCross(this.add.graphics(), x - icon.width / 2, y - icon.height / 2, icon.width)); }
       if (count > 1) view.dots.add(this.add.bitmapText(x + 11 - SMALL_TEXT_PAD, y + 11, smallFontKey(this), String(count)).setOrigin(1, 1)); // bitmap (popFont.js): nothing new is drawn or uploaded
     });
     if (more) { const [x, y] = at(kinds.length); view.dots.add(this.add.bitmapText(x - SMALL_TEXT_PAD / 2, y, smallFontKey(this), `+${more}`).setOrigin(0.5)); }

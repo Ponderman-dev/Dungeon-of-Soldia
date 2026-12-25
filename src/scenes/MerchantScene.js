@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
 import { drawWindow, drawRarityFrame, drawBandCard, uiText, uiButton } from '../entities/uiKit.js';
 import { itemIconKey } from '../entities/itemIconTexture.js';
+import { itemsOff } from '../systems/items.js';
 import { FRAMED_SIZE } from '../systems/itemIcons.js';
 import * as sfx from '../audio/sfx.js';
 import rooms from '../data/rooms.json';
@@ -142,7 +143,7 @@ export default class MerchantScene extends Phaser.Scene {
       const x = 24, w = GAME_WIDTH - 48;
       const R = rarities[t.rarity];
       const ok = !this.traded && !!item && canTrade(M, this.payload.itemDefs, heroes, t.rarity);
-      const desc = uiText(this, x + 88, y + 36, item ? item.description : 'Nothing left to sell.', 'small', UI.goldTheme.body, { wordWrap: { width: w - 102, useAdvancedWrap: true }, lineSpacing: 4 });
+      const desc = uiText(this, x + 88, y + 36, item ? item.description + (item.warning ? `\n${item.warning}` : '') : 'Nothing left to sell.', 'small', UI.goldTheme.body, { wordWrap: { width: w - 102, useAdvancedWrap: true }, lineSpacing: 4 });
       const h = 36 + Math.max(60, desc.height) + 12 + 42;
       const card = this.add2(drawBandCard(this.add.graphics(), x, y, w, h, R, 26));
       this.add2(desc);
@@ -276,6 +277,11 @@ export default class MerchantScene extends Phaser.Scene {
       }
       count.setText(from ? `${picks.length} / ${M.swapMax} chosen` : '').setColor(UI.gold);
       go.setEnabled(canSwap(M, from, to, picks.length));
+      // Sharpest Blade: say it when the move leaves the taker with items that do nothing.
+      const defs = this.payload.itemDefs;
+      const lost = from && to && picks.length ? itemsOff({ items: [...to.items, ...picks.map((i) => from.items[i])] }, defs).length - itemsOff(to, defs).length : 0;
+      if (lost > 0) this.info.setText(`WARNING: Sharpest Blade turns off ${lost} item${lost > 1 ? 's' : ''}`).setColor(UI.red);
+      else if (this.info.text.startsWith('WARNING')) this.info.setText('');
     };
     redraw();
   }

@@ -293,7 +293,8 @@ export default class GlossaryScene extends Phaser.Scene {
     const rarY = y + 14 + Math.max(26, name.height + 8); // a long name takes two lines: the rest moves down
     this.text(page, x + P, rarY, rar.label || def.rarity.toUpperCase(), 'small', rar.color ? '#' + rar.color.slice(2) : UI.dim);
     const desc = this.text(page, x + P, rarY + 22, def.description || '', 'small', UI.text, { wordWrap: { width: tw }, lineSpacing: 6 });
-    const need = Math.max(I.cardH, desc.y + desc.height + P - y); // long text: the card grows down to fit it
+    const warn = def.warning ? this.text(page, x + P, desc.y + desc.height + 8, def.warning, 'small', UI.red, { wordWrap: { width: tw }, lineSpacing: 6 }) : desc; // Sharpest Blade's drawback
+    const need = Math.max(I.cardH, warn.y + warn.height + P - y); // long text: the card grows down to fit it
     if (need > I.cardH) drawWindow(card.clear(), x, y, W, need, { line: gold() });
   }
 

@@ -291,14 +291,22 @@ const per = r('combat.json').elementMix.penaltyPerExtraPercent;
 // ---- batch 3: minions, defense, banners, cleave, fear ----
 const M = r('combat.json').minions;
 // Overseer's Whistle: see whistle.test.mjs (reworked in session 59).
-// Necro Crown: +38% minions, kill skeletons in their own group, max 4 (+2 per extra crown).
+// Necro Crown: +38% minions, kill skeletons in their own group, with their own max; extra crowns make them stronger, not more.
+{ const t = mk(['goblin', 'goblin']); give(t.s, t.k, 'necro_crown'); t.s.placeLines(); const L = t.s.rules.movement.layout, v = t.es[0]; v.x = 200; v.y = L.heroY - 180;
+  v.hp = 0; t.s.killUnit(v, [], t.k); const sk = t.s.minions.find((m) => m.capGroup === 'crown');
+  ok('Necro Crown: the skeleton rises where the enemy died', !!sk && Math.abs(sk.x - 200) < 1 && Math.abs(sk.y - (L.heroY - 180)) < 1, sk && `${sk.x},${sk.y}`); }
 { const c = eff('necro_crown', 'necroCrownSkeletons'); const { s, es, k } = mk(['goblin', 'goblin']); give(s, k, 'necro_crown');
   ok('Necro Crown: +' + eff('necro_crown', 'boneCharm').percent + '% minion health and attack', s.minionBoost().bone === eff('necro_crown', 'boneCharm').percent);
   for (let i = 0; i < 10; i++) s.onKill(s.heroes[1], es[0], [], []);
   const sk = s.minions.filter((m) => m.capGroup === 'crown');
   ok('...every squad kill raises a skeleton, max ' + c.percent, sk.length === c.percent, `${sk.length}`);
   give(s, k, 'necro_crown'); for (let i = 0; i < 10; i++) s.onKill(s.heroes[1], es[0], [], []);
-  ok('...+' + c.perExtra + ' per extra crown', s.minions.filter((m) => m.capGroup === 'crown').length === c.percent + c.perExtra); }
+  const crown = () => s.minions.filter((m) => m.capGroup === 'crown');
+  ok('...an extra crown adds no skeletons', crown().length === c.percent, `${crown().length}`);
+  const bone = eff('necro_crown', 'boneCharm').percent, pow = eff('necro_crown', 'necroCrownPower').percent, u = crown()[0], lvl = 1 + ((u.def.holderLevelPercent || 0) * ((k.level || 1) - 1)) / 100;
+  const want = (n) => Math.round(u.rawStats.health * (1 + (bone * n) / 100) * lvl * (1 + (pow * (n - 1)) / 100));
+  ok('...it makes them ' + pow + '% stronger', u.maxHp === want(2), `${u.maxHp} vs ${want(2)}`);
+  give(s, s.heroes[1], 'necro_crown'); ok("...a crown on another hero counts too", crown()[0].maxHp === want(3), `${crown()[0].maxHp} vs ${want(3)}`); }
 // 6 minions per hero at most (crown skeletons not counted).
 { const { s, k } = mk(); give(s, k, 'rat_cage', 9); give(s, k, 'overseers_whistle', 9); const src = k.minionSources.find((x) => x.key === 'rat_cage');
   for (let i = 0; i < 12; i++) s.spawnMinion(k, src, []);
@@ -410,21 +418,29 @@ ok('Fire Imp Brazier is rare now', itemDefs.fire_imp_brazier.rarity === 'rare');
   ok('...then every hero heals ' + mb.percent + '% max health', t.h.every((u, i) => Math.abs(u.hp - b[i] - u.maxHp * mb.percent / 100) <= 1), JSON.stringify(t.h.map((u, i) => u.hp - b[i])));
   const t2 = mk(); give(t2.s, t2.k, 'mourning_bell', 2);
   ok('...2 bells: ' + (mb.percent + mb.perExtra) + '% heal, the health cost only once', t2.k.specials.mourningBell === mb.percent + mb.perExtra && near(t2.k.maxHp, t.k.maxHp, 0.01), `${t2.k.specials.mourningBell} ${t2.k.maxHp}`); }
-// Gravedigger's Spade (session 69): a killed enemy may rise as a shadow minion for a while.
-{ const gs = eff('gravediggers_spade', 'graveSpade'), G = gs.spec;
-  const kill = (t, i) => { const ev = []; t.es[i].hp = 0; t.s.killUnit(t.es[i], ev, t.k); return ev; };
+// Gravedigger's Spade (2026-12-23): its attacks rarely GRAVE MARK an enemy; a marked enemy that dies, whoever kills it,
+// rises as a shadow minion for a while.
+{ const gs = eff('gravediggers_spade', 'graveSpade'), G = gs.spec, P = itemDefs.gravediggers_spade.effects.find((x) => x.proc);
+  const mark = (t, i) => t.s.applyStatus(t.es[i], P.apply[0], t.k, 'gravediggers_spade', []);
+  const kill = (t, i, killer = t.k) => { const ev = []; t.es[i].hp = 0; t.s.killUnit(t.es[i], ev, killer); return ev; };
   const t = mk(Array(6).fill('goblin'), () => 0); give(t.s, t.k, 'gravediggers_spade');
-  const maxHp = t.es[0].maxHp, atk = t.es[0].stats.attack; const ev = kill(t, 0); const g = t.s.minions.find((m) => m.ghost);
-  ok("Gravedigger's Spade: a lucky kill raises the enemy as a shadow on the hero side", !!g && g.side === 'hero' && g.minion && ev.some((x) => x.type === 'minionSpawn' && x.unit === g));
+  const maxHp = t.es[0].maxHp, atk = t.es[0].stats.attack; const mate = t.s.heroes.find((h) => h !== t.k);
+  t.s.rollProcs(t.k, 'onAttack', [], { target: t.es[0], hit: true });
+  ok("Gravedigger's Spade: a lucky attack puts a Grave Mark on the enemy", t.es[0].statuses.some((st) => st.type === 'graveMark'));
+  const ev = kill(t, 0, mate); const g = t.s.minions.find((m) => m.ghost);
+  ok('...ANOTHER hero kills it: it rises as a shadow for the holder', !!g && g.side === 'hero' && g.minion && g.holderUid === t.k.uid && ev.some((x) => x.type === 'minionSpawn' && x.unit === g));
   ok('...with ' + G.healthPercent + '% of its health and ' + G.attackPercent + '% of its attack', near(g.maxHp, maxHp * G.healthPercent / 100, 0.03) && near(g.stats.attack, atk * G.attackPercent / 100, 0.1), `${g.maxHp} ${g.stats.attack}`);
   ok('...it keeps the body, not the tricks', g.def.parts === t.es[0].def.parts && !g.def.onHit && !g.def.abilities);
-  for (let i = 1; i < 5; i++) kill(t, i);
+  kill(t, 1); ok('...an enemy without the mark does not rise', t.s.minions.filter((m) => m.ghost).length === 1);
+  mark(t, 2); kill(t, 2, null); ok('...no killer at all (poison) works too', t.s.minions.filter((m) => m.ghost).length === 2);
+  for (let i = 3; i < 5; i++) { mark(t, i); kill(t, i); }
   ok('...at most ' + G.max + ' shadows (the oldest fades)', t.s.minions.filter((m) => m.ghost).length === G.max && !t.s.minions.includes(g));
   const left = t.s.minions.filter((m) => m.ghost); t.s.tickGhosts(t.k, G.durationMs - 100, []);
   const still = t.s.minions.filter((m) => m.ghost).length; t.s.tickGhosts(t.k, 200, []);
   ok('...a shadow lasts ' + G.durationMs / 1000 + 's', still === left.length && !t.s.minions.some((m) => m.ghost));
-  const miss = mk(['goblin', 'goblin'], () => 0.99); give(miss.s, miss.k, 'gravediggers_spade'); kill(miss, 0);
-  ok('...no shadow when the chance (' + gs.percent + '%) misses', !miss.s.minions.some((m) => m.ghost));
-  const boss = mk(['goblin', 'goblin'], () => 0); give(boss.s, boss.k, 'gravediggers_spade'); boss.es[0].def = { ...boss.es[0].def, boss: true }; kill(boss, 0);
-  ok('...never a boss', !boss.s.minions.some((m) => m.ghost)); }
+  const miss = mk(['goblin', 'goblin'], () => 0.99); give(miss.s, miss.k, 'gravediggers_spade'); miss.s.rollProcs(miss.k, 'onAttack', [], { target: miss.es[0], hit: true });
+  ok('...no mark when the chance (' + P.chance + '%) misses', !miss.es[0].statuses.some((st) => st.type === 'graveMark'));
+  const boss = mk(['goblin', 'goblin'], () => 0); give(boss.s, boss.k, 'gravediggers_spade'); boss.es[0].def = { ...boss.es[0].def, boss: true }; const bev = [];
+  boss.s.rollProcs(boss.k, 'onAttack', bev, { target: boss.es[0], hit: true });
+  ok('...never marks a boss (and no popup)', !boss.es[0].statuses.some((st) => st.type === 'graveMark') && !bev.some((x) => x.type === 'proc')); }
 }

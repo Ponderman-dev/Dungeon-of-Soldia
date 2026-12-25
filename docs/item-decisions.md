@@ -699,3 +699,39 @@ charms, heroes and items still make it much stronger. Numbers are first guesses,
 - Cleric 'Heal items +10%' is now TRUE for every item heal (the item heals no longer divide the bonus back out;
   Spite Mail, Aid Kit, Phoenix Feather's squad heal and the Whistle's minion heal get it too).
 - A hero surviving a killing hit on 1 health when an item triggers in the same hit: KEPT (user).
+
+## Spade, Blade, bigger hero health (2026-12-23, user)
+- GRAVEDIGGER'S SPADE: no longer '12% on the holder's kill'. Now 5% on attack (+2.5% per extra copy, one roll): GRAVE MARK (`graveMark`
+  debuff, 10s, never on bosses / objects). A marked enemy that dies rises as a shadow WHOEVER kills it (other hero, minion, poison),
+  for the hero who marked it (while that hero lives). The shadow is unchanged (40% health, 300% attack, 15s, max 3).
+  Measured in smart runs (first hero holds one from floor 1): old = 5-6% of enemy deaths rose; 3% mark = 2-3%; 5% = 4-5% (picked).
+- SHARPEST BLADE: works for EVERY hero now (Mage, Cleric, Necromancer too), but its holder loses all elements: fire / ice / electric /
+  dark items on that hero are OFF completely (items.json `blocks`, `itemOff()` in items.js; untagged ones carry `elemental: true`:
+  Shatter Hammer, Frost Mantle), own element attacks and spells land as plain hits (`steelType()`), no burn. Freeze / chill from the
+  hero's OWN skills still work. Minion items stay on (the minion is its own fighter). Numbers unchanged (+40%, every 5th 500% + 15%).
+  STUN REMOVED from the Heart Strike (2026-12-24, user); no longer counts as a control (`cc`) item.
+- THE WARNING (user: 'should be clear'): red `warning` text on the item card, 'Who gets it?' shows TURNS OFF N ITEMS / WON'T WORK in
+  red, the button says 'Give anyway', switched-off items are dim with a red X there and under the hero in the fight; the Merchant's
+  swap warns too.
+- GRUKK health 1100 -> 1250. HEROES +8% MAX HEALTH (combat.json `heroHealth`, before items; 2026-12-24, user: 'instead of hitting less'). The
+  day-before cut to enemy attack (-7%) is taken back: enemies hit as before.
+- BLADE TEST (2026-12-24, smart runs capped at floor 80, holder has the item from floor 1, 5 heroes x 40 runs; noise about +-1.5 overall, +-3 per hero):
+  average floor: no item 55.7, Blade 59.8, Blade with the old stun 61.4 (inside the noise), Gambler's Dice 63.0, Bloodlust Mask 64.4.
+  Blade per hero: Rogue +1.0, Archer +6.6, Knight +4.4, Mage +3.4, Necromancer +5.0. Works, but the weakest of the three; no number changed yet.
+- BLADE RAISED (2026-12-24, user): bonus damage on every attack +40% -> +60% (still +20% per extra copy).
+- BLADE PAIR TEST (2026-12-24, same setup, 120 runs per line, noise about +-1.5): no item 54.4, Blade at 40% 58.7, Blade at 60% 58.7 (the raise did
+  NOT measurably help). Item alone / with the Blade: Bloodlust Mask 63.5 / 64.5, Gambler's Dice 62.9 / 61.7, Whetstone 55.1 / 59.2, Metronome 58.9 / 59.1,
+  Giantslayer 56.7 / 58.8, Quick Gloves 57.6 / 58.4, Sharp Edge or Eagle Eye 57.2 / 58.1, Better Odds 57.6 / 57.8. Only the Mask clearly lifts a
+  Blade holder (+5.8 over the Blade alone); its lifesteal hints that survival, not damage, is the limit. Not proven.
+- BLADE HEAL (2026-12-24, trial, user: 'try the heal'): every Heart Strike heals its holder 4% max health (+1% per extra copy, `heartStrikeHeal`). REMOVED again the same day (user) after the test below.
+- NECRO CROWN (2026-12-24, user): its skeletons rise WHERE THE ENEMY DIED (they used to pop up next to the holder). Max 3, see the test below.
+  HEAL TEST (200 runs per line, holder from floor 1, capped at 80, noise +-1.5): Blade at +60% with no heal 58.6, 4% heal 58.8, 8% heal 60.6;
+  no item 55.7, Gambler's Dice 63.0, Bloodlust Mask 64.4. 4% does nothing measurable; 8% is a maybe (+2, inside the noise).
+- CROWN TEST (2026-12-24, 120 runs per line, 3 holders, capped at floor 110, noise +-2.4): no crown 63.5, max 4 72.3, max 3 72.0, max 2 69.5,
+  max 4 with 50% chance per kill 66.5. Skeletons alive on average 1.4 / 1.3 / 1.0 / 0.7; about 4 raised per floor (2 at 50%). USER PICKED MAX 3 (was 4).
+- CROWN STACKS (2026-12-24, user: 'crown stacks instead make stronger skeleton'): extra crowns add NO skeletons any more; each extra crown held
+  by the squad = its skeletons +50% health and attack (`necroCrownPower`), on top of the +38% for all minions.
+- CROWN STACK TEST (2026-12-24, 2 crowns from floor 1, 120 runs per line, capped at 110, noise +-2.4): one crown 70.0; second crown with skeletons
+  +0% 72.2, +50% 67.4, +100% 69.2, old +2 skeletons 71.3 (at +0%). All inside the noise: a second crown gives no measurable depth in any version. Kept +50%.
+- BLADE NERF (2026-12-24, user: 'that so imba'): every attack +60% -> +40%, Heart Strike 500% -> 300% (the bonus applies to it too: 420% in all).
+  5 basic attacks = 980% instead of 1440% (no Blade: 500%). The card now says '(2% on bosses)'. No stun, no heal.

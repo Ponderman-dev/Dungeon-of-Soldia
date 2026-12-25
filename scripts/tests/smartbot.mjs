@@ -10,7 +10,7 @@
 // `opts.random` = the old behaviour (random card, random hero) for comparison.
 import fs from 'fs';
 import BattleState from '../../src/systems/BattleState.js';
-import { loadItems, canReceive, countOf } from '../../src/systems/items.js';
+import { loadItems, canReceive, countOf, itemOff, itemsOff } from '../../src/systems/items.js';
 import { rollChoices, squadSources } from '../../src/systems/rewards.js';
 import { enemiesForFloor } from '../../src/systems/dungeon.js';
 import { maybeAddBook, rollBookPages, pageFit, bossNumber } from '../../src/systems/books.js';
@@ -43,7 +43,9 @@ const front = (h) => (h.def.role === 'Tank' ? 1.2 : h.def.damageType === 'melee'
 // How good `item` is on `hero` right now (0 = useless). The card with the best (item, hero) wins.
 export function scoreFor(item, hero, s, sources) {
   if (!hero.alive || !canReceive(hero, item)) return 0;
+  if (itemOff({ items: [...hero.items, item.id] }, item, s.itemDefs)) return 0.01; // the hero holds a Sharpest Blade: it would do nothing
   let v = RARITY[item.rarity] || 1;
+  if (item.blocks) v *= Math.pow(0.7, itemsOff(hero, s.itemDefs, item).length - itemsOff(hero, s.itemDefs).length); // a Blade switches off the element items already held
   if (item.needs) v *= [].concat(item.needs).some((n) => sources.has(n)) ? 1.3 : 0.15;
   const melee = hero.def.damageType === 'melee';
   if (['sharp_edge', 'excalibur'].includes(item.id) && !melee) return 0.05;

@@ -98,6 +98,28 @@ const ghostPic = (key) => { if (key === 'none') return picture([]); const layers
     if (T) { for (let i = 0; i < tail; i++) for (const w of i < tail * 0.4 ? [-3, -2, 0, 2, 3] : i < tail * 0.75 ? [-2, 0, 2] : [0]) T.set(`${x + w},${y + 1 - i}`, i < tail * 0.35 && !w ? '3' : i < tail * 0.6 ? '2' : '1'); layers.push(T); }
     layers.push(m); }
   return picture(layers); };
+// ---- POWER GATHERING for the big slash (user: 'more cinematic on the visual, like power particles gathering'): motes of rune light curl in from far
+// away and vanish into the blade. key = [stage 1..4, step 0..11] (a loop), ['in', 0..3] = everything rushes in at once, ['star', 0..3] = the glint,
+// ['burst', 0..8] = sparks thrown out in front of him. Drawn round the raised blade (AT); the other version moves the whole picture.
+const AT = [9, 5], STEPS = 12;
+const rnd = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+const powerPic = (key) => { if (key === 'none') return picture([]); const [stage, step] = JSON.parse(key), m = new Map(), dot = (x, y, c) => m.set(`${Math.round(x)},${Math.round(y)}`, c);
+  const path = (i, u, far) => { const r = far * (1 - u ** 1.7), a = rnd(i) * Math.PI * 2 + u * 1.5; return [AT[0] + Math.cos(a) * r, AT[1] + Math.sin(a) * r * 0.92]; };
+  const mote = (i, u, far, long) => { for (let k = long; k >= 0; k--) { const w = u - k * 0.011; if (w <= 0) continue; const [x, y] = path(i, w, far); dot(x, y, k > long * 0.6 ? '1' : k > long * 0.25 ? '2' : u > 0.55 ? 'W' : '3'); }
+    if (i % 4 === 0 && u > 0.12 && u < 0.7) { const [x, y] = path(i, u, far); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) dot(x + a, y + b, '2'); dot(x, y, 'W'); } };
+  if (stage === 'star') { const n = [7, 15, 10, 4][step]; for (let k = -n; k <= n; k++) { const c = Math.abs(k) > n * 0.65 ? '2' : Math.abs(k) > n * 0.35 ? '3' : 'W'; dot(AT[0] + k, AT[1] - 4, c); dot(AT[0], AT[1] - 4 + k, c); if (Math.abs(k) < n * 0.3) { dot(AT[0] + k, AT[1] - 4 + k, '3'); dot(AT[0] + k, AT[1] - 4 - k, '3'); } }
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) dot(AT[0] + a, AT[1] - 4 + b, 'W'); }
+  else if (stage === 'burst') for (let i = 0; i < 46; i++) { const u = (step + 1) / 9, life = 0.45 + rnd(i + 50) * 0.55; if (u > life) continue; const a = (-10 + rnd(i + 9) * 200) * (Math.PI / 180), v = 26 + rnd(i + 20) * 34; for (let k = u < life * 0.6 ? 4 : 1; k >= 0; k--) { const d = 1 - (1 - Math.max(0, u - k * 0.018)) ** 2; dot(23 + Math.cos(a) * (10 + d * v), 36 + Math.sin(a) * (4 + d * v * 0.95), k > 2 ? '1' : u > life * 0.7 ? '2' : k ? '3' : 'W'); } }
+  else if (stage === 'in') for (let i = 0; i < 64; i++) mote(i, 0.12 + step * 0.2 + rnd(i + 80) * 0.42 < 0.98 ? 0.12 + step * 0.2 + rnd(i + 80) * 0.42 : 0, 36, 8 + Math.floor(rnd(i + 90) * 12));
+  else { const [n, far, long] = [[9, 24, 2], [20, 29, 5], [36, 33, 9], [54, 34, 13]][stage - 1]; for (let i = 0; i < n; i++) mote(i, (step / STEPS + rnd(i + 40)) % 1, far * (0.75 + rnd(i + 60) * 0.25), long); }
+  return picture([m]); };
+// the floor under him while he charges: broken circles of light shrink towards his feet and motes lift off the floor; ['wave', 0..5] = one circle runs outwards at the hit
+const floorPic = (key) => { if (key === 'none') return picture([]); const [stage, step] = JSON.parse(key), m = new Map(), dot = (x, y, c) => m.set(`${Math.round(x)},${Math.round(y)}`, c);
+  const circle = (r, c, gap, turn) => { for (let a = 0; a < 360; a += 1) if ((a + turn) % gap < gap * 0.62) dot(23 + Math.cos((a * Math.PI) / 180) * r, 38 + Math.sin((a * Math.PI) / 180) * r * 0.42, c((a + turn) % gap)); };
+  if (stage === 'wave') { const w = 16 + step * 8; circle(w, () => (step < 3 ? 'W' : '2'), 60, step * 9); circle(w - 2, () => (step < 3 ? '2' : '1'), 60, step * 9); return picture([m]); }
+  for (let q = 0; q < (stage > 2 ? 2 : 1); q++) { const u = (step / STEPS + q / 2) % 1, r = 36 - u * 24; circle(r, (g) => (u > 0.6 ? (g < 18 ? '3' : '2') : u > 0.25 ? '2' : '1'), 45, u * 30); }
+  for (let i = 0; i < stage * 6; i++) { const u = (step / STEPS + rnd(i + 7)) % 1, a = rnd(i + 33) * 6.283, x = 23 + Math.cos(a) * (14 + rnd(i + 3) * 18), y = 38 + Math.sin(a) * 12 - u * (10 + stage * 4); dot(x, y, u < 0.5 ? '3' : u < 0.8 ? '2' : '1'); if (u < 0.6) dot(x, y + 1, '1'); }
+  return picture([m]); };
 const crossPic = (key) => (key === 'none' ? picture([]) : picture([[CROSS[0], CROSS[1] + Number(key), CROSS[2]]]));
 
 // ---- A LEG from the front: a typed pose (first-hero-art.mjs LEG), its hip `sink` lower; walking poses lose a thigh row when he sinks, so the foot stays
@@ -114,20 +136,21 @@ const skirtPic = (key) => { const [sink, sway] = key.split('|').map(Number); ret
 
 export function firstHero() {
   const skirt = store(skirtPic, '0|0');
-  const cape = store(capePic, 'rest|rest|0|0|3|0'), armL = store(swordArm, 'still'), armR = store(freeArm, 'still'), slash = store(slashPic, 'none'), ghost = store(ghostPic, 'none'), cross = store(crossPic, 'none'), legL = store(legPic('L'), 'stand|0'), legR = store(legPic('R'), 'stand|0');
+  const cape = store(capePic, 'rest|rest|0|0|3|0'), armL = store(swordArm, 'still'), armR = store(freeArm, 'still'), slash = store(slashPic, 'none'), ghost = store(ghostPic, 'none'), cross = store(crossPic, 'none'), power = store(powerPic, 'none'), floor = store(floorPic, 'none'), legL = store(legPic('L'), 'stand|0'), legR = store(legPic('R'), 'stand|0');
   // ---- one pose, whole pixels: y = how far he sinks; top / head / arms = the same for those parts when they come later; feet [left, right] = walking poses; L, R = arms; sw = sword [deg, len, stuck]
-  const he = ({ y = 0, hips = y, top = y, head = top, arms = top, feet = null, L = ['down', 0, 0], sw = null, R = ['down', 0, 0], glow = 0, c = ['rest', 'rest', 0, 0], cut = 'none', blue = null }) => {
+  const he = ({ y = 0, hips = y, top = y, head = top, arms = top, feet = null, L = ['down', 0, 0], sw = null, R = ['down', 0, 0], glow = 0, c = ['rest', 'rest', 0, 0], cut = 'none', blue = null, power: pw = null, floor: fl = null }) => {
     head = Math.max(top, Math.min(top + 5, head)); // never off his shoulders
     const i = Math.round, still = (a) => a[0] === 'down' && !a[1] && !a[2], o = {}, [a, b, m, ph, amp = 3, lit = 0] = c, mix = i(m * 4) / 4;
     o.cape = [0, 0, i(top), cape.at([mix === 1 ? b : a, mix === 0 ? a : b, mix === 1 ? 0 : mix, ((Math.floor(ph * PH + 0.001) % PH) + PH) % PH, amp, lit].join('|'))];
     o.legL = [0, 0, 0, legL.at(`${feet ? feet[0] : SINK[i(hips)]}|${i(hips)}`)]; o.legR = [0, 0, 0, legR.at(`${feet ? feet[1] : SINK[i(hips)]}|${i(hips)}`)]; o.torso = [0, 0, i(y)]; { const front = (f) => f === 'land' || f === 'reach'; o.skirt = [0, 0, 0, skirt.at(`${i(hips)}|${!feet ? 0 : front(feet[0]) ? -1 : front(feet[1]) ? 1 : 0}`)]; }
     o.armL = [0, 0, i(arms), armL.at(still(L) && !sw ? 'still' : JSON.stringify([L, sw]))]; o.armR = [0, 0, i(arms), armR.at(still(R) ? 'still' : JSON.stringify(R))];
+    o.power = [0, pw?.[2] || 0, pw?.[3] || 0, power.at(pw ? JSON.stringify(pw.slice(0, 2)) : 'none')]; o.floor = [0, 0, 0, floor.at(fl ? JSON.stringify(fl) : 'none')];
     o.ghost = [0, 0, 0, ghost.at(blue ? JSON.stringify(blue) : 'none')]; o.cross = [0, 0, i(arms), cross.at(R[0] === 'cross' ? String(R[1] || 0) : 'none')];
     o.slash = [0, 0, 0, slash.at(cut === 'none' ? cut : JSON.stringify(cut))]; o.mantle = [0, 0, i(top), glow]; o.head = [0, 0, i(head), glow]; return o;
   };
   const film = (length, step, f, hitAt) => { const n = Math.round(length / step); return { length, hitAt, keys: Array.from({ length: n + 1 }, (_, k) => [(length * k) / n, 'hold', he(f((length * k) / n))]) }; };
   // a move as poses: [time, pose]; the cape waves on under it (its own list of [time, pose, mix])
-  const poses = (length, list, cp, hitAt) => film(length, 20, (t) => { const p = pick(t, ...list), [, a, m] = cp.reduce((v, w) => (t >= w[0] ? w : v), cp[0]), later = pick(t - 40, ...list); return { ...p, top: p.top ?? p.y ?? 0, head: p.head ?? later.y ?? 0, c: ['rest', a, m, t / 1200, 3, p.lit || 0] }; }, hitAt);
+  const poses = (length, list, cp, hitAt) => film(length, 20, (t) => { const p = pick(t, ...list), [, a, m] = cp.reduce((v, w) => (t >= w[0] ? w : v), cp[0]), later = pick(t - 40, ...list); const beat = Math.floor(t / 60) % STEPS; return { ...p, ...(p.charge ? { power: [p.charge, beat, ...(p.at || [])], floor: p.charge > 1 ? [p.charge, beat] : null } : {}), top: p.top ?? p.y ?? 0, head: p.head ?? later.y ?? 0, c: ['rest', a, m, t / 1200, 3, p.lit || 0] }; }, hitAt);
   const D = (s = 0, dx = 0) => ['down', s, dx], UP_ = (s = 0, dx = 0) => ['up', s, dx], OUT = (s = 0, dy = 0) => ['out', s, dy];
   const CHOP = (to, age) => [13, 23, 14, 22, 285, to, age], SWEEP = (to, age) => [17, 30, 23, 13, -8, to, age];
 
@@ -148,6 +171,13 @@ export function firstHero() {
   const FLUNG = { y: 3, R: D(4, -4), L: D(3, -1), sw: [153], lit: 3, glow: 1 }, FLY = [[31, 30, 8], [30, 43, 16], [29, 58, 22], [28, 75, 26]], flight = (x, i) => (i < 0 || i > 3 ? [] : [[x + FLY[i][0] - 31, FLY[i][1], 90, 99, FLY[i][2]]]);
   // BIG SLASH: both hands on the hilt beside his hood
   const TWO = (y, sw = [270], more = {}) => ({ y, L: UP_(0, 2), R: X(), sw, ...more }), SIDE = (y, sw = [180], more = {}) => ({ y, L: OUT(3, -1), R: X(5), sw, ...more }), charged = (n) => [undefined, 0, 0, n];
+  // the long charge, the same for both versions: hold(y, blade light, more) = his pose; at = where the blade is. Slow motes, then more and more, everything
+  // rushes in, one glint, and a moment of dead silence before the cut.
+  const CHARGE = (hold, at) => { const on = { at, lit: 3, glow: 1 }, pulse = (t0, t1, y, a, b, more) => Array.from({ length: Math.ceil((t1 - t0) / 120) }, (_, k) => [t0 + k * 120, hold(y, k % 2 ? a : b, more)]), one = (stage, n) => ({ ...on, power: [stage, n, ...at] });
+    return [[600, hold(0, 0, { at, charge: 1 })], [1100, hold(1, 0, { at, charge: 1, lit: 1 })], [1500, hold(1, 0, { at, charge: 2, lit: 1 })], [1900, hold(1, 1, { at, charge: 2, lit: 2 })], [2300, hold(2, 1, { at, charge: 3, lit: 2 })], ...pulse(2700, 3180, 2, 2, 1, { ...on, charge: 3 }), ...pulse(3180, 3780, 3, 1, 2, { ...on, charge: 4 }),
+      ...[0, 1, 2, 3].map((n) => [3780 + n * 60, hold(3, 2, one('in', n))]), ...[0, 1, 2, 3].map((n) => [4020 + n * 60, hold(3, 2, one('star', n))]), [4260, hold(3, 2, { lit: 3, glow: 1 })]]; };
+  // sparks and a circle on the floor from the moment of the cut on, laid under a list of poses
+  const BLAST = (t0, list) => { const times = [...new Set([...list.map((q) => q[0]), ...Array.from({ length: 9 }, (_, k) => t0 + k * 60), t0 + 540])].sort((a, b) => a - b); return times.map((t) => { const k = Math.floor((t - t0) / 60), pose = pick(t, ...list); return [t, { ...pose, ...(k >= 0 && k < 9 ? { power: ['burst', k] } : {}), ...(k >= 0 && k < 6 ? { floor: ['wave', k] } : {}) }]; }); };
   const GIANT = (k, age, dy = 0, fat = 0.42) => [23, 20 + dy, 30 * k, 22 * k, -14, 194, age, 1, 0, fat];
 
   const clips = {
@@ -204,14 +234,15 @@ export function firstHero() {
     release_throw_2: poses(860, [[0, CALL(0, { lit: 3, glow: 1, blue: three(2, 99) })], [40, { ...CALL(-1), lit: 3, glow: 1, blue: three(2, 99) }], [130, { ...CALL(1), R: UP_(3), lit: 3, glow: 1, blue: [[38, 15, 333], [47, 9, 333], [56, 15, 333]] }], ...[0, 1, 2, 3, 4, 5].map((i) => [170 + i * 45, { ...FLUNG, blue: [...flight(31, i), ...flight(12 - i * 3, i - 1), ...flight(50 + i * 3, i - 2)] }]), [440, { ...FLUNG }], [540, { y: 2, R: D(3, -2), L: D(2) }], [630, { y: 1, R: D(2, -1), L: D(1) }], [710, {}]], [[0, 'pull', 1], [170, 'up', 0.5], [260, 'up', 0.75], [440, 'up', 0.5], [540, 'up', 0.25], [660, 'rest', 0]], 170),
     // BIG SLASH (user: 'he lift his sword with two hands long wind up to unleash a very big slash'): both hands lift the sword beside his hood; he waits and waits,
     // sinking, the runes light up and the blade fills with light; then one cut, and a giant crescent rolls out in front of him.
-    windup_bigslash: poses(2200, [[0, {}], [50, { y: 1, L: D(2), sw: [117], R: D(2) }], [110, { y: 1, L: D(4, 4), sw: [117], R: D(4, -4) }], [180, { y: 2, L: D(5, 5), sw: [153], R: D(5, -8) }], [250, { ...TWO(2, [207]), L: UP_(3, 2), R: X(3) }], [310, { ...TWO(1, [243]), L: UP_(1, 2), R: X(1) }], [370, TWO(-1)], [500, TWO(0)], [800, TWO(0, [270], { lit: 1 })], [1000, TWO(1, [270], { lit: 1 })], [1150, TWO(1, [270, 0, 0, 1], { lit: 2 })], [1350, TWO(2, [270, 0, 0, 1], { lit: 2 })], [1550, TWO(2, [270, 0, 0, 2], { lit: 3, glow: 1 })],
-      [1700, TWO(3, [270, 0, 0, 2], { lit: 3, glow: 1 })], [1800, TWO(3, [270, 0, 0, 1], { lit: 3, glow: 1 })], [1860, TWO(3, [270, 0, 0, 2], { lit: 3, glow: 1 })], [1960, TWO(3, [270, 0, 0, 1], { lit: 3, glow: 1 })], [2020, TWO(3, [270, 0, 0, 2], { lit: 3, glow: 1 })]], [[0, 'rest', 0], [800, 'pull', 0.25], [1100, 'pull', 0.5], [1400, 'pull', 0.75], [1650, 'pull', 1]]),
-    release_bigslash: poses(1500, [[0, TWO(3, [270, 0, 0, 2], { lit: 3, glow: 1 })], [40, TWO(-1, [270, 0, 0, 2], { lit: 3, glow: 1 })], [70, TWO(-2, [270, 0, 0, 2], { lit: 3, glow: 1 })], [130, { ...MID, y: 2, L: D(5, -1), R: D(5, -6), sw: [180, 0, 0, 2], lit: 3, glow: 1, cut: [[12, 22, 30, 36, 282, 160, 0, 0, 0, 0.45]] }], [160, GRIP(4, { sw: [90, 0, 0, 2], lit: 3, glow: 1, cut: [[12, 22, 32, 38, 282, 75, 0, 0, 0, 0.45]] })],
-      ...[[205, 1.1, 0, 4, 0.5], [255, 1.3, 0, 10, 0.5], [305, 1.45, 0, 17, 0.46], [360, 1.55, 1, 24, 0.44], [420, 1.6, 1, 31, 0.4], [480, 1.62, 2, 37, 0.36], [540, 1.62, 2, 42, 0.24]].map(([t, k, age, dy, fat]) => [t, GRIP(4, { sw: [90, 0, 0, t < 400 ? 2 : 1], lit: 3, glow: 1, cut: [GIANT(k, age, dy, fat)] })]), [600, GRIP(4, { sw: [90], lit: 3 })], [800, GRIP(3, { sw: [90] })], [1000, GRIP(2, { sw: [90] })], [1100, { y: 1, L: D(4, 4), sw: [117], R: D(3, -3) }], [1190, { y: 1, L: D(2, 1), sw: [117], R: D(1) }], [1280, {}]], [[0, 'pull', 1], [130, 'up', 0.5], [200, 'up', 1], [600, 'up', 0.75], [800, 'up', 0.5], [1000, 'up', 0.25], [1150, 'rest', 0]], 160),
+    windup_bigslash: poses(4500, [[0, {}], [50, { y: 1, L: D(2), sw: [117], R: D(2) }], [110, { y: 1, L: D(4, 4), sw: [117], R: D(4, -4) }], [180, { y: 2, L: D(5, 5), sw: [153], R: D(5, -8) }], [250, { ...TWO(2, [207]), L: UP_(3, 2), R: X(3) }], [310, { ...TWO(1, [243]), L: UP_(1, 2), R: X(1) }], [370, TWO(-1)], [500, TWO(0)],
+      ...CHARGE((y, light, more) => TWO(y, [270, 0, 0, light], more), [0, 0])], [[0, 'rest', 0], [1100, 'pull', 0.25], [1900, 'pull', 0.5], [2700, 'pull', 0.75], [3180, 'pull', 1]]),
+    release_bigslash: poses(1500, [...BLAST(160, [[0, TWO(3, [270, 0, 0, 2], { lit: 3, glow: 1 })], [40, TWO(-1, [270, 0, 0, 2], { lit: 3, glow: 1 })], [70, TWO(-2, [270, 0, 0, 2], { lit: 3, glow: 1 })], [130, { ...MID, y: 2, L: D(5, -1), R: D(5, -6), sw: [180, 0, 0, 2], lit: 3, glow: 1, cut: [[12, 22, 30, 36, 282, 160, 0, 0, 0, 0.45]] }], [160, GRIP(4, { sw: [90, 0, 0, 2], lit: 3, glow: 1, cut: [[12, 22, 32, 38, 282, 75, 0, 0, 0, 0.45]] })],
+      ...[[205, 1.1, 0, 4, 0.5], [255, 1.3, 0, 10, 0.5], [305, 1.45, 0, 17, 0.46], [360, 1.55, 1, 24, 0.44], [420, 1.6, 1, 31, 0.4], [480, 1.62, 2, 37, 0.36], [540, 1.62, 2, 42, 0.24]].map(([t, k, age, dy, fat]) => [t, GRIP(4, { sw: [90, 0, 0, t < 400 ? 2 : 1], lit: 3, glow: 1, cut: [...(t > 250 && t < 500 ? [GIANT(k * 0.74, 2, dy * 0.6, 0.2)] : []), GIANT(k, age, dy, fat)] })]), [600, GRIP(4, { sw: [90], lit: 3 })], [700, GRIP(4, { sw: [90] })]]), [800, GRIP(3, { sw: [90] })], [1000, GRIP(2, { sw: [90] })], [1100, { y: 1, L: D(4, 4), sw: [117], R: D(3, -3) }], [1190, { y: 1, L: D(2, 1), sw: [117], R: D(1) }], [1280, {}]], [[0, 'pull', 1], [130, 'up', 0.5], [200, 'up', 1], [600, 'up', 0.75], [800, 'up', 0.5], [1000, 'up', 0.25], [1150, 'rest', 0]], 160),
     // BIG SLASH 2: the same long wait with the sword drawn back at his side; the cut goes flat round in front of him, twice as wide.
-    windup_bigslash_2: poses(2200, [[0, {}], [50, { y: 1, L: D(2), sw: [117], R: D(2) }], [120, { y: 1, L: D(4), sw: [153], R: D(4, -4) }], [200, SIDE(2, [153])], [280, SIDE(2)], [800, SIDE(2, [180], { lit: 1 })], [1000, SIDE(3, [180], { lit: 1 })], [1150, SIDE(3, [180, 0, 0, 1], { lit: 2 })], [1550, SIDE(3, [180, 0, 0, 2], { lit: 3, glow: 1 })], [1700, SIDE(4, [180, 0, 0, 2], { lit: 3, glow: 1 })], [1800, SIDE(4, [180, 0, 0, 1], { lit: 3, glow: 1 })], [1860, SIDE(4, [180, 0, 0, 2], { lit: 3, glow: 1 })], [1960, SIDE(4, [180, 0, 0, 1], { lit: 3, glow: 1 })], [2020, SIDE(4, [180, 0, 0, 2], { lit: 3, glow: 1 })]], [[0, 'rest', 0], [800, 'up', 0.25], [1100, 'up', 0.5], [1400, 'up', 0.75], [1650, 'up', 1]]),
-    release_bigslash_2: poses(1500, [[0, SIDE(4, [180, 0, 0, 2], { lit: 3, glow: 1 })], [50, { ...LOWLEFT, R: D(5, -5), sw: [153, 0, 0, 2], lit: 3, glow: 1, cut: [[23, 24, 44, 24, 195, 130, 0, 0, 0, 0.45]] }], [80, { ...MID, R: D(5, -6), sw: [90, 0, 0, 2], lit: 3, glow: 1, cut: [[23, 24, 46, 26, 195, 60, 0, 0, 0, 0.48]] }],
-      ...[[110, 0, 26, 0.5], [160, 0, 27, 0.5], [220, 1, 28, 0.48], [290, 1, 28, 0.4], [360, 2, 29, 0.36]].map(([t, age, h, fat]) => [t, { ...RIGHT, y: 3, R: D(5, -2), sw: [0, 0, 0, t < 300 ? 2 : 1], lit: 3, glow: 1, cut: [[23, 24, 50, h, 195, -14, age, 0, 0, fat]] }]), [440, { ...RIGHT, y: 3, lit: 3 }], [800, { ...RIGHT }], [1000, { ...RIGHTLOW }], ...HOME(1090)], [[0, 'up', 1], [80, 'pull', 0.75], [160, 'pull', 1], [500, 'pull', 0.75], [800, 'pull', 0.5], ...CAPE_HOME(1000)], 80),
+    windup_bigslash_2: poses(4500, [[0, {}], [50, { y: 1, L: D(2), sw: [117], R: D(2) }], [120, { y: 1, L: D(4), sw: [153], R: D(4, -4) }], [200, SIDE(2, [153])], [280, SIDE(1)],
+      ...CHARGE((y, light, more) => SIDE(y, [180, 0, 0, light], more), [-11, 21])], [[0, 'rest', 0], [1100, 'up', 0.25], [1900, 'up', 0.5], [2700, 'up', 0.75], [3180, 'up', 1]]),
+    release_bigslash_2: poses(1500, [...BLAST(80, [[0, SIDE(3, [180, 0, 0, 2], { lit: 3, glow: 1 })], [50, { ...LOWLEFT, R: D(5, -5), sw: [153, 0, 0, 2], lit: 3, glow: 1, cut: [[23, 24, 44, 24, 195, 130, 0, 0, 0, 0.45]] }], [80, { ...MID, R: D(5, -6), sw: [90, 0, 0, 2], lit: 3, glow: 1, cut: [[23, 24, 46, 26, 195, 60, 0, 0, 0, 0.48]] }],
+      ...[[110, 0, 26, 0.5], [160, 0, 27, 0.5], [220, 1, 28, 0.48], [290, 1, 28, 0.4], [360, 2, 29, 0.36]].map(([t, age, h, fat]) => [t, { ...RIGHT, y: 3, R: D(5, -2), sw: [0, 0, 0, t < 300 ? 2 : 1], lit: 3, glow: 1, cut: [[23, 24, 50, h, 195, -14, age, 0, 0, fat]] }]), [440, { ...RIGHT, y: 3, lit: 3 }], [640, { ...RIGHT, y: 3 }]]), [800, { ...RIGHT }], [1000, { ...RIGHTLOW }], ...HOME(1090)], [[0, 'up', 1], [80, 'pull', 0.75], [160, 'pull', 1], [500, 'pull', 0.75], [800, 'pull', 0.5], ...CAPE_HOME(1000)], 80),
     // A hard hit: his knees give and his hands jerk up; he catches himself.
     hurt: poses(340, [[0, {}], [20, { y: 2, L: D(3), sw: [117], R: D(4), head: 4 }], [100, { y: 2, L: D(3), sw: [117], R: D(3) }], [180, { y: 2, L: D(2), R: D(2) }], [260, { y: 1, L: D(1), R: D(1) }], [320, {}]], [[0, 'rest', 0]]),
     // Down on his knees, both hands on the sword, breathing hard.
@@ -225,8 +256,8 @@ export function firstHero() {
   };
   const P = (pics, ax, ay) => part(pics[0], pal, OX, OY, [OX + ax + DX, OY + ay + UP], pics.slice(1)), LIT = [{}, { t: 'W' }, { t: 'm' }];
   const parts = {
-    cape: P(cape.pics, 28, 16), legR: P(legR.pics, 27, 29), legL: P(legL.pics, 19, 29), skirt: P(skirt.pics, 23, 28), torso: P([picture([TORSO])], 23, 27), armR: P(armR.pics, 31, 22), slash: P(slash.pics, 13, 22), armL: P(armL.pics, 15, 22),
-    mantle: P(LIT.map(chestPic), 23, 18), cross: P(cross.pics, 20, 20), ghost: P(ghost.pics, 38, 12), head: P(LIT.map(headPic), 23, 16),
+    floor: P(floor.pics, 23, 38), cape: P(cape.pics, 28, 16), legR: P(legR.pics, 27, 29), legL: P(legL.pics, 19, 29), skirt: P(skirt.pics, 23, 28), torso: P([picture([TORSO])], 23, 27), armR: P(armR.pics, 31, 22), slash: P(slash.pics, 13, 22), armL: P(armL.pics, 15, 22),
+    power: P(power.pics, 9, 5), mantle: P(LIT.map(chestPic), 23, 18), cross: P(cross.pics, 20, 20), ghost: P(ghost.pics, 38, 12), head: P(LIT.map(headPic), 23, 16),
   };
   // at most 41 pictures per part: the rest goes to a twin part drawn at the same place (empty while the other one shows)
   const MOST = 40, twins = {}, split = {};
@@ -236,7 +267,7 @@ export function firstHero() {
   }
   const share = (pose) => { const o = { ...pose }; for (const [n, list] of Object.entries(twins)) list.forEach(([name, empty, from], k) => { const v = pose[n] || [0, 0, 0, 0], f = v[3] || 0; o[name] = [v[0], v[1], v[2], Math.floor(f / MOST) === k ? (f % MOST) + from : empty]; }); return o; };
   const lean = (clip) => { for (const T of Object.values(clip.tracks)) for (const [prop, keys] of Object.entries(T)) T[prop] = keys.filter((k, i) => !i || i === keys.length - 1 || k.v !== keys[i - 1].v || k.v !== keys[i + 1].v); return clip; };
-  return { id: 'first_hero', name: 'The First Hero', boss: true, note: 'New: Barrage, Throw and Big Slash. Buttons ending in 2 are second versions. All special moves are only gestures for now.', height: 41, bodyWidth: 30, parts: split, anims: Object.fromEntries(Object.entries(clips).map(([id, c]) => [id, lean(build(split, { ...c, keys: c.keys.map(([t, e, o]) => [t, e, share(o)]) }))])) };
+  return { id: 'first_hero', name: 'The First Hero', boss: true, note: 'Big Slash and Big Slash 2: longer charge (4.5 seconds), power gathers into the sword. Buttons ending in 2 are second versions. All special moves are only gestures for now.', height: 41, bodyWidth: 30, parts: split, anims: Object.fromEntries(Object.entries(clips).map(([id, c]) => [id, lean(build(split, { ...c, keys: c.keys.map(([t, e, o]) => [t, e, share(o)]) }))])) };
 }
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   const k = firstHero();

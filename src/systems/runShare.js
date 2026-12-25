@@ -5,6 +5,8 @@
 //   hero = id-damage-healing-taken-kills-fellFloor-killer-items (killer 0 = unknown; items = tag + 2 for the copies, 0 = none)
 // Numbers are base 36. Ids are 4-letter tags worked out from the id itself (idTag), so old codes still read after the
 // data files are re-ordered or grow. `check` catches a cut-off or mistyped code. It is NOT proof against cheating.
+import { OLD_HERO_IDS } from './oldIds.js';
+
 const FORMAT = '1';
 const n36 = (n) => Math.max(0, Math.round(n || 0)).toString(36).toUpperCase();
 const from36 = (s) => (/^[0-9A-Z]+$/.test(s || '') ? parseInt(s, 36) : NaN);
@@ -39,7 +41,8 @@ export function readRun(text, ids = []) {
   const parts = body.split('.'), check = parts.pop();
   if (check !== tag4(parts.join('.'))) return { ok: false, why: 'the code is cut off or has a typo', code };
   if (parts[1] !== FORMAT) return { ok: false, why: `made by another game version (format ${parts[1]})`, code };
-  const byTag = new Map(ids.map((id) => [idTag(id), id])), name = (t) => byTag.get(t) || `?${t}`;
+  const old = Object.entries(OLD_HERO_IDS).filter(([, id]) => ids.includes(id)).map(([was, id]) => [idTag(was), id]); // codes from before a rename
+  const byTag = new Map([...old, ...ids.map((id) => [idTag(id), id])]), name = (t) => byTag.get(t) || `?${t}`;
   const [floor, kills, sec] = parts[3].split('-').map(from36);
   const heroes = parts.slice(4, -1).map((p) => {
     const [id, damage, healing, taken, killed, fell, killer, held] = p.split('-');

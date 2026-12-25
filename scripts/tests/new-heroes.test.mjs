@@ -25,7 +25,7 @@ const T = ['knight', 'rogue'];
 
 // ================= every hero is valid
 { const ids = heroDefs.map((h) => h.id);
-  ok('10 heroes exist', ids.length === 10 && ['archer', 'berserker', 'samurai', 'mage', 'cleric', 'necromancer', 'bard', 'alchemist'].every((i) => ids.includes(i)));
+  ok('10 heroes exist', ids.length === 10 && ['archer', 'berserker', 'samurai', 'mage', 'cleric', 'necromancer', 'warden', 'alchemist'].every((i) => ids.includes(i)));
   ok('every hero has an attack + support skill that exists, a perk, a passive with a name', heroDefs.every((h) => skills[h.skills.attack] && skills[h.skills.support] && skills[h.skills.attack].kind === 'attack' && skills[h.skills.support].kind === 'support' && h.perk && h.passive && h.passive.name)); }
 
 // ================= ARCHER
@@ -155,16 +155,16 @@ const T = ['knight', 'rogue'];
   ok('...when it breaks, bone shards hit the enemies', es.some((e, n) => e.hp < hp0[n])); }
 
 // ================= BARD
-{ const { s, a, h, es } = mk(['bard', ...T]); const [, k] = h; let beats = 0, fired = 0;
+{ const { s, a, h, es } = mk(['warden', ...T]); const [, k] = h; let beats = 0, fired = 0;
   for (const u of [a, k, h[2], a, k, h[2], a, k]) { const ev = []; s.landAttack(u, es[0], ev); const b = ev.find((e) => e.type === 'beat'); if (b) beats++; if (b && b.fired) fired++; }
   ok('Rhythm: a squad beat, the 4th attack of ANY hero is empowered (bonus hit)', beats === 8 && fired === 2); }
-{ const { s, a, es } = mk(['bard', ...T]); huddle(es); const hp0 = es.map((e) => e.hp); const ev = cast(s, a, 'attack');
+{ const { s, a, es } = mk(['warden', ...T]); huddle(es); const hp0 = es.map((e) => e.hp); const ev = cast(s, a, 'attack');
   ok('Crescendo: the cast itself does nothing, then he sings (busy ~3s)', atk(ev).length === 0 && a.casting && a.casting.channel);
   const ev2 = run(s, 3500); const waves = ev2.filter((e) => e.type === 'wave');
   ok('...4 beats on ALL enemies: 30%, 50%, 70%, then a final 180%', waves.length === 4 && atk(ev2).length === 12);
   const byWave = [0, 1, 2, 3].map((w) => atk(ev2).slice(w * 3, w * 3 + 3)[0].result.amount);
   ok('...each beat hits harder, the last one hardest', byWave[0] < byWave[1] && byWave[1] < byWave[2] && byWave[2] < byWave[3], byWave.join('/')); }
-{ const { s, a, h } = mk(['bard', ...T]); h.forEach((x) => (x.hp = x.maxHp * 0.5)); cast(s, a, 'support'); const hp0 = h.map((x) => x.hp);
+{ const { s, a, h } = mk(['warden', ...T]); h.forEach((x) => (x.hp = x.maxHp * 0.5)); cast(s, a, 'support'); const hp0 = h.map((x) => x.hp);
   run(s, 4200); const gain = h.map((x, i) => (x.hp - hp0[i]) / x.maxHp);
   ok('Ballad of Rest: the squad regenerates 5% of max health per second for 4s (about 20%)', gain.every((g) => Math.abs(g - 0.2) < 0.02), gain.map((g) => (g * 100).toFixed(1)).join()); }
 

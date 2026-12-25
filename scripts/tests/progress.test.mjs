@@ -89,8 +89,8 @@ ok('with only 2 unlocked, random gives 2 (no crash)', randomSquad(['a', 'b']).le
 { ok('every goal has a short text that fits the Heroes page tile', REQS.every(([, q]) => tileGoal(q).length <= 15 && !tileGoal(q).includes('{')));
   const fresh = emptyProgress(), first = nextUnlock(heroDefs, fresh, unlocks);
   ok('next unlock on a fresh save is a locked hero', first && !isUnlocked(first, fresh, unlocks));
-  const mid = emptyProgress(); fillGoal(mid, 'bard', unlocks.requirements.bard.value - 1); // bard nearly done
-  ok('next unlock = the one closest to its goal', nextUnlock(heroDefs, mid, unlocks) === 'bard');
+  const mid = emptyProgress(); fillGoal(mid, 'warden', unlocks.requirements.warden.value - 1); // warden nearly done
+  ok('next unlock = the one closest to its goal', nextUnlock(heroDefs, mid, unlocks) === 'warden');
   const all = emptyProgress(); all.unlockAll = true;
   ok('nothing locked: no next unlock', nextUnlock(heroDefs, all, unlocks) === null); }
 // Recent runs with their codes (newest first, capped).

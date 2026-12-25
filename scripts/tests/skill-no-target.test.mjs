@@ -7,7 +7,7 @@ const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, impor
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const heroes = r('heroes.json');
 const mk = (ids) => new BattleState({ heroDefs: ids.map((id) => heroes.find((h) => h.id === id)), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs: loadItems(r('items.json')), skillDefs: r('skills.json'), statusDefs: r('statuses.json'), rules: r('combat.json'), damageTypes: r('damageTypes.json'), leveling: r('leveling.json') });
-for (const id of ['knight', 'archer', 'mage', 'rogue', 'samurai', 'necromancer', 'cleric', 'bard', 'alchemist', 'berserker']) {
+for (const id of ['knight', 'archer', 'mage', 'rogue', 'samurai', 'necromancer', 'cleric', 'warden', 'alchemist', 'berserker']) {
   const s = mk([id]);
   s.spawnEnemies(['goblin'], 1); s.placeLines(); s.startFloor();
   const g = s.enemies[0];

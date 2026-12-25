@@ -191,7 +191,7 @@ def bard(c):
         x0 = 57 + math.cos(a) * 6; y0 = 36 + math.sin(a) * 6; x1 = 57 + math.cos(a) * 15; y1 = 36 + math.sin(a) * 15
         s.line(round(x0), round(y0), round(x1), round(y1), hx('d8b040')); s.rect(round(x1) - 1, round(y1) - 1, 3, 2, hx('d8b040'))
     s.torch(44, 22, hx('ffa030')); s.rect(0, 53, W, 6, hx('0e0d12'))
-    s.save('bard')
+    s.save('warden')
 
 # ALCHEMIST: the lab shelf, bubbling bottles, one going off.
 def alchemist(c):

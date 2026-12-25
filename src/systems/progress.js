@@ -1,6 +1,8 @@
 // Saved progress and hero unlocks (no Phaser here). Stored in the browser's localStorage, which also
 // works inside Capacitor. Every storage call is wrapped, so a blocked/full storage never breaks the game.
 
+import { heroId } from './oldIds.js';
+
 export const SAVE_KEY = 'dungeon-of-soldia-save-v1';
 
 export function emptyProgress() {
@@ -50,6 +52,7 @@ const MAX_COUNT = 1e12; // no saved counter goes above this
 const count = (v) => (Number.isFinite(v) && v > 0 ? Math.min(Math.floor(v), MAX_COUNT) : 0);
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const strings = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === 'string'))] : []);
+const heroIds = (v) => [...new Set(strings(v).map(heroId))]; // hero ids from an old save, renamed ones included (oldIds.js)
 const counts = (v) => Object.fromEntries(Object.entries(isObj(v) ? v : {}).map(([k, n]) => [k, count(n)]));
 
 // A run's long share code (runShare.js), or null (runs from before it existed, or a damaged one).
@@ -61,9 +64,9 @@ function cleanRun(r) {
   return {
     code: typeof r.code === 'string' && r.code.length <= 40 ? r.code : null, share: cleanShare(r.share),
     floor: count(r.floor), kills: count(r.kills), ms: count(r.ms), items: count(r.items),
-    bosses: strings(r.bosses), heroes: strings(r.heroes).slice(0, 3),
+    bosses: strings(r.bosses), heroes: heroIds(r.heroes).slice(0, 3),
     heroStats: (Array.isArray(r.heroStats) ? r.heroStats : []).filter((h) => isObj(h) && typeof h.id === 'string').slice(0, 3)
-      .map((h) => ({ id: h.id, fellFloor: count(h.fellFloor), kills: count(h.kills), damage: count(h.damage), healing: count(h.healing) })),
+      .map((h) => ({ id: heroId(h.id), fellFloor: count(h.fellFloor), kills: count(h.kills), damage: count(h.damage), healing: count(h.healing) })),
   };
 }
 
@@ -74,19 +77,20 @@ export function cleanProgress(data) {
   const stats = { ...fresh.stats };
   for (const k of Object.keys(fresh.stats)) if (typeof fresh.stats[k] === 'number') stats[k] = count(st[k]);
   stats.bossIds = strings(st.bossIds);
-  stats.heroRuns = counts(st.heroRuns);
+  stats.heroRuns = {};
+  for (const [id, n] of Object.entries(counts(st.heroRuns))) stats.heroRuns[heroId(id)] = (stats.heroRuns[heroId(id)] || 0) + n;
   stats.heroRecords = {};
-  for (const [id, r] of Object.entries(isObj(st.heroRecords) ? st.heroRecords : {})) if (isObj(r)) stats.heroRecords[id] = counts(r);
+  for (const [id, r] of Object.entries(isObj(st.heroRecords) ? st.heroRecords : {})) if (isObj(r) && (id === heroId(id) || !isObj(st.heroRecords[heroId(id)]))) stats.heroRecords[heroId(id)] = counts(r);
   // Recent runs (recordRun): only well-formed entries, max RECENT_RUNS.
   stats.recentRuns = (Array.isArray(st.recentRuns) ? st.recentRuns : []).filter((r) => isObj(r) && typeof r.code === 'string' && r.code.length <= 40)
-    .slice(0, RECENT_RUNS).map((r) => ({ code: r.code, share: cleanShare(r.share), floor: count(r.floor), kills: count(r.kills), ms: count(r.ms), heroes: strings(r.heroes).slice(0, 3), at: Number.isFinite(r.at) && r.at > 0 ? Math.floor(r.at) : 0 })); // at = a date in ms (past the 1e12 counter cap)
+    .slice(0, RECENT_RUNS).map((r) => ({ code: r.code, share: cleanShare(r.share), floor: count(r.floor), kills: count(r.kills), ms: count(r.ms), heroes: heroIds(r.heroes).slice(0, 3), at: Number.isFinite(r.at) && r.at > 0 ? Math.floor(r.at) : 0 })); // at = a date in ms (past the 1e12 counter cap)
   const seen = isObj(data.seen) ? data.seen : {};
   const profile = {};
-  for (const [k, v] of Object.entries(isObj(data.profile) ? data.profile : {})) if (typeof v === 'string') profile[k] = v.slice(0, 40);
+  for (const [k, v] of Object.entries(isObj(data.profile) ? data.profile : {})) if (typeof v === 'string') profile[k] = k === 'hero' ? heroId(v.slice(0, 40)) : v.slice(0, 40);
   const settings = { ...fresh.settings };
   for (const [k, v] of Object.entries(isObj(data.settings) ? data.settings : {})) if (['number', 'boolean', 'string'].includes(typeof v)) settings[k] = v;
   if (typeof settings.muted !== 'boolean') settings.muted = false;
-  const squad = strings(data.lastSquad);
+  const squad = heroIds(data.lastSquad);
   // The tutorial: a save from before it existed (no `tutorial`) that has played a run counts as done (not a new player).
   const tut = isObj(data.tutorial) ? data.tutorial : null;
   const tutorial = tut ? { done: tut.done === true, seen: strings(tut.seen) } : { done: stats.runs > 0, seen: [] };
@@ -99,12 +103,12 @@ export function cleanProgress(data) {
     achievements: strings(data.achievements),
     seen: { met: strings(seen.met), beaten: counts(seen.beaten), statuses: strings(seen.statuses), items: strings(seen.items) },
     deeds: Object.fromEntries(Object.keys(fresh.deeds).map((k) => [k, deeds[k] || 0])),
-    kept: Array.isArray(data.kept) ? strings(data.kept) : keptHeroes(stats, pendingRun),
+    kept: Array.isArray(data.kept) ? heroIds(data.kept) : keptHeroes(stats, pendingRun),
     gems: count(data.gems),
     looks: strings(data.looks),
-    wearing: Object.fromEntries(Object.entries(isObj(data.wearing) ? data.wearing : {}).filter(([, v]) => typeof v === 'string')),
-    seenUnlocked: strings(data.seenUnlocked),
-    revealed: strings(data.revealed),
+    wearing: Object.fromEntries(Object.entries(isObj(data.wearing) ? data.wearing : {}).filter(([, v]) => typeof v === 'string').map(([id, v]) => [heroId(id), v])),
+    seenUnlocked: heroIds(data.seenUnlocked),
+    revealed: heroIds(data.revealed),
     unlockAll: data.unlockAll === true,
     lastSquad: squad.length ? squad.slice(0, 3) : null,
     pendingRun,
@@ -217,7 +221,7 @@ export function requirementProgress(req, progress) {
 
 // The goals before session 79 (frozen, only for old saves). A save from then has no `kept` list: the heroes it had
 // opened, its unfinished run included, are kept for good, so new goals never lock a hero again.
-const OLD_GOALS = { berserker: ['bestFloor', 5], mage: ['totalKills', 100], cleric: ['bestFloor', 15], samurai: ['totalFloors', 60], bard: ['runs', 10], alchemist: ['bestFloor', 30], necromancer: ['totalKills', 1000] };
+const OLD_GOALS = { berserker: ['bestFloor', 5], mage: ['totalKills', 100], cleric: ['bestFloor', 15], samurai: ['totalFloors', 60], warden: ['runs', 10], alchemist: ['bestFloor', 30], necromancer: ['totalKills', 1000] };
 function keptHeroes(stats, run) {
   const s = !run ? stats : { bestFloor: Math.max(stats.bestFloor, run.floor), totalKills: stats.totalKills + run.kills, totalFloors: stats.totalFloors + run.floor - 1, runs: stats.runs + 1 };
   return Object.keys(OLD_GOALS).filter((id) => s[OLD_GOALS[id][0]] >= OLD_GOALS[id][1]);

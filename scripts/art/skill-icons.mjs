@@ -90,7 +90,7 @@ const ICONS = {
   // ---- Bard
   discord(p) { note(p, 7, 12, 'm'); p.line(1, 4, 3, 2, 'P'); p.line(3, 2, 4, 5, 'P'); p.line(4, 5, 6, 3, 'P'); p.line(11, 9, 13, 7, 'P'); p.line(13, 7, 14, 10, 'P'); p.line(14, 10, 15, 8, 'P'); p.px(10, 14, 'r'); p.px(12, 13, 'r'); },
   change_song(p) { p.disc(6, 10, 4.4, 'b'); p.disc(6, 10, 1.6, 'B'); p.line(8, 8, 14, 2, 'B', 2); p.rect(13, 0, 15, 2, 'b'); p.line(4, 12, 13, 3, 'n'); p.px(3, 13, 'y'); p.px(9, 13, 'Y'); },
-  passive_bard(p) { p.disc(4, 12, 2, 'y'); p.disc(11, 10, 2, 'y'); p.line(5, 12, 5, 3, 'y'); p.line(12, 10, 12, 1, 'y'); p.line(5, 3, 12, 1, 'y'); p.line(5, 4, 12, 2, 'y'); p.px(3, 11, 'Y'); p.px(10, 9, 'Y'); },
+  passive_warden(p) { p.disc(4, 12, 2, 'y'); p.disc(11, 10, 2, 'y'); p.line(5, 12, 5, 3, 'y'); p.line(12, 10, 12, 1, 'y'); p.line(5, 3, 12, 1, 'y'); p.line(5, 4, 12, 2, 'y'); p.px(3, 11, 'Y'); p.px(10, 9, 'Y'); },
   // ---- Alchemist
   alch_barrage(p) { flask(p, 3, 11, 'G'); flask(p, 8, 7, 'G'); flask(p, 13, 10, 'G'); p.px(1, 2, 'G'); p.px(5, 1, 'd'); p.px(13, 3, 'G'); },
   alch_brew(p) { p.rect(6, 1, 9, 4, 'S'); p.rect(6, 0, 9, 0, 'b'); p.disc(8, 10, 5, 'S'); p.disc(8, 10, 4, 'G'); p.recolor('G', 'C', (x) => x < 7); p.recolor('G', 'r', (x) => x > 9); p.px(6, 8, 'w'); p.px(5, 9, 'w'); p.px(13, 3, 'G'); p.px(2, 4, 'C'); p.px(14, 6, 'r'); },

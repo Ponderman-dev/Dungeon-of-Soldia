@@ -45,7 +45,7 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
       HERO CHECK (session 75, user: 'some heroes hit too low'; he was the weakest attacker, 163 damage / floor on floors 1-10 vs 200-420):
       attack 15 -> 22 (slow kept, hits hurt more), `lobbed.splashOnHit` = on-hit items roll on every splashed enemy (like Volley arrows),
       `lobbed.poisonPerLevelPercent` 4 = ALL his poison +4% per level (statuses.js). 120 smart runs: per floor 163 / 401 / 625 / 987 -> 215 / 632 / 1169 / 1351 (floors 1-10 / 11-25 / 26-45 / 46+).
-    - **WARDEN (replaces the Bard, user's pick "Jailer"; hero id stays `bard` so saves/unlocks/art keep working):** melee
+    - **WARDEN (replaces the Bard, user's pick "Jailer"; hero id `warden`; it was `bard` until 2026-12-25, `systems/oldIds.js` turns the old id into the new one in saves, run codes and Studio designs):** melee
       tank who protects by locking enemies down (NO taunt, NO reflect: that is the Knight). SHACKLES = a `counter`
       (`passive.counter`, every 4th landed basic hit, `effect: empower` with no strike): ROOTED 1.5s + Weaken -35% 4s.
       ROOTED (new status, control + debuff, icon in statusIcons.json): can't walk (`move()` skips it), still attacks what

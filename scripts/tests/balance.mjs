@@ -54,7 +54,7 @@ export function playRun(ids) {
 }
 if (process.argv[1].endsWith('balance.mjs')) {
   const arg = process.argv[3] || 'knight,rogue,archer';
-  const squads = arg === 'all' ? [['knight', 'rogue', 'archer'], ['berserker', 'samurai', 'mage'], ['cleric', 'necromancer', 'bard'], ['alchemist', 'knight', 'mage'], ['knight', 'cleric', 'archer'], ['samurai', 'bard', 'necromancer']] : [arg.split(',')];
+  const squads = arg === 'all' ? [['knight', 'rogue', 'archer'], ['berserker', 'samurai', 'mage'], ['cleric', 'necromancer', 'warden'], ['alchemist', 'knight', 'mage'], ['knight', 'cleric', 'archer'], ['samurai', 'warden', 'necromancer']] : [arg.split(',')];
   for (const ids of squads) {
     const f = []; const t0 = Date.now();
     for (let i = 0; i < N; i++) f.push(playRun(ids).floor);

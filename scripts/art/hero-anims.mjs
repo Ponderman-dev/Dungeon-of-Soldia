@@ -378,7 +378,7 @@ function necromancer() {
 }
 
 // ---- BARD (the warden with the hook and chain): solid and patient; the hook swings, catches and YANKS. ---------------
-function bard() {
+function warden() {
   const swung = { C: 1.4, h: [-3, 0, 0], w: [95, 1, -1] }; // the hook out at his side, away from his face
   return {
     ...common({ idleMs: 1700, walkMs: 440, sway: 5, armSwing: 9, cheer: -10 }),
@@ -453,7 +453,7 @@ function alchemist() {
   };
 }
 
-const HEROES = { knight, berserker, rogue, archer, samurai, mage, cleric, necromancer, bard, alchemist };
+const HEROES = { knight, berserker, rogue, archer, samurai, mage, cleric, necromancer, warden, alchemist };
 
 const list = JSON.parse(fs.readFileSync(FILE, 'utf8'));
 for (const def of list) {

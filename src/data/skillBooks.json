@@ -542,7 +542,7 @@
     "heavyChains": {
       "kind": "modifier",
       "tier": "hero",
-      "hero": "bard",
+      "hero": "warden",
       "skill": "chain_hook",
       "tag": "Control",
       "name": "Heavy Chains",
@@ -556,7 +556,7 @@
     "longReach": {
       "kind": "modifier",
       "tier": "hero",
-      "hero": "bard",
+      "hero": "warden",
       "skill": "chain_hook",
       "tag": "Control",
       "name": "Long Reach",
@@ -568,7 +568,7 @@
     "ironCircle": {
       "kind": "modifier",
       "tier": "hero",
-      "hero": "bard",
+      "hero": "warden",
       "skill": "lockdown",
       "tag": "Control",
       "name": "Iron Circle",
@@ -580,7 +580,7 @@
     "coldIron": {
       "kind": "modifier",
       "tier": "hero",
-      "hero": "bard",
+      "hero": "warden",
       "skill": "chain_hook",
       "tag": "Control",
       "name": "Cold Iron",

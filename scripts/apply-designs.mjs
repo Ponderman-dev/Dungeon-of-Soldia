@@ -4,6 +4,7 @@
 // <designs.json> is a list of saved designs: { kind: "hero"|"enemy"|"minion"|"item", id, height, hover?, parts }.
 // Only the look changes (parts, height, hover, anims); stats and everything else stay as they are.
 import fs from 'node:fs';
+import { heroId } from '../src/systems/oldIds.js';
 import { validDesign, validEffect } from '../src/studio/validDesign.js';
 
 const file = process.argv[2];
@@ -51,7 +52,7 @@ for (const d of designs) {
     console.log(`applied item icon ${d.id}`);
     continue;
   }
-  const def = d.kind === 'hero' ? heroes.find((h) => h.id === d.id) : d.kind === 'minion' ? minions[d.id] : enemies[d.id];
+  const def = d.kind === 'hero' ? heroes.find((h) => h.id === heroId(d.id)) : d.kind === 'minion' ? minions[d.id] : enemies[d.id];
   if (!def) {
     console.log(`skip ${d.kind} ${d.id}: not in the game data`);
     continue;

@@ -511,7 +511,7 @@ ok('all 3 G6 items exist', ['conductors_baton', 'echo_rune', 'metronome'].every(
   ok('...a second copy adds +15% (+25%, then +40%)', near(one, 1.25) && near(two, 1.4), `${one} ${two}`); }
 { const { s, a, h } = mk(['mage', 'knight', 'rogue']); give(s, a, 'conductors_baton'); cast(s, a, 'support');
   ok('...Arcane Ward: the shield is 25% bigger (and it lasts longer)', near(s.shieldAmount(a), a.stats.attack * 2.5 * 1.25, 0.03), `${s.shieldAmount(a)}`); }
-{ const { s, a, h } = mk(['bard', 'knight', 'rogue']); give(s, a, 'conductors_baton'); h.forEach((x) => (x.hp = x.maxHp / 2)); cast(s, a, 'support');
+{ const { s, a, h } = mk(['warden', 'knight', 'rogue']); give(s, a, 'conductors_baton'); h.forEach((x) => (x.hp = x.maxHp / 2)); cast(s, a, 'support');
   const st = h[1].statuses.find((x) => x.type === 'regenBoost'); ok('...Ballad of Rest: 25% stronger and longer', near(st.percentMaxHpPerSec, 6.25) && near(st.remaining, 5000)); }
 { const { s, a, es } = mk(['rogue', 'knight', 'archer']); give(s, a, 'conductors_baton'); cast(s, a, 'support');
   ok('...also what a support skill puts on ENEMIES (Smoke Bomb\'s blind lasts longer)', near(es[0].statuses.find((x) => x.type === 'blind').remaining, 5000)); }

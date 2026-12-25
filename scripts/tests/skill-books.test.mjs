@@ -301,7 +301,7 @@ const heroWith = (id) => withPage(id, 0, [books[id].hero]);
   ok('Radiance: Holy Nova heals the 2 most hurt allies (without it: only 1)', m.h[1].hp > b1 && m.h[2].hp > b2 && n.h[2].hp === b2, `${b1}->${m.h[1].hp} ${b2}->${m.h[2].hp}`); }
 { const { s, es, h } = heroWith('boneHarvest'); for (const e of es) e.hp = 1; s.castSkill(h[0].uid, 0);
   ok('Bone Harvest: a Death Coil kill raises its skeletons', s.minions.filter((x) => x.holderUid === h[0].uid).length >= books.boneHarvest.patch.raiseCount); }
-{ const a = mk(['bard'], 0), b = heroWith('heavyChains'); a.s.castSkill(a.h[0].uid, 0); b.s.castSkill(b.h[0].uid, 0); // the Warden's Chain Hook
+{ const a = mk(['warden'], 0), b = heroWith('heavyChains'); a.s.castSkill(a.h[0].uid, 0); b.s.castSkill(b.h[0].uid, 0); // the Warden's Chain Hook
   const ca = a.es.flatMap((e) => e.statuses).find((x) => x.type === 'stun'), cb = b.es.flatMap((e) => e.statuses).find((x) => x.type === 'stun');
   ok('Heavy Chains: Chain Hook stuns 1s longer', ca && cb && Math.abs(cb.total - ca.total - books.heavyChains.patch.applyDurationAdd.stun) < 1, `${ca && ca.total} -> ${cb && cb.total}`); }
 { const { s, h } = heroWith('bigBatch'); let n = 0; n += s.castSkill(h[0].uid, 0).filter((e) => e.type === 'flask').length;
@@ -334,16 +334,16 @@ const FREEZE_AT = JSON.parse(fs.readFileSync(new URL('../../src/data/statuses.js
   ok('...later bosses keep the last entry', Math.abs(rates[4].H - table[table.length - 1].hero) < 0.02 && rates[4].L === 1);
   ok('a golden book without bossNo still uses specials.golden', Math.abs(rate(undefined).L - real.specials.golden.legendary) < 0.02); }
 // Warden hero pages: Long Reach (Chain Hook drags 2), Iron Circle (Lockdown reaches further), Cold Iron (Chain Hook chills).
-{ const { s, es, h } = withPage('longReach', 0, ['bard']); s.placeLines(); es.forEach((e, i) => { e.x = h[0].x; e.y = h[0].y - 120 - i * 90; });
+{ const { s, es, h } = withPage('longReach', 0, ['warden']); s.placeLines(); es.forEach((e, i) => { e.x = h[0].x; e.y = h[0].y - 120 - i * 90; });
   const ev = s.castSkill(h[0].uid, 0); const pulled = ev.filter((e) => e.type === 'pull').map((e) => e.target);
   ok(`Long Reach: Chain Hook drags ${books.longReach.patch.pullCount} enemies (the farthest ones)`, pulled.length === books.longReach.patch.pullCount && pulled.includes(es[2]) && pulled.includes(es[1]));
   ok('...and stuns both', [es[1], es[2]].every((e) => s.has(e, 'stun'))); }
 // Iron Circle: enemies 190px to the side (a Lockdown also always gets its current target)
 { const R = (m) => { m.s.placeLines(); const w = m.h[0]; m.es.forEach((e, i) => { e.x = w.x + (i % 2 ? -1 : 1) * 190; e.y = w.y; }); m.s.castSkill(w.uid, 1); return m.es.filter((e) => s2has(m.s, e)).length; };
   const s2has = (st, e) => st.has(e, 'weaken');
-  const plain = R(mk(['bard'], 0)), paged = R(withPage('ironCircle', 1, ['bard']));
+  const plain = R(mk(['warden'], 0)), paged = R(withPage('ironCircle', 1, ['warden']));
   ok(`Iron Circle: Lockdown reaches ${books.ironCircle.patch.areaRadiusPercent}% further (enemies 190px to the side: more of them hit)`, paged > plain, `${plain} -> ${paged}`); }
-{ const { s, es, h } = withPage('coldIron', 0, ['bard']); s.placeLines(); s.castSkill(h[0].uid, 0);
+{ const { s, es, h } = withPage('coldIron', 0, ['warden']); s.placeLines(); s.castSkill(h[0].uid, 0);
   const n = Math.max(...es.map((e) => e.statuses.filter((x) => x.type === 'chill').length)), want = books.coldIron.patch.addApply[0].stacks;
   ok(`Cold Iron: the hooked enemy gets ${want} Chill (enough Chill freezes it at once)`, want >= FREEZE_AT ? es.some((e) => e.statuses.some((x) => x.type === 'freeze')) : n === want, n); }
 // SESSION 56: one Ink / one element per skill (`group`), attack-only element runes, support-only Mend pages.

@@ -6,7 +6,7 @@
     "mage": { "type": "beaten", "ids": ["fireImp", "frostWisp", "stormSprite"], "value": 15, "label": "Defeat {value} Fire Imps, Frost Wisps or Storm Sprites", "tile": "{value} elementals", "stat": "elementals" },
     "cleric": { "type": "deed", "deed": "fountains", "value": 3, "label": "Rest at {value} fountains", "tile": "{value} fountains", "stat": "fountains" },
     "samurai": { "type": "deed", "deed": "elites", "value": 10, "label": "Defeat {value} elite enemies", "tile": "{value} elites", "stat": "elites" },
-    "bard": { "type": "deed", "deed": "controls", "value": 100, "label": "Stun or freeze enemies {value} times", "tile": "{value} stuns", "stat": "stuns and freezes" },
+    "warden": { "type": "deed", "deed": "controls", "value": 100, "label": "Stun or freeze enemies {value} times", "tile": "{value} stuns", "stat": "stuns and freezes" },
     "alchemist": { "type": "beaten", "ids": ["puffshroom", "mushling"], "value": 40, "label": "Defeat {value} Puffshrooms or Mushlings", "tile": "{value} mushrooms", "stat": "mushrooms" },
     "necromancer": { "type": "beaten", "ids": ["skeletonArcher", "boneRat", "ghost", "risen_skeleton", "acolyte", "rimeArcher", "banshee", "frostRevenant", "morthul"], "value": 100, "label": "Defeat {value} undead (skeletons, ghosts, Bone Rats...)", "tile": "{value} undead", "stat": "undead" }
   }

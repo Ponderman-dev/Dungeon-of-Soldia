@@ -15,7 +15,7 @@ import { maybeAddBook, rollBookPages, pageFit, pageOf } from '../../src/systems/
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const all = r('heroes.json'), enemyDefs = r('enemies.json'), rules = r('combat.json'), damageTypes = r('damageTypes.json'), leveling = r('leveling.json'), dungeon = r('dungeons.json').A;
 const itemDefs = loadItems(r('items.json')), skillDefs = r('skills.json'), rw = r('rewards.json'), minionDefs = r('minions.json'), statusDefs = r('statuses.json'), bookData = r('skillBooks.json');
-const SQUADS = [['knight', 'rogue', 'archer'], ['knight', 'mage', 'cleric'], ['berserker', 'samurai', 'bard'], ['samurai', 'necromancer', 'alchemist'], ['berserker', 'archer', 'necromancer'], ['knight', 'alchemist', 'mage']];
+const SQUADS = [['knight', 'rogue', 'archer'], ['knight', 'mage', 'cleric'], ['berserker', 'samurai', 'warden'], ['samurai', 'necromancer', 'alchemist'], ['berserker', 'archer', 'necromancer'], ['knight', 'alchemist', 'mage']];
 const MAX = 170, STEP = 50, TIMEOUT = 300000;
 const seeded = (seed) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const pick = (a) => a[Math.floor(Math.random() * a.length)];

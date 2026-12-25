@@ -58,9 +58,9 @@ const hits = (ev, attacker) => ev.filter((e) => e.type === 'attack' && e.attacke
   ok(`...healing flasks heal ${sk.random.pool[0].heal.percentMaxHp}%`, heals.length === 3 && heals.every((x) => Math.abs(x - sk.random.pool[0].heal.percentMaxHp / 100) < 0.01), heals.map((x) => x.toFixed(2)).join()); }
 
 // ================= BARD: BATTLE HYMN
-const P = hero('bard').passive;
+const P = hero('warden').passive;
 const run = (s, ms) => { const ev = []; for (let t = 0; t < ms; t += 20) ev.push(...s.update(20)); return ev; };
-{ const { s, h } = mk(['bard', 'knight']); const [b, k] = h; const base = mk(['knight']).a.stats.attackEfficiency;
+{ const { s, h } = mk(['warden', 'knight']); const [b, k] = h; const base = mk(['knight']).a.stats.attackEfficiency;
   ok('Bard: no song plays at the start', !b.song && Math.round(k.stats.attackEfficiency) === Math.round(base));
   cast(s, b, 'support');
   ok(`Change Song: first plays MARCH, squad +${P.songs.march.attackSpeedPercent}% attack speed (plus its burst)`, b.song === 'march' && k.stats.attackEfficiency >= base * (1 + P.songs.march.attackSpeedPercent / 100) - 0.5, `${base} -> ${k.stats.attackEfficiency}`);
@@ -73,13 +73,13 @@ const run = (s, ms) => { const ev = []; for (let t = 0; t < ms; t += 20) ev.push
   ok(`...Ballad: item heals ${P.songs.ballad.healPercent}% stronger`, Math.abs(s.regenAura().factor - (1 + P.songs.ballad.healPercent / 100)) < 1e-9);
   const hp = k.hp; s.update(1000); ok('...and the squad regenerates', k.hp > hp);
   run(s, P.songs.durationMs); b.skills[1].cooldownLeft = 0; cast(s, b, 'support'); ok('...then MARCH again', b.song === 'march'); }
-{ const { s, h } = mk(['bard', 'knight']); const [b, k] = h; // March really makes item procs go off more often
+{ const { s, h } = mk(['warden', 'knight']); const [b, k] = h; // March really makes item procs go off more often
   const rate = () => { let n = 0; k.procs = [{ proc: 'onAttack', chance: 40, label: 'x', itemId: 'war_banner', targets: 'self', apply: [{ status: 'shield', amount: 1, durationMs: 1 }] }]; // (a buff would refresh the stats and drop this test proc)
     const ev = []; for (let i = 0; i < 3000; i++) { const before = ev.length; s.rollProcs(k, 'onAttack', ev, {}); if (ev.length > before) n++; } return n / 3000; };
   const off = rate(); cast(s, b, 'support'); const on = rate();
   ok('...(a 40% item proc goes off about 50% of the time in March)', Math.abs(off - 0.4) < 0.04 && Math.abs(on - 0.4 * (1 + P.songs.march.procChancePercent / 100)) < 0.04, `${off.toFixed(2)} -> ${on.toFixed(2)}`); }
 { const M = P.hymn.squadItemMultiplier;
-  const withBard = mk(['bard', 'knight']), alone = mk(['rogue', 'knight']);
+  const withBard = mk(['warden', 'knight']), alone = mk(['rogue', 'knight']);
   for (const x of [withBard, alone]) { x.base = x.h[1].stats.attackEfficiency; x.s.giveItem(x.h[1].uid, 'war_banner'); x.s.giveItem(x.h[1].uid, 'spotters_lens'); x.s.giveItem(x.h[1].uid, 'heart_charm'); }
   const wb = (x) => x.h[1].stats.attackEfficiency - x.base; // War Banner: the squad attack speed aura (session 32)
   ok(`Battle Hymn: squad items x${M} (War Banner attack speed)`, Math.abs(wb(withBard) / wb(alone) - M) < 1e-6, `${wb(alone)} -> ${wb(withBard)}`);
@@ -87,13 +87,13 @@ const run = (s, ms) => { const ev = []; for (let t = 0; t < ms; t += 20) ev.push
   ok('...but NOT other items (Heart Charm)', withBard.h[1].stats.health === alone.h[1].stats.health || withBard.h[1].maxHp - alone.h[1].maxHp < 1, `${alone.h[1].stats.health} / ${withBard.h[1].stats.health}`);
   withBard.h[0].alive = false; withBard.s.refreshStats();
   ok('...only while the Bard lives', Math.abs(withBard.h[1].specials.spotter - alone.h[1].specials.spotter) < 1e-6); }
-{ const { s, h } = mk(['bard', 'knight', 'rogue']); const L = P.lute;
+{ const { s, h } = mk(['warden', 'knight', 'rogue']); const L = P.lute;
   const ev = run(s, L.everyMs + 100); const lute = ev.filter((e) => e.type === 'lute');
   ok(`Lute: every ${L.everyMs / 1000}s of a fight a random boost for the squad`, lute.length === 1 && h.every((x) => x.statuses.some((st) => st.key === 'buff:lute' || st.key === 'regenBoost:lute')), lute.map((e) => e.boost).join());
   const seen = new Set(); for (let i = 0; i < 40; i++) { h[0].floor.lute = L.everyMs; const e2 = []; s.tickLute(h[0], 0, e2); e2.filter((e) => e.type === 'lute').forEach((e) => seen.add(e.boost)); }
   ok(`...all ${L.boosts.length} boosts happen (attack / speed / defense / regen)`, seen.size === L.boosts.length, [...seen].join());
   s.spawnEnemies(['goblin'], 2); ok('...the clock starts over every floor', !h[0].floor.lute); }
-{ const { s, es, h } = mk(['bard']); const b = h[0]; es.forEach((e, n) => { e.x = 165 + n * 30; e.y = es[0].y; }); s.castSkill(b.uid, b.skills.findIndex((x) => x.kind === 'attack'));
+{ const { s, es, h } = mk(['warden']); const b = h[0]; es.forEach((e, n) => { e.x = 165 + n * 30; e.y = es[0].y; }); s.castSkill(b.uid, b.skills.findIndex((x) => x.kind === 'attack'));
   ok(`Discord: ${skills.discord.cooldownMs / 1000}s cooldown, enemies are Charmed`, skills.discord.cooldownMs === 8000 && es.every((e) => e.statuses.some((x) => x.type === 'charm')));
   ok('...a charmed enemy attacks another ENEMY', s.pickTarget(es[0]).side === 'enemy'); }
 

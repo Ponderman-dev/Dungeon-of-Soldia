@@ -7,8 +7,8 @@ ok('a chosen hero goes to the first empty slot', addToSlots(s, 'knight') === 0 &
 ok('the same hero cannot be added twice', addToSlots(s, 'knight') === -1);
 removeFromSlots(s, 'knight');
 ok('sending a hero back leaves its slot empty, the others stay', s[0] === null && s[1] === 'rogue');
-ok('the next hero fills the gap', addToSlots(s, 'mage') === 0 && addToSlots(s, 'bard') === 2);
+ok('the next hero fills the gap', addToSlots(s, 'mage') === 0 && addToSlots(s, 'warden') === 2);
 ok('full after 3', isFull(s) && addToSlots(s, 'cleric') === -1);
-ok('squad order = slot order (left, middle, right)', squadOrder(s).join() === 'mage,rogue,bard');
+ok('squad order = slot order (left, middle, right)', squadOrder(s).join() === 'mage,rogue,warden');
 const last = slotsFrom(['knight', 'cleric', 'archer'], ['knight', 'archer', 'rogue']);
 ok('the last squad comes back without locked heroes', last.join() === 'knight,archer,');

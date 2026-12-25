@@ -17,7 +17,7 @@ const N = Number(process.argv[2] || 6);
 const COPIES = (process.argv[3] || '1,3').split(',').map(Number);
 const [part, parts] = (process.argv[4] || '0/1').split('/').map(Number);
 const IDS = (process.argv[5] ? process.argv[5].split(',') : Object.keys(itemDefs).filter((id) => itemDefs[id].kind !== 'potion')).filter((_, i) => i % parts === part);
-export const SQUADS = [['knight', 'rogue', 'archer'], ['knight', 'mage', 'cleric'], ['berserker', 'samurai', 'bard'], ['samurai', 'necromancer', 'alchemist'], ['berserker', 'archer', 'necromancer'], ['knight', 'alchemist', 'mage']];
+export const SQUADS = [['knight', 'rogue', 'archer'], ['knight', 'mage', 'cleric'], ['berserker', 'samurai', 'warden'], ['samurai', 'necromancer', 'alchemist'], ['berserker', 'archer', 'necromancer'], ['knight', 'alchemist', 'mage']];
 const MAX = 170, STEP = 50, TIMEOUT = 300000;
 const seeded = (seed) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const pick = (a) => a[Math.floor(Math.random() * a.length)];

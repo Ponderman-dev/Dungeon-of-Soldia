@@ -21,7 +21,7 @@ const hitOn = (ev, h) => ev.filter((e) => e.type === 'attack' && e.attacker === 
 
 // which skills can be aimed: the one-enemy attack skills
 const aimIds = heroes.filter((d) => { const { s, h } = mk([d.id]); return s.aimable(h, atk(h)); }).map((d) => d.id).sort();
-ok('aimable = the one-enemy attack skills (Knight, Berserker, Rogue, Necromancer, Warden)', JSON.stringify(aimIds) === JSON.stringify(['bard', 'berserker', 'knight', 'necromancer', 'rogue']), aimIds.join());
+ok('aimable = the one-enemy attack skills (Knight, Berserker, Rogue, Necromancer, Warden)', JSON.stringify(aimIds) === JSON.stringify(['berserker', 'knight', 'necromancer', 'rogue', 'warden']), aimIds.join());
 { const { s, h } = mk(['knight']); ok('...support skills are never aimed', !s.aimable(h, h.skills.findIndex((x) => x.kind === 'support'))); }
 
 // Knight's Defense Bash hits the tapped enemy, not the tap-focused one
@@ -30,7 +30,7 @@ ok('aimable = the one-enemy attack skills (Knight, Berserker, Rogue, Necromancer
   ok('Defense Bash hits the TAPPED enemy (not the focused one)', hitOn(ev, h).includes(es[2]) && !hitOn(ev, h).includes(es[0]));
   ok('...and stuns it', es[2].statuses.some((x) => x.type === 'stun')); }
 // Warden's Chain Hook: the tapped one instead of the farthest
-{ const { s, es, h } = mk(['bard']); es.forEach((e, i) => { e.x = h.x; e.y = h.y - 120 - i * 100; });
+{ const { s, es, h } = mk(['warden']); es.forEach((e, i) => { e.x = h.x; e.y = h.y - 120 - i * 100; });
   const ev = s.castSkill(h.uid, atk(h), es[0].uid);
   ok('Chain Hook pulls the tapped enemy (not the farthest)', ev.some((e) => e.type === 'pull' && e.target === es[0])); }
 // with a wind-up the aim is kept until the skill goes off

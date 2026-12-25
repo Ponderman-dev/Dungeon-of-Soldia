@@ -14,7 +14,7 @@ const bad = /[$;@\\^_{|}~]/;
 const all = Object.values(data.heroes).flatMap((s) => Object.values(s).flat());
 ok('no line uses a character the font lacks', all.every((l) => !bad.test(l)), all.filter((l) => bad.test(l)).join(' / '));
 
-const squad = (alive) => ['knight', 'mage', 'bard'].map((id, i) => ({ uid: i + 1, def: { id }, alive: alive[i] }));
+const squad = (alive) => ['knight', 'mage', 'warden'].map((id, i) => ({ uid: i + 1, def: { id }, alive: alive[i] }));
 const rng = (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
 
 const mem = {};
@@ -39,7 +39,7 @@ ok('a missing kind uses the clear lines', pickSpeech(noBoss, [{ uid: 1, def: { i
 const never = { rules: { ...data.rules, chance: { clear: 0 } }, heroes: data.heroes };
 ok('chance 0: no bubble', pickSpeech(never, squad([true, true, true]), 'clear', rng, {}) === null);
 const R = data.rules;
-const hp = (pcts) => ['knight', 'mage', 'bard'].map((id, i) => ({ uid: i + 1, def: { id }, alive: pcts[i] > 0, hp: pcts[i], maxHp: 100 }));
+const hp = (pcts) => ['knight', 'mage', 'warden'].map((id, i) => ({ uid: i + 1, def: { id }, alive: pcts[i] > 0, hp: pcts[i], maxHp: 100 }));
 const cs = (pcts, o = {}) => clearSpeech(data, hp(pcts), o);
 ok('boss beats everything', cs([10, 100, 100], { bossFloor: true, someoneFell: true }).kind === 'boss');
 ok('a fallen friend beats a close call', cs([10, 0, 100], { someoneFell: true }).kind === 'fallen');
@@ -48,4 +48,4 @@ ok('close call: only the lowest hero speaks', close.kind === 'close' && close.he
 const hurt = cs([100, R.hurtPercent, R.closePercent + 1]);
 ok('hurt: the lowest hero speaks', hurt.kind === 'hurt' && hurt.heroes[0].uid === 3);
 ok('above hurtPercent: a normal clear line', cs([100, R.hurtPercent + 1, 90]).kind === 'clear');
-ok('the hurt hero says a hurt line', data.heroes.bard.hurt.includes(pickSpeech(data, hurt.heroes, hurt.kind, rng, { lastUid: 3 }).text));
+ok('the hurt hero says a hurt line', data.heroes.warden.hurt.includes(pickSpeech(data, hurt.heroes, hurt.kind, rng, { lastUid: 3 }).text));

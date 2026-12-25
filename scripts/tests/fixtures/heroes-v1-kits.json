@@ -217,7 +217,7 @@
       "support": "bone_ward"
     }
   },
-  "bard": {
+  "warden": {
     "passive": {
       "name": "Rhythm",
       "description": "Every 4th basic attack of ANY hero is empowered with a bonus hit (a shared beat for the whole squad).",

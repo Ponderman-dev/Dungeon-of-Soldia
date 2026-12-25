@@ -17,6 +17,7 @@ import minions from '../data/minions.json';
 import items from '../data/items.json';
 import itemIcons from '../data/itemIcons.json';
 import combat from '../data/combat.json';
+import { OLD_HERO_IDS, heroId } from '../systems/oldIds.js';
 
 const STAGE = 360; // preview canvas size in pixels
 const FEET_Y = 290; // where the character's feet are on the preview
@@ -1488,9 +1489,11 @@ function loadDraft() {
 }
 
 function useSaved(docs) {
-  for (const d of docs) {
+  // Designs saved under a hero's old id (oldIds.js) come first, so a newer save under today's id wins.
+  const renamed = (d) => !!d && d.kind === 'hero' && Object.hasOwn(OLD_HERO_IDS, d.id);
+  for (const d of [...docs.filter(renamed), ...docs.filter((x) => !renamed(x))]) {
     if (!validDesign(d)) continue;
-    const key = `${d.kind}-${d.id}`;
+    const key = `${d.kind}-${d.kind === 'hero' ? heroId(d.id) : d.id}`;
     if (!byKey[key]) continue;
     const l = { height: d.height, parts: d.parts };
     if (d.hover !== undefined) l.hover = d.hover;

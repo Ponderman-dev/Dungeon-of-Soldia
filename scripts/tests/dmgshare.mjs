@@ -4,7 +4,7 @@
 import BattleState from '../../src/systems/BattleState.js';
 import { playRun } from './smartbot.mjs';
 const N = Number(process.argv[2] || 2);
-const HEROES = ['knight', 'berserker', 'rogue', 'archer', 'samurai', 'mage', 'cleric', 'necromancer', 'bard', 'alchemist'];
+const HEROES = ['knight', 'berserker', 'rogue', 'archer', 'samurai', 'mage', 'cleric', 'necromancer', 'warden', 'alchemist'];
 const BRACKETS = [[1, 10], [11, 25], [26, 45], [46, 400]];
 const tally = {}; // hero -> bracket -> {basic, skill, other, minion}
 let floorNow = 1;

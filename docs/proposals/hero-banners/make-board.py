@@ -20,7 +20,7 @@ SCENE = {'knight': "Soldia's fallen gate: the stair down into the dark, two torc
          'mage': 'The academy library on fire, with an ice shard and a lightning bolt in the middle.',
          'cleric': 'The chapel of the dawn: a glowing window, light falling into the dark.',
          'necromancer': 'A crypt: a glowing skull on an open book, candles, bones on the floor.',
-         'bard': 'The deepest cells: one cell with a bent bar (escaped), the big key ring on a chain.',
+         'warden': 'The deepest cells: one cell with a bent bar (escaped), the big key ring on a chain.',
          'alchemist': 'The lab shelf full of bottles, one going BANG in the middle.'}
 cards = []
 for h in heroes:

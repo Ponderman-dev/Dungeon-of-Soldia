@@ -91,19 +91,22 @@ export function hero(colours, look = {}) {
   lay(look.collar || COLLAR); for (const p of look.behind || []) lay(p); if (look.plume) lay(look.plume); lay(look.head || HEAD);
   return finish(cv);
 }
+// F: PICKED (user note): 'E but D sword. And dont make beard. make it armor inside the hoode': the helmet (gold brim, four slits, chin) in the hood
+const HEAD_F = pad([20, 2, ['.........eee', '.......eerrre', '......errrrrRe', '.....erurrrrrRe', '....erurrrrrrrRe', '...erurrrrrrrrrRe', '..errurrrrrrrrrRRe', '..errueeeeeeeeerRRe', '.erueQQQQQQQQQQQerRRe', '.erueQQdbbbbbcdQerRRe', '.erueQdabbbbbcdQerRRe', 'errueggGbbbbbGggerRRe', 'erruekkggbbbggkkerRRe', 'erruekyykgggkyykerRRe', 'errueakykbbbkykcerRRe', 'errueakbkbbbkbkcerRRe', 'errueakbkbabkbkcerRRe', 'erRreQdbbbabbcdQerRRe', '.eRrreQdbbabcdQerrRe.', '..eRrreQdbbcdQerrRe..', '....eeeeQdddQeeee....']]);
+const F = { head: HEAD_F, over: [RAG], round: true, torn: true, sword: BLACK, collar: MANTLE };
+// 'gimme more variation of the hood and cape color': u light, r cloth, R fold, e edge, Q the shadow inside the hood
+const CLOTH = {
+  A: { u: 'b04a44', r: '8c3038', R: '732735', e: '5c2130', Q: '32202a' }, B: { u: 'f07850', r: 'c8403a', R: 'a02f36', e: '7a2430', Q: '3a1c26' }, C: { u: 'a884e0', r: '6c46b0', R: '583899', e: '452b7c', Q: '271c40' },
+  D: { u: '6f9bea', r: '3b5fc4', R: '3150a8', e: '273f88', Q: '1c2444' }, E: { u: '8cb06a', r: '4c7a48', R: '3e663f', e: '305235', Q: '1c2c24' }, F: { u: 'f4f2ea', r: 'cfcad0', R: 'b0aab6', e: '8c8698', Q: '3a3644' } };
 // PICKED COLOURS (user): 'black armor, red scarf with some golden highlights', outline 'just a bit darker'
 const FADED = { u: 'b04a44', r: '8c3038', R: '732735', e: '5c2130', h: 'a3a5b4', H: '797b90', q: 'b08a74', P: '80604f', Q: '32202a', w: 'b8a27a', g: '94805a', G: '6f5e44' }; // E: old cloth, dull metal
 export const COLOURS = { a: '8088a0', b: '4a4f62', c: '3b3f50', d: '2b2e3c', n: '33364a', N: '2b2e3c', k: '14151d', y: 'f07850', h: 'e6e4ea', H: 'a9afc0', p: 'd9a886', P: 'a87a60', w: 'ffe880', g: 'f2b63c', G: 'b87424', u: 'f07850', r: 'c8403a', R: 'a02f36', e: '7a2430', x: 'f4f2ea', s: 'c4cad8', S: '7f88a2' };
-export const options = [
-  ['A', 'Now: the look you already have.', COLOURS],
-  ['B', 'Winged: gold wings on the helmet instead of the tall crest, and an ember glow behind the slits.', COLOURS],
-  ['C', 'Royal guard: a long red plume, two round shoulders and a long red cloth with a gold hem.', COLOURS],
-  ['D', 'Broken: one side of the helmet is broken open and a burning eye looks out. Snapped crest, two spiked shoulders, a ripped cape and a black sword with an ember line.', COLOURS],
-  ['E', 'The Old Wanderer (your Gael idea): a ragged red hood, his face in shadow, burning eyes, a stringy grey beard and a heavy chipped sword.', { ...COLOURS, ...FADED }],
-].map(([label, idea, colours]) => ({ label, idea, parts: { body: hero(colours, LOOK[label]) } }));
+export const VARIATIONS = LOOK; // the round before (A-E): hero(COLOURS, LOOK.B) ...
+export const options = [['A', 'Blood red: the faded red from E.'], ['B', 'Bright red: the red from your first colours.'], ['C', 'Violet.'], ['D', 'Royal blue.'], ['E', 'Forest green.'], ['F', 'Ash white.']]
+  .map(([label, idea]) => ({ label, idea, parts: { body: hero({ ...COLOURS, ...CLOTH[label] }, F) } }));
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
-  for (const [n, p] of Object.entries({ HEAD, HEAD_B, HEAD_C, HEAD_D, HEAD_E, RAG, TABARD, TORSO, LEGS, ARM_L, GUARD, ARM_R, COLLAR })) p[2].forEach((r, i) => { if (r.length !== p[2][0].length) throw new Error(`${n} row ${i}: ${r.length} letters`); });
+  for (const [n, p] of Object.entries({ HEAD, HEAD_B, HEAD_C, HEAD_D, HEAD_E, HEAD_F, RAG, TABARD, TORSO, LEGS, ARM_L, GUARD, ARM_R, COLLAR })) p[2].forEach((r, i) => { if (r.length !== p[2][0].length) throw new Error(`${n} row ${i}: ${r.length} letters`); });
   console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h} ${o.parts.body.art.palette.length} colours`).join(' | '));
   const dir = new URL('../../../docs/proposals/art-redraw/first-hero/', import.meta.url); fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(new URL('looks.json', dir), JSON.stringify({ id: 'first_hero', note: 'first_hero5', name: 'Final boss, the First Hero: variations', zoom: 3, options }, null, 1));
+  fs.writeFileSync(new URL('looks.json', dir), JSON.stringify({ id: 'first_hero', note: 'first_hero6', name: 'Final boss, the First Hero: hood and cape colours', zoom: 3, options }, null, 1));
 }

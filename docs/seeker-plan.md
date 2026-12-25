@@ -37,7 +37,7 @@ packages on 2026-12-24. The rest is our design or still to test.
     matching armour set, bold colour + a little gold, helmet / mask with a clear shape, bigger weapon; never a townsman with a job. KEPT: Bone Lord
     (Necromage); Iron Boar (Berserker) 'good', only the shoulders and side tusks were unclear (redrawn: steel plates, a snout with the tusks at the front). Archer: goggles mask refused + new name = Skytalon (the hood is
     the hawk). New, waiting for a yes: Skytalon, Thornrose (Cleric), Dreadgate (Warden), Viper (Alchemist; user: black face, shiny yellow eyes). Dreadgate KEPT. Notes of
-    2026-12-25 done and KEPT (user: 'Good.'), so all 13 of FREE SET 1 are kept, none in the game yet: Iron Boar (one right hand), Skytalon ('Maybe a face guard?'), Thornrose (white hair to pink, then 'smaller hair'), Viper. The 13 plain
+    2026-12-25 done and KEPT (user: 'Good.'), so all 13 of FREE SET 1 are kept, none in the game yet: Iron Boar (one right hand), Skytalon ('Maybe a face guard?'), Thornrose (white hair to pink), Viper. The 13 plain
     designs are deleted (git has them). Every skin: ONE right hand, on the weapon (`skins.test.mjs`). How to unlock them: OPEN. TYPE 2: OPEN.
   Suggested, not agreed yet: launch with a smaller first batch and add the rest in updates.
 - The shop still sells LOOKS only, never power.

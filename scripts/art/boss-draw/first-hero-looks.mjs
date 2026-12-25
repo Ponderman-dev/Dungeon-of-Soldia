@@ -36,38 +36,74 @@ const blade = () => { const m = []; for (let y = 46; y <= 64; y++) m.push([Math.
 const at = (pts, x) => { let i = 0; while (i < pts.length - 2 && x > pts[i + 1][0]) i++; const [a, b] = [pts[i], pts[i + 1]], t = (x - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * t; };
 const TOP = [[34, 17], [38, 16], [42, 14.6], [47, 14], [50, 15], [53, 17], [56, 18.6], [60, 18.6], [65, 17], [69, 16.8], [72, 18], [74, 20], [76, 23], [78, 26]];
 const LOW = [[34, 28], [42, 27], [46, 28.4], [50, 28], [54, 27], [58, 27.6], [62, 28], [64, 26.6], [66, 24.4], [68, 24.6], [70, 27], [71, 27.6], [72, 24.6], [74, 24.4], [76, 25.6], [78, 26.4]];
-export function cape(cv, K) {
+const RAGS = [[34, 28], [42, 27], [46, 29], [48, 24.6], [52, 28.6], [55, 23], [59, 27.6], [62, 22], [66, 26], [69, 21], [73, 25], [75, 22.6], [78, 25]]; // deep tears
+export function cape(cv, K, torn) {
   const m = new Map();
   for (let x = 34; x <= 78; x++) {
-    const a = Math.round(at(TOP, x)), b = Math.round(at(LOW, x));
+    const a = Math.round(at(TOP, x)), b = Math.round(at(torn ? RAGS : LOW, x));
     for (let y = a; y <= b; y++) {
       let col = b - y < Math.min(4, (66 - x) / 3) ? 'R' : 'r';                                                    // the shaded underside
       if (x > 47 && x < 62 && y === Math.round(20.5 + (x - 47) * 0.2)) col = 'R';                  // one fold
       if ((x > 42 && x < 49 || x > 64 && x < 71) && y === a + 2) col = 'u';                         // light on the two crests
-      if (y === a || y === b) col = 'e';
+      if (y === a || y === b || torn && (y > at(RAGS, x - 1) || y > at(RAGS, x + 1))) col = 'e';
       m.set(`${x},${y}`, K[col]);
     }
   }
   cv.lay(m, null);
 }
-const EDGE = { a: 'd', b: 'd', c: 'd', n: 'N', w: 'G', g: 'G', u: 'e', r: 'e', R: 'e', x: 'S', s: 'S' };
+const EDGE = { a: 'd', b: 'd', c: 'd', n: 'N', w: 'G', g: 'G', u: 'e', r: 'e', R: 'e', x: 'S', s: 'S', h: 'H', p: 'P' };
 const outlined = (rows) => rows.map((row, y) => [...row].map((c, x) => ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => { const q = (rows[y + j] || '')[x + i]; return !q || q === '.'; }) ? EDGE[c] || c : c)).join(''));
-export function hero(colours) {
-  const cv = canvas(12), K = C(colours), lay = ([x, y, rows]) => cv.lay(typed(rows.length > 1 ? outlined(rows) : rows, K, x + 8, y), null);
+// ---- VARIATIONS (user: 'lets make variations of his design'): same knight, other SHAPES ----
+const swap = ([x, y, rows], changes) => [x, y, rows.map((r, i) => changes[i] ?? r)];
+const mirror = ([x, y, rows], from = 0, to = 99, axis = 61) => { const w = rows[0].length; return [axis - x - w + 1, y + from, rows.slice(from, to).map((r) => [...r].reverse().join('')), 'whole']; };
+const pad = ([x, y, rows]) => { const w = Math.max(...rows.map((r) => r.length)); return [x, y, rows.map((r) => r.padEnd(w, '.'))]; };
+const cutTop = ([x, y, rows], n) => [x, y + n, rows.slice(n)];
+const noTop = Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [i, '...................']));
+const EMBER = { 19: '..babybybbbybybcc..', 20: '..babybybbbybybcc..' }; // a glow behind the slits
+// B: gold wings on the helmet instead of the tall crest
+const WING = pad([12, 1, ['ggg', 'gwwgg', '.gwwwgg', '.GgwwwwgG', '..GGgwwwgG', '.gwwGGgwwgG', '..gwwwgGgwg', '..GgwwwwgGg', '...GGgwwwgG', '....gwGggwg', '....GgwwgGg', '.....GGgwwg', '.......GGgG']]);
+const HEAD_B = swap(HEAD, { ...noTop, ...EMBER });
+// C: a long red plume, two round shoulders, a long red tabard with a gold hem
+const HEAD_C = [HEAD[0], HEAD[1], HEAD[2].map((r, i) => (i < 6 ? noTop[0] : i < 16 ? r.replace('GwG', 'bbb') : r))];
+const PLUME = pad([29, 1, ['..eeeeeee', 'eerrrrrrree', 'errruuuurrrree', 'erRrrrruuurrrre', '.eeRRrrrruuurrre', '...eeRRrrrruurrre', '.....eeRRrrrruurre', '.......eeRRrrrurrre', '.........eRRrrrurre', '..........eRrrrurrre', '...........eRrrrrrre',
+  '............eRrrrrre', '............eRrrrrre', '............eRRrrre', '.............eRrrre', '.............eRrre', '..............eRre', '..............eRe', '...............e']]);
+const TABARD = [26, 39, ['.errrrrRe.', '.erurrrRe.', '.erurrrRe.', 'errurrrrRe', 'errurrrrRe', 'errurrrrRe', 'errrrrrrRe', 'GgrrrrrRgG', '.GggrrggG.', '...GggG...']];
+// D: the helmet is broken open on one side and an ember eye looks out; snapped crest, two spiked shoulders, a black sword
+const HEAD_D = swap(HEAD, { ...noTop, 3: '..........G........', 4: '.........wG........', 5: '........GwG........',
+  12: '.dbabbbbGwGbbbakkd.', 13: 'dbbbbbbbGwGbbakkkkd', 14: 'dccbbbbbGwGbakkkkkd', 15: '.GgggbbbGwGakkkkkd.', 16: '..bkgggbbbbakkkkd..', 17: '..bkkkgggbgakyykd..', 18: '..bakkkkgggakyyyd..',
+  19: '..babkbkbbbbakykd..', 20: '..babkbkbbbakkkkd..', 21: '.dbabkbkbbbbakkkcd.', 22: '.dbabkbkbbbkbakccd.', 23: '.dbabkbkbbbkbbaccd.' });
+const BLACK = { y1: 46, row: 'dabybcd', tip: ['dabycd', 'dabcd', 'dbcd', 'dcd'] };
+// E: THE OLD WANDERER (user: 'a new design that looks like slave knight gael from ds3'): OUR OWN old knight with that mood: a ragged red
+// hood and mantle, face in shadow, stringy grey beard (a white beard on bright red = Santa, a pointed cap = a gnome), a tired face with ember eyes, black armour under it, a heavy chipped sword with a blunt end
+const HEAD_E = pad([20, 2, ['.........eee', '.......eerrre', '......errrrrRe', '.....erurrrrrRe', '....erurrrrrrrRe', '...erurrrrrrrrrRe', '..errurrrrrrrrrRRe', '..erurrreeeeerrrRe', '.errurreQQQQQerrrRe', '.erurreQQQQQQQerrRRe', '.erurreQQqqqQQerrRRe', 'errurreQyyqyyQerrrRRe', 'errurreQQqPqQQerrrRRe', 'errrrreQPqPqPQerrrRRe', 'erRrrreHqPPPqHerrrRRe', 'erRrrrehHhhhHherrRRRe', 'eeRrrrehhQQQhheRrrRee', '.eeRrreHhHhHhHerrRee', '..eerreHhHhHhHerree', '....eeeHhHhHhHeee', '.......HhHhHhH', '.......HhHhH.H', '........HhHh', '........HhH.H', '.........Hh', '.........H']]);
+const MANTLE = pad([15, 21, ['......eeee............eeee', '....eerrrreeeeeeeeeeeerrrree', '...errurrrrrrrrrrrrrrrrrrrRe', '..errurrrrrrrrrrrrrrrrrrrrrRRe', '..erurrrrrrrrrrrrrrrrrrrrrrRRe', '.errrrrrrrrrrrrrrrrrrrrrrrrrRRe', '.errRrrrerrrrrrrrrrrrrerrrRrRRe', '..eRe.ere.errRrrrrrrre.eRre.eRe', '...e...e...eRerrrreRe...e....e', '............e.eRRe.e', '................e']]);
+const RAG = [24, 39, ['errrrrrrrrrrRe', 'errrrrrrrrrrRe', 'errrRrrrrRrrRe', 'errrRrrrrRrrRe', 'errrRrrrrRrrRe', 'errrRrrrrRrrRe', 'erreRrrrreRrRe', 'ere.eRrre.eRre', 'ere..erre..ere', '.e...ere....e.', '......e.......']];
+const DULL = [GUARD[0], GUARD[1], GUARD[2].map((q) => q.replace(/[wgG]/g, (l) => ({ w: 'a', g: 'c', G: 'd' })[l]))];
+const CLEAVER = { row: 'SxssssS', chips: { 50: 'SxsssS', 51: 'SxssS', 55: 'SxsssS', 60: 'SxssS', 61: 'SxsssS' }, tip: ['SxssssS', 'SxsssS', 'SxsS', 'SS'] };
+const LOOK = { E: { head: HEAD_E, over: [RAG], round: true, torn: true, sword: CLEAVER, guard: DULL, collar: MANTLE }, A: {}, B: { head: HEAD_B, behind: [WING, mirror(WING, 0, 99, 60)] }, C: { head: HEAD_C, plume: PLUME, over: [TABARD], round: true }, D: { head: HEAD_D, spikes: true, torn: true, sword: BLACK } };
+export function hero(colours, look = {}) {
+  const cv = canvas(12), K = C(colours), lay = ([x, y, rows, whole]) => cv.lay(typed(rows.length > 1 && !whole ? outlined(rows) : rows, K, x + 8, y), null);
   const shifted = { lay: (m) => cv.lay(new Map([...m].map(([k, v]) => { const [x, y] = k.split(','); return [`${+x + 8},${y}`, v]; })), null) };
-  cape(shifted, K); lay(LEGS); lay(TORSO); lay(ARM_R);
-  for (const [x, y, row] of blade()) lay([x, y, [row]]);
-  lay(GUARD); lay(ARM_L); lay(COLLAR); lay(HEAD);
+  cape(shifted, K, look.torn); lay(LEGS); lay(TORSO); for (const p of look.over || []) lay(p);
+  if (look.spikes) { lay(cutTop(ARM_R, 7)); lay(mirror(ARM_L, 0, 9)); } else lay(ARM_R);
+  if (look.sword) { const { row, tip } = look.sword; for (let y = 46; y <= 64; y++) lay([Math.round(15.6 - 0.5 * (y - 46)), y, [y < 61 ? (look.sword.chips || {})[y] || row : tip[y - 61]]]); } else for (const [x, y, row] of blade()) lay([x, y, [row]]);
+  lay(look.guard || GUARD); if (look.round) { lay(cutTop(ARM_L, 8)); lay(mirror(ARM_R, 0, 7)); } else lay(ARM_L);
+  lay(look.collar || COLLAR); for (const p of look.behind || []) lay(p); if (look.plume) lay(look.plume); lay(look.head || HEAD);
   return finish(cv);
 }
 // PICKED COLOURS (user): 'black armor, red scarf with some golden highlights', outline 'just a bit darker'
-export const COLOURS = { a: '8088a0', b: '4a4f62', c: '3b3f50', d: '2b2e3c', n: '33364a', N: '2b2e3c', k: '14151d', w: 'ffe880', g: 'f2b63c', G: 'b87424', u: 'f07850', r: 'c8403a', R: 'a02f36', e: '7a2430', x: 'f4f2ea', s: 'c4cad8', S: '7f88a2' };
+const FADED = { u: 'b04a44', r: '8c3038', R: '732735', e: '5c2130', h: 'a3a5b4', H: '797b90', q: 'b08a74', P: '80604f', Q: '32202a', w: 'b8a27a', g: '94805a', G: '6f5e44' }; // E: old cloth, dull metal
+export const COLOURS = { a: '8088a0', b: '4a4f62', c: '3b3f50', d: '2b2e3c', n: '33364a', N: '2b2e3c', k: '14151d', y: 'f07850', h: 'e6e4ea', H: 'a9afc0', p: 'd9a886', P: 'a87a60', w: 'ffe880', g: 'f2b63c', G: 'b87424', u: 'f07850', r: 'c8403a', R: 'a02f36', e: '7a2430', x: 'f4f2ea', s: 'c4cad8', S: '7f88a2' };
 export const options = [
-  ['A', 'Black armour, a red scarf, golden highlights, and a slightly darker outline. Cleaner, with longer arms.', COLOURS],
-].map(([label, idea, colours]) => ({ label, idea, parts: { body: hero(colours) } }));
+  ['A', 'Now: the look you already have.', COLOURS],
+  ['B', 'Winged: gold wings on the helmet instead of the tall crest, and an ember glow behind the slits.', COLOURS],
+  ['C', 'Royal guard: a long red plume, two round shoulders and a long red cloth with a gold hem.', COLOURS],
+  ['D', 'Broken: one side of the helmet is broken open and a burning eye looks out. Snapped crest, two spiked shoulders, a ripped cape and a black sword with an ember line.', COLOURS],
+  ['E', 'The Old Wanderer (your Gael idea): a ragged red hood, his face in shadow, burning eyes, a stringy grey beard and a heavy chipped sword.', { ...COLOURS, ...FADED }],
+].map(([label, idea, colours]) => ({ label, idea, parts: { body: hero(colours, LOOK[label]) } }));
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
-  for (const [n, p] of Object.entries({ HEAD, TORSO, LEGS, ARM_L, GUARD, ARM_R, COLLAR })) p[2].forEach((r, i) => { if (r.length !== p[2][0].length) throw new Error(`${n} row ${i}: ${r.length} letters`); });
+  for (const [n, p] of Object.entries({ HEAD, HEAD_B, HEAD_C, HEAD_D, HEAD_E, RAG, TABARD, TORSO, LEGS, ARM_L, GUARD, ARM_R, COLLAR })) p[2].forEach((r, i) => { if (r.length !== p[2][0].length) throw new Error(`${n} row ${i}: ${r.length} letters`); });
   console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h} ${o.parts.body.art.palette.length} colours`).join(' | '));
   const dir = new URL('../../../docs/proposals/art-redraw/first-hero/', import.meta.url); fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(new URL('looks.json', dir), JSON.stringify({ id: 'first_hero', note: 'first_hero4', name: 'Final boss, the First Hero: black, red and gold', zoom: 3, verdict: true, options }, null, 1));
+  fs.writeFileSync(new URL('looks.json', dir), JSON.stringify({ id: 'first_hero', note: 'first_hero5', name: 'Final boss, the First Hero: variations', zoom: 3, options }, null, 1));
 }

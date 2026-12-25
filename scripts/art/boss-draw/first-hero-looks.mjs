@@ -357,6 +357,8 @@ const SKETCH2 = (runes) => ({ back: () => [S_CAPE(runes)], look: { torso: BARE, 
 const STAR_CLOTH = { u: '666bb4', r: '4a4f94', R: '3d3c82', e: '46207c', Q: '231a44', t: 'a0a5ff', p: 'a44af0', q: '7a3cb8', v: '63309c', P: '46207c' };
 export const options = [['A', 'Your sketch with a line of small runes running along the cape.', 'small'], ['B', 'Your sketch with three big runes on the cape, in the places of your stars.', 'big']]
   .map(([label, idea, runes]) => ({ label, idea, parts: { body: finalBoss({ ...COLOURS, ...STAR_CLOTH }, SKETCH2(runes)) } })); // y: 'a9aeff' = the eyes and the sword line glow violet instead of orange
+// for first-hero-anims.mjs: the picked look (B: big runes) in layers
+export const LAYERS = { COLOURS, STAR_CLOTH, BIG_RUNES, S_CAPE, S_CHEST, S_HOOD, S_RIM, S_FACE, S_GOLD, PLEAT, BARE, LEGS, ARM_L, ARM_R, GUARD, BLACK, EDGE, form, outlined, mirror, cutTop, at, signAt, OWN_SWORD, DX, UP };
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   for (const [n, p] of Object.entries({ HEAD, HEAD_B, HEAD_C, HEAD_D, HEAD_E, HEAD_F, RAG, TABARD, TORSO, LEGS, ARM_L, GUARD, ARM_R, COLLAR })) p[2].forEach((r, i) => { if (r.length !== p[2][0].length) throw new Error(`${n} row ${i}: ${r.length} letters`); });
   console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h} ${o.parts.body.art.palette.length} colours`).join(' | '));

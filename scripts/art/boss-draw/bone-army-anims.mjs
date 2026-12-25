@@ -136,7 +136,7 @@ function abomination() {
 
 const url = new URL('../../../src/data/enemies.json', import.meta.url), E = JSON.parse(fs.readFileSync(url, 'utf8'));
 const LOOK = {
-  skeleton_dragon: { ...dragon(), set: { height: 46, hover: 18 }, note: 'Attack = bite, Attack 2 = tail whip (it takes turns). New detailed death.' },
+  skeleton_dragon: { ...dragon(), set: { height: 46, hover: 18, inFront: 60 }, note: 'Attack = bite, Attack 2 = tail whip (it takes turns). New detailed death.' },
   bone_abomination: { ...abomination(), set: { height: 30 }, note: 'Attack = arm smash, Attack 2 = the big skull bites (it takes turns).' },
 };
 for (const [id, { parts, anims, set, note }] of Object.entries(LOOK)) {

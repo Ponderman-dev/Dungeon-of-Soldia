@@ -30,7 +30,7 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 ## MECHANICS REWORK of Morthul, Ignatius, Sela, Vharox (started 2026-12-25)
 Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sela 39% (28 s), Vharox 15% (18 s).
 - MORTHUL (user: 'tankier and harder', 'just spam skeletons for the heroes to fight', 'the more skeletons he has, the more defenses'):
-  RULES BUILT, new art waiting for a pick.
+  RULES AND ART BUILT, IN THE GAME (2026-12-25).
   ARMY (`army` on Raise Dead, `armyCall()` in bosses.js): a call every 5-8 s at random (user; = everyMs..everyMaxMs + the 0.8 s wind-up),
   the kinds in turn: 4 Skeletons, 3 Archers, 2 Bone Abominations, again... NO waves by health (tried, refused). Only the SKELETON DRAGON
   has a health rule (`hpBelow` 50): once a fight, 1, as the next call. `armyMax` 10 alive in all (the dragon always comes; an
@@ -43,7 +43,8 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   BONE ABOMINATION (`bone_abomination`): slow, splits into 2 Skeletons on death, weak to fire. SKELETON DRAGON (`skeleton_dragon`):
   flies, Bone Breath every 9 s = 0.7x dark on all defenders, 1.2 s wind-up that a stun interrupts, weak to melee. Neither is in the
   floor roster.
-  ART: both wear a STAND-IN look (recoloured Pit Fiend / Storm Wyvern). Round 1 (`bone-army-looks.mjs`) refused: 'very detailed',
+  ART: IN enemies.json (`bone-army-anims.mjs --apply`). The dragon comes up `beside` Morthul and is drawn over the crowd (`inFront` px,
+  BattleScene depth), else he hides it. How it got there: round 1 (`bone-army-looks.mjs`) refused: 'very detailed',
   'super contrasts' with the basic Skeleton and Archer, 'can be looked as a boss'. ROUND 2, WAITING FOR THE PICK:
   `scripts/art/boss-draw/bone-army-simple.mjs` -> `docs/proposals/art-redraw/bone-army/*-simple.json`: the basic Skeleton's own style and
   colours and the same edge (user: 'the outline is not the same'), which is now MORTHUL'S BROWN 7a4e2e on every
@@ -57,7 +58,7 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   `dragon-designs.json`: A Bone Serpent, B Bone Beast, C The Cloaked One, D Bone Bird (the final.json dragon is out).
   PICKED: 'Lets do D but dragon head' = `dragon-picked.json` (same script, `PICKED`), waiting for the OK.
   BOTH LOOKS OK'D ('Yes, animate both'). CLIPS: `scripts/art/boss-draw/bone-army-anims.mjs` -> `{bone_abomination,skeleton_dragon}-anims.json`;
-  `--apply` puts parts + clips into enemies.json (NOT DONE YET: waits for the user's OK on the moves). ROUND 2 = SIMPLE (user: 'Limit the pixel
+  `--apply` puts parts + clips into enemies.json (done, user: 'Yes, put both into the game'). ROUND 2 = SIMPLE (user: 'Limit the pixel
   animation on these two, they are minion, I reserve most pixel animation for bosses'): parts are moved and tilted; extra pictures only
   for the dragon's wings (3), head (3: shut, open, fire in the jaw), one puff of breath, and the abomination's big jaw (2). Clips: idle,
   walk, attack, hurt, stunned, death; the dragon also `windup_bone_breath` / `release_bone_breath`. Then 'add another attack

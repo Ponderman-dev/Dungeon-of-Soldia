@@ -7,11 +7,11 @@
 import fs from 'node:fs';
 import { samplePose } from '../../../src/systems/animClips.js';
 import { firstHero } from './first-hero-anims.mjs';
-import { part } from './first-hero-party-rig.mjs';
+import { part, cloud, CLOUD } from './first-hero-party-rig.mjs';
 import { PIECES } from './first-hero-phase3-refine.mjs';
 
 const { INK, PICS, NEXT, EYES, FIRE, UPPER, LOWER, CLAW, THIN, SMOKE_FINGERS, CHEST_HALF, SKIRT, BELT, ARM, FUR, COLLAR, LEGL, LEGR, sword, tune, deco, xy, flat, torn, inner, smoke, light, move, cape, chestWith, darkBlade, heldHelmet, emptyHood, fullHood, mixed } = PIECES;
-const NONE = new Map(), STEP = 40, clamp = (v) => Math.max(0, Math.min(1, v)), join = (...maps) => { const m = new Map(); for (const a of maps) for (const [q, c] of a) { m.delete(q); m.set(q, c); } return m; };
+const NONE = new Map(), STEP = 60, clamp = (v) => Math.max(0, Math.min(1, v)), join = (...maps) => { const m = new Map(); for (const a of maps) for (const [q, c] of a) { m.delete(q); m.set(q, c); } return m; };
 const shift = (m, dx, dy) => (dx || dy ? new Map([...m].map(([q, c]) => { const [x, y] = xy(q); return [`${x + dx},${y + dy}`, c]; })) : m), rnd = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 const pick = (t, list) => { let v = list[0][1]; for (const [a, b] of list) if (t >= a) v = b; return v; };
 
@@ -54,49 +54,62 @@ function after({ k, dy = 0, fire = 0.32, grow = 1, on = false, helm = null, reac
 // ---- WHAT FLIES: broken plates (typed) that jump off him, fall and are gone; a ring of light over the floor; sparks from the fire
 const BITS = [['...dd', '.ddac', 'dabcd', '.dcd.', '..d..'], ['dd....', 'dabd..', '.dabcd', '..dccd', '...dd.'], ['.GgwG', 'Ggwg.', '.dabd', '..dd.'], ['d..', 'dad', 'dbc', '.bd', '.d.'], ['ddd...', 'dabbd.', '.dbbcd', '.dcd..', '..d...'], ['GG...', '.gwG.', '..GgG'], ['.dabbd', 'dabccd', '.dd.d.']];
 function shards(age, [cx, cy], n, power, seed = 0) { const m = new Map(); if (age < 0) return m;
-  for (let i = 0; i < n; i++) { const life = 460 + rnd(i + seed + 3) * 320, u = age / life; if (u >= 1) continue; const a = ((i + rnd(i + seed) * 0.8) / n) * Math.PI * 2, far = (16 + rnd(i + seed + 40) * 24) * power * (1 - (1 - u) ** 1.8), x = cx + Math.cos(a) * (7 + far), y = cy + (rnd(i + seed + 70) - 0.5) * 18 + Math.sin(a) * (3 + far * 0.55) - 15 * power * 4 * u * (1 - u) + u * u * 14, rows = BITS[(i + seed) % BITS.length], turned = Math.floor(u * 5 + i) % 2;
+  for (let i = 0; i < n; i++) { const life = 1150 + rnd(i + seed + 3) * 800, u = age / life; if (u >= 1) continue; const a = ((i + rnd(i + seed) * 0.8) / n) * Math.PI * 2, far = (16 + rnd(i + seed + 40) * 24) * power * (1 - (1 - u) ** 1.8), x = cx + Math.cos(a) * (7 + far), y = cy + (rnd(i + seed + 70) - 0.5) * 18 + Math.sin(a) * (3 + far * 0.55) - 15 * power * 4 * u * (1 - u) + u * u * 14, rows = BITS[(i + seed) % BITS.length], turned = Math.floor(u * 6 + i) % 2;
     rows.forEach((r, j) => [...r].forEach((c, q) => { if (c !== '.') m.set(`${Math.round(x) + (turned ? rows.length - 1 - j : q)},${Math.round(y) + (turned ? q : j)}`, u < 0.16 && power >= 1 ? INK[4] : INK[c]); })); }
   for (const q of m.keys()) { const [x, y] = xy(q); if (Math.hypot((x - 23) / 8, (y - 2) / 7) < 1) m.delete(q); } // never over his face
   return m; }
-function ring(age, big = 1) { const m = new Map(), u = age / 420; if (u < 0 || u >= 1) return m; const r = (12 + 46 * (1 - (1 - u) ** 2)) * big, c = u < 0.35 ? [INK[4], INK[5]] : u < 0.7 ? [INK[5], INK[6]] : [INK[6], INK[6]];
+function ring(age, big = 1) { const m = new Map(), u = age / 900; if (u < 0 || u >= 1) return m; const r = (12 + 46 * (1 - (1 - u) ** 2)) * big, c = u < 0.35 ? [INK[4], INK[5]] : u < 0.7 ? [INK[5], INK[6]] : [INK[6], INK[6]];
   for (let a = 0; a < 720; a++) { const g = (a / 2 + u * 40) % 72; if (g > 72 * (0.86 - u * 0.5)) continue; const w = (a / 360) * Math.PI; for (const [d, col] of [[2, c[1]], [1, c[0]], [0, c[0]]]) m.set(`${Math.round(23 + Math.cos(w) * (r - d))},${Math.round(38 + Math.sin(w) * (r - d) * 0.42)}`, col); }
   return m; }
-const sparks = (t, from, to) => { const m = new Map(); if (t < from || t > to + 700) return m;
-  for (let i = 0; i < 26; i++) { const born = from + rnd(i + 5) * (to - from), u = (t - born) / 700; if (u < 0 || u >= 1) continue; const cape3 = i % 3, x = (cape3 ? 40 + rnd(i + 11) * 36 : -4 + rnd(i + 12) * 14) + Math.sin(u * 5 + i) * 2, y = (cape3 ? 6 + (rnd(i + 13) - 0.5) * 14 : 44 + rnd(i + 14) * 18) - u * 20; m.set(`${Math.round(x)},${Math.round(y)}`, u < 0.4 ? INK[4] : u < 0.75 ? INK[5] : INK[6]); if (u < 0.35) m.set(`${Math.round(x)},${Math.round(y) + 1}`, INK[5]); }
+const sparks = (t, from, to) => { const m = new Map(); if (t < from || t > to + 1200) return m;
+  for (let i = 0; i < 26; i++) { const born = from + rnd(i + 5) * (to - from), u = (t - born) / 1200; if (u < 0 || u >= 1) continue; const cape3 = i % 3, x = (cape3 ? 40 + rnd(i + 11) * 36 : -4 + rnd(i + 12) * 14) + Math.sin(u * 5 + i) * 2, y = (cape3 ? 6 + (rnd(i + 13) - 0.5) * 14 : 44 + rnd(i + 14) * 18) - u * 20; m.set(`${Math.round(x)},${Math.round(y)}`, u < 0.4 ? INK[4] : u < 0.75 ? INK[5] : INK[6]); if (u < 0.35) m.set(`${Math.round(x)},${Math.round(y) + 1}`, INK[5]); }
   return m; };
 
-// ---- THE TWO CLIPS as lists of moments: { cape, body, back, front }
-const loop = (t) => Math.floor(t / 110) % PICS, ramp = (t, a, b) => clamp((t - a) / (b - a)), START = [23, 24], MIDDLE = [24, 14];
+// power rushes into the wound in his chest before he bursts (as in his Big Slash, but in the colour of his fire); u 0..1 = more and more
+function gather(t, from, to) { const m = new Map(); if (t < from || t >= to) return m; const u = (t - from) / (to - from), n = Math.round(8 + u * 38);
+  for (let i = 0; i < n; i++) { const p = ((t - from) / (1000 - u * 380) + rnd(i + 40)) % 1, far = 44 * (0.75 + rnd(i + 60) * 0.25), long = Math.round(1 + u * 6);
+    for (let k = long; k >= 0; k--) { const w = p - k * 0.014; if (w <= 0.04 || w > 0.9) continue; const a = rnd(i) * Math.PI * 2 + w * 1.4, d = far * (1 - w ** 1.7), x = Math.round(24 + Math.cos(a) * d), y = Math.round(22 + Math.sin(a) * d * 0.9); if (Math.hypot((x - 23) / 6, (y - 10) / 5) < 1) continue; m.set(`${x},${y}`, k > long * 0.6 ? INK[6] : k ? INK[5] : INK[4]); } }
+  return m; }
+// black smoke pours out of the broken armour and thins away behind him
+const pour = (s) => { const n = 5 + Math.floor(s / 170); return s < 0 || n >= CLOUD ? NONE : cloud(n); };
+
+// ---- THE TWO CLIPS as lists of moments: { cape, body, back, front }. Slow on purpose (user: 'we need more dramatic and slow'): every beat has its own silence
+const loop = (t) => Math.floor(t / 120) % PICS, ramp = (t, a, b) => clamp((t - a) / (b - a)), START = [23, 24], MIDDLE = [24, 14], F1 = 180, F2 = 420;
+const along = (s, list) => { if (s <= list[0][0]) return list[0][1]; for (let i = 1; i < list.length; i++) if (s < list[i][0]) { const [a, v] = list[i - 1], [b, w] = list[i], u = (s - a) / (b - a); return v.map((q, n) => q + (w[n] - q) * u); } return list.at(-1)[1]; };
+// cracks open in jolts: [time, how far]
+const jolts = (t, list) => { let v = 0; for (const [at, to] of list) if (t >= at) v += (to - v) * ramp(t, at, at + 180); return v; };
 function moment(clip, T, t, script) { // T = the moment it bursts
-  if (t < T) { const [c, b] = before(clip, t), y = Math.round(samplePose(one.anims[clip], t).torso?.y || 0); return { cape: c, body: cracked(b, script.cracks(t), y), back: NONE, front: NONE }; }
-  const s = t - T; if (s < STEP * 2) { const [c, b] = before(clip, T - 1), eyes = [...b].filter(([q, v]) => v === INK.y && xy(q)[1] < 18 && xy(q)[0] > 17 && xy(q)[0] < 29).map(([q]) => q); return { cape: c, body: flash(b, eyes), back: NONE, front: NONE }; }
-  const o = { k: loop(t), ...script.him(s) }, [c, b] = after(o);
-  if (s < STEP * 4) return { cape: c, body: flash(b, [...EYES].map((q) => { const [x, y] = xy(q); return `${x},${y + (o.dy || 0)}`; })), back: ring(s - STEP * 2), front: shards(s - STEP * 2, START, 22, 1) };
-  return { cape: c, body: b, back: join(ring(s - STEP * 2), ring(s - script.second, 1.15)), front: join(shards(s - STEP * 2, START, 22, 1), script.pull ? shards(s - script.pull, MIDDLE, 5, 0.7, 5) : NONE, sparks(s, ...script.sparks)) }; }
-const off = (list, s) => pick(s, list);
+  const bits = join(...(script.chips || []).map((at, i) => shards(t - at, [22 + (i % 3) * 3, 26], 3, 0.55, 11 + i * 4)));
+  if (t < T) { const [c, b] = before(clip, t), y = Math.round(samplePose(one.anims[clip], t).torso?.y || 0); return { cape: c, body: cracked(b, script.cracks(t), y), back: NONE, front: join(bits, gather(t, ...script.gather)) }; }
+  const s = t - T; if (s < F1) { const [c, b] = before(clip, T - 1), eyes = [...b].filter(([q, v]) => v === INK.y && xy(q)[1] < 18 && xy(q)[0] > 17 && xy(q)[0] < 29).map(([q]) => q); return { cape: c, body: flash(b, eyes), back: NONE, front: NONE }; }
+  const o = { k: loop(t), ...script.him(s) }, [c, b] = after(o), rings = join(pour(s - F1), ring(s - F1), ring(s - F1 - 260, 0.8));
+  if (s < F2) return { cape: c, body: flash(b, [...EYES].map((q) => { const [x, y] = xy(q); return `${x},${y + (o.dy || 0)}`; })), back: rings, front: shards(s - F1, START, 26, 1) };
+  return { cape: c, body: b, back: join(rings, ring(s - script.second, 1.15), ring(s - script.second - 260, 0.9)), front: join(shards(s - F1, START, 26, 1), ...(script.tugs || []).map((at, i) => shards(s - at, MIDDLE, i === 3 ? 6 : 2, 0.7, 5 + i * 3)), sparks(s, ...script.sparks)) }; }
 const SCRIPTS = {
-  // the helmet is dragged off: up to it, a grip that shakes, then down along his side
-  armour_break: ['break_in', 1600, 5900, { cracks: (t) => ramp(t, 700, 1560), second: 3400, pull: 1720, sparks: [2200, 3500], him: (s) => { const fire = 0.78 - 0.46 * ramp(s, 2240, 3200), grow = ramp(s, 2480, 3320), dy = pick(s, [[0, 3], [320, 2], [520, 1], [700, 0], [1720, 1], [1880, 0], [2240, 1], [2700, 2], [3400, 0]]);
-    if (s < 960) return { dy, fire, grow, on: true };
-    if (s < 1320) return { dy, fire, grow, on: true, reach: off([[960, [[41, 26], [45, 18], false]], [1040, [[45, 18], [47, 18], true]], [1120, [[42, 8], [49, 16], true]], [1200, [[34, 2], [49, 13], true]]], s) };
-    if (s < 1720) return { dy, fire, grow, on: true, reach: [[30 + (Math.floor(s / 80) % 2), 2], [49, 12], true] };
-    if (s < 2200) { const [x, y] = off([[1720, [3, 1]], [1760, [8, 2]], [1800, [15, 5]], [1880, [20, 12]], [1960, [20, 22]], [2040, [16, 32]], [2120, [13, 35]]], s), u = clamp(y / 30); return { dy, fire, grow, helm: [x, y], reach: [[23 + x + 7 * (1 - u) ** 2, y + 2 - 5 * u], [47 - 4 * u, 13 + 8 * u], y < 12] }; }
+  // the smoke arm feels its way up, grips the split helmet, three hard tugs, then he drags it off; silence; fire, and the black flame
+  armour_break: ['break_in', 4600, 14700, { cracks: (t) => jolts(t, [[1300, 0.28], [1900, 0.5], [2500, 0.75], [3000, 1.1]]), chips: [1300, 1900, 2500, 3000], gather: [3000, 4240], second: 8800, tugs: [3300, 3720, 4140, 4560], sparks: [6700, 9000], him: (s) => {
+    const fire = 0.78 - 0.46 * ramp(s, 6700, 8300), grow = ramp(s, 7100, 8760), tug = [3300, 3720, 4140].some((a) => s >= a && s < a + 180);
+    const dy = s < 900 ? 3 : s < 1300 ? 2 : s < 1700 ? 1 : s < 3000 ? 0 : s < 4560 ? (tug ? 2 : 1) : s < 5000 ? 0 : s < 6000 ? 0 : s < 6700 ? 1 : s < 7100 ? 0 : s < 7900 ? 1 : s < 8760 ? 2 : s < 9100 ? 0 : 0;
+    if (s < 1700) return { dy, fire, grow, on: true };
+    if (s < 4560) { const [hx, hy, ex, ey] = along(s, [[1700, [38, 29, 43, 20]], [2100, [43, 23, 46, 20]], [2500, [44, 12, 49, 18]], [2800, [38, 4, 50, 14]], [3000, [31, 2, 49, 13]]]), shake = s > 3000 && Math.floor(s / 120) % 2 ? 1 : 0; return { dy, fire, grow, on: true, reach: [[hx + (tug ? 2 : shake), hy + (tug ? 1 : 0)], [ex, ey], s > 2300] }; }
+    if (s < 6000) { const [x, y] = along(s, [[4560, [2, 0]], [4900, [6, 2]], [5200, [12, 4]], [5450, [18, 10]], [5700, [20, 20]], [5860, [16, 31]], [5930, [13, 35]]]).map(Math.round), u = clamp(y / 30); return { dy, fire, grow, helm: [x, y], reach: [[23 + x + 7 * (1 - u) ** 2, y + 2 - 5 * u], [47 - 4 * u, 13 + 8 * u], y < 12] }; }
     return { dy, fire, grow }; } }],
-  // the helmet flies off by itself and he catches it
-  armour_break_2: ['break_in_2', 3400, 6200, { cracks: (t) => ramp(t, 2300, 3360), second: 1560, pull: 160, sparks: [500, 1700], him: (s) => { const fire = 0.78 - 0.46 * ramp(s, 480, 1280), grow = ramp(s, 720, 1480), dy = pick(s, [[0, 2], [320, 1], [480, 0], [880, 2], [1000, 1], [1160, 0], [1240, 1], [1560, 0]]);
-    if (s < 160) return { dy, fire, grow, on: true };
-    if (s < 880) { const [x, y] = off([[160, [4, -5]], [200, [9, -11]], [260, [14, -16]], [340, [18, -18]], [440, [20, -16]], [540, [21, -9]], [620, [20, 3]], [700, [18, 16]], [780, [15, 28]]], s); return { dy, fire, grow, helm: [x, y], reach: s < 440 ? null : off([[440, [[44, 26], [46, 18], false]], [620, [[42, 28], [46, 19], false]], [780, [[38, 28], [44, 20], false]]], s) }; }
-    if (s < 1000) return { dy, fire, grow, helm: [13, 34], reach: [[36, 32], [43, 21], false] };
+  // the helmet flies off, hangs in the air for a moment, and he catches it
+  armour_break_2: ['break_in_2', 8600, 15200, { cracks: (t) => jolts(t, [[5400, 0.25], [6200, 0.5], [6860, 0.75], [7440, 1.1]]), chips: [5800, 6560, 7080, 7440], gather: [6900, 8280], second: 5160, sparks: [3000, 5300], him: (s) => {
+    const fire = 0.78 - 0.46 * ramp(s, 3000, 4500), grow = ramp(s, 3500, 5100), dy = s < 900 ? 2 : s < 1500 ? 1 : s < 2160 ? 0 : s < 2400 ? 2 : s < 2700 ? 1 : s < 3500 ? 0 : s < 4300 ? 1 : s < 5100 ? 2 : 0;
+    if (s < F2) return { dy, fire, grow, on: true };
+    if (s < 2160) { const [x, y] = along(s, [[420, [4, -5]], [600, [9, -12]], [900, [14, -17]], [1200, [18, -19]], [1450, [20, -16]], [1700, [21, -4]], [1900, [19, 12]], [2100, [14, 31]]]).map(Math.round), [hx, hy, ex, ey] = along(s, [[1140, [38, 29, 43, 20]], [1500, [44, 24, 47, 18]], [2100, [38, 29, 44, 20]]]); return { dy, fire, grow, helm: [x, y], reach: s < 1140 ? null : [[hx, hy], [ex, ey], false] }; }
+    if (s < 2400) return { dy, fire, grow, helm: [13, 34], reach: [[36, 32], [43, 21], false] };
     return { dy, fire, grow }; } }],
 };
 
 // ---- as parts for the review page: every different picture once, at most 40 per part (more = a twin part at the same place)
 const LAYER = ['back', 'cape', 'body', 'front'], lists = Object.fromEntries(LAYER.map((n) => [n, { pics: [], known: new Map() }])), clips = {};
 const index = (n, m) => { if (!m.size) return -1; const id = [...m].sort((a, b) => (a[0] < b[0] ? -1 : 1)).join(';'), L = lists[n]; if (!L.known.has(id)) { L.known.set(id, L.pics.length); L.pics.push(m); } return L.known.get(id); };
-const shots = { idle: [PICS * 110, Array.from({ length: PICS }, (_, k) => [k * 110, (([c, b]) => ({ cape: c, body: b, back: NONE, front: NONE }))(after({ k }))])] };
+const shots = { idle: [PICS * 120, Array.from({ length: PICS }, (_, k) => [k * 120, (([c, b]) => ({ cape: c, body: b, back: NONE, front: NONE }))(after({ k }))])] };
 for (const [id, [clip, T, length, script]] of Object.entries(SCRIPTS)) { const list = []; for (let t = 0; t < length; t += STEP) list.push([t, moment(clip, T, t, script)]); shots[id] = [length, list]; }
 const seen = Object.fromEntries(Object.entries(shots).map(([id, [length, list]]) => [id, { length, list: list.map(([t, p]) => [t, Object.fromEntries(LAYER.map((n) => [n, index(n, p[n])]))]) }]));
 const MOST = 40, parts = {}; for (const n of LAYER) for (let i = 0; i * MOST < lists[n].pics.length; i++) parts[n + (i || '')] = part([NONE, ...lists[n].pics.slice(i * MOST, (i + 1) * MOST)]);
 for (const [id, { length, list }] of Object.entries(seen)) { const tracks = {}; for (const [t, p] of list) for (const n of LAYER) for (let i = 0; i * MOST < lists[n].pics.length; i++) { const v = p[n] >= 0 && Math.floor(p[n] / MOST) === i ? (p[n] % MOST) + 1 : 0, T = (tracks[n + (i || '')] ||= { frame: [] }).frame; if (!T.length || T.at(-1).v !== v) T.push({ t, v, ease: 'hold' }); } clips[id] = { length, tracks }; }
 console.log(Object.entries(parts).map(([n, p]) => `${n} ${p.w}x${p.h} ${p.frames.length} c${p.art.palette.length}`).join(' | '));
-fs.writeFileSync('docs/proposals/art-redraw/first-hero/break.json', JSON.stringify({ id: 'first_hero_break', name: 'His armour breaks', boss: true, solo: true, below: 34, note: 'Phase 2 to 3. Armour Break = the armour bursts, his smoke arm drags the helmet off. Armour Break 2 = he goes down as if beaten, then gets up and bursts. Idle = phase 3.', height: 56, bodyWidth: 40, parts, anims: clips }));
+fs.writeFileSync('docs/proposals/art-redraw/first-hero/break.json', JSON.stringify({ id: 'first_hero_break', name: 'His armour breaks', boss: true, solo: true, below: 34, note: 'Phase 2 to 3. Slower now: about 15 seconds each. Armour Break = the armour cracks and bursts, his smoke arm drags the helmet off. Armour Break 2 = he goes down as if beaten, then gets up and bursts. Idle = phase 3.', height: 56, bodyWidth: 40, parts, anims: clips }));

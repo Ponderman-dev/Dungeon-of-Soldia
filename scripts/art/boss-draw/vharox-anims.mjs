@@ -12,27 +12,37 @@ const letters = (cv) => cv.g.map((r) => r.map((c) => (c ? pal.indexOf(c).toStrin
 const mix = (a, b, q) => (typeof a === 'number' ? lerp(a, b, q) : a.map((v, i) => mix(v, b[i], q)));
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-// ---- the wing: `level` -1 = thrown up, 0 = the picked look, 1 = level, 2 = beaten down; `fold` = pulled in
-const W0 = LOOKS[2][2];
-const WING = {
-  up: { elbow: [35, 51], wrist: [28, 41], tips: [[23, 27], [15, 38], [17, 53], [28, 63]], root: [43, 69] },
-  rest: W0,
-  level: { elbow: [35, 58], wrist: [25, 54], tips: [[14, 44], [10, 58], [18, 68], [31, 71]], root: [43, 71] },
-  down: { elbow: [35, 61], wrist: [25, 61], tips: [[13, 57], [11, 69], [20, 76], [32, 76]], root: [43, 72] },
-  fold: { elbow: [36, 55], wrist: [31, 49], tips: [[29, 40], [25, 56], [28, 68], [36, 73]], root: [43, 72] },
-};
-const between = (a, b, q) => ({ ...W0, ...Object.fromEntries(['elbow', 'wrist', 'tips', 'root'].map((k) => [k, mix(a[k], b[k], q)])) });
+// ---- the wing: a SKELETON (user: 'redo the front facing wings, make it proper wing animation'). Upper arm, forearm and four
+// fingers keep their length and turn at the shoulder, elbow and wrist. `level` -1 = thrown up, 0 = the picked look, 1 = level, 2 = down.
+// Going down the arm leads and the fingertips trail behind, wide open; coming up the elbow leads and the hand hangs, half folded.
+const W0 = LOOKS[2][2], sub = (a, b) => [a[0] - b[0], a[1] - b[1]], polar = ([x, y]) => [Math.atan2(y, x), Math.hypot(x, y)];
+const BONE = { arm: polar(sub(W0.elbow, W0.shoulder)), fore: polar(sub(W0.wrist, W0.elbow)), tips: W0.tips.map((t) => polar(sub(t, W0.wrist))) };
+// the turn of each bone in degrees (plus = downwards) and how wide the fingers spread, at levels -1, 0, 1, 2
+const TURN = { arm: [-30, 0, 34, 62], fore: [-36, 0, 38, 66], hand: [-30, 0, 44, 66], open: [0.92, 1, 0.88, 0.8] };
+const along = (list, u) => { const k = clamp(Math.floor(u + 1), 0, 2), q = u + 1 - k; return lerp(list[k], list[k + 1], q); };
+function bones(u, stroke = 0) { // stroke: 1 = pushing down, -1 = lifting, 0 = held
+  const swing = Math.sin(((u + 1) / 3) * Math.PI), up = stroke < 0 ? swing : 0, lag = stroke > 0 ? swing : 0, turn = (a, deg) => a - (deg * Math.PI) / 180;
+  const go = ([x, y], a, l) => [x + Math.cos(a) * l, y + Math.sin(a) * l];
+  const elbow = go(W0.shoulder, turn(BONE.arm[0], along(TURN.arm, u) - 14 * up + 5 * lag), BONE.arm[1]);
+  const wrist = go(elbow, turn(BONE.fore[0], along(TURN.fore, u) + 20 * up), BONE.fore[1] * (1 - 0.12 * up));
+  const hand = along(TURN.hand, u) + 34 * up - 14 * lag, open = along(TURN.open, u) * (1 - 0.25 * up);
+  const lead = BONE.tips[0][0], rel = (a) => { let d = a - lead; while (d > 0) d -= Math.PI * 2; return d; };
+  const tips = BONE.tips.map(([a, l]) => go(wrist, turn(lead + rel(a) * open, hand), l * (1 - 0.2 * up))).map(([x, y]) => [clamp(x, 3, 60), Math.min(80, y)]); // (inside the drawing area)
+  return { elbow, wrist, tips, root: [43, 70 + Math.max(0, u)] };
+}
+const FOLDED = { elbow: [36, 55], wrist: [31, 49], tips: [[29, 40], [25, 56], [28, 68], [36, 73]], root: [43, 72] };
 const wingPic = (o, bolts = 0) => { const cv = canvas(); drawWing(cv, { ...W0, ...o, bolts }, false); return letters(cv); };
-const LEVELS = [[0, WING.rest], [-1, WING.up], [-0.5, between(WING.up, WING.rest, 0.5)], [0.5, between(WING.rest, WING.level, 0.5)], [1, WING.level], [1.5, between(WING.level, WING.down, 0.5)], [2, WING.down]];
-const LIT = [[-1, WING.up], [0, WING.rest], [1, WING.level], [2, WING.down]]; // two flickers of each
-const FOLD = LEVELS.length, LIT0 = FOLD + 1; // picture numbers
-const wingPics = [...LEVELS.map(([, o]) => wingPic(o)), wingPic(WING.fold), ...LIT.flatMap(([, o]) => [wingPic(o, 1), wingPic(o, 2)])];
-// level (and light) -> [the nearest picture, how far it still has to turn]
-const wingAt = (u, lit) => {
-  if (u === 'fold') return [FOLD, 0];
-  let best = 0; const list = lit ? LIT : LEVELS;
-  list.forEach(([v], i) => { if (Math.abs(v - u) < Math.abs(list[best][0] - u) - 1e-6) best = i; });
-  return [lit ? LIT0 + best * 2 + (lit - 1) : best, clamp((list[best][0] - u) * 14, -9, 9)];
+const steps = (n, a, b) => Array.from({ length: n }, (_, k) => lerp(a, b, k / (n - 1)));
+const DOWN = steps(10, -1, 2), LIFT = steps(8, 5 / 3, -2 / 3), LIT = steps(6, -1, 2); // (two flickers of each lit one)
+const DOWN0 = 1, LIFT0 = DOWN0 + DOWN.length, FOLD = LIFT0 + LIFT.length, LIT0 = FOLD + 1; // picture numbers; 0 = the picked look
+const wingPics = [wingPic(W0), ...DOWN.map((u) => wingPic(bones(u, 1))), ...LIFT.map((u) => wingPic(bones(u, -1))), wingPic(FOLDED), ...LIT.flatMap((u) => [wingPic(bones(u), 1), wingPic(bones(u), 2)])];
+// level, light, and where it is heading -> the picture
+const wingAt = (u, lit, next) => {
+  if (u === 'fold') return FOLD;
+  const near = (list) => list.reduce((best, v, i) => (Math.abs(v - u) < Math.abs(list[best] - u) - 1e-6 ? i : best), 0);
+  if (lit) return LIT0 + near(LIT) * 2 + lit - 1;
+  if (Math.abs(u) < 0.12 && Math.abs(next - u) < 0.03) return 0;
+  return next < u - 0.01 && u < 1.85 && u > -0.85 ? LIFT0 + near(LIFT) : DOWN0 + near(DOWN);
 };
 
 // ---- the tails: pictures by name, [points, glow]
@@ -113,25 +123,27 @@ export function vharox() {
   };
   // ---- one pose. wing: level (or [left, right], or 'fold'); lit: 0 / 1 / 2 lightning in the wings; tails: [small, big] pictures;
   // head [angle, x, y, face]; l / r (arms) [angle out, out, down, hand]; feet [out, down]; chest [y, belly picture]
+  let peek = null, heading = null; // the wing levels a moment later (set by film)
   const he = ({ Y = 0, wing = 0, lit = 0, tail = [0, 0], head = [], l = [], r: right = l, feet = [0, 0], chest = [0, 0] }) => {
-    const [a, z] = Array.isArray(wing) ? wing : [wing, wing], [pa, da] = wingAt(a, lit), [pz, dz] = wingAt(z, lit);
+    const now = Array.isArray(wing) ? wing : [wing, wing], [pa, pz] = now.map((u, i) => wingAt(u, lit, heading && typeof heading[i] === 'number' ? heading[i] : u));
+    if (peek) { peek = now; return {}; }
     const [cy, cp = 0] = chest;
     return {
-      Y, wingL: [da, 0, cy, pa], wingR: [-dz, 0, cy, pz], tailS: [0, 0, 0, tail[0]], tailB: [0, 0, 0, tail[1]],
+      Y, wingL: [0, 0, cy, pa], wingR: [0, 0, cy, pz], tailS: [0, 0, 0, tail[0]], tailB: [0, 0, 0, tail[1]],
       legL: [feet[2] || 0, -feet[0], feet[1], 0], legR: [-(feet[2] || 0), feet[0], feet[1], 0], body: [0, 0, cy, cp],
       armL: [l[0] || 0, -(l[1] || 0), cy + (l[2] || 0), l[3] || 0], armR: [-(right[0] || 0), right[1] || 0, cy + (right[2] || 0), right[3] || 0],
       head: [head[0] || 0, head[1] || 0, cy + (head[2] || 0), head[3] || 0],
     };
   };
-  const film = (length, step, f, hitAt) => { const n = Math.round(length / step); return { length, hitAt, keys: Array.from({ length: n + 1 }, (_, i) => [(length * i) / n, 'linear', f((length * i) / n)]) }; };
+  const film = (length, step, f, hitAt) => { const n = Math.round(length / step); const pose = (t) => { peek = true; f(t + 12); heading = peek; peek = null; const o = f(t); heading = null; return o; }; return { length, hitAt, keys: Array.from({ length: n + 1 }, (_, i) => [(length * i) / n, 'linear', pose((length * i) / n)]) }; };
   // a value along [time, value] marks, eased
   const go = (t, ...marks) => { if (t <= marks[0][0]) return marks[0][1]; for (let i = 1; i < marks.length; i++) if (t < marks[i][0]) { const [t0, v0] = marks[i - 1], [t1, v1] = marks[i], q = 0.5 - Math.cos(((t - t0) / (t1 - t0)) * Math.PI) / 2; return lerp(v0, v1, q); } return marks.at(-1)[1]; };
   const pick = (t, ...marks) => { let v = marks[0][1]; for (const [at0, x] of marks) if (t >= at0) v = x; return v; }; // steps, no in-between
   const wave = (t, ms, shift = 0) => Math.sin((t / ms + shift) * Math.PI * 2);
   const flick = (t, ms = 70) => 1 + (Math.floor(t / ms) % 2);
   const shake = (t, amount) => (Math.floor(t / 45) % 2 ? amount : -amount);
-  // THE WINGBEAT: a quick push down, a slower lift; the body rises on the push
-  const beat = (t, ms, size = 1) => { const q = (t / ms) % 1, u = q < 0.4 ? go(q, [0, -0.5], [0.4, 1.3]) : go(q, [0.4, 1.3], [1, -0.5]); return { wing: u * size, Y: -1.6 * size * Math.sin((q - 0.22) * Math.PI * 2) }; };
+  // THE WINGBEAT: a quick push down, a slower lift, nearly the whole way; the body rises on the push
+  const beat = (t, ms, size = 1) => { const q = (t / ms) % 1, u = q < 0.38 ? go(q, [0, -0.9], [0.38, 1.75]) : go(q, [0.38, 1.75], [1, -0.9]); return { wing: clamp(0.4 + (u - 0.4) * size, -1, 2), Y: -1.8 * size * Math.sin((q - 0.22) * Math.PI * 2) }; };
   const calm = (t, ms = 1200) => { const w = beat(t, ms); return { ...w, tail: [sway(wave(t, ms * 2, 0.1)), sway(wave(t, ms * 2))], head: [0, 0, -0.35 * w.Y], l: [4 + 3 * wave(t, ms, 0.3), 0, -0.3 * w.Y], feet: [0, -0.5 * w.Y] }; };
   const STILL = he({});
   const ends = (clip) => { clip.keys[0][2] = STILL; clip.keys[clip.keys.length - 1][2] = STILL; return clip; };

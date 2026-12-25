@@ -102,11 +102,42 @@ const CLOTH = {
 const FADED = { u: 'b04a44', r: '8c3038', R: '732735', e: '5c2130', h: 'a3a5b4', H: '797b90', q: 'b08a74', P: '80604f', Q: '32202a', w: 'b8a27a', g: '94805a', G: '6f5e44' }; // E: old cloth, dull metal
 export const COLOURS = { a: '8088a0', b: '4a4f62', c: '3b3f50', d: '2b2e3c', n: '33364a', N: '2b2e3c', k: '14151d', y: 'f07850', h: 'e6e4ea', H: 'a9afc0', p: 'd9a886', P: 'a87a60', w: 'ffe880', g: 'f2b63c', G: 'b87424', u: 'f07850', r: 'c8403a', R: 'a02f36', e: '7a2430', x: 'f4f2ea', s: 'c4cad8', S: '7f88a2' };
 export const VARIATIONS = LOOK; // the round before (A-E): hero(COLOURS, LOOK.B) ...
-export const options = [['A', 'Blood red: the faded red from E.'], ['B', 'Bright red: the red from your first colours.'], ['C', 'Violet.'], ['D', 'Royal blue.'], ['E', 'Forest green.'], ['F', 'Ash white.']]
-  .map(([label, idea]) => ({ label, idea, parts: { body: hero({ ...COLOURS, ...CLOTH[label] }, F) } }));
+// ---- HOODS (user: 'can we change how the hood looks? also more detail on the hoods'). A hood = rows above the face, then one
+// [left, right] pair of 6 letters per face row; the face (11 wide) starts at x = 25, y = 10.
+const FACE = ['QQQQQQQQQQQ', 'QQdbbbbbcdQ', 'QdabbbbbcdQ', 'ggGbbbbbGgg', 'kkggbbbggkk', 'kyykgggkyyk', 'akykbbbkykc', 'akbkbbbkbkc', 'akbkbabkbkc', 'QdbbbabbcdQ', 'eQdbbabcdQe', 'reQdbbcdQer', 'eeeQdddQeee'];
+const hood = (top, sides, face = {}, below = []) => pad([19, 10 - top.length, [...top, ...FACE.map((f, i) => sides[i][0] + (face[i] ?? f) + sides[i][1]), ...below]]);
+const HOODS = {
+  // A: gold trim round the opening, deep folds, a clasp with an ember stone under the chin
+  A: hood(['..........eee', '........eerrRee', '......eerurrrRRe', '.....erurrrrRrRRe', '....erurrrRrrRrRRe', '...erurrrRrrrrRrRRe', '..erurrrRrrrrrrRrRRe', '..erurrrgggggggrRrRRe'],
+    [['.erurr', 'RrRRe.'], ['.erurg', 'GrRRe.'], ['erurRg', 'GrRrRe'], ['erurRg', 'GrRrRe'], ['erurRg', 'GRrrRe'], ['erurRg', 'GRrrRe'], ['erurRg', 'GRrrRe'], ['errurg', 'GRrrRe'], ['errurg', 'GRrrRe'], ['errRrg', 'GrrRRe'], ['.eRrrR', 'RrRRe.'], ['..eRrr', 'rRRe..'], ['...eRr', 'rRe...']],
+    { 0: 'rggQQQQQGGr', 1: 'gQdbbbbbcQG', 10: 'rgdbbabcdGr', 11: 'rrgdbbcdGrr', 12: 'rrrggdGGrrr' }, ['....eerrrrgwGrrrree', '.........GgygG', '.........GgyyG', '..........GgG']),
+  // B: a long hood whose tip hangs down behind him, a stitched seam, threads hanging over the face
+  B: hood(['.........eeeeeeee', '.......eerrurrrrreee', '......erurrRrrrrrrrree', '.....erurrrurrrRrrrrrRee', '....erurrrrRrrrrRRrrrrrRe', '...erurrrrrurrrrrrRRrrrrRe', '..erurrrrrrRrrrrrrRrRrrrrRe', '..erurrRRRRRRRRRRrrRrRrrrRRe'],
+    [['.erurr', 'rrRrRrrrRRe'], ['.erurR', 'RrrRrRrrrRe'], ['erurrR', 'RrrRReRrrRRe'], ['erurrR', 'RrRrReeRrrRe'], ['erurrR', 'RrRrRe.eRrRe'], ['erurrR', 'RrRrRe..eRRe'], ['erurrR', 'RrRrRe..eRe'], ['erurRr', 'rRRrRe...e'], ['errurr', 'rRrrRe'], ['errRrr', 'rRrRRe'], ['.eRrrr', 'rrRRe.'], ['..eRrr', 'rRRe..'], ['....ee', 'ee....']],
+    { 0: 'eReeRReeRee', 1: 'eeQeeeQeQeQ', 2: 'QeabQebbcQQ' }),
+  // C: the tall gold crest from the sketch comes up through a torn hood
+  C: hood(['...........g', '..........GwG', '..........GwG', '..........GwG', '..........GwG', '..........GwG', '........eeGwGee', '......eerdGwGdree', '.....ereabGwGbceRe', '....erureaGwGcerrRe', '...erurreaGwGcerRrRe', '..erurrrRrGwGrRrrRrRe'.replace('RrGwGrR', 'ReGwGeR'), '..erurrRrrGwGrrRrrRRe', '..erreeeeeGwGeeeeerRRe'],
+    [['.erurR', 'RrrRe.'], ['.erurR', 'RrrRe.'], ['erurRr', 'rRrrRe'], ['erurRr', 'rRrrRe'], ['erurrR', 'RrrrRe'], ['erurrR', 'RrrrRe'], ['erurrR', 'RrrrRe'], ['erurRr', 'rRrrRe'], ['errurr', 'rRrrRe'], ['errRrr', 'rRrRRe'], ['.eRrrr', 'rrRRe.'], ['..eRrr', 'rRRe..'], ['....ee', 'ee....']],
+    { 0: 'QQQQGwGQQQQ', 1: 'QQdbGwGbcdQ', 2: 'QdabGwGbcdQ', 3: 'ggGbbgbbGgg' }),
+  // D: a wide cowl with a beak that comes down between his eyes, gold along its edge
+  D: hood(['........eeeeeee', '......eerrrRrRRee', '....eerurrrRrrrRRee', '...erurrrRrRrRrrrRRe', '..erurrrrRrRrRrrrrRRe', '..erurrrRrrRrrRrrrRRe', '.erurrrrRrrRrrRrrrrRRe', '.erurRgrrrrRrrrrGRrrRe'],
+    [['.erurR', 'RrrRe.'], ['erurrR', 'RrrrRe'], ['erurrR', 'RrrrRe'], ['erurRr', 'rRrrRe'], ['erurRr', 'rRrrRe'], ['erurRr', 'rRrrRe'], ['erurrR', 'RrrrRe'], ['erurrR', 'RrrrRe'], ['errurR', 'RrrRRe'], ['errRrr', 'rrRRRe'], ['.eRrrr', 'rrRRe.'], ['..eRrr', 'rRRe..'], ['....ee', 'ee....']],
+    { 0: 'grrrrRrrrrG', 1: 'QgrrrRrrrGQ', 2: 'QQgrrRrrGQQ', 3: 'QQQgrRrGQQQ', 4: 'kkkkgRGkkkk', 5: 'kyykkgkkyyk' }),
+};
+// the mantle on his shoulders: folds for all, and a detail of its own
+const folded = (f) => [MANTLE[0], MANTLE[1], MANTLE[2].map((row, y) => f(y > 1 && y < 6 ? [...row].map((c, x) => (c === 'r' && (x + (x < 16 ? y : -y) + 40) % 7 === 0 ? 'R' : c)).join('') : row, y))];
+const MANTLES = {
+  A: folded((row) => row),
+  B: folded((row, y) => (y > 2 && y < 6 ? row.slice(0, 6) + ['uRRRRu', 'RRRRRR', 'uRRRRu'][y - 3] + row.slice(12) : row)),   // a sewn-on patch
+  C: folded((row) => row),
+  D: folded((row, y) => [...row].map((c, x) => { const q = (x + 2) % 6; if (!/[rRu]/.test(c)) return c; return y === 3 ? (q === 0 || q === 5 ? 'e' : 'r') : y === 4 ? (q === 1 || q === 4 ? 'e' : q === 2 || q === 3 ? 'r' : 'R') : y === 5 ? (q === 2 || q === 3 ? 'e' : 'R') : c; }).join('')), // a torn second layer on top
+};
+export const options = [['A', 'Gold trim: a gold edge round the opening, deep folds, and a clasp with a glowing stone.'], ['B', 'Long hood: the tip hangs down behind him, with a stitched seam, a sewn-on patch and a torn edge over his face.'],
+  ['C', 'Crest: the tall gold crest from your sketch has ripped through the hood, and you see the helmet in the tear.'], ['D', 'Beak: a wide hood that comes down to a point between his eyes, with a gold edge and two layers on the shoulders.']]
+  .map(([label, idea]) => ({ label, idea, parts: { body: hero({ ...COLOURS, ...CLOTH.A }, { ...F, head: HOODS[label], collar: MANTLES[label] }) } }));
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   for (const [n, p] of Object.entries({ HEAD, HEAD_B, HEAD_C, HEAD_D, HEAD_E, HEAD_F, RAG, TABARD, TORSO, LEGS, ARM_L, GUARD, ARM_R, COLLAR })) p[2].forEach((r, i) => { if (r.length !== p[2][0].length) throw new Error(`${n} row ${i}: ${r.length} letters`); });
   console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h} ${o.parts.body.art.palette.length} colours`).join(' | '));
   const dir = new URL('../../../docs/proposals/art-redraw/first-hero/', import.meta.url); fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(new URL('looks.json', dir), JSON.stringify({ id: 'first_hero', note: 'first_hero6', name: 'Final boss, the First Hero: hood and cape colours', zoom: 3, options }, null, 1));
+  fs.writeFileSync(new URL('looks.json', dir), JSON.stringify({ id: 'first_hero', note: 'first_hero7', name: 'Final boss, the First Hero: pick a hood', zoom: 3, options }, null, 1));
 }

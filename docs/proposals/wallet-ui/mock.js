@@ -80,7 +80,7 @@ export class Mock extends Phaser.Scene {
     if (btn) this.btn(X + W - P - 76, m - 16, 76, 32, btn, { size: 'small' });
   }
   perkRows(y, h, on) {
-    [['shirt', 'GENESIS SKINS', 'One for every hero', 'WEAR'], ['flag', 'BANNER AND BADGE', 'Shown on your profile', 'USE'], ['reroll', 'REROLL TOKENS', on ? '5 left today' : '5 free every day', null], ['revive', 'RESURRECTION', on ? '1 left today' : '1 a day: go back 5 floors', null]]
+    [['shirt', 'GENESIS SKINS', 'One for every hero', 'WEAR'], ['flag', 'BANNER AND BADGE', 'Shown on your profile', 'USE'], ['reroll', 'REROLL TOKENS', on ? '3 left today' : '3 free every day', null], ['revive', 'RESURRECTION', on ? '1 left today' : '1 a day: go back 5 floors', null]]
       .forEach(([i, a, b, k], n) => this.row(y + n * h, h, i, a, b, { btn: on ? k : null, col: MINT, line: n > 0, off: !on }));
   }
   helpBtn() { this.btn(X + W - 34, 20, 34, 34, '?', { size: 'normal' }); }
@@ -129,7 +129,7 @@ export class Mock extends Phaser.Scene {
     this.page('< CAMP', 'PROFILE'); this.helpBtn(); this.card(124, { seeker: true });
     this.win(X, 332, W, 124);
     this.row(332, 62, 'wallet', ADDR, 'Wallet connected', { btn: 'MANAGE' });
-    this.row(394, 62, 'token', 'SEEKER PERKS', '5 rerolls left today', { btn: 'OPEN', aCol: MINT_CSS, line: true });
+    this.row(394, 62, 'token', 'SEEKER PERKS', '3 rerolls left today', { btn: 'OPEN', aCol: MINT_CSS, line: true });
     this.tabs(468, ['STATS', 'RUNS', 'ACHIEVE.'], 'STATS'); this.stats(522, 64);
   }
   profileB() {

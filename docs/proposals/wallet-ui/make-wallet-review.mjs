@@ -12,7 +12,7 @@ const GROUPS = [
     ['profileA', 'Two new boxes', 'Your page as it is now, with a wallet box and a Seeker box above the tabs.'], ['profileB', 'New wallet tab', 'The top stays the same. Wallet, perks and help live in a fourth tab.'], ['profileC', 'Adventurer pass', 'A big hero card with your wallet and Seeker sign, then one row for each page.']] },
   { id: 'connect', title: 'Connecting, and playing as a guest', text: 'The guest box would follow the profile look you pick.', shots: [
     ['waiting', 'While your wallet opens', 'Says plainly that it is free and nothing is paid.'], ['guest', 'Profile as a guest', 'One clear button to connect later.']] },
-  { id: 'seeker', title: 'Seeker perks', text: 'Opened from the profile. The daily perk is now 5 reroll tokens (one token = new item cards, once per reward screen) plus 1 resurrection a day (after a defeat, go back 5 floors).', shots: [
+  { id: 'seeker', title: 'Seeker perks', text: 'Opened from the profile. The daily perk is now 3 reroll tokens (one token = new item cards, once per reward screen) plus 1 resurrection a day (after a defeat, go back 5 floors).', shots: [
     ['seekerFound', 'Token found', 'One tap turns the perks on.'], ['seekerActive', 'Perks active', 'Each perk has its own button.'], ['seekerNone', 'No token', 'Says what to do next instead of only saying no.']] },
   { id: 'help', title: 'Help', text: 'Short answers in simple words.', shots: [
     ['help', 'The questions', 'Wallet, Seeker and safety.'], ['article', 'One answer', 'Always ends with the safety reminder.']] },

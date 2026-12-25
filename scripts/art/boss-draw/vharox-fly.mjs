@@ -4,11 +4,11 @@
 // limbs redrawn smooth but long and fat with tiny claws ('OBSERVE THE SIZE OF THE LEGS AND HANDS!'); true limbs on a body twice as
 // long as his ('HELL NO').
 // So: face, horns, arms and feet are his OWN art at true size, the body is COMPACT as his, and body, thighs and tails
-// run into each other (`grow`). side() = flying to the LEFT (three poses were shown, picked: A, flat); right = flipped; down = still to draw.
+// run into each other (`grow`). side() = flying to the LEFT (three poses were shown, picked: A, flat); right = flipped; down() = towards you.
 // Usage: node scripts/art/boss-draw/vharox-fly.mjs   -> docs/proposals/art-redraw/vharox-upgrade/vharox-fly.json (review page)
 import fs from 'node:fs';
 import { W, H, canvas, tube, curve } from './kit.mjs';
-import { vharox } from './vharox-anims.mjs';
+import { vharox, bones, W0 } from './vharox-anims.mjs';
 import { palette, drawWing, drawTail } from './vharox-detail.mjs';
 
 const hex = (c) => palette[parseInt(c, 36)], KEY = Object.fromEntries([...'0123456789abcdefghij'].map((c) => [c, hex(c)]));
@@ -115,6 +115,31 @@ export function side(q = 0) {
   return cv;
 }
 
+// FLYING DOWN the screen, towards you: his own face, arms and feet, and his FRONT wings (`bones`), mirrored round x 51.5.
+const flipped = (draw) => (cv) => { const b = canvas(); draw(b); b.g.forEach((r, y) => r.forEach((c, x) => c && cv.put(W - 1 - x, y, c))); };
+const both = (cv, draw) => { draw(cv); flipped(draw)(cv); };
+const frontWing = (q, dy) => { const r = ((q % 1) + 1) % 1, dn = r < 0.42, u = dn ? -0.9 + 2.65 * ease(r / 0.42) : 1.75 - 2.65 * ease((r - 0.42) / 0.58); return moved({ ...W0, ...bones(u, dn ? 1 : -1), sag: 0.13, spark: false }, 0, dy); };
+const SOLE = [...FOOT].reverse(); // a foot that trails behind: claws up
+export function down(q = 0) { // flat: his back behind his head, legs and tails trailing up the screen (a half upright one looked like sitting)
+  const cv = canvas(), w = (s) => Math.sin((q + s) * Math.PI * 2), nod = Math.round(0.8 * w(0.45)), paw = Math.round(w(0.3));
+  both(cv, (b) => drawWing(b, frontWing(q, -9), false));
+  flesh(cv, [[52, 42, 8.2], [52, 48, 9.6], [52, 54, 10]], {});
+  const hind = (s) => (b) => {
+    const k = Math.round(1.2 * w(s));
+    flesh(b, [[46, 43, 5], [41.5, 39.5, 4.5], [38.5, 35 + k, 3.6]], { seed: 3 });
+    SOLE.forEach((r, n) => [...r].forEach((c, i) => c !== '.' && b.put(34 + i, 29 + n + k, hex(c))));
+  };
+  grow(cv, hind(0.1), [46, 43], 6.5); grow(cv, flipped(hind(0.35)), [57, 43], 6.5);
+  // the tails grow out of the top of his rump, both to one side; the further out, the wider and the later they wave
+  const t1 = [[50.5, 41, 4.4], [50 + 0.6 * w(0.5), 31, 3.8], [54 + 1.6 * w(0.35), 22, 3], [62 + 2.6 * w(0.22), 16.5, 1.8]];
+  const t2 = [[55, 42, 3.7], [59 + 0.6 * w(0.6), 33.5, 3.1], [66 + 1.4 * w(0.45), 28, 2.4], [74 + 2 * w(0.32), 27 + w(0.32), 1.6]];
+  grow(cv, (b) => drawTail(b, t2), [55, 42], 6); grow(cv, (b) => drawTail(b, t1), [50.5, 41], 6.5);
+  const arm = (b) => own(b, 'armL', 32, 53 + paw);
+  arm(cv); flipped(arm)(cv);
+  own(cv, 'head', 38, 44 + nod);
+  return cv;
+}
+
 const pack = (cv) => {
   const g = cv.g, pal = [...new Set(g.flat().filter(Boolean))], xs = g[0].map((_, x) => x).filter((x) => g.some((r) => r[x])), ys = g.map((_, y) => y).filter((y) => g[y].some(Boolean));
   const x0 = xs[0], w = xs.at(-1) - x0 + 1, y0 = ys[0], h = ys.at(-1) - y0 + 1;
@@ -123,12 +148,14 @@ const pack = (cv) => {
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   const flip = (p) => ({ ...p, x: -p.x, art: { ...p.art, rows: p.art.rows.map((r) => [...r].reverse().join('')) } });
   // the whole body rises on the push of the wings
-  const pics = Array.from({ length: BEAT.frames }, (_, i) => { const q = i / BEAT.frames, p = pack(side(q)); return { ...p, y: p.y + Math.round(-3 - 2 * Math.sin((q - 0.3) * Math.PI * 2)) }; });
-  const film = (f) => ({ ms: BEAT.ms, pics: pics.map((p) => ({ body: f(p) })) });
+  const beat = (draw) => Array.from({ length: BEAT.frames }, (_, i) => { const q = i / BEAT.frames, p = pack(draw(q)); return { ...p, y: p.y + Math.round(-3 - 2 * Math.sin((q - 0.3) * Math.PI * 2)) }; });
+  const pics = beat(side), dive = beat(down);
+  const film = (f, list = pics) => ({ ms: BEAT.ms, pics: list.map((p) => ({ body: f(p) })) });
   const options = [
+    { label: 'Down', idea: 'Flying down the screen, towards your heroes: his own face, claws and new wings. His back, legs and tails trail behind him.', parts: { body: dive[0] }, film: film((p) => p, dive) },
     { label: 'Left', idea: 'New wings, drawn for the side view: they sweep all the way from up to down. The near wing stays in front of his body, the far wing stays behind it.', parts: { body: pics[0] }, film: film((p) => p) },
     { label: 'Right', idea: 'The same, turned round.', parts: { body: flip(pics[0]) }, film: film(flip) },
   ];
   console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h}`).join(' | '));
-  fs.writeFileSync(new URL('../../../docs/proposals/art-redraw/vharox-upgrade/vharox-fly.json', import.meta.url), JSON.stringify({ id: 'vharox', note: 'vharox_fly', name: 'Vharox flying left and right', zoom: 3, verdict: true, options }));
+  fs.writeFileSync(new URL('../../../docs/proposals/art-redraw/vharox-upgrade/vharox-fly.json', import.meta.url), JSON.stringify({ id: 'vharox', note: 'vharox_fly2', name: 'Vharox flying down, left and right', zoom: 3, verdict: true, options }));
 }

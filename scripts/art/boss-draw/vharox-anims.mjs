@@ -15,12 +15,12 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 // ---- the wing: a SKELETON (user: 'redo the front facing wings, make it proper wing animation'). Upper arm, forearm and four
 // fingers keep their length and turn at the shoulder, elbow and wrist. `level` -1 = thrown up, 0 = the picked look, 1 = level, 2 = down.
 // Going down the arm leads and the fingertips trail behind, wide open; coming up the elbow leads and the hand hangs, half folded.
-const W0 = LOOKS[2][2], sub = (a, b) => [a[0] - b[0], a[1] - b[1]], polar = ([x, y]) => [Math.atan2(y, x), Math.hypot(x, y)];
+export const W0 = LOOKS[2][2], sub = (a, b) => [a[0] - b[0], a[1] - b[1]], polar = ([x, y]) => [Math.atan2(y, x), Math.hypot(x, y)];
 const BONE = { arm: polar(sub(W0.elbow, W0.shoulder)), fore: polar(sub(W0.wrist, W0.elbow)), tips: W0.tips.map((t) => polar(sub(t, W0.wrist))) };
 // the turn of each bone in degrees (plus = downwards) and how wide the fingers spread, at levels -1, 0, 1, 2
 const TURN = { arm: [-30, 0, 34, 62], fore: [-36, 0, 38, 66], hand: [-30, 0, 44, 66], open: [0.92, 1, 0.88, 0.8] };
 const along = (list, u) => { const k = clamp(Math.floor(u + 1), 0, 2), q = u + 1 - k; return lerp(list[k], list[k + 1], q); };
-function bones(u, stroke = 0) { // stroke: 1 = pushing down, -1 = lifting, 0 = held
+export function bones(u, stroke = 0) { // stroke: 1 = pushing down, -1 = lifting, 0 = held
   const swing = Math.sin(((u + 1) / 3) * Math.PI), up = stroke < 0 ? swing : 0, lag = stroke > 0 ? swing : 0, turn = (a, deg) => a - (deg * Math.PI) / 180;
   const go = ([x, y], a, l) => [x + Math.cos(a) * l, y + Math.sin(a) * l];
   const elbow = go(W0.shoulder, turn(BONE.arm[0], along(TURN.arm, u) - 14 * up + 5 * lag), BONE.arm[1]);

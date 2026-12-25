@@ -1,6 +1,20 @@
 # Handoff (phase H). Short on purpose: only the current state. Old sessions: `docs/handoff-archive.md` (search it).
 
-## START HERE (session 80 done): NEXT = THE FLOOR 200 BOSS, the FINAL boss (user: "next session we do floor 200 boss")
+## START HERE, TRACK 1 (2026-12-25): NEXT = WALLET LOGIN, PROFILE PAGE, SEEKER PERKS (user: 'Hand off')
+- BRANCH: `main` has EVERYTHING (skins + boss art); the game page was rebuilt from it with every skin open. Start from `main`.
+- WHAT THE USER ASKED (their words): 'change the profile page, and login page, like login with your wallet'; 'a segment where Seeker
+  Genesis token activated, so they can enjoy perks', 'on the profile, I guess'; 'guides or help for the Solana segment'; 'figure out
+  what are the things that connected to the account instead of the game software'; 'I think all of the skins can be turned into
+  CNFTs for integrations'.
+- NOTHING IS BUILT OR AGREED YET. All of it is design talk first: read `docs/seeker-plan.md` 'WALLET ACCOUNT + cNFT IDEA' (my suggestions and the
+  open questions), then ask ONE question at a time, in simple words.
+- ORDER (suggested): 1. agree what belongs to the account. 2. three looks of the login + profile page on the REVIEW PAGE, user
+  picks. 3. build the screens with a PRETEND wallet (test builds only), no new libraries. 4. real wallet on the test network.
+- Today's profile: `ProfileScene`, `profile.json`, title-base.md 'PROFILE'. Settings already has a WALLET row (CONNECT = Coming soon).
+- Never ask for, or store, secret words or private keys. Prices, gems and payments stay KIV.
+- The Android test app (step 2 of the plan) is still not done; it needs a real phone and `dl.google.com` allowed.
+
+## START HERE, TRACK 2 (session 80 done): NEXT = THE FLOOR 200 BOSS, the FINAL boss (user: "next session we do floor 200 boss")
 - BRANCH: `main` has EVERYTHING (session 80 brought it up). Start the next branch from `main`.
 - THE TASK: ART + ANIMATION only. **No gameplay planning** (user: 'we dont want to plan gameplay yet'): no fight rules, numbers
   or data until they ask. The boss has no name, no theme and no entry in the game; `dungeons.json` bosses stop at 160.

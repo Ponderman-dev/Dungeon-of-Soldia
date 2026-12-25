@@ -66,6 +66,30 @@ packages on 2026-12-24. The rest is our design or still to test.
   signed message and remembers each token's mint address (official advice for rewards).
 - **Reading the blockchain** needs a provider ('RPC'). Its key is visible inside the app, so use one that can be limited.
 
+## WALLET ACCOUNT + cNFT IDEA (user, 2026-12-25; NOT agreed, talk first)
+User: login with a wallet, a Seeker section on the profile, Solana help, decide what belongs to the account and what to the phone, and
+'all of the skins can be turned into CNFTs'. Everything below is a suggestion, to go through with them.
+- LOGIN: first screen = CONNECT WALLET or PLAY AS GUEST; guests can connect later on the profile. The game must stay fully playable
+  without a wallet. Proof of login = the wallet signs a short message (free, no payment).
+- PROFILE: today's page + a WALLET card (short address, DISCONNECT) + a SEEKER card (not found / ACTIVATE / ACTIVE, with the perks: Genesis
+  skins, banner + badge, daily boost) + a '?' that opens the guides.
+- GUIDES: what is a wallet, how to connect, what the Seeker perks are, what a cNFT skin is, 'we never ask for your secret words', wrong network / no
+  internet, how to get your skins back on a new phone.
+- ACCOUNT (wallet, seen on any phone): skins owned, Seeker perks. PHONE (the save): settings, tutorial, run in progress.
+  TO DECIDE: name, banner, records, achievements, unlocked heroes. They follow the wallet only with a SERVER (or a backup file).
+- cNFT = a cheap kind of NFT, made in large numbers (Metaplex Bubblegum, npm `@metaplex-foundation/mpl-bubblegum` 6.0.0). THINK FIRST, each to
+  be checked in the official docs (developers.metaplex.com was not read):
+  - SERVER: somebody must sign each mint, and that key can never be inside the app. So cNFTs probably end 'No server in version 1'.
+  - FREE skins: the save can be edited on the phone, so anyone could claim them all without a server that checks runs.
+    Suggested: free skins stay normal unlocks at first; only SOLD (and collab) skins become cNFTs.
+  - GENESIS skins: a tradable one could be sold to people without a Seeker. Suggested: no NFT, just the token check
+    each time (or one that cannot be moved, if that is possible).
+  - TRADING: a player who sells the cNFT loses the skin, so the game must re-check the wallet and take it off.
+  - Reading cNFTs needs a provider that supports them (the 'DAS' service), not every free one.
+  - It touches money (minting costs, resale fees) = the KIV topic. Never promise value; read the store policy first.
+- FIRST QUESTIONS (one at a time): 1. All skins as cNFTs, or only the sold ones first? 2. Is a small server OK (monthly cost)?
+  3. Should records and unlocked heroes follow the wallet to a new phone? 4. What does the daily boost do?
+
 ## Steps (one per session, in this order)
 1. DONE: **Looks worn in fights** (no crypto): WEAR / TAKE OFF, shown in camp, squad and fights (title-base.md 'WEARING').
 2. **Android app, no wallet:** test app on a real phone: speed, sound, save, back button, offline.

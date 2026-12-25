@@ -4,7 +4,7 @@
     "rarity": "common",
     "type": "stat",
     "scope": "self",
-    "description": "+12% Attack\n+3 Attack",
+    "description": "+12% attack and +3 attack.",
     "effects": [
       {
         "stat": "attack",
@@ -15,28 +15,28 @@
         "flat": 3
       }
     ],
-    "perStack": "+12% Attack, +3 Attack"
+    "perStack": "+12% attack, +3 attack"
   },
   "padded_vest": {
     "name": "Padded Vest",
     "rarity": "common",
     "type": "stat",
     "scope": "self",
-    "description": "+12 Defense",
+    "description": "+12 defense.",
     "effects": [
       {
         "stat": "defense",
         "flat": 12
       }
     ],
-    "perStack": "+12 Defense"
+    "perStack": "+12 defense"
   },
   "lucky_coin": {
     "name": "Lucky Coin",
     "rarity": "common",
     "type": "stat",
     "scope": "self",
-    "description": "+10 Crit Chance\n+5% Crit Damage",
+    "description": "+10 crit chance and +5% crit damage.",
     "effects": [
       {
         "stat": "crit",
@@ -47,7 +47,7 @@
         "percent": 5
       }
     ],
-    "perStack": "+10 Crit Chance, +5% Crit Damage"
+    "perStack": "+10 crit, +5% crit damage"
   },
   "sharp_edge": {
     "needs": "melee",
@@ -55,14 +55,14 @@
     "rarity": "common",
     "type": "stat",
     "scope": "self",
-    "description": "+25% Melee Damage",
+    "description": "+25% melee damage.",
     "effects": [
       {
         "damageBonus": "melee",
         "percent": 25
       }
     ],
-    "perStack": "+25% Melee Damage"
+    "perStack": "+25% melee damage"
   },
   "eagle_eye": {
     "needs": "ranged",
@@ -70,22 +70,21 @@
     "rarity": "common",
     "type": "stat",
     "scope": "self",
-    "description": "+25% Ranged Damage",
+    "description": "+25% ranged damage.",
     "effects": [
       {
         "damageBonus": "ranged",
         "percent": 25
       }
     ],
-    "perStack": "+25% Ranged Damage"
+    "perStack": "+25% ranged damage"
   },
   "feather_boots": {
     "name": "Feather Boots",
     "rarity": "rare",
     "type": "stat",
     "scope": "self",
-    "description": "+8 Evasion",
-    "details": "Evasion is capped at 70",
+    "description": "+8 evasion.",
     "effects": [
       {
         "stat": "evasion",
@@ -93,15 +92,14 @@
         "falloffRatio": 0.885714
       }
     ],
-    "perStack": "+8 Evasion (less each)"
+    "perStack": "a bit less evasion each (max 70)"
   },
   "heart_charm": {
     "name": "Heart Charm",
     "rarity": "rare",
     "type": "stat",
     "scope": "self",
-    "description": "+40 Max HP\nRegen 0.5% HP per sec",
-    "details": "+5% heal after each won floor",
+    "description": "+40 max health. Heals 0.5% of max health per second in fights. +5% heal after each won floor.",
     "effects": [
       {
         "stat": "health",
@@ -116,22 +114,21 @@
         "percent": 5
       }
     ],
-    "perStack": "+40 HP, +0.5% Regen"
+    "perStack": "+40 health, +0.5% regen, +5% floor heal"
   },
   "war_banner": {
     "name": "War Banner",
     "rarity": "rare",
     "type": "squad",
     "scope": "squad",
-    "description": "Squad: +10% Attack Speed",
-    "details": "Only while this hero lives",
+    "description": "The whole squad gets +10% attack speed (while this hero lives).",
     "effects": [
       {
         "stat": "attackEfficiency",
         "percent": 10
       }
     ],
-    "perStack": "+10% squad Attack Speed"
+    "perStack": "+10% attack speed for the squad"
   },
   "shield_totem": {
     "dropWeight": 90,
@@ -139,8 +136,7 @@
     "rarity": "rare",
     "type": "special",
     "scope": "self",
-    "description": "Shield Totem: heroes Block 4% of hits",
-    "details": "Falls after 4 hits, back up after 20s\nNo upkeep\nAt most 10 hits",
+    "description": "Summons a Shield Totem that falls after 4 hits and stands up again 20s later. While it stands, every hero blocks 4% of hits. No upkeep.",
     "effects": [
       {
         "greaterMinion": "shield_totem",
@@ -151,7 +147,7 @@
         "percent": 4
       }
     ],
-    "perStack": "+4% Block, +2 Totem hits",
+    "perStack": "+4% block, totem +2 hits (max 10)",
     "provides": [
       "minion",
       "shield"
@@ -162,7 +158,7 @@
     "rarity": "epic",
     "type": "stat",
     "scope": "self",
-    "description": "+24% Attack Speed\n8% chance to hit twice",
+    "description": "+24% attack speed. 8% on attack: hit twice.",
     "effects": [
       {
         "stat": "attackEfficiency",
@@ -176,15 +172,14 @@
         "unique": true
       }
     ],
-    "perStack": "+24% Attack Speed"
+    "perStack": "+24% attack speed"
   },
   "bulwark_plate": {
     "name": "Bulwark Plate",
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "+35 Defense\n8% Block chance\n-15 Evasion",
-    "details": "Block is capped at 60%",
+    "description": "+35 defense, 8% chance to block a hit completely, -15 evasion. Block from all items stops at 60%.",
     "effects": [
       {
         "stat": "defense",
@@ -200,15 +195,14 @@
         "flat": -15
       }
     ],
-    "perStack": "+35 Defense, +8% Block"
+    "perStack": "+35 defense, +8% block, -15 evasion"
   },
   "siege_cannon": {
     "name": "Siege Cannon",
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "+150% Skill Damage\n40% skill splash chance",
-    "details": "Splash hits nearby enemies",
+    "description": "Skills deal +150% damage. 40% chance a skill also hits nearby enemies.",
     "effects": [
       {
         "special": "skillDamage",
@@ -219,14 +213,14 @@
         "percent": 40
       }
     ],
-    "perStack": "+150% Skill Damage, +40% splash"
+    "perStack": "+150% skill damage, +40% splash chance"
   },
   "bloodlust_mask": {
     "name": "Bloodlust Mask",
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "+42% Attack Speed\n5% Lifesteal",
+    "description": "+42% attack speed. Heals 5% of damage dealt.",
     "effects": [
       {
         "stat": "attackEfficiency",
@@ -239,14 +233,14 @@
         "perExtra": 2
       }
     ],
-    "perStack": "+20% Attack Speed, +2% Lifesteal"
+    "perStack": "+20% attack speed, +2% lifesteal"
   },
   "gamblers_dice": {
     "name": "Gambler's Dice",
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "+20% Crit Chance\nCrits: +70% damage, random debuff",
+    "description": "+20% crit chance. Crits deal +70% and add a random debuff.",
     "effects": [
       {
         "stat": "crit",
@@ -284,15 +278,14 @@
     "provides": [
       "cc"
     ],
-    "perStack": "+20% Crit Chance, +70% Crit Damage"
+    "perStack": "+20% crit chance, +70% crit damage"
   },
   "fire_bombs": {
     "name": "Fire Bombs",
     "rarity": "rare",
     "type": "onhit",
     "scope": "self",
-    "description": "8% on hit: Fire bomb, 300% + Burn",
-    "details": "Burn lasts 3s",
+    "description": "8% on attack: throw a bomb for 300% fire damage that Burns for 3s.",
     "effects": [
       {
         "proc": "onAttack",
@@ -326,8 +319,7 @@
     "rarity": "rare",
     "type": "onhit",
     "scope": "self",
-    "description": "+25% Ice Damage\n35% Chill on hit",
-    "details": "Chill slows attacks; 3 Chill = Freeze",
+    "description": "+25% ice damage. 35% on attack: adds 1 Chill (an ice hit, slows attacks, 3 Chill = Freeze).",
     "effects": [
       {
         "proc": "onAttack",
@@ -353,15 +345,14 @@
       "freeze",
       "cc"
     ],
-    "perStack": "+25% Ice Damage"
+    "perStack": "+25% ice damage"
   },
   "static_crystal": {
     "name": "Static Crystal",
     "rarity": "epic",
     "type": "onhit",
     "scope": "self",
-    "description": "5% on hit: Lightning, 420% + Shock",
-    "details": "Jumps to 2 more enemies",
+    "description": "5% on attack: lightning for 420% that jumps to 2 more enemies and Shocks them.",
     "effects": [
       {
         "proc": "onAttack",
@@ -391,8 +382,7 @@
     "rarity": "common",
     "type": "special",
     "scope": "self",
-    "description": "Ally below 50% HP: this hero heals them 8% HP",
-    "details": "6s cooldown",
+    "description": "When a hero drops below 50% health, this hero heals them for 8% of their max health (6s cooldown).",
     "effects": [
       {
         "special": "triage",
@@ -413,7 +403,7 @@
     "provides": [
       "heal"
     ],
-    "perStack": "+4% heal"
+    "perStack": "+4% max health"
   },
   "shared_potion": {
     "name": "Shared Potion",
@@ -428,8 +418,7 @@
     "rarity": "common",
     "type": "onhit",
     "scope": "self",
-    "description": "+40% damage vs enemies above 90% HP",
-    "details": "Attacks, skills and items",
+    "description": "Enemies above 90% health take +40% damage from this hero (attacks, skills and items).",
     "effects": [
       {
         "special": "suckerPunch",
@@ -437,15 +426,14 @@
         "above": 90
       }
     ],
-    "perStack": "+40% damage"
+    "perStack": "+40% vs enemies above 90% health"
   },
   "bandage_roll": {
     "name": "Bandage Roll",
     "rarity": "common",
     "type": "special",
     "scope": "self",
-    "description": "Every 6s: most hurt hero -1 debuff, +8 Defense",
-    "details": "Defense lasts 6s",
+    "description": "Every 6s, the most hurt hero loses 1 debuff and gets +8 defense for 6s.",
     "effects": [
       {
         "special": "bandageArmor",
@@ -469,15 +457,14 @@
     "provides": [
       "heal"
     ],
-    "perStack": "+1 debuff, +8 Defense"
+    "perStack": "+1 debuff removed, +8 defense"
   },
   "second_wind_flask": {
     "name": "Second Wind Flask",
     "rarity": "common",
     "type": "special",
     "scope": "self",
-    "description": "Below 20% HP: heal 50%",
-    "details": "Once per floor, then used up",
+    "description": "Used up: below 20% health, this hero heals 50% (once per floor).",
     "effects": [
       {
         "special": "secondWind",
@@ -487,14 +474,14 @@
       }
     ],
     "dropWeight": 110,
-    "perStack": "+1 use"
+    "perStack": "one more use"
   },
   "full_vigor": {
     "name": "Full Vigor",
     "rarity": "common",
     "type": "special",
     "scope": "self",
-    "description": "+40% damage above 90% HP",
+    "description": "+40% damage while this hero is above 90% health.",
     "effects": [
       {
         "special": "fullVigor",
@@ -509,8 +496,7 @@
     "rarity": "common",
     "type": "onhit",
     "scope": "self",
-    "description": "+3% damage per hit in a row (max 15%)",
-    "details": "Lost when Stunned, Frozen or Feared",
+    "description": "Each hit in a row: +3% damage (max +15%). Lost when stunned, frozen or feared.",
     "effects": [
       {
         "special": "brawlerMax",
@@ -530,8 +516,7 @@
     "rarity": "common",
     "type": "special",
     "scope": "self",
-    "description": "Hits on you deal 3 less damage",
-    "details": "Never below 1",
+    "description": "Every hit on this hero deals 3 less (never below 1).",
     "effects": [
       {
         "special": "toughSkin",
@@ -546,8 +531,7 @@
     "rarity": "rare",
     "type": "special",
     "scope": "self",
-    "description": "+15 Resist\nMelee attackers Burn",
-    "details": "Burn lasts 3s",
+    "description": "+15 resist. Melee attackers that hit this hero are Burned for 3s.",
     "effects": [
       {
         "stat": "resist",
@@ -568,14 +552,14 @@
       "burn",
       "fire"
     ],
-    "perStack": "+15 Resist, +4% Burn damage"
+    "perStack": "+15 resist, +4% burn damage"
   },
   "frost_charm": {
     "name": "Frost Charm",
     "rarity": "common",
     "type": "onhit",
     "scope": "self",
-    "description": "+10% Ice Damage\n+10% damage as Ice",
+    "description": "+10% ice damage, inflict ice damage on attacks.",
     "effects": [
       {
         "damageBonus": "ice",
@@ -593,7 +577,7 @@
         "mergeCopies": true
       }
     ],
-    "perStack": "+10% Ice, +10% as Ice",
+    "perStack": "+10% ice damage, +10% of attack as ice",
     "provides": [
       "ice"
     ]
@@ -603,7 +587,7 @@
     "rarity": "common",
     "type": "onhit",
     "scope": "self",
-    "description": "+10% Electric Damage\n+10% damage as Electric",
+    "description": "+10% electric damage, inflict electric damage on attacks.",
     "effects": [
       {
         "damageBonus": "electric",
@@ -621,7 +605,7 @@
         "mergeCopies": true
       }
     ],
-    "perStack": "+10% Electric, +10% as Electric",
+    "perStack": "+10% electric damage, +10% of attack as electric",
     "provides": [
       "electric"
     ]
@@ -631,7 +615,7 @@
     "rarity": "common",
     "type": "onhit",
     "scope": "self",
-    "description": "+10% Dark Damage\n+10% damage as Dark",
+    "description": "+10% dark damage, inflict dark damage on attacks.",
     "effects": [
       {
         "damageBonus": "dark",
@@ -649,7 +633,7 @@
         "mergeCopies": true
       }
     ],
-    "perStack": "+10% Dark, +10% as Dark",
+    "perStack": "+10% dark damage, +10% of attack as dark",
     "provides": [
       "dark"
     ]
@@ -659,21 +643,21 @@
     "rarity": "common",
     "type": "stat",
     "scope": "self",
-    "description": "+15 Resist",
+    "description": "+15 resist.",
     "effects": [
       {
         "stat": "resist",
         "flat": 15
       }
     ],
-    "perStack": "+15 Resist"
+    "perStack": "+15 resist"
   },
   "hourglass": {
     "name": "Hourglass",
     "rarity": "common",
     "type": "skill",
     "scope": "self",
-    "description": "-7% skill cooldowns",
+    "description": "Skill cooldowns 7% shorter.",
     "effects": [
       {
         "special": "cooldown",
@@ -681,15 +665,14 @@
         "falloffRatio": 0.93
       }
     ],
-    "perStack": "a bit less each"
+    "perStack": "7% of what is left"
   },
   "ember_charm": {
     "name": "Ember Charm",
     "rarity": "common",
     "type": "onhit",
     "scope": "self",
-    "description": "+10% Fire Damage\n+10% damage as Fire",
-    "details": "Burn gets the bonus too",
+    "description": "+10% fire damage (Burn too), inflict fire damage on attacks.",
     "effects": [
       {
         "damageBonus": "fire",
@@ -707,7 +690,7 @@
         "mergeCopies": true
       }
     ],
-    "perStack": "+10% Fire, +10% as Fire",
+    "perStack": "+10% fire damage, +10% of attack as fire",
     "provides": [
       "fire"
     ]
@@ -717,7 +700,7 @@
     "rarity": "common",
     "type": "onhit",
     "scope": "self",
-    "description": "8% Poison on hit",
+    "description": "8% on attack: Poison the enemy.",
     "effects": [
       {
         "proc": "onAttack",
@@ -740,15 +723,14 @@
     "provides": [
       "poison"
     ],
-    "perStack": "+8% chance, +10% Poison damage"
+    "perStack": "+8% chance, +10% poison damage"
   },
   "rusty_nails": {
     "name": "Rusty Nails",
     "rarity": "common",
     "type": "onhit",
     "scope": "self",
-    "description": "8% Armor Break on hit",
-    "details": "Armor Break lowers Defense, stacks",
+    "description": "8% on attack: Armor Break the enemy (less defense, stacks).",
     "effects": [
       {
         "proc": "onAttack",
@@ -774,7 +756,7 @@
     "rarity": "rare",
     "type": "onhit",
     "scope": "self",
-    "description": "10% Bleed on hit",
+    "description": "10% on attack: make the enemy Bleed.",
     "effects": [
       {
         "proc": "onAttack",
@@ -796,15 +778,14 @@
     "provides": [
       "bleed"
     ],
-    "perStack": "+8% chance, +10% Bleed damage"
+    "perStack": "+8% chance, +10% bleed damage"
   },
   "hex_doll": {
     "name": "Hex Doll",
     "rarity": "rare",
     "type": "onhit",
     "scope": "self",
-    "description": "8% Curse on hit",
-    "details": "Curse lowers Resist, stacks",
+    "description": "8% on attack: Curse the enemy (less resist, stacks).",
     "effects": [
       {
         "proc": "onAttack",
@@ -829,8 +810,7 @@
     "rarity": "rare",
     "type": "onhit",
     "scope": "self",
-    "description": "5% on hit: Fear nearby enemies 1s",
-    "details": "3s cooldown\nBosses can't be Feared",
+    "description": "5% on attack: the enemy and every enemy near it are Feared for 1s (3s cooldown). Bosses are immune to fear.",
     "effects": [
       {
         "special": "fearRing",
@@ -856,8 +836,7 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "Every 6th attack: Stun 0.6s\nAfter Stun or Freeze: +25% damage taken",
-    "details": "The +25% lasts 3s",
+    "description": "Every 6th attack stuns for 0.6s. When a stun or freeze from this hero ends, the enemy takes 25% more damage for 3s.",
     "effects": [
       {
         "special": "gagRune",
@@ -885,7 +864,7 @@
     ],
     "dropWeight": 80,
     "needs": "cc",
-    "perStack": "+1s",
+    "perStack": "+1s exposed",
     "provides": [
       "cc"
     ]
@@ -895,7 +874,7 @@
     "rarity": "rare",
     "type": "special",
     "scope": "self",
-    "description": "+40% damage vs enemies below 35% HP",
+    "description": "+40% damage to enemies under 35% health.",
     "effects": [
       {
         "special": "executioner",
@@ -910,8 +889,7 @@
     "rarity": "epic",
     "type": "onhit",
     "scope": "self",
-    "description": "15% Burn on hit\n+80% Burn damage\nBurn ends: 150% Fire explosion",
-    "details": "Burn lasts 3s; the explosion hits nearby enemies",
+    "description": "15% on attack: Burn 3s. Burns from this hero deal +80% damage; when one ends the enemy explodes for 150% fire nearby.",
     "effects": [
       {
         "proc": "onAttack",
@@ -942,7 +920,7 @@
       }
     ],
     "dropWeight": 90,
-    "perStack": "+5% chance, +40% Burn, +75% explosion",
+    "perStack": "+5% Burn chance, +40% burn damage, +75% explosion",
     "provides": [
       "fire",
       "burn"
@@ -954,8 +932,7 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "15% Chill on hit\n+24% damage vs Chilled\nHit a Frozen enemy: 200% Ice Shatter",
-    "details": "The Shatter hits nearby enemies too",
+    "description": "15% on attack: 1 CHILL. Hitting a FROZEN enemy shatters it: 200% ice to it and enemies near it (the freeze ends). +24% damage to chilled enemies.",
     "effects": [
       {
         "special": "shatterHammer",
@@ -982,7 +959,7 @@
     ],
     "dropWeight": 90,
     "needs": "freeze",
-    "perStack": "+200% Shatter, +24% vs Chilled",
+    "perStack": "+200% shatter, +24% vs chilled",
     "provides": [
       "freeze"
     ]
@@ -992,7 +969,7 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "10% Bleed on hit\n+28% damage vs Bleeding\nBleeding kill: heal 3%",
+    "description": "10% on attack: Bleed. +28% damage to bleeding enemies. Killing one heals 3%.",
     "effects": [
       {
         "special": "bloodChalice",
@@ -1030,8 +1007,7 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "10% Poison on hit\n+28% Poison damage\nPoison spreads on death",
-    "details": "15% of the Poison spreads to 1 enemy",
+    "description": "10% on attack: Poison. Poison deals +28% damage. When a poisoned enemy dies, 15% of its Poison spreads to another enemy.",
     "effects": [
       {
         "special": "plagueFlask",
@@ -1063,7 +1039,7 @@
     ],
     "dropWeight": 80,
     "needs": "poison",
-    "perStack": "+28% Poison, +15% spread, +1 enemy",
+    "perStack": "+28% poison damage, +15% Poison, +1 enemy",
     "provides": [
       "poison"
     ]
@@ -1073,8 +1049,7 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "First hit Marks: squad +14% damage",
-    "details": "One Mark per enemy",
+    "description": "The first hit on each enemy Marks it: +14% damage from the squad.",
     "effects": [
       {
         "special": "hunterSigil",
@@ -1088,8 +1063,7 @@
     "rarity": "epic",
     "type": "onhit",
     "scope": "self",
-    "description": "8% Bleed on melee hit\n+1 Bleed stack\nBleeding enemies burst into knives",
-    "details": "The knives fly when they die",
+    "description": "8% on melee attack: Bleed. Every Bleed gets an extra stack. Bleeding enemies burst into knives when they die.",
     "effects": [
       {
         "proc": "onAttack",
@@ -1120,15 +1094,14 @@
     "provides": [
       "bleed"
     ],
-    "perStack": "+8% chance, +10% Bleed, bigger burst"
+    "perStack": "+8% chance, +10% bleed damage, bigger knife burst"
   },
   "frozen_thunderbolt": {
     "name": "Frozen Thunderbolt",
     "rarity": "legendary",
     "type": "onhit",
     "scope": "self",
-    "description": "Every 3rd attack: Spark, 40%\nElectric hits: +30% as Ice + Chill\n2 Chill: 250% Ice Shatter",
-    "details": "The Shatter hits around the enemy\nElectric and Ice count as one element",
+    "description": "Every 3rd attack throws a 40% lightning spark. Electric hits add 30% ice and 1 CHILL. At 2 CHILL the enemy shatters: 250% ice around it. Electric and ice count as ONE element.",
     "effects": [
       {
         "special": "frozenThunderbolt",
@@ -1165,7 +1138,7 @@
       "cc",
       "electric"
     ],
-    "perStack": "+30% as Ice, +150% Shatter",
+    "perStack": "+30% ice hit, +150% shatter",
     "fuses": [
       "electric",
       "ice"
@@ -1176,8 +1149,7 @@
     "rarity": "rare",
     "type": "stat",
     "scope": "self",
-    "description": "Shield 8% HP every 10s\n+20% Shield size",
-    "details": "Also at the start of every fight",
+    "description": "Shield of 8% max health at the start of every fight and every 10s. Shields on this hero are 20% bigger.",
     "effects": [
       {
         "special": "shieldBonus",
@@ -1191,15 +1163,14 @@
     ],
     "dropWeight": 80,
     "needs": "shield",
-    "perStack": "+20% Shield size"
+    "perStack": "+20% shield size"
   },
   "spiked_aegis": {
     "name": "Spiked Aegis",
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "Shield 15% HP each fight\nShielded: reflect 60% melee\nShield breaks: 200% + Stun",
-    "details": "+10% Shield size\nThe Stun lasts 1s and hits the breaker",
+    "description": "Shield of 15% max health at the start of every fight. Shields on this hero are 10% bigger; melee attackers take 60% back while shielded. The enemy that breaks its shield takes 200% damage and is stunned 1s.",
     "effects": [
       {
         "special": "shieldThorns",
@@ -1226,7 +1197,7 @@
     ],
     "dropWeight": 80,
     "needs": "shield",
-    "perStack": "+60% reflect, +10% Shield, +100% burst",
+    "perStack": "+60% reflected, +10% shields, +100% burst damage",
     "provides": [
       "shield"
     ]
@@ -1236,8 +1207,7 @@
     "rarity": "rare",
     "type": "special",
     "scope": "self",
-    "description": "18% Taunt on hit\nTaunted: +15% damage taken",
-    "details": "Taunt lasts 3s",
+    "description": "18% on attack: Taunt the enemy for 3s. Taunted enemies take +15% damage.",
     "effects": [
       {
         "proc": "onAttack",
@@ -1262,15 +1232,14 @@
     "provides": [
       "taunt"
     ],
-    "perStack": "+0.3s Taunt, +15% damage"
+    "perStack": "+0.3s taunt, +15% damage"
   },
   "spite_mail": {
     "name": "Spite Mail",
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "Every 15s: Taunt nearby 3s\nTaunting: +30 Def, +30 Res\nTaunting: heal 1% per hit taken",
-    "details": "Also at the start of every fight",
+    "description": "Start of every fight and every 15s: taunts nearby enemies for 3s. While this hero is taunting: +30 defense, +30 resist, and every hit taken heals 1% max health.",
     "effects": [
       {
         "special": "spiteMail",
@@ -1294,7 +1263,7 @@
     ],
     "dropWeight": 80,
     "needs": "taunt",
-    "perStack": "+30 Def, +30 Res, +1% heal",
+    "perStack": "+30 defense, +30 resist, +1% heal",
     "provides": [
       "taunt"
     ]
@@ -1304,8 +1273,7 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "+20 Defense\nAlly below 30% HP: take their hits",
-    "details": "Lasts 3s, 20s cooldown",
+    "description": "+20 defense. When an ally drops below 30% health, take their hits for 3s (20s cooldown).",
     "effects": [
       {
         "stat": "defense",
@@ -1328,14 +1296,14 @@
       }
     ],
     "dropWeight": 90,
-    "perStack": "+20 Defense, +1s"
+    "perStack": "+20 defense, +1s guard"
   },
   "fire_heart": {
     "name": "Fire Heart",
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "Fire Shield 20% HP each floor\nBurns attackers, explodes on break",
+    "description": "Each floor starts with a fire shield (20% max health) that burns attackers and explodes when it breaks.",
     "effects": [
       {
         "special": "fireHeart",
@@ -1350,15 +1318,14 @@
       "shield",
       "burn"
     ],
-    "perStack": "+20% Shield, bigger explosion"
+    "perStack": "+20% shield, bigger explosion"
   },
   "lost_clerics_grimoire": {
     "name": "Lost Cleric's Grimoire",
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "Regen 0.5% HP per sec\nHeals charge a 500% fireball",
-    "details": "Bursts when it stores 7% Max HP",
+    "description": "Regenerates 0.5% max health per second. Healing on this hero is stored; at 7% of max health it bursts out as a green fireball (500%).",
     "effects": [
       {
         "special": "soulEnergy",
@@ -1392,7 +1359,7 @@
     "rarity": "rare",
     "type": "skill",
     "scope": "self",
-    "description": "Support skills +25% stronger, +25% longer",
+    "description": "Support skills are 25% stronger and last 25% longer.",
     "effects": [
       {
         "special": "baton",
@@ -1407,8 +1374,7 @@
     "rarity": "epic",
     "type": "skill",
     "scope": "self",
-    "description": "25% skills cast twice",
-    "details": "The echo has 80% power",
+    "description": "25% chance a skill casts twice (the echo has 80% power).",
     "effects": [
       {
         "special": "echo",
@@ -1427,15 +1393,14 @@
       }
     ],
     "dropWeight": 90,
-    "perStack": "+chance (max 90%), +10% echo"
+    "perStack": "higher chance (max 90%), +10% echo power"
   },
   "metronome": {
     "name": "Metronome",
     "rarity": "rare",
     "type": "skill",
     "scope": "self",
-    "description": "Every 3rd attack: +100% damage",
-    "details": "Basic attacks only",
+    "description": "Every 3rd basic attack deals +100% damage.",
     "effects": [
       {
         "special": "metronome",
@@ -1456,8 +1421,7 @@
     "rarity": "common",
     "type": "minion",
     "scope": "self",
-    "description": "A Rat joins every 12s",
-    "details": "One at the start of every fight",
+    "description": "A Rat joins every fight, then another every 12s.",
     "effects": [
       {
         "minionSpawner": {
@@ -1475,15 +1439,14 @@
     "provides": [
       "minion"
     ],
-    "perStack": "+1 Rat, Rats 10% faster"
+    "perStack": "+1 rat allowed, rats 10% faster"
   },
   "wisp_lantern": {
     "name": "Wisp Lantern",
     "rarity": "rare",
     "type": "minion",
     "scope": "self",
-    "description": "A Wisp joins every 15s\nWisps shoot Shock bolts",
-    "details": "Wisps get half your +Electric",
+    "description": "A Wisp (shock bolts) joins every fight, +1 every 15s. Wisps get half this hero's +electric.",
     "effects": [
       {
         "minionSpawner": {
@@ -1502,15 +1465,14 @@
     "provides": [
       "minion"
     ],
-    "perStack": "+1 bolt jump, Wisps +20%"
+    "perStack": "+1 bolt jump, wisps +20% stronger"
   },
   "fire_imp_brazier": {
     "name": "Fire Imp Brazier",
     "rarity": "rare",
     "type": "minion",
     "scope": "self",
-    "description": "A Fire Imp joins every 10s\nImp hits Burn",
-    "details": "Imps get half your +Fire",
+    "description": "A fire Imp (its hits Burn) joins every fight, then another every 10s. Imps get half this hero's +fire damage.",
     "effects": [
       {
         "minionSpawner": {
@@ -1527,15 +1489,14 @@
       "burn",
       "fire"
     ],
-    "perStack": "Imps +15% stronger"
+    "perStack": "imps +15% stronger"
   },
   "mimic_chest": {
     "name": "Mimic Chest",
     "rarity": "rare",
     "type": "minion",
     "scope": "self",
-    "description": "Below 50% HP: 30% when hit, a Mimic",
-    "details": "The Mimic Taunts and explodes when it dies",
+    "description": "Below 50% health, 30% when hit: a Mimic pops out. It TAUNTS enemies around it and explodes on death.",
     "effects": [
       {
         "special": "mimic",
@@ -1564,7 +1525,7 @@
     "rarity": "rare",
     "type": "minion",
     "scope": "self",
-    "description": "Summons a tough Gargoyle\nIts hits Taunt",
+    "description": "Summons a slow, tough Gargoyle whose hits Taunt enemies.",
     "effects": [
       {
         "greaterMinion": "gargoyle"
@@ -1582,8 +1543,7 @@
     "rarity": "epic",
     "type": "minion",
     "scope": "self",
-    "description": "Summons an Ice Spirit Knight\nGrows every floor",
-    "details": "It gets half your +Ice",
+    "description": "Summons an Ice Spirit Knight that grows every floor it survives. It gets half this hero's +ice.",
     "effects": [
       {
         "greaterMinion": "spirit_knight"
@@ -1601,8 +1561,7 @@
     "rarity": "legendary",
     "type": "minion",
     "scope": "self",
-    "description": "Summons a Phoenix\nIts hits Burn, revives once per floor",
-    "details": "Regens 6% per second\nIt gets half your +Fire",
+    "description": "Summons a Phoenix (fire, BURN). Regen 6%/s, revives once per floor. It gets half this hero's +fire.",
     "effects": [
       {
         "greaterMinion": "phoenix"
@@ -1621,7 +1580,7 @@
     "rarity": "rare",
     "type": "minion",
     "scope": "self",
-    "description": "Minions +20% HP and Attack",
+    "description": "All minions get +20% health and attack.",
     "effects": [
       {
         "special": "boneCharm",
@@ -1630,15 +1589,14 @@
     ],
     "dropWeight": 80,
     "needs": "minion",
-    "perStack": "+20% minion HP and Attack"
+    "perStack": "+20% minion health and attack"
   },
   "overseers_whistle": {
     "name": "Overseer's Whistle",
     "rarity": "rare",
     "type": "minion",
     "scope": "self",
-    "description": "+1 weak minion\n5% on hit: minions heal 30% + boost",
-    "details": "Boost: +40% Attack and Attack Speed for 4s",
+    "description": "+1 weak minion allowed. 5% on attack: all minions heal 30% and get +40% attack and attack speed for 4s.",
     "effects": [
       {
         "special": "whistleCap",
@@ -1661,15 +1619,14 @@
     ],
     "dropWeight": 70,
     "needs": "minion",
-    "perStack": "+2% chance"
+    "perStack": "+2% whistle chance"
   },
   "grave_dust": {
     "name": "Grave Dust",
     "rarity": "rare",
     "type": "minion",
     "scope": "self",
-    "description": "Weak minions explode on death\n400% + Poison",
-    "details": "400% of their attack",
+    "description": "Weak minions explode when they die (400% of their attack) and Poison the enemies hit.",
     "effects": [
       {
         "special": "graveDust",
@@ -1685,8 +1642,7 @@
     "rarity": "legendary",
     "type": "minion",
     "scope": "self",
-    "description": "Minions +38% HP and Attack\nKills raise Skeletons (max 3)",
-    "details": "Squad kills count\nThey rise where the enemy died",
+    "description": "All minions +38% health and attack. Every squad kill raises a skeleton (max 3).",
     "effects": [
       {
         "special": "boneCharm",
@@ -1713,15 +1669,14 @@
     "provides": [
       "minion"
     ],
-    "perStack": "+38% minion HP/Attack, crown's Skeletons +50%"
+    "perStack": "+38% minion health and attack, and this crown's skeletons +50% more"
   },
   "jolly_banner": {
     "name": "Jolly Banner",
     "rarity": "epic",
     "type": "squad",
     "scope": "self",
-    "description": "5% on hit: you + ally get a 2s boost",
-    "details": "Boost: Regen, sure Crits, +40% Attack Speed",
+    "description": "5% on attack: this hero and an ally get regen, sure crits and +40% attack speed for 2s.",
     "effects": [
       {
         "proc": "onAttack",
@@ -1765,8 +1720,7 @@
     "rarity": "legendary",
     "type": "onhit",
     "scope": "self",
-    "description": "8% on melee hit: Tornado",
-    "details": "Drifts between enemies for 5s (max 3)",
+    "description": "8% on melee attack: a tornado drifts between enemies for 5s (max 3).",
     "effects": [
       {
         "proc": "onAttack",
@@ -1786,15 +1740,14 @@
     ],
     "dropWeight": 100,
     "needs": "melee",
-    "perStack": "+8% chance, +20% Tornado"
+    "perStack": "+8% chance, +20% tornado damage"
   },
   "quiver_of_plenty": {
     "name": "Quiver of Plenty",
     "rarity": "rare",
     "type": "onhit",
     "scope": "self",
-    "description": "25% ranged: shoot a second arrow",
-    "details": "Same enemy",
+    "description": "Ranged attacks: 25% chance to shoot a second arrow at the same enemy.",
     "effects": [
       {
         "special": "extraArrow",
@@ -1811,8 +1764,7 @@
     "rarity": "rare",
     "type": "squad",
     "scope": "squad",
-    "description": "Tapped enemy: +20% damage taken",
-    "details": "Also the enemy you send a hero at",
+    "description": "The enemy you tap (or order a hero onto) takes +20% damage from the squad.",
     "effects": [
       {
         "special": "spotter",
@@ -1827,7 +1779,7 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "+60% damage vs Bosses and Elites",
+    "description": "+60% damage to bosses and elites.",
     "effects": [
       {
         "special": "bigGame",
@@ -1843,8 +1795,7 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "10% on hit: random Burn, Poison or Bleed\n+30% DoT damage, DoTs can Crit",
-    "details": "DoT Crits: +25% Crit Damage",
+    "description": "10% on attack: a random Burn, Poison or Bleed. This hero's BURN, POISON and BLEED: +30% damage, ticks can CRIT, crits +25%.",
     "effects": [
       {
         "special": "dotCrit",
@@ -1883,7 +1834,7 @@
       }
     ],
     "dropWeight": 90,
-    "perStack": "+30% DoT, +25% DoT Crit Damage",
+    "perStack": "+30% DoT damage, +25% tick crit damage",
     "needs": [
       "burn",
       "poison",
@@ -1900,8 +1851,7 @@
     "rarity": "rare",
     "type": "skill",
     "scope": "self",
-    "description": "+8% Skill Damage per skill page",
-    "details": "Modifier pages count twice",
+    "description": "+8% skill damage for every page on this hero's skills (modifier pages count twice).",
     "effects": [
       {
         "special": "bookmark",
@@ -1916,7 +1866,7 @@
     "rarity": "rare",
     "type": "special",
     "scope": "self",
-    "description": "12% bounce ranged or magic hits",
+    "description": "12% chance a ranged or magic hit on this hero bounces back.",
     "effects": [
       {
         "special": "mirrorBuckler",
@@ -1931,8 +1881,7 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "Every 7 kills: +1% HP, Attack, Attack Speed\n+1 Defense",
-    "details": "For the rest of the run\nOne per run",
+    "description": "One per run. Every 7 squad kills: +1% health, attack and attack speed, +1 defense for the run.",
     "effects": [
       {
         "special": "soulLantern",
@@ -1947,8 +1896,7 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "On death: full heal, 3s Invulnerable\nAllies heal 30%",
-    "details": "Then used up",
+    "description": "Used up: when this hero would die, they live, are INVULNERABLE 3s and heal fully. Allies heal 30%.",
     "effects": [
       {
         "special": "phoenixFeather",
@@ -1956,15 +1904,14 @@
       }
     ],
     "dropWeight": 100,
-    "perStack": "+1 save"
+    "perStack": "one more save"
   },
   "iron_will_talisman": {
     "name": "Iron Will Talisman",
     "rarity": "common",
     "type": "stat",
     "scope": "self",
-    "description": "+6 Resist\nStun, Freeze, Fear 25% shorter",
-    "details": "Webs too",
+    "description": "+6 resist. Stuns, freezes, webs and fears on this hero are 25% shorter.",
     "effects": [
       {
         "stat": "resist",
@@ -1977,15 +1924,14 @@
       }
     ],
     "dropWeight": 100,
-    "perStack": "+6 Resist, a bit shorter each"
+    "perStack": "+6 resist, 25% of what is left"
   },
   "flame_spirit": {
     "name": "Dark Spirit",
     "rarity": "legendary",
     "type": "minion",
     "scope": "self",
-    "description": "Summons a Dark Spirit\nShoots 2-3 enemies\nBlesses heroes: +30% as Dark",
-    "details": "Shrugs off physical hits, magic hurts it\nBlessing every 8s, lasts 4s",
+    "description": "Summons a Dark Spirit: it shoots 2-3 enemies at once, shrugs off physical hits but magic hurts it. Every 8s it blesses random heroes: +30% dark on hits for 4s.",
     "effects": [
       {
         "greaterMinion": "dark_spirit"
@@ -1995,15 +1941,14 @@
     "provides": [
       "dark"
     ],
-    "perStack": "+25% Spirit, +15% blessing chance"
+    "perStack": "+25% spirit health and attack, +15% blessing chance"
   },
   "spirit_axe": {
     "name": "Spirit Axe",
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "14% when hit: spinning axe, 400%",
-    "details": "Hits every nearby enemy",
+    "description": "14% when this hero is hit: a ghost axe spins once around them, hitting every nearby enemy for 400% damage.",
     "effects": [
       {
         "special": "spiritAxe",
@@ -2028,8 +1973,7 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "+100 Max HP\n+10% Max HP\nRegen 2% HP per sec",
-    "details": "Regen doubles below 30% HP",
+    "description": "+100 and +10% max health. Regen 2%/s in fights, double below 30% health.",
     "effects": [
       {
         "stat": "health",
@@ -2056,14 +2000,14 @@
     "provides": [
       "heal"
     ],
-    "perStack": "+100 HP, +0.5% Regen"
+    "perStack": "+100 health, +0.5% regen"
   },
   "moonlight_twinblade": {
     "name": "Moonlight Twinblade",
     "rarity": "legendary",
     "type": "onhit",
     "scope": "self",
-    "description": "18% on hit: moon crescent, 3x 110%",
+    "description": "18% on attack: a moon crescent hits the enemy 3 times (110% each).",
     "effects": [
       {
         "proc": "onAttack",
@@ -2083,8 +2027,7 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "20% Burn on hit\nFire + Burn: +40% as Dark\nBurning enemies 8% slower",
-    "details": "Burn lasts 3s\nFire and Dark count as one element",
+    "description": "20% on attack: Burn 3s. Fire hits and BURNS also deal 40% as dark. Burning enemies attack 8% slower. Fire and dark count as ONE element.",
     "effects": [
       {
         "special": "ghastly",
@@ -2117,7 +2060,7 @@
       "dark",
       "burn"
     ],
-    "perStack": "+40% as Dark, +2% slow",
+    "perStack": "+40% dark, +2% slow",
     "fuses": [
       "fire",
       "dark"
@@ -2128,8 +2071,7 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "+40% damage as Dark\nDark fills a Black Hole: 500%",
-    "details": "The Black Hole pulls enemies in for 2s",
+    "description": "Attacks add 40% dark. Fills with this hero's dark damage. When full: a BLACK HOLE opens on the biggest enemy group, pulls enemies in for 2s, then bursts for 500% dark.",
     "effects": [
       {
         "special": "eclipse",
@@ -2184,7 +2126,7 @@
       "dark",
       "cc"
     ],
-    "perStack": "+250% burst",
+    "perStack": "+250% burst damage",
     "dropWeight": 90
   },
   "thunderstruck": {
@@ -2192,8 +2134,7 @@
     "rarity": "legendary",
     "type": "onhit",
     "scope": "self",
-    "description": "8% on hit: Thunderbolt, 700%",
-    "details": "Hits the strongest enemy\nTriggers On-Hit items",
+    "description": "8% on attack: a giant thunderbolt hits the strongest enemy for 700%. Triggers ON-HIT.",
     "effects": [
       {
         "proc": "onAttack",
@@ -2212,15 +2153,14 @@
     "provides": [
       "electric"
     ],
-    "perStack": "+350% bolt"
+    "perStack": "+350% bolt damage"
   },
   "guardians_banner": {
     "name": "Guardian's Banner",
     "rarity": "legendary",
     "type": "squad",
     "scope": "squad",
-    "description": "Squad: +10 Defense, +10 Resist",
-    "details": "Only while this hero lives",
+    "description": "The whole squad gets +10 defense and +10 resist (while this hero lives).",
     "effects": [
       {
         "stat": "defense",
@@ -2233,15 +2173,14 @@
         "perExtra": 5
       }
     ],
-    "perStack": "+5 squad Def, +5 squad Res"
+    "perStack": "+5 defense, +5 resist for the squad"
   },
   "assault_breastplate": {
     "name": "Assault Breastplate",
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "+35 Defense\nEnemies -8 Defense",
-    "details": "Only while this hero lives",
+    "description": "+35 defense. From 0.5s into each floor, every enemy has 8 less defense while this hero lives.",
     "effects": [
       {
         "stat": "defense",
@@ -2257,14 +2196,14 @@
         "unique": true
       }
     ],
-    "perStack": "+35 Defense, enemies -8"
+    "perStack": "+35 defense, enemies -8 defense"
   },
   "riposte_cloak": {
     "name": "Riposte Cloak",
     "rarity": "rare",
     "type": "special",
     "scope": "self",
-    "description": "+5 Evasion\nDodge: strike back 120%",
+    "description": "+5 evasion. After this hero dodges a hit, it strikes back for 120% damage.",
     "effects": [
       {
         "stat": "evasion",
@@ -2276,14 +2215,14 @@
         "perExtra": 60
       }
     ],
-    "perStack": "+5 Evasion, +60% strike-back"
+    "perStack": "+5 evasion, +60% strike-back damage"
   },
   "last_stand": {
     "name": "Last Stand",
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "Below 30% HP: +40% damage, +20% Attack Speed",
+    "description": "Below 30% health: +40% damage and +20% attack speed.",
     "effects": [
       {
         "special": "lastStand",
@@ -2297,15 +2236,14 @@
         "perExtra": 10
       }
     ],
-    "perStack": "+20% damage, +10% Attack Speed"
+    "perStack": "+20% damage, +10% attack speed"
   },
   "harvest_scythe": {
     "name": "Harvest Scythe",
     "rarity": "rare",
     "type": "special",
     "scope": "self",
-    "description": "Crits heal 8% of damage",
-    "details": "Max 10% Max HP per Crit",
+    "description": "Critical hits heal this hero 8% of the damage dealt (at most 10% of max health per crit).",
     "effects": [
       {
         "special": "critHeal",
@@ -2317,15 +2255,14 @@
         "unique": true
       }
     ],
-    "perStack": "+8% healed"
+    "perStack": "+8% of crit damage healed"
   },
   "swarm_swatter": {
     "name": "Swarm Swatter",
     "rarity": "common",
     "type": "special",
     "scope": "self",
-    "description": "+25% damage vs normal enemies",
-    "details": "Not Elites or Bosses",
+    "description": "+25% damage to normal enemies (not elites or bosses).",
     "effects": [
       {
         "special": "normalDamage",
@@ -2341,7 +2278,7 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "+7% damage per enemy alive",
+    "description": "+7% damage for every enemy alive.",
     "effects": [
       {
         "special": "betterOdds",
@@ -2357,8 +2294,7 @@
     "rarity": "common",
     "type": "special",
     "scope": "self",
-    "description": "+30% Attack Speed, first 4s",
-    "details": "Every floor",
+    "description": "First 4s of every floor: +30% attack speed.",
     "effects": [
       {
         "special": "openingHorn",
@@ -2368,14 +2304,14 @@
       }
     ],
     "dropWeight": 90,
-    "perStack": "+12% Attack Speed"
+    "perStack": "+12% attack speed"
   },
   "quick_fingers": {
     "name": "Quick Fingers",
     "rarity": "common",
     "type": "special",
     "scope": "self",
-    "description": "Kills: -0.5s skill cooldowns",
+    "description": "Every kill: this hero's skill cooldowns -0.5s.",
     "effects": [
       {
         "special": "killCooldownMs",
@@ -2391,8 +2327,7 @@
     "rarity": "common",
     "type": "special",
     "scope": "self",
-    "description": "30% on enemy death: heal orb 5%",
-    "details": "Heals the most hurt hero",
+    "description": "30% when any enemy dies: a green orb heals the most hurt hero 5% max health. One orb per death.",
     "effects": [
       {
         "special": "lifeCrystal",
@@ -2406,15 +2341,14 @@
       }
     ],
     "dropWeight": 90,
-    "perStack": "+5% chance, +1% heal"
+    "perStack": "+5% chance, +1% heal (all the squad's crystals share one roll)"
   },
   "emergency_buckler": {
     "name": "Buckler",
     "rarity": "common",
     "type": "special",
     "scope": "self",
-    "description": "5% Block chance\n10% below 50% HP",
-    "details": "Block is capped at 60%",
+    "description": "5% chance to block a hit completely, 10% while this hero is below 50% health. Block from all items stops at 60%.",
     "effects": [
       {
         "special": "block",
@@ -2432,15 +2366,14 @@
       }
     ],
     "dropWeight": 90,
-    "perStack": "+5% Block, +5% below 50%"
+    "perStack": "+5% block, +5% more below 50% health (max 60%)"
   },
   "rally_flag": {
     "name": "Cautious Banner",
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "Hero below 30% HP: Shield 25%",
-    "details": "Once per floor",
+    "description": "Once per floor, when a hero drops below 30% health: that hero gets a 25% max health shield.",
     "effects": [
       {
         "special": "rallyFlag",
@@ -2450,7 +2383,7 @@
       }
     ],
     "dropWeight": 90,
-    "perStack": "+12% Shield"
+    "perStack": "+12% shield"
   },
   "frost_mantle": {
     "elemental": true,
@@ -2458,7 +2391,7 @@
     "rarity": "rare",
     "type": "special",
     "scope": "self",
-    "description": "+15 Defense\nMelee attackers get Chilled",
+    "description": "+15 defense. Every melee attacker that hits this hero gets 1 Chill.",
     "effects": [
       {
         "stat": "defense",
@@ -2478,15 +2411,14 @@
     "provides": [
       "cc"
     ],
-    "perStack": "+15 Defense"
+    "perStack": "+15 defense"
   },
   "reapers_bell": {
     "name": "Reaper's Bell",
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "50% on kill: haunt an enemy\nHaunted: -20% damage, Silence, Armor Break",
-    "details": "Haunt lasts 5s (max 3); Silence 2s",
+    "description": "On kill, 50%: a spirit haunts another enemy 5s (-20% damage, SILENCE 2s, ARMOR BREAK). Max 3.",
     "effects": [
       {
         "special": "reaperBell",
@@ -2515,8 +2447,7 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "Your heals: 40% shared",
-    "details": "Goes to the most hurt other hero",
+    "description": "Whenever this hero is healed, the most hurt other hero is healed for 40% of it.",
     "effects": [
       {
         "special": "twinSoul",
@@ -2528,14 +2459,14 @@
     "provides": [
       "heal"
     ],
-    "perStack": "+20% shared"
+    "perStack": "+20% of the heal shared"
   },
   "mourning_bell": {
     "name": "Mourning Bell",
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "Every 8s: heal all 8% HP\n-20% Max HP",
+    "description": "Every 8s, heals all heroes 8% max health. The holder has 20% less max health.",
     "effects": [
       {
         "special": "mourningBell",
@@ -2564,8 +2495,7 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "5% on attack: Grave Mark, 10s\nDies marked: it fights for you",
-    "details": "Anyone can make the kill\nIt lasts 15s (max 3), not Bosses",
+    "description": "5% on attack: GRAVE MARK an enemy for 10s. If it dies marked, whoever kills it, it rises as a shadow that fights for you for 15s (max 3). Not bosses.",
     "effects": [
       {
         "proc": "onAttack",
@@ -2605,8 +2535,7 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "Kill: 3 nearest take 170% Ice + Freeze",
-    "details": "Freeze 0.4s\nCurse kills curse again",
+    "description": "On kill: the 3 enemies nearest the death take 170% ice damage (a kill by it curses again) and are Frozen for 0.4s.",
     "effects": [
       {
         "special": "iceCurse",
@@ -2627,14 +2556,14 @@
       "freeze",
       "cc"
     ],
-    "perStack": "+2 enemies, +50% curse"
+    "perStack": "+2 enemies, +50% curse ice damage"
   },
   "ice_bomb": {
     "name": "Ice Bomb",
     "rarity": "rare",
     "type": "onhit",
     "scope": "self",
-    "description": "8% on hit: Ice bomb, 300% + Chill",
+    "description": "8% on attack: throw a bomb for 300% ice damage that chills.",
     "effects": [
       {
         "proc": "onAttack",
@@ -2666,8 +2595,7 @@
     "rarity": "rare",
     "type": "onhit",
     "scope": "self",
-    "description": "8% on hit: Electric bomb, 300% + Stun",
-    "details": "Stun lasts 1s",
+    "description": "8% on attack: throw a bomb for 300% electric damage that stuns for 1s.",
     "effects": [
       {
         "proc": "onAttack",
@@ -2699,8 +2627,7 @@
     "rarity": "rare",
     "type": "onhit",
     "scope": "self",
-    "description": "8% on hit: Dark bomb, 300%\nEnemy deals 15% less",
-    "details": "The weaken lasts 4s",
+    "description": "8% on attack: throw a bomb for 300% dark damage; the enemy deals 15% less damage for 4s.",
     "effects": [
       {
         "proc": "onAttack",
@@ -2733,8 +2660,7 @@
     "rarity": "rare",
     "type": "onhit",
     "scope": "self",
-    "description": "8% on hit: Poison bomb, 300%\n+3 Poison stacks",
-    "details": "No element",
+    "description": "8% on attack: throw a poison bomb for 300% damage (no element) that adds 3 poison stacks.",
     "effects": [
       {
         "proc": "onAttack",
@@ -2769,7 +2695,7 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "Bombs +100% damage\n25%: bomb throws 2-4 more",
+    "description": "Bombs deal +100% damage. When a bomb goes off: 25% chance to throw 2-4 more bombs.",
     "effects": [
       {
         "special": "bombDamage",
@@ -2790,15 +2716,14 @@
     ],
     "dropWeight": 90,
     "needs": "bomb",
-    "perStack": "+50% bomb, +5% chance"
+    "perStack": "+50% bomb damage, +5% chance"
   },
   "sweeping_strap": {
     "name": "Sweeping Strap",
     "rarity": "common",
     "type": "special",
     "scope": "self",
-    "description": "Every 3rd melee: 70% cleave",
-    "details": "Hits ALL enemies in front",
+    "description": "Every 3rd melee attack also hits ALL enemies in front of this hero for 70% damage.",
     "effects": [
       {
         "special": "sweep",
@@ -2814,15 +2739,14 @@
     ],
     "dropWeight": 90,
     "needs": "melee",
-    "perStack": "+35% cleave"
+    "perStack": "+35% cleave damage"
   },
   "kinetic_coil": {
     "name": "Kinetic Coil",
     "rarity": "rare",
     "type": "special",
     "scope": "self",
-    "description": "+6 Evasion\n3 dodges: Lightning strike, 400%",
-    "details": "Electric damage",
+    "description": "+6 evasion. Each dodge stores a charge. At 3, the next attack is a lightning strike for 400% electric.",
     "effects": [
       {
         "stat": "evasion",
@@ -2840,15 +2764,14 @@
     "provides": [
       "electric"
     ],
-    "perStack": "+Evasion (less each), +200% Lightning"
+    "perStack": "a bit less evasion each, +200% lightning damage"
   },
   "sharpest_blade": {
     "name": "Sharpest Blade",
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "+40% damage\nEvery 5th attack: Heart Strike",
-    "details": "Heart Strike: 300% + 15% Max HP (2% on Bosses), -50% armor\nA kill readies the next one",
+    "description": "Every attack: +40% damage. Every 5th attack is a Heart Strike: 300% + 15% max health (2% on bosses), -50% armor. Kills ready the next.",
     "warning": "WARNING: this hero loses all elements. Element attacks and spells hit as plain damage. Fire, ice, electric and dark items on this hero STOP WORKING.",
     "blocks": [
       "fire",
@@ -2893,15 +2816,14 @@
       }
     ],
     "dropWeight": 90,
-    "perStack": "+20% damage, stronger Heart Strike"
+    "perStack": "+20% damage, +50% and +5% max health on Heart Strikes"
   },
   "euclid_of_elements": {
     "name": "Euclid of Elements",
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "+15% damage as Fire\n+18% Element Damage per element\nFull book: Element Orbs, 220% each",
-    "details": "Your element damage fills the book\nOne Orb per element you have, each hits 3 enemies + its status\nNo element-mixing penalty",
+    "description": "Attacks add 15% fire. No MIXING penalty, +18% element damage per element you have. Your element damage fills it: when full, one ball per element hits 3 enemies (220% + its status).",
     "effects": [
       {
         "special": "euclid",
@@ -2937,7 +2859,7 @@
       }
     ],
     "dropWeight": 90,
-    "perStack": "+8% per element, +110% Orb damage",
+    "perStack": "+8% per element, +110% ball damage",
     "provides": [
       "fire"
     ],
@@ -2953,8 +2875,7 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "+30% Ice Damage\n+15% damage as Ice\nIce fills the Head: Spikes 600%",
-    "details": "Your other elements turn to Ice\nSpikes hit the strongest enemy, Freeze 5s",
+    "description": "+30% ice damage. Attacks add 15% ice. Ice fills it: Ice Spikes hit the strongest for 600% and FREEZE 5s. Other elements turn to ice.",
     "effects": [
       {
         "damageBonus": "ice",
@@ -3000,15 +2921,14 @@
       "freeze",
       "cc"
     ],
-    "perStack": "+20% Ice, +100% spikes"
+    "perStack": "+20% ice damage, +100% spikes"
   },
   "conquerors_flag": {
     "name": "Conqueror's Flag",
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "Kills: heal others 10%\nSquad +10% Attack (max 50%)",
-    "details": "Attack lasts the floor",
+    "description": "Every enemy this hero kills heals the OTHER living heroes 10% and gives the squad +10% attack for the floor (max +50%).",
     "effects": [
       {
         "special": "conqueror",
@@ -3037,8 +2957,7 @@
     "rarity": "common",
     "type": "special",
     "scope": "self",
-    "description": "Squad: +5% heal after floors",
-    "details": "Only while this hero lives",
+    "description": "After every won floor, the whole squad heals 5% more (while this hero lives).",
     "effects": [
       {
         "special": "campfire",
@@ -3057,8 +2976,7 @@
     "rarity": "common",
     "type": "special",
     "scope": "self",
-    "description": "Every 5th death: heal 10% HP",
-    "details": "Any enemy death",
+    "description": "Every 5th enemy that dies: this hero heals 10% of max health.",
     "effects": [
       {
         "special": "rations",
@@ -3082,8 +3000,7 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "Elite dies: bonfire heals 3% per sec",
-    "details": "Lasts 7s, one at a time",
+    "description": "When an elite dies, a bonfire burns there for 7s: heroes near it heal 3% of max health per second. One bonfire at a time.",
     "effects": [
       {
         "special": "bonfire",
@@ -3104,15 +3021,14 @@
     "provides": [
       "heal"
     ],
-    "perStack": "+1% per sec"
+    "perStack": "+1% per second"
   },
   "frostfire_core": {
     "name": "Frostfire Core",
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "+35% Fire and Ice Damage\n25% Chill on hit\nChill also Burns, Burn also Chills\nFreeze bursts: 400% + Armor Break",
-    "details": "Fire and Ice count as one element",
+    "description": "+35% fire and ice damage. 25% on attack: 1 CHILL. Your Chill also Burns, your Burn also Chills. A freeze you cause bursts instead: 400% fire + ice and Armor Break. Fire and ice count as ONE element.",
     "effects": [
       {
         "damageBonus": "fire",
@@ -3153,7 +3069,7 @@
       "fire",
       "ice"
     ],
-    "perStack": "+20% Fire and Ice, +200% burst",
+    "perStack": "+20% fire and ice, +200% burst",
     "needs": [
       "fire",
       "ice"
@@ -3164,8 +3080,7 @@
     "rarity": "legendary",
     "type": "onhit",
     "scope": "self",
-    "description": "Every 3rd attack: Spark, 80%\nElectric hits: +30% as Fire + Burn\nBurn jumps on death",
-    "details": "Jumps to the 2 nearest enemies\nFire and Electric count as one element",
+    "description": "Every 3rd attack throws a 80% lightning spark. Electric hits add 30% fire and Burn. When a burning enemy dies, its burn jumps to the 2 nearest enemies. Fire and electric count as ONE element.",
     "effects": [
       {
         "special": "stormFurnace",
@@ -3201,15 +3116,14 @@
       "electric",
       "fire"
     ],
-    "perStack": "+20% as Fire, +1 jump"
+    "perStack": "+20% fire hit, +1 jump"
   },
   "grave_frost": {
     "name": "Grave Frost",
     "rarity": "legendary",
     "type": "onhit",
     "scope": "self",
-    "description": "25% Chill on hit\nIce hits +50% as Dark\n+35% damage vs Chilled/Frozen\nChilled kills leave a Cold Patch",
-    "details": "+35% counts for everyone's damage\nCold Patch: Chills, 60% Dark per sec\nIce and Dark count as one element",
+    "description": "25% on attack: 1 CHILL. Ice hits add 50% dark. Chilled and frozen enemies take +35% damage from everything. An enemy that dies chilled or frozen leaves a cold patch that chills and deals 60% dark every second. Ice and dark count as ONE element.",
     "effects": [
       {
         "special": "graveFrost",
@@ -3246,15 +3160,14 @@
       "ice",
       "dark"
     ],
-    "perStack": "+20% as Dark, +10% vs Chilled"
+    "perStack": "+20% dark hit, +10% damage to chilled and frozen"
   },
   "chain_of_night": {
     "name": "Chain of Night",
     "rarity": "legendary",
     "type": "onhit",
     "scope": "self",
-    "description": "Every 4th Electric/Dark hit:\nBlack Lightning, 150% to 4 enemies",
-    "details": "Weakens them\nOther attacks count as half\nElectric and Dark count as one element",
+    "description": "Every 4th electric or dark hit sends black lightning through 4 enemies: 150% dark each and Weaken. Other attacks count as half a hit. Electric and dark count as ONE element.",
     "effects": [
       {
         "special": "chainOfNight",
@@ -3286,7 +3199,7 @@
       "electric",
       "dark"
     ],
-    "perStack": "+75% chain, +1 enemy",
+    "perStack": "+75% chain damage, +1 enemy",
     "needs": [
       "electric",
       "dark"
@@ -3297,7 +3210,7 @@
     "rarity": "common",
     "type": "stat",
     "scope": "self",
-    "description": "+25% damage\nBelow 50% HP: +25% Defense instead",
+    "description": "+25% damage. Below 50% health it turns: +25% defense instead.",
     "effects": [
       {
         "special": "turnDamage",
@@ -3313,6 +3226,6 @@
         "unique": true
       }
     ],
-    "perStack": "+25% damage, +25% Defense"
+    "perStack": "+25% damage, +25% defense"
   }
 }

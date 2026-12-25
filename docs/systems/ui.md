@@ -431,6 +431,9 @@ line colours replace the dark outline. Still no lip under a button. Samples: `do
   (headScale 3, fit the 56px box) and still (`freeze()`).
 - **Camp + squad top bars lower:** `camp.json` ui.header and SquadScene `TOP`: h 90 (was 70), everything in them 18px lower (room above on phones;
   the TEST tab no longer covers the name).
+- **ITEM TEXTS: THE LONG WORDING IS BACK, COLOURED WORDS STAY (user, later on 2026-12-25: 'go back first, but the colored text, keep it').** items.json has
+  the full sentences again (new items: write them that way; `details` is not used by any item now, the code still shows it if set). The short
+  texts of the next point are kept in git: commit `089110b1`, `src/data/items.json`. Only change to the old wording: Aid Kit 'heals them' (user's note).
 - **SHORT ITEM TEXTS + COLOURED WORDS (user 2026-12-25: bring the session 77 text rewrite in):** items.json `description` = a few SHORT
   lines, one effect each (`\n`); `details` = the small print, NOT on the reward card, only on the Glossary's item card and the item
   list page; `perStack` short too. New items: write them the same way (test `item-text.test.mjs`). COLOURS: `src/data/textColors.json`

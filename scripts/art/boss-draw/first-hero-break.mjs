@@ -88,23 +88,23 @@ function moment(clip, T, t, script) { // T = the moment it bursts
   const o = { k: loop(t), ...script.him(s, loop(t)) }, [c, b] = after(o), rings = join(pour(s - F1), ring(s - F1), ring(s - F1 - 260, 0.8));
   if (s < F2) return { cape: c, body: flash(b, (o.eyes ? [] : [...EYES]).map((q) => { const [x, y] = xy(q); return `${x},${y + (o.dy || 0)}`; })), back: rings, front: shards(s - F1, START, 26, 1) };
   return { cape: c, body: b, back: join(rings, ring(s - script.second, 1.15), ring(s - script.second - 260, 0.9)), front: join(shards(s - F1, START, 26, 1), ...(script.tugs || []).map((at, i) => shards(s - at, MIDDLE, i === 3 ? 6 : 2, 0.7, 5 + i * 3)), sparks(s, ...script.sparks)) }; }
-// HOW THE HELMET GOES: he rips it up out of the hood, tug by tug, then it swings down in front of his body to his side: [s, [dx, dy]]
-const PATH = [[4560, [0, -1]], [4900, [1, -5]], [5200, [1, -7]], [5400, [1, -7]], [5460, [2, -10]], [5640, [2, -8]], [5900, [2, -8]], [5960, [2, -11]], [6140, [2, -9]], [6420, [2, -9]], [6540, [4, -16]], [6780, [6, -16]], [7020, [6, -8]], [7260, [5, 4]], [7500, [5, 16]], [7760, [8, 27]], [8000, [13, 34]]], SNAP = 6540, DOWN_AT = 8000;
-const helmAt = (s) => { const [x, y] = along(s, PATH), shake = s > 5160 && s < 6420 && Math.floor(s / 120) % 2 ? 1 : 0; return [Math.round(x) + shake, Math.round(y)]; };
+// HOW THE HELMET GOES: he rips it up out of the hood, one tug, it snaps, then it swings down in front of his body to his side: [s, [dx, dy]]
+const PATH = [[4140, [0, -1]], [4300, [1, -6]], [4420, [2, -7]], [4480, [2, -9]], [4600, [2, -8]], [4700, [3, -10]], [4800, [4, -13]], [5000, [5, -13]], [5260, [6, -8]], [5500, [5, 4]], [5740, [5, 16]], [6000, [8, 27]], [6240, [13, 34]]], SNAP = 4700, DOWN_AT = 6240; // short (user: 'the spine pull is too long')
+const helmAt = (s) => { const [x, y] = along(s, PATH), shake = s > 4300 && s < SNAP && Math.floor(s / 120) % 2 ? 1 : 0; return [Math.round(x) + shake, Math.round(y)]; };
 // the spine: first it slides out of his neck, tight between neck and helmet; after the snap it is a loose chain behind the helmet until it hangs still
-const NECK = [23, 9], root = (s) => { const [x, y] = helmAt(s); return [23 + x, 8 + y]; }, tight = (s) => { const [x, y] = root(s), dx = NECK[0] - x, dy = NECK[1] - y, d = Math.hypot(dx, dy) || 1; return Array.from({ length: JOINTS }, (_, j) => [x + (dx / d) * (2 + j * 3), y + (dy / d) * (2 + j * 3), dx, dy, 2 + j * 3 <= d + 1]); };
+const NECK = [23, 9], root = (s) => { const [x, y] = helmAt(s); return [23 + x, 8 + y]; }, tight = (s) => { const [x, y] = root(s), dx = NECK[0] - x, dy = NECK[1] - y, d = Math.hypot(dx, dy) || 1, pull = Math.max(1, d / (JOINTS * 3)); return Array.from({ length: JOINTS }, (_, j) => [x + (dx / d) * (2 + j * 3) * pull, y + (dy / d) * (2 + j * 3) * pull, dx, dy, 2 + j * 3 <= d + 1]); };
 const loose = new Map(); { let now = tight(SNAP).map(([x, y]) => [x, y]), old = now.map((p) => [...p]);
   for (let s = SNAP; s <= DOWN_AT + 2600; s += STEP) { loose.set(s, now.map((p, j) => { const a = j ? now[j - 1] : root(s); return [...p, p[0] - a[0], p[1] - a[1]]; }));
-    const next = now.map(([x, y], j) => [x + (x - old[j][0]) * 0.86, y + (y - old[j][1]) * 0.86 + 0.55]); old = now; now = next;
+    const next = now.map(([x, y], j) => [x + (x - old[j][0]) * 0.72, y + (y - old[j][1]) * 0.72 + 0.8]); old = now; now = next;
     for (let n = 0; n < 12; n++) now.forEach((p, j) => { const a = j ? now[j - 1] : root(s + STEP), far = j ? 3 : 2, d = Math.hypot(p[0] - a[0], p[1] - a[1]) || 1; p[0] = a[0] + ((p[0] - a[0]) / d) * far; p[1] = a[1] + ((p[1] - a[1]) / d) * far; }); } }
 const bonesAt = (s, k) => { if (s < SNAP) return tight(s).filter((p) => p[4]); const swing = loose.get(SNAP + Math.floor((s - SNAP) / STEP) * STEP), w = ramp(s, DOWN_AT + 600, DOWN_AT + 2400); return !swing || w >= 1 ? null : hangingSpine(k).map((h, j) => h.map((v, n) => (n > 1 && w > 0.5 ? v : n > 1 ? swing[j][n] : swing[j][n] * (1 - w) + v * w))); };
 
 const SCRIPTS = {
-  armour_break: ['break_in', 7700, 21000, { cracks: (t) => jolts(t, [[2900, 0.28], [3500, 0.5], [5300, 0.75], [6540, 1.1]]), chips: [2900, 3500, 5300, 6540], gather: [6000, 7380], second: 11500, tugs: [3300, 3720, 4140, SNAP], sparks: [8800, 10600], him: (s, k) => {
-    const fire = 0.78 - 0.46 * ramp(s, 8800, 10200), grow = ramp(s, 9200, 10700), eyes = s < 11260 ? 3 : s < 11380 ? 2 : s < 11500 ? 1 : 0, tug = [3300, 3720, 4140, 5460, 5960].some((a) => s >= a && s < a + 180);
-    const dy = pick(s, [[0, 3], [900, 2], [1300, 1], [1700, 0], [3000, 1], [SNAP, 0], [7500, 1], [7760, 2], [8060, 1], [8400, 0], [9500, 1], [10100, 2], [10700, 0]]) + (tug ? 1 : 0), all = { dy, fire, grow, eyes };
+  armour_break: ['break_in', 7700, 19200, { cracks: (t) => jolts(t, [[2900, 0.28], [3500, 0.5], [5300, 0.75], [6540, 1.1]]), chips: [2900, 3500, 5300, 6540], gather: [6000, 7380], second: 9740, tugs: [3300, 3720, 4080, SNAP], sparks: [7040, 8840], him: (s, k) => {
+    const fire = 0.78 - 0.46 * ramp(s, 7040, 8440), grow = ramp(s, 7440, 8940), eyes = s < 9500 ? 3 : s < 9620 ? 2 : s < 9740 ? 1 : 0, tug = [3300, 3720, 4480].some((a) => s >= a && s < a + 180);
+    const dy = pick(s, [[0, 3], [900, 2], [1300, 1], [1700, 0], [3000, 1], [SNAP, 0], [5740, 1], [6000, 2], [6300, 1], [6640, 0], [7740, 1], [8340, 2], [8940, 0]]) + (tug ? 1 : 0), all = { dy, fire, grow, eyes };
     if (s < 1700) return { ...all, on: true };
-    if (s < 4560) { const [hx, hy, ex, ey] = along(s, [[1700, [38, 29, 43, 20]], [2100, [43, 23, 46, 20]], [2500, [44, 12, 49, 18]], [2800, [38, 4, 50, 14]], [3000, [31, 2, 49, 13]]]), shake = s > 3000 && Math.floor(s / 120) % 2 ? 1 : 0; return { ...all, on: true, reach: [[hx + (tug ? 1 : shake), hy - (tug ? 1 : 0)], [ex, ey], s > 2300] }; }
+    if (s < 4140) { const [hx, hy, ex, ey] = along(s, [[1700, [38, 29, 43, 20]], [2100, [43, 23, 46, 20]], [2500, [44, 12, 49, 18]], [2800, [38, 4, 50, 14]], [3000, [31, 2, 49, 13]]]), shake = s > 3000 && Math.floor(s / 120) % 2 ? 1 : 0; return { ...all, on: true, reach: [[hx + (tug ? 1 : shake), hy - (tug ? 1 : 0)], [ex, ey], s > 2300] }; }
     if (s < DOWN_AT) { const [x, y] = helmAt(s), u = clamp(y / 30); return { ...all, helm: [x, y], bones: bonesAt(s, k), reach: [[23 + x + 7 * (1 - u) ** 2, y + 2 - 5 * u], [48 - 5 * u, 13 + 8 * u + Math.min(0, y) * 0.45], y < 12] }; }
     return { ...all, bones: bonesAt(s, k) }; } }],
 };

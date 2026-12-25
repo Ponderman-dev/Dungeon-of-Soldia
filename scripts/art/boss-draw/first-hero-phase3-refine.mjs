@@ -108,10 +108,10 @@ function half(k, { capes = [LOWER, UPPER], back = [], big = false, hood = false,
 
 // ---- 4B: his broken helmet in his hand
 // HIS SPINE hangs from the helmet (user: 'adds like a spine under the helmet like he ripped his head apart'): typed bones, upright and lying; embers between them
-const BONE = { L: 'eadfd0', m: 'c2ad9c', n: '94796e' }, BONES = { big: ['mLLLn', 'n.m.n', '..*..'], small: ['mLLn.', '.nm.n', '..*..'], tip: ['.LLn.', '..m..', '.....'] }, JOINTS = 6;
-const spine = (points, k) => { const m = new Map(); points.forEach(([x, y, dx, dy], j) => { const rows = BONES[j === 5 ? 'tip' : j % 3 === 2 ? 'small' : 'big'], lying = Math.abs(dx) > Math.abs(dy), way = (lying ? dx : dy) < 0 ? -1 : 1;
+const BONE = { L: 'eadfd0', m: 'c2ad9c', n: '94796e' }, BONES = { big: ['mLLLn', 'n.m.n', '..*..'], tip: ['mLLn.', '..m..', '.....'] }, JOINTS = 3; // user: 'half the spine lenghts' (it was 6)
+const spine = (points, k) => { const m = new Map(); points.forEach(([x, y, dx, dy], j) => { const rows = BONES[j === JOINTS - 1 ? 'tip' : 'big'], lying = Math.abs(dx) > Math.abs(dy), way = (lying ? dx : dy) < 0 ? -1 : 1;
   rows.forEach((q, b) => [...q].forEach((c, a) => { if (c === '.') return; const u = (b - 1) * way, v = a - 2; m.set(`${Math.round(x) + (lying ? u : v)},${Math.round(y) + (lying ? v : u)}`, c === '*' ? INK[(k + j * 2) % 6 < 3 ? 5 : 6] : BONE[c]); })); }); return m; };
-const hangingSpine = (k) => Array.from({ length: JOINTS }, (_, j) => [36 + [0, 0, 1, 1, 1, 0][j] + Math.sin((k / PICS) * Math.PI * 2 - j * 0.6) * j * 0.24, 44 + j * 3, 0, 1]);
+const hangingSpine = (k) => Array.from({ length: JOINTS }, (_, j) => [36 + [0, 1, 1][j] + Math.sin((k / PICS) * Math.PI * 2 - j * 0.6) * j * 0.4, 45 + j * 3, 0, 1]);
 const SMOKE_FINGERS = [31, 28, ['..ixxxxxs.', '.ixxxxxxs.', '.ixxixxixs', 'ixxsixsixs', 'ixs.ixsixs', 'ixs.ixs.is', '.s..is..s.', '.....s....']], TRAIL = { from: [31, 8], to: [72, 19], half: 6, ends: [-0.6, 0.05, 0.7], cut: 0.68, runes: [[0.42, 0], [0.64, 1]] };
 function bare(k, { capes = [TRAIL], back = [], head = 'hood', arm = 'steel', wound = [CHEST_HOLE, FIRE, 21, 13, '5'], mantle = false, cracks = null } = {}) { const armR = flat(ARMR), chest = chestWith(...wound.slice(0, 4), k, wound[4]); if (cracks) for (const [x, y] of cracks) if (chest.has(`${x},${y}`)) chest.set(`${x},${y}`, pulse(k) ? INK[5] : INK[6]);
   const helmet = heldHelmet();

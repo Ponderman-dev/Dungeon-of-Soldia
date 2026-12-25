@@ -1,8 +1,9 @@
 // THE FIRST HERO: HIS ARMOUR BREAKS (phase 2 -> 3; user: 'yeah start on the armour break'). It begins as he really is in phase 1 and 2 (clips break_in,
 // break_in_2 of first-hero-anims.mjs) and ends exactly on the picked phase 3 look (first-hero-phase3-refine.mjs, 8B + 6C). Two versions:
-// armour_break   = light cracks open in his armour, it bursts; his new smoke arm takes the split helmet and drags it off his head; fire climbs, the black flame grows out of his sword.
-// armour_break_2 = false death: he goes down on his knees and is still; then the fire comes back, he gets up, it bursts, the helmet flies off and he catches it.
-// His eyes never change and are always seen, the sword stays in his hand, he stays upright and faces us.
+// Both start where his death ends: on his knees, eyes closed (user: 'the armor break starts with no eyes').
+// armour_break   = his eyes snap open, he gets up cracking, bursts; his new smoke arm takes the split helmet and drags it off his head; fire climbs, the black flame grows.
+// armour_break_2 = he gets up without eyes, an empty armour; it bursts, the helmet flies off, only darkness is in the hood; he catches the helmet, and then his eyes open.
+// The sword stays in his hand, he stays upright and faces us.
 // Usage: node scripts/art/boss-draw/first-hero-break.mjs -> docs/proposals/art-redraw/first-hero/break.json
 import fs from 'node:fs';
 import { samplePose } from '../../../src/systems/animClips.js';
@@ -40,15 +41,15 @@ function arm(hand, elbow, left, k) { const m = new Map(), mid = new Set(), at = 
   const out = inner(m); for (const q of mid) { out.set(q, INK[4]); const [x, y] = xy(q); for (const [a, b] of NEXT) { const n = `${x + a},${y + b}`; if (out.has(n) && !mid.has(n) && (k >> 1) % 3) out.set(n, INK[6]); } }
   return join(out, shift(left ? gloveLeft : glove, Math.round(hand[0]), Math.round(hand[1]))); }
 const LEG_HOLE = [[[26, 24], [34, 24], [34, 33], [31, 31], [29, 34], [26, 31]]], HELM_CRACK = ['23,-7', '24,-6', '23,-5', '22,-4', '23,-3', '24,-2', '24,-1', '23,0', '23,3', '24,4', '23,5', '22,6', '23,7'];
-const EYE = new Map([...EYES].map((q) => [q, INK.y]));
+const lids = (n) => new Map([...EYES].map((q) => [q, n === 0 || (n < 3 && xy(q)[1] === 2) ? (n === 2 ? INK[6] : INK.y) : INK.k])); // 0 open .. 3 closed
 // o: k = picture of the loop, dy = sunk, fire = where the capes burn (0.32 = the final look), grow = the black flame 0..1, on = helmet on his head, helm = [dx, dy] of the helmet in the air, reach = [hand, elbow, fingers to the left]; none of them = the final look
-function after({ k, dy = 0, fire = 0.32, grow = 1, on = false, helm = null, reach = null }) {
+function after({ k, dy = 0, fire = 0.32, grow = 1, on = false, helm = null, reach = null, eyes = 0 }) {
   tune.fire = fire; const capes = deco('burn', (n) => join(cape(n, LOWER), cape(n, UPPER)))(k); tune.fire = 0.32;
   const blade = grow > 0 ? deco('burn', (n) => darkBlade(n, 'flame', grow))(k) : NONE;
-  if (!dy && !on && !helm && !reach && grow >= 1) return [capes, join(...deco('burn', (n) => mixed(n, false, 'flame'))(k).slice(2))];
+  if (!dy && !on && !helm && !reach && !eyes && grow >= 1) return [capes, join(...deco('burn', (n) => mixed(n, false, 'flame'))(k).slice(2))];
   const hangs = !reach && (on || helm) ? light(smoke(CLAW), THIN, 34, 13, k) : reach ? NONE : light(smoke([CLAW[0], CLAW[1], CLAW[2].slice(0, 21)]), THIN, 34, 13, k);
   let hood = on ? fullHood() : emptyHood(); if (on) for (const q of HELM_CRACK) if (hood.has(q)) hood.set(q, INK[4]);
-  const upper = join(hangs, chestWith(CHEST_HALF, FIRE, 26, 14, k, '5'), flat(move(SKIRT, 0, 1)), flat(BELT), ...(!on && !helm ? [heldHelmet(), flat(SMOKE_FINGERS)] : []), blade, flat(ARM, ...sword), flat(FUR), flat(COLLAR), hood, helm ? shift(helmet, ...helm) : NONE, reach ? arm(...reach, k) : NONE, EYE);
+  const upper = join(hangs, chestWith(CHEST_HALF, FIRE, 26, 14, k, '5'), flat(move(SKIRT, 0, 1)), flat(BELT), ...(!on && !helm ? [heldHelmet(), flat(SMOKE_FINGERS)] : []), blade, flat(ARM, ...sword), flat(FUR), flat(COLLAR), hood, helm ? shift(helmet, ...helm) : NONE, reach ? arm(...reach, k) : NONE, lids(eyes));
   return [shift(capes, 0, dy), join(flat(LEGL), torn(flat(LEGR), LEG_HOLE, inner(flat(LEGR))), shift(upper, 0, dy))]; }
 
 // ---- WHAT FLIES: broken plates (typed) that jump off him, fall and are gone; a ring of light over the floor; sparks from the fire
@@ -83,11 +84,11 @@ function moment(clip, T, t, script) { // T = the moment it bursts
   if (t < T) { const [c, b] = before(clip, t), y = Math.round(samplePose(one.anims[clip], t).torso?.y || 0); return { cape: c, body: cracked(b, script.cracks(t), y), back: NONE, front: join(bits, gather(t, ...script.gather)) }; }
   const s = t - T; if (s < F1) { const [c, b] = before(clip, T - 1), eyes = [...b].filter(([q, v]) => v === INK.y && xy(q)[1] < 18 && xy(q)[0] > 17 && xy(q)[0] < 29).map(([q]) => q); return { cape: c, body: flash(b, eyes), back: NONE, front: NONE }; }
   const o = { k: loop(t), ...script.him(s) }, [c, b] = after(o), rings = join(pour(s - F1), ring(s - F1), ring(s - F1 - 260, 0.8));
-  if (s < F2) return { cape: c, body: flash(b, [...EYES].map((q) => { const [x, y] = xy(q); return `${x},${y + (o.dy || 0)}`; })), back: rings, front: shards(s - F1, START, 26, 1) };
+  if (s < F2) return { cape: c, body: flash(b, (o.eyes ? [] : [...EYES]).map((q) => { const [x, y] = xy(q); return `${x},${y + (o.dy || 0)}`; })), back: rings, front: shards(s - F1, START, 26, 1) };
   return { cape: c, body: b, back: join(rings, ring(s - script.second, 1.15), ring(s - script.second - 260, 0.9)), front: join(shards(s - F1, START, 26, 1), ...(script.tugs || []).map((at, i) => shards(s - at, MIDDLE, i === 3 ? 6 : 2, 0.7, 5 + i * 3)), sparks(s, ...script.sparks)) }; }
 const SCRIPTS = {
   // the smoke arm feels its way up, grips the split helmet, three hard tugs, then he drags it off; silence; fire, and the black flame
-  armour_break: ['break_in', 4600, 14700, { cracks: (t) => jolts(t, [[1300, 0.28], [1900, 0.5], [2500, 0.75], [3000, 1.1]]), chips: [1300, 1900, 2500, 3000], gather: [3000, 4240], second: 8800, tugs: [3300, 3720, 4140, 4560], sparks: [6700, 9000], him: (s) => {
+  armour_break: ['break_in', 8100, 18200, { cracks: (t) => jolts(t, [[2900, 0.28], [3500, 0.5], [5700, 0.75], [6940, 1.1]]), chips: [2900, 3500, 5700, 6940], gather: [6400, 7780], second: 8800, tugs: [3300, 3720, 4140, 4560], sparks: [6700, 9000], him: (s) => {
     const fire = 0.78 - 0.46 * ramp(s, 6700, 8300), grow = ramp(s, 7100, 8760), tug = [3300, 3720, 4140].some((a) => s >= a && s < a + 180);
     const dy = s < 900 ? 3 : s < 1300 ? 2 : s < 1700 ? 1 : s < 3000 ? 0 : s < 4560 ? (tug ? 2 : 1) : s < 5000 ? 0 : s < 6000 ? 0 : s < 6700 ? 1 : s < 7100 ? 0 : s < 7900 ? 1 : s < 8760 ? 2 : s < 9100 ? 0 : 0;
     if (s < 1700) return { dy, fire, grow, on: true };
@@ -95,12 +96,12 @@ const SCRIPTS = {
     if (s < 6000) { const [x, y] = along(s, [[4560, [2, 0]], [4900, [6, 2]], [5200, [12, 4]], [5450, [18, 10]], [5700, [20, 20]], [5860, [16, 31]], [5930, [13, 35]]]).map(Math.round), u = clamp(y / 30); return { dy, fire, grow, helm: [x, y], reach: [[23 + x + 7 * (1 - u) ** 2, y + 2 - 5 * u], [47 - 4 * u, 13 + 8 * u], y < 12] }; }
     return { dy, fire, grow }; } }],
   // the helmet flies off, hangs in the air for a moment, and he catches it
-  armour_break_2: ['break_in_2', 8600, 15200, { cracks: (t) => jolts(t, [[5400, 0.25], [6200, 0.5], [6860, 0.75], [7440, 1.1]]), chips: [5800, 6560, 7080, 7440], gather: [6900, 8280], second: 5160, sparks: [3000, 5300], him: (s) => {
-    const fire = 0.78 - 0.46 * ramp(s, 3000, 4500), grow = ramp(s, 3500, 5100), dy = s < 900 ? 2 : s < 1500 ? 1 : s < 2160 ? 0 : s < 2400 ? 2 : s < 2700 ? 1 : s < 3500 ? 0 : s < 4300 ? 1 : s < 5100 ? 2 : 0;
-    if (s < F2) return { dy, fire, grow, on: true };
-    if (s < 2160) { const [x, y] = along(s, [[420, [4, -5]], [600, [9, -12]], [900, [14, -17]], [1200, [18, -19]], [1450, [20, -16]], [1700, [21, -4]], [1900, [19, 12]], [2100, [14, 31]]]).map(Math.round), [hx, hy, ex, ey] = along(s, [[1140, [38, 29, 43, 20]], [1500, [44, 24, 47, 18]], [2100, [38, 29, 44, 20]]]); return { dy, fire, grow, helm: [x, y], reach: s < 1140 ? null : [[hx, hy], [ex, ey], false] }; }
-    if (s < 2400) return { dy, fire, grow, helm: [13, 34], reach: [[36, 32], [43, 21], false] };
-    return { dy, fire, grow }; } }],
+  armour_break_2: ['break_in_2', 8000, 15600, { cracks: (t) => jolts(t, [[3900, 0.28], [5600, 0.5], [6260, 0.75], [6840, 1.1]]), chips: [3900, 5600, 6260, 6840], gather: [6300, 7680], second: 6060, sparks: [3900, 6200], him: (s) => {
+    const fire = 0.78 - 0.46 * ramp(s, 3900, 5400), grow = ramp(s, 4400, 6000), eyes = s < 3000 ? 3 : s < 3120 ? 2 : s < 3240 ? 1 : 0, dy = s < 900 ? 2 : s < 1500 ? 1 : s < 2160 ? 0 : s < 2400 ? 2 : s < 2700 ? 1 : s < 4400 ? 0 : s < 5200 ? 1 : s < 6000 ? 2 : 0;
+    if (s < F2) return { eyes, dy, fire, grow, on: true };
+    if (s < 2160) { const [x, y] = along(s, [[420, [4, -5]], [600, [9, -12]], [900, [14, -17]], [1200, [18, -19]], [1450, [20, -16]], [1700, [21, -4]], [1900, [19, 12]], [2100, [14, 31]]]).map(Math.round), [hx, hy, ex, ey] = along(s, [[1140, [38, 29, 43, 20]], [1500, [44, 24, 47, 18]], [2100, [38, 29, 44, 20]]]); return { eyes, dy, fire, grow, helm: [x, y], reach: s < 1140 ? null : [[hx, hy], [ex, ey], false] }; }
+    if (s < 2400) return { eyes, dy, fire, grow, helm: [13, 34], reach: [[36, 32], [43, 21], false] };
+    return { eyes, dy, fire, grow }; } }],
 };
 
 // ---- as parts for the review page: every different picture once, at most 40 per part (more = a twin part at the same place)
@@ -112,4 +113,6 @@ const seen = Object.fromEntries(Object.entries(shots).map(([id, [length, list]])
 const MOST = 40, parts = {}; for (const n of LAYER) for (let i = 0; i * MOST < lists[n].pics.length; i++) parts[n + (i || '')] = part([NONE, ...lists[n].pics.slice(i * MOST, (i + 1) * MOST)]);
 for (const [id, { length, list }] of Object.entries(seen)) { const tracks = {}; for (const [t, p] of list) for (const n of LAYER) for (let i = 0; i * MOST < lists[n].pics.length; i++) { const v = p[n] >= 0 && Math.floor(p[n] / MOST) === i ? (p[n] % MOST) + 1 : 0, T = (tracks[n + (i || '')] ||= { frame: [] }).frame; if (!T.length || T.at(-1).v !== v) T.push({ t, v, ease: 'hold' }); } clips[id] = { length, tracks }; }
 console.log(Object.entries(parts).map(([n, p]) => `${n} ${p.w}x${p.h} ${p.frames.length} c${p.art.palette.length}`).join(' | '));
-fs.writeFileSync('docs/proposals/art-redraw/first-hero/break.json', JSON.stringify({ id: 'first_hero_break', name: 'His armour breaks', boss: true, solo: true, below: 34, note: 'Phase 2 to 3. Slower now: about 15 seconds each. Armour Break = the armour cracks and bursts, his smoke arm drags the helmet off. Armour Break 2 = he goes down as if beaten, then gets up and bursts. Idle = phase 3.', height: 56, bodyWidth: 40, parts, anims: clips }));
+fs.writeFileSync('docs/proposals/art-redraw/first-hero/break.json', JSON.stringify({ id: 'first_hero_break', name: 'His armour breaks', boss: true, solo: true, below: 34, note: 'Both start where his Death ends: on his knees, no eyes. Armour Break = his eyes snap open, he gets up and bursts, the smoke arm drags the helmet off. Armour Break 2 = he gets up without eyes; they only open in the empty hood.', height: 56, bodyWidth: 40, parts, anims: clips }));
+// the break must begin on the last picture of his death
+const same = (a, b) => a.size === b.size && [...a].every(([q, c]) => b.get(q) === c), end = before('death', one.anims.death.length - 1); for (const c of ['break_in', 'break_in_2']) before(c, 0).forEach((m, i) => { if (!same(m, end[i])) throw new Error(`${c} does not begin where death ends (${i ? 'body' : 'cape'})`); });

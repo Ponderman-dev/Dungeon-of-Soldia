@@ -140,7 +140,10 @@ const legPic = (side) => (key) => { const [name, sink] = key.split('|'), step = 
   return picture([side === 'L' ? [LEG_AT[0], LEG_AT[1] + +sink, rows] : [46 - LEG_AT[0] - 8, LEG_AT[1] + +sink, rows.map((q) => [...q].reverse().map((c) => swap[c] || c).join(''))]]); };
 
 // ---- HEAD and MANTLE pictures (runes normal, lit, out)
-const headPic = (map) => picture(swapInk([HEAD], map));
+// eyes: 0 = open, 1 = half closed (only the lower row is left), 2 = the last bit of light, 3 = closed. ONLY for his death and the start of the armour break
+// (user: 'phase one death needs eyes close in the end. then the armor break starts with no eyes'); everywhere else his eyes never change
+const LIDS = [(r) => r, (r, i) => (i === 10 ? r.replace(/y/g, 'k') : r), (r, i) => r.replace(/y/g, i === 10 ? 'k' : '6'), (r) => r.replace(/y/g, 'k')];
+const headPic = (map, eyes = 0) => picture(swapInk([[HEAD[0], HEAD[1], HEAD[2].map(LIDS[eyes])]], map));
 const chestPic = (map) => picture(swapInk(MANTLE, map));
 
 // the waist cloth: key = sink | sway (the hem follows the foot that comes forward, one pixel row by row)
@@ -150,7 +153,7 @@ export function firstHero() {
   const skirt = store(skirtPic, '0|0');
   const cape = store(capePic, 'rest|rest|0|0|3|0'), armL = store(swordArm, 'still'), armR = store(freeArm, 'still'), slash = store(slashPic, 'none'), ghost = store(ghostPic, 'none'), cross = store(crossPic, 'none'), power = store(powerPic, 'none'), floor = store(floorPic, 'none'), legL = store(legPic('L'), 'stand|0'), legR = store(legPic('R'), 'stand|0');
   // ---- one pose, whole pixels: y = how far he sinks; top / head / arms = the same for those parts when they come later; feet [left, right] = walking poses; L, R = arms; sw = sword [deg, len, stuck]
-  const he = ({ y = 0, hips = y, top = y, head = top, arms = top, feet = null, L = ['down', 0, 0], sw = null, R = ['down', 0, 0], glow = 0, c = ['rest', 'rest', 0, 0], cut = 'none', blue = null, power: pw = null, floor: fl = null }) => {
+  const he = ({ y = 0, hips = y, top = y, head = top, arms = top, feet = null, L = ['down', 0, 0], sw = null, R = ['down', 0, 0], glow = 0, c = ['rest', 'rest', 0, 0], cut = 'none', blue = null, power: pw = null, floor: fl = null, eyes = 0 }) => {
     head = Math.max(top, Math.min(top + 5, head)); // never off his shoulders
     const i = Math.round, still = (a) => a[0] === 'down' && !a[1] && !a[2], o = {}, [a, b, m, ph, amp = 3, lit = 0] = c, mix = i(m * 4) / 4;
     o.cape = [0, 0, i(top), cape.at([mix === 1 ? b : a, mix === 0 ? a : b, mix === 1 ? 0 : mix, ((Math.floor(ph * PH + 0.001) % PH) + PH) % PH, amp, lit].join('|'))];
@@ -158,11 +161,11 @@ export function firstHero() {
     o.armL = [0, 0, i(arms), armL.at(still(L) && !sw ? 'still' : JSON.stringify([L, sw]))]; o.armR = [0, 0, i(arms), armR.at(still(R) ? 'still' : JSON.stringify(R))];
     o.power = [0, pw?.[2] || 0, pw?.[3] || 0, power.at(pw ? JSON.stringify(pw.slice(0, 2)) : 'none')]; o.floor = [0, 0, 0, floor.at(fl ? JSON.stringify(fl) : 'none')];
     o.ghost = [0, 0, 0, ghost.at(blue ? JSON.stringify(blue) : 'none')]; o.cross = [0, 0, i(arms), cross.at(R[0] === 'cross' ? String(R[1] || 0) : 'none')];
-    o.slash = [0, 0, 0, slash.at(cut === 'none' ? cut : JSON.stringify(cut))]; o.mantle = [0, 0, i(top), glow]; o.head = [0, 0, i(head), glow]; return o;
+    o.slash = [0, 0, 0, slash.at(cut === 'none' ? cut : JSON.stringify(cut))]; o.mantle = [0, 0, i(top), glow]; o.head = [0, 0, i(head), glow + eyes * 4]; return o;
   };
   const film = (length, step, f, hitAt) => { const n = Math.round(length / step); return { length, hitAt, keys: Array.from({ length: n + 1 }, (_, k) => [(length * k) / n, 'hold', he(f((length * k) / n))]) }; };
   // a move as poses: [time, pose]; the cape waves on under it (its own list of [time, pose, mix])
-  const poses = (length, list, cp, hitAt) => film(length, 20, (t) => { const p = pick(t, ...list), [, a, m] = cp.reduce((v, w) => (t >= w[0] ? w : v), cp[0]), later = pick(t - 40, ...list); const beat = Math.floor(t / 60) % STEPS; return { ...p, ...(p.charge ? { power: [p.charge, beat, ...(p.at || [])], floor: p.charge > 1 ? [p.charge, beat] : null } : {}), top: p.top ?? p.y ?? 0, head: p.head ?? later.y ?? 0, c: ['rest', a, m, t / 1200, 3, p.lit || 0] }; }, hitAt);
+  const poses = (length, list, cp, hitAt) => film(length, 20, (t) => { const p = pick(t, ...list), [, a, m] = cp.reduce((v, w) => (t >= w[0] ? w : v), cp[0]), later = pick(t - 40, ...list); const beat = Math.floor(t / 60) % STEPS; return { ...p, ...(p.charge ? { power: [p.charge, beat, ...(p.at || [])], floor: p.charge > 1 ? [p.charge, beat] : null } : {}), top: p.top ?? p.y ?? 0, head: p.head ?? later.y ?? 0, c: ['rest', a, m, p.sway ? Math.max(0, t - p.sway[0]) / 1400 : t / 1200, p.sway ? p.sway[1] : 3, p.lit || 0] }; }, hitAt);
   const D = (s = 0, dx = 0) => ['down', s, dx], UP_ = (s = 0, dx = 0) => ['up', s, dx], OUT = (s = 0, dy = 0) => ['out', s, dy];
   const CHOP = (to, age) => [13, 23, 14, 22, 285, to, age], SWEEP = (to, age) => [17, 30, 23, 13, -8, to, age];
 
@@ -193,7 +196,12 @@ export function firstHero() {
   const GIANT = (k, age, dy = 0, fat = 0.42) => [23, 20 + dy, 30 * k, 22 * k, -14, 194, age, 1, 0, fat];
 
   // a list of poses with the light of his capes on its own times
-  const LIT_AT = (list, lits) => [...new Set([...list, ...lits].map((q) => q[0]))].sort((x, y) => x - y).map((t) => [t, { ...pick(t, ...list), lit: pick(t, ...lits) }]);
+  const LIT_AT = (list, lits, eyes = [[0, 0]], sway = [[0, 3]]) => [...new Set([...list, ...lits, ...eyes, ...sway].map((q) => q[0]))].sort((x, y) => x - y).map((t) => [t, { ...pick(t, ...list), lit: pick(t, ...lits), eyes: pick(t, ...eyes), sway: [sway[1]?.[0] || 0, pick(t, ...sway)] }]);
+  // dead on his knees (= the end of his death), a jolt goes through him, and the long way up until he stands, shakes and is still
+  const KNEEL = { y: 5, L: D(5, 8), R: D(5, -8), sw: [90, 9, 2], head: 8 }, DEAD = { ...KNEEL, head: 9, glow: 2 }, JOLT = { ...KNEEL, y: 6, head: 8, sw: [90, 9, 1] };
+  const RISE = (t0) => [[0, { ...KNEEL, sw: [90, 9, 1], head: 7 }], [400, { ...KNEEL, y: 4, head: 5, sw: [90, 10, 1] }], [800, { ...KNEEL, y: 3, head: 4, sw: [90, 10, 1] }], [1160, { ...KNEEL, y: 2, head: 3, sw: [90, 12, 1] }], [1460, { y: 1, L: D(4, 4), sw: [117], R: D(3, -3) }], [1680, { y: 1, L: D(2, 1), sw: [117], R: D(1) }], [1880, {}],
+    ...Array.from({ length: 7 }, (_, i) => [2040 + i * 120, { y: i % 2 ? 2 : 1, L: D(1 + (i % 2)), sw: [117], R: D(2 - (i % 2)) }]), [2880, {}]].map(([t, p]) => [t0 + t, p]);
+  const RISE_CAPE = (t0) => [[400, 'floor', 0.75], [800, 'floor', 0.5], [1160, 'floor', 0.25], [1460, 'rest', 0], [1900, 'up', 0.25], [2400, 'up', 0.5]].map(([t, ...q]) => [t0 + t, ...q]);
 
   const clips = {
     // He stands and waits: a slow breath goes up through shoulders, head and hands one after the other; the cape waves; now and then a glint runs along the gold border of his capes.
@@ -243,14 +251,12 @@ export function firstHero() {
       [0, {}], [40, { y: 1, L: D(2), sw: [117], R: D(1) }], [100, { y: 1, L: D(4, 3), sw: [117], R: D(3, -2) }], [160, { y: 1, L: D(5, 6), sw: [90], R: D(5, -5) }], [220, GRIP(2)], [420, GRIP(1)], [640, GRIP(1, { lit: 11 })], [1240, GRIP(1, { lit: 12 })], [1840, GRIP(2, { lit: 13, glow: 3 })],
       [3980, GRIP(1, { sw: [90], lit: 13, glow: 3 })], [4040, GRIP(-1, { sw: [90], lit: 13, glow: 3 })], [4200, GRIP(3, { lit: 13, glow: 3, cut: RING(15, 0) })], [4245, GRIP(3, { lit: 13, glow: 3, cut: RING(23, 0) })], [4290, GRIP(3, { lit: 13, glow: 3, cut: RING(30, 1) })], [4340, GRIP(3, { lit: 13, glow: 3, cut: RING(35, 2) })], [4400, GRIP(3, { lit: 13, glow: 3 })], ...LET_GO(4900, 13).map(([t, p]) => [t, { ...p, lit: t < 5100 ? 13 : 12 }]),
     ], [[0, 'rest', 0], [640, 'up', 0.25], [1240, 'up', 0.5], [1840, 'up', 0.75], [4200, 'up', 1], [4500, 'up', 0.75], [4900, 'up', 0.5], [5050, 'up', 0.25], [5200, 'rest', 0]], 4200),
-    // THE FIRST HALF OF 'HIS ARMOUR BREAKS' (first-hero-break.mjs goes on from here; user: 'we need more dramatic and slow. this is SUPER FAST!'):
-    // 1 = hit hard; the armour cracks in four jolts, he shakes, then stands dead still. 2 = down on his knees as if beaten, a long silence, then he gets up again
-    break_in: poses(4600, LIT_AT([[0, {}], [300, { y: 4, L: D(4), sw: [117], R: D(4), head: 5 }], [480, { y: 3, L: D(3), sw: [117], R: D(3) }], [780, { y: 2, L: D(2), sw: [117], R: D(2) }], [1080, { y: 1, L: D(1), sw: [117], R: D(1) }],
-      ...[1300, 1900, 2500, 3000].flatMap((t) => [[t, { y: 3, L: D(3), sw: [117], R: D(4), head: 5 }], [t + 140, { y: 2, L: D(2), sw: [117], R: D(3) }], [t + 320, { y: 1, L: D(1), sw: [117], R: D(2) }]]), ...Array.from({ length: 8 }, (_, i) => [3400 + i * 120, { y: i % 2 ? 3 : 2, L: D(2 + (i % 2)), sw: [117], R: D(3 - (i % 2)) }]), [4240, { y: 1, L: D(1), sw: [117], R: D(1) }], [4360, {}]],
-      [[0, 12], [1300, 13]]), [[0, 'rest', 0], [300, 'up', 0.25], [480, 'rest', 0], [3400, 'up', 0.25], [3900, 'up', 0.5]]),
-    break_in_2: poses(8600, LIT_AT([[0, {}], [300, { y: 4, L: D(4), sw: [117], R: D(4), head: 5 }], [500, { y: 2, L: D(2), sw: [117], R: D(2) }], [860, { y: 1, L: D(2), sw: [117], R: D(2) }], [1100, { y: 2, L: D(4, 3), sw: [117], R: D(3, -2) }], [1300, { y: 3, L: D(5, 5), sw: [90], R: D(5, -5) }], [1480, { y: 4, L: D(5, 8), R: D(5, -8), sw: [90, 10, 1] }], [1660, { y: 6, L: D(5, 8), R: D(5, -8), sw: [90, 9, 1], head: 7 }], [1840, { y: 5, L: D(5, 8), R: D(5, -8), sw: [90, 9, 1], head: 7 }], [2400, { y: 5, L: D(5, 8), R: D(5, -8), sw: [90, 9, 2], head: 8 }],
-      [5400, { y: 5, L: D(5, 8), R: D(5, -8), sw: [90, 9, 1], head: 7 }], [5800, { y: 4, L: D(5, 8), R: D(5, -8), sw: [90, 10, 1] }], [6200, { y: 3, L: D(5, 8), R: D(5, -8), sw: [90, 10, 1] }], [6560, { y: 2, L: D(5, 8), R: D(5, -8), sw: [90, 12, 1] }], [6860, { y: 1, L: D(4, 4), sw: [117], R: D(3, -3) }], [7080, { y: 1, L: D(2, 1), sw: [117], R: D(1) }], [7280, {}], ...Array.from({ length: 7 }, (_, i) => [7440 + i * 120, { y: i % 2 ? 2 : 1, L: D(1 + (i % 2)), sw: [117], R: D(2 - (i % 2)) }]), [8280, {}]],
-      [[0, 12], [1480, -1], [1840, -2], [2400, -3], [4000, 11], [4700, 12], [5400, 13]]), [[0, 'rest', 0], [1100, 'fall', 0.25], [1300, 'fall', 0.5], [1480, 'fall', 0.75], [1700, 'fall', 1], [5800, 'fall', 0.75], [6200, 'fall', 0.5], [6560, 'fall', 0.25], [6860, 'rest', 0], [7300, 'up', 0.25], [7800, 'up', 0.5]]),
+    // THE FIRST HALF OF 'HIS ARMOUR BREAKS' (first-hero-break.mjs goes on from here; user: 'we need more dramatic and slow'; 'the armor break starts with no eyes'):
+    // both begin on the last picture of his death; his capes begin to sway again first, a little at a time (user: 'when it starts to armor break it sways back'). 1 = his eyes snap open while he is still on his knees, then he gets up. 2 = he gets up without eyes.
+    break_in: poses(8100, LIT_AT([[0, DEAD], [2900, JOLT], [3040, { ...KNEEL, head: 9 }], [3500, JOLT], [3640, { ...KNEEL, head: 9 }], [4100, { ...KNEEL, head: 7, sw: [90, 9, 1] }], ...RISE(4900)],
+      [[0, -3], [1700, 11], [2400, 12], [4100, 13]], [[0, 3], [4100, 1], [4180, 0]], [[0, 0], [600, 0.5], [1300, 1], [2400, 1.5], [3500, 2], [4900, 3]]), [[0, 'floor', 1], ...RISE_CAPE(4900)]),
+    break_in_2: poses(8000, LIT_AT([[0, DEAD], [3900, JOLT], [4040, { ...KNEEL, head: 9 }], ...RISE(4800)],
+      [[0, -3], [2200, 11], [3100, 12], [4800, 13]], [[0, 3]], [[0, 0], [700, 0.5], [1600, 1], [2900, 1.5], [3900, 2], [4800, 3]]), [[0, 'floor', 1], ...RISE_CAPE(4800)]),
     // BARRAGE (user: 'a barrage of slice animation'): sinks, draws the sword back; ten slices in every direction, faster than you can follow; the last one is a heavy chop.
     windup_barrage: poses(520, [[0, {}], [40, { y: 1, L: D(2), sw: [117], R: D(1) }], [90, { y: 1, L: D(3, 3), sw: [90], R: D(2) }], [140, { y: 2, L: D(5, 5), sw: [27], R: D(3) }], [200, { ...RIGHT, y: 3, lit: 1 }], [290, { ...RIGHT, y: 3, lit: 2 }], [380, { ...RIGHT, y: 3, lit: 3, glow: 1 }]], [[0, 'rest', 0], [240, 'pull', 0.25], [400, 'pull', 0.5]]),
     release_barrage: poses(1700, [...flurry(0, 100), [1000, { ...HIGH, y: -1, lit: 3, glow: 1 }], [1090, { ...DOWN, y: 4, lit: 3, glow: 1, cut: [[16, 22, 26, 31, 290, 70, 0, 0, 0, 0.42]] }], [1140, { ...DOWN, y: 4, lit: 3, glow: 1, cut: [[16, 22, 26, 31, 290, 70, 1, 0, 0, 0.42]] }], [1190, { ...DOWN, y: 3, lit: 3, glow: 1, cut: [[16, 22, 26, 31, 290, 70, 2, 0, 0, 0.42]] }], [1240, { ...DOWN }], ...HOME(1410)], [[0, 'pull', 0.75], [200, 'pull', 1], [360, 'up', 0.25], [520, 'pull', 1], [700, 'up', 0.25], [860, 'pull', 1], [1090, 'up', 0.75], [1260, 'up', 0.5], [1420, 'up', 0.25], [1520, 'rest', 0]], 20),
@@ -278,17 +284,19 @@ export function firstHero() {
     hurt: poses(340, [[0, {}], [20, { y: 2, L: D(3), sw: [117], R: D(4), head: 4 }], [100, { y: 2, L: D(3), sw: [117], R: D(3) }], [180, { y: 2, L: D(2), R: D(2) }], [260, { y: 1, L: D(1), R: D(1) }], [320, {}]], [[0, 'rest', 0]]),
     // Down on his knees, both hands on the sword, breathing hard.
     stunned: film(1600, 80, (t) => { const b = (ms) => (Math.sin(((t - ms) / 1600) * Math.PI * 2) > 0 ? 1 : 0); return { y: 5, hips: 5, top: 5 + b(0), head: 6 + b(160), arms: 5, L: D(5, 8), R: D(5, -8), sw: [90, 9, 1], c: ['fall', 'fall', 0, t / 1600, 1.5] }; }),
-    // DEATH: the last hit, the gold of his capes flashes; he sets the sword down in front of him, tries to rise, sinks on his knees; gold and sword go dull; his head drops.
-    death: film(3600, 40, (t) => {
+    // DEATH: the last hit, the gold of his capes flashes; he sets the sword down in front of him, tries to rise, sinks on his knees; gold and sword go dull; his head drops; his capes come to rest FIRST
+    // (user: 'during his death, the cape should stop moving first'), then his eyes
+    // grow heavy, come back once, and close. The armour break begins on this last picture.
+    death: film(5800, 40, (t) => {
       const y = pick(t, [0, 0], [40, 3], [160, 2], [360, 1], [560, 2], [760, 3], [900, 2], [1040, 1], [1240, 2], [1320, 4], [1360, 6], [1440, 5]), grip = { L: D(5, 8), R: D(5, -8) }, flare = t >= 40 && t < 700;
       const arms = t < 40 ? {} : t < 200 ? { L: D(3), sw: [117], R: D(4) } : t < 460 ? { L: D(2), sw: [117], R: D(2) } : t < 560 ? { L: D(4, 3), sw: [117], R: D(3, -2) } : t < 640 ? { L: D(5, 5), sw: [90], R: D(5, -5) } : { ...grip, sw: [90, t < 1320 ? 12 : 9, t > 2900 ? 2 : 1] };
-      return { y, ...arms, head: y + pick(t, [0, 0], [40, 1], [300, 0], [760, 1], [1400, 2], [2700, 3], [2760, 4]), glow: flare ? 1 : t < 2550 ? 0 : 2,
-        c: [...(t < 1100 ? ['rest', 'fall', go(t, [500, 0], [1100, 0.5])] : ['fall', 'floor', go(t, [1100, 0], [1800, 1])]), t < 1800 ? t / 1600 : 0, t < 1100 ? 2 : t < 1800 ? 1 : 0, flare ? 3 : pick(t, [0, 0], [1850, -1], [2200, -2], [2550, -3])] }; }),
+      return { y, ...arms, head: y + pick(t, [0, 0], [40, 1], [300, 0], [760, 1], [1400, 2], [2700, 3], [2760, 4]), glow: flare ? 1 : t < 2550 ? 0 : 2, eyes: pick(t, [0, 0], [3400, 1], [3720, 0], [4120, 1], [4560, 2], [4880, 3]),
+        c: [...(t < 1100 ? ['rest', 'fall', go(t, [500, 0], [1100, 0.5])] : ['fall', 'floor', go(t, [1100, 0], [1800, 1])]), t < 1800 ? t / 1600 : t < 2600 ? 1.125 + 0.3 * (1 - (1 - (t - 1800) / 800) ** 2) : 0, t < 1100 ? 2 : t < 1900 ? 1 : t < 2600 ? 0.5 : 0, flare ? 3 : pick(t, [0, 0], [1850, -1], [2200, -2], [2550, -3])] }; }),
   };
   const P = (pics, ax, ay) => part(pics[0], pal, OX, OY, [OX + ax + DX, OY + ay + UP], pics.slice(1)), LIT = [{}, { t: 'W' }, { t: 'm' }, { t: '4' }];
   const parts = {
     floor: P(floor.pics, 23, 38), cape: P(cape.pics, 28, 16), legR: P(legR.pics, 27, 29), legL: P(legL.pics, 19, 29), skirt: P(skirt.pics, 23, 28), torso: P([picture([TORSO])], 23, 27), armR: P(armR.pics, 31, 22), slash: P(slash.pics, 13, 22), armL: P(armL.pics, 15, 22),
-    power: P(power.pics, 9, 5), mantle: P(LIT.map(chestPic), 23, 18), cross: P(cross.pics, 20, 20), ghost: P(ghost.pics, 38, 12), head: P(LIT.map(headPic), 23, 16),
+    power: P(power.pics, 9, 5), mantle: P(LIT.map(chestPic), 23, 18), cross: P(cross.pics, 20, 20), ghost: P(ghost.pics, 38, 12), head: P([0, 1, 2, 3].flatMap((e) => LIT.map((q) => headPic(q, e))), 23, 16),
   };
   // at most 41 pictures per part: the rest goes to a twin part drawn at the same place (empty while the other one shows)
   const MOST = 40, twins = {}, split = {};

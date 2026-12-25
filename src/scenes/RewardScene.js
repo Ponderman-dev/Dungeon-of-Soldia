@@ -48,8 +48,8 @@ const BACK_W = 72; // the '< BACK' box (top left, on the FLOOR N CLEARED row)
 const BACK_H = 32;
 const TITLE_H = 42; // the step title above the cards
 const BTN_H = 72; // the confirm button at the bottom (Give / Enhance): a flat box (user, session 70: bigger; was 52)
-const REROLL_W = 122; // the REROLL button, right of the step title (user: 'beside the choose a reward text')
-const REROLL_H = 44;
+const REROLL_W = 92; // the REROLL button, right of the step title: tall and narrow (user: 'bigger vertically, shorter horizontally')
+const REROLL_H = 78;
 // Two arrows in a circle, 2px a cell.
 const REROLL_ICON = ['...wwww..w', '..ww..wwww', '.ww....www', 'ww....wwww', 'ww........', '........ww', 'wwww....ww', 'www....ww.', 'wwww..ww..', 'w..wwww...'];
 const CARD_GAP = 24; // room between two reward cards (user, session 70: 'more breathing space'; was 12)
@@ -274,7 +274,7 @@ export default class RewardScene extends Phaser.Scene {
     const left = this.canReroll;
     if (left) this.banner.setOrigin(0, 0).setX(PAD);
     this.text(left ? PAD : GAME_WIDTH / 2, top, 'CHOOSE A REWARD', 28, UI.text, true).setOrigin(left ? 0 : 0.5, 0);
-    if (left) this.drawReroll(GAME_WIDTH - PAD - REROLL_W, this.top + 18, REROLL_W, REROLL_H);
+    if (left) this.drawReroll(GAME_WIDTH - PAD - REROLL_W, this.top + 4, REROLL_W, REROLL_H);
 
     let y = top + TITLE_H + 8;
     this.tutCards = []; // where the cards end up (HOW TO PLAY spotlight)
@@ -306,10 +306,10 @@ export default class RewardScene extends Phaser.Scene {
     const n = floorsToNext(saved, tokenRules);
     const under = s.can ? `${s.left} LEFT` : { used: 'USED', run: 'RUN LIMIT', none: `${n} FLOOR${n > 1 ? 'S' : ''}` }[s.why]; // none left: 'NEXT IN / 38 FLOORS'
     drawBox(this.track(this.add.graphics()), x, y, w, h, { off: !s.can });
-    const icon = this.track(this.add.graphics()).fillStyle(s.can ? COLORS.gold : hexNum(UI.dim), 1), iy = y + h / 2 - 10;
-    REROLL_ICON.forEach((row, j) => [...row].forEach((c, i) => { if (c === 'w') icon.fillRect(x + 12 + i * 2, iy + j * 2, 2, 2); }));
-    this.text(x + 42, y + 10, s.why === 'none' ? 'NEXT IN' : 'REROLL', 8, s.can ? UI.text : UI.dim);
-    this.text(x + 42, y + 25, under, 8, s.can ? UI.gold : UI.dim);
+    const icon = this.track(this.add.graphics()).fillStyle(s.can ? COLORS.gold : hexNum(UI.dim), 1), mid = x + w / 2;
+    REROLL_ICON.forEach((row, j) => [...row].forEach((c, i) => { if (c === 'w') icon.fillRect(mid - 15 + i * 3, y + 10 + j * 3, 3, 3); }));
+    this.text(mid, y + 46, s.why === 'none' ? 'NEXT IN' : 'REROLL', 8, s.can ? UI.text : UI.dim).setOrigin(0.5, 0);
+    this.text(mid, y + 60, under, 8, s.can ? UI.gold : UI.dim).setOrigin(0.5, 0);
     if (s.can) this.track(this.add.zone(x + w / 2, y + h / 2, w + 8, h + 12).setInteractive()).onPress(() => this.reroll());
   }
 

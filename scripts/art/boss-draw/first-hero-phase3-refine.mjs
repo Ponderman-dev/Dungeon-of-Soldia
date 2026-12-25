@@ -12,11 +12,12 @@ const move = ([x, y, rows], dx, dy) => [x + dx, y + dy, rows], xy = (q) => q.spl
 const HELM = [11, -11, ['...........eee...........', '..........eurRe..........', '..........eurRRe.........', '.........eurrrRe.........', '........eurreerRe........', '.......eurreQQerRe.......', '......eurreQaaQerRe......', '.....eurrrQdabdQrrRe.....', '....eurrrQddabddQrrRe....', '...eutrrQdaabbcdQrrtRe...', '..eutrrkQdabbbcdQkrrtRe..', '..etrrkkdabbbbccdkkrrtRe.',
   '..etrrkkkyykbkyykkkrrtRe.', '.eurrrdkkkkybykkkkdrrrRe.', '.eurrrdabkkkbkkkcddrrrRe.', '.eerrrdabbkkbkkbccdrrRRe.', '..eurrrdabbkbkbccdrrRRe..', '...eurrdaabbkbbccdrrRe...', '....eurrdaabkbccdrrRe....', '.....eerrdaabccdrrRe.....', '......eeeddddddeeee......']];
 const CHEST = [11, 9, ['......GgG.......GgG......', '....GgwGdddddddddGwgG....', '...dGgwGabbbdbbbcGwgGd...', '...dGgwGabbbdbbccGwgGd...', '...daGwgGabbdbbcGgwGcd...', '...dabGwgGggwggGgwGbcd...', '...dabbGGwwwwwwwGGbccd...', '...dabbbdGGGGGGGdbbccd...', '....dabbbbbbdbbbbbccd....', '....ddabbbbbdbbbbccdd....', '.....ddddddddddddddd.....', '.....dabbbbbdbbbbccd.....', '......dabbbbdbbbccd......', '.....GgggwwwwwwwgggG.....', '.....GgGGGGwwwGGGGgG.....', '......GG..GgwgG..GG......']];
-const ARM = [5, 10, ['..ddddd..', '.dabbbcd.', 'daabbbccd', 'dabbbbccd', 'GggwwwggG', '.GGGGGGG.', '..NnnnN..', '..NnNnN..', '..NnnnN..', '..NNnNN..', '.ddddddd.', '.dabbbcd.', 'daabbbccd', '.ddabcdd.', '..dabcd..', '..dabcd..', '.GgwwwgG.', '.dabbbcd.', '.ddddddd.', '.dabdbdcd', '.dbddbddd', '.dabdbdcd', '..dddddd.']];
-const FUR = [3, 5, ['....P....P...', '..P.PqP.PqP..', '..PqPpqPpqqP.', '.PqppqPppqvP.', 'PqppvPqpqvvP.', 'PpqvvPpqvvPP.', '.PvvPPqvvP...', '..PPP.PPP....']];
+// shoulders (user: 'neat it up a bit, the shoulders are no good'): a small round plate that slopes down from the neck, arm slim with an elbow; the fur LIES on it
+const ARM = [5, 9, ['......dddd.', '....ddabbbd', '...daabbbcd', '..daabbbbcd', '.daabbbbccd', '.GgabbbccgG', '..GgwwwwgG.', '...dddddd..', '...NnnnnN..', '...NnnNnN..', '...dddddd..', '..dabbbcd..', '..daabbcd..', '...dabbcd..', '...dabbcd..', '..daabbccd.', '..daabbccd.', '..GgwwwwgG.', '...dddddd..', '..dabbbcd..', '..dabdbdcd.', '..dbddbddd.', '..dabdbdcd.', '...dddddd..']];
+const FUR = [5, 7, ['......PPPP..', '....PPqqqpPP', '..PPqqpqqppP', '.PqqqpPqqpvP', 'PqqppPqqppvP', 'PqpvPPqppvP.', '.PpvPPppvP..', '.PvP..PvP...', '..P....P....']];
 const FLAME = [11, -14, ['...........s.............', '...........ss............', '......s....sis...........', '......ss..sixs.....s.....', '......sis.sixxs...ss.....', '.......sixsixxxs.sxs.....', '...s...sixxxxxxs.sxs.....', '...ss..sixxxxxxxsxxs..s..', '...sis.sixxxxxxxxxxs.ss..', '....sixsixxxxxxxxxxxsxs..', '....sixxxxxxxxxxxxxxxxs..', '.....sixxxxxxxxxxxxxxs...', '.....sixxxkkkkkkkxxxxs...', '......sixkkkkkkkkkxxs....', '......sixkkkkkkkkkxxs....',
-  '......sixyykkkyykxxs.....', '......sixkkykykkkxxs.....', '......sixkkkkkkkkxxs.....', '......sixxkkkkkkxxxs.....', '......sixxxkkkkxxxxs.....', '......sixxxxxxxxxxxs.....', '......sixxxxxxxxxxxs.....', '.....sixxxxxxxxxxxxxs....', '.....sixxxxxxxxxxxxxs....']];
-const LEGL = [13, 26, LEG.tall2], LEGR = flip(LEGL), ARMR = flip(ARM), sword = SWORD.map((l) => move(l, -5, 1));
+  '......sixyykkkyykxxs.....', '......sixkkykykkkxxs.....', '......sixkkkkkkkkxxs.....', '.......sixkkkkkkxxs......', '........sixkkkkxxs.......', '.........sixxxxxs........', '.........sixxxxxs........', '.......sixxxxxxxxxs......', '.....sixxxxxxxxxxxxxs....']];
+const LEGL = [13, 26, LEG.tall2], LEGR = flip(LEGL), ARMR = flip(ARM), sword = SWORD.map((l) => move(l, -4, 1));
 const SKIRT = [13, 22, ['...errrrrrrrrrrrRe...', '..eurrrrtttrrrrrRRe..', '..eurrrrrtrrrrrrrRe..', '.eurrRrrrrrrrRrrrRRe.', '.eurrRrrrrrrrRrrrrRe.', 'eurrRRrrrrrrrRRrrrRRe', 'eurrRRerrrrrReRRrrrRe', 'errRRe.errrRRe.eRrrRe', 'eRRe...eerrRe...eRrRe', 'eRe......eRRe....eRRe', 'ee........ee......ee.']];
 const COLLAR = [10, 6, ['.ee....................ee..', 'eurree..............eeerrRe', 'eurrrreeeeeeeeeeeeeerrrrrRe', '.errttrrrruurrruurrrrttrRRe', '..eRrrttrrrrrrrrrrrttrRRRe.', '...eeRRrttrrrrrrttrRRRee...', '.....eeeRRRrrrrRRReee......', '.........eeRRRRee..........', '...........eeee............']];
 const SKIRT_B = [14, 23, ['..eurrrrrrrrrrRe', '..eurrrrtttrrrRe', '.eurrrrrrtrrrrrRe', '.eurrrRrrrrrRrrRe', '.eurrrRrrrrrRrrRe', 'eurrrRRrrrrrRRrrRe', 'eurrrReurrrReRrrRe', 'eurrRe.eurRe.eRrRe', 'eRRee...eRe...eRRe', 'eee......e.....eee']];
@@ -30,7 +31,7 @@ const lick = (m, k, above) => new Map([...m].map(([q, c]) => { const [x, y] = xy
 
 // his bare helmet, without the hood
 const BARE = [16, -8, ['.......d.......', '.....ddadd.....', '....daabccd....', '...daabdbccd...', '..daabbdbbccd..', '..dabbbdbbbcd..', '.daabbbdbbbccd.', '.dkkbbbdbbbkkd.', '.dkkkkbdbkkkkd.', '.dkkyykbkyykkd.', '.dakkkykykkkcd.', '.dabkkkdkkkbcd.', '.dabbkkdkkbbcd.', '.daabbkdkbbccd.', '..dabbkdkbbcd..', '..daabkdkbccd..', '...dabbdbbcd...', '....ddddddd....']];
-const FINGERS = [33, 29, ['dabdbdcd', 'dabdbdcd', '.dd.dd.d']];
+const FINGERS = [ARMR[0], ARMR[1] + 20, ARMR[2].slice(20)];
 const pulse = (k) => Math.sin((k / PICS) * Math.PI * 2) > -0.3;
 const put = (...maps) => new Map(maps.flatMap((m) => [...m]));
 // steel broken off: the hole shows what is under it; the steel at the break gets a pale torn rim
@@ -58,26 +59,26 @@ const VEIN = ['....4....', '....44...', '.....4...', '....44...', '....4....', '
 
 const FIRE = ['..4..', '..44.', '.444.', '.4444', '44444', '.444.', '..4..'], THIN = ['4...', '4...', '.4..', '.4..', '..4.', '..4.', '.4..', '.4..', '..4.', '..4.', '...4', '...4'];
 const BELT = [13, 22, ['.GgggwwwwwwwwwwwgggG.', '..GGGGGGgwwwgGGGGGG..']];
-const LOW_HOLE = [[18, 14], [21, 15], [24, 13], [28, 15], [29, 18], [27, 19], [26, 22], [22, 21], [18, 21], [19, 18]], LOW_FIRE = [LOW_HOLE, ['..4..', '.44..', '.444.', '44444', '44444', '.444.'], 21, 15, '5'];
+const LOW_HOLE = [[18, 13], [21, 14], [24, 12], [28, 14], [29, 17], [27, 18], [26, 20.5], [22, 20.5], [18, 19], [19, 17]], LOW_FIRE = [LOW_HOLE, ['..4..', '.44..', '.444.', '44444', '44444', '.444.'], 21, 14, '5'];
 const CHEST_HALF = [[24, 8], [22, 12], [25, 14], [22, 17], [25, 20], [23, 26], [38, 26], [38, 8]], CHEST_HOLE = [[19, 12], [22, 13], [24, 11], [27, 13], [28, 17], [26, 18], [25, 21], [22, 19], [19, 19], [20, 16]];
 const HELM_HALF = [[22, -9], [24, -5], [22, -3], [23, 0], [23, 4], [25, 6], [22, 11], [34, 11], [34, -10]];
 const chestWith = (hole, rows, x, y, k, soft) => { const c = flat(CHEST); return torn(c, [hole], light(inner(c), rows, x, y, k, soft)); };
 const UPPER = { from: [29, 7], to: [78, -5], half: 5, runes: [[0.2, 0], [0.4, 1], [0.6, 2]] }, LOWER = { from: [33, 9], to: [68, 22], half: 3.6, ends: [-0.4, 0.5], runes: [[0.36, 2]], ph0: 1.4 };
 
 // ---- 4A: half of him is smoke
-function half(k, { capes = [LOWER, UPPER], back = [], big = false, hood = false, helm = HELM_HALF, wound = [CHEST_HALF, RUNES[0], 26, 14, '6'], bareArm = true } = {}) { const arm = flat(ARM), head = lick(flat(FLAME), k, -3);
-  const claw = big ? light(flat(BIGCLAW), VEIN, 32, 12, k) : light(smoke(CLAW), THIN, 33, 13, k);
-  const top = hood ? [torn(flat(HELM), [[[23, -13], [25, -9], [22, -7], [24, -4], [22, -2], [23, 0], [23, 4], [25, 6], [23, 8], [26, 11], [40, 12], [40, -13]]])] : [flat(RAG), torn(flat(BARE), [helm])];
+function half(k, { capes = [LOWER, UPPER], back = [], big = false, hood = false, rag = true, helm = HELM_HALF, wound = [CHEST_HALF, RUNES[0], 26, 14, '6'], bareArm = true } = {}) { const arm = flat(ARM), head = lick(flat(FLAME), k, -3);
+  const claw = big ? light(flat(BIGCLAW), VEIN, 32, 12, k) : light(smoke(CLAW), THIN, 34, 13, k);
+  const top = hood ? [torn(flat(HELM), [[[23, -13], [25, -9], [22, -7], [24, -4], [22, -2], [23, 0], [23, 4], [25, 6], [23, 8], [26, 11], [40, 12], [40, -13]]])] : [...(rag ? [flat(RAG)] : []), torn(flat(BARE), [helm])];
   return [...back, ...capes.map((c) => cape(k, c)), flat(LEGL), torn(flat(LEGR), [[[26, 24], [34, 24], [34, 33], [31, 31], [29, 34], [26, 31]]], inner(flat(LEGR))), head, big ? new Map() : claw, chestWith(...wound.slice(0, 4), k, wound[4]), flat(move(SKIRT, 0, 1)), flat(BELT), big ? claw : new Map(),
-    bareArm ? torn(arm, [[[4, 13], [14, 13], [14, 18], [11, 20], [9, 18], [7, 21], [4, 19]]], inner(arm)) : arm, flat(...sword), flat(COLLAR), flat(FUR), ...top].filter((m) => m.size); }
+    bareArm ? torn(arm, [[[4, 16.5], [16, 16.5], [15, 19], [12, 21], [10, 19], [7, 22], [4, 20]]], inner(arm)) : arm, flat(...sword), flat(FUR), flat(COLLAR), ...top].filter((m) => m.size); }
 
 // ---- 4B: his broken helmet in his hand
-const SMOKE_FINGERS = [32, 28, ['.sixxxxs.', '.sixsxsxs', 'sxs.sx.sx', 'sx..sx..s', 's...s....']], TRAIL = { from: [31, 8], to: [72, 19], half: 6, ends: [-0.6, 0.05, 0.7], cut: 0.68, runes: [[0.42, 0], [0.64, 1]] };
+const SMOKE_FINGERS = [31, 28, ['.sixxxxs.', '.sixsxsxs', 'sxs.sx.sx', 'sx..sx..s', 's...s....']], TRAIL = { from: [31, 8], to: [72, 19], half: 6, ends: [-0.6, 0.05, 0.7], cut: 0.68, runes: [[0.42, 0], [0.64, 1]] };
 function bare(k, { capes = [TRAIL], back = [], head = 'hood', arm = 'steel', wound = [CHEST_HOLE, FIRE, 21, 13, '5'], mantle = false, cracks = null } = {}) { const armR = flat(ARMR), chest = chestWith(...wound.slice(0, 4), k, wound[4]); if (cracks) for (const [x, y] of cracks) if (chest.has(`${x},${y}`)) chest.set(`${x},${y}`, pulse(k) ? INK[5] : INK[6]);
-  const helmet = torn(flat(...[BARE].map((l) => move([l[0], l[1], l[2].map((r) => r.replace(/y/g, 'k'))], 14, 34))), [[[28, 24], [28, 32], [33, 31], [35, 33], [37, 30], [39, 34], [41, 31], [46, 32], [46, 24]], [[37, 32], [39, 32], [38.5, 36], [37.5, 38]]]);
-  const right = arm === 'smoke' ? torn(armR, [[[30, 19], [35, 21], [37, 18], [40, 21], [44, 19], [44, 40], [30, 40]]], light(inner(flat([ARMR[0], ARMR[1], ARMR[2].slice(0, 20)])), ['.4..', '.44.', '..4.', '..4.', '.44.', '.4..'], 35, 21, k)) : torn(armR, [[[36, 8], [38, 12], [40, 11], [41, 14], [45, 13], [45, 8]]], inner(armR));
+  const helmet = torn(flat(...[BARE].map((l) => move([l[0], l[1], l[2].map((r) => r.replace(/y/g, 'k'))], 13, 34))), [[[27, 24], [27, 32], [32, 31], [34, 33], [36, 30], [38, 34], [40, 31], [45, 32], [45, 24]], [[36, 32], [38, 32], [37.5, 36], [36.5, 38]]]);
+  const right = arm === 'smoke' ? torn(armR, [[[30, 18], [34, 21], [36, 18], [39, 21], [44, 18], [44, 40], [30, 40]]], light(inner(flat([ARMR[0], ARMR[1], ARMR[2].slice(0, 20)])), ['.4..', '.44.', '..4.', '..4.', '.44.', '.4..'], 34, 21, k)) : torn(armR, [[[37, 8], [36, 11], [39, 12], [40, 14], [45, 13], [45, 8]]], inner(armR));
   const hood = head === 'hood' ? [ragged(faceless(flat(HELM)), [[[11, -5], [16, -5], [14, -2], [16, 0], [10, 1]], [[29, -10], [28, -7], [31, -5], [36, -5], [36, -10]], [[34, 5], [31, 6], [32, 8], [30, 11], [36, 11]]])] : [lick(flat(FLAME), k, -3)];
-  return [...back, ...capes.map((c) => cape(k, c)), torn(flat(LEGL), [[[12, 28], [16, 30], [18, 28], [20, 32], [17, 33], [15, 35], [12, 33]]], inner(flat(LEGL))), flat(LEGR), ...(head === 'flame' ? hood : []), chest, flat(SKIRT_B), flat(ARM, ...sword), right, helmet, flat(arm === 'smoke' ? SMOKE_FINGERS : FINGERS), ...(mantle || head === 'flame' ? [flat(COLLAR)] : []), flat(FUR), ...(head === 'hood' ? hood : [flat(RAG)])]; }
+  return [...back, ...capes.map((c) => cape(k, c)), torn(flat(LEGL), [[[12, 28], [16, 30], [18, 28], [20, 32], [17, 33], [15, 35], [12, 33]]], inner(flat(LEGL))), flat(LEGR), ...(head === 'flame' ? hood : []), chest, flat(SKIRT_B), flat(ARM, ...sword), right, helmet, flat(arm === 'smoke' ? SMOKE_FINGERS : FINGERS), flat(FUR), ...(mantle || head === 'flame' ? [flat(COLLAR)] : []), ...(head === 'hood' ? hood : [flat(RAG)])]; }
 // one whole cape hanging down behind him, its hem torn in long points (dark: it is behind him)
 const HEM = [[-1, 27], [-0.86, 38], [-0.66, 31], [-0.5, 39], [-0.3, 32], [-0.08, 37], [0.14, 31], [0.36, 38], [0.52, 30], [0.72, 39], [0.88, 31], [1, 34]];
 const hanging = (k) => { const m = new Map(), ph = (k / PICS) * Math.PI * 2; for (let y = 8; y <= 41; y++) { const w = 13 + Math.min(1, (y - 8) / 9) * 5 + (y - 8) * 0.16, sway = Math.sin(ph - y * 0.16) * Math.max(0, y - 16) * 0.05; for (let x = Math.ceil(23 - w); x <= 23 + w; x++) { const v = (x - 23) / w, a = HEM.findIndex((h) => h[0] >= v), [v0, y0] = HEM[Math.max(0, a - 1)], [v1, y1] = HEM[Math.max(1, a)], hem = y0 + ((y1 - y0) * (v - v0)) / (v1 - v0); if (y > hem) continue;
@@ -86,16 +87,16 @@ const hanging = (k) => { const m = new Map(), ph = (k / PICS) * Math.PI * 2; for
 
 const CARDS = {
   a: ['Half broken: 4 versions', 'first_hero_phase3_4a', {
-    A1: ['4A: as it was', 'The one you saw, to compare.', (k) => half(k)],
+    A1: ['4A: No half hood', 'The rag of the hood beside his head is gone: half helmet, half smoke, and the scarf round his neck.', (k) => half(k, { rag: false, capes: [LOWER, { ...UPPER, from: [30, 10] }] })],
     A2: ['4A-2: Big claw', 'The smoke arm has grown into a huge claw, bigger than his sword arm. One wide cape.', (k) => half(k, { big: true, capes: [{ ...UPPER, half: 6, to: [80, -4] }] })],
     A3: ['4A-3: Hood still up', 'The good half keeps the hood and the helmet, the other half is torn away in one line from top to belt. You see both of him at once.', (k) => half(k, { hood: true, bareArm: false })],
     A4: ['4A-4: Fire inside', 'Only the lower part of his helmet is left and the smoke burns out of the top. A fire in his chest, his torn cape hangs down behind him.', (k) => half(k, { capes: [], back: hanging(k), helm: [[14, -10], [14, -3], [17, 0], [19, -1], [23, 0], [23, 4], [26, 3], [28, 7], [34, 6], [34, -10]], wound: LOW_FIRE })],
   }],
   b: ['Helmet in his hand: 4 versions', 'first_hero_phase3_4b', {
-    B1: ['4B: as it was', 'The one you saw, to compare.', (k) => bare(k)],
-    B2: ['4B-2: Smoke hand', 'The steel of that arm is gone too: a hand of smoke holds the helmet. One rune in the hole in his chest.', (k) => bare(k, { arm: 'smoke', wound: [[[18, 11], [22, 12], [25, 10], [28, 13], [28, 18], [26, 21], [22, 20], [18, 21], [19, 16]], RUNES[0], 21, 13, '6'] })],
+    B1: ['4B: Helmet in his hand', 'His broken helmet in his hand, a fire in his chest.', (k) => bare(k)],
+    B2: ['4B-2: Smoke hand', 'The steel of that arm is gone too: a hand of smoke holds the helmet. One rune in the hole in his chest.', (k) => bare(k, { arm: 'smoke', wound: [[[20, 13], [21, 11], [24, 9.5], [25, 12], [28, 13], [27, 16], [30, 18], [26, 19], [25, 21.5], [22, 20], [18, 20], [19, 17], [17, 15]], RUNES[0], 21, 13, '6'] })],
     B3: ['4B-3: No hood', 'The hood is ripped off as well: his head is black smoke now, with a rag of the hood round his neck. Two torn capes.', (k) => bare(k, { head: 'flame', wound: LOW_FIRE, capes: [LOWER, UPPER] })],
-    B4: ['4B-4: Cracked open', 'The light cracks out from the hole over his whole chest plate. A heavy collar, and the torn cape hangs down behind him.', (k) => bare(k, { mantle: true, wound: LOW_FIRE, capes: [], back: hanging(k), cracks: [[18, 16], [17, 17], [16, 17], [15, 18], [14, 18], [19, 20], [18, 21], [28, 19], [29, 19], [30, 18], [31, 17], [32, 17], [27, 21], [28, 22]] })],
+    B4: ['4B-4: Cracked open', 'The light cracks out from the hole over his whole chest plate. A heavy collar, and the torn cape hangs down behind him.', (k) => bare(k, { mantle: true, wound: LOW_FIRE, capes: [], back: hanging(k), cracks: [[18, 18], [17, 18], [16, 17], [15, 17], [28, 17], [29, 17], [30, 18], [31, 18], [22, 11], [22, 10], [20, 21]] })],
   }],
 };
 const box = (m) => { const p = part([m]); delete p.frames; return p; };

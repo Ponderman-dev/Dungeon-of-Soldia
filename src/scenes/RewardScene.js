@@ -48,9 +48,8 @@ const BACK_W = 72; // the '< BACK' box (top left, on the FLOOR N CLEARED row)
 const BACK_H = 32;
 const TITLE_H = 42; // the step title above the cards
 const BTN_H = 72; // the confirm button at the bottom (Give / Enhance): a flat box (user, session 70: bigger; was 52)
-const REROLL_H = 48; // the REROLL button under the cards
-const REROLL_GAP = 16; // ...and the room above it
-const REROLL_SMALL = { h: 40, gap: 8 }; // ...when the cards need the room
+const REROLL_W = 122; // the REROLL button, right of the step title (user: 'beside the choose a reward text')
+const REROLL_H = 44;
 // Two arrows in a circle, 2px a cell.
 const REROLL_ICON = ['...wwww..w', '..ww..wwww', '.ww....www', 'ww....wwww', 'ww........', '........ww', 'wwww....ww', 'www....ww.', 'wwww..ww..', 'w..wwww...'];
 const CARD_GAP = 24; // room between two reward cards (user, session 70: 'more breathing space'; was 12)
@@ -186,6 +185,7 @@ export default class RewardScene extends Phaser.Scene {
   clearStep() {
     for (const o of this.stepObjects) o.destroy();
     this.stepObjects = [];
+    if (this.banner) this.banner.setOrigin(0.5, 0).setX(GAME_WIDTH / 2); // showPick may move it left
   }
 
   text(x, y, str, size, color, bold = false, wrap = 0) {
@@ -254,7 +254,7 @@ export default class RewardScene extends Phaser.Scene {
     // The sheet fits the title and the cards (screen review: smaller, the dungeon shows above it).
     // The cards are made at the roomy spacing; only when they would run off the screen are they remade tighter.
     const room = SHEET_MAX_BOTTOM - SHEET_TOP - HEAD - 16;
-    let cards, heights, total, CARD_GAP, btn = null;
+    let cards, heights, total, CARD_GAP;
     for (const fit of CARD_FITS) {
       if (cards) for (const c of cards) { this.stepObjects.splice(this.stepObjects.indexOf(c), 1); c.destroy(); }
       this.cardPad = fit.pad;
@@ -263,15 +263,18 @@ export default class RewardScene extends Phaser.Scene {
       CARD_GAP = fit.gap;
       cards = this.payload.choices.map((item) => this.drawCard(item, PAD, 0)); // each as tall as it needs
       heights = cards.map((c) => c.h);
-      btn = this.canReroll ? (fit === CARD_FITS[0] ? { h: REROLL_H, gap: REROLL_GAP } : REROLL_SMALL) : null;
-      total = TITLE_H + 8 + heights.reduce((a, b) => a + b, 0) + CARD_GAP * (heights.length - 1) + (btn ? btn.h + btn.gap : 0);
+      total = TITLE_H + 8 + heights.reduce((a, b) => a + b, 0) + CARD_GAP * (heights.length - 1);
       if (total <= room) break;
     }
     this.cardPad = null;
     this.cardSmall = false;
     this.cardLine = null;
     const top = this.fitSheet(total + 16) + HEAD - 8;
-    this.text(GAME_WIDTH / 2, top, 'CHOOSE A REWARD', 28, UI.text, true).setOrigin(0.5, 0);
+    // With the REROLL button: the banner and the title stand left, the button right of them.
+    const left = this.canReroll;
+    if (left) this.banner.setOrigin(0, 0).setX(PAD);
+    this.text(left ? PAD : GAME_WIDTH / 2, top, 'CHOOSE A REWARD', 28, UI.text, true).setOrigin(left ? 0 : 0.5, 0);
+    if (left) this.drawReroll(GAME_WIDTH - PAD - REROLL_W, this.top + 18, REROLL_W, REROLL_H);
 
     let y = top + TITLE_H + 8;
     this.tutCards = []; // where the cards end up (HOW TO PLAY spotlight)
@@ -293,35 +296,21 @@ export default class RewardScene extends Phaser.Scene {
       }
       y += h + CARD_GAP;
     });
-    if (btn) this.drawReroll(y - CARD_GAP + btn.gap, btn.h, first);
   }
 
-  // REROLL under the cards (systems/tokens.js): one token = new item cards, once per screen. Dim, with the reason, when
-  // it can't be used.
-  drawReroll(y, h, first) {
+  // REROLL beside the title (systems/tokens.js): one token = new item cards, once per screen. The small line = how many
+  // are left, or (dim) why it can't be used.
+  drawReroll(x, y, w, h) {
     const saved = loadProgress();
     const s = rerollState(saved, tokenRules, { usedHere: this.rerolled, usedThisRun: this.payload.state.rerollsUsed || 0 });
-    const box = this.add.container(0, 0);
-    this.track(box);
-    const g = this.add.graphics(), mid = y + h / 2;
-    const say = (x, str, size, color) => this.add.text(x, mid, str, { fontFamily: FONT, fontSize: `${size}px`, color });
-    const paint = (pressed) => drawBox(g.clear(), PAD, y, CARD_W, h, s.can ? { pressed } : { off: true });
-    paint(false);
-    box.add(g);
-    if (s.can) {
-      const label = say(0, 'REROLL', 16, UI.text).setOrigin(0, 0.5);
-      const x = Math.round((GAME_WIDTH - (20 + 12 + label.width)) / 2);
-      label.setX(x + 32);
-      const icon = this.add.graphics().fillStyle(COLORS.gold, 1);
-      REROLL_ICON.forEach((row, j) => [...row].forEach((c, i) => { if (c === 'w') icon.fillRect(x + i * 2, Math.round(mid) - 10 + j * 2, 2, 2); }));
-      box.add([icon, label, say(PAD + CARD_W - 14, `${s.left} LEFT`, 8, UI.gold).setOrigin(1, 0.5)]);
-      this.track(this.add.zone(GAME_WIDTH / 2, mid, CARD_W, h).setInteractive()).onPress(() => this.reroll());
-    } else {
-      const n = floorsToNext(saved, tokenRules);
-      const why = { used: 'REROLL USED', run: `${tokenRules.reroll.maxPerRun} REROLLS USED THIS RUN`, none: `NO REROLLS. NEXT ONE IN ${n} FLOOR${n > 1 ? 'S' : ''}` }[s.why];
-      box.add(say(GAME_WIDTH / 2, why, 8, UI.dim).setOrigin(0.5));
-    }
-    if (first) { box.setAlpha(0); this.tweens.add({ targets: box, alpha: 1, duration: 200, delay: 700 }); }
+    const n = floorsToNext(saved, tokenRules);
+    const under = s.can ? `${s.left} LEFT` : { used: 'USED', run: 'RUN LIMIT', none: `${n} FLOOR${n > 1 ? 'S' : ''}` }[s.why]; // none left: 'NEXT IN / 38 FLOORS'
+    drawBox(this.track(this.add.graphics()), x, y, w, h, { off: !s.can });
+    const icon = this.track(this.add.graphics()).fillStyle(s.can ? COLORS.gold : hexNum(UI.dim), 1), iy = y + h / 2 - 10;
+    REROLL_ICON.forEach((row, j) => [...row].forEach((c, i) => { if (c === 'w') icon.fillRect(x + 12 + i * 2, iy + j * 2, 2, 2); }));
+    this.text(x + 42, y + 10, s.why === 'none' ? 'NEXT IN' : 'REROLL', 8, s.can ? UI.text : UI.dim);
+    this.text(x + 42, y + 25, under, 8, s.can ? UI.gold : UI.dim);
+    if (s.can) this.track(this.add.zone(x + w / 2, y + h / 2, w + 8, h + 12).setInteractive()).onPress(() => this.reroll());
   }
 
   reroll() {

@@ -279,6 +279,7 @@ export default class RewardScene extends Phaser.Scene {
     if (left) this.drawReroll(GAME_WIDTH - PAD - REROLL_W, this.top + 4, REROLL_W, REROLL_H);
 
     let y = top + TITLE_H + 8;
+    this.itemCards = cards;
     this.tutCards = []; // where the cards end up (HOW TO PLAY spotlight)
     this.payload.choices.forEach((item, i) => {
       const h = heights[i];
@@ -331,17 +332,19 @@ export default class RewardScene extends Phaser.Scene {
     st.rerollsUsed = (st.rerollsUsed || 0) + 1;
     this.rerolled = true;
     if (this.idleSpin) this.idleSpin.stop();
-    // Only the button moves: its arrows spin with a few gold sparks, then the new cards simply stand there (user: keep it neat).
+    // The arrows spin with a few gold sparks; the cards leave and come in with the reward screen's own moves (finish(), showPick(true)).
     const icon = this.rerollIcon, F = fx.reroll;
     this.busy = true;
     pixelBurst(this, { x: icon.x, y: icon.y, colors: [COLORS.gold, 0xffffff], count: F.sparks, speed: [60, 240], depth: 50, parent: this.sheet });
     this.tweens.add({ targets: icon, scale: 1.5, duration: 130, yoyo: true, ease: 'Quad.easeOut' });
+    for (const c of this.itemCards) this.tweens.add({ targets: c, y: c.y + GAME_HEIGHT, delay: Math.max(0, F.spinMs - 300), duration: 300, ease: 'Cubic.easeIn' });
     this.tweens.add({ targets: icon, angle: 720, duration: F.spinMs, ease: 'Cubic.easeOut', onComplete: () => {
       this.payload.choices = this.payload.reroll(this.payload.choices);
       sfx.play('rewardUp');
       this.busy = false;
-      this.top = null; // the new cards are there at once, no empty moment between (fitSheet)
-      this.showPick();
+      this.top = null; // the title and the button stay put (fitSheet would fade them)
+      this.holdTweens();
+      this.showPick(true);
     } });
   }
 

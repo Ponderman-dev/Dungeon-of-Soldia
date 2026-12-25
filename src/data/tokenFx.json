@@ -1,11 +1,13 @@
 {
-  "_about": "The token effects. reroll (RewardScene): only the button moves, its arrows spin (spinMs) with gold sparks and then the cards change; a half turn every idleEveryMs while it can be used. resurrect (scenes/battle/resurrectShow.js): light falls on the graves, the heroes rise, the floors rush past back to the one it goes on from, the squad lands.",
+  "_about": "The token effects. reroll (RewardScene): only the button moves, its arrows spin (spinMs) with gold sparks and then the cards change; a half turn every idleEveryMs while it can be used. resurrect (scenes/battle/resurrectShow.js): the squad stands up from its graves, then `style` = its way back: count (black screen, the floor number runs back), walk (they walk out at the bottom), floors (the floors pass under them).",
   "reroll": { "spinMs": 480, "sparks": 30, "idleEveryMs": 2600, "idleSpinMs": 420 },
   "resurrect": {
-    "light": "0xffe08a", "core": "0xfff6d8", "stone": ["0x8a8a96", "0xb4b4c0", "0x5a5a66"],
-    "clearMs": 220, "gapMs": 260, "beamMs": 260, "beamW": 54, "crackMs": 340, "riseMs": 620, "risePx": 46, "holdMs": 260, "pitches": [1, 1.12, 1.26],
-    "hoverY": 560, "gatherMs": 420, "floorMs": 330, "minFloorsMs": 700, "counterY": 236, "streaks": 26,
-    "dropMs": 190, "whiteMs": 110,
-    "landFlashMs": 420, "landShake": [260, 0.01], "landSparks": 26, "landWaitMs": 1000
+    "style": "count",
+    "light": "0xffe08a", "dust": ["0x8a8a96", "0xb4b4c0", "0x5a5a66"], "dustCount": 12,
+    "dimAlpha": { "count": 0.7, "walk": 0.25, "floors": 0.7 },
+    "clearMs": 200, "gapMs": 160, "standMs": 340, "holdMs": 260, "blackMs": 220,
+    "countFirstMs": 260, "countMs": 110, "countLastMs": 420,
+    "walkGapMs": 160,
+    "gatherMs": 320, "floorsMs": 500, "floorMs": 220, "arriveMs": 350
   }
 }

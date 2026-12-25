@@ -318,8 +318,7 @@ export const resultsMethods = {
       ];
       let chosen = false; // one choice only
       if (offer) parts.push(
-        resurrectButton(this, oy, offer, () => { if (!chosen) chosen = this.resurrect(); }),
-        uiText(this, GAME_WIDTH / 2, oy + O.textY, O.text, 'small', UI.text, { align: 'center', lineSpacing: 7 }).setOrigin(0.5, 0),
+        ...resurrectButton(this, oy, offer, () => { if (!chosen) chosen = this.resurrect(); }),
       );
       parts.forEach((o) => o.setDepth(top + 2).setAlpha(0));
       const zone = this.add.zone(x, y, B.w, B.h).setOrigin(0).setDepth(top + 3).setInteractive({ useHandCursor: true });

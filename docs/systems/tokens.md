@@ -17,8 +17,8 @@ Tokens are plain numbers in the save (user: not NFTs). Nothing is sold yet (plan
 - **Button** (`RewardScene.drawReroll`): right of CHOOSE A REWARD (user), with how many are left; dim with the reason when
   it can't be used. Tall and narrow (user): icon on top, words under it. The banner and title then stand left. No token left = no button (user), and none on a new
   player's first run (HOW TO PLAY): the title is centred then.
-- **The effect** (user: button good, but NO item card animation, 'we keep it neat'): only the button moves, its arrows spin with a few gold sparks
-  (`src/data/tokenFx.json` `reroll`), then the new cards stand there. Do not bring back bursting / flipping cards.
+- **The effect** (user: keep it neat): the button's arrows spin with a few gold sparks (`src/data/tokenFx.json` `reroll`); the cards slide out and the new
+  ones rise in with the reward screen's ORIGINAL moves. No bursting / flipping cards (tried, refused).
 - **Trying it:** TEST tools > `+5 reroll tokens` and `Seeker owner on / off` (next reward screen). Not in store builds.
 - **Balance:** `node scripts/tests/curve.mjs 1 smart rerolls=5` (the bot rerolls when all item cards are common).
 - **Before selling them:** show the rarity chances by the button (loot box rules), check the store's rules.

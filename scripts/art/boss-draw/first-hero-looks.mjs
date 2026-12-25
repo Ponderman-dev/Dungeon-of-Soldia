@@ -84,7 +84,7 @@ const LOOK = { E: { head: HEAD_E, over: [RAG], round: true, torn: true, sword: C
 export function hero(colours, look = {}) {
   const cv = canvas(12), K = C(colours), lay = ([x, y, rows, whole]) => cv.lay(typed(rows.length > 1 && !whole ? outlined(rows) : rows, K, x + 8, y), null);
   const shifted = { lay: (m) => cv.lay(new Map([...m].map(([k, v]) => { const [x, y] = k.split(','); return [`${+x + 8},${y}`, v]; })), null) };
-  cape(shifted, K, look.torn); lay(LEGS); lay(TORSO); for (const p of look.over || []) lay(p);
+  if (look.cape) sewn(shifted, K, look.cape); else cape(shifted, K, look.torn); lay(LEGS); lay(TORSO); for (const p of look.over || []) lay(p);
   if (look.spikes) { lay(cutTop(ARM_R, 7)); lay(mirror(ARM_L, 0, 9)); } else lay(ARM_R);
   if (look.sword) { const { row, tip } = look.sword; for (let y = 46; y <= 64; y++) lay([Math.round(15.6 - 0.5 * (y - 46)), y, [y < 61 ? (look.sword.chips || {})[y] || row : tip[y - 61]]]); } else for (const [x, y, row] of blade()) lay([x, y, [row]]);
   lay(look.guard || GUARD); if (look.round) { lay(cutTop(ARM_L, 8)); lay(mirror(ARM_R, 0, 7)); } else lay(ARM_L);
@@ -132,12 +132,62 @@ const MANTLES = {
   C: folded((row) => row),
   D: folded((row, y) => [...row].map((c, x) => { const q = (x + 2) % 6; if (!/[rRu]/.test(c)) return c; return y === 3 ? (q === 0 || q === 5 ? 'e' : 'r') : y === 4 ? (q === 1 || q === 4 ? 'e' : q === 2 || q === 3 ? 'r' : 'R') : y === 5 ? (q === 2 || q === 3 ? 'e' : 'R') : c; }).join('')), // a torn second layer on top
 };
-export const options = [['A', 'Gold trim: a gold edge round the opening, deep folds, and a clasp with a glowing stone.'], ['B', 'Long hood: the tip hangs down behind him, with a stitched seam, a sewn-on patch and a torn edge over his face.'],
-  ['C', 'Crest: the tall gold crest from your sketch has ripped through the hood, and you see the helmet in the tear.'], ['D', 'Beak: a wide hood that comes down to a point between his eyes, with a gold edge and two layers on the shoulders.']]
-  .map(([label, idea]) => ({ label, idea, parts: { body: hero({ ...COLOURS, ...CLOTH.A }, { ...F, head: HOODS[label], collar: MANTLES[label] }) } }));
+export const HOOD_LOOKS = (label) => ({ ...F, head: HOODS[label], collar: MANTLES[label] }); // the round of four hoods
+// ---- OUTFITS (user: 'make each of the option an entirely different look of the red clothes. different color, different looks,
+// different deco'): same knight, armour and sword; hood, shoulders, cape and waist cloth are each option's own.
+// a cape cut to its own lower edge: low = [x, y] points, cut(x, y) = take a piece out, deco(x, y, up from the edge, down from the top) = a letter
+function sewn(cv, K, { low, cut = () => false, deco = () => null }) {
+  const on = (x, y) => x >= 34 && x <= 78 && y >= Math.round(at(TOP, x)) && y <= Math.round(at(low, x)) && !cut(x, y), m = new Map();
+  for (let x = 34; x <= 78; x++) for (let y = 10; y < 44; y++) if (on(x, y)) {
+    const a = Math.round(at(TOP, x)), b = Math.round(at(low, x)), rim = !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1) || (x > 34 && !on(x - 1, y));
+    const fold = x > 40 && (x + Math.round((y - a) * 0.7)) % 9 === 0 && y > a + 4;
+    m.set(`${x},${y}`, K[deco(x, y, b - y, y - a, rim) || (rim ? 'e' : (x > 42 && x < 49 || x > 64 && x < 71) && y === a + 2 ? 'u' : b - y < 3 || fold ? 'R' : 'r')]);
+  }
+  cv.lay(m, null);
+}
+// a shoulder cloth: its lower edge is drop(x) rows under the top, x = 0-32; deco(x, y, up from the edge) = a letter
+const shoulders = (drop, deco = () => null) => {
+  const rows = Array.from({ length: 18 }, () => Array(33).fill('.')), src = MANTLE[2].slice(0, 6), on = (x, y) => (rows[y] || [])[x] && rows[y][x] !== '.';
+  for (let x = 1; x < 32; x++) { const first = src.findIndex((q) => (q[x] || '.') !== '.'); if (first < 0) continue; for (let y = first; y <= drop(x); y++) rows[y][x] = 'r'; }
+  const out = rows.map((q, y) => q.map((c, x) => (c === '.' ? c : deco(x, y, drop(x) - y) || (!on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1) ? 'e' : x < 9 && x + y === 8 ? 'u' : (x + (x < 16 ? y : -y) + 40) % 7 === 0 || x > 28 ? 'R' : 'r'))).join(''));
+  return [15, 21, out];
+};
+const plain = [['.erurR', 'RrrRe.'], ['.erurR', 'RrrRe.'], ['erurRr', 'rRrrRe'], ['erurRr', 'rRrrRe'], ['erurrR', 'RrrrRe'], ['erurrR', 'RrrrRe'], ['erurrR', 'RrrrRe'], ['erurRr', 'rRrrRe'], ['errurr', 'rRrrRe'], ['errRrr', 'rRrRRe'], ['.eRrrr', 'rrRRe.'], ['..eRrr', 'rRRe..'], ['....ee', 'ee....']];
+const OUTFITS = {
+  // A: THE KING'S CHAMPION: crimson and gold: the beak hood, a full cape and a long skirt, gold hems and hollow gold diamonds (never plus signs: they read as holy crosses)
+  A: { head: HOODS.D, collar: shoulders((x) => 6 + Math.round(3 * Math.sin((x / 32) * Math.PI)), (x, y, up) => (up === 1 ? 'g' : up === 0 ? 'G' : null)),
+    cape: { low: [[34, 30], [42, 31], [50, 34], [56, 34], [62, 32.6], [68, 33.6], [73, 32], [77, 28], [78, 27]], deco: (x, y, up, down, rim) => (up === 1 ? 'g' : up === 0 || (rim && x > 74) ? 'G' : [[52, 24], [61, 26], [70, 25]].some(([i, k]) => Math.abs(x - i) + Math.abs(y - k) === 2) ? 'g' : null) },
+    over: [[24, 39, ['eeeeeeeeeeeeee', 'errrRrrrrRrrRe', 'errrRrggrRrrRe', 'errrRgrrgRrrRe', 'errrRgrrgRrrRe', 'errrRrggrRrrRe', 'errRrrrrrrRrRe', 'errRrrrrrrRrRe', 'gggggggggggggG', 'GGGGGGGGGGGGGG']]] },
+  // B: THE GHOST: ash white grave cloth in long hanging strips, a sharp bent hood, bandage lines, no gold on the cloth
+  B: { head: hood(['................eee', '..............eerRe', '............eerrRe', '..........eerrrRe', '........eerurrrRRe', '......eerurrrRrrRe', '.....erurrrrRrrrRRe', '....erurrrrRrrrrRrRe', '...erurrrrRrrrrrRrRRe', '..erurrRRRRRRRRRRRrRRe'],
+      [['.erurR', 'RrrRe.'], ['erurrR', 'RrrrRe'], ['.eurrR', 'RrrRe.'], ['erurRr', 'rRrrRe'], ['erurRr', 'rRrrRe'], ['.eurRr', 'rRrRe.'], ['erurrR', 'RrrrRe'], ['erurrR', 'RrrrRe'], ['errurr', 'rRrrRe'], ['.eRrrr', 'rRrRe.'], ['.eRrrr', 'rrRRe.'], ['..eRrr', 'rRRe..'], ['....ee', 'ee....']], { 0: 'eReeRReeRee', 1: 'eeQeeeQeQeQ', 2: 'QeabQebbcQQ' }),
+    collar: shoulders((x) => [7, 9, 12, 9, 6, 8, 10, 7][x % 8], (x, y, up) => (y === 4 && up > 0 ? 'R' : null)),
+    cape: { low: [[34, 30], [40, 28], [44, 36], [47, 22.5], [51, 34], [54, 22], [58, 35], [62, 23], [66, 32], [69, 20.6], [73, 30], [75, 22.6], [78, 28]] },
+    over: [[24, 39, ['errrRrrrrRrrRe', 'RRRRRRRRRRRRRe', 'errrRrrrrRrrRe', 'erreerrRreerRe', 'erRe.errRe.eRe', 'erRe.errRe.eRe', 'erRe.eRrRe.eRe', '.eRe.eRrRe..ee', '.eRe..eRe...e.', '..e...eRe.....', '.......e......']]] },
+  // C: THE RAVEN: violet feathers in rows on shoulders, cape and waist, long feathers swept back from the hood (two upright tufts = a cat), a beak over the brow
+  C: { head: hood(['.....................eee', '..................eerrRe', '...............eeurrrRe', '.........eeeeeeurrrrRe.eee', '.......eerrurrrrrrrReeurrRe', '.....eerurrrRrrrRrreurrrRe', '....erurrrrrrRrrrRrrrrrRe', '...erurrrRrrrrRrrrRrrRReeee', '..erurrrrrRrrrrRrrrRrrrrrRRe', '..erurrRrrrRrrrrRrrRReeeee'], plain, { 0: 'uurrrRrrrRR', 1: 'QuurrRrrRRQ', 2: 'QQuurRrRRQQ', 3: 'QQQuuRRRQQQ', 4: 'kkkkuRRkkkk', 5: 'kyykkukkyyk' }),
+    collar: shoulders((x) => 8 + (x % 4 === 2 ? 1 : x % 4 === 0 ? -1 : 0), (x, y) => { const q = (x + (Math.floor(y / 3) % 2) * 2) % 4; return y > 1 && (y % 3 === 1 && q !== 0 || y % 3 === 0 && q === 0) ? 'e' : null; }),
+    cape: { low: [[34, 29], [39, 31], [42, 28], [46, 33], [49, 29], [53, 34], [56, 29.6], [60, 33.6], [63, 28.6], [67, 32], [70, 27], [74, 29.6], [75, 25.6], [78, 27]], deco: (x, y, up, down) => { const row = Math.floor(down / 4), q = (x + (row % 2) * 3) % 6; return down > 3 && up > 1 && (down % 4 === 3 && q > 1 || down % 4 === 2 && q < 2) ? 'e' : down > 3 && down % 4 === 1 && q === 4 ? 'u' : null; } },
+    over: [[24, 39, ['errRerrRerrRee', 'erRRerRRerRReR', 'eeReeeReeeReeR', 'RerrRerrRerrRe', 'RerRRerRRerRRe', 'eeeReeeReeeRee', 'errRerrRerrRee', 'erRRerRRerRRe.', '.eRe.eRe.eRe..', '..e...e...e...']]] },
+  // D: THE HUNTER: forest green with thick cream fur: round the face, over the shoulders, along the cape and the skirt
+  D: { head: hood(['..........eee', '........eerrRee', '......eerurrrRRe', '.....erurrrrRrRRe', '....erurrrRrrRrRRe', '...erurrrRrrrrRrRRe', '..erurrhhHhhhHhhrRRe', '..eruhhhhhhhhhhhHhRRe'],
+      [['.eruhh', 'hHrRe.'], ['.erhhH', 'hhHRe.'], ['erruhh', 'hHrrRe'], ['errhhH', 'hhHrRe'], ['erruhh', 'hHrrRe'], ['errhhH', 'hhHrRe'], ['erruhh', 'hHrrRe'], ['errhhH', 'hhHrRe'], ['errRhh', 'hHrrRe'], ['eRrhhh', 'hhHRRe'], ['.eRrhh', 'hHrRe.'], ['..eRrh', 'hrRe..'], ['....eh', 'he....']], { 0: 'HhHQHQHQHhH', 10: 'hQdbbabcdQH', 11: 'hhQdbbcdQhH', 12: 'hhhHdddHhhH' }),
+    collar: shoulders((x) => 8 + (x * 5 % 3), (x, y, up) => (up === 0 ? 'H' : y < 2 ? null : (x * 3 + y * 5) % 11 === 0 || (x + y * 2) % 9 === 0 ? 'H' : 'h')),
+    cape: { low: [[34, 30], [42, 31], [50, 32], [58, 30], [66, 30], [72, 28], [78, 26]], cut: (x, y) => y >= Math.round(at([[34, 30], [42, 31], [50, 32], [58, 30], [66, 30], [72, 28], [78, 26]], x)) + (x % 3 === 0 ? 0 : 1), deco: (x, y, up) => (up < 4 + (x % 3 === 1 ? 1 : 0) ? (up === 0 || (x * 3 + y * 5) % 8 === 0 ? 'H' : 'h') : null) },
+    over: [[24, 39, ['errrRrrrrRrrRe', 'errrRrrrrRrrRe', 'errRrrrrrrRrRe', 'errRrrrrrrRrRe', 'hhhhhhhhhhhhhH', 'hhHhhhHhhhHhhH', 'hHhhHhhhHhhHhH', '.H.HH.H.HH.H..']]] },
+  // E: THE STARGAZER: midnight blue with gold stars, the hood is DOWN: the whole helmet and crest show, a thick scarf, a cape with two tails
+  E: { head: swap(HEAD, EMBER), behind: [pad([17, 18, ['......eeeeeeeeeeeeeee', '....eeurrrrrrrrrrrrRee', '..eeurrRrrrrrrrrrrRrrRee', '.eurrrRrrrrrrrrrrrrRrrrRe', '.errrRrrrrrrrrrrrrrrRrrRe', '..eeRrrrrrrrrrrrrrrrrRee']])],
+    collar: pad([16, 23, ['..eeee..................eeee', '.eurrrree............eerrrRe', 'eurrRrrrreeeeeeeeeeeerrrRrrRe', 'errRrrgrrrrrrrrrrrrrrrgrrRrRe', 'erRrrgwgrrRrrrrrrRrrrgwgrrRRe', '.eRrrrgrrrrRrrrrRrrrrrgrrRRe', '..eeRrrrrrrrrrgrrrrrrrrRRee', '....eeeRrrrrrgwgrrrrRReee', '.......eeeRRrrgrrRReee', '..........eeeRRRee', '.............eee']]),
+    cape: { low: [[34, 30], [42, 31], [50, 33], [56, 32], [62, 32], [68, 34], [74, 34], [78, 33]], cut: (x, y) => x > 58 && Math.abs(y - 25.5) < (x - 58) * 0.2, deco: (x, y, up, down, rim) => { for (const [i, k] of [[46, 27], [54, 21.99], [55, 28], [64, 20], [66, 30], [73, 31]]) { const n = Math.abs(x - i) + Math.abs(y - Math.round(k)); if (!n) return 'w'; if (n === 1) return 'g'; } return rim ? 'e' : null; } },
+    over: [[24, 39, ['errrrrrrrrrrRe', 'eurrrrrrrRRRRe', 'eeeerrrrRRRrRe', '...eeeRRRrrrRe', '......eerrgrRe', '.......ergwgRe', '.......errgrRe', '.......errrrRe', '........errrRe', '........errRe.', '.........eRe..', '..........e...']]] },
+};
+const WEAVE = { C: { u: '9a78d8', r: '5f3da0', R: '4d3088', e: '3a2468', Q: '241a3a' }, D: { ...CLOTH.E, h: 'e2d4b4', H: 'b09a74' }, E: { u: '6f86d0', r: '34478e', R: '2b3b7a', e: '222f64', Q: '1a2044' } };
+export const options = [['A', 'The King\'s Champion: crimson and gold. Beak hood, a full cape and long skirt with gold hems and gold diamonds.', CLOTH.A], ['B', 'The Ghost: ash white grave cloth. A sharp bent hood and long torn strips hanging everywhere.', CLOTH.F],
+  ['C', 'The Raven: violet feathers on the shoulders, cape and waist, and long feathers swept back from the hood.', WEAVE.C], ['D', 'The Hunter: forest green with thick cream fur round the face, on the shoulders and along the cape.', WEAVE.D], ['E', 'The Stargazer: midnight blue with gold stars. The hood is down, so the whole helmet and crest show. The cape has two tails.', WEAVE.E]]
+  .map(([label, idea, cloth]) => ({ label, idea, parts: { body: hero({ ...COLOURS, ...cloth }, { ...F, ...OUTFITS[label] }) } }));
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   for (const [n, p] of Object.entries({ HEAD, HEAD_B, HEAD_C, HEAD_D, HEAD_E, HEAD_F, RAG, TABARD, TORSO, LEGS, ARM_L, GUARD, ARM_R, COLLAR })) p[2].forEach((r, i) => { if (r.length !== p[2][0].length) throw new Error(`${n} row ${i}: ${r.length} letters`); });
   console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h} ${o.parts.body.art.palette.length} colours`).join(' | '));
   const dir = new URL('../../../docs/proposals/art-redraw/first-hero/', import.meta.url); fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(new URL('looks.json', dir), JSON.stringify({ id: 'first_hero', note: 'first_hero7', name: 'Final boss, the First Hero: pick a hood', zoom: 3, options }, null, 1));
+  fs.writeFileSync(new URL('looks.json', dir), JSON.stringify({ id: 'first_hero', note: 'first_hero8', name: 'Final boss, the First Hero: five outfits', zoom: 3, options }, null, 1));
 }

@@ -1,6 +1,7 @@
 // MORTHUL'S BIG SKELETONS: PARTS + CLIPS (user OK'd both looks 2026-12-25: 'Yes, animate both'). Looks: bone-army-final.mjs
-// (abomination), bone-dragon-designs.mjs PICKED (dragon). Wings, arms, tail, jaws and legs are PICTURES drawn per pose (`frame`
-// tracks), not turned sprites. TOP-DOWN: they face the player, no side steps, no sideways lunges; the scene does the 'forward'.
+// (abomination), bone-dragon-designs.mjs PICKED (dragon). FEW PICTURES (user: 'Limit the pixel
+// animation on these two, they are minion, I reserve most pixel animation for bosses'; round 1 had 25+ each): the parts are moved and
+// tilted; extra pictures only for the wing beat (up / down), an open jaw and one puff of breath. TOP-DOWN: they face the player, no side steps, no sideways lunges; the scene does the 'forward'.
 // Usage: node scripts/art/boss-draw/bone-army-anims.mjs [--apply]
 //   -> docs/proposals/art-redraw/bone-army/{bone_abomination,skeleton_dragon}-anims.json; --apply also writes enemies.json.
 import fs from 'node:fs';
@@ -32,10 +33,8 @@ const eyes = (rows, map) => rows.map((r) => map.reduce((q, [a, b]) => q.split(a)
 // ================================================ SKELETON DRAGON ================================================
 const WINGS = { // elbow, wrist, tip, the ends of the four blades (left side)
   rest: [[36, 49], [25, 44], [19, 48], [[34, 71], [27, 69], [20, 64], [15, 57]]],
-  up1: [[36, 46], [26, 37], [20, 38], [[30, 65], [22, 61], [16, 54], [13, 46]]],
-  up2: [[37, 43], [30, 31], [24, 29], [[27, 58], [19, 52], [15, 44], [15, 35]]],
-  low1: [[35, 52], [24, 52], [18, 57], [[34, 74], [28, 76], [21, 73], [15, 67]]],
-  low2: [[36, 56], [28, 60], [22, 66], [[38, 77], [33, 79], [27, 79], [21, 76]]],
+  up: [[36, 45], [27, 34], [21, 34], [[29, 62], [21, 57], [15, 49], [14, 41]]],
+  low: [[35, 54], [25, 55], [19, 61], [[35, 76], [30, 78], [23, 75], [17, 70]]],
 };
 function wings([el, wr, tip, ends]) {
   return pic((cv) => {
@@ -43,27 +42,13 @@ function wings([el, wr, tip, ends]) {
     limb(cv, [[46, 59, 2.4], [...el, 2.6], [...wr, 2.1], [...tip, 1.2]], true);
   });
 }
-const wingHeap = pic((cv) => { // the blades and arm bones lie on the floor
-  for (const [a, b, r] of [[[30, 74], [19, 76], 2], [[40, 77], [25, 78], 2]]) limb(cv, [[...a, r], [...b, 1.6]], true);
-  limb(cv, [[46, 73, 2.2], [36, 70, 2.4], [27, 75, 1.8]], true);
-});
-const TAILS = [
-  [[52, 68, 2.4], [55, 74, 2.1], [61, 78, 1.8], [67, 77, 1.4], [70, 73, 0.8]], // rest
-  [[52, 68, 2.4], [54, 74, 2.1], [58, 78, 1.8], [64, 78, 1.4], [68, 75, 0.8]],
-  [[52, 68, 2.4], [56, 73, 2.1], [63, 76, 1.8], [69, 74, 1.4], [71, 69, 0.8]],
-  [[52, 68, 2.4], [52, 72, 2.1], [53, 76, 1.8], [54, 79, 1.3], [55, 81, 0.8]], // hangs limp
-  [[52, 76, 2.2], [59, 78, 2], [66, 78, 1.8], [73, 78, 1.4], [78, 76, 0.8]], // on the floor
-].map((t) => pic((cv) => spine(cv, t)));
+const TAIL = pic((cv) => spine(cv, [[52, 68, 2.4], [55, 74, 2.1], [61, 78, 1.8], [67, 77, 1.4], [70, 73, 0.8]]));
 const RIBS = ['..kkkkkkk', '.kbbbbbbb', 'kbb####bb', 'kbbbbbbbb', '.kb####bb', '.kbbbbbbb', '..kb###bb', '...kbbbbb', '....kkkkk'];
-const CLAW = ['.kkkk.', 'kbbbsk', 'kbkbkb', '.k.k.k'], GRAB = ['.kkkkk.', 'kbbbbsk', 'kbbbbsk', 'kbkbkbk', 'kbkbkbk', '.k.k.k.'];
-const body = (knee, foot, claw = CLAW) => pic((cv) => { put(cv, RIBS, 43, 57, true); limb(cv, [[47, 65, 1.8], [...knee, 1.5]], true); put(cv, claw, foot[0], foot[1], true); });
-const BODIES = [body([45, 70], [41, 70]), body([43, 68], [39, 67]), body([42, 69], [37, 70], GRAB),
-  pic((cv) => { put(cv, ['....kkkkkk', '..kkbbbbbb', '.kbb###bbb', 'kbbbbbbbbb', 'kbb####bbb', 'kkkkkkkkkk'], 42, 74, true); put(cv, ['.kkk..', 'kbbbkk', 'kbkbkb'], 35, 77, true); })]; // ribs in a heap
+const CLAW = ['.kkkk.', 'kbbbsk', 'kbkbkb', '.k.k.k'];
+const BODY = pic((cv) => { put(cv, RIBS, 43, 57, true); limb(cv, [[47, 65, 1.8], [45, 70, 1.5]], true); put(cv, CLAW, 41, 70, true); });
 const jaw = (inside, teeth = true) => DRAGON.slice(0, 16).concat(['....kb#b#b#', '....k#' + inside[0], '....k#' + inside[1], ...(inside[2] ? ['....k#' + inside[2]] : []), teeth ? '.....k#b#b#' : '.....k' + '#####', '.....kbbbbb', '......kssss', '.......kkkk']);
-const BLAZE = [['kb###k', 'kbg##k'], ['#gy#', 'gyyg'], ['ss###b', 'ss#gGb']], DARK = [['#gy#', '####']], DIM = [['#gy#', '##G#']], SHUT = [['kb###k', 'kbbbbk'], ['s#gy#', 's####'], ['ss###b', 'ssbbbb']];
 const HEADS = [
-  DRAGON, eyes(DRAGON, BLAZE), jaw(['#####', '#####']), eyes(jaw(['##ggg', '#GgyG']), BLAZE), eyes(jaw(['ggyyy', 'gyyyy', '#gyyy']), BLAZE), // 0 rest, 1 blaze, 2 open, 3 green glow, 4 breathing
-  eyes(DRAGON, SHUT), eyes(jaw(['#####', '#####']), DIM), eyes(DRAGON, DARK), // 5 hurt, 6 dazed, 7 dead
+  DRAGON, jaw(['#####', '#####']), jaw(['ggyyy', 'gyyyy']), // 0 rest, 1 open, 2 green fire in the jaw
 ].map((rows) => pic((cv) => { limb(cv, [[46, 46, 2.2], [40, 42, 2], [35, 39, 1.7], [33, 35, 1.2]], true); put(cv, rows, W / 2 - 11, 41, true); }));
 // the BONE BREATH: green soul fire out of the open jaw, down toward the squad; its own part, empty in every other clip
 const EMPTY = pic(() => {});
@@ -73,88 +58,54 @@ const flame = (len, wide, seed) => pic((cv) => {
     for (let x = -Math.ceil(half); x < half; x++) { const q = Math.abs(x + 0.5) / half, edge = q + rnd(y * 3 + Math.floor(x / 2)) * 0.35 + (p > 0.7 ? (p - 0.7) * 1.6 : 0);
       if (edge < 0.45) cv.put(52 + x, 60 + y, K.y); else if (edge < 0.85) cv.put(52 + x, 60 + y, K.g); else if (edge < 1.1) cv.put(52 + x, 60 + y, K.G); } }
 });
-const FIRE = [EMPTY, flame(7, 2, 1), flame(15, 7, 2), flame(22, 11, 3), flame(22, 12, 4), flame(22, 11, 5)];
+const FIRE = [EMPTY, flame(20, 10, 3)];
 function dragon() {
-  const parts = { tail: make(TAILS, [52, 68]), wings: make([...Object.values(WINGS).map(wings), wingHeap], [52, 60]), body: make(BODIES, [52, 66]), head: make(HEADS, [52, 57]), breath: make(FIRE, [52, 60]) };
-  const R = 0, U1 = 1, U2 = 2, L1 = 3, L2 = 4, HEAP = 5; // wing pictures
+  const parts = { tail: make([TAIL], [52, 68]), wings: make(Object.values(WINGS).map(wings), [52, 60]), body: make([BODY], [52, 66]), head: make(HEADS, [52, 57]), breath: make(FIRE, [52, 60]) };
+  const R = 0, UP = 1, LOW = 2; // wing pictures
   const p = (Y, w, extra = {}) => ({ Y, wings: [0, 0, 0, w], ...extra });
-  // one flap: the body sinks while the wings go up and is pushed up by the down stroke
-  const flap = (seq, step, up, head = 0) => seq.map((w, i) => [i * step, 'ease', p([0, up * 0.6, up, up * 0.4, 0, -up * 0.7, -up, -up * 0.5, 0][i], w, { head: [0, 0, head * [0, -0.4, -1, -0.5, 0, 0.5, 1, 0.5, 0][i], 0], tail: [0, 0, 0, [0, 1, 1, 0, 0, 2, 2, 2, 0][i]], body: [0, 0, 0, [0, 0, 1, 1, 0, 0, 0, 0, 0][i]] })]);
-  const FULL = [R, U1, U2, U1, R, L1, L2, L1, R];
   const A = {};
-  A.idle = { length: 1040, keys: flap([R, U1, U1, U1, R, L1, L1, L1, R], 130, 1, 0.8) };
-  A.walk = { length: 680, keys: flap(FULL, 85, 1.8, 1) };
-  // bite: rears up with its wings high, then drops on the target with claws and jaws, wings beating down
-  A.attack = { length: 560, hitAt: 270, keys: [[0, 'ease', p(0, R)], [80, 'ease', p(-1, U1, { head: [0, 0, -1, 1], body: [0, 0, 0, 1] })], [180, 'ease', p(-3, U2, { head: [0, 0, -2, 2], body: [0, 0, 0, 1], tail: [0, 0, 0, 1] })],
-    [235, 'ease', p(0, R, { head: [0, 0, 2, 2], body: [0, 0, 1, 2], tail: [0, 0, 0, 2] })], [270, 'ease', p(3, L1, { head: [0, 0, 4, 1], body: [0, 0, 1, 2], tail: [0, 0, 0, 2] })], [350, 'ease', p(3, L2, { head: [0, 0, 3, 1], body: [0, 0, 1, 2], tail: [0, 0, 0, 2] })],
-    [430, 'ease', p(1, L1, { head: [0, 0, 1, 0] })], [500, 'ease', p(0, R)], [560, 'ease', p(0, R)]] };
-  A.hurt = { length: 260, keys: [[0, 'ease', {}], [50, 'ease', { Y: -1, head: [0, 0, -2, 5], tail: [0, 0, 0, 1] }], [130, 'ease', { Y: 0.5, head: [0, 0, 1, 5] }], [200, 'ease', { head: [0, 0, 0, 5] }], [260, 'ease', {}]] };
-  A.stunned = { length: 1000, keys: [[0, L2, 0, 2], [250, L1, 1, 3], [500, L2, 0, 2], [750, L1, -1, 1], [1000, L2, 0, 2]].map(([t, w, x, y]) => [t, 'ease', p(2, w, { head: [x * 3, x, y, 6], tail: [0, 0, 0, 3] })]) };
-  const HEAPED = { wings: [0, 0, 6, HEAP], body: [0, 0, 6, 3], tail: [0, 0, 6, 4] }; // 6 = its hover in art pixels: down on the floor
-  A.death = { length: 1150, keys: [[0, 'ease', p(0, U1, { head: [0, 0, -2, 2], body: [0, 0, 0, 1] })], [150, 'ease', p(-3, U2, { head: [0, 0, -2, 6], body: [0, 0, 0, 1], tail: [0, 0, 0, 1] })], [320, 'ease', p(-2, U1, { head: [-3, 0, 0, 6], tail: [0, 0, 0, 3] })],
-    [420, 'ease', p(0, L1, { head: [4, 0, 1, 6], tail: [0, 0, 0, 3] })], [560, 'ease', p(5, L2, { head: [2, 0, 2, 6], tail: [0, 0, 0, 3] })],
-    [620, 'ease', { ...HEAPED, head: [0, 0, 12, 7] }], [720, 'ease', { ...HEAPED, head: [0, 0, 22, 7] }], [800, 'ease', { ...HEAPED, head: [4, 1, 19.5, 7] }], [900, 'ease', { ...HEAPED, head: [6, 1, 22, 7] }], [1150, 'ease', { ...HEAPED, head: [6, 1, 22, 7] }]] };
-  // BONE BREATH: draws itself up, eyes blaze, the glow grows in its jaw and shakes...
-  const held = (h, y, x = 0) => p(-3, U2, { head: [0, x, y, h], body: [0, 0, 0, 1], tail: [0, 0, 0, 2] });
-  A.windup_bone_breath = { length: 1200, keys: [[0, 'ease', p(0, R, { head: [0, 0, 0, 1] })], [180, 'ease', p(-1, U1, { head: [0, 0, -1, 1] })], [360, 'ease', held(1, -2)], [560, 'ease', held(2, -3)], [740, 'ease', held(3, -3)], [820, 'ease', held(3, -3, 0.7)], [900, 'ease', held(3, -4, -0.7)], [980, 'ease', held(4, -4, 0.7)], [1050, 'ease', held(3, -4, -0.7)], [1120, 'ease', held(4, -4, 0.7)], [1200, 'ease', held(4, -4)]] };
-  // ...then the head comes down and the green fire pours out toward the squad
-  const pour = (f, w, x = 0) => p(1, w, { head: [0, x, 3, 4], breath: [0, x, 5, f], tail: [0, 0, 0, 1] });
-  A.release_bone_breath = { length: 900, keys: [[0, 'ease', held(4, -4)], [60, 'ease', p(0, R, { head: [0, 0, 2, 4], breath: [0, 0, 4, 1] })], [120, 'ease', pour(2, L1)], [190, 'ease', pour(3, L1)], [260, 'ease', pour(4, L2, 0.5)], [330, 'ease', pour(5, L2, -0.5)], [400, 'ease', pour(3, L1, 0.5)], [470, 'ease', pour(4, L1, -0.5)], [540, 'ease', pour(5, L1)], [600, 'ease', pour(2, R)], [660, 'ease', p(0, R, { head: [0, 0, 2, 3], breath: [0, 0, 4, 1] })], [720, 'ease', p(0, R, { head: [0, 0, 1, 2] })], [900, 'ease', p(0, R)]] };
+  // the wing beat: down = it is pushed up; the tail tilts after it
+  const beat = (ms, up) => ({ length: ms, keys: [[0, R, 0, 0], [0.25, UP, 1, 4], [0.5, R, 0, 0], [0.75, LOW, -1, -4], [1, R, 0, 0]].map(([t, w, y, a]) => [t * ms, 'ease', p(y * up, w, { tail: [a, 0, 0, 0] })]) });
+  A.idle = beat(1000, 1);
+  A.walk = beat(680, 1.8);
+  A.attack = { length: 480, hitAt: 240, keys: [[0, 'ease', p(0, R)], [150, 'ease', p(-3, UP, { head: [0, 0, -1, 1] })], [240, 'ease', p(3, LOW, { head: [0, 0, 3, 0] })], [330, 'ease', p(2, LOW, { head: [0, 0, 2, 0] })], [480, 'ease', p(0, R)]] };
+  A.hurt = { length: 220, keys: [[0, 'ease', {}], [60, 'ease', { Y: -1, head: [-4, 0, -1, 0] }], [220, 'ease', {}]] };
+  A.stunned = { length: 1000, keys: [[0, 0], [250, 1], [500, 0], [750, -1], [1000, 0]].map(([t, d]) => [t, 'ease', p(2, LOW, { head: [d * 6, d, 1, 1], tail: [d * -5, 0, 0, 0] })]) };
+  // drops out of the air (6 = its hover in art pixels) and lies there, wings down, the skull on its ribs
+  A.death = { length: 800, keys: [[0, 'ease', p(0, R, { head: [0, 0, 0, 1] })], [140, 'ease', p(-2, UP, { head: [-6, 0, -1, 1] })], [420, 'ease', p(6, LOW, { head: [4, 0, 3, 1], tail: [-40, 0, 0, 0] })], [520, 'ease', p(5, LOW, { head: [8, 0, 5, 1], tail: [-44, 0, 0, 0] })], [620, 'ease', p(6, LOW, { head: [10, 1, 9, 0], tail: [-44, 0, 0, 0] })], [800, 'ease', p(6, LOW, { head: [10, 1, 9, 0], tail: [-44, 0, 0, 0] })]] };
+  // BONE BREATH: draws itself up, jaw open, the green fire lights in it and shakes; then one long puff toward the squad
+  const held = (x) => p(-3, UP, { head: [0, x, -2, 2] });
+  A.windup_bone_breath = { length: 1200, keys: [[0, 'ease', p(0, R)], [300, 'ease', p(-3, UP, { head: [0, 0, -2, 1] })], [700, 'ease', held(0)], [850, 'ease', held(0.7)], [1000, 'ease', held(-0.7)], [1200, 'ease', held(0)]] };
+  const pour = (x, y) => p(1, LOW, { head: [0, x, 3, 2], breath: [0, x, 4 + y, 1] });
+  A.release_bone_breath = { length: 700, keys: [[0, 'ease', held(0)], [80, 'ease', pour(0, 0)], [200, 'ease', pour(0.6, 1)], [320, 'ease', pour(-0.6, 0)], [440, 'ease', pour(0.6, 1)], [540, 'ease', p(0, R, { head: [0, 0, 2, 1] })], [700, 'ease', p(0, R)]] };
   return { parts, anims: Object.fromEntries(Object.entries(A).map(([id, c]) => [id, build(parts, c)])) };
 }
 
 // ================================================ BONE ABOMINATION ================================================
-const FIST = ['..kkkkk..', '.kbbbbsk.', 'kbbbbbbsk', 'kbkbkbbsk', 'kbkbkbssk', '.kkkkkkk.'];
-const armPic = (pts, hand, at) => pic((cv) => { limb(cv, pts.map(([x, y], i) => [x, y, [2.5, 2.7, 2.4][i] ?? 2])); if (hand) put(cv, hand, at[0], at[1]); });
-const OPEN = ['.kkkkkkk.', 'kbbbbbbsk', 'kbbbbbbsk', 'kbkbkbbsk', 'kbkbkbkk.', '.k.k.k...'];
-const ARMS = [
-  pic((cv) => put(cv, ABOM.ARM, 36, 63)),                                      // 0 hangs
-  armPic([[44, 66], [37, 69], [35, 64]], FIST, [30, 59]),                      // 1 hauled back, fist at the shoulder
-  armPic([[44, 65], [36, 64], [35, 58]], FIST, [30, 52]),                      // 2 as high as it goes
-  armPic([[44, 66], [37, 69], [40, 74]], FIST, [36, 74]),                      // 3 smashed down in front
-  armPic([[44, 67], [40, 71], [39, 75]], OPEN, [34, 74]),                      // 4 dangles
-  armPic([[44, 66], [38, 68], [36, 72]], FIST, [31, 72]),                      // 5 out wide
-  pic((cv) => { limb(cv, [[43, 75, 2.2], [35, 73, 2.2]]); limb(cv, [[43, 78, 1.9], [36, 78, 2.1]]); }), // 6 loose bones on the floor
-];
-const LEG = { down: ABOM.LEGS, l: ['...kbsk..kbsk...', '..kbbsk..kbsk...', '.kbbbsk..kbbsk..', '.kkkkkk..kbbbsk.', '.........kkkkkk.'] };
-const LEGS = [pic((cv) => put(cv, LEG.down, 44, 75)), pic((cv) => put(cv, LEG.l, 44, 75))]; LEGS.push(mirror(LEGS[1]), EMPTY);
-const BODYS = [pic((cv) => put(cv, ABOM.BODY, 44, 65)), pic((cv) => put(cv, ['...kkkkkkkkkk...', '.kkbbbbbbbbbskk.', 'kbb###bbb###bbsk', 'kbbbbbbbbbbbbbsk', 'kkkkkkkkkkkkkkkk'], 44, 75))];
-const HBLAZE = [['###bbbb###', '#g#bbbb#g#'], ['#g##', '#yg#'], ['##g#', '#gy#']], HDARK = [['#g##', '####'], ['##g#', '####']];
 const ROAR = ABOM.HEAD.slice(0, 12).concat(['..kb#b#b#b#b#bsk..', '..k############k..', '..kb#b#b#b#b#bsk..', '..kkssssssssskkk..', '...kkkkkkkkkkkk...']);
-const HEAD3 = [ABOM.HEAD, eyes(ABOM.HEAD, HBLAZE), eyes(ROAR, HBLAZE), eyes(ABOM.HEAD, HDARK), eyes(ROAR, HDARK)].map((r) => pic((cv) => put(cv, r, 43, 50))); // 0 rest, 1 blaze, 2 roar, 3 dark, 4 dark + open
-const SBLAZE = [['#g#', 'gyg']], SDARK = [['#g#', '###']];
-const chat = (r) => [...r.slice(0, 8), '..k#####sk..', '..kb#b#bsk..', '..kkssssk...', '....kkkk....'];
-const SMALLS = [ABOM.SMALL, eyes(ABOM.SMALL, SBLAZE), chat(ABOM.SMALL), eyes(ABOM.SMALL, SDARK), eyes(chat(ABOM.SMALL), SBLAZE)].map((r) => pic((cv) => put(cv, r, 33, 55))); // 0 rest, 1 blaze, 2 jaw open, 3 dark, 4 blaze + open
-const SMALLR = [ABOM.SMALL, eyes(ABOM.SMALL, SBLAZE), chat(ABOM.SMALL), eyes(ABOM.SMALL, SDARK), eyes(chat(ABOM.SMALL), SBLAZE)].map((r) => pic((cv) => put(cv, r, 59, 55)));
+const one = (rows, x, y) => pic((cv) => put(cv, rows, x, y)), ARM = one(ABOM.ARM, 36, 63);
 function abomination() {
-  const parts = { headL: make(SMALLS, [40, 65]), headR: make(SMALLR, [64, 65]), legs: make(LEGS, [52, 80]), body: make(BODYS, [52, 75]), armL: make(ARMS, [44, 66]), armR: make(ARMS.map(mirror), [60, 66]), head: make(HEAD3, [52, 65]) };
-  // up(y, ...) moves everything above the legs: y = hunch (+ down); [angle, x, y, picture] per part on top of it
+  const parts = { headL: make([one(ABOM.SMALL, 33, 55)], [40, 65]), headR: make([one(ABOM.SMALL, 59, 55)], [64, 65]), legs: make([one(ABOM.LEGS, 44, 75)], [52, 80]), body: make([one(ABOM.BODY, 44, 65)], [52, 75]),
+    armL: make([ARM], [43, 65]), armR: make([mirror(ARM)], [61, 65]), head: make([one(ABOM.HEAD, 43, 50), one(ROAR, 43, 50)], [52, 65]) }; // only the big skull has a second picture: jaw open
+  // everything above the legs moves down by y (a hunch) and sideways by x; [angle, x, y, picture] per part on top of it
   const up = (y, o = {}, x = 0) => { const q = { legs: o.legs || [0, 0, 0, 0] }; for (const n of ['headL', 'headR', 'body', 'armL', 'armR', 'head']) { const e = o[n] || [0, 0, 0, 0]; q[n] = [e[0], e[1] + x, e[2] + y, e[3] || 0]; } return q; };
   const A = {};
-  // breathes heavily; the two small skulls bob on their own and chatter now and then
-  A.idle = { length: 1800, keys: [[0, 0, 0, 0, 0, 0], [225, 0.4, 0.6, -0.5, 0, 0], [450, 1, 0, -1, 0, 2], [600, 1, -0.3, -0.6, 0, 0], [750, 0.7, -0.6, 0, 0, 2], [900, 0, -0.6, 0.6, 0, 0], [1125, 0.4, 0, 0.6, 0, 0], [1350, 1, 0.8, 0, 2, 0], [1500, 1, 0.8, 0, 0, 0], [1650, 0.6, 0.4, 0, 2, 0], [1800, 0, 0, 0, 0, 0]].map(([t, y, l, r, fl, fr]) => [t, 'ease', up(y, { headL: [0, 0, l, fl], headR: [0, 0, r, fr], armL: [0, 0, -y * 0.4, 0], armR: [0, 0, -y * 0.4, 0] })]) };
-  // stomps from foot to foot, facing the player; the heads knock about
-  A.walk = { length: 840, keys: [[0, 1, 0, 0, 0], [105, 0, 1, 1, -0.6], [210, -1, 1, 1, -0.6], [315, 0, 1, 0, 0], [420, 1, 0, 0, 0], [525, 0, 2, -1, 0.6], [630, -1, 2, -1, 0.6], [735, 0, 2, 0, 0], [840, 1, 0, 0, 0]].map(([t, y, leg, d, x]) => [t, 'ease', up(y, { legs: [0, 0, 0, leg], headL: [0, 0, -d * 0.8, 0], headR: [0, 0, d * 0.8, 0], armL: [0, 0, -d, 0], armR: [0, 0, d, 0] }, -x)]) };
-  // smash: hunches, hauls one fist back over the shoulder, brings it down on the target; the next one with the other fist
-  const smash = (a, b, h, g, s) => ({ length: 620, hitAt: 300, keys: [[0, 'ease', up(0)], [90, 'ease', up(1.5, { [a]: [0, 0, 0, 1], [b]: [0, 0, 0, 5], head: [0, 0, 1, 1], [h]: [0, 0, 1, 1], [g]: [0, 0, 0, 1] })], [210, 'ease', up(-0.5, { [a]: [0, 0, 0, 2], [b]: [0, 0, 0, 5], head: [0, s * 0.8, 0, 2], [h]: [0, 0, 2, 1], [g]: [0, 0, -1, 4] })],
-    [265, 'ease', up(0.5, { [a]: [0, 0, 0, 1], [b]: [0, 0, 0, 5], head: [0, 0, 1, 2], [h]: [0, 0, 1, 1], [g]: [0, 0, -1, 4] })], [300, 'ease', up(3, { [a]: [0, 0, -1, 3], [b]: [0, 0, 0, 5], head: [0, 0, 2, 2], [h]: [0, 0, -2, 4], [g]: [0, 0, -2, 4] })], [340, 'ease', up(2, { [a]: [0, 0, 0, 3], [b]: [0, 0, 0, 5], head: [0, 0, 1, 2], [h]: [0, 0, 1, 4], [g]: [0, 0, 1, 4] })],
-    [430, 'ease', up(2.5, { [a]: [0, 0, -0.5, 3], head: [0, 0, 1, 1], [h]: [0, 0, 0, 1], [g]: [0, 0, 0, 1] })], [530, 'ease', up(1)], [620, 'ease', up(0)]] });
-  A.attack = smash('armL', 'armR', 'headL', 'headR', 1);
-  A.attack_2 = smash('armR', 'armL', 'headR', 'headL', -1);
-  A.hurt = { length: 260, keys: [[0, 'ease', {}], [50, 'ease', { head: [0, 0, -2, 0], headL: [-8, -1, -1, 2], headR: [8, 1, -1, 2], body: [0, 0, 1, 0] }], [130, 'ease', { head: [0, 0, 1, 0], headL: [4, 0, 1, 0], headR: [-4, 0, 1, 0] }], [260, 'ease', {}]] };
-  A.stunned = { length: 1200, keys: [[0, 0], [300, 1], [600, 0], [900, -1], [1200, 0]].map(([t, d]) => [t, 'ease', up(2, { armL: [0, 0, 0, 4], armR: [0, 0, 0, 4], head: [d * 6, d, 1 + Math.abs(d) * 0.5, 4], headL: [-6 - d * 6, 0, 1.5 + d, 3], headR: [6 - d * 6, 0, 1.5 - d, 3] })]) };
-  // falls apart: the small skulls come off first, the arms drop, the ribs go down, the big skull lands on the heap
-  const F = { armL: [0, 0, 0, 6], armR: [0, 0, 0, 6], body: [0, 0, 0, 1], legs: [0, 0, 0, 3] };
-  A.death = { length: 1100, keys: [[0, 'ease', up(0, { head: [0, 0, 0, 4] })], [140, 'ease', up(-1.5, { head: [0, 0, -1, 4], headL: [-12, -2, -3, 2], headR: [12, 2, -3, 2], armL: [0, 0, 0, 5], armR: [0, 0, 0, 5] })], [300, 'ease', up(1, { head: [-4, 0, 1, 4], headL: [-40, -6, 4, 3], headR: [30, 5, 1, 3], armL: [0, 0, 0, 4], armR: [0, 0, 0, 4] })],
-    [430, 'ease', up(3, { head: [3, 0, 1, 4], headL: [-80, -8, 9, 3], headR: [75, 8, 8, 3], armL: [0, 0, 0, 4], armR: [0, 0, 0, 4] })], [500, 'ease', { ...F, head: [2, 0, 6, 3], headL: [-90, -9, 7, 3], headR: [90, 9, 9.5, 3] }], [590, 'ease', { ...F, head: [0, 0, 12, 3], headL: [-90, -10, 9, 3], headR: [90, 10, 8, 3] }],
-    [670, 'ease', { ...F, head: [-3, 0, 9.5, 3], headL: [-90, -11, 9.5, 3], headR: [90, 11, 9.5, 3] }], [780, 'ease', { ...F, head: [-7, -1, 12, 3], headL: [-90, -11, 9.5, 3], headR: [90, 11, 9.5, 3] }], [1100, 'ease', { ...F, head: [-7, -1, 12, 3], headL: [-90, -11, 9.5, 3], headR: [90, 11, 9.5, 3] }]] };
+  A.idle = { length: 1400, keys: [[0, 0, 0], [350, 0.6, 0.7], [700, 1, 0], [1050, 0.6, -0.7], [1400, 0, 0]].map(([t, y, d]) => [t, 'ease', up(y, { headL: [0, 0, d, 0], headR: [0, 0, -d, 0] })]) };
+  A.walk = { length: 720, keys: [[0, 1, 0], [180, -1, 1], [360, 1, 0], [540, -1, -1], [720, 1, 0]].map(([t, y, d]) => [t, 'ease', up(y, { legs: [0, 0, Math.min(0, y), 0], armL: [d * 6, 0, 0, 0], armR: [d * 6, 0, 0, 0], headL: [0, 0, d * 0.7, 0], headR: [0, 0, -d * 0.7, 0] }, d * 0.5)]) };
+  // smash: hunches, one arm goes back over the shoulder and comes down on the target
+  A.attack = { length: 560, hitAt: 280, keys: [[0, 'ease', up(0)], [190, 'ease', up(1.5, { armL: [135, 0, 0, 0], armR: [-12, 0, 0, 0], head: [0, 0, 0, 1] })], [280, 'ease', up(3, { armL: [-14, 0, 0, 0], armR: [-12, 0, 0, 0], head: [0, 0, 1, 1] })], [380, 'ease', up(2.5, { armL: [-12, 0, 0, 0], head: [0, 0, 1, 0] })], [560, 'ease', up(0)]] };
+  A.hurt = { length: 220, keys: [[0, 'ease', {}], [60, 'ease', { head: [0, 0, -1, 0], headL: [-8, 0, -1, 0], headR: [8, 0, -1, 0] }], [220, 'ease', {}]] };
+  A.stunned = { length: 1200, keys: [[0, 0], [300, 1], [600, 0], [900, -1], [1200, 0]].map(([t, d]) => [t, 'ease', up(2, { head: [d * 6, d, 1, 1], headL: [-6 - d * 6, 0, 1, 0], headR: [6 - d * 6, 0, 1, 0], armL: [d * 4, 0, 0, 0], armR: [d * 4, 0, 0, 0] })]) };
+  // falls apart: the small skulls roll off, the arms drop flat, the ribs sit down, the big skull lands in front
+  const END = { headL: [-90, -13, 10, 0], headR: [90, 13, 10, 0], body: [0, 0, 5, 0], armL: [68, 0, 9, 0], armR: [-68, 0, 9, 0], head: [-7, 0, 13, 0] };
+  A.death = { length: 800, keys: [[0, 'ease', up(0, { head: [0, 0, 0, 1] })], [150, 'ease', up(-1, { headL: [-20, -3, -2, 0], headR: [20, 3, -2, 0], head: [0, 0, -1, 1] })], [430, 'ease', { ...END, head: [4, 0, 6, 1] }], [560, 'ease', END], [630, 'ease', { ...END, head: [-7, 0, 11, 0] }], [700, 'ease', END], [800, 'ease', END]] };
   return { parts, anims: Object.fromEntries(Object.entries(A).map(([id, c]) => [id, build(parts, c)])) };
 }
 
 const url = new URL('../../../src/data/enemies.json', import.meta.url), E = JSON.parse(fs.readFileSync(url, 'utf8'));
 const LOOK = {
-  skeleton_dragon: { ...dragon(), set: { height: 46, hover: 18 }, note: 'It flies: the wings beat all the time. Bone Breath has a wind-up (it draws itself up and glows) and then the green fire.' },
-  bone_abomination: { ...abomination(), set: { height: 30 }, note: 'It takes turns between two smashes: left fist, right fist.' },
+  skeleton_dragon: { ...dragon(), set: { height: 46, hover: 18 }, note: 'Simpler now, like a normal enemy: only the wings, the jaw and the green fire have extra pictures.' },
+  bone_abomination: { ...abomination(), set: { height: 30 }, note: 'Simpler now, like a normal enemy: only the big jaw has an extra picture, the rest just moves and tilts.' },
 };
 for (const [id, { parts, anims, set, note }] of Object.entries(LOOK)) {
   const d = { ...E[id], ...set, parts, anims };

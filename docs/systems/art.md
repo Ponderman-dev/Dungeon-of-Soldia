@@ -195,3 +195,7 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 Bone parts have Morthul's warm brown edge `7a4e2e` (it was the cold slate `5a6078`): Skeleton, Skeleton Archer, Bone Rat, Rime Archer's
 bones, Doom Herald, the Necromancer's Skeleton and Warrior (`scripts/art/bone-edge.mjs`). The purple Knight keeps its purple edge, sword
 blades keep slate. New bone monsters: edge 7a4e2e, shade b8ac90, base efe6cf, light f4ecd7, sockets 1a1020.
+
+## Pixel animation is mostly for BOSSES (user, 2026-12-25)
+'Limit the pixel animation on these two, they are minion, I reserve most pixel animation for bosses.' Minions and regular enemies: few
+parts, moved and tilted, 1-3 pictures per part at most (wings, a jaw). Many redrawn pictures per pose = bosses only.

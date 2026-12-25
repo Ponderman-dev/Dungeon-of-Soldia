@@ -57,11 +57,10 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   `dragon-designs.json`: A Bone Serpent, B Bone Beast, C The Cloaked One, D Bone Bird (the final.json dragon is out).
   PICKED: 'Lets do D but dragon head' = `dragon-picked.json` (same script, `PICKED`), waiting for the OK.
   BOTH LOOKS OK'D ('Yes, animate both'). CLIPS: `scripts/art/boss-draw/bone-army-anims.mjs` -> `{bone_abomination,skeleton_dragon}-anims.json`;
-  `--apply` puts parts + clips into enemies.json (NOT DONE YET: waits for the user's OK on the moves). Wings, arms, tail, jaws and
-  legs are pictures drawn per pose. Dragon: idle / walk = wing beats, attack = rears up and drops with claws and jaws, stunned, death
-  (falls out of the air into a bone pile), `windup_bone_breath` (draws up, glow grows in the jaw), `release_bone_breath` (green soul fire
-  from its own `breath` part). Abomination: idle (small skulls bob and chatter), walk (stomps), `attack` / `attack_2` (left / right fist
-  smash in turn), hurt, stunned, death (falls apart). Review page file `bone-army.js`, notes in db `anims1` under
+  `--apply` puts parts + clips into enemies.json (NOT DONE YET: waits for the user's OK on the moves). ROUND 2 = SIMPLE (user: 'Limit the pixel
+  animation on these two, they are minion, I reserve most pixel animation for bosses'): parts are moved and tilted; extra pictures only
+  for the dragon's wings (3), head (3: shut, open, fire in the jaw), one puff of breath, and the abomination's big jaw (2). Clips: idle,
+  walk, attack, hurt, stunned, death; the dragon also `windup_bone_breath` / `release_bone_breath`. Review page file `bone-army.js`, notes in db `anims1` under
   `boss_skeleton_dragon` / `boss_bone_abomination`.
   Bot wins now 25% (10/40), 35 s fights (the bot never aims at the skeletons on purpose).
 - Ignatius, Sela, Vharox: no ideas shown yet (Vharox's parked SWOOP idea is above).

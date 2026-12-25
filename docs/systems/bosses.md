@@ -37,7 +37,11 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   Health 3600 -> 5200. Soul Drain, Curse Wave and the crystal unchanged.
   BONE ABOMINATION (`bone_abomination`): big, slow, splits into 2 Skeletons on death, weak to fire. SKELETON DRAGON
   (`skeleton_dragon`): flies, Bone Breath every 9 s = 0.7x dark on all defenders, 1.2 s wind-up that a stun interrupts, weak to melee.
-  Neither is in the floor roster. Both wear a STAND-IN look (recoloured Pit Fiend / Storm Wyvern): their own art is the next step.
+  Neither is in the floor roster. Both wear a STAND-IN look (recoloured Pit Fiend / Storm Wyvern): their own art: three looks each
+  drawn, WAITING FOR THE USER'S PICK (`scripts/art/boss-draw/bone-army-looks.mjs` -> `docs/proposals/art-redraw/bone-army/`; on the
+  review page as its own file `bone-army.js`, notes in db `anims1` under `design_bone_dragon` / `design_bone_abomination`). After the
+  pick: cut into parts, animate (idle, walk, attack, hurt, stunned, death, Bone Breath), put in enemies.json. Keep them no bigger
+  than Morthul (first try was 58 tall and 98 wide: cut down).
   Bot wins now 34% (35/102), 40 s fights; not tuned further.
 - Ignatius, Sela, Vharox: no ideas shown yet (Vharox's parked SWOOP idea is above).
 - The full `bosscheck.mjs` (120 squads) takes minutes on floors 100+: use a scratchpad copy that takes a random sample of squads.

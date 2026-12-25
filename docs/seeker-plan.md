@@ -66,6 +66,19 @@ packages on 2026-12-24. The rest is our design or still to test.
   signed message and remembers each token's mint address (official advice for rewards).
 - **Reading the blockchain** needs a provider ('RPC'). Its key is visible inside the app, so use one that can be limited.
 
+## REROLL TOKENS + SKIN PROGRESSION (user, 2026-12-25)
+- USER'S IDEA: 'one token consume one reroll', 'reroll one time the items reward screen'; Seeker owners get them free, 'daily we can have like 5 times'
+  (replaces the 'daily boost for one run'); monetization = 'reselling the reroll tokens to make their run way better'.
+- USER on skins: 'progression to unlock skin, like how many enemies you have to kill to unlock the next' = the free skins open by KILLS, one after the
+  other. The save already counts kills per hero (`stats.heroRecords[id].kills`). Numbers: measure kills per run first, then propose.
+- NOTHING IS BUILT. There is no reroll in the game today (RewardScene, `rollChoices()` in rewards.js).
+- STILL TO SETTLE: do players without a Seeker get free tokens too (my offer: 1 a day, Seeker 5)? Do unused ones pile up? Boss rewards (2 epic + 1 legendary):
+  reroll allowed? Potion / book cards: only the 3 item cards change (my offer). A limit per run (my offer: 5, so money cannot buy endless rerolls).
+- BEFORE SELLING ANY: (1) it sells POWER, unlike skins: show it on shared runs / the leaderboard. (2) Paying for a random result can count as a loot
+  box: read the store policy and get advice on local rules, show the odds. (3) A phone-only count (and the phone's clock) can be edited: fine for free
+  tokens, not for sold ones, so selling needs the small server (KIV). So: build the mechanic with free tokens first.
+- BALANCE: rerolls make runs stronger: teach the smart player to use them and run curve.mjs before release.
+
 ## WALLET ACCOUNT + cNFT IDEA (user, 2026-12-25; NOT agreed, talk first)
 User: login with a wallet, a Seeker section on the profile, Solana help, decide what belongs to the account and what to the phone, and
 'all of the skins can be turned into CNFTs'. Everything below is a suggestion, to go through with them.
@@ -129,8 +142,7 @@ User: login with a wallet, a Seeker section on the profile, Solana help, decide 
 - Keep the music credit (Title Theme, CC BY-SA 4.0) in CREDITS.
 
 ## Still open (user)
-- What the daily boost does. Suggested: ONE extra reward reroll or one extra starting item choice, not raw attack / health.
-  Boosted runs must be marked before any online leaderboard.
+- The daily boost: DECIDED = reroll tokens, see 'REROLL TOKENS'.
 - Which skins launch, and their prices.
 - For each drawn skin: play-unlock, sold or Seeker? What does a player do to unlock the 3 play skins?
 - Package name, website address.

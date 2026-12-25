@@ -64,10 +64,10 @@ const designs = !fs.existsSync(OPT_DIR) ? [] : Object.keys(BATCH3).filter((id) =
   return { id: 'design_' + id, name: o.name, stack: false, group: 'design', floors: BATCH3[id].from ? 'floor ' + BATCH3[id].from + '+' : '', zoom: o.zoom || 3,
     peers: (PEERS[id] || []).filter((x) => E[x]).map(slimPeer), options: o.options };
 });
-// BIG looks (a boss): LOOKS=<file.json> { id, name, zoom, options }: each option in a row of its own, under the character as it is now (a boss not in the game yet: under Vharox, for size).
+// BIG looks (a boss): LOOKS=<file.json> { id, name, zoom, options }: each option in a row of its own, under the character as it is now (a boss not in the game yet: under Sela, for size and style).
 // An option with `film: { ms, pics: [parts, ...] }` is played on repeat instead of standing still; `note` = the id its notes are saved under.
 // The file may hold a LIST of these (one card each); `per` = options side by side, `bare` = only the options (no Knight, no 'Now').
-if (process.env.LOOKS) for (const o of [JSON.parse(fs.readFileSync(process.env.LOOKS, 'utf8'))].flat().reverse()) { designs.unshift({ id: 'design_' + (o.note || o.id), name: o.name, group: 'design', floors: '', zoom: o.zoom || 3, stack: true, per: o.per || 1, bare: !!o.bare, verdict: !!o.verdict, peers: E[o.id] ? [{ name: 'Now', zoom: zoomOf(E[o.id]), parts: E[o.id].parts, alpha: 1 }] : [{ name: E.vharox.name, zoom: zoomOf(E.vharox), parts: E.vharox.parts, alpha: 1 }], options: o.options }); }
+if (process.env.LOOKS) for (const o of [JSON.parse(fs.readFileSync(process.env.LOOKS, 'utf8'))].flat().reverse()) { designs.unshift({ id: 'design_' + (o.note || o.id), name: o.name, group: 'design', floors: '', zoom: o.zoom || 3, stack: true, per: o.per || 1, bare: !!o.bare, verdict: !!o.verdict, peers: E[o.id] ? [{ name: 'Now', zoom: zoomOf(E[o.id]), parts: E[o.id].parts, alpha: 1 }] : ['sela'].map((q) => ({ name: E[q].name.split(' ')[0], zoom: zoomOf(E[q]), parts: E[q].parts, alpha: 1 })), options: o.options }); }
 // LATEST: what was just built, first on the page in its own tab (its notes stay under the same id).
 const LATEST = { boss_vharox: 'New art and new moves. Buttons ending in 2 are second versions: in a fight he takes turns between the two. "Sky" = he takes off, "Lightning" = he calls a bolt down while he is up there.' };
 for (const c of cards) if (LATEST[c.id]) Object.assign(c, { group: 'latest', note: LATEST[c.id] });

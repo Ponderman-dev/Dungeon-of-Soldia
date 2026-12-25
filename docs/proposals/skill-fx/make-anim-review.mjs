@@ -68,6 +68,8 @@ const designs = !fs.existsSync(OPT_DIR) ? [] : Object.keys(BATCH3).filter((id) =
 // An option with `film: { ms, pics: [parts, ...] }` is played on repeat instead of standing still; `note` = the id its notes are saved under.
 // The file may hold a LIST of these (one card each); `per` = options side by side, `bare` = only the options (no Knight, no 'Now').
 if (process.env.LOOKS) for (const o of [JSON.parse(fs.readFileSync(process.env.LOOKS, 'utf8'))].flat().reverse()) { designs.unshift({ id: 'design_' + (o.note || o.id), name: o.name, group: 'design', floors: '', zoom: o.zoom || 3, stack: true, per: o.per || 1, bare: !!o.bare, verdict: !!o.verdict, peers: o.peers ? o.peers : E[o.id] ? [{ name: 'Now', zoom: zoomOf(E[o.id]), parts: E[o.id].parts, alpha: 1 }] : ['sela'].map((q) => ({ name: E[q].name.split(' ')[0], zoom: zoomOf(E[q]), parts: E[q].parts, alpha: 1 })), options: o.options }); }
+// EXTRA=<file.json>[,...] { id, name, parts, anims, note }: a character that is not in the game data yet (kraken-anims.mjs).
+for (const f of (process.env.EXTRA || '').split(',').filter(Boolean)) { const d = JSON.parse(fs.readFileSync(f, 'utf8')); cards.push({ ...card(d.id, 'boss', d), group: 'latest', note: d.note || '' }); }
 // LATEST: what was just built, first on the page in its own tab (its notes stay under the same id).
 const LATEST = { boss_vharox: 'New art and new moves. Buttons ending in 2 are second versions: in a fight he takes turns between the two. "Sky" = he takes off, "Lightning" = he calls a bolt down while he is up there.' };
 for (const c of cards) if (LATEST[c.id]) Object.assign(c, { group: 'latest', note: LATEST[c.id] });

@@ -9,12 +9,13 @@ import { canvas, tube, curve, line } from './kit.mjs';
 import { c, C, paint, finish } from './kraken-looks.mjs';
 
 // a flat octopus arm: base colour, soft outline, one light streak along it, a few pale suckers near the tip
-export function limb(cv, pts, K, { twin = true, streak = [0.2, 0.62], cups = 0, side = 1, rings = [], spots = [] } = {}) {
+export function limb(cv, pts, K, { twin = true, streak = [0.2, 0.62], cups = 0, side = 1, rings = [], spots = [], pearls = [] } = {}) {
   cv.lay(tube(pts, [K.b, K.b, K.b]), K.r, twin);
   const path = curve(pts, 30), n = path.length;
   const off = (i, q) => { const [x, y, r] = path[i], [a, b] = path[Math.min(n - 1, i + 1)], L = Math.hypot(a - x, b - y) || 1; return [Math.floor(x - ((b - y) / L) * r * q), Math.floor(y + ((a - x) / L) * r * q)]; };
   if (streak) { const cells = []; for (let k = 0; k <= 5; k++) cells.push(off(Math.floor((streak[0] + ((streak[1] - streak[0]) * k) / 5) * (n - 2)), 0.3 * -side)); cv.lay(line(cells, K.t), null, twin); }
   for (const f of spots) { const [x, y] = off(Math.floor(f * (n - 2)), 0.45 * -side); cv.lay(new Map([[`${x},${y}`, K.r]]), null, twin); }
+  for (const [f, q] of pearls) { const [x, y] = off(Math.floor(f * (n - 2)), q); cv.lay(new Map([[`${x},${y}`, K.p]]), null, twin); }
   for (const f of rings) { // a gold ring round the arm: a band two pixels wide, darker at both ends
     const cells = new Map(); for (const d of [0, 1]) for (let q = -1; q <= 1; q += 0.2) { const [x, y] = off(Math.floor(f * (n - 2)) + d * 3, q * 0.8); cells.set(`${x},${y}`, Math.abs(q) > 0.7 ? c('b86a1e') : c('f2b63c')); }
     cv.lay(cells, null, twin);

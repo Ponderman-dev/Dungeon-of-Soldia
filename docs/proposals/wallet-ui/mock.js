@@ -80,7 +80,7 @@ export class Mock extends Phaser.Scene {
     if (btn) this.btn(X + W - P - 76, m - 16, 76, 32, btn, { size: 'small' });
   }
   perkRows(y, h, on) {
-    [['shirt', 'GENESIS SKINS', 'One for every hero', 'WEAR'], ['flag', 'BANNER AND BADGE', 'Shown on your profile', 'USE'], ['reroll', 'REROLL TOKENS', on ? '5 left today' : '5 free every day', null], ['revive', 'SECOND CHANCE', on ? 'Ready for today' : 'After a defeat, go back 5 floors', null]]
+    [['shirt', 'GENESIS SKINS', 'One for every hero', 'WEAR'], ['flag', 'BANNER AND BADGE', 'Shown on your profile', 'USE'], ['reroll', 'REROLL TOKENS', on ? '5 left today' : '5 free every day', null], ['revive', 'RESURRECTION', on ? '1 left today' : '1 a day: go back 5 floors', null]]
       .forEach(([i, a, b, k], n) => this.row(y + n * h, h, i, a, b, { btn: on ? k : null, col: MINT, line: n > 0, off: !on }));
   }
   helpBtn() { this.btn(X + W - 34, 20, 34, 34, '?', { size: 'normal' }); }

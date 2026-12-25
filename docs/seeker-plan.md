@@ -79,12 +79,12 @@ packages on 2026-12-24. The rest is our design or still to test.
   tokens, not for sold ones, so selling needs the small server (KIV). So: build the mechanic with free tokens first.
 - BALANCE: rerolls make runs stronger: teach the smart player to use them and run curve.mjs before release.
 
-## SECOND CHANCE (user, 2026-12-25)
+## RESURRECTION TOKENS (user, 2026-12-25)
 - USER'S IDEA: 'after a game over... one more try, like a resurrection for go back to previous 5 floors'; it 'consumes token that we can sell' too.
-  Also a daily Seeker perk (mock-ups: 1 a day; the number is my guess, to confirm).
+  DECIDED: Genesis owners get it 'only 1 time a day, so they need to be mindful of their run when to use'; more = resurrection tokens sold in our store.
 - NOTHING IS BUILT. Today a game over records the run at once (`onLoss()` in scenes/battle/results.js) and nothing keeps the squad as it was some
   floors ago (`pendingRun` is only the run's record). Needed: a copy of the squad (heroes, levels, items, skill pages, relics) after each clear, the last 5
-  kept; the run is recorded only after the player says no; a mark on the run ('used a second chance').
+  kept; the run is recorded only after the player says no; a mark on the run ('used a resurrection').
 - STILL TO SETTLE: come back with the items you had THEN (my offer: a true rewind, so no 5 extra rewards) or keep today's? Fallen heroes: all 3 back
   (my offer) or as they were? Once per run (my offer: yes). Below floor 6 = back to floor 1. Does going back over a boss mean fighting it again (yes by rewind)?
 - Selling it has the same 3 checks as reroll tokens, except that it is not a random result (so no loot-box question).

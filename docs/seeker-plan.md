@@ -92,7 +92,8 @@ User: login with a wallet, a Seeker section on the profile, Solana help, decide 
   yet, cant decide atm' = server and cNFTs are KIV; do the UI first.
 - UI MOCK-UPS, ROUND 1 (2026-12-25, on the REVIEW PAGE, waiting for picks; answers in db `wallet1`): login A two buttons / B welcome window /
   C quiet corner; profile A two new boxes / B wallet tab / C adventurer pass; guest, signing, Seeker (found / active / none), help. Drawn with the
-  game's own code: `docs/proposals/wallet-ui/` (`mock.js`; `shoot.cjs` = pictures; `make-wallet-review.mjs` = the page). None is in the game.
+  game's own code (ROUND 2, user: 'seeker genesis logo is too big' = token half as wide; 'make it neater' = no box in a box, one column each for icons /
+  words / buttons, a fact said once, help = '?' top right): `docs/proposals/wallet-ui/` (`mock.js`; `shoot.cjs` = pictures; `make-wallet-review.mjs` = the page). None is in the game.
 - FIRST QUESTIONS (one at a time): 1. All skins as cNFTs, or only the sold ones first? 2. Is a small server OK (monthly cost)?
   3. Should records and unlocked heroes follow the wallet to a new phone? 4. What does the daily boost do?
 

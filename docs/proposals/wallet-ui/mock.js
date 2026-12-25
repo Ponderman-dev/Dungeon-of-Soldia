@@ -69,7 +69,21 @@ export class Mock extends Phaser.Scene {
   page(back, title) { pageBackdrop(this, UI.pageBg); this.children.bringToTop(this.root); // the backdrop is two objects: both stay under everything
     this.root.add(backBox(this, { x: X, y: 20, w: 76, h: 34 }, back, () => {})); if (title) this.c(CX, 92, title, 'big'); }
   wash(a = 0.45) { this.root.add(this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x05060c, a).setOrigin(0)); }
-  chip(x, y, s, col = MINT, css = MINT_CSS) { const t = this.t(x + 8, y + 10, s, 'small', css).setOrigin(0, 0.5), w = t.width + 16; const g = this.g().fillStyle(0x0b0f20, 1).fillRect(x, y, w, 20).lineStyle(2, col, 1).strokeRect(x + 1, y + 1, w - 2, 18); this.root.moveBelow(g, t); return w; }
+  // NEAT RULES (user: 'we can try make it neater'): one box per topic, rows inside it with a thin line between (no box in a box);
+  // icons share one column, words one, buttons one (same width); 12px between boxes; a fact is said once; help = the '?' top right.
+  row(y, h, icon, a, b, { btn, col = GOLD, aCol = UI.text, bCol = UI.dim, line = false, off = false } = {}) {
+    if (line) this.g().fillStyle(0x2a3050, 1).fillRect(X + P, y, W - P * 2, 2);
+    const m = y + Math.round(h / 2);
+    if (icon === 'token') this.token(X + 36, m, 8, 2); else this.icon(icon, X + 36, m, off ? 0x7c86a8 : col);
+    this.t(X + 66, m - 14, a, 'small', aCol); this.t(X + 66, m + 4, b, 'small', bCol);
+    if (btn) this.btn(X + W - P - 76, m - 16, 76, 32, btn, { size: 'small' });
+  }
+  perkRows(y, h, on) {
+    [['shirt', 'GENESIS SKINS', 'One for every hero', 'WEAR'], ['flag', 'BANNER AND BADGE', 'Shown on your profile', 'USE'], ['bolt', 'DAILY BOOST', on ? 'Ready for one run' : 'For one run a day', 'START']]
+      .forEach(([i, a, b, k], n) => this.row(y + n * h, h, i, a, b, { btn: on ? k : null, col: MINT, line: n > 0, off: !on }));
+  }
+  helpBtn() { this.btn(X + W - 34, 20, 34, 34, '?', { size: 'normal' }); }
+  head(y, s) { this.root.add(drawStrip(this.add.graphics(), X + 2, y + 2, W - 4, 32)); this.t(X + P, y + 18, s, 'small').setOrigin(0, 0.5); }
   // ---- LOGIN (over the real title) ----
   loginA() {
     this.btn(CX - 140, 612, 280, 58, 'CONNECT WALLET', { primary: true });
@@ -80,9 +94,9 @@ export class Mock extends Phaser.Scene {
     this.wash(0.3);
     this.win(16, 500, GAME_WIDTH - 32, 328);
     this.root.add(drawStrip(this.add.graphics(), 18, 502, GAME_WIDTH - 36, 44)); this.c(CX, 525, 'WELCOME TO SOLDIA', 'normal', UI.gold);
-    [['shirt', 'Your skins, on any phone', GOLD], ['token', 'Seeker owners get free perks', MINT], ['lock', 'We never ask for your secret words', GREEN]].forEach(([i, s, c], k) => { this.slot(34, 560 + k * 42, 34, i === 'token' ? 'phone' : i, c); this.t(80, 577 + k * 42, s, 'small').setOrigin(0, 0.5); });
-    this.btn(34, 696, GAME_WIDTH - 68, 54, 'CONNECT WALLET', { primary: true });
-    this.btn(34, 762, GAME_WIDTH - 68, 46, 'PLAY AS GUEST');
+    [['shirt', 'Your skins, on any phone', GOLD], ['token', 'Seeker owners get free perks', MINT], ['lock', 'We never ask for your secret words', GREEN]].forEach(([i, s, c], k) => { this.icon(i === 'token' ? 'phone' : i, 52, 577 + k * 38, c); this.t(80, 577 + k * 38, s, 'small').setOrigin(0, 0.5); });
+    this.btn(34, 690, GAME_WIDTH - 68, 58, 'CONNECT WALLET', { primary: true });
+    this.btn(34, 760, GAME_WIDTH - 68, 50, 'PLAY AS GUEST');
   }
   loginC() {
     this.c(CX, 700, 'TAP TO START', 'normal', '#ffffff', { stroke: '#000000', strokeThickness: 6 });
@@ -100,7 +114,7 @@ export class Mock extends Phaser.Scene {
   card(y, { seeker = false, h = 180, bannerH = 120, name = 'ADVENTURER' } = {}) {
     this.win(X, y, W, h, seeker ? { line: TEAL } : {});
     const key = profileBannerKey(this, 'night'), f = this.textures.getFrame(key);
-    this.root.add(this.add.image(CX, y + 2 + bannerH / 2, key).setScale((W - 4) / f.width, bannerH / f.height));
+    this.root.add(this.add.image(CX - 1, y + 3 + bannerH / 2, key).setScale((W - 8) / f.width, bannerH / f.height));
     this.hero('knight', seeker ? 'genesis_knight' : null, X + 72, y + h - 18, 4);
     this.btn(X + W - 74, y + 10, 64, 30, 'EDIT', { size: 'small' }); this.btn(X + 26, y + h - 14, 92, 28, 'CHANGE', { size: 'small' });
     this.t(X + 136, y + bannerH + 12, name); this.t(X + 136, y + bannerH + 36, 'Knight main', 'small', UI.gold);
@@ -111,85 +125,81 @@ export class Mock extends Phaser.Scene {
     B.slice(0, rows * 2).forEach(([a, b], i) => { const bx = X + (i % 2) * (w + gap), by = y + Math.floor(i / 2) * (h + gap); this.win(bx, by, w, h); this.t(bx + 14, by + h / 2 - 20, a, 'small', UI.dim); this.t(bx + 14, by + h / 2 - 2, b); });
   }
   profileA() {
-    this.page('< CAMP', 'PROFILE'); this.card(124, { seeker: true });
-    this.win(X, 332, W, 52); this.slot(X + 8, 340, 36, 'wallet', GOLD); this.t(X + 56, 346, ADDR, 'small'); this.t(X + 56, 362, 'WALLET CONNECTED', 'small', UI.green); this.btn(X + W - 88, 342, 78, 32, 'MANAGE', { size: 'small' });
-    this.win(X, 394, W, 72, { line: MINT }); this.token(X + 38, 430, 13, 2); this.t(X + 78, 404, 'SEEKER PERKS', 'normal', MINT_CSS); this.t(X + 78, 434, 'Active on this wallet', 'small', BODY); this.t(X + 78, 448, 'Daily boost ready', 'small', UI.gold); this.btn(X + W - 74, 422, 64, 32, 'OPEN', { size: 'small' });
-    this.tabs(482, ['STATS', 'RUNS', 'ACHIEVE.'], 'STATS'); this.stats(536, 62);
+    this.page('< CAMP', 'PROFILE'); this.helpBtn(); this.card(124, { seeker: true });
+    this.win(X, 332, W, 124);
+    this.row(332, 62, 'wallet', ADDR, 'Wallet connected', { btn: 'MANAGE' });
+    this.row(394, 62, 'token', 'SEEKER PERKS', 'Daily boost ready', { btn: 'OPEN', aCol: MINT_CSS, line: true });
+    this.tabs(468, ['STATS', 'RUNS', 'ACHIEVE.'], 'STATS'); this.stats(522, 64);
   }
   profileB() {
-    this.page('< CAMP', 'PROFILE'); this.card(124, { seeker: true });
-    this.tabs(340, ['STATS', 'RUNS', 'ACHIEVE.', 'WALLET'], 'WALLET');
-    this.win(X, 398, W, 104); this.slot(X + 14, 412, 40, 'wallet', GOLD); this.t(X + 68, 412, ADDR); this.t(X + 68, 438, 'CONNECTED', 'small', UI.green);
-    this.btn(X + 14, 460, 150, 30, 'COPY ADDRESS', { size: 'small' }); this.btn(X + W - 164, 460, 150, 30, 'DISCONNECT', { size: 'small' });
-    this.win(X, 514, W, 236, { line: MINT }); this.token(X + 38, 552, 14, 2); this.t(X + 80, 530, 'SEEKER GENESIS', 'normal', MINT_CSS); this.t(X + 80, 556, 'Perks active on this wallet', 'small', BODY);
-    this.perks(588, 48, true);
-    this.btn(X, 762, W, 46, '? HELP');
+    this.page('< CAMP', 'PROFILE'); this.helpBtn(); this.card(124, { seeker: true });
+    this.tabs(332, ['STATS', 'RUNS', 'ACHIEVE.', 'WALLET'], 'WALLET');
+    this.win(X, 386, W, 62); this.row(386, 62, 'wallet', ADDR, 'Wallet connected', { btn: 'COPY' });
+    this.win(X, 460, W, 248); this.row(460, 62, 'token', 'SEEKER PERKS', 'Active on this wallet', { aCol: MINT_CSS });
+    this.g().fillStyle(0x2a3050, 1).fillRect(X + P, 522, W - P * 2, 2); this.perkRows(522, 62, true);
+    this.btn(X, 720, W, 46, 'DISCONNECT', { size: 'small' });
   }
-  perks(y, step, active, x = X + 14, w = W - 28) {
-    [['shirt', 'GENESIS SKINS', 'One for every hero', 'WEAR'], ['flag', 'BANNER + BADGE', 'Shown on your profile', 'USE'], ['bolt', 'DAILY BOOST', 'One run a day', 'READY']].forEach(([i, a, b, k], n) => {
-      const yy = y + n * step; this.slot(x, yy, 40, i, active ? MINT : 0x46507a, active ? TEAL : DIM);
-      this.t(x + 52, yy + 7, a, 'small', active ? UI.text : UI.dim); this.t(x + 52, yy + 23, b, 'small', UI.dim);
-      if (active) this.btn(x + w - 66, yy + 5, 66, 30, k, { size: 'small', col: k === 'READY' ? UI.gold : undefined }); else this.icon('lock', x + w - 20, yy + 20, 0x46507a);
+
+  profileC() {
+    this.page('< CAMP'); this.helpBtn();
+    // One adventurer's pass: the hero big on their banner, the name, then the wallet and the Seeker sign on one line.
+    const y = 68, H = 312, bh = 192, key = profileBannerKey(this, 'night'), f = this.textures.getFrame(key), sc = Math.max((W - 10) / f.width, bh / f.height);
+    this.win(X, y, W, H);
+    this.root.add(this.add.image(CX - 1, y + 4 + bh / 2, key).setScale(sc).setCrop(Math.max(0, (f.width - (W - 10) / sc) / 2), 0, (W - 10) / sc, bh / sc));
+    this.root.add(floorCrop(this, dungeons.A.tileColors[0], 200, X + 4, y + 142, W - 10, 52));
+    this.root.add(this.add.ellipse(CX, y + 180, 90, 14, 0, 0.4)); this.hero('knight', 'genesis_knight', CX, y + 180, 5);
+    this.btn(X + W - 74, y + 10, 64, 30, 'EDIT', { size: 'small' });
+    this.c(CX, y + 222, 'ADVENTURER', 'big'); this.c(CX, y + 248, 'Knight main', 'small', UI.gold);
+    this.g().fillStyle(0x2a3050, 1).fillRect(X + P, y + 266, W - P * 2, 2);
+    this.icon('wallet', X + 36, y + 289, GOLD); this.t(X + 66, y + 289, ADDR, 'small').setOrigin(0, 0.5);
+    const q = this.t(X + W - P, y + 289, 'SEEKER', 'small', MINT_CSS).setOrigin(1, 0.5); this.token(X + W - P - q.width - 20, y + 289, 6, 2);
+    [['swords', 'STATS', 'Best floor 38'], ['book', 'RUNS', '20 saved'], ['medal', 'ACHIEVEMENTS', '12 / 20'], ['bolt', 'SEEKER PERKS', 'Ready'], ['wallet', 'WALLET', 'Connected']].forEach(([i, a, b], n) => {
+      const yy = 392 + n * 80, seek = i === 'bolt'; this.win(X, yy, W, 68); this.icon(i, X + 36, yy + 34, seek ? MINT : GOLD); this.t(X + 66, yy + 34, a).setOrigin(0, 0.5);
+      this.t(X + W - 34, yy + 34, b, 'small', UI.dim).setOrigin(1, 0.5); this.t(X + W - P, yy + 34, '>', 'small', UI.dim).setOrigin(1, 0.5);
     });
   }
-  profileC() {
-    this.page('< CAMP'); 
-    // One tall adventurer's pass: the hero big on their banner, name, wallet and Seeker sign together.
-    const y = 68, H = 330; this.win(X, y, W, H, { line: MINT });
-    const key = profileBannerKey(this, 'night'), f = this.textures.getFrame(key), bh = 214, sc = Math.ceil((W - 4) / f.width * 2) / 2 + 1.5;
-    this.root.add(this.add.image(CX, y + 2 + bh / 2, key).setScale(Math.max((W - 4) / f.width, bh / f.height)).setCrop(Math.max(0, (f.width - (W - 4) / Math.max((W - 4) / f.width, bh / f.height)) / 2), 0, (W - 4) / Math.max((W - 4) / f.width, bh / f.height), f.height));
-    this.root.add(floorCrop(this, dungeons.A.tileColors[0], 200, X + 2, y + 160, W - 4, 56));
-    this.root.add(this.add.ellipse(CX, y + 200, 90, 14, 0, 0.4)); this.hero('knight', 'genesis_knight', CX, y + 200, 6);
-    this.btn(X + W - 74, y + 10, 64, 30, 'EDIT', { size: 'small' }); this.token(X + 36, y + 36, 12, 2);
-    this.c(CX, y + 238, 'ADVENTURER', 'big'); this.c(CX, y + 264, 'Knight main', 'small', UI.gold);
-    const g = this.g().fillStyle(0x0b0f20, 1).fillRect(X + 2, y + 282, W - 4, 46); void g;
-    this.icon('wallet', X + 26, y + 305, GOLD); this.t(X + 48, y + 305, ADDR, 'small').setOrigin(0, 0.5); this.chip(X + W - 122, y + 295, 'SEEKER ACTIVE');
-    const R = [['swords', 'STATS', 'Best floor 38', GOLD], ['book', 'RUNS', '20 saved', GOLD], ['medal', 'ACHIEVEMENTS', '12 / 20', GOLD], ['bolt', 'SEEKER PERKS', 'Ready', MINT], ['wallet', 'WALLET', 'Connected', GREEN], ['shield', 'HELP', 'Wallet and Seeker', 0x9aa3c0]];
-    R.forEach(([i, a, b, c], n) => { const yy = 412 + n * 67; this.win(X, yy, W, 58, i === 'bolt' ? { line: MINT } : {}); this.icon(i, X + 32, yy + 29, c); this.t(X + 62, yy + 29, a).setOrigin(0, 0.5); this.t(X + W - 34, yy + 29, b, 'small', i === 'bolt' ? UI.gold : UI.dim).setOrigin(1, 0.5); this.t(X + W - 14, yy + 29, '>', 'small', UI.dim).setOrigin(1, 0.5); });
-  }
   guest() {
-    this.page('< CAMP', 'PROFILE'); this.card(124);
-    this.win(X, 332, W, 134); this.slot(X + 14, 346, 40, 'wallet', 0x9aa3c0); this.t(X + 68, 348, 'PLAYING AS GUEST', 'small', UI.gold); this.t(X + 68, 364, 'Connect a wallet for Seeker perks\nand skins on any phone.', 'small', BODY, { lineSpacing: 6 });
-    this.btn(X + 14, 406, W - 28, 46, 'CONNECT WALLET', { primary: true });
-    this.tabs(482, ['STATS', 'RUNS', 'ACHIEVE.'], 'STATS'); this.stats(536, 62);
+    this.page('< CAMP', 'PROFILE'); this.helpBtn(); this.card(124);
+    this.win(X, 332, W, 124); this.row(332, 62, 'wallet', 'PLAYING AS GUEST', 'Connect to get your skins and perks', { off: true });
+    this.btn(X + P, 392, W - P * 2, 48, 'CONNECT WALLET', { primary: true });
+    this.tabs(468, ['STATS', 'RUNS', 'ACHIEVE.'], 'STATS'); this.stats(522, 64);
   }
   // ---- SEEKER ----
-  stage(y, h, lit) {
-    this.win(X, y, W, h, { line: lit ? MINT : DIM, fill: 0x0b0f20 });
-    this.root.add(floorCrop(this, dungeons.A.tileColors[0], 200, X + 2, y + h - 82, W - 4, 80));
+  stage(lit) {
+    const y = 124, h = 210;
+    this.win(X, y, W, h, { fill: 0x0b0f20 });
+    this.root.add(floorCrop(this, dungeons.A.tileColors[0], 200, X + 4, y + h - 76, W - 10, 72));
     const g = this.g();
-    if (lit) for (const [r, a] of [[92, 0.08], [72, 0.1], [54, 0.14]]) for (let j = -r; j < r; j += 4) { const k = Math.floor(Math.sqrt(r * r - j * j) / 4) * 4; g.fillStyle(MINT, a).fillRect(CX - k, y + 92 + j, k * 2, 4); }
+    if (lit) for (const [r, a] of [[60, 0.08], [48, 0.1], [36, 0.14]]) for (let j = -r; j < r; j += 4) { const k = Math.floor(Math.sqrt(r * r - j * j) / 4) * 4; g.fillStyle(MINT, a).fillRect(CX - k, 212 + j, k * 2, 4); }
+  }
+  // The stone stand and the token over it. SMALL (user: 'that seeker genesis logo is too big').
+  stand(lit) {
+    const g = this.g(); [[-34, 262, 68, 8, 0x9aa3c0], [-28, 270, 56, 6, 0x5a658f], [-20, 276, 40, 16, 0x46507a], [-20, 276, 10, 16, 0x5a658f], [-32, 292, 64, 8, 0x5a658f], [-32, 297, 64, 3, 0x2a3050]].forEach(([dx, y, w, h, c]) => g.fillStyle(c, 1).fillRect(CX + dx, y, w, h));
+    this.token(CX, 212, 11, 3, lit);
   }
   seekerFound() {
-    this.page('< BACK', 'SEEKER PERKS'); this.stage(124, 260, true); this.token(CX, 222, 22, 4);
-    // the stone stand under the token
-    const g = this.g(); [[-46, 326, 92, 10, 0x9aa3c0], [-40, 336, 80, 8, 0x5a658f], [-30, 344, 60, 20, 0x46507a], [-30, 344, 14, 20, 0x5a658f], [-44, 364, 88, 10, 0x5a658f], [-44, 370, 88, 4, 0x2a3050]].forEach(([dx, yy, w, h, c]) => g.fillStyle(c, 1).fillRect(CX + dx, yy, w, h));
-    this.c(CX, 412, 'GENESIS TOKEN FOUND', 'normal', MINT_CSS); this.c(CX, 436, 'It stays in your wallet. Nothing is paid.', 'small', BODY);
-    this.btn(X, 458, W, 60, 'ACTIVATE PERKS', { primary: true });
-    this.win(X, 536, W, 180); this.root.add(drawStrip(this.add.graphics(), X + 2, 538, W - 4, 26)); this.t(X + P, 552, 'WHAT YOU GET', 'small').setOrigin(0, 0.5); this.perks(574, 46, false);
-    this.btn(X, 732, W, 46, '? WHAT IS THE GENESIS TOKEN', { size: 'small' });
+    this.page('< BACK', 'SEEKER PERKS'); this.helpBtn(); this.stage(true); this.stand(true);
+    this.c(CX, 366, 'TOKEN FOUND', 'normal', MINT_CSS); this.c(CX, 392, 'It stays in your wallet. Nothing is paid.', 'small', BODY);
+    this.btn(X, 418, W, 58, 'ACTIVATE PERKS', { primary: true });
+    this.win(X, 488, W, 34 + 62 * 3); this.head(488, 'WHAT YOU GET'); this.perkRows(522, 62, false);
   }
   seekerActive() {
-    this.page('< BACK', 'SEEKER PERKS'); this.stage(124, 260, true);
-    this.token(CX, 204, 18, 4);
-    [['mage', 'genesis_mage', -104], ['archer', 'genesis_archer', 104], ['knight', 'genesis_knight', 0]].forEach(([h, l, dx]) => { this.root.add(this.add.ellipse(CX + dx, 366, 70, 12, 0, 0.45)); this.hero(h, l, CX + dx, 366, 4); });
-    this.c(CX, 412, 'PERKS ACTIVE', 'normal', MINT_CSS); this.c(CX, 436, `Genesis token found in ${ADDR}`, 'small', BODY);
-    this.win(X, 458, W, 196, { line: MINT }); this.root.add(drawStrip(this.add.graphics(), X + 2, 460, W - 4, 26)); this.t(X + P, 474, 'YOUR PERKS', 'small').setOrigin(0, 0.5); this.perks(500, 50, true);
-    this.win(X, 670, W, 62); this.icon('bolt', X + 32, 701, GOLD); this.t(X + 62, 684, 'BOOST READY FOR 1 RUN', 'small', UI.gold); this.t(X + 62, 702, 'Comes back every day', 'small', UI.dim);
-    this.btn(X, 748, W, 46, '? HELP', { size: 'normal' });
+    this.page('< BACK', 'SEEKER PERKS'); this.helpBtn(); this.stage(true);
+    [['mage', 'genesis_mage', -100], ['archer', 'genesis_archer', 100], ['knight', 'genesis_knight', 0]].forEach(([h, l, dx]) => { this.root.add(this.add.ellipse(CX + dx, 306, 70, 12, 0, 0.45)); this.hero(h, l, CX + dx, 306, 4); });
+    this.c(CX, 366, 'PERKS ACTIVE', 'normal', MINT_CSS); this.c(CX, 392, `Token found in ${ADDR}`, 'small', BODY);
+    this.win(X, 418, W, 34 + 62 * 3); this.head(418, 'YOUR PERKS'); this.perkRows(452, 62, true);
   }
   seekerNone() {
-    this.page('< BACK', 'SEEKER PERKS'); this.stage(124, 260, false); this.token(CX, 216, 22, 4, false);
-    this.c(CX, 412, 'NO GENESIS TOKEN HERE', 'normal', UI.text); this.c(CX, 446, 'This wallet has no Seeker Genesis Token.\nUse the wallet that is on your Seeker phone.', 'small', BODY, { lineSpacing: 6 });
-    this.btn(X, 474, W, 50, 'CHECK AGAIN'); this.btn(X, 534, W, 46, 'USE ANOTHER WALLET', { size: 'small' });
-    this.win(X, 598, W, 180); this.root.add(drawStrip(this.add.graphics(), X + 2, 600, W - 4, 26)); this.t(X + P, 614, 'FOR SEEKER PHONE OWNERS', 'small').setOrigin(0, 0.5); this.perks(636, 46, false);
+    this.page('< BACK', 'SEEKER PERKS'); this.helpBtn(); this.stage(false); this.stand(false);
+    this.c(CX, 366, 'NO TOKEN FOUND', 'normal', UI.text); this.c(CX, 400, 'Use the wallet that is on your\nSeeker phone, then check again.', 'small', BODY, { lineSpacing: 6 });
+    this.btn(X, 434, W, 58, 'CHECK AGAIN'); this.btn(X, 504, W, 46, 'USE ANOTHER WALLET', { size: 'small' });
   }
   // ---- HELP ----
   help() {
     this.page('< BACK', 'HELP');
     const S = [['WALLET', ['What is a wallet', 'How do I connect', 'Can I play without one']], ['SEEKER', ['What is the Genesis Token', 'How do I get my perks', 'It says no token found']], ['SAFETY', ['We never ask for secret words', 'What does signing do', 'I have a new phone']]];
     let y = 124; for (const [h, L] of S) { this.win(X, y, W, 34 + L.length * 56 + 2); this.root.add(drawStrip(this.add.graphics(), X + 2, y + 2, W - 4, 30)); this.t(X + P, y + 18, h, 'small', h === 'SEEKER' ? MINT_CSS : UI.gold).setOrigin(0, 0.5);
-      L.forEach((s, i) => { const yy = y + 34 + i * 56; if (i) this.g().fillStyle(0x2a3050, 1).fillRect(X + 12, yy, W - 24, 2); this.t(X + P, yy + 28, s, 'small').setOrigin(0, 0.5); this.t(X + W - 16, yy + 28, '>', 'small', UI.dim).setOrigin(1, 0.5); }); y += 34 + L.length * 56 + 14; }
+      L.forEach((s, i) => { const yy = y + 34 + i * 56; if (i) this.g().fillStyle(0x2a3050, 1).fillRect(X + P, yy, W - P * 2, 2); this.t(X + P, yy + 28, s, 'small').setOrigin(0, 0.5); this.t(X + W - P, yy + 28, '>', 'small', UI.dim).setOrigin(1, 0.5); }); y += 34 + L.length * 56 + 12; }
   }
   article() {
     this.page('< HELP'); this.c(CX, 92, 'WHAT IS A WALLET', 'normal', UI.gold);

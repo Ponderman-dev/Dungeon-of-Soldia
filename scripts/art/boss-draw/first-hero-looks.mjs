@@ -21,8 +21,8 @@ export const TORSO = [23, 26, [
 export const LEGS = [20, 41, [
   '....nnnnnN..NnnnNN....', '....dbbbcd..dbbbcd....', '....dbabcd..dbabcd....', '..dbbabbcd..dbabbcd...', '...ddbbcdd..dbbbcd....', '....dddddd..dddddd....', '....dbabcd..dbabcd....', '....dbabcd..dbabcd....', '....dbabcd..dbabcd....', '....dbbbcd..dbbbcd....', '...GggggG....GggggG...', '..dbaabbbd..dbaabbcd..', '.dbaabbbcd..dbbaabbcd.', 'dddddddddd..dddddddddd']];
 export const ARM_L = [14, 21, [
-  '..........ddd.', '........ddbbbd', '......ddbaabbd', '...dddbaabbbcd', 'dddbbbbbbbbccd', '.ddccccccccccd', '...dddddddddd.', '.....GgggggG..', '......nnnnN...', '......nnnnN...', '......nnnnN...', '.....dbbbcd...', '.....dabbcd...', '.....dabbcd...', '....dbabbccd..', '....dbabbccd..', '....ddddddd...', '....dabbbd....', '....dabbcd....', '....dbbbcd....', '.....dddd.....']];
-export const GUARD = [12, 39, [
+  '..........ddd.', '........ddbbbd', '......ddbaabbd', '...dddbaabbbcd', 'dddbbbbbbbbccd', '.ddccccccccccd', '...dddddddddd.', '.....GgggggG..', '......nnnnN...', '......nnnnN...', '......nnnnN...', '.....dbbbcd...', '.....dabbcd...', '.....dabbcd...', '....dbabbccd..', '....dbabbccd..', '....ddddddd...', '....dbabbcd...', '....ddddddd...', '....dabbbcd...', '....ddddbcd...', '....dabbbcd...', '.....ddddd....']];
+export const GUARD = [12, 41, [
   'GGG..............', 'GwgGGG...........', '.GgwwgGGG........', '...GGgwwgGGG.....', '......GGgwwgGGG..', '.........GGgwwgGG', '............GGGGG']];
 export const ARM_R = [37, 24, [
   '..dddd...', '.dbbbbd..', 'dbaabbcd.', 'dbabbbccd', 'dbbbbbccd', '.dccccccd', '..GgggGG.', '..nnnnN..', '..nnnNN..', '..nnnNN..', '.dbabbcd.', '.dbabbcd.', '.dbabbcd.', '.ddddddd.', '.dbabbcd.', '.dbbbbcd.', '..ddddd..', '..dabbcd.', '..dabdcd.', '..dbdbdc.', '...d.dd..']];
@@ -30,7 +30,7 @@ export const COLLAR = [18, 24, [
   '..................rrRe..', '................rrrRRe..', '......rr......rrrrRRe...', '.....erurr..rrrrrRRe....', '.....eerrurrrrrrRRe.....', '.......eerruurrRRe......',
   '.........eerrrRRe.......', '...........eerRe........', '.............ee.........']];
 // the blade: leans down and out to the left, one row at a time; the last rows run to a point
-const blade = () => { const m = []; for (let y = 42; y <= 62; y++) m.push([Math.round(17.6 - 0.46 * (y - 42)), y, y < 59 ? 'SxssS' : ['Sxss', 'Sxs', 'Sx', 'S'][y - 59]]); return m; };
+const blade = () => { const m = []; for (let y = 44; y <= 63; y++) m.push([Math.round(17.6 - 0.5 * (y - 44)), y, y < 60 ? 'SxssS' : ['Sxss', 'Sxs', 'Sx', 'S'][y - 60]]); return m; };
 // the cape, column by column: its upper and lower edge (read off the sketch), folds that run along it
 const at = (pts, x) => { let i = 0; while (i < pts.length - 2 && x > pts[i + 1][0]) i++; const [a, b] = [pts[i], pts[i + 1]], t = (x - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * t; };
 const TOP = [[34, 17], [38, 16], [42, 14.6], [47, 14], [50, 15], [53, 17], [56, 18.6], [60, 18.6], [65, 17], [69, 16.8], [72, 18], [74, 20], [76, 23], [78, 26]];

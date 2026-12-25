@@ -15,8 +15,21 @@ function handGap({ weapon, body }) {
   const edge = Math.max(...cells(body).filter((c) => c[1] >= top && c[1] <= low).map((c) => c[0] + 1));
   return Math.min(...hand.map((c) => c[0])) - edge;
 }
+// ONE right hand (user: 'looks like the right hands have two hands'): the body must end in a sleeve beside the weapon's hand,
+// and the fist must be one piece, never skin on both sides of a one or two pixel handle.
+function twoHands({ weapon, body }) {
+  const at = weapon.y - weapon.h / 2 + weapon.anchor[1], near = (c) => HAND.includes(c[2]) && Math.abs(c[1] - at) < 3.5;
+  const hand = cells(weapon).filter(near);
+  if (!hand.length) return '';
+  for (const c of hand) for (const gap of [2, 3]) {
+    const row = cells(weapon).filter((k) => k[1] === c[1] && k[0] > c[0] && k[0] < c[0] + gap);
+    if (row.length === gap - 1 && row.every((k) => !HAND.includes(k[2])) && !cells(weapon).some((k) => k[1] === c[1] && k[0] === c[0] - 1 && near(k)) && hand.some((k) => k[1] === c[1] && k[0] === c[0] + gap)) return 'fist split by the handle';
+  }
+  const lines = new Map(); for (const c of cells(body)) if (Math.abs(c[1] - at) < 6 && (!lines.has(c[1]) || lines.get(c[1])[0] < c[0])) lines.set(c[1], c);
+  return [...lines.values()].some((c) => c[0] >= 3 && c[2] !== '0xefe6cf' && HAND.includes(c[2])) ? 'a second hand on the body' : '';
+}
 const heroes = JSON.parse(fs.readFileSync(new URL('../../src/data/heroes.json', import.meta.url), 'utf8'));
 const looks = JSON.parse(fs.readFileSync(new URL('../../src/data/shop.json', import.meta.url), 'utf8')).looks.filter((l) => l.parts && l.parts.weapon && l.parts.body);
-for (const s of [...heroes, ...skins, ...looks]) { const g = handGap(s.parts); if (g !== null) ok(`${s.id}: the hand touches the body`, g <= 0, `gap ${g}`); }
+for (const s of [...heroes, ...skins, ...looks]) { const g = handGap(s.parts); if (g !== null) { const two = twoHands(s.parts); ok(`${s.id}: the hand touches the body`, g <= 0, `gap ${g}`); ok(`${s.id}: one right hand`, !two, two); } }
 ok('...and the check does see hands', heroes.filter((h) => handGap(h.parts) !== null).length > 5);
 if (bad) process.exit(1);

@@ -29,24 +29,26 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 
 ## MECHANICS REWORK of Morthul, Ignatius, Sela, Vharox (started 2026-12-25)
 Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sela 39% (28 s), Vharox 15% (18 s).
-- MORTHUL (user: 'tankier and harder', 'rework his skeleton army', 'summon in phases, skeleton basics, skeleton archers, skeleton
-  abominations, skeleton dragon'): BUILT, new art still missing. Raise Dead has an `army` (enemies.json, `armyWave()` in bosses.js):
-  1 start: 3 Skeletons | 2 under 75%: 2 Archers + 2 Skeletons | 3 under 50%: 1 Bone Abomination + 1 Archer + 2 Skeletons | 4 under
-  25%: Skeleton Dragon (`once` a fight) + 3 Skeletons + 1 Archer. A new wave comes at once, one step at a time (a big hit skips none),
-  never goes back (also not after he reforms); interrupting the wind-up delays that wave. Then again every 6 s (user: 'just spam
-  skeletons'), a max of each kind and `armyMax` 10 alive in all (the dragon always comes; an Abomination's split can go over).
-  BONE GUARD (user: 'the more skeletons he has, the more defenses'; 'I don't want percentage defense'; one skeleton must matter
-  little, max at 10, he can still be hurt): `boneGuard` = +6 defense and +6 resist per living enemy beside him, at most 10 counted
-  (`tickBoneGuard()`). A 950 hit = 890 with 1, 650 with 5, 370 with 10. Real stats: Armor Break, Curse, piercing work on it. Boss bar
-  shows DEFENSE +N and a thin bone line. A percentage cut was tried first and refused.
-  Health 3600 -> 5200. Soul Drain, Curse Wave and the crystal unchanged.
-  BONE ABOMINATION (`bone_abomination`): big, slow, splits into 2 Skeletons on death, weak to fire. SKELETON DRAGON
-  (`skeleton_dragon`): flies, Bone Breath every 9 s = 0.7x dark on all defenders, 1.2 s wind-up that a stun interrupts, weak to melee.
-  Neither is in the floor roster. Both wear a STAND-IN look (recoloured Pit Fiend / Storm Wyvern): their own art: three looks each
-  drawn, WAITING FOR THE USER'S PICK (`scripts/art/boss-draw/bone-army-looks.mjs` -> `docs/proposals/art-redraw/bone-army/`; on the
-  review page as its own file `bone-army.js`, notes in db `anims1` under `design_bone_dragon` / `design_bone_abomination`). After the
-  pick: cut into parts, animate (idle, walk, attack, hurt, stunned, death, Bone Breath), put in enemies.json. Keep them no bigger
-  than Morthul (first try was 58 tall and 98 wide: cut down).
-  Bot wins now 33% (12/36), 40 s fights (the bot never aims at the skeletons on purpose).
+- MORTHUL (user: 'tankier and harder', 'just spam skeletons for the heroes to fight', 'the more skeletons he has, the more defenses'):
+  RULES BUILT, new art waiting for a pick.
+  ARMY (`army` on Raise Dead, `armyCall()` in bosses.js): a call every 5-8 s at random (user; = everyMs..everyMaxMs + the 0.8 s wind-up),
+  the kinds in turn: 4 Skeletons, 3 Archers, 2 Bone Abominations, again... NO waves by health (tried, refused). Only the SKELETON DRAGON
+  has a health rule (`hpBelow` 50): once a fight, 1, as the next call. `armyMax` 10 alive in all (the dragon always comes; an
+  Abomination's split can go over). An interrupted call comes again next time.
+  CRYSTAL: when he turns to dust he fills the Skeletons up to 6 (`phylactery.summon`).
+  BONE GUARD (user: 'I don't want percentage defense'; one skeleton must matter little, max at 10, he can still be hurt): `boneGuard` =
+  +6 defense and +6 resist per living enemy beside him, at most 10 counted (`tickBoneGuard()`). A 950 hit = 890 with 1, 650 with 5, 370
+  with 10. Real stats: Armor Break, Curse, piercing work on it. Boss bar shows DEFENSE +N and a thin bone line. A percentage was refused.
+  Health 3600 -> 4600 (5200 gave 17% wins with the crystal guards). Soul Drain and Curse Wave unchanged.
+  BONE ABOMINATION (`bone_abomination`): slow, splits into 2 Skeletons on death, weak to fire. SKELETON DRAGON (`skeleton_dragon`):
+  flies, Bone Breath every 9 s = 0.7x dark on all defenders, 1.2 s wind-up that a stun interrupts, weak to melee. Neither is in the
+  floor roster.
+  ART: both wear a STAND-IN look (recoloured Pit Fiend / Storm Wyvern). Round 1 (`bone-army-looks.mjs`) refused: 'very detailed',
+  'super contrasts' with the basic Skeleton and Archer, 'can be looked as a boss'. ROUND 2, WAITING FOR THE PICK:
+  `scripts/art/boss-draw/bone-army-simple.mjs` -> `docs/proposals/art-redraw/bone-army/*-simple.json`: the basic Skeleton's own style and
+  EXACT colours, slate edge included (user: 'the outline is not the same'); the dragon 'should feel like a mini boss' = big, but flat.
+  Review page file `bone-army.js`, notes in db `anims1` under `design_bone2_dragon` / `design_bone2_abomination`. After the pick: cut
+  into parts, animate (idle, walk, attack, hurt, stunned, death, Bone Breath), put in enemies.json.
+  Bot wins now 25% (10/40), 35 s fights (the bot never aims at the skeletons on purpose).
 - Ignatius, Sela, Vharox: no ideas shown yet (Vharox's parked SWOOP idea is above).
 - The full `bosscheck.mjs` (120 squads) takes minutes on floors 100+: use a scratchpad copy that takes a random sample of squads.

@@ -256,30 +256,27 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   const ev = []; m.hp = 0; s.killUnit(m, ev, h[0]);
   const crystal = s.enemies.find((e) => e.def.id === 'phylactery');
   ok('Morthul falls to DUST (still in the fight, cannot be hit) and his crystal appears', m.alive && m.dust && s.untargetable(m) && crystal && crystal.alive && ev.some((e) => e.type === 'dust'));
-  ok('...heroes can only aim at the crystal', s.targetableEnemies().length === 1 && s.targetableEnemies()[0] === crystal);
+  const guards = () => s.enemies.filter((e) => e.alive && e.def.id === m.def.phylactery.summon.id).length;
+  ok('...he raises skeletons to guard it, and only they and the crystal can be hit', guards() === m.def.phylactery.summon.max && s.targetableEnemies().length === guards() + 1 && s.targetableEnemies().includes(crystal), guards());
   const ev2 = []; crystal.hp = 0; s.killUnit(crystal, ev2, h[0]);
-  ok('...breaking the crystal ends him for good', !m.alive && s.allEnemiesDead()); }
+  ok('...breaking the crystal ends him for good', !m.alive && !crystal.alive); }
 { const { s, es, h } = mk(['morthul']); const m = es[0];
   m.hp = 0; s.killUnit(m, [], h[0]);
   const crystal = s.enemies.find((e) => e.def.id === 'phylactery'); crystal.hp = crystal.maxHp = 1e6;
   const ev = run(s, 10200);
   ok('...a crystal left alone: he REFORMS at 50% health', m.alive && !m.dust && ev.some((e) => e.type === 'reform') && Math.abs(m.hp / m.maxHp - 0.5) < 0.1, (m.hp / m.maxHp).toFixed(2)); }
-// His army: four waves by health, one at a time, never back.
-{ const { s, es } = mk(['morthul'], 100); const m = es[0]; const army = m.def.abilities.find((a) => a.army).army;
-  m.stats.attack = 0; m.def = { ...m.def, abilities: [] }; m.abilities = m.abilities.filter((a) => a.def.army);
-  const came = (ev) => [...new Set(ev.filter((e) => e.type === 'enemySpawn').map((e) => e.unit.def.id))].sort().join();
-  const want = (i) => [...new Set(army[i].summon.map((x) => x.id))].sort().join();
-  const clear = () => { for (const e of s.enemies) if (e !== m) e.alive = false; };
-  ok('Morthul army: wave 1 at full health', came(run(s, 6000)) === want(0));
-  for (let i = 1; i < army.length; i++) { clear(); m.hp = m.maxHp * (army[i].below - 1) / 100; ok(`...wave ${i + 1} (${army[i].name}) comes at once under ${army[i].below}%`, came(run(s, 1500)) === want(i), came([])); }
-  clear(); m.hp = m.maxHp;
-  const later = came(run(s, 12000));
-  const once = army.at(-1).summon.filter((x) => x.once).map((x) => x.id);
-  ok('...healed up he stays in the last wave, and the dragon does not come twice', once.length && later && !once.some((id) => later.includes(id)), later); }
-{ const { s, es } = mk(['morthul'], 100); const m = es[0]; const n = m.def.abilities.find((a) => a.army).army.length;
-  run(s, 5000); m.hp = m.maxHp * 0.05;
-  const names = run(s, 12000).filter((e) => e.type === 'bossAbility' && e.ability.army).map((e) => e.ability.name);
-  ok('...a huge hit skips no wave', new Set(names).size === n - 1, names.join(' > ')); }
+// His army: the kinds in turn, every everyMs..everyMaxMs; the Dragon once, only under its health %.
+{ const { s, es } = mk(['morthul'], 100); const m = es[0]; const rd = m.def.abilities.find((a) => a.army), army = rd.army;
+  const turns = army.filter((w) => w.hpBelow === undefined), dragon = army.find((w) => w.hpBelow !== undefined);
+  m.abilities = m.abilities.filter((a) => a.def.army); m.maxHp = 1e7;
+  const calls = (ms, hp) => { const out = []; for (let t = 0; t < ms; t += 50) { m.hp = m.maxHp * hp; const ev = s.update(50); const c = ev.find((e) => e.type === 'bossAbility' && e.ability.army);
+    if (c) { out.push({ t, name: c.ability.name, n: ev.filter((e) => e.type === 'enemySpawn').map((e) => e.unit.def.id) }); for (const e of s.enemies) if (e !== m) e.alive = false; } } return out; };
+  const full = calls(60000, 1);
+  ok('Morthul calls his kinds in turn, the right number of each', full.length > 5 && full.every((c, i) => { const w = turns[i % turns.length]; return c.name === w.name && c.n.length === w.summon[0].count && c.n.every((id) => id === w.summon[0].id); }), full.map((c) => c.n.length).join());
+  const gaps = full.slice(1).map((c, i) => c.t - full[i].t);
+  ok('...with a random gap: the wait + the wind-up (5-8 s)', gaps.every((g) => g >= rd.everyMs + rd.castMs - 100 && g <= rd.everyMaxMs + rd.castMs + 100) && new Set(gaps).size > 1, gaps.join());
+  const low = calls(60000, (dragon.hpBelow - 1) / 100).map((c) => c.name);
+  ok('...the Dragon comes once, only under its health %', !full.some((c) => c.name === dragon.name) && low.slice(0, 2).includes(dragon.name) && low.filter((n) => n === dragon.name).length === 1 && low.length > 4, low.slice(0, 4).join(' > ')); }
 // Bone Guard: every living skeleton gives him flat defense and resist, up to maxCount of them.
 { const { s, es, h } = mk(['morthul'], 100); const m = es[0], B = m.def.boneGuard, d0 = m.stats.defense, r0 = m.stats.resist;
   h[0].stats.attack = 1000;
@@ -302,7 +299,7 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
     const crystal = s.enemies.find((e) => e.def.id === 'phylactery' && e.alive); crystal.hp = crystal.maxHp = 1e9;
     reforms += run(s, m.def.phylactery.reformMs + 200).filter((e) => e.type === 'reform').length;
   }
-  ok(`Morthul comes back ${max} times, then his crystal running out ends him for good`, reforms === max && !m.alive && s.allEnemiesDead(), `${reforms} reforms, alive ${m.alive}`); }
+  ok(`Morthul comes back ${max} times, then his crystal running out ends him for good`, reforms === max && !m.alive, `${reforms} reforms, alive ${m.alive}`); }
 
 // ---- Ignatius
 { const { s, es, h } = mk(['ignatius']); const ig = es[0]; ig.hp = ig.maxHp = 1e6;

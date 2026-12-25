@@ -49518,7 +49518,7 @@
     "damageType": "dark",
     "xp": 260,
     "stats": {
-      "health": 5200,
+      "health": 4600,
       "attack": 12,
       "defense": 5,
       "resist": 25,
@@ -49530,88 +49530,61 @@
       "reformMs": 10000,
       "reformPercent": 50,
       "toughen": 1.5,
-      "maxReforms": 2
+      "maxReforms": 2,
+      "summon": {
+        "id": "risen_skeleton",
+        "count": 6,
+        "max": 6
+      }
     },
     "abilities": [
       {
         "id": "raise_dead",
         "name": "Raise Dead",
-        "everyMs": 6000,
+        "everyMs": 4200,
         "firstMs": 2000,
         "castMs": 800,
         "army": [
           {
-            "below": 101,
             "name": "Raise Skeletons",
             "summon": [
               {
                 "id": "risen_skeleton",
-                "count": 3,
-                "max": 8
+                "count": 4
               }
             ]
           },
           {
-            "below": 75,
             "name": "Raise Archers",
             "summon": [
               {
                 "id": "skeletonArcher",
-                "count": 2,
-                "max": 3
-              },
-              {
-                "id": "risen_skeleton",
-                "count": 2,
-                "max": 7
+                "count": 3
               }
             ]
           },
           {
-            "below": 50,
-            "name": "Raise Abomination",
+            "name": "Raise Abominations",
             "summon": [
               {
                 "id": "bone_abomination",
-                "count": 1,
-                "max": 2
-              },
-              {
-                "id": "skeletonArcher",
-                "count": 1,
-                "max": 2
-              },
-              {
-                "id": "risen_skeleton",
-                "count": 2,
-                "max": 6
+                "count": 2
               }
             ]
           },
           {
-            "below": 25,
             "name": "Skeleton Dragon!",
+            "hpBelow": 50,
             "summon": [
               {
                 "id": "skeleton_dragon",
-                "count": 1,
-                "max": 1,
-                "once": true
-              },
-              {
-                "id": "risen_skeleton",
-                "count": 3,
-                "max": 7
-              },
-              {
-                "id": "skeletonArcher",
-                "count": 1,
-                "max": 2
+                "count": 1
               }
             ]
           }
         ],
-        "armyMax": 10
+        "armyMax": 10,
+        "everyMaxMs": 7200
       },
       {
         "id": "soul_drain",

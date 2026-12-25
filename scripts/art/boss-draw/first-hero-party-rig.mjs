@@ -6,7 +6,7 @@ import { PARTY, AURA, BLACK, FADE, KEEP, rnd, smoke, mix } from './first-hero-pa
 const GREY = '332c3e', PALE = '483f54', RUNE = 'e2745f', LIT = 'ffc4ae', EYE = 'e07a52', WAVES = 8;
 export const xy = (q) => q.split(',').map(Number), clamp = (v) => Math.max(0, Math.min(1, v)), third = (v) => Math.round(v * 3) / 3;
 // pictures (Maps of 'x,y' -> colour) as one part, soles on 0, middle on 0
-export function part(maps) { const all = maps.flatMap((m) => [...m.keys()].map(xy)), xs = all.map((q) => q[0]), ys = all.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = x1 - x0 + 1, h = y1 - y0 + 1, pal = [...new Set(maps.flatMap((m) => [...m.values()]))];
+export function part(maps) { const all = maps.flatMap((m) => [...m.keys()].map(xy)), xs = all.map((q) => q[0]), ys = all.map((q) => q[1]), low = (l) => l.reduce((m, v) => Math.min(m, v)), high = (l) => l.reduce((m, v) => Math.max(m, v)), x0 = low(xs), x1 = high(xs), y0 = low(ys), y1 = high(ys), w = x1 - x0 + 1, h = y1 - y0 + 1, pal = [...new Set(maps.flatMap((m) => [...m.values()]))];
   if (pal.length > 36) throw new Error('too many colours: ' + pal.length);
   const rows = (m) => Array.from({ length: h }, (_, j) => Array.from({ length: w }, (_, i) => { const c = m.get(`${x0 + i},${y0 + j}`); return c ? pal.indexOf(c).toString(36) : '.'; }).join(''));
   return { x: x0 + w / 2 - 23.5, y: y0 + h / 2 - 41, w, h, art: { px: 1, palette: pal.map((c) => '0x' + c), rows: rows(maps[0]) }, frames: maps.slice(1).map(rows) }; }

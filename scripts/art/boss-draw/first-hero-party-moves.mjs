@@ -3,8 +3,8 @@
 // RULES: they face the player, seen from above, upright, middle never moves sideways (only the rogue, while he is smoke); they float, so no steps at all.
 // Usage: node scripts/art/boss-draw/first-hero-party-moves.mjs   -> docs/proposals/art-redraw/first-hero/party-<id>.json
 import fs from 'node:fs';
-import { member, part, NONE, CLOUD, FORM } from './first-hero-party-rig.mjs';
-import { rnd } from './first-hero-party.mjs';
+import { member, part, xy, NONE, CLOUD, FORM } from './first-hero-party-rig.mjs';
+import { rnd, BLACK, AURA } from './first-hero-party.mjs';
 
 const flip = ([x, y, rows]) => { const w = Math.max(...rows.map((r) => r.length)), swap = { a: 'c', c: 'a' }; return [47 - x - w, y, rows.map((r) => [...r.padEnd(w, '.')].reverse().map((c) => swap[c] || c).join(''))]; };
 const move = ([x, y, rows], dx, dy) => [x + dx, y + dy, rows];
@@ -44,24 +44,49 @@ const ball = (o, x, y, r, k, dx = 0, dy = 0) => { const L = Math.hypot(dx, dy) |
 // a cut: a piece of a ring, thick in the middle, age 0..2
 const cut = (o, cx, cy, rx, ry, from, to, turned, age, ends = 0.76) => { const lo = Math.min(from, to), T = (turned * Math.PI) / 180, tail = age * 0.3; for (let y = -10; y < 80; y++) for (let x = -30; x < 78; x++) { const ux = (x - cx) * Math.cos(T) + (y - cy) * Math.sin(T), uy = -(x - cx) * Math.sin(T) + (y - cy) * Math.cos(T), X = ux / rx, Y = uy / ry; let a = (Math.atan2(Y, X) * 180) / Math.PI; while (a < lo) a += 360; const p = (a - from) / (to - from), d = Math.hypot(X, Y); if (p < tail || p > 1) continue; const thick = 0.4 * (1 - age * 0.3) * Math.sin(((p - tail) / (1 - tail)) * Math.PI * ends) ** 0.8; if (d > 0.985 || d < 1 - thick) continue; o.dot(x, y, age < 2 && d < 1 - thick * 0.15 && d > 1 - thick * 0.6 ? 'W' : 't'); } };
 
+// ---- STUNNED and DEATH (user: 'also death and stun animation'). Eyes never change while he is stunned.
+const GREY = '332c3e', PALE = '483f54', ENDS = 14;
+const ARMS = { archer: (l) => (l[0] === 13 && l[1] === 25) || (l[0] === 27 && l[1] === 22), mage: (l) => l[1] === 23 && l[2].length === 11, rogue: (l) => l[1] === 21 && l[2].length === 11 };
+const WEAPON = { archer: (l) => l[2].length === 32, mage: (l) => (l[0] === 8 && l[1] === 9) || (l[0] === 4 && l[1] === 1), rogue: (l) => l[1] === 29 && l[2].length === 9 };
+const slump = (id, bare) => (own) => own.filter((l) => !bare || !WEAPON[id](l)).map((l) => (ARMS[id](l) || WEAPON[id](l) ? move(l, 0, 3) : l)); // arms and weapon hang
+// him turning back into smoke, step n. 1: from the feet up, his head goes last. 2: he crumbles from the outside in and drifts up, the two eyes stay a moment longer
+const ending = (whole, eyes, kind, n) => { const out = new Map(), eye = new Set(eyes.map((q) => q.join(','))), u = (n + 1) / ENDS;
+  for (const [q, c] of whole) { const [x, y] = xy(q);
+    if (kind === 1) { const left = 48 - u * 48 - y - rnd(x * 7 + (y >> 1) * 3) * 6 + 3; if (left > 0) out.set(q, left < 2 ? BLACK : left < 4 ? GREY : c); else if (left > -9 && rnd(x * 5 + y * 11) < 0.16) out.set(`${x + (x < 23 ? -1 : 1) * Math.round(-left / 3)},${y + Math.round(left / 2)}`, left > -5 ? GREY : PALE); }
+    else { if (eye.has(q)) continue; const clump = rnd((x >> 1) * 13 + (y >> 1) * 29), age = u * 1.35 - 0.05 - (0.5 * clump + 0.5 * (1 - Math.min(1, Math.hypot((x - 23) / 22, (y - 16) / 26)))); if (age < 0) out.set(q, age > -0.07 ? BLACK : c); else if (age < 0.36 && rnd(x * 3 + y * 17) > age * 2.6) out.set(`${x + Math.round((x < 23 ? -1 : 1) * age * 12)},${y - Math.round(age * 26)}`, age < 0.13 ? BLACK : age < 0.25 ? GREY : PALE); } }
+  if (kind === 2 && u < 1) for (const q of eye) out.set(q, whole.get(q)); return out; };
+const lie = (rows) => Array.from({ length: Math.max(...rows.map((r) => r.length)) }, (_, j) => rows.map((r) => r[j] || '.').join('')); // the staff lying down = the same pixels a quarter turn round
+const DOWN = { archer: (own) => { const [x, y, rows] = lying(own, false); return [[x, y + 6, rows]]; }, mage: (own) => own.filter(WEAPON.mage).map((l) => [1 + l[1], 30 + l[0], lie(l[2])]), rogue: (own) => own.filter(WEAPON.rogue).map((l) => [l[0], 34, l[2]]) };
+// what he held: slips out of his hands, lands with a small hop, lies there until he is gone and then crumbles too
+const dropped = (o, t, M, own, id, y) => { const from = own.filter(WEAPON[id]), a = t - 420, u = clamp(a / 220), fly = a < 220, put = fly ? from : DOWN[id](own), dy = fly ? Math.round(3 + y + u * u * (id === 'rogue' ? 6 : 7)) : a < 300 ? -1 : 0, rot = clamp((t - 1950) / 420);
+  for (const l of put) l[2].forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.' || (id === 'mage' && 'zFfW'.includes(ch))) return; const X = l[0] + i, Y = l[1] + j + dy, w = rnd(X * 7 + (Y >> 1) * 5); if (rot > w) return; o.m.set(`${X},${Y}`, rot > w - 0.25 && rot > 0 ? BLACK : M.ink[ch]); })); };
+const stunned = (id) => (t) => { const w = (ms, every = 1600) => Math.sin(((t - ms) / every) * Math.PI * 2), slip = t % 1600 < 90 ? 0.67 : 0, y = Math.round((4 + slip + 0.8 * w(0)) * 3) / 3, k = Math.floor(t / 80);
+  return { arms: 'slump', y, head: y + 3 + Math.round(w(500) * 3) / 3, headX: Math.round(1.67 * w(100) * 3) / 3, calm: true, fx: (o) => { if (id === 'mage' && k % 5 !== 2) flame(o, 9, 7 + Math.round(bob(t) + y), k % 5 === 4 ? 1 : 3, 2, k); } }; };
+const dying = (id, kind) => (t, M, own) => { const y = pick(t, [[0, 0], [40, -1.67], [140, -1], [240, 1], [420, 2], [640, 2.67], [760, 2], [900, 3]]), n = Math.floor((t - 1000) / (kind === 1 ? 85 : 95)), shake = t > 640 && t < 1000 ? (Math.floor(t / 60) % 2 ? 0.33 : -0.33) : 0;
+  return { arms: t < 420 ? 'slump' : 'bare', y: y + shake, head: pick(t, [[0, 0], [40, -2.33], [180, 0], [300, 2], [460, 4]]) + (t >= 460 ? y - 2 : 0) + shake, ...(n >= 0 ? { end: n < ENDS - (kind === 1 ? 1 : 0) ? n + 1 + (kind - 1) * ENDS : 0 } : {}), ...(kind === 1 && t > 940 ? { cloud: 13 + (t - 940) / 170 } : {}), fx: (o) => { if (id === 'mage' && t < 520) flame(o, 9, 7 + Math.round(bob(t) + y), t < 40 ? 5 : t < 200 ? 7 : t < 360 ? 3 : 1, t < 200 ? 4 : 2, Math.floor(t / 80)); if (t >= 420 && t < 2380) dropped(o, t, M, own, id, y + bob(420)); } }; };
+
 // ---- the rig of one of them with body pictures per pose and effects
 function rig(id, bodies, clips) {
+  bodies = { ...bodies, slump: slump(id, false), bare: slump(id, true) }; clips = { ...clips, stunned: [3200, stunned(id)], death: [2700, dying(id, 1)], death_2: [2800, dying(id, 2)] };
   const M = member(id), own = M.P.layers.filter((l) => !M.P.tail.includes(l) && !M.P.head.includes(l)), names = Object.keys(bodies), low = (l, c, Y) => M.P.legs.includes(l) && Y >= 32;
   const idle = M.parts.body.art, pics = names.map((n) => M.flat(bodies[n](own), (l, c, Y) => !low(l, c, Y) && !(id === 'mage' && 'zFfW'.includes(c))));
   const still = M.flat(own, (l, c, Y) => !low(l, c, Y) && !(id === 'mage' && 'zFfW'.includes(c)));
-  M.parts.body = part([NONE, still, ...pics]); const fxList = ['none'], fxPics = [NONE], anims = {};
+  M.parts.body = part([NONE, still, ...pics]); const hanging = M.P.head.map((l) => move(l, 0, 2)), corpse = new Map([...M.tail, ...pics[names.indexOf('bare')], ...M.flat(hanging)]), eyesDown = M.eyes.map(([x, y]) => [x, y + 2]);
+  const ends = (m, eyes) => part([NONE, ...[1, 2].flatMap((kind) => Array.from({ length: ENDS }, (_, n) => ending(m, eyes, kind, n)))]);
+  const fxList = ['none'], fxPics = [NONE], anims = {};
   const need = (key, draw) => { let i = fxList.indexOf(key); if (i < 0) { i = fxList.length; fxList.push(key); fxPics.push(draw()); } return i; };
   const film = (length, f, loop) => { const T = {}, put = (n, t, x, y, fr) => { const q = (T[n] ||= { x: [], y: [], frame: [] }); for (const [k, v] of [['x', x], ['y', y], ['frame', fr]]) if (!q[k].length || q[k].at(-1).v !== v) q[k].push({ t, v, ease: 'hold' }); };
-    for (let t = 0; t <= length; t += 20) { const p = f(t) || {}, s = M.at(t, 0), gone = p.form !== undefined, dy = p.y || 0, [X, Y] = p.at || [0, 0];
+    for (let t = 0; t <= length; t += 20) { const p = f(t, M, own) || {}, s = M.at(t, 0), gone = p.form !== undefined, dy = p.y || 0, [X, Y] = p.at || [0, 0];
       if (p.arms) { s.body[2] = names.indexOf(p.arms) + 2; if (s.fire) s.fire[2] = 0; }
-      for (const n of ['body', 'tail', 'fade', 'fire']) if (s[n]) s[n][1] += dy; s.head[1] += p.head ?? dy;
+      for (const n of ['body', 'tail', 'fade', 'fire']) if (s[n]) s[n][1] += dy; s.head[1] += p.head ?? dy; s.head[0] += p.headX || 0; s.end = [0, 0, 0]; s.endLow = [0, 0, 0]; if (p.calm) for (const n of ['smoke', 'mist']) s[n][2] = Math.floor(((t % 1600) / 1600) * AURA) + 1;
+      if (p.end !== undefined) { const y = s.body[1]; for (const n of Object.keys(s)) s[n][2] = 0; s.end = [0, y, p.end]; s.endLow = [0, y, p.end]; }
       if (gone) { for (const n of ['body', 'tail', 'fade', 'fire', 'head', 'eyes', 'smoke', 'mist']) if (s[n]) s[n][2] = 0; s.form = [0, -3, p.form]; s.formLow = [0, -3, p.form]; }
       if (p.cloud !== undefined && p.cloud >= 0 && p.cloud < CLOUD) s.cloud = [0, 0, Math.floor(p.cloud) + 1];
       for (const [n, [x, y, fr]] of Object.entries(s)) put(n, t, x + X, y + Y, fr);
       if (t % 40 === 0) { const o = canvas(); p.fx?.(o); const key = o.m.size ? JSON.stringify([...o.m]) : 'none'; put('fx', t, X, Y, need(key, () => o.m)); } }
     return { length, tracks: T }; };
   anims.idle = film(9600, () => ({})); for (const [n, [length, f]] of Object.entries(clips)) anims[n] = film(length, f);
-  const parts = { ...M.parts, fx: part(fxPics) };
+  const parts = { endLow: ends(M.fade, []), end: ends(corpse, eyesDown), ...M.parts, fx: part(fxPics) };
   for (const [n, p] of Object.entries(parts)) { const used = [...new Set([0, ...Object.values(anims).flatMap((c) => (c.tracks[n]?.frame || []).map((k) => k.v))])].sort((a, b) => a - b); if (used.length < 2) { delete parts[n]; for (const c of Object.values(anims)) delete c.tracks[n]; continue; } const all = used.map((f) => (f ? p.frames[f - 1] : p.art.rows)); parts[n] = { ...p, art: { ...p.art, rows: all[0] }, frames: all.slice(1) }; for (const c of Object.values(anims)) for (const k of c.tracks[n]?.frame || []) k.v = used.indexOf(k.v); }
   return { parts, anims }; }
 const pick = (t, list) => { let v = list[0][1]; for (const [a, x] of list) if (t >= a) v = x; return v; };
@@ -138,4 +163,4 @@ const rogue = rig('rogue', rogueBodies, { attack: [650, oneCut(false)], attack_2
   smoke_strike_2: [4300, smokeStrike([[700, [-22, 18], 'down_up', 'down_cross', [CUT_R], 240], [1800, [20, 22], 'up_down', 'cross_down', [CUT_L], 240], [2850, [0, 30], 'cross_cross', 'down_down', [OPEN_R, OPEN_L], 300]], 3850)] });
 
 const text = { archer: ['His archer', 'Attack = normal hit, one arrow (2 = two quick ones). Power Shot = one glowing arrow (2 = three at once). Arrow Rain = arrows fall all over, Arrow Rain 2 = they sweep from left to right.'], mage: ['His magician', 'Attack = normal hit, a flick of fire from the hand (2 = from the staff). Fireball = one big one (2 = three small). Fire Circle = the ring burns, Fire Circle 2 = the ring closes in and bursts.'], rogue: ['His rogue', 'Attack = normal hit, one cut (2 = a backhand). Double Cut = two quick cuts (2 = both knives at once). Smoke Strike = vanishes and strikes in front, Smoke Strike 2 = three times.'] };
-for (const [id, k] of Object.entries({ archer, mage, rogue })) { console.log(id, Object.entries(k.parts).map(([n, p]) => `${n} ${p.w}x${p.h} ${1 + p.frames.length}`).join(' | ')); fs.writeFileSync(`docs/proposals/art-redraw/first-hero/party-${id}.json`, JSON.stringify({ id: 'first_hero_' + id, name: text[id][0], boss: true, below: 44, note: text[id][1], height: 33, bodyWidth: 26, ...k })); }
+for (const [id, k] of Object.entries({ archer, mage, rogue })) { console.log(id, Object.entries(k.parts).map(([n, p]) => `${n} ${p.w}x${p.h} ${1 + p.frames.length}`).join(' | ')); fs.writeFileSync(`docs/proposals/art-redraw/first-hero/party-${id}.json`, JSON.stringify({ id: 'first_hero_' + id, name: text[id][0], boss: true, below: 44, note: text[id][1] + ' Stunned = he sinks and his head rolls. Death = drops his weapon, turns to smoke from the feet up (2 = crumbles away, his eyes go out last).', height: 33, bodyWidth: 26, ...k })); }

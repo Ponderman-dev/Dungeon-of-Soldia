@@ -54,6 +54,6 @@ export function member(id) {
     o.smoke = [0, 0, age > 1300 ? beat(AURA, 1320) : 0]; o.mist = [0, 0, age > 1300 ? beat(AURA, 1320) : 0];
     for (const p of ['tail', 'fade']) if (parts[p]) o[p] = [0, y, live ? beat(WAVES, 1600) : 0]; o.body = [0, y, live ? 1 : 0]; o.head = [0, live ? third((bob(0) + 2 * bob(260)) / 3) : y, live ? 1 : 0];
     if (parts.fire) o.fire = [0, y, live ? beat(4, 440) : 0]; o.eyes = [0, o.head[1], live && t < eyesAt + 260 ? (t < eyesAt + 140 ? 1 : 2) : 0]; return o; };
-  return { parts, at, flat, ink, P };
+  return { parts, at, flat, ink, P, tail, fade, eyes };
 }
 

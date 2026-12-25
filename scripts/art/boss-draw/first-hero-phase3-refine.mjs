@@ -1,5 +1,6 @@
 // PHASE 3 of the First Hero, REFINING (user: "let's get 1A and 3C for now, we can start refine from there"). 4A = 1A 'half broken', 4B = 3C 'helmet in his hand'.
 // Broken steel gets a pale torn rim; the salmon light is only in the wound and the runes (no light line round every break, no loose chips, no crumbs).
+// PICKED BY THE USER: 5A (look('mix', 'M1', k)) = his phase 3 look. The other looks stay here only as history.
 // Usage: node scripts/art/boss-draw/first-hero-phase3-refine.mjs   -> docs/proposals/art-redraw/first-hero/phase3-4a.json and phase3-4b.json (one card each). [x, y, rows]; middle = x 23, soles = y 40.
 import fs from 'node:fs';
 import { SWORD, LEG, RUNES } from './first-hero-art.mjs';
@@ -89,10 +90,27 @@ const hanging = (k) => { const m = new Map(), ph = (k / PICS) * Math.PI * 2; for
   const all = new Set(m.keys()); for (const q of all) { const [x, y] = xy(q); if (NEXT.some(([a, b]) => !all.has(`${x + a},${y + b}`))) m.set(q, INK.e); } return [m]; };
 
 // ---- THE USER'S MIX: '4A-3 body, 4B-2 head, and helmet' (the half broken body, the empty hood, his helmet in his hand)
-function mixed(k, steel) { const claw = light(smoke([CLAW[0], CLAW[1], CLAW[2].slice(0, 21)]), THIN, 34, 13, k);
-  return [cape(k, LOWER), cape(k, UPPER), flat(LEGL), torn(flat(LEGR), [[[26, 24], [34, 24], [34, 33], [31, 31], [29, 34], [26, 31]]], inner(flat(LEGR))), ...(steel ? [] : [claw]), chestWith(CHEST_HALF, RUNES[0], 26, 14, k, '6'), flat(move(SKIRT, 0, 1)), flat(BELT), ...(steel ? [smokeArm(k)] : []), heldHelmet(), flat(SMOKE_FINGERS), flat(ARM, ...sword), flat(FUR), flat(COLLAR), emptyHood()]; }
+function mixed(k, steel, blade) { const claw = light(smoke([CLAW[0], CLAW[1], CLAW[2].slice(0, 21)]), THIN, 34, 13, k);
+  return [cape(k, LOWER), cape(k, UPPER), flat(LEGL), torn(flat(LEGR), [[[26, 24], [34, 24], [34, 33], [31, 31], [29, 34], [26, 31]]], inner(flat(LEGR))), ...(steel ? [] : [claw]), chestWith(CHEST_HALF, RUNES[0], 26, 14, k, '6'), flat(move(SKIRT, 0, 1)), flat(BELT), ...(steel ? [smokeArm(k)] : []), heldHelmet(), flat(SMOKE_FINGERS), ...(blade ? [darkBlade(k, blade)] : []), flat(ARM, ...sword), flat(FUR), flat(COLLAR), emptyHood()]; }
+
+// ---- THE DARK SWORD (user: 'also make his sword extend with darkness and rune'): his own sword stays inside, black smoke makes it longer, runes burn in the dark part
+const HILT = [13, 34], ALONG = [-0.53, 0.848], SMALL = [['4.4', '.4.', '4.4', '.4.'], ['.4.', '444', '.4.', '4.4'], ['4.4', '444', '.4.', '.4.'], ['.4.', '4.4', '.4.', '444']];
+const BLADES = {
+  long: { len: 38, half: (u) => (u < 5 ? 1.5 + u * 0.3 : u > 30 ? Math.max(0, (38 - u) * 0.4) : 2.9), signs: [[19.5, SMALL[0]], [25, SMALL[1]], [30.5, SMALL[2]]] },
+  great: { len: 38, half: (u) => (u < 6 ? 1.5 + u * 0.5 : u > 28 ? Math.max(0, (38 - u) * 0.5) : 4.5 + (u - 6) * 0.03), signs: [[19.6, RUNES[0]], [28, RUNES[1]]] },
+  flame: { len: 37, half: (u, side, k) => { const t = (((u * 0.17 + side * 0.23) % 1) + 1) % 1, big = u < 6 ? 0.3 + u * 0.11 : 1, end = u > 28 ? Math.max(0, (37 - u) / 9) : 1; return (3.8 + (1 - t) * 2.4 + Math.sin((k / PICS) * Math.PI * 2 + u * 0.7 + side) * 0.5) * big * end; }, signs: [[19.6, RUNES[0]], [27.6, RUNES[1]]] },
+};
+function darkBlade(k, kind) { const { len, half, signs } = BLADES[kind], m = new Map();
+  for (let y = 30; y < 72; y++) for (let x = -24; x < 24; x++) { const dx = x - HILT[0], dy = y - HILT[1], u = dx * ALONG[0] + dy * ALONG[1], v = dx * ALONG[1] - dy * ALONG[0]; if (u < 1 || u > len) continue; const h = half(u, Math.sign(v) || 1, k); if (h > 0.35 && Math.abs(v) <= h) m.set(`${x},${y}`, INK.x); }
+  const all = new Set(m.keys()); for (const q of all) { const [x, y] = xy(q); if (NEXT.some(([a, b]) => !all.has(`${x + a},${y + b}`))) m.set(q, all.has(`${x - 1},${y}`) ? INK.s : INK.i); }
+  for (const [u, rows] of signs) light(m, rows, Math.round(HILT[0] + ALONG[0] * u - rows[0].length / 2), Math.round(HILT[1] + ALONG[1] * u - rows.length / 2), k, null); return m; }
 
 const CARDS = {
+  sword: ['Phase 3: the dark sword', 'first_hero_phase3_sword', {
+    S1: ['6A: Long and thin', 'The smoke carries on in the line of his sword, twice as long, with three small runes.', (k) => mixed(k, false, 'long')],
+    S2: ['6B: Great sword', 'The dark grows into a wide, heavy blade with two big runes. His own sword is its core.', (k) => mixed(k, false, 'great')],
+    S3: ['6C: Black flame', 'The dark burns round his sword with ragged, moving edges, two big runes in it.', (k) => mixed(k, false, 'flame')],
+  }],
   mix: ['Your mix', 'first_hero_phase3_mix', {
     M1: ['5A: Your mix', 'The body of 4A-3, the head of 4B-2, and his helmet in his hand. That whole arm is smoke.', (k) => mixed(k, false)],
     M2: ['5B: With the steel shoulder', 'The same, but the arm is the one of 4B-2: a steel shoulder, and smoke from the elbow down.', (k) => mixed(k, true)],
@@ -112,4 +130,4 @@ const CARDS = {
 };
 const box = (m) => { const p = part([m]); delete p.frames; return p; };
 export const look = (card, id, k) => Object.fromEntries(CARDS[card][2][id][2](k).map((m, i) => ['p' + i, box(m)]));
-for (const [c, [name, note, looks]] of Object.entries(CARDS)) fs.writeFileSync(`docs/proposals/art-redraw/first-hero/phase3-${c === 'mix' ? c : '4' + c}.json`, JSON.stringify({ id: 'first_hero_phase3', note, name, zoom: 3, per: 1, bare: true, verdict: true, options: Object.entries(looks).map(([id, [label, idea]]) => ({ label, idea, parts: look(c, id, 0), film: { ms: 110, pics: Array.from({ length: PICS }, (_, k) => look(c, id, k)) } })) }));
+for (const [c, [name, note, looks]] of Object.entries(CARDS)) fs.writeFileSync(`docs/proposals/art-redraw/first-hero/phase3-${c.length > 1 ? c : '4' + c}.json`, JSON.stringify({ id: 'first_hero_phase3', note, name, zoom: 3, per: 1, bare: true, verdict: true, options: Object.entries(looks).map(([id, [label, idea]]) => ({ label, idea, parts: look(c, id, 0), film: { ms: 110, pics: Array.from({ length: PICS }, (_, k) => look(c, id, k)) } })) }));

@@ -201,7 +201,7 @@ function makeCard(c) {
 }
 // A NEW-DESIGN card: one row of sprites (Knight, older relatives, options) standing on one floor, then the picks.
 const rows = [];
-const boxOf = (parts, z) => { let x0 = 1e9, x1 = -1e9, y0 = 0; for (const p of Object.values(parts)) { x0 = Math.min(x0, p.x - p.w / 2); x1 = Math.max(x1, p.x + p.w / 2); y0 = Math.min(y0, p.y - p.h / 2); } return { x0, w: (x1 - x0) * z, h: -y0 * z }; };
+const boxOf = (parts, z) => { let x0 = 1e9, x1 = -1e9, y0 = 0, y1 = 0; for (const p of Object.values(parts)) { y1 = Math.max(y1, p.y + p.h / 2); x0 = Math.min(x0, p.x - p.w / 2); x1 = Math.max(x1, p.x + p.w / 2); y0 = Math.min(y0, p.y - p.h / 2); } return { x0, w: (x1 - x0) * z, h: -y0 * z, low: Math.max(0, Math.round(y1 * z - 20)) }; }; // low = extra floor for what hangs below his feet (a long sword)
 function makeDesign(c) {
   const div = document.createElement('div'); div.className = 'card'; div.dataset.group = c.group;
   const row = [{ label: 'Knight', col: '#c8bdb0', d: DATA.knight, z: 3, idle: knightIdle }]
@@ -210,7 +210,7 @@ function makeDesign(c) {
   for (const r of row) { r.box = boxOf(r.film ? r.film.pics.flatMap((q) => Object.values(q)) : r.d.parts, r.z); r.slot = Math.max(r.box.w, 46); }
   const first = 1 + c.peers.length, sets = c.stack ? (c.bare ? [] : [row.slice(0, first)]) : [row];
   if (c.stack) for (let i = first; i < row.length; i += c.per || 1) sets.push(row.slice(i, i + (c.per || 1)));
-  const sizes = sets.map((set) => ({ row: set, W: set.reduce((n, r) => n + r.slot + 6, 4), H: Math.max(...set.map((r) => r.box.h)) + 56 }));
+  const sizes = sets.map((set) => ({ row: set, W: set.reduce((n, r) => n + r.slot + 6, 4), low: Math.max(...set.map((r) => r.box.low)) })).map((q) => ({ ...q, H: Math.max(...q.row.map((r) => r.box.h)) + 56 + q.low }));
   div.innerHTML = '<div class="top"><h2></h2><span class="grp"></span></div>' + sizes.map(({ W, H }) => '<div class="stage" style="overflow-x:auto"><canvas height="' + H + '" style="min-width:' + W + 'px"></canvas></div>').join('')
     + '<div class="body"><ul class="ideas"></ul><div class="verdict">' + (c.verdict ? '<button data-v="good">Good</button><button data-v="change">Change</button>' : c.options.map((o) => '<button data-v="pick' + o.label + '">Pick ' + o.label + '</button>').join('')) + '</div>'
     + '<textarea placeholder="What should change? (colours, size, a detail from another option...)"></textarea><div class="status"></div></div>';
@@ -232,7 +232,7 @@ function drawRows(now) {
     const { cv, row, H } = s;
     const w = Math.max(cv.clientWidth || 360, s.W); if (cv.width !== w) cv.width = w;
     const k = cv.getContext('2d'); k.imageSmoothingEnabled = false; k.clearRect(0, 0, cv.width, H);
-    const ground = H - 36, gap = (cv.width - row.reduce((n, r) => n + r.slot, 0)) / row.length;
+    const ground = H - 36 - s.low, gap = (cv.width - row.reduce((n, r) => n + r.slot, 0)) / row.length;
     k.fillStyle = 'rgba(0,0,0,0.25)'; k.fillRect(0, ground, cv.width, 2);
     k.font = 'bold 13px system-ui'; k.textAlign = 'center';
     let x = gap / 2;
@@ -243,7 +243,7 @@ function drawRows(now) {
       drawChar(k, r.parts, r.d.alpha || 1, r.z, Math.round(mid - r.box.w / 2 - r.box.x0 * r.z), ground, r.idle ? pose(r.idle, now % (r.idle.length || 1000)) : {});
       k.fillStyle = r.col;
       const words = r.label.split(' '), lines = words.length > 1 && k.measureText(r.label).width > r.slot + 8 ? [words.slice(0, -1).join(' '), words[words.length - 1]] : [r.label];
-      lines.forEach((t, j) => k.fillText(t, mid, ground + 16 + j * 14));
+      lines.forEach((t, j) => k.fillText(t, mid, ground + 16 + s.low + j * 14));
       x += r.slot + gap;
     }
   }

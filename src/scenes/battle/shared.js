@@ -14,7 +14,6 @@ export const DUNGEON_ID = 'A';
 export const SLOT_Y = 720;
 export const ENEMY_Y = 340;
 export const BAR_WIDTH = 44;
-export const POP_REPEAT_MS = 600; // the same word over one fighter is not popped again within this time
 export const WALL_H = 200; // the back wall (with the door) fills the top of each floor
 export const DOOR_X = GAME_WIDTH / 2;
 export const T = combatRules.transition;

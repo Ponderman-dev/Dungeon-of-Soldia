@@ -150,6 +150,26 @@
     "_about": "Skills wind up before they go off (castMs per skill in skills.json, else defaultCastMs). The skill goes on cooldown when tapped; stunned, frozen or silenced during the wind-up = the skill is lost (still on cooldown). No basic attacks and no walking while winding up.",
     "defaultCastMs": 700
   },
+  "popups": {
+    "_about": "Floating fight numbers and words (systems/popNumbers.js, BattleScene.popNumber / popText). Hits on one fighter add up into ONE running number: every hit keeps it up collectMs longer, at most collectMaxMs from its first hit; it rolls to the new sum in rollMs and hops (hopPx per size, hopMs). sizesPx = small (normal hits, damage over time, heals, shield soaks, everyday words), big (skill hits, crits, big moments, or a streak of bigHits hits), huge (a streak of hugeHits hits). Then it rises risePx and fades (outMs). rows = how many pop-ups may stand over one fighter at once (an everyday word with no free row is not shown), rowPx apart, the second firstRowPx over the first (room for a big number). barGapPx / iconGapPx = the lowest row's height over the health bar without / with status icons. wordMs = a word's time; wordRepeatMs = the same word over the same fighter is not shown again within this time.",
+    "collectMs": 450,
+    "collectMaxMs": 2500,
+    "rollMs": 160,
+    "bigHits": 5,
+    "hugeHits": 12,
+    "sizesPx": [8, 16, 24],
+    "hopPx": [3, 5, 7],
+    "hopMs": 90,
+    "outMs": 300,
+    "risePx": 12,
+    "rows": 3,
+    "firstRowPx": 22,
+    "rowPx": 13,
+    "barGapPx": 14,
+    "iconGapPx": 33,
+    "wordMs": 550,
+    "wordRepeatMs": 1500
+  },
   "gainText": {
     "_about": "The name of a new item / skill book page over the hero who got it (BattleScene.gainText): one fixed pixel size, never scaled, abovePx over the health bar (clear of the icon pop), fades in sliding up, holds, rises and fades. The item's icon pops up too (itemFx.json iconPop).",
     "sizePx": 8,
@@ -160,14 +180,13 @@
     "outMs": 400
   },
   "skillFx": {
-    "_about": "How a skill looks when it goes off (C2), so it is clearly different from a normal hit: the caster flashes in the skill colour, a ring bursts (at the target for attack skills, at the caster for support), a name banner, bigger coloured damage numbers, and attack skills shake the screen with a tiny hit-stop.",
+    "_about": "How a skill looks when it goes off (C2), so it is clearly different from a normal hit: the caster flashes in the skill colour, a ring bursts (at the target for attack skills, at the caster for support), a name banner, a big coloured damage number (popups), and attack skills shake the screen with a tiny hit-stop.",
     "attackColor": "#ff7a3d",
     "supportColor": "#5dff96",
     "flashMs": 140,
     "ringRadius": 48,
     "ringMs": 380,
     "bannerY": 250,
-    "numberSizePx": 16,
     "shakeMs": 140,
     "shakeIntensity": 0.006,
     "hitStopMs": 70,

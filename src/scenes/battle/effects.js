@@ -16,8 +16,9 @@ import { eliteGlow, crownPixels, eliteSprite, eliteBodyColor, eliteOverlay, ELIT
 import { artPixels, partArt } from '../../systems/pixelArt.js';
 import * as bossFx from '../../systems/bossFx.js';
 import { projectileFx, impactFx, critFx, IMPACT_MS, ELEMENT_SLASH, CRIT_MS, MOMENT_MS, dodgeFx, blockFx, soakFx, shieldBreakFx, healFx, graceFx, deathPuffFx } from '../../systems/hitFx.js';
+import { addHit, hitText, runSize, freeRow } from '../../systems/popNumbers.js';
 import { popFontKey, popFontHas, smallFontKey, SMALL_TEXT_PAD } from '../../entities/popFont.js';
-import { BAR_WIDTH, POP_REPEAT_MS, FX, itemDefs, TUNE, charScale, DEPTH } from './shared.js';
+import { BAR_WIDTH, FX, itemDefs, TUNE, charScale, DEPTH } from './shared.js';
 
 export const effectsMethods = {
   // A little cloud of puffs at a spot (spawn / vanish cue).
@@ -60,7 +61,7 @@ export const effectsMethods = {
       if (v.selfFrozen && !selfFrozen) {
         this.iceBreaks.push({ view: v, start: now });
         this.cameras.main.shake(160, 0.004);
-        if (u.alive) this.popText(v, 'Shatter!', '#bfe0ff', true);
+        if (u.alive) this.popText(v, 'Shatter!', '#bfe0ff');
       }
       v.selfFrozen = selfFrozen;
       if (!v.box) v.box = bodyBox(u.def.parts, u.def.height);
@@ -814,44 +815,103 @@ export const effectsMethods = {
     this.tweens.add({ targets: t, alpha: 0, y: y - 16, delay: 200 + D.textHoldMs, duration: D.textOutMs, onComplete: () => t.destroy() });
   },
 
-  popText(view, text, color, big = false, sizePx = null) {
-    // The same WORD (Counter!, Blocked!) already floating over this fighter is not shown again: a Samurai
-    // countering a lot made an unreadable pile. Numbers always show.
-    if (!this.showNumbers && !/[a-z]/i.test(text)) return; // Settings: DAMAGE NUMBERS off
-    const now = this.time.now;
-    view.recentPops = view.recentPops || {};
-    if (/[a-z]/i.test(text)) {
-      const last = view.recentPops[text];
-      if (last && now - last < POP_REPEAT_MS) return;
-      view.recentPops[text] = now;
+  // A NUMBER over a fighter in a fight: hits that keep landing add up into one running number (systems/popNumbers.js) that
+  // ROLLS up to its new sum, hops at every hit and grows with the streak (user: 'addicting, how we see the numbers go brrr').
+  // kind: 'hit' (damage), 'heal', 'soak' (a shield took it): one running number each.
+  // look = { big: a skill hit or a crit, mult: weakness (> 1) / resistance (< 1), tick: damage over time }.
+  popNumber(view, kind, amount, color, look = {}) {
+    if (!view || !this.showNumbers || !(amount > 0)) return; // Settings: DAMAGE NUMBERS off
+    const P = combatRules.popups, now = this.time.now;
+    view.runs = view.runs || {};
+    view.popRows = view.popRows || [];
+    const { run, joined } = addHit(view.runs[kind], { amount, color, big: look.big, tick: look.tick || kind !== 'hit', mult: look.mult ?? 1 }, now, P);
+    view.runs[kind] = run;
+    if (joined) this.dropPop(run.pop); // it goes on from the sum it had rolled to
+    else {
+      run.row = Math.max(0, freeRow(view.popRows, now, P.rows)); // a number always shows
+      run.shown = run.total;
     }
-    // Pop-ups that appear together stack upwards instead of overlapping.
-    view.popSlot = ((view.popSlot ?? -1) + 1) % 4;
-    // Above where the fighter is right now (a hero may be away at an enemy).
-    const y = view.ch.y + view.ch.hopOffset - view.unit.def.height * charScale(view.unit.def) - 22 - view.popSlot * 15;
-    // Pop texts are REUSED (a finished one waits in a pool) and are BITMAP texts (entities/popFont.js): the font is drawn
-    // once per size and the colour is a tint, so a new number makes no canvas and uploads nothing. (They were Phaser
-    // Texts: every new number redrew a canvas and sent it to the graphics card, many per second in a big fight.)
-    // A text with a letter the bitmap font lacks keeps the old Text way.
-    const fontSize = sizePx ? `${sizePx}px` : big ? '20px' : '14px';
-    const bitmap = popFontHas(text);
-    const key = bitmap ? `bitmap|${fontSize}` : `${fontSize}|${color}`;
+    const at = this.popSpot(view, run.row); // every hit: the fighter may have walked on
+    view.popRows[run.row] = run.end;
+    const sign = kind === 'heal' ? '+' : kind === 'soak' ? '-' : '';
+    const size = runSize(run, P);
+    const pop = run.pop = this.showPop(at.x, at.y, hitText(run, sign, run.shown), run.color, P.sizesPx[size], run.end - now, look.tick ? 0 : P.hopPx[size]);
+    if (run.shown < run.total) {
+      const from = run.shown;
+      pop.tweens.push(this.tweens.addCounter({ from: 0, to: 1, duration: P.rollMs, onUpdate: (tw) => { run.shown = from + (run.total - from) * tw.getValue(); pop.say(hitText(run, sign, run.shown)); } }));
+    }
+  },
+
+  // A WORD over a fighter (Blocked!, STUN!, Enraged!), or a number outside the fight (a fountain's heal). big = a big
+  // moment: always shown. An everyday word waits for nobody: with every row taken it is left out.
+  popText(view, text, color, big = false, sizePx = null) {
+    if (!view) return;
+    const P = combatRules.popups, now = this.time.now;
+    const word = /[a-z]/i.test(text);
+    if (!this.showNumbers && !word) return; // Settings: DAMAGE NUMBERS off
+    // The same WORD over one fighter again is not shown: a Samurai countering a lot made an unreadable pile.
+    if (word) {
+      view.recentPops = view.recentPops || {};
+      const last = view.recentPops[text];
+      if (last && now - last < P.wordRepeatMs) return;
+    }
+    view.popRows = view.popRows || [];
+    let row = freeRow(view.popRows, now, P.rows);
+    if (row < 0 && word && !big) return;
+    row = row < 0 ? P.rows - 1 : row;
+    if (word) view.recentPops[text] = now;
+    view.popRows[row] = now + P.wordMs;
+    const at = this.popSpot(view, row);
+    this.showPop(at.x, at.y, text, color, sizePx || P.sizesPx[big ? 1 : 0], P.wordMs, big ? 5 : 0);
+  },
+
+  // Where a row stands: over the fighter where it is right now (a hero may be away at an enemy), above its health bar and
+  // its status icons.
+  popSpot(view, row) {
+    const P = combatRules.popups;
+    const bar = view.ch.y + view.ch.hopOffset - view.unit.def.height * charScale(view.unit.def) - 10;
+    return { x: Math.round(view.ch.x), y: Math.round(bar - (view.icons && view.icons.length ? P.iconGapPx : P.barGapPx) - (row ? P.firstRowPx + (row - 1) * P.rowPx : 0)) };
+  },
+
+  // Draws one pop-up: stands holdMs, then rises and fades. hopPx = it lands from this much higher (a whole-pixel hop
+  // instead of a stretch, so the letters stay crisp). Returns { t, tweens, done } for dropPop().
+  // Pop texts are REUSED (a finished one waits in a pool) and are BITMAP texts (entities/popFont.js): the font is drawn
+  // once per size and the colour is a tint, so a new number makes no canvas and uploads nothing. A text with a letter the
+  // bitmap font lacks keeps the Text way.
+  showPop(x, y, text, color, sizePx, holdMs, hopPx = 0) {
+    const P = combatRules.popups;
+    const bitmap = popFontHas(text), small = sizePx <= UI.smallFont.maxPx;
+    const key = bitmap ? `bitmap|${sizePx}` : `${sizePx}|${color}`;
     this.popPool = this.popPool || new Map();
     const pool = this.popPool.get(key) || this.popPool.set(key, []).get(key);
     let t = pool.pop();
     while (t && !t.active) t = pool.pop(); // (a destroyed one is dropped)
-    if (t) t.setText(text).setPosition(view.ch.x, y).setScale(1).setAlpha(1).setVisible(true);
-    else if (bitmap) t = this.add.bitmapText(view.ch.x, y, popFontKey(this, parseFloat(fontSize)), text).setOrigin(0.5);
-    else t = this.add.text(view.ch.x, y, text, { fontFamily: UI.font, fontSize, color, stroke: '#000000', strokeThickness: 3, align: 'center' }).setOrigin(0.5);
+    if (t) t.setText(text).setAlpha(1).setVisible(true);
+    else if (bitmap) t = this.add.bitmapText(x, y, small ? smallFontKey(this) : popFontKey(this, sizePx), text).setOrigin(0.5);
+    else t = this.add.text(x, y, text, { fontFamily: UI.font, fontSize: `${sizePx}px`, color, stroke: '#000000', strokeThickness: 3, align: 'center' }).setOrigin(0.5);
     if (bitmap) t.setTint(Phaser.Display.Color.HexStringToColor(color).color);
-    t.setDepth(DEPTH.popup);
-    const done = () => { if (t.active) { t.setVisible(false); pool.push(t); } };
-    t.x = Phaser.Math.Clamp(t.x, t.width / 2 + 4, GAME_WIDTH - t.width / 2 - 4); // keep it on screen
-    if (sizePx) {
-      t.setScale(1.5); // skill numbers pop in big, then settle
-      this.tweens.add({ targets: t, scale: 1, duration: 150, ease: 'Back.easeOut' });
-    }
-    this.tweens.add({ targets: t, y: y - 30, alpha: 0, duration: sizePx ? 1000 : 800, onComplete: done });
+    t.setDepth(DEPTH.popup + (small ? 0 : 0.5)); // a big number is never under a small one
+    // Kept on screen, its corner on a whole pixel (half a pixel off, small letters lose a column: 'STUN' read 'STLN').
+    const pop = { t, tweens: [], over: false };
+    const place = () => { const w = t.width; t.x = Math.round(Phaser.Math.Clamp(x - w / 2, 4, GAME_WIDTH - w - 4)) + w / 2; };
+    pop.say = (str) => { if (t.active && t.text !== str) { t.setText(str); place(); } };
+    pop.done = () => { if (pop.over) return; pop.over = true; if (t.active) { t.setVisible(false); pool.push(t); } };
+    place();
+    y = Math.round(y - t.height / 2) + t.height / 2;
+    t.y = y - hopPx;
+    const steps = (n) => (v) => Math.floor(v * n) / n; // moves by whole pixels
+    if (hopPx) pop.tweens.push(this.tweens.add({ targets: t, y, duration: P.hopMs, ease: steps(hopPx) }));
+    const wait = Math.max(hopPx ? P.hopMs : 0, holdMs);
+    pop.tweens.push(this.tweens.add({ targets: t, y: y - P.risePx, delay: wait, duration: P.outMs, ease: steps(P.risePx) }));
+    pop.tweens.push(this.tweens.add({ targets: t, alpha: 0, delay: wait, duration: P.outMs, onComplete: pop.done }));
+    return pop;
+  },
+
+  // Takes a pop-up away at once (its number goes on in a new one).
+  dropPop(pop) {
+    if (pop.over) return;
+    for (const tw of pop.tweens) tw.remove();
+    pop.done();
   },
 
   // A new item or book page on a hero (user: the old 20px '+Name' popup looked 'stretchy and big'): its name at one

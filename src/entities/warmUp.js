@@ -51,8 +51,8 @@ export function warmUpSteps(scene) {
   });
   steps.push(() => { for (const [id, it] of Object.entries(items)) { itemIconKey(scene, id, it.rarity); bareIconKey(scene, id); } });
   steps.push(() => { for (const id of Object.keys(statusIcons)) if (!id.startsWith('_')) statusIconKey(scene, id); });
-  // The fight's floating numbers: one bitmap font per size (popText's sizes: 14, 20 and the skill number size).
-  steps.push(() => { for (const px of new Set([14, 20, combatRules.skillFx.numberSizePx])) popFontKey(scene, px); smallFontKey(scene); });
+  // The fight's floating numbers: one bitmap font per size (combat.json popups).
+  steps.push(() => { for (const px of combatRules.popups.sizesPx.slice(1)) popFontKey(scene, px); smallFontKey(scene); });
   // The floors: every battle floor of the dungeon (each colour x each variant: 24, then they repeat; the first is
   // also the menu pages' floor). Made on the walk to a new floor before, a small stutter at the door.
   for (let v = 0; v < floorArt.variants; v++) for (const tint of dungeons.A.tileColors) steps.push(() => floorTextureKey(scene, tint, v, MENU_WALL_H));

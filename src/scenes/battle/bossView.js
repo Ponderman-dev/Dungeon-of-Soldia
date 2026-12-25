@@ -155,13 +155,13 @@ export const bossViewMethods = {
         return true;
       case 'drain': {
         const tv = this.views.get(e.unit.uid), fv = this.views.get(e.from.uid);
-        if (tv) { this.setBar(tv); if (e.amount > 0) this.popText(tv, `-${e.amount}`, '#c070ff'); }
+        if (tv) { this.setBar(tv); this.popNumber(tv, 'hit', e.amount, '#c070ff'); }
         if (fv) this.setBar(fv);
         return true;
       }
       case 'percentHit': { // Hailstorm, Ice Spikes: a share of the hero's own health
         const tv = this.views.get(e.unit.uid);
-        if (tv) { this.setBar(tv); if (e.amount > 0) this.popText(tv, `-${e.amount}`, '#9fe8ff'); }
+        if (tv) { this.setBar(tv); this.popNumber(tv, 'hit', e.amount, '#9fe8ff'); }
         return true;
       }
       case 'windSweep': { // Hailstorm: the icy wind crosses the fight left to right (the hits land as it passes, 'windHit')

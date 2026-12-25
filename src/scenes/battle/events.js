@@ -106,12 +106,12 @@ export const eventsMethods = {
         a.ch.lunge(t.ch.x, t.ch.y); // skills and item hits: a small jab (only from its own spot)
       }
       if (e.result.invulnerable) {
-        this.popText(t, 'Immune!', '#ffe08a', true);
+        this.popText(t, 'Immune!', '#ffe08a');
         sfx.play('block');
         return;
       }
       if (e.result.dodged) {
-        if (e.result.blocked) { this.popText(t, 'Blocked!', '#9fc4ff', true); this.addMoment('block', t, a); sfx.play('block'); }
+        if (e.result.blocked) { this.popText(t, 'Blocked!', '#9fc4ff'); this.addMoment('block', t, a); sfx.play('block'); }
         else { this.popText(t, 'Miss!', '#aaaaaa'); this.addMoment('dodge', t, a); sfx.play('miss'); }
         return;
       }
@@ -121,13 +121,12 @@ export const eventsMethods = {
       this.drawChips(t); // the shield tag shows what is left
       if (e.result.absorbed > 0) {
         sfx.play('shieldSoak');
-        this.popText(t, `Shield -${e.result.absorbed}`, '#6fd0ff');
+        this.popNumber(t, 'soak', e.result.absorbed, '#6fd0ff');
         this.addMoment('soak', t, a);
         if (e.result.fullyAbsorbed) return;
         e.result = { ...e.result, amount: e.result.amount - e.result.absorbed };
       }
       const { amount, crit, mult } = e.result;
-      const mark = mult > 1 ? '!' : mult < 1 ? '…' : '';
       // A MELEE basic hit carrying an element charm (user, session 40): ONE slash in the charm's element colour instead
       // of the plain slash plus the charm's shot-style splash on top. Shooters keep the splash (it suits a shot).
       const slashRider = e.basic && e.attacker.damageType === 'melee' && (e.result.riders || []).find((r) => ELEMENT_SLASH[r.damageType]);
@@ -142,7 +141,7 @@ export const eventsMethods = {
         if (!ownMoves(t)) t.ch.flash(Phaser.Display.Color.HexStringToColor(FX.attackColor).color, FX.flashMs);
         else if (crit) t.ch.flash(0xff4a3a, FX.flashMs);
         t.ch.hurt();
-        this.popText(t, `${amount}${mark}`, crit ? UI.fightGold : FX.attackColor, true, FX.numberSizePx);
+        this.popNumber(t, 'hit', amount, crit ? UI.fightGold : FX.attackColor, { big: true, mult });
         return;
       }
       // A boss with its own animation (flinch clip, move clips) does not blink white on every hit (user: 'she didn't
@@ -151,7 +150,7 @@ export const eventsMethods = {
       else if (crit) t.ch.flash(0xff4a3a, FX.flashMs);
       t.ch.hurt();
       const color = e.attacker.side === 'hero' ? damageTypes[e.damageType || e.attacker.damageType].color : '#ff6b6b';
-      this.popText(t, `${amount}${mark}`, crit ? UI.fightGold : color, crit);
+      this.popNumber(t, 'hit', amount, crit ? UI.fightGold : color, { big: crit, mult });
     } else if (e.type === 'projectile') {
       if (e.kind === 'crescent' && e.from.side === 'hero') this.playCounterLook(this.views.get(e.from.uid), this.views.get(e.to.uid)); // Counter Stance
       else this.showProjectile(this.views.get(e.from.uid), this.views.get(e.to.uid), e.kind, e.ms);
@@ -351,7 +350,7 @@ export const eventsMethods = {
       const v = this.views.get(e.unit.uid);
       this.drawChips(v);
       this.setBar(v);
-      this.popText(v, 'Shield broken!', '#6fd0ff', true);
+      this.popText(v, 'Shield broken!', '#6fd0ff');
       this.addMoment('shieldBreak', v);
       this.cameras.main.shake(90, 0.003);
     } else if (e.type === 'soulFeed') { // Soul Lantern: every kill, glowing green lines swirl round the holder
@@ -360,20 +359,20 @@ export const eventsMethods = {
     } else if (e.type === 'proc') {
       const v = this.views.get(e.unit.uid);
       if (e.itemId && itemDefs[e.itemId]) this.itemProc(e, v); // an item: its icon pops + its own effect
-      else this.popText(v, e.label, UI.fightGold, true); // passives and other moments keep their text
+      else this.popText(v, e.label, UI.fightGold); // passives and other moments keep their text
     } else if (e.type === 'lifesteal') {
       const v = this.views.get(e.unit.uid), fv = this.views.get(e.from.uid);
       if (v && fv) { const a = this.fxPoint(fv); this.addFx(itemFx.ITEM_MS.lifesteal, (q) => itemFx.lifestealFx(q, a, v.ch.active ? this.fxPoint(v) : a), ['item', 'lifesteal']); }
     } else if (e.type === 'heal') {
       const v = this.views.get(e.unit.uid);
       this.setBar(v);
-      this.popText(v, `+${Math.round(e.amount)}`, '#6dff8f');
+      this.popNumber(v, 'heal', e.amount, '#6dff8f');
       if (!v.selfFrozen && (!v.healFxAt || this.time.now - v.healFxAt > 450)) { v.healFxAt = this.time.now; this.addMoment('heal', v); } // not on every tiny heal; not inside Frozen Rest's ice
     } else if (e.type === 'thorns') {
       const v = this.views.get(e.unit.uid);
       v.ch.flash();
       this.setBar(v);
-      this.popText(v, `${e.amount} thorns`, '#e8a0ff');
+      this.popNumber(v, 'hit', e.amount, '#e8a0ff');
       const hv = e.holder ? this.views.get(e.holder.uid) : null;
       if (hv) this.addFx(itemFx.ITEM_MS.thorns, (q) => (hv.ch.active ? itemFx.thornsFx(q, this.fxBody(hv)) : []), ['item', 'thorns']); // spikes jab out of the holder
     } else if (e.type === 'dot') {
@@ -384,10 +383,10 @@ export const eventsMethods = {
         this.popText(v, 'Immune!', '#ffe08a');
         return;
       }
-      if (e.absorbed > 0) this.popText(v, `Shield -${e.absorbed}`, '#6fd0ff');
+      if (e.absorbed > 0) this.popNumber(v, 'soak', e.absorbed, '#6fd0ff');
       if (e.amount > 0) {
         v.ch.flash();
-        this.popText(v, e.crit ? `${e.amount}!` : String(e.amount), e.crit ? UI.fightGold : damageTypes[e.damageType].color, e.crit); // Catalyst Vial: a crit tick is big and gold
+        this.popNumber(v, 'hit', e.amount, e.crit ? UI.fightGold : damageTypes[e.damageType].color, { big: e.crit, tick: true }); // Catalyst Vial: a crit tick is big and gold
       }
     } else if (e.type === 'morale') {
       this.drawMoraleWash();
@@ -395,27 +394,27 @@ export const eventsMethods = {
     } else if (e.type === 'intercept') {
       // Knight's Intercept: he jumps in to guard a hurt ally.
       const kv = this.views.get(e.unit.uid), av = this.views.get(e.ally.uid);
-      if (kv) { this.popText(kv, 'Intercept!', '#6fa8ff', true); kv.ch.flash(0x6fa8ff, 160); }
+      if (kv) { this.popText(kv, 'Intercept!', '#6fa8ff'); kv.ch.flash(0x6fa8ff, 160); }
       if (av) av.ch.flash(0x6fa8ff, 160);
     } else if (e.type === 'intercepted') {
       const kv = this.views.get(e.unit.uid);
-      if (kv) { this.setBar(kv); if (e.amount > 0) this.popText(kv, `-${e.amount}`, '#9cc4ff'); }
+      if (kv) { this.setBar(kv); this.popNumber(kv, 'hit', e.amount, '#9cc4ff'); }
     } else if (e.type === 'selfCost') {
       const v = this.views.get(e.unit.uid);
-      if (v) { this.setBar(v); this.popText(v, `-${e.amount}`, '#ff5a5a'); }
+      if (v) { this.setBar(v); this.popNumber(v, 'hit', e.amount, '#ff5a5a'); }
     } else if (e.type === 'reaction') {
       // Mage's reactions: a big coloured word over the enemy.
       const v = this.views.get(e.unit.uid);
       const look = { steam: ['Steam!', '#e8e8f0'], shatter: ['Shatter!', '#8fe0ff'], overload: ['Overload!', '#ffa040'] }[e.kind];
-      if (v && look) { this.popText(v, look[0], look[1], true); v.ch.flash(Number('0x' + look[1].slice(1)), 140); }
+      if (v && look) { this.popText(v, look[0], look[1]); v.ch.flash(Number('0x' + look[1].slice(1)), 140); }
     } else if (e.type === 'song') {
       const v = this.views.get(e.unit.uid);
-      if (v && e.song) this.popText(v, e.song === 'ballad' ? 'Ballad!' : 'March!', e.song === 'ballad' ? '#6dff8f' : '#ffb84d', true); // song: null = it stopped
+      if (v && e.song) this.popText(v, e.song === 'ballad' ? 'Ballad!' : 'March!', e.song === 'ballad' ? '#6dff8f' : '#ffb84d'); // song: null = it stopped
       this.drawAllBars();
     } else if (e.type === 'lute') {
       // Bard's lute: the boost's name over him, a ring in its colour on every hero.
       const v = this.views.get(e.unit.uid), col = Number(e.color);
-      if (v) this.popText(v, `${e.boost}!`, '#' + col.toString(16).padStart(6, '0'), true);
+      if (v) this.popText(v, `${e.boost}!`, '#' + col.toString(16).padStart(6, '0'));
       for (const h of this.state.heroes) { const hv = this.views.get(h.uid); if (h.alive && hv) this.ring(hv, col); }
     } else if (e.type === 'combo') {
       // drawn every frame by drawHeroHud()

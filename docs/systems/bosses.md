@@ -26,3 +26,24 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   VHAROX (160) gets an UPGRADE first (user, 2026-12-24: 'we need to upgrade vharox'). He is NO LONGER the final boss (user): keep him simple. Step 1, LOOK: a first round of 3 huge dragons was 'overkill' (kept as ideas for floor 200: `docs/proposals/art-redraw/vharox-upgrade/floor200-ideas.json`; round 2 = 3 simple ones, not used). USER: 'the old vharox is still better, just add more details': the picked blue one with details painted on + (user: 'better wings and bigger tail, two tails') new wings (user picked C, swept up) and TWO tails, both on ONE side; about the old size (a 90 px wide try: 'chill, SUPER BIG') (`scripts/art/boss-draw/vharox-detail.mjs` -> `vharox.json` there, on the review page), look approved, BUILT with animations (art.md, VHAROX). Step 2, PARKED (user, 2026-12-25: 'we don't want to plan gameplay yet'; art only for now, do not build or plan this until they ask). Idea for a SWOOP: inside the sky phase, 2 swoops (3 in the 25% one) take the place of some of the bolts (8 -> about 5): a lane is warned 1.2 s (yellow, a third of the room; the lane with the most heroes), then he flies along it: first across the room (left or right art), then down it (down art). Hits each defender he passes for about 0.7x electric + 3 s Shock, no stun, no knockback (that is Rask's Gang Charge). All sprites dead = he is dragged down as now, a swoop still being warned is cancelled. Heroes cannot be moved freely, only dragged onto an enemy, so it must stay mild: total damage about as now, check with `bosscheck.mjs`. (Other idea, not approved: lightning circles on the floor.) Also planned: 5 MINI-BOSSES that can
   appear from floor 61 (after the batch-3 enemies).
 - Grukk health 1100 -> 1250 (2026-12-23, user: 'just a bit more health').
+
+## MECHANICS REWORK of Morthul, Ignatius, Sela, Vharox: ON HOLD (2026-12-25, user: 'Hold on keep this info for later')
+Nothing is built or approved. The user asked to start on the mechanics of these 4, then paused at the first question (Morthul).
+- BASELINE (75 random squads, 1 run each, the bosscheck bot; three groups of 25 differed by up to 28 points, so rough):
+
+  | floor | boss | bot wins | fight | wiped squads left him at |
+  |---|---|---|---|---|
+  | 100 | Morthul | 77% (58/75) | 31 s | 23-54% health |
+  | 120 | Ignatius | 16% (12/75) | 16 s | 45-63% |
+  | 140 | Sela | 39% (29/75) | 28 s | 51-64% |
+  | 160 | Vharox | 15% (11/75) | 18 s | 73-79% |
+
+  So Morthul is easy, and Ignatius and Vharox wipe squads fast.
+- MORTHUL ideas shown (he keeps the crystal), no pick yet:
+  A SOUL STEAL (my suggestion): Soul Drain pulls out a hero's ghost; the hero is weak until the ghost is killed; if it
+  reaches Morthul he eats it, heals and hits harder.
+  B BONE ARMY: dead skeletons leave bone piles; each Raise Dead wakes all of them.
+  C THREE CRYSTALS: 3 crystals when he turns to dust, one real (glows differently); breaking a fake one curses the squad.
+  D no new gimmick, only stronger numbers.
+- Ignatius, Sela, Vharox: no ideas shown yet (Vharox's parked SWOOP idea is above).
+- The full `bosscheck.mjs` (120 squads) takes minutes on floors 100+: use a scratchpad copy that takes a random sample of squads.

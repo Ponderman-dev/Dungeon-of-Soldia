@@ -16,7 +16,7 @@ import { showTips } from './TutorialScene.js';
 import tokenRules from '../data/tokens.json';
 import { loadProgress, saveProgress } from '../systems/progress.js';
 import { tutorialOn } from '../systems/tutorial.js';
-import { rerollShow } from './reward/rerollShow.js';
+import { pixelBurst } from '../entities/pixelBurst.js';
 import fx from '../data/tokenFx.json';
 import { rerollState, spendReroll, rerollsLeft } from '../systems/tokens.js';
 
@@ -280,12 +280,10 @@ export default class RewardScene extends Phaser.Scene {
 
     let y = top + TITLE_H + 8;
     this.tutCards = []; // where the cards end up (HOW TO PLAY spotlight)
-    this.pickCards = []; // the same with their card and item (rerollShow.js)
     this.payload.choices.forEach((item, i) => {
       const h = heights[i];
       this.tutCards.push({ x: PAD, y, w: CARD_W, h });
       const card = cards[i].setY(y);
-      this.pickCards.push({ card, item, x: PAD, y, w: CARD_W, h });
       const hit = this.track(this.add.zone(PAD + CARD_W / 2, y + h / 2, CARD_W, h).setInteractive());
       hit.on('pointerdown', () => {
         if (this.busy || this.closing) return;
@@ -333,7 +331,18 @@ export default class RewardScene extends Phaser.Scene {
     st.rerollsUsed = (st.rerollsUsed || 0) + 1;
     this.rerolled = true;
     if (this.idleSpin) this.idleSpin.stop();
-    rerollShow(this, () => { this.payload.choices = this.payload.reroll(this.payload.choices); });
+    // Only the button moves: its arrows spin with a few gold sparks, then the new cards simply stand there (user: keep it neat).
+    const icon = this.rerollIcon, F = fx.reroll;
+    this.busy = true;
+    pixelBurst(this, { x: icon.x, y: icon.y, colors: [COLORS.gold, 0xffffff], count: F.sparks, speed: [60, 240], depth: 50, parent: this.sheet });
+    this.tweens.add({ targets: icon, scale: 1.5, duration: 130, yoyo: true, ease: 'Quad.easeOut' });
+    this.tweens.add({ targets: icon, angle: 720, duration: F.spinMs, ease: 'Cubic.easeOut', onComplete: () => {
+      this.payload.choices = this.payload.reroll(this.payload.choices);
+      sfx.play('rewardUp');
+      this.busy = false;
+      this.top = null; // the new cards are there at once, no empty moment between (fitSheet)
+      this.showPick();
+    } });
   }
 
   chooseCard(item) {

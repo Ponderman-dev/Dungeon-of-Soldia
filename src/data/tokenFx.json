@@ -1,15 +1,6 @@
 {
-  "_about": "The two token shows. reroll (scenes/reward/rerollShow.js): the old item cards shake and break (breakGapMs apart), new ones lie face down, charge up in the colour of what they ARE (never a fake one) and turn over, the rarest last. rarity: chargeMs, sparks, shakePx while charging, camera shake [ms, strength], flash = white over the screen, rays, rain = falling pixels, cue + pitch. A tap makes it go hurryX times faster. resurrect (scenes/battle/resurrectShow.js): light falls on the graves, the heroes rise, the floors rush past back to the one it goes on from, the squad lands.",
-  "reroll": {
-    "spinMs": 700, "shakeMs": 170, "shakePx": 4, "breakGapMs": 90, "breakSparks": 46, "dealMs": 330, "settleMs": 520, "gapMs": 130, "turnMs": 90, "openMs": 260, "hurryX": 4,
-    "idleEveryMs": 2600, "idleSpinMs": 420,
-    "rarity": {
-      "common": { "chargeMs": 140, "sparks": 16, "shakePx": 1, "cue": "rewardCard" },
-      "rare": { "chargeMs": 280, "sparks": 34, "shakePx": 2, "cue": "itemGiven", "pitch": 1 },
-      "epic": { "chargeMs": 480, "sparks": 64, "shakePx": 3, "shake": [140, 0.004], "rays": 10, "cue": "levelUp", "pitch": 1.05 },
-      "legendary": { "chargeMs": 820, "sparks": 110, "shakePx": 4, "shake": [280, 0.009], "flash": 0.55, "rays": 16, "rain": 90, "cue": "unlock", "pitch": 1.1 }
-    }
-  },
+  "_about": "The token effects. reroll (RewardScene): only the button moves, its arrows spin (spinMs) with gold sparks and then the cards change; a half turn every idleEveryMs while it can be used. resurrect (scenes/battle/resurrectShow.js): light falls on the graves, the heroes rise, the floors rush past back to the one it goes on from, the squad lands.",
+  "reroll": { "spinMs": 480, "sparks": 30, "idleEveryMs": 2600, "idleSpinMs": 420 },
   "resurrect": {
     "light": "0xffe08a", "core": "0xfff6d8", "stone": ["0x8a8a96", "0xb4b4c0", "0x5a5a66"],
     "clearMs": 220, "gapMs": 260, "beamMs": 260, "beamW": 54, "crackMs": 340, "riseMs": 620, "risePx": 46, "holdMs": 260, "pitches": [1, 1.12, 1.26],

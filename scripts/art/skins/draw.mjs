@@ -30,6 +30,7 @@ const heroes = JSON.parse(fs.readFileSync(root + 'src/data/heroes.json', 'utf8')
 const joint = (p) => { const [ax, ay] = p.anchor || [p.w / 2, p.h / 2]; return [p.x - p.w / 2 + ax, p.y - p.h / 2 + ay]; };
 // One part: its left and bottom edge in character pixels; it turns around the same point as the hero's own part.
 // `out` moves the whole part (hand too) to the right, for a bigger weapon that would cover the face.
+// KEEP IT SMALL: the hand must touch the body like the plain hero's (user: 'Why is the hand is too far?'; skins.test.mjs checks it). Face covered? Draw a forearm on the weapon.
 function part(base, left, bottom, rows, out = 0) {
   const w = rows[0].length, h = rows.length, palette = [], [jx, jy] = joint(base);
   const art = rows.map((r, n) => {
@@ -108,18 +109,18 @@ const SKINS = [
   // ROUND 2 for the seven heroes. User on the 14 below: 'most of these new skin i wouldnt pick because its super mundane design. But i
   // like samurai house guard'. So the recipe = the House Guard's: a WARRIOR in one full matching armour set, a bold colour with a
   // little gold, a helmet / mask with a shape you know at once, a bigger weapon. Never a townsman with a job.
-  { id: 'free_berserker_c', name: 'Iron Boar', hero: 'berserker', idea: 'A dark iron boar helm: two ivory tusks, a barred jaw and a spiky RED mane. Heavy iron shoulders with gold edges over red war cloth, and a big double axe.', parts: {
+  { id: 'free_berserker_c', name: 'Iron Boar', hero: 'berserker', idea: 'A dark iron boar helm: two ivory tusks, a barred jaw and a spiky RED mane. Heavy iron shoulders with gold edges over red war cloth, and a big axe with a spike on the back.', parts: {
     body: [-7, 0, ['.SSSSSSSSSSSS.', 'SqqqSrzzDSqSSS', 'SqqSrzzzDDSSSS', 'GggGrzzzDDGGGG', '.ssSrzzzDDSsC.', '.ssWWxggxWWsC.', '...rzzDzDDr...', '...rzzDzDDr...', '...SqS..SqS...', '..SqqS..SqSS..', '..SSSS..SSSS..']],
     head: [-8, -9, ['......z.........', '...z..zz..z.....', '...zz.zZz.zz....', '....zzzZzzzD.z..', '.....zzZzzDDDD..', '..SqqqzZzDSSSS..', '.SqqqqqzDSSSSSS.', '.SqqqqqzDSSSSSS.', '.GgggggggGGGGGG.', '.Sq#ss#sss#C#SS.', '.Sq#ss#sss#C#SS.', 'eeqqqqqqqSSSSSee', 'eeeqaqaqaqSSSeew', '.eeeqqqqqSSSeew.', '..eeeqqqqSSeew..', '....SSSSSSSS....']],
-    weapon: [1, -4.5, ['.SS.....SS.', 'SdaS.x.SdaS', 'SddaSxSddaS', 'SdddaxddaaS', 'SdddaxddaaS', 'SddaSxSdaaS', 'SdaS.x.SaaS', '.SS..x..SS.', '.....x.....', '....sxs....', '....sxC....', '.....x.....', '.....G.....'], 5] } },
+    weapon: [5, -4.5, ['..x.SSS.', 'S.xSddaS', 'SSxdddaS', 'SaxdddaS', 'SSxdddaS', 'S.xSddaS', '..x.SdaS', '..x..SS.', '..x.....', '.sxs....', '.sxC....', '..x.....', '..G.....']] } },
   { id: 'free_archer_c', name: 'Hawk Guard', hero: 'archer', idea: 'A deep BLUE hood with feather tufts and a gold hawk mask with a beak, a cape of blue feathers with white tips, and a gold and blue bow shaped like wings.', parts: {
     body: [-6, 0, ['..BBBBBBBB..', '.BbmbggbBmB.', 'BbmbbggBBmBB', 'BmbBbggBBBmB', 'sOBObggBOBOs', '..WWxggxWW..', '..BbbbBBBB..', '..BbbbBBBB..', '..xxW..xWW..', '..WWW..WWW..']],
     head: [-8, -9, ['.bb..........BB.', '.bmb.BBbbBB.BBB.', '.bmbBbbbbbBBBBB.', '..bbbbbbbbBBBB..', '.BbggggggGGGBBB.', '.Bgg##gghg##GBB.', '.Bgg##gghg##GBB.', '.BbggggyyggGGBB.', '.BbbsssuysssCBB.', '..BbsssuysssCB..', '..BbbssssssCBB..', '...BBbbbbbBBB...']],
-    weapon: [2, 1.5, BOW(['.gg....', 'GbgG...', '..dbB..', '..d.bB.', '..d.bBO', '..d..bB', '..d..bB', '..d..bB'], '..d.sgs'), 3] } },
+    weapon: [2, 0.5, BOW(['.gg....', 'GbgG...', '..dbB..', '..d.bB.', '..d.bBO', '..d..bB', '..d..bB'], 'ssdssgs'), 2] } },
   { id: 'free_necromage_c', name: 'Bone Lord', hero: 'necromancer', idea: 'The same skull and green hair with two great ram horns, armour made of ribs and bone shoulders over a deep PURPLE robe, a green sash, and a scythe.', parts: {
     body: [-6, 0, ['.PPPPPPPPPP.', 'keePeeewPeek', 'kewPpeePPewk', '.ePeeeeewPe.', '..PppeePPP..', '..PeeeeewP..', '..KLLLLLKN..', '..PppPpPPP..', '.PppPppPPPP.', '.PP.PPP.PPP.']],
     head: [-10, -9, ['.........L..L.......', '..kkk...LnLLnL...kkk', '.keeekkLnnLLnKkkeeek', 'keewkeeeLLLLKeeekwek', 'kew..kkeeeeeewkk..ek', 'kew..keeeeeeeewk..ek', 'keek.k##eeee##wk.kek', '.kk..k##eeee##wk.kk.', '.....keee##eewwk....', '......ke#e#e#ewk....', '......keeeeeewk.....', '.......kkkkkkk......']],
-    weapon: [2, 1, ['..SSSSSSS...', '.SddddddaSS.', '..SxSSSdddaS', '...x...SSdaS', '...x.....SaS', '...x......S.', '..KLK.......', '...x........', '..exe.......', ...rep('...x........', 6)], 3] } },
+    weapon: [2, 1, ['..SSSSSSS...', '.SddddddaSS.', '..SxSSSdddaS', '...x...SSdaS', '...x.....SaS', '...x......S.', '..KLK.......', '...x........', '..exe.......', ...rep('...x........', 6)], 2] } },
   // FREE SET 1, the other seven heroes, same rules: clearly different headgear + main colours + weapon shape, two or three calm
   // tones, facing the player, ordinary gear, nothing that looks like another game's character (a red cap + moustache + blue shirt = Mario) or a
   // pointed cloth hood with eye holes.
@@ -130,15 +131,15 @@ const SKINS = [
   { id: 'free_berserker_b', name: 'Pit Fighter', hero: 'berserker', idea: 'No hood: a shaved head with a dark topknot, red paint on the cheeks, one steel shoulder plate on a bare chest, GREEN trousers, and a heavy steel hammer.', parts: {
     body: [-6, 0, ['.SSSSCCCCC..', 'SdddaSssssC.', 'SddaaSssssCC', '.SSSSsssCssC', '.sssssssCCC.', '.WxxxggxxxW.', '..KKKKNNNN..', '..KKKKNNNN..', '..KKN..NNN..', '.Wxxx..xxWW.', '..WWW..WWW..']],
     head: [-7, -9, ['.....SSSS.....', '....SqqSSS....', '.....SqSS.....', '......rr......', '...ssssssCC...', '..ssssssssCC..', '.CssssssssCCC.', '.Csss#sss#CCC.', '.Csss#sss#CCC.', '.CzzzssszzDCC.', '.CssssssssCCC.', '..CsWWWWsCCC..', '...CssssCCC...', '....CCCCCC....']],
-    weapon: [2, -4.5, ['SSSSSSSSS', 'SdddddaaS', 'SdddddaaS', 'SddddaaaS', 'SSSSSSSSS', ...rep('....x....', 3), '...sxs...', '...sxC...', '....x....', '....W....'], 2] } },
+    weapon: [2, -4.5, ['SSSSSSSSS', 'SdddddaaS', 'SdddddaaS', 'SddddaaaS', 'SSSSSSSSS', ...rep('....x....', 3), '...sxs...', '...sxC...', '....x....', '....W....'], 1] } },
   { id: 'free_archer_a', name: 'Hunter', hero: 'archer', idea: 'A RED hunting hat with a white feather over brown hair, a leather vest on a cream shirt, green trousers, and a curved bow.', parts: {
     body: [-4, 0, ['.WxeexW.', 'WxxeexWW', 'WxxeexWW', 'ssxxxWWs', '.WWggWW.', '.WxxxWW.', '.KKKNNN.', '.KKNNNN.', '.xxWWxW.', '.WW..WW.']],
     head: [-7, -9, ['.........OO...', '.......OOdO...', '....RRRROdO...', '..RRzzzzOdRR..', '.RzzzzzzzrrrR.', 'RzzzzzzzrrrrrR', 'RRRRRRRRRRRRRR', '.WxxsssssCxxW.', '.Wxss#sss#CxW.', '.Wxss#sss#CxW.', '.WxssssssCCxW.', '..WsssssssCW..', '...CCCCCCCC...']],
-    weapon: [2, 1.5, BOW(['.WW....', 'WcxW...', '..dxW..', '..d.xW.', '..d.xW.', '..d..xW', '..d..xW', '..d..xW'], '..d.szs')] } },
+    weapon: [2, 1.5, BOW(['.WW....', 'WcxW...', '..dxW..', '..d.xW.', '..d.xW.', '..d..xW', '..d..xW', '..d..xW'], 'ssdsszs')] } },
   { id: 'free_archer_b', name: 'Watchman', hero: 'archer', idea: 'A steel helmet with a wide brim, a green scarf up to the chin, a quilted YELLOW coat, and a tall plain longbow with steel tips.', parts: {
     body: [-4, 0, ['.GGGGGG.', 'GgGggGGG', 'GgGggGGG', 'sgGggGGs', '.WWxxWW.', '.gGggGG.', '.gGggGG.', '.NKKNNN.', '.xxWWxW.', '.WW..WW.']],
     head: [-7, -9, ['.....SSSS.....', '...SSddaaSS...', '..SddddddaaS..', '..SddddddaaS..', '.SqqqqqqqqqqS.', 'SddddddddaaaaS', '.SSSSSSSSSSSS.', '.Nsss#sss#sCN.', '.Nsss#sss#sCN.', '.NKssssssCCKN.', '.NKKKKKKKKNNN.', '..NKKKKKKNNN..', '...NNNNNNNN...']],
-    weapon: [3, 2.5, BOW(['.a....', '.xW...', '.dxW..', '.d.xW.', '.d.xW.', '.d..xW', '.d..xW', '.d..xW', '.d..xW'], '.d.sNs')] } },
+    weapon: [3, 2.5, BOW(['.a....', '.xW...', '.dxW..', '.d.xW.', '.d.xW.', '.d..xW', '.d..xW', '.d..xW', '.d..xW'], 'sdssNs')] } },
   { id: 'free_samurai_a', name: 'Ronin', hero: 'samurai', idea: 'No straw hat: black hair tied up, a red headband with loose ends, a CREAM jacket over wide blue trousers, and a long sword with a red grip.', parts: {
     body: [-5, 0, ['.eewssewk.', 'eeeewswwwk', 'eeeeewwwwk', 'seeeewwwks', '.BbbbbBBB.', '.BbbBbBBB.', '.BbbBbBBB.', 'BbbbBbBBBB', '..cc..cx..', '..WW..WW..']],
     head: [-10, -9, ['........SqSS.....', '.........SS......', '......SSSSSSSS...', '.....SqqqSSSSSS..', '....SqqSSSSSSSSS.', 'rr..rzzzzzzzzDDr.', '.rzrSqssssssssSS.', 'rzr.Sqss#sss#CSS.', 'rr..Sqss#sss#CSS.', '....SsssssssssCS.', '.....SsssssssCS..', '......CCCCCCCC...']],
@@ -150,7 +151,7 @@ const SKINS = [
   { id: 'free_cleric_a', name: 'Herbalist', hero: 'cleric', idea: 'No antlers: a green headscarf over brown braids, a BROWN dress with a cream apron, and a staff with a big bundle of herbs tied on top.', parts: {
     body: [-5, 0, ['..WWWWWW..', '.WxxxxxWW.', 'WxxeeewxWW', 'sxxeeewxWs', '.WggggGGW.', '.WeeeewkW.', '.xeeeewkW.', 'xxeeeewkWW', 'xxeeeewkWW', 'WWWWWWWWWW']],
     head: [-7, -8, ['.....NNNN.....', '...NNKKKKNN...', '..NKKLKKKNNN..', '.NKLKKKLKKNNN.', '.NKKKKKKKKKNN.', '.NLLLLLLLKKKN.', '.WxssssssssxW.', '.Wxss#sss#CxW.', '.Wxss#sss#CxW.', '.WxssssssCCxW.', 'WxxWsssssCWxxW', 'WxW.CCCCC..WxW', '.L..........L.', '.W..........W.']],
-    weapon: [2, 1, ['..NKN...', '.NKLKN..', 'NKLLKKN.', '.NKLKN..', 'NKLKKKN.', '.NKKKN..', '..zrz...', '...x....', '..sxs...', ...rep('...x....', 6)], 2] } },
+    weapon: [2, 1, ['..NKN...', '.NKLKN..', 'NKLLKKN.', '.NKLKN..', 'NKLKKKN.', '.NKKKN..', '..zrz...', '...x....', '..sxs...', ...rep('...x....', 6)], 1] } },
   { id: 'free_cleric_b', name: 'Pilgrim', hero: 'cleric', idea: 'A deep TEAL travelling hood with a pale edge, silver hair showing under it, a teal robe with a cream front and rope belt, and a walking staff with a small lantern.', parts: {
     body: [-5, 0, ['..TTTTTT..', '.TvvvTTTT.', 'TvveewTTTT', 'svveewTTTs', '.cccccccc.', '.TveewTTT.', '.TveewTTT.', 'TvveewTTTT', 'TvveewTTTT', 'iiiiiiiwww']],
     head: [-7, -9, ['.....TTTT.....', '...TTvvvvTT...', '..TvvvvvTTTT..', '.TvvvvvvTTTTT.', '.TviiiiiiiwTT.', 'TviddddddaaiTT', 'TvidssssssaiTT', 'Tviss#sss#CiTT', 'Tviss#sss#CiTT', 'TvissssssCCiTT', '.TviiiiiiiiTT.', '.TvvvvvvTTTTT.', '..TTTTTTTTTT..']],
@@ -170,7 +171,7 @@ const SKINS = [
   { id: 'free_warden_b', name: 'Dungeon Keeper', hero: 'bard', idea: 'A round RED cloth hood with a leather strap and an open slot for the eyes, bare arms, a grey shirt under a long leather apron with keys on the belt, and a three-pointed hook.', parts: {
     body: [-6, 0, ['..qqqqqSSS..', '.qWxxxxxWSS.', 'ssWxxxxxWsCC', 'sssWxxxxWWCC', 'ssCWxxxxWCsC', '.SSSSggSSSS.', '..WxxxxxgW..', '..WxxxxWgW..', '..WWWWWWWW..', '..SSS..SSS..']],
     head: [-7, -9, ['...RRRRRRRR...', '..RzzzzDDDRR..', '.RzzzzzDDDDRR.', '.WxxxxxxxxWWW.', '.RzzzzzDDDDDR.', '.RzssssssssDR.', '.Rzss#sss#sDR.', '.Rzss#sss#sDR.', '.RzzzzzDDDDDR.', '.RzzzzzDDDDDR.', '..RzzzDDDDDR..', '.RRzzDDDDRRRR.', '..RRRRRRRRRR..']],
-    weapon: [2, 0, ['.....S.....', '....SdS....', 'SS..SdS..SS', 'SdS.SdS.SdS', 'SdaSSdSSdaS', '.SdaadddaS.', '..SSSdSSS..', '....xWx....', '...sxWs....', '...sxWs....', ...rep('....xW.....', 3), '....WW.....'], 3] } },
+    weapon: [2, 0, ['.....S.....', '....SdS....', 'SS..SdS..SS', 'SdS.SdS.SdS', 'SdaSSdSSdaS', '.SdaadddaS.', '..SSSdSSS..', '....xWx....', '...sxWs....', '...sxWs....', ...rep('....xW.....', 3), '....WW.....'], 1] } },
   { id: 'free_alchemist_a', name: 'Apothecary', hero: 'alchemist', idea: 'A soft GREEN cap with a gold band, round gold spectacles in place of the goggles, a white moustache, a green coat, and a tall bottle of red medicine.', parts: {
     body: [-5, 0, ['..NNNNNN..', '.NKeeewNN.', 'NKKeewKNNN', 'sKKeewKNNs', '.WxxggxxW.', '.NKeewNNN.', '.NKeewNNN.', 'NKKN..NNNN', '.xxW..xWW.', '..WW..WW..']],
     head: [-7, -9, ['....NNNNNN....', '..NNKKKKKNNN..', '.NKKKKKKKKNNN.', 'NKKKKKKKKNNNNN', '.ggggggggGGGG.', '.WxssssssssxW.', '.WggggsggggGW.', '.Wgm#gggm#GCW.', '.WggggsggggCW.', '.WxssssssCCxW.', '..WsOOOOsCCW..', '...CCCCCCCC...']],
@@ -198,16 +199,16 @@ const SKINS = [
     body: [-10, 0, cape(['...111111...', '..12222221..', '.1222225221.', 's1222255221s', '.1dddd5aaa1.', '.1222552221.', '.1225522221.', '122552222221', 'dddddddaaaaa', '.1111111111.'], 4, 0, 10)],
     head: [-7, -6, crown([
       '.........111..', '.......115551.', '......1554131.', '.....15541431.', '....155414431.', '...1554144321.', '..155414444321', '.1554144444321', '.dddddddddaaa.', '15555555444331', '.1##uu##uu##1.', '.11ddddddda11.', '..1ddddddaa1..', '...dddddaaq...', '...dddddaaq...', '....ddddaa....', '.....ddaa.....', '......qq......'], HOOK, 3, 0, 2)],
-    weapon: [1, 1, [...lay(['...........', '...........', '1.........1', '51.......15', '51.......15', '51.......15', '151.....151', '1551...1551', '.155515551.', '..1155511..'], BALL(), 1, 0), '....1d1....', '....da5....', '...sdas....', ...rep('....da5....', 5)], 4] } },
+    weapon: [1, 1, [...lay(['...........', '...........', '1.........1', '51.......15', '51.......15', '51.......15', '151.....151', '1551...1551', '.155515551.', '..1155511..'], BALL(), 1, 0), '....1d1....', '....da5....', '...sdas....', ...rep('....da5....', 5)], 2] } },
   { id: 'genesis_berserker', name: 'Genesis Berserker', hero: 'berserker', picked: true, idea: 'Your Berserker: a metal bear helm with silver jaws and curling horns, a bright strap across his bare chest, a ragged cape, and a huge double axe.', parts: {
     body: [-10, 0, cape(['.1111111111.', '155414431321', '1sss55sssss1', 's1sss55sss1s', '.1sssc55cs1.', '.ddddd5aaaa.', '..14433221..', '..14332341..', '..1ss11sc1..', '.1443..2331.', '.1111..1111.'], 4, 0, 10, true)],
     head: [-10, -10, lay(['.111............111.', '15551..........15551', '151451........154151', '1.1451........1541.1', '.1551..........1551.', '15541..........14551', '15441..........14451', '.14441........14441.', '..1111........1111..', ...rep('....................', 6)], ['..11......11..', '.1551....1551.', '15441111114431', '15555541444321', '15555414444321', '155#5414#44321', '14455414433321', '14dss#sss#cd21', '144ss#sss#c321', '144ddddddda321', '.14d#d#d#da21.', '..1ddddddda1..', '....111111....'], 3, 2)],
-    weapon: [1, -4.5, ['.SS.....SS.', 'SddS.5.SddS', 'SdddS5SdddS', 'Sd5da5da5aS', 'Sd5da7da5aS', 'SddaS5SdaaS', 'SdaS.4.SaaS', '.SS..4..SS.', ...rep('.....3.....', 2), '....s3s....', '....s4s....', '.....3.....', '.....5.....'], 3] } },
+    weapon: [1, -4.5, ['.SS.....SS.', 'SddS.5.SddS', 'SdddS5SdddS', 'Sd5da5da5aS', 'Sd5da7da5aS', 'SddaS5SdaaS', 'SdaS.4.SaaS', '.SS..4..SS.', ...rep('.....3.....', 2), '..sss3s....', '....s4s....', '.....3.....', '.....5.....'], 3] } },
   { id: 'genesis_archer', name: 'Genesis Archer', hero: 'archer', picked: true, idea: 'Your Archer: a banded hood with a long bright feather, a short cape with a silver hem, and a tall bow whose tips curl like the token.', parts: {
     body: [-9, 0, cape(['..111111..', '.12222221.', '1222225521', 's122255221', '.1dddaaa1.', '.12255221.', '.12552221.', '.133..331.', '.133..331.', '.111..111.'], 4, 0, 8)],
     head: [-10, -9, crown([
       '.........111..', '.......115551.', '....11115411..', '...1555413321.', '..155541443321', '.1555414444321', '15554144444321', '1555ssssss4321', '155ss#sss#c321', '155ss#sss#c321', '.15ssssssc321.', '..15sssssc21..', '...dddddaaa...', '....111111....'], ['.111..............', '15551.............', '.1d5551...........', '..1d55551...111...', '...11d5555115551..', '.....11dd5541411..'], 2, 3, 1)],
-    weapon: [2, 1.5, ['..1111..', '.155541.', '15411441', '141..141', '.1..1431', '..d1431.', '..d.1541', '..d..141', '..d..141', '..ds3ss.', '..d..131', '..d..131', '..d.1431', '..d1431.', '.1..1431', '131..131', '13311331', '.133331.', '..1111..'], 2] } },
+    weapon: [2, 1.5, ['..1111..', '.155541.', '15411441', '141..141', '.1..1431', '..d1431.', '..d.1541', '..d..141', '..d..141', '..ds3ss.', '..d..131', '..d..131', '..d.1431', '..d1431.', '.1..1431', '131..131', '13311331', '.133331.', '..1111..'], 0] } },
   { id: 'genesis_samurai', name: 'Genesis Samurai', hero: 'samurai', picked: true, idea: 'Your Samurai: a wide metal hat with a silver crescent, one white eye in the shadow, a ragged cloak, and a broader long blade.', parts: {
     body: [-9, 0, cape(['.11111111.', '1222225521', '1222255221', 's12255221s', '.1ddd5aa1.', '.12255221.', '.12552221.', '.122..221.', '.133..331.', '.111..111.'], 4, 0, 9, true)],
     head: [-7, -9, crown([
@@ -216,11 +217,11 @@ const SKINS = [
   { id: 'genesis_cleric', name: 'Genesis Cleric', hero: 'cleric', picked: true, idea: 'Your Cleric: tall branching antlers of Genesis metal, long silver hair, a pale robe with a long cape, and a staff that ends in a big curl.', parts: {
     body: [-9, 0, cape(['..111111..', '.15555541.', '1555553341', 's15533554s', '.1ddddaa1.', '.15533541.', '.15335541.', '1555555441', 'ddddddaaaa', '.11111111.'], 4, 0, 10)],
     head: [-8, -9, ['.1.............1.', '151.1.......1.151', '1511511...11511.1'.slice(0, 14) + '151', '.1555151.1515551.', '..11551.7.15511..', '...15541d14551...', '..15ddddd7dddd51.'.slice(0, 15) + '1.', '..SdddddddddaS...', '.SddddddddddaaS..', '.SddssssssssaaS..', '.Sddss#sss#caaS..', '.Sddss#sss#caaS..', '.SddassssscaaaS..', '.Sdda555544aaaS..', '.SddaS....SaaaS..', '..SSS......SSS...']],
-    weapon: [2, 1, ['...11111..', '..1555541.', '.155111441', '1541.1.141', '141.171141', '141.155141', '1441.11441', '.1431.111.', '..1431....', ...rep('...da.....', 3), '..sdas....', ...rep('...da.....', 6)], 3] } },
+    weapon: [2, 1, ['...11111..', '..1555541.', '.155111441', '1541.1.141', '141.171141', '141.155141', '1441.11441', '.1431.111.', '..1431....', ...rep('...da.....', 3), 'sssdas....', ...rep('...da.....', 6)], 3] } },
   { id: 'genesis_necromage', name: 'Genesis Necromage', hero: 'necromancer', picked: true, idea: 'Your Necromage: the same skull under tall curling metal hair, a ragged cape, a full robe with the bright swirl, and a horned staff with a big mint flame.', parts: {
     body: [-9, 0, cape(['..111111..', '.12222221.', '1222225521', 'e12225521e', '.1ddd5aa1.', '.12255221.', '.12552221.', '1255222221', 'ddddddaaaa', '.11111111.'], 4, 0, 10, true)],
     head: [-9, -9, ['.111....11....111.', '15551..1551..15551', '151451.15541.14151', '1.1451.15541.141.1', '..14551155411441..', '..155411554154431.', '..15441155414441..', '..144eeeeeeee431..', '..14eeeeeeeeew31..', '..14e##eeee##w31..', '..14e##eeee##w31..', '...1eeee##eeew1...', '...1e#e#e#e#ww1...', '....1eeeeeeww1....', '.....dddddaaa.....']],
-    weapon: [1, 1, ['.....7.....', '1...777...1', '51..777..15', '51.77677.15', '541.767.145', '1541.7.1431', '.154414431.', '..1155311..', '....1d1....', ...rep('....da.....', 2), '...edae....', ...rep('....da.....', 6)], 3] } },
+    weapon: [1, 1, ['.....7.....', '1...777...1', '51..777..15', '51.77677.15', '541.767.145', '1541.7.1431', '.154414431.', '..1155311..', '....1d1....', ...rep('....da.....', 2), '.eeedae....', ...rep('....da.....', 6)], 3] } },
   { id: 'genesis_warden', name: 'Genesis Warden', hero: 'bard', picked: true, idea: 'Your Warden: the barred jail helmet in wide Genesis bands, a ragged jailer\'s cape, and a much larger hook.', parts: {
     body: [-10, 0, cape(['.1111111111.', '155414431321', '144344433221', 's1143443311s', 'ss1ddd5aa1ss', '.1114433111.', '..14432231..', '..143..231..', '.1443..2331.', '.1111..1111.'], 4, 0, 10, true)],
     head: [-7, -9, [
@@ -264,7 +265,7 @@ const SKINS = [
       '..OO................', '.OOOOy..............', 'OOOOuuy....BBBBBB...', 'yOOuuuoy..BbbzzbbB..', 'yuuuuuoy..BbbzhbbB..', '.yuuuuoy..BbbbbbbB..', '.yuuuuuoy.BzzhhzzB..', '..yuuuuooyBbbzzbbB..', '...yuuuuooBbbzbbbB..', '....yyuuuuyBbbbbbB..', '.....yyyyy.BbBBbB...', '...........WxWWxW...', '...........WW..WW...']],
     head: [-8, -9, [
       '..yy........yy..', '.yuuy......yuuy.', '.yu#uy....yu#uy.', '.yu##uyyyyu##uy.', '.yuuuuuuuuuuuoy.', 'yuuOOuuuuuOOuooy', 'yuOOOOzuuzOOOOoy', 'yuOzzOOzzOOzzOoy', 'yuO##OOOOOO##Ooy', 'yuOOOOOOOOOOOOoy', '.yuOOOO##OOOOoy.', '..yuOOzOOzOOoy..', '...yyuOOOOoyy...', '.....yyyyyy.....']],
-    weapon: [1, -5, ['....SO..', '...SOdS.', '...SOdS.', ...rep('..SOdS..', 4), '.GgggG..', '..szs...', '..xzx...', '...z....'], 3] } },
+    weapon: [1, -5, ['....SO..', '...SOdS.', '...SOdS.', ...rep('..SOdS..', 4), '.GgggG..', '..szs...', '..xzx...', '...z....'], 1] } },
   { id: 'mushroom_mage', picked: true, name: 'Mushroom Sage', hero: 'mage', idea: 'A huge red mushroom cap with glowing eyes under it, a long white beard, a mossy robe and a glowing mushroom staff.', parts: {
     body: [-6, 0, ['..NNNNNNNN..', '.NLKKKKKKNN.', 'NLKKKKKKKKNN', 'sNKKKKKKKKNs', '.NcccGhGccN.', '.NKKKcxKKNN.', 'NLKKKKKKKKNN', 'NLKOOKKKKKNN', 'NKKOOKKNKKNN', 'NNNNNNNNNNNN']],
     head: [-11, -5, [

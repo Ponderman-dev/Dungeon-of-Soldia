@@ -3,12 +3,13 @@
 // 'drop', text }, doc `general` { text }. (Round 1, `skins1`, showed the old recolours: the user wants new shapes instead.)
 // The online page is SHARED: `bosses.js` (boss animation review, make-anim-review.mjs EMBED=1) puts its cards above the skins.
 // Publish only index.html (patch mode, on the live version) and never drop bosses.js or its script line.
-// Usage: node docs/proposals/skill-fx/make-skin-review.mjs <out.html>
+// Usage: node docs/proposals/skill-fx/make-skin-review.mjs <out.html> [skin ids]
 import fs from 'node:fs';
 import { CLIPS } from '../../../src/systems/animClips.js';
 import { skins as all } from '../../../scripts/art/skins/draw.mjs';
 
-const todo = all.filter((s) => !s.picked && !s.kept), skins = todo.length ? todo : all; // what still needs a yes; nothing left = all of them
+const only = (process.argv[3] || '').split(',').filter(Boolean); // a check of named skins (never for the online page)
+const todo = all.filter((s) => only.length ? only.includes(s.id) : !s.picked && !s.kept), skins = todo.length ? todo : all; // what still needs a yes; nothing left = all of them
 const root = new URL('../../../', import.meta.url).pathname;
 const read = (f) => JSON.parse(fs.readFileSync(root + 'src/data/' + f + '.json', 'utf8'));
 const heroes = read('heroes'), skills = read('skills');

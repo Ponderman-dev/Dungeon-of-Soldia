@@ -3,13 +3,13 @@
 // his own limbs pasted on ('u get the idea but now it's choppy blocky').
 // limbs redrawn smooth but long and fat with tiny claws ('OBSERVE THE SIZE OF THE LEGS AND HANDS!'); true limbs on a body twice as
 // long as his ('HELL NO').
-// So: head, wings, arms and feet are his OWN art at true size, the body is COMPACT as his, and body, thighs and tails
+// So: face, horns, arms and feet are his OWN art at true size, the body is COMPACT as his, and body, thighs and tails
 // run into each other (`grow`). side() = flying to the LEFT (three poses were shown, picked: A, flat); right = flipped; down = still to draw.
 // Usage: node scripts/art/boss-draw/vharox-fly.mjs   -> docs/proposals/art-redraw/vharox-upgrade/vharox-fly.json (review page)
 import fs from 'node:fs';
 import { W, H, canvas, tube, curve } from './kit.mjs';
 import { vharox } from './vharox-anims.mjs';
-import { palette, drawTail } from './vharox-detail.mjs';
+import { palette, drawWing, drawTail } from './vharox-detail.mjs';
 
 const hex = (c) => palette[parseInt(c, 36)], KEY = Object.fromEntries([...'0123456789abcdefghij'].map((c) => [c, hex(c)]));
 const LINE = hex('j');
@@ -78,15 +78,33 @@ function sideHead(cv, x, y) {
 }
 
 // FLYING LEFT (picked: A, the flat pose). COMPACT, as he is: chin to hips 16, about 20 wide (every stretched body was refused).
-// `q` 0..1 = where he is in one wingbeat: a quick push down, a slower lift. Wing pictures (vharox-anims LEVELS): 1 up .. 6 down.
-export const BEAT = { frames: 14, ms: 65 };
-const FLAP = [1, 2, 3, 4, 6, 6, 6, 5, 4, 3, 0, 0, 2, 1];
+// `q` 0..1 = where he is in one wingbeat: a quick push down, a slower lift.
+export const BEAT = { frames: 16, ms: 60 };
+// HIS WINGS FROM THE SIDE, drawn for this view (his front view wings reused here: 'That wings?!?!?'): same arm, claw, skin and
+// four fingers, but rooted along his back. Key poses from thrown up (0) over level to beaten down (4), blended in between.
+const SWEEP = [
+  { shoulder: [44, 48], elbow: [50, 37], wrist: [45, 26], tips: [[51, 9], [65, 13], [75, 24], [74, 38]], root: [60, 51] },
+  { shoulder: [44, 48], elbow: [52, 41], wrist: [53, 33], tips: [[67, 21], [80, 28], [84, 38], [76, 47]], root: [60, 51] },
+  { shoulder: [44, 49], elbow: [53, 47], wrist: [58, 45], tips: [[76, 42], [84, 50], [82, 59], [72, 61]], root: [59, 53] },
+  { shoulder: [44, 49], elbow: [52, 53], wrist: [56, 57], tips: [[68, 71], [78, 70], [82, 61], [74, 54]], root: [59, 53] },
+  { shoulder: [44, 50], elbow: [50, 57], wrist: [50, 66], tips: [[60, 81], [70, 77], [76, 68], [72, 58]], root: [59, 53] },
+];
+const mix = (a, b, t) => (typeof a === 'number' ? a + (b - a) * t : a.map((v, k) => mix(v, b[k], t)));
+const ease = (t) => 0.5 - Math.cos(t * Math.PI) / 2;
+function wingAt(q) {
+  q = ((q % 1) + 1) % 1;
+  const lift = q >= 0.42, u = 4 * (lift ? 1 - ease((q - 0.42) / 0.58) : ease(q / 0.42)), k = Math.min(3, Math.floor(u)), o = {};
+  for (const n of ['shoulder', 'elbow', 'wrist', 'tips', 'root']) o[n] = mix(SWEEP[k][n], SWEEP[k + 1][n], u - k);
+  if (lift) o.tips = o.tips.map((t) => mix(t, o.wrist, 0.14 * Math.sin(((q - 0.42) / 0.58) * Math.PI))); // half folded on the way up
+  return { ...o, u, sag: 0.12, spark: false };
+}
+const moved = (o, dx, dy) => ({ ...o, ...Object.fromEntries(['shoulder', 'elbow', 'wrist', 'root'].map((n) => [n, [o[n][0] + dx, o[n][1] + dy]])), tips: o.tips.map(([x, y]) => [x + dx, y + dy]) });
 export function side(q = 0) {
-  const cv = canvas(), f = Math.round(q * BEAT.frames) % BEAT.frames, w = (shift) => Math.sin((q + shift) * Math.PI * 2), pic = FLAP[f], late = FLAP[(f + BEAT.frames - 1) % BEAT.frames];
+  const cv = canvas(), w = (shift) => Math.sin((q + shift) * Math.PI * 2), wing = wingAt(q);
   // the tails wave: the further out, the wider and the later
   const tail = ([x, y], h, shift) => [[x, y, 4.4 * h], [x + 12 * h, y + 3 + 0.8 * w(shift), 3.8 * h], [x + 22 * h, y + 2.2 * w(shift - 0.15), 3 * h], [x + 27 * h, y - 7 + 3.4 * w(shift - 0.28), 1.8]];
-  far(cv, (b) => { own(b, 'wingR', 31, 10, late); leg(b, [48, 61], [56 + 1.6 * w(0.5), 71 + w(0.3)]); own(b, 'armL', 23, 53 + Math.round(w(0.55))); });
-  const near = () => own(cv, 'wingR', 40, 13, pic), front = pic >= 4;
+  far(cv, (b) => { drawWing(b, moved(wingAt(q - 0.05), -8, -2), false); leg(b, [48, 61], [56 + 1.6 * w(0.5), 71 + w(0.3)]); own(b, 'armL', 23, 53 + Math.round(w(0.55))); });
+  const near = () => drawWing(cv, wing, false), front = wing.u > 1.6;
   if (!front) near();
   drawTail(cv, tail([56, 54], 0.85, 0.5));
   flesh(cv, [[34, 50, 7], [42, 54, 8.8], [51, 57, 9.4]], { belly: -5.4 });
@@ -110,7 +128,7 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
   const pics = Array.from({ length: BEAT.frames }, (_, i) => { const q = i / BEAT.frames, p = pack(side(q)); return { ...p, y: p.y + Math.round(-3 - 2 * Math.sin((q - 0.3) * Math.PI * 2)) }; });
   const film = (f) => ({ ms: BEAT.ms, pics: pics.map((p) => ({ body: f(p) })) });
   const options = [
-    { label: 'Left', idea: 'Flapping, tails waving, legs swinging. Eyes further forward, horns pushed back.', parts: { body: pics[0] }, film: film((p) => p) },
+    { label: 'Left', idea: 'New wings, drawn for the side view: they grow out of his back and sweep all the way from up to down.', parts: { body: pics[0] }, film: film((p) => p) },
     { label: 'Right', idea: 'The same, turned round.', parts: { body: flip(pics[0]) }, film: film(flip) },
   ];
   console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h}`).join(' | '));

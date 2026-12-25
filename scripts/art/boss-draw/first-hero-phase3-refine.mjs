@@ -65,6 +65,9 @@ const HELM_HALF = [[22, -9], [24, -5], [22, -3], [23, 0], [23, 4], [25, 6], [22,
 const chestWith = (hole, rows, x, y, k, soft) => { const c = flat(CHEST); return torn(c, [hole], light(inner(c), rows, x, y, k, soft)); };
 const UPPER = { from: [29, 7], to: [78, -5], half: 5, runes: [[0.2, 0], [0.4, 1], [0.6, 2]] }, LOWER = { from: [33, 9], to: [68, 22], half: 3.6, ends: [-0.4, 0.5], runes: [[0.36, 2]], ph0: 1.4 };
 
+const heldHelmet = () => torn(flat(...[BARE].map((l) => move([l[0], l[1], l[2].map((r) => r.replace(/y/g, 'k'))], 13, 34))), [[[27, 24], [27, 32], [32, 31], [34, 33], [36, 30], [38, 34], [40, 31], [45, 32], [45, 24]], [[36, 32], [38, 32], [37.5, 36], [36.5, 38]]]), emptyHood = () => ragged(faceless(flat(HELM)), [[[11, -5], [16, -5], [14, -2], [16, 0], [10, 1]], [[29, -10], [28, -7], [31, -5], [36, -5], [36, -10]], [[34, 5], [31, 6], [32, 8], [30, 11], [36, 11]]]);
+const smokeArm = (k) => torn(flat(ARMR), [[[30, 18], [34, 21], [36, 18], [39, 21], [44, 18], [44, 40], [30, 40]]], light(inner(flat([ARMR[0], ARMR[1], ARMR[2].slice(0, 20)])), ['.4..', '.44.', '..4.', '..4.', '.44.', '.4..'], 34, 21, k));
+
 // ---- 4A: half of him is smoke
 function half(k, { capes = [LOWER, UPPER], back = [], big = false, hood = false, rag = true, helm = HELM_HALF, wound = [CHEST_HALF, RUNES[0], 26, 14, '6'], bareArm = true } = {}) { const arm = flat(ARM), head = lick(flat(FLAME), k, -3);
   const claw = big ? light(flat(BIGCLAW), VEIN, 32, 12, k) : light(smoke(CLAW), THIN, 34, 13, k);
@@ -73,11 +76,11 @@ function half(k, { capes = [LOWER, UPPER], back = [], big = false, hood = false,
     bareArm ? torn(arm, [[[4, 16.5], [16, 16.5], [15, 19], [12, 21], [10, 19], [7, 22], [4, 20]]], inner(arm)) : arm, flat(...sword), flat(FUR), flat(COLLAR), ...top].filter((m) => m.size); }
 
 // ---- 4B: his broken helmet in his hand
-const SMOKE_FINGERS = [31, 28, ['.sixxxxs.', '.sixsxsxs', 'sxs.sx.sx', 'sx..sx..s', 's...s....']], TRAIL = { from: [31, 8], to: [72, 19], half: 6, ends: [-0.6, 0.05, 0.7], cut: 0.68, runes: [[0.42, 0], [0.64, 1]] };
+const SMOKE_FINGERS = [31, 28, ['..ixxxxxs.', '.ixxxxxxs.', '.ixxixxixs', 'ixxsixsixs', 'ixs.ixsixs', 'ixs.ixs.is', '.s..is..s.', '.....s....']], TRAIL = { from: [31, 8], to: [72, 19], half: 6, ends: [-0.6, 0.05, 0.7], cut: 0.68, runes: [[0.42, 0], [0.64, 1]] };
 function bare(k, { capes = [TRAIL], back = [], head = 'hood', arm = 'steel', wound = [CHEST_HOLE, FIRE, 21, 13, '5'], mantle = false, cracks = null } = {}) { const armR = flat(ARMR), chest = chestWith(...wound.slice(0, 4), k, wound[4]); if (cracks) for (const [x, y] of cracks) if (chest.has(`${x},${y}`)) chest.set(`${x},${y}`, pulse(k) ? INK[5] : INK[6]);
-  const helmet = torn(flat(...[BARE].map((l) => move([l[0], l[1], l[2].map((r) => r.replace(/y/g, 'k'))], 13, 34))), [[[27, 24], [27, 32], [32, 31], [34, 33], [36, 30], [38, 34], [40, 31], [45, 32], [45, 24]], [[36, 32], [38, 32], [37.5, 36], [36.5, 38]]]);
-  const right = arm === 'smoke' ? torn(armR, [[[30, 18], [34, 21], [36, 18], [39, 21], [44, 18], [44, 40], [30, 40]]], light(inner(flat([ARMR[0], ARMR[1], ARMR[2].slice(0, 20)])), ['.4..', '.44.', '..4.', '..4.', '.44.', '.4..'], 34, 21, k)) : torn(armR, [[[37, 8], [36, 11], [39, 12], [40, 14], [45, 13], [45, 8]]], inner(armR));
-  const hood = head === 'hood' ? [ragged(faceless(flat(HELM)), [[[11, -5], [16, -5], [14, -2], [16, 0], [10, 1]], [[29, -10], [28, -7], [31, -5], [36, -5], [36, -10]], [[34, 5], [31, 6], [32, 8], [30, 11], [36, 11]]])] : [lick(flat(FLAME), k, -3)];
+  const helmet = heldHelmet();
+  const right = arm === 'smoke' ? smokeArm(k) : torn(armR, [[[37, 8], [36, 11], [39, 12], [40, 14], [45, 13], [45, 8]]], inner(armR));
+  const hood = head === 'hood' ? [emptyHood()] : [lick(flat(FLAME), k, -3)];
   return [...back, ...capes.map((c) => cape(k, c)), torn(flat(LEGL), [[[12, 28], [16, 30], [18, 28], [20, 32], [17, 33], [15, 35], [12, 33]]], inner(flat(LEGL))), flat(LEGR), ...(head === 'flame' ? hood : []), chest, flat(SKIRT_B), flat(ARM, ...sword), right, helmet, flat(arm === 'smoke' ? SMOKE_FINGERS : FINGERS), flat(FUR), ...(mantle || head === 'flame' ? [flat(COLLAR)] : []), ...(head === 'hood' ? hood : [flat(RAG)])]; }
 // one whole cape hanging down behind him, its hem torn in long points (dark: it is behind him)
 const HEM = [[-1, 27], [-0.86, 38], [-0.66, 31], [-0.5, 39], [-0.3, 32], [-0.08, 37], [0.14, 31], [0.36, 38], [0.52, 30], [0.72, 39], [0.88, 31], [1, 34]];
@@ -85,7 +88,15 @@ const hanging = (k) => { const m = new Map(), ph = (k / PICS) * Math.PI * 2; for
     const f = Math.sin(v * 15 + y * 0.05); m.set(`${Math.round(x + sway)},${y}`, v < -0.86 ? INK.u : f > 0.55 ? INK.r : INK.R); } }
   const all = new Set(m.keys()); for (const q of all) { const [x, y] = xy(q); if (NEXT.some(([a, b]) => !all.has(`${x + a},${y + b}`))) m.set(q, INK.e); } return [m]; };
 
+// ---- THE USER'S MIX: '4A-3 body, 4B-2 head, and helmet' (the half broken body, the empty hood, his helmet in his hand)
+function mixed(k, steel) { const claw = light(smoke([CLAW[0], CLAW[1], CLAW[2].slice(0, 21)]), THIN, 34, 13, k);
+  return [cape(k, LOWER), cape(k, UPPER), flat(LEGL), torn(flat(LEGR), [[[26, 24], [34, 24], [34, 33], [31, 31], [29, 34], [26, 31]]], inner(flat(LEGR))), ...(steel ? [] : [claw]), chestWith(CHEST_HALF, RUNES[0], 26, 14, k, '6'), flat(move(SKIRT, 0, 1)), flat(BELT), ...(steel ? [smokeArm(k)] : []), heldHelmet(), flat(SMOKE_FINGERS), flat(ARM, ...sword), flat(FUR), flat(COLLAR), emptyHood()]; }
+
 const CARDS = {
+  mix: ['Your mix', 'first_hero_phase3_mix', {
+    M1: ['5A: Your mix', 'The body of 4A-3, the head of 4B-2, and his helmet in his hand. That whole arm is smoke.', (k) => mixed(k, false)],
+    M2: ['5B: With the steel shoulder', 'The same, but the arm is the one of 4B-2: a steel shoulder, and smoke from the elbow down.', (k) => mixed(k, true)],
+  }],
   a: ['Half broken: 4 versions', 'first_hero_phase3_4a', {
     A1: ['4A: No half hood', 'The rag of the hood beside his head is gone: half helmet, half smoke, and the scarf round his neck.', (k) => half(k, { rag: false, capes: [LOWER, { ...UPPER, from: [30, 10] }] })],
     A2: ['4A-2: Big claw', 'The smoke arm has grown into a huge claw, bigger than his sword arm. One wide cape.', (k) => half(k, { big: true, capes: [{ ...UPPER, half: 6, to: [80, -4] }] })],
@@ -101,4 +112,4 @@ const CARDS = {
 };
 const box = (m) => { const p = part([m]); delete p.frames; return p; };
 export const look = (card, id, k) => Object.fromEntries(CARDS[card][2][id][2](k).map((m, i) => ['p' + i, box(m)]));
-for (const [c, [name, note, looks]] of Object.entries(CARDS)) fs.writeFileSync(`docs/proposals/art-redraw/first-hero/phase3-4${c}.json`, JSON.stringify({ id: 'first_hero_phase3', note, name, zoom: 3, per: 1, bare: true, verdict: true, options: Object.entries(looks).map(([id, [label, idea]]) => ({ label, idea, parts: look(c, id, 0), film: { ms: 110, pics: Array.from({ length: PICS }, (_, k) => look(c, id, k)) } })) }));
+for (const [c, [name, note, looks]] of Object.entries(CARDS)) fs.writeFileSync(`docs/proposals/art-redraw/first-hero/phase3-${c === 'mix' ? c : '4' + c}.json`, JSON.stringify({ id: 'first_hero_phase3', note, name, zoom: 3, per: 1, bare: true, verdict: true, options: Object.entries(looks).map(([id, [label, idea]]) => ({ label, idea, parts: look(c, id, 0), film: { ms: 110, pics: Array.from({ length: PICS }, (_, k) => look(c, id, k)) } })) }));

@@ -46,7 +46,8 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   ART: both wear a STAND-IN look (recoloured Pit Fiend / Storm Wyvern). Round 1 (`bone-army-looks.mjs`) refused: 'very detailed',
   'super contrasts' with the basic Skeleton and Archer, 'can be looked as a boss'. ROUND 2, WAITING FOR THE PICK:
   `scripts/art/boss-draw/bone-army-simple.mjs` -> `docs/proposals/art-redraw/bone-army/*-simple.json`: the basic Skeleton's own style and
-  EXACT colours, slate edge included (user: 'the outline is not the same'); the dragon 'should feel like a mini boss' = big, but flat.
+  colours and the same edge (user: 'the outline is not the same'), which is now MORTHUL'S BROWN 7a4e2e on every
+  skeleton (user; `scripts/art/bone-edge.mjs`, see art.md); 'the dragon looks less shading' = more tones on its bone and wings; the dragon 'should feel like a mini boss' = big, but flat.
   Review page file `bone-army.js`, notes in db `anims1` under `design_bone2_dragon` / `design_bone2_abomination`. After the pick: cut
   into parts, animate (idle, walk, attack, hurt, stunned, death, Bone Breath), put in enemies.json.
   Bot wins now 25% (10/40), 35 s fights (the bot never aims at the skeletons on purpose).

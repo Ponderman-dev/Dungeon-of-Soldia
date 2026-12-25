@@ -190,3 +190,8 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - Check: `scripts/art/skins/sheet.cjs` = every skin beside its plain hero in 3 moves, one picture. A bigger weapon must not cover the face.
 - NEVER PAY TO WIN: the fight measures a fighter by its art (`bodySize`: reach, pushing), so `lookDef` keeps the hero's own width as
   `bodyWidth` and its `height`; `lookHeight` / `headHeight()` = only where the health bar and words sit. Tested in shop.test.mjs.
+
+## Bone edge: every skeleton like Morthul (user, 2026-12-25)
+Bone parts have Morthul's warm brown edge `7a4e2e` (it was the cold slate `5a6078`): Skeleton, Skeleton Archer, Bone Rat, Rime Archer's
+bones, Doom Herald, the Necromancer's Skeleton and Warrior (`scripts/art/bone-edge.mjs`). The purple Knight keeps its purple edge, sword
+blades keep slate. New bone monsters: edge 7a4e2e, shade b8ac90, base efe6cf, light f4ecd7, sockets 1a1020.

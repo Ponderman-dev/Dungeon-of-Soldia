@@ -26,6 +26,20 @@ The current handoff is `docs/handoff-phase-h.md`.
   the fight uses it is parked (bosses.md, 'Idea for a SWOOP'). A Holy Nova test that failed at random now uses fixed dice.
 - NOT DONE: the game page was not republished with the new boss art (only on "show me"); no balance runs (no fight numbers changed).
 
+## SESSION 78 (archived 2026-12-24): what it did
+- SESSION 78 DID (all approved by the user, all in the game, game page + simulator rebuilt 2026-12-21):
+  1. NEW ENEMY ART, FINAL: all 15 redesigned by hand (`scripts/art/batch3-draw/hand.mjs` -> `batch3-v5/`), picked on the
+     review page, animated + applied by `scripts/art/batch3-apply.mjs` (PICK map). True 3x (`minZoom: 3`), `height` =
+     real art height. art.md 'New enemies batch 3: the final look' has the user's rules (BIG and GRAND, not grey /
+     robotic, a head must belong to its creature; Pit Fiend's arm is built LIKE GRUKK: own `armR` + cleaver in the fist;
+     Storm Wyvern wings beat in 3 drawn pictures). Agents were NOT used (rejected before); hand-drawn rows of letters work.
+  2. SHATTER DEATHS: War Drum and Phylactery break into pieces (`scripts/art/shatter-deaths.mjs`).
+  3. Spiderling legs + walk, chest-look MIMIC (`mimic-chest.mjs`), ORC BRUTE + CAVE WORM at true 3x + the worm's BURROW
+     clips (`chunky-3x.mjs`, bossView.js), Bandit King shoulder plates follow his arms (`boss-anims.mjs` rask()).
+  4. ANIMATION REVIEW PAGE (reuse it; user rule in memory: review page every time, the simulator only when asked):
+     https://claude.ai/artifact/NySVH2UUozwNNSYuky9xBN , builder `docs/proposals/skill-fx/make-anim-review.mjs <out>`
+     (every character's clips; tab 'New designs' = `SHOW` in hand.mjs; notes in db `anims1`, id `<group>_<id>`).
+
 ## SESSION 77-78 (archived; started as): START HERE (session 77 done): NEXT = NEW ENEMY ART (batch 3) + the last pixel-size cleanup
 - BRANCH: `main` has EVERYTHING (session 77 brought it up). Start the next branch from `main`. Version 0.2.7.
 - ROADMAP (user): 10-12 more enemies -> 5 mini-bosses for floor 61+ -> 3 skins per hero -> Seeker store.

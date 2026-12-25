@@ -14,6 +14,7 @@ export function emptyProgress() {
     kept: [], // heroes opened under the goals before session 79: they stay open (keptHeroes)
     gems: 0, // Shop currency (paid packs later)
     looks: [], // looks bought in the Shop (shop.json ids)
+    wearing: {}, // hero id -> the look worn (systems/looks.js wornLook; no entry = CLASSIC)
     seenUnlocked: [], // heroes the player has already seen unlocked on the squad screen (for the NEW badge)
     revealed: [], // heroes whose 'NEW HERO' reveal has played on the squad screen (unlockReveals)
     unlockAll: false, // the "unlock every hero" toggle
@@ -101,6 +102,7 @@ export function cleanProgress(data) {
     kept: Array.isArray(data.kept) ? strings(data.kept) : keptHeroes(stats, pendingRun),
     gems: count(data.gems),
     looks: strings(data.looks),
+    wearing: Object.fromEntries(Object.entries(isObj(data.wearing) ? data.wearing : {}).filter(([, v]) => typeof v === 'string')),
     seenUnlocked: strings(data.seenUnlocked),
     revealed: strings(data.revealed),
     unlockAll: data.unlockAll === true,

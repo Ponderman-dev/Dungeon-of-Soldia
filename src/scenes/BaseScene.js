@@ -9,6 +9,8 @@ import dungeons from '../data/dungeons.json';
 import { layerTexture } from '../entities/pixelLayer.js';
 import Character from '../entities/Character.js';
 import heroes from '../data/heroes.json';
+import shop from '../data/shop.json';
+import { dressed } from '../systems/looks.js';
 import unlocks from '../data/unlocks.json';
 import { loadProgress, unlockedIds } from '../systems/progress.js';
 import profileData from '../data/profile.json';
@@ -95,17 +97,26 @@ export default class BaseScene extends Phaser.Scene {
 
   // Up to 3 random unlocked heroes round the fire, each idly wandering near its spot (camp.json hero).
   drawHeroes() {
-    const H = camp.hero, open = Phaser.Utils.Array.Shuffle(unlockedIds(heroes, loadProgress(), unlocks).slice());
+    const H = camp.hero, progress = loadProgress(), open = Phaser.Utils.Array.Shuffle(unlockedIds(heroes, progress, unlocks).slice());
     const defs = open.map((id) => heroes.find((h) => h.id === id)).filter(Boolean).slice(0, H.spots.length);
     this.heroes = defs.map((def, i) => {
       const [x, y] = H.spots[i];
-      const ch = this.add.existing(new Character(this, x, y, def).setDepth(y));
+      const ch = this.add.existing(new Character(this, x, y, dressed(def, progress, shop.looks)).setDepth(y));
       ch.home = { x, y };
       ch.face(x <= camp.fire.x ? 1 : -1);
       if (this.fromSquad) ch.setVisible(false); // they walk down from the top after the slide (arrive)
       else ch.wanderTimer = this.time.delayedCall(Phaser.Math.Between(...H.pauseMs) * (0.3 + 0.4 * i), () => this.wander(ch, x, y));
       return ch;
     });
+  }
+
+  // Back from the Shop / Heroes page: a hero whose look changed there puts it on.
+  redress() {
+    const progress = loadProgress();
+    for (const ch of this.heroes) {
+      const def = dressed(heroes.find((h) => h.id === ch.def.id), progress, shop.looks);
+      if (JSON.stringify(def.parts) !== JSON.stringify(ch.def.parts)) ch.relook(def);
+    }
   }
 
   // One idle stroll: a few steps to a random spot near home, a look at the fire, a pause, then again.
@@ -208,7 +219,7 @@ export default class BaseScene extends Phaser.Scene {
     this.leaving = true;
     // Like TO EXPEDITION (user, session 41): the camp's buttons leave first, then the page comes in; when it has gone
     // again the buttons come back in (taps stay off until they are home).
-    this.events.once(Phaser.Scenes.Events.RESUME, () => uiShift(this, this.uiParts, true, { onDone: () => { this.leaving = false; } }));
+    this.events.once(Phaser.Scenes.Events.RESUME, () => { this.redress(); uiShift(this, this.uiParts, true, { onDone: () => { this.leaving = false; } }); });
     uiShift(this, this.uiParts, false, { onDone: () => { this.scene.launch(key, { from: 'Base' }); this.scene.pause(); } });
   }
 

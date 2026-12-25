@@ -6,6 +6,8 @@ import smallFontUrl from '../assets/fonts/soldia-small.woff2?inline'; // Press S
 import { UI } from '../config.js';
 import * as sfx from '../audio/sfx.js';
 import { popPlan, slidePlan, fadePlan, pagePlan, pageSide } from '../systems/motion.js';
+import { colorRuns } from '../systems/textColors.js';
+import textColors from '../data/textColors.json';
 
 // Loads the packed font before the first screen draws. The font comes from its data: URL with atob, never fetch():
 // the claude.ai preview frame blocks fetch (the same trick as the sounds). If it fails the game uses monospace.
@@ -84,6 +86,7 @@ function installFontGrid() {
     const proto = canMeasure && CanvasRenderingContext2D.prototype, read = proto && proto.getImageData;
     if (proto) proto.getImageData = function (sx, sy, w, h) { return new ImageData(Math.max(1, Math.abs(w)), Math.max(1, Math.abs(h))); };
     try { t = new Phaser.GameObjects.Text(this.scene, x, y, text, style); } finally { building = false; if (proto) proto.getImageData = read; }
+    if (style && style.charColors) t.charColors = style.charColors; // coloured words (colorStyle below), before the one draw
     t.updateText();
     return this.displayList.add(t);
   };
@@ -105,7 +108,18 @@ function installFontGrid() {
       const m = measure.call(this, str);
       return { width: w, actualBoundingBoxAscent: m.actualBoundingBoxAscent, actualBoundingBoxDescent: m.actualBoundingBoxDescent, fontBoundingBoxAscent: m.fontBoundingBoxAscent, fontBoundingBoxDescent: m.fontBoundingBoxDescent };
     };
-    ctx.fillText = function (str, x, y) { return fill.call(this, str, Math.round(x), Math.round(y)); };
+    // COLOURED WORDS (session 77, colorStyle): a small text is drawn letter by letter, so each letter takes its own colour
+    // from charColors (one css colour or null per letter of the text; a letter the word wrap dropped is skipped over).
+    const cc = this.charColors, src = cc ? this._text : null, base = this.style.color;
+    let ci = 0;
+    ctx.fillText = function (str, x, y) {
+      if (cc) {
+        while (ci < src.length && src[ci] !== str) ci++;
+        this.fillStyle = (ci < src.length && cc[ci]) || base;
+        ci++;
+      }
+      return fill.call(this, str, Math.round(x), Math.round(y));
+    };
     ctx.strokeText = function (str, x, y) { return stroke.call(this, str, Math.round(x), Math.round(y)); };
     // Phaser sends the drawn text to the graphics card at the end of its updateText; ours goes after the snap below, so
     // Phaser's own send is skipped (it found no renderer): one upload per text change instead of two.
@@ -113,7 +127,7 @@ function installFontGrid() {
     let out;
     this.renderer = null;
     try { out = updateText.call(this); } finally { this.renderer = renderer; delete ctx.measureText; delete ctx.fillText; delete ctx.strokeText; }
-    if (this.canvas && this.canvas.width > 0 && this.canvas.height > 0) snapCanvas(this.context, this.canvas, this.style);
+    if (this.canvas && this.canvas.width > 0 && this.canvas.height > 0) snapCanvas(this.context, this.canvas, this.style, cc);
     if (renderer && renderer.gl) this.frame.source.glTexture = renderer.canvasToTexture(this.canvas, this.frame.source.glTexture, true);
     return out;
   };
@@ -123,9 +137,21 @@ const rgbOf = (css) => {
   const c = Phaser.Display.Color.ValueToColor(css || '#ffffff');
   return [c.red, c.green, c.blue];
 };
-function snapCanvas(ctx, canvas, style) {
+function snapCanvas(ctx, canvas, style, charColors = null) {
   const img = ctx.getImageData(0, 0, canvas.width, canvas.height), d = img.data;
   const fill = rgbOf(style.color), stroke = style.strokeThickness ? rgbOf(style.stroke) : null;
+  if (charColors) { // coloured words: every kept pixel snaps to the nearest of the text's own colours
+    const pal = [fill, ...[...new Set(charColors.filter(Boolean))].map(rgbOf)];
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < SMALL.snap) { d[i + 3] = 0; continue; }
+      d[i + 3] = 255;
+      let best = pal[0], bd = Infinity;
+      for (const c of pal) { const dd = (d[i] - c[0]) ** 2 + (d[i + 1] - c[1]) ** 2 + (d[i + 2] - c[2]) ** 2; if (dd < bd) { bd = dd; best = c; } }
+      d[i] = best[0]; d[i + 1] = best[1]; d[i + 2] = best[2];
+    }
+    ctx.putImageData(img, 0, 0);
+    return;
+  }
   for (let i = 0; i < d.length; i += 4) {
     if (d[i + 3] < SMALL.snap) { d[i + 3] = 0; continue; }
     d[i + 3] = 255;
@@ -136,6 +162,18 @@ function snapCanvas(ctx, canvas, style) {
     d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
   }
   ctx.putImageData(img, 0, 0);
+}
+
+// COLOURED WORDS (session 77, user: 'chill blue, heals green, colour coded on what they do'): a style for a SMALL text
+// whose words are coloured by src/data/textColors.json (systems/textColors.js): pass it as the style of scene.add.text.
+// Lines are split on '\n'; the text keeps its own colour for plain words.
+export function colorStyle(str, style) {
+  const charColors = [];
+  str.split('\n').forEach((line, i) => {
+    if (i) charColors.push(null);
+    for (const r of colorRuns(line, textColors)) for (const _ of r.text) charColors.push(r.kind ? textColors.colors[r.kind] : null);
+  });
+  return { ...style, charColors };
 }
 
 // A text style in the interface font. `size` is a UI.size key or a number of pixels (keep it a multiple of 8).
@@ -751,4 +789,17 @@ export function sceneFade(scene, key, data, kind = 'normal') {
 export function sceneFadeIn(scene, kind = 'normal') {
   scene.input.enabled = true;
   scene.cameras.main.fadeIn(fadePlan(kind).inMs, 0, 0, 0);
+}
+
+// A red pixel X over an item icon that does nothing right now (Sharpest Blade turns element items off).
+export function drawOffCross(g, x, y, size) {
+  const n = Math.max(4, Math.round(size / 3)), p = Math.max(2, Math.round(size / 11)), o = 2;
+  for (const [grow, colour] of [[1, 0x000000], [0, hexNum(UI.red)]]) {
+    g.fillStyle(colour, 1);
+    for (let i = 0; i < n; i++) {
+      const d = Math.round((i * (size - p - 4)) / (n - 1));
+      for (const px of [d, size - p - 4 - d]) g.fillRect(Math.round(x + o + px) - grow, Math.round(y + o + d) - grow, p + grow * 2, p + grow * 2);
+    }
+  }
+  return g;
 }

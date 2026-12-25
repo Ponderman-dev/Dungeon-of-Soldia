@@ -157,10 +157,13 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   (page: `TRIAL3X=<dir>`). IN THE GAME (user: 'animate this just like the old ones'): `node scripts/art/apply-true3x.mjs`
   swaps the parts, keeps every old clip (x / y offsets x 2/3 = the same motion on screen), redraws the clips' extra
   pictures, pins `bodyWidth` (rules unchanged) and sets `minZoom: 3` instead of `artScale` (`drawZoom()`: never finer
-  than 3x, also as fodder). See them: Animation Simulator, first 3 fights. STILL OPEN: the 3 chunky 4x ones (Orc Brute,
-  Mimic, Cave Worm), the Ice Knight 3.45x, elites (drawn +1 zoom = 4x). New enemies are drawn at 3x too.
-- **MIMIC = THE TREASURE CHEST (session 78, user: 'reskin it to look more of the current chest'):** `scripts/art/mimic-chest.mjs` builds the enemy Mimic from roomProps.json `chest` (same art, same size, true 3x; no `artScale` any more): the box's top edge = lower teeth, the lid's bottom edge = upper teeth, a `mouth` part behind the lid (dark, two glowing eyes, tongue). Part names and clips unchanged (idle peek -4 so the eyes show); `bodyWidth` (rules) untouched. Never re-run `enemy-anims.mjs mimic`. The minion Mimic is still the old chest.
-- **ORC BRUTE + CAVE WORM AT TRUE 3x (session 78):** `scripts/art/chunky-3x.mjs` (hand-drawn rows, 4/3 the pixels of the 4x art, same size on screen; clips kept with x / y x 4/3; `minZoom: 3`, no `artScale`; `height` = the old one x 4/3 because formation.js spaces enemy rows by height x zoom, so fights stay identical). When a 4x sprite goes to 3x, limbs must GAIN pixels (a 3-wide arm at 4x = 4 wide at 3x) or it 'looks lean'. Only the Ice Spirit Knight (3.45x) is left; elites stay +1 zoom on purpose (user).
+  than 3x, also as fodder). See them: Animation Simulator, first 3 fights. The rest followed in sessions 78 and 81; only elites are not 3x (+1 zoom = 4x, on purpose). New enemies are drawn at 3x too.
+- **THE LAST 7 AT TRUE 3x (session 81, IN THE GAME, user: 'all good'):** Ice Spirit Knight + the minions
+  Rat, Wisp, Imp, Mimic (= a small treasure chest), Phoenix, Dark Spirit: `scripts/art/last-3x.mjs` (drawings + converted
+  clips; writes `docs/proposals/art-redraw/last3x/`; `--apply` puts them into minions.json / enemies.json). Never re-run enemy-anims.mjs for these 7.
+  Review page: its own file `last3x.js` beside `bosses.js` (so two chats don't overwrite each other); `EXTRA` files with a `was` show Before / New.
+- **MIMIC = THE TREASURE CHEST (session 78, user: 'reskin it to look more of the current chest'):** `scripts/art/mimic-chest.mjs` builds the enemy Mimic from roomProps.json `chest` (same art, same size, true 3x; no `artScale` any more): the box's top edge = lower teeth, the lid's bottom edge = upper teeth, a `mouth` part behind the lid (dark, two glowing eyes, tongue). Part names and clips unchanged (idle peek -4 so the eyes show); `bodyWidth` (rules) untouched. Never re-run `enemy-anims.mjs mimic`.
+- **ORC BRUTE + CAVE WORM AT TRUE 3x (session 78):** `scripts/art/chunky-3x.mjs` (hand-drawn rows, 4/3 the pixels of the 4x art, same size on screen; clips kept with x / y x 4/3; `minZoom: 3`, no `artScale`; `height` = the old one x 4/3 because formation.js spaces enemy rows by height x zoom, so fights stay identical). When a 4x sprite goes to 3x, limbs must GAIN pixels (a 3-wide arm at 4x = 4 wide at 3x) or it 'looks lean'. Elites stay +1 zoom on purpose (user).
 - **RASK'S SHOULDER PLATES FOLLOW HIS ARMS (session 78):** parts `shoulderL` / `shoulderR` (was one `shoulders` part that only bobbed); `plate()` in rask() gives each 30% of its arm's turn (max 9 degrees), 15% of the fist's sideways move (max 1 px) and 22% of its lift (max 2 px up).
 - **CAVE WORM BURROW (session 78):** `chunky-3x.mjs` gives the worm's body and head 8 extra pictures (each 2 px lower, cut at the floor) and the clips `windup_worm_burrow` (it sinks into the ground, the mound stays, then bossView.js fades the mound) and `release_worm_burrow` (it shoots out, overshoots, settles). A part must not be turned while it is cut at the floor (the turned picture pokes out under the line). bossView.js `burrow` / `surface` play them; an enemy without those clips keeps the old plain fade.
 
@@ -177,3 +180,13 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   beside the head (never across the face). Never run enemy-anims.mjs / batch3-anims.mjs on these 15.
 - SHATTER DEATHS (War Drum, Phylactery; user): `scripts/art/shatter-deaths.mjs` cuts `body` into shard parts whose resting
   picture is empty (picture 1 = the shard) + a `body` picture without the broken bit; only the death clip shows them.
+
+## Hero skins (drawn, new shapes)
+- User rule: never only a recolour. `scripts/art/skins/draw.mjs` = each skin's parts as rows of letters; run it: the `picked` ones go
+  into `shop.json` looks (`parts`; name and price are edited there). The review page shows the ones not picked yet (all when none).
+- A skin keeps the hero's part names and turning points (`part()` works out the anchor), so every clip of the hero works on it.
+  `out` moves a big weapon (hand too) to the right so it doesn't cover the face.
+- SEEKER looks: same hero, whole outfit in the token's metal; `seeker: true`, never sold (docs/seeker-plan.md).
+- Check: `scripts/art/skins/sheet.cjs` = every skin beside its plain hero in 3 moves, one picture. A bigger weapon must not cover the face.
+- NEVER PAY TO WIN: the fight measures a fighter by its art (`bodySize`: reach, pushing), so `lookDef` keeps the hero's own width as
+  `bodyWidth` and its `height`; `lookHeight` / `headHeight()` = only where the health bar and words sit. Tested in shop.test.mjs.

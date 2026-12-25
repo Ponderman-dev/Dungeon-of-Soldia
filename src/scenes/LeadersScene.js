@@ -7,6 +7,8 @@ import { bareIconKey } from '../entities/itemIconTexture.js';
 import D from '../data/leaders.json';
 import profileData from '../data/profile.json';
 import heroes from '../data/heroes.json';
+import shop from '../data/shop.json';
+import { dressed, headHeight } from '../systems/looks.js';
 import enemies from '../data/enemies.json';
 import squad from '../data/squad.json';
 import dungeons from '../data/dungeons.json';
@@ -77,9 +79,10 @@ export default class LeadersScene extends Phaser.Scene {
     if (onTap) page.add(this.add.zone(x, y, w, h).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(onTap));
   }
 
-  hero(page, id, x, feet, scale) {
-    const def = heroDef(id);
-    if (!def) return null;
+  hero(page, id, x, feet, scale, you = false) { // you = the player's own hero, in the look it wears
+    const base = heroDef(id);
+    if (!base) return null;
+    const def = you ? dressed(base, loadProgress(), shop.looks) : base;
     const ch = new Character(this, x, feet, def).setScale(scale);
     page.add(ch);
     return ch;
@@ -158,7 +161,7 @@ export default class LeadersScene extends Phaser.Scene {
       this.text(page, bx + P.blockW / 2, by + h / 2 + 2, String(rank + 1), 'big', css(numColors[rank]), { stroke: '#000000', strokeThickness: 4 }).setOrigin(0.5);
       const hx = bx + P.blockW / 2;
       const ch = this.hero(page, pl.heroes[0], hx, by, P.heroScale);
-      const headY = by - ((ch && ch.def.height) || 24) * P.heroScale - 8;
+      const headY = by - ((ch && headHeight(ch.def)) || 24) * P.heroScale - 8;
       this.tag(page, hx, headY - 20, pl.name, rank === 0);
       page.add(this.add.zone(bx, headY - 20, P.blockW, base - headY + 20).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(() => this.showRun(pl, rank + 1, lastTab)));
     });
@@ -173,7 +176,7 @@ export default class LeadersScene extends Phaser.Scene {
     if (you) this.text(page, nx, y + h / 2, 'YOU', 'small', UI.gold).setOrigin(0, 0.5);
     else this.text(page, nx, y + 8, pl.name.toUpperCase(), 'small');
     const hx = you ? nx + 48 : nx + 10;
-    pl.heroes.forEach((id, i) => this.hero(page, id, hx + i * 30, y + h - 4, 2));
+    pl.heroes.forEach((id, i) => this.hero(page, id, hx + i * 30, y + h - 4, 2, you));
     this.text(page, x + W - 16, y + 14, 'FLOOR', 'small', UI.dim).setOrigin(1, 0);
     this.text(page, x + W - 16, y + h - 12, String(pl.floor), 'normal', you ? UI.gold : UI.text).setOrigin(1, 1);
   }

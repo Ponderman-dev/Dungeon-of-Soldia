@@ -1,0 +1,129 @@
+# Seeker store + Solana plan (started 2026-12-24)
+
+Status: step 1 built (2026-12-24), the rest is a plan. Facts marked (official) were read in Solana Mobile's docs source or their npm
+packages on 2026-12-24. The rest is our design or still to test.
+
+## What the user decided (2026-12-24)
+- PAY: buy looks DIRECTLY (one wallet approval per look). No gems: the GEMS tab and gem balance go away.
+- COINS: SOL and SKR.
+- SEEKER OWNERS (Seeker Genesis Token, 'SGT'): a free exclusive skin, a profile banner + badge, and a once-a-day
+  boost for one run (WHAT the boost does: not decided).
+- FIRST RELEASE: free game + the Seeker perk + SOME skins. How many, and which heroes: not decided.
+- KIV (user, 2026-12-24): GEMS and HOW WE MAKE MONEY are undecided ('still not sure how we handle monetization'). This puts the
+  payment choices in this file (buy directly, SOL + SKR) on hold too: build no gems, prices or payments until the user picks.
+  The shop's GEMS tab and the 500 gem prices are leftovers / placeholders.
+- SKINS PER HERO (user, 2026-12-24): 6 each. AFTER launch: collab skins with other projects.
+  - 2 SOLD: brand new characters. The 5 drawn so far are these (Dragon Knight, Lion Knight, Fox Trickster, Mushroom Sage, Pumpkin Reaper).
+  - 1 SEEKER GENESIS (free for owners), for EVERY hero. It must stay THE HERO (own shape, face, weapon kind) in our medieval game,
+    but the WHOLE outfit is one design in the look of the Genesis Token (a ball of polished teal metal in thick twisting bands,
+    bright edges), not metal on some parts and old clothes on others. Outline = a darker teal, not near-black. REFUSED by the user: only a few added details; robots with light weapons ('did u forget what game are
+    we in?'); whole new people ('i wouldnt even call it a skin, it's an entirely new character!'). User on the set: 'solid but need just bit more' = darker metal + more special: done
+    (cape, bigger weapon and own headgear per hero; keep curls open, a closed curl with a bead looked like a one-eyed bird);
+    APPROVED ('good to keep') and IN THE GAME, locked: `seeker: true` in shop.json, shown on the hero page
+    (LOOKS, tag SEEKER, tap = try on), never in the shop or the deals. Step 4 (Seeker check) unlocks them by adding the ids to `progress.looks`. The token = the `SWIRL` sign in `scripts/art/skins/draw.mjs`.
+    Read their brand rules before launch.
+  - 2 more FREE types, unlocked by playing. TYPE 1 (user, 2026-12-24): 'a different kind of armor but the same level. not feeling too glorious
+    not feeling to gimmicky' = another ordinary outfit, own colour and face kept, no gold / capes / jokes. (They were offered veteran, boss
+    trophy, champion, rookie: none picked.) Round 1 (Footman, Cutpurse, Wanderer) refused, 'but u get the direction right'. Round 2 on
+    the review page, two options each, each with a real SECOND colour (user: 'add another color for them too'; the hero's own colour stays too). Notes on it: Night Blade and Scholar KEPT but 'too samey' /
+    'super less change'; Plate Knight's helmet and Shieldbearer's shield 'too same as normal'; Elder 'i dont get the head looks'. So: a free skin needs a
+    clearly different helmet / hat, shield AND colours, still ordinary gear, facing the player. KEPT after round 3: Shieldbearer, Elder, Night Blade. Round 4 changes: Plate
+    Knight (smaller face; flat = 'too flat', then 'too much shading': two tones + one shadow edge), Scholar (blue robe, no beard; the bare face was unclear, so a tall blue collar with yellow lines; NO pointed
+    wide hat: with a dark face and glowing eyes it was 'too resembling FF' (Black Mage), so a puffy scholar cap with a tassel), Highwayman (no purple). Both options of a hero can be used (2 free skins each). All six: Knight Plate Knight / Shieldbearer, Rogue Night Blade / Highwayman, Mage Scholar / Elder.
+    ALL SIX KEPT (user, 2026-12-24: 'Keep, draw the next 7'); `kept: true` in draw.mjs, NOT in the game yet. The other seven heroes, two each, are on the
+    review page WAITING FOR A YES: Berserker Raider / Pit Fighter, Archer Hunter / Watchman, Samurai Ronin / House Guard, Cleric Herbalist / Pilgrim,
+    Necromage Gravedigger / Crypt Monk, Warden Gatekeeper / Dungeon Keeper, Alchemist Apothecary / Brewer. User on these 14 (2026-12-25): 'most of these new
+    skin i wouldnt pick because its super mundane design. But i like samurai house guard' = House Guard KEPT. New recipe = like him: a WARRIOR in one full
+    matching armour set, bold colour + a little gold, helmet / mask with a clear shape, bigger weapon; never a townsman with a job. KEPT: Bone Lord
+    (Necromage); Iron Boar (Berserker) 'good', only the shoulders and side tusks were unclear (redrawn: steel plates, a snout with the tusks at the front). Archer: goggles mask refused + new name = Skytalon (the hood is
+    the hawk). New, waiting for a yes: Skytalon, Thornrose (Cleric), Dreadgate (Warden), Viper (Alchemist; user: black face, shiny yellow eyes). Dreadgate KEPT. Notes of
+    2026-12-25 done and KEPT (user: 'Good.'), so all 13 of FREE SET 1 are kept and IN THE GAME (2026-12-25, `free: true` in shop.json; open in test builds, locked 'SOON' in store builds until the unlock rule is decided): Iron Boar (one right hand), Skytalon ('Maybe a face guard?'), Thornrose (white hair to pink), Viper. The 13 plain
+    designs are deleted (git has them). Every skin: ONE right hand, on the weapon (`skins.test.mjs`). How to unlock them: OPEN. TYPE 2: OPEN.
+  Suggested, not agreed yet: launch with a smaller first batch and add the rest in updates.
+- The shop still sells LOOKS only, never power.
+
+## How it will work
+- **Android app:** Solana Mobile's own `solana-mobile webshell` tool (official): an Android project that shows our web
+  build and lets wallets open. Replaces the older Capacitor idea: a community project reports the wallet library
+  cannot connect from Capacitor without its extra plugin. Bubblewrap / TWA wrappers break wallets (official).
+- Changes the template needs for a game (seen in its code): it loads a WEBSITE, so pack the game inside the app to play
+  offline; remove pull-to-refresh and pinch zoom; lock portrait; allow sound without a tap; Android back button =
+  the game's back. TO TEST FIRST: wallet connect with the game packed inside.
+- **SAVE WARNING:** the save is tied to the web address the app uses inside. Choose it once; changing it later loses
+  every player's save.
+- **Wallet:** `@solana-mobile/wallet-standard-mobile` 0.5.1+ (official requirement) + `@solana/kit`. New libraries:
+  load them only when the player taps CONNECT, so the game starts as fast as today. The game must be fully playable with
+  no wallet.
+- **Seeker check:** `@solana-mobile/skr-genesis-token` (official). The token is one per phone and can only move between
+  that user's own accounts.
+- **Buying:** one payment from the player to our shop wallet, tagged with the look's id. OWNED = the game finds that
+  payment on the blockchain and checks who paid, how much, which coin. RESTORE on a new phone does the same.
+  Never mark a look owned from the save alone; the save is only an offline copy.
+- **Prices:** SOL and SKR move against the dollar. Start with fixed coin amounts in `shop.json`, changed by an update.
+  Restoring must accept old prices too.
+- **No server in version 1.** What that means: a clever person can edit their own phone to fake a skin, badge or boost.
+  Nobody loses money, so that is fine. It is NOT fine for prizes or an online leaderboard: those need a server that checks a
+  signed message and remembers each token's mint address (official advice for rewards).
+- **Reading the blockchain** needs a provider ('RPC'). Its key is visible inside the app, so use one that can be limited.
+
+## WALLET ACCOUNT + cNFT IDEA (user, 2026-12-25; NOT agreed, talk first)
+User: login with a wallet, a Seeker section on the profile, Solana help, decide what belongs to the account and what to the phone, and
+'all of the skins can be turned into CNFTs'. Everything below is a suggestion, to go through with them.
+- LOGIN: first screen = CONNECT WALLET or PLAY AS GUEST; guests can connect later on the profile. The game must stay fully playable
+  without a wallet. Proof of login = the wallet signs a short message (free, no payment).
+- PROFILE: today's page + a WALLET card (short address, DISCONNECT) + a SEEKER card (not found / ACTIVATE / ACTIVE, with the perks: Genesis
+  skins, banner + badge, daily boost) + a '?' that opens the guides.
+- GUIDES: what is a wallet, how to connect, what the Seeker perks are, what a cNFT skin is, 'we never ask for your secret words', wrong network / no
+  internet, how to get your skins back on a new phone.
+- ACCOUNT (wallet, seen on any phone): skins owned, Seeker perks. PHONE (the save): settings, tutorial, run in progress.
+  TO DECIDE: name, banner, records, achievements, unlocked heroes. They follow the wallet only with a SERVER (or a backup file).
+- cNFT = a cheap kind of NFT, made in large numbers (Metaplex Bubblegum, npm `@metaplex-foundation/mpl-bubblegum` 6.0.0). THINK FIRST, each to
+  be checked in the official docs (developers.metaplex.com was not read):
+  - SERVER: somebody must sign each mint, and that key can never be inside the app. So cNFTs probably end 'No server in version 1'.
+  - FREE skins: the save can be edited on the phone, so anyone could claim them all without a server that checks runs.
+    Suggested: free skins stay normal unlocks at first; only SOLD (and collab) skins become cNFTs.
+  - GENESIS skins: a tradable one could be sold to people without a Seeker. Suggested: no NFT, just the token check
+    each time (or one that cannot be moved, if that is possible).
+  - TRADING: a player who sells the cNFT loses the skin, so the game must re-check the wallet and take it off.
+  - Reading cNFTs needs a provider that supports them (the 'DAS' service), not every free one.
+  - It touches money (minting costs, resale fees) = the KIV topic. Never promise value; read the store policy first.
+- FIRST QUESTIONS (one at a time): 1. All skins as cNFTs, or only the sold ones first? 2. Is a small server OK (monthly cost)?
+  3. Should records and unlocked heroes follow the wallet to a new phone? 4. What does the daily boost do?
+
+## Steps (one per session, in this order)
+1. DONE: **Looks worn in fights** (no crypto): WEAR / TAKE OFF, shown in camp, squad and fights (title-base.md 'WEARING').
+2. **Android app, no wallet:** test app on a real phone: speed, sound, save, back button, offline.
+   Needs `dl.google.com` allowed in the cloud environment.
+3. **Connect wallet** (Settings > WALLET) on Solana's test network. Needs `api.devnet.solana.com` allowed.
+4. **Seeker perk:** badge + banner, then the free skin, then the daily boost.
+5. **Shop with SOL / SKR** on the test network: buy, restore, cancelled, no money, no internet, paid but the app closed.
+6. **Skins:** the first 5 for sale are IN THE SHOP (2026-12-24), prices are placeholders (500 gems). Drawn in
+   `scripts/art/skins/draw.mjs`, rules in docs/systems/art.md 'Hero skins'. USER RULE: never only a recolour.
+   The Seeker set (10 heroes) is in too, locked. Next: the free types. Show new ones on the review page (CLAUDE.md, db `skins2`).
+7. **Store page + legal pages**, HELP text about wallets, a tiny real-money test, then submit.
+
+## Store checklist (official)
+- Account at https://publish.solanamobile.com (email), publisher profile, then ID CHECK (KYC). No app can be added before it
+  is approved.
+- A public website about the game or developer, plus a terms page and a privacy page, each on its own https page.
+- A NEW wallet used only for publishing, with a little SOL. Needed for every later update.
+- A package name, for example `com.<studio>.soldia`. Can NEVER change.
+- A signed release APK. The signing key is needed for every update: keep 2 backups, never in this repo or in chat.
+- Icon 512x512 (no transparency), banner 1200x600, 4-8 screenshots (same size, 1080+ px), name max 25 letters
+  ('Dungeon of Soldia' = 17), short description max 50 letters.
+- Review: usually 3-4 working days.
+- Shop income goes to a SEPARATE wallet, not the publishing one.
+
+## Before launch: check these
+- Gamble Altar odds: DONE on 2026-12-24 (the sheet shows each bet's real chance).
+- Publisher policy (https://legal.solanamobile.com/publisher-policy-web) was NOT read in full: blocked here. A search
+  summary says the store terms forbid promoting tokens through the store: accept SKR, but do not advertise it in the listing.
+- Taxes and local rules on crypto income: ask someone qualified.
+- Keep the music credit (Title Theme, CC BY-SA 4.0) in CREDITS.
+
+## Still open (user)
+- What the daily boost does. Suggested: ONE extra reward reroll or one extra starting item choice, not raw attack / health.
+  Boosted runs must be marked before any online leaderboard.
+- Which skins launch, and their prices.
+- For each drawn skin: play-unlock, sold or Seeker? What does a player do to unlock the 3 play skins?
+- Package name, website address.

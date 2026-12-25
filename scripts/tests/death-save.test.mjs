@@ -15,6 +15,9 @@ const pct = rules.deathSave.damagePercent / 100;
 // Defense bonus
 { const { h } = mk(), { h: p } = mk(plainRules(rules)); const f = 1 + rules.heroDefense.percent / 100;
   ok('heroDefense: defense and resist are raised by the percent', Math.abs(h.stats.defense - p.stats.defense * f) < 0.01 && Math.abs(h.stats.resist - p.stats.resist * f) < 0.01, `${h.stats.defense} ${p.stats.defense}`); }
+{ const { s, h } = mk(), { h: p } = mk(plainRules(rules)); const f = 1 + rules.heroHealth.percent / 100;
+  ok('heroHealth: max health is raised by the percent, and the hero starts full', Math.abs(h.maxHp - p.maxHp * f) <= 1 && h.hp === h.maxHp, `${p.maxHp} -> ${h.maxHp}`);
+  if (s) ok('...the reward preview counts it too', (s.itemDefs = { coin: { id: 'coin', type: 'stat', scope: 'self', effects: [{ stat: 'crit', flat: 1 }] } }, s.previewStats(h.uid, 'coin').stats.health === h.maxHp)); }
 // heroAttack is 0 in the data now (reverted in session 26): test the rule with a made-up percent
 { const atk = { ...plainRules(rules), heroAttack: { percent: 20 } };
   const { h } = mk(atk), { h: p } = mk(plainRules(rules)); const f = 1.2;

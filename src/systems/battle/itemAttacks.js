@@ -118,21 +118,25 @@ export const itemAttacksMethods = {
     return !!(unit.specials && unit.specials.kineticCoil && n >= (unit.specials.kineticCoilCount || 3));
   },
 
-  // Sharpest Blade (reworked session 29, user): only PURE STEEL counts: a basic attack with NO element (plain
-  // melee/ranged, no element riders: charms, Chill Band, Magma Core, Kinetic Coil charges...; the Mage's attacks are
-  // always elemental). Every pure attack deals +`pureSteel`% (40, +20 per extra copy).
-  pureSteel(unit, extra = []) {
-    const sp = unit.side === 'hero' && !unit.minion ? unit.specials : null;
-    if (!sp || !sp.heartStrike) return false;
-    const type = unit.hitType || unit.damageType;
-    return (type === 'melee' || type === 'ranged') && !this.riders(unit).length && !extra.length;
+  // Sharpest Blade (2026-12-23, user: it works for EVERY hero, but its holder's elements are useless): the holder's
+  // element items are off (items.js itemOff), its own element attacks and skills land as plain physical hits
+  // (`steelType`, in strike()), and no burn of its own takes hold (applyStatus). Every basic attack deals +`pureSteel`%
+  // (40, +20 per extra copy).
+  pureSteel(unit) {
+    return !!(unit.side === 'hero' && !unit.minion && unit.specials && unit.specials.heartStrike);
   },
 
-  // Every `heartStrike`th (5) pure attack of the floor is a HEART STRIKE: `heartStrikeMult`% (500, +50 per extra
-  // copy), plus exactly `heartStrikeMaxHp`% (15) of the enemy's max health (`heartStrikeBossMaxHp`% 2 on a boss) and a stun
-  // (2.5s). A Heart Strike that kills makes the next attack one too (`floor.nextHeart`). Returns the multiplier, or 0.
+  // The plain type a Blade holder's hit of `type` lands as (null = the hit is left alone: no Blade, or no element in it).
+  steelType(unit, type) {
+    if (!this.pureSteel(unit) || type === 'melee' || type === 'ranged' || type === 'poison') return null;
+    return unit.def.damageType === 'melee' ? 'melee' : 'ranged';
+  },
+
+  // Every `heartStrike`th (5) pure attack of the floor is a HEART STRIKE: `heartStrikeMult`% (300, +50 per extra
+  // copy), plus exactly `heartStrikeMaxHp`% (15) of the enemy's max health (`heartStrikeBossMaxHp`% 2 on a boss)
+  // A Heart Strike that kills makes the next attack one too (`floor.nextHeart`). Returns the multiplier, or 0.
   heartStrike(unit) {
-    const sp = unit.specials, f = unit.floor, mult = (sp.heartStrikeMult || 500) / 100;
+    const sp = unit.specials, f = unit.floor, mult = (sp.heartStrikeMult || 300) / 100;
     if (f.nextHeart) { f.nextHeart = false; return mult; }
     f.heartCount = (f.heartCount || 0) + 1;
     if (f.heartCount < sp.heartStrike) return 0;
@@ -586,7 +590,7 @@ export const itemAttacksMethods = {
   // The attacker's sure extra element hits (`mergeCopies` onAttack strikes, already merged per element by items.js):
   // [{ damageType, multiplier }], folded into the hit itself (computeDamage riders).
   riders(unit) {
-    if (unit.side !== 'hero' || !unit.procs) return [];
+    if (unit.side !== 'hero' || !unit.procs || this.pureSteel(unit)) return []; // Sharpest Blade: no elements, not even a blessing
     const out = unit.procs.filter((p) => p.proc === 'onAttack' && p.mergeCopies && p.strike).map((p) => ({ damageType: p.strike.damageType, multiplier: p.strike.damageMultiplier }));
     // Dark Spirit's blessing (status darkBlessing): the strongest one adds `rider` x attack as extra dark.
     const bless = Math.max(0, ...unit.statuses.filter((st) => st.type === 'darkBlessing').map((st) => st.rider || 0));
@@ -613,6 +617,7 @@ export const itemAttacksMethods = {
         if (!ctx.force && c % proc.every !== 0) continue;
       } else if (!ctx.force && this.rng() * 100 >= chance) continue; // ctx.force: every proc goes off
       const enemy = ctx.target && ctx.target.alive ? ctx.target : null;
+      if (proc.notBoss && enemy && (enemy.def.boss || enemy.def.object)) continue; // Gravedigger's Spade: no use on a boss
       let landed = ctx.hit !== false; // statuses on the target need the attack to have connected
       // Damage from a proc (extra hit, bomb, bolt, tornado) is never wasted: if the attack just killed its
       // enemy it goes to the enemy nearest to it instead. Statuses on the target still need the hit enemy.

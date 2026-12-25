@@ -20,9 +20,11 @@ import GlossaryScene from './scenes/GlossaryScene.js';
 import LeadersScene from './scenes/LeadersScene.js';
 import ShopScene from './scenes/ShopScene.js';
 import TutorialScene from './scenes/TutorialScene.js';
+import { openAllLooks } from './systems/looks.js';
 
 // The store / playtest builds (VITE_TESTER=1) leave the TEST buttons out: DebugScene and its test panel are not packed.
 const TESTER = import.meta.env.VITE_TESTER === '1';
+if (!TESTER) openAllLooks(); // test builds: every skin can be worn
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,

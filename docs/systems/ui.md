@@ -431,3 +431,10 @@ line colours replace the dark outline. Still no lip under a button. Samples: `do
   (headScale 3, fit the 56px box) and still (`freeze()`).
 - **Camp + squad top bars lower:** `camp.json` ui.header and SquadScene `TOP`: h 90 (was 70), everything in them 18px lower (room above on phones;
   the TEST tab no longer covers the name).
+- **SHORT ITEM TEXTS + COLOURED WORDS (user 2026-12-25: bring the session 77 text rewrite in):** items.json `description` = a few SHORT
+  lines, one effect each (`\n`); `details` = the small print, NOT on the reward card, only on the Glossary's item card and the item
+  list page; `perStack` short too. New items: write them the same way (test `item-text.test.mjs`). COLOURS: `src/data/textColors.json`
+  = a colour per kind (ice, fire, electric, dark, poison, bleed, heal, shield, control, damage) + word rules (regex, tried in order;
+  '400% Fire' takes the element's colour); `systems/textColors.js` `colorRuns()` splits a line; uiKit `colorStyle(str, style)` = the
+  style for a SMALL text with those colours (still ONE picture). Used on the reward cards, the Merchant's offers and the Glossary's item card.
+  Four wordy cards: RewardScene `CARD_FITS` ends with two `small` fits (2x icon, wider text; `line` = closer lines).

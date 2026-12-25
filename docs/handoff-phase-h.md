@@ -1,6 +1,20 @@
 # Handoff (phase H). Short on purpose: only the current state. Old sessions: `docs/handoff-archive.md` (search it).
 
-## START HERE (session 80 done): NEXT = THE FLOOR 200 BOSS, the FINAL boss (user: "next session we do floor 200 boss")
+## START HERE, TRACK 1 (2026-12-25): NEXT = WALLET LOGIN, PROFILE PAGE, SEEKER PERKS (user: 'Hand off')
+- BRANCH: `main` has EVERYTHING (skins + boss art); the game page was rebuilt from it with every skin open. Start from `main`.
+- WHAT THE USER ASKED (their words): 'change the profile page, and login page, like login with your wallet'; 'a segment where Seeker
+  Genesis token activated, so they can enjoy perks', 'on the profile, I guess'; 'guides or help for the Solana segment'; 'figure out
+  what are the things that connected to the account instead of the game software'; 'I think all of the skins can be turned into
+  CNFTs for integrations'.
+- NOTHING IS BUILT OR AGREED YET. All of it is design talk first: read `docs/seeker-plan.md` 'WALLET ACCOUNT + cNFT IDEA' (my suggestions and the
+  open questions), then ask ONE question at a time, in simple words.
+- ORDER (suggested): 1. agree what belongs to the account. 2. three looks of the login + profile page on the REVIEW PAGE, user
+  picks. 3. build the screens with a PRETEND wallet (test builds only), no new libraries. 4. real wallet on the test network.
+- Today's profile: `ProfileScene`, `profile.json`, title-base.md 'PROFILE'. Settings already has a WALLET row (CONNECT = Coming soon).
+- Never ask for, or store, secret words or private keys. Prices, gems and payments stay KIV.
+- The Android test app (step 2 of the plan) is still not done; it needs a real phone and `dl.google.com` allowed.
+
+## START HERE, TRACK 2 (session 80 done): NEXT = THE FLOOR 200 BOSS, the FINAL boss (user: "next session we do floor 200 boss")
 - BRANCH: `main` has EVERYTHING (session 80 brought it up). Start the next branch from `main`.
 - THE TASK: ART + ANIMATION only. **No gameplay planning** (user: 'we dont want to plan gameplay yet'): no fight rules, numbers
   or data until they ask. The boss has no name, no theme and no entry in the game; `dungeons.json` bosses stop at 160.
@@ -25,11 +39,16 @@
   A character not in the game yet: `EXTRA=<file.json>`. Notes: db collection `anims1`.
 - SESSION 80 DID: FLOOR 180 = THE ABYSS KRAKEN, art + animation, on the review page, NOT in the game (bosses.md 'FLOOR 180'): calm look
   (picked) + moves; enraged look INK FURY with smaller white hair (picked) + all moves; the change from her death (made longer);
-  a tentacle-only sprite. NO verdict saved yet on the moves: read `anims1` ids `boss_kraken`, `boss_kraken_change`, `boss_kraken_rage`, `boss_kraken_tentacle` first.
+  a tentacle-only sprite. ALL APPROVED (user: 'Kraken moves good. Gameplay for later'): don't ask about her again, don't plan her fight until they ask.
 - PIXEL SIZE (user asked): all heroes, all 9 bosses and the Kraken are 3x. Not 3x: Ice Knight (3.45x) and the minions Rat, Wisp, Imp,
   Mimic, Phoenix, Dark Spirit (2x). Offered to redraw them, no answer yet.
 - LATER: her gameplay and putting both bosses in the game; Vharox's flying swoop is parked (bosses.md). The game page was not
   republished with the new boss art (only on "show me").
+
+## HERO SKINS (2026-12-25): 28 in the game, the user moved on from skins
+- 13 FREE (every hero 1; Knight, Rogue, Mage 2), 10 Seeker, 5 for sale. TEST builds open them all; store / itch builds keep them locked.
+- OPEN: how the free ones are unlocked in the real game (my offer: floor 20 with that hero, floor 40 for the second); 15 more for
+  sale; prices, gems, payments = KIV, build nothing. Notes: `docs/seeker-plan.md`, art.md 'Hero skins'.
 
 ## STILL OPEN (session 78): THE NEW ENEMIES' GIMMICKS (user: 'later we talk about these new enemies gimmick')
 - ROADMAP (user): 10-12 more enemies -> 5 mini-bosses for floor 61+ -> 3 skins per hero -> Seeker store.
@@ -49,18 +68,6 @@
   `art: 'own'` now and LOOK_KEYS keeps `minZoom`, so the re-run keeps the art, clips and pixel size (checked: no real
   diff). A NEW move id needs its clips: `node scripts/art/batch3-apply.mjs <id>` builds `release_<move>` (+ `windup_` with
   a cast time) for every ability automatically. Clip names are tested (`anim-clips.test.mjs`).
-- SESSION 78 DID (all approved by the user, all in the game, game page + simulator rebuilt 2026-12-21):
-  1. NEW ENEMY ART, FINAL: all 15 redesigned by hand (`scripts/art/batch3-draw/hand.mjs` -> `batch3-v5/`), picked on the
-     review page, animated + applied by `scripts/art/batch3-apply.mjs` (PICK map). True 3x (`minZoom: 3`), `height` =
-     real art height. art.md 'New enemies batch 3: the final look' has the user's rules (BIG and GRAND, not grey /
-     robotic, a head must belong to its creature; Pit Fiend's arm is built LIKE GRUKK: own `armR` + cleaver in the fist;
-     Storm Wyvern wings beat in 3 drawn pictures). Agents were NOT used (rejected before); hand-drawn rows of letters work.
-  2. SHATTER DEATHS: War Drum and Phylactery break into pieces (`scripts/art/shatter-deaths.mjs`).
-  3. Spiderling legs + walk, chest-look MIMIC (`mimic-chest.mjs`), ORC BRUTE + CAVE WORM at true 3x + the worm's BURROW
-     clips (`chunky-3x.mjs`, bossView.js), Bandit King shoulder plates follow his arms (`boss-anims.mjs` rask()).
-  4. ANIMATION REVIEW PAGE (reuse it; user rule in memory: review page every time, the simulator only when asked):
-     (that page no longer opens: use the one in START HERE), builder `docs/proposals/skill-fx/make-anim-review.mjs <out>`
-     (every character's clips; tab 'New designs' = `SHOW` in hand.mjs; notes in db `anims1`, id `<group>_<id>`).
 - NEVER re-run `enemy-anims.mjs` / `batch3-anims.mjs` for: the 15 true-3x small enemies, mimic, orcBrute, worm, the 15
   batch-3 enemies; after re-running it for war_drum / phylactery run `shatter-deaths.mjs` again.
 - SMALL OPEN THINGS (ask, do not just do): flyers stand close together in a row (bigger art, old rules width);

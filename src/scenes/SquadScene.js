@@ -8,6 +8,8 @@ import floorArt from '../data/floorArt.json';
 import { floorTextureKey } from '../entities/floorTexture.js';
 import { drawWallTorches } from '../entities/wallTorches.js';
 import heroDefs from '../data/heroes.json';
+import shop from '../data/shop.json';
+import { dressed } from '../systems/looks.js';
 import skillDefs from '../data/skills.json';
 import unlocks from '../data/unlocks.json';
 import dungeons from '../data/dungeons.json';
@@ -121,7 +123,8 @@ export default class SquadScene extends Phaser.Scene {
 
     // The squad's figures: each picked hero stands in its slot (the others wait hidden off screen).
     this.figures = new Map();
-    heroDefs.forEach((def) => {
+    heroDefs.forEach((base) => {
+      const def = dressed(base, this.progress, shop.looks);
       const ch = new Character(this, 0, 0, def).setDepth(DEPTH.hero).setVisible(false);
       this.figures.set(def.id, { def, ch });
     });
@@ -418,7 +421,7 @@ export default class SquadScene extends Phaser.Scene {
   // ---- the details card ----------------------------------------------------------------------
 
   openPanel(id) {
-    const def = heroDefs.find((h) => h.id === id);
+    const def = dressed(heroDefs.find((h) => h.id === id), this.progress, shop.looks);
     const open = this.unlocked(id);
     const picked = this.slots.includes(id);
     const full = isFull(this.slots);

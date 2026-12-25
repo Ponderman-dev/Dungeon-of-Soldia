@@ -1,5 +1,6 @@
 // Part of BattleState (mixed into its prototype at the bottom of ../BattleState.js; `this` is the BattleState).
 // Skills: casting, wind-up, release, skill hits, area skills, flasks and healing (docs/systems/skills.md).
+import { itemOff } from '../items.js';
 
 export const skillsMethods = {
   // ---- skills -------------------------------------------------------------------------
@@ -18,7 +19,7 @@ export const skillsMethods = {
   // per copy the caster holds): Ember Charm = bigger Fireball, Frost Charm = bigger Nova, Storm Charm = more Chain jumps.
   charmed(hero, spell) {
     const c = spell.charm;
-    const n = c && hero.items ? hero.items.filter((i) => i === c.item).length : 0;
+    const n = c && hero.items && !itemOff(hero, this.itemDefs[c.item], this.itemDefs) ? hero.items.filter((i) => i === c.item).length : 0;
     if (!n) return spell;
     const out = { ...spell };
     if (c.damagePercent) out.damageMultiplier = spell.damageMultiplier * (1 + (c.damagePercent * n) / 100);

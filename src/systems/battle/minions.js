@@ -191,9 +191,9 @@ export const minionsMethods = {
     if (!def) return null;
     if (src.kind === 'weak') {
       // Over the cap: the oldest weak minion of the same cap group (the hero's own, or all item minions) goes.
-      // Necro Crown skeletons have their own cap (`necroCrownSkeletons`, 4 +2 per extra crown) and never count for the others.
+      // Necro Crown skeletons have their own cap (`necroCrownSkeletons`, 3, however many crowns) and never count for the others.
       const mine = this.minions.filter((m) => m.holderUid === holder.uid && m.capGroup === src.capGroup);
-      const cap = src.capGroup === 'crown' ? holder.specials.necroCrownSkeletons || 4 : (src.capGroup === 'hero' ? src.spec.cap || 4 : this.itemWeakCap(holder)) + this.minionBoost().weakCap;
+      const cap = src.capGroup === 'crown' ? holder.specials.necroCrownSkeletons || 3 : (src.capGroup === 'hero' ? src.spec.cap || 4 : this.itemWeakCap(holder)) + this.minionBoost().weakCap;
       if (mine.length >= cap) this.vanishMinion(mine[0], 'pushedOut', events);
       // At most `minions.maxPerHero` (6) minions per hero (crown skeletons not counted): the oldest WEAK one goes.
       const all = this.minions.filter((m) => m.holderUid === holder.uid && m.capGroup !== 'crown' && m.capGroup !== 'ghost');
@@ -240,15 +240,26 @@ export const minionsMethods = {
     return m;
   },
 
-  // Gravedigger's Spade (user's design, session 69; like Risk of Rain 2's Happiest Mask): when its holder kills an
-  // enemy (not a boss, not an object), `graveSpade`% (12, +6 per extra copy) it rises again as a SHADOW on the hero
+  // Gravedigger's Spade (user, 2026-12-23): its holder's attacks rarely put a GRAVE MARK on an enemy (items.json proc,
+  // never on a boss). Whoever kills it (another hero, a minion, poison), a marked enemy rises for the hero who marked it.
+  // One shadow per death; a holder who has fallen raises nothing.
+  graveRise(victim, lastStatuses, events) {
+    for (const st of lastStatuses) {
+      const holder = st.type === 'graveMark' && this.heroes.find((h) => h.uid === st.sourceUid && h.alive && h.specials.graveSpade);
+      if (holder) return this.raiseGhost(holder, victim, events);
+    }
+    return null;
+  },
+
+  // The shadow (user's design, session 69; like Risk of Rain 2's Happiest Mask): the enemy (not a boss, not an object)
+  // rises again on the hero
   // side: the same body (the scene draws it as a dark silhouette, `unit.ghost`), none of its tricks (no traits, no
   // elite powers), `healthPercent` of its max health and `attackPercent` of its attack (enemy numbers are tuned against
   // heroes: lots of health, little attack). It lasts `durationMs`; at most `max` per holder (the oldest fades). A
   // shadow costs no upkeep, is not counted for the other minion caps, and its kills are not the holder's kills.
   raiseGhost(holder, victim, events) {
     const sp = holder.specials, G = sp.graveSpadeSpec || {};
-    if (!sp.graveSpade || victim.def.boss || victim.def.object || victim.minion || this.rng() * 100 >= sp.graveSpade) return null;
+    if (!sp.graveSpade || victim.def.boss || victim.def.object || victim.minion) return null;
     const d = victim.def, look = {};
     for (const k of ['damageType', 'hitLook', 'flying', 'hover', 'height', 'parts', 'anims', 'bodyWidth', 'artScale', 'drawScale']) if (d[k] !== undefined) look[k] = d[k];
     const stats = { health: Math.max(1, Math.round((victim.maxHp * (G.healthPercent ?? 40)) / 100)), attack: Math.max(1, Math.round((victim.stats.attack * (G.attackPercent ?? 300)) / 100)), defense: 0, attackEfficiency: d.stats.attackEfficiency ?? 100 };
@@ -406,6 +417,14 @@ export const minionsMethods = {
     events.push({ type: 'proc', unit: m, label: 'Dark blessing!', itemId: 'flame_spirit' });
   },
 
+  // Necro Crown: every EXTRA crown the living heroes hold makes the crown's own skeletons `necroCrownPower`% (50)
+  // stronger (health and attack) instead of adding skeletons.
+  crownPower() {
+    const holders = this.heroes.filter((h) => h.alive && h.specials.necroCrownPower);
+    const crowns = holders.reduce((n, h) => n + h.items.filter((id) => id === 'necro_crown').length, 0);
+    return crowns > 1 ? 1 + ((crowns - 1) * holders[0].specials.necroCrownPower) / 100 : 1;
+  },
+
   refreshMinionStats(m) {
     const raw = m.rawStats || m.baseStats;
     const boost = this.minionBoost();
@@ -418,7 +437,7 @@ export const minionsMethods = {
     const perLvl = m.def.holderLevelPercent || (legion && m.def.id === legion.minion ? legion.perLevelPercent || 0 : 0);
     const lvl = holder && perLvl ? 1 + (perLvl * ((holder.level || 1) - 1)) / 100 : 1;
     const itemX = legion && legion.minionItemMultiplier && m.sourceKey !== 'hero' ? legion.minionItemMultiplier : 1; // Legion: the minions of his ITEMS are stronger
-    const scale = (1 + bonus * ((m.copies || 1) - 1)) * growth * (1 + boost.bone / 100) * lvl * itemX;
+    const scale = (1 + bonus * ((m.copies || 1) - 1)) * growth * (1 + boost.bone / 100) * lvl * itemX * (m.capGroup === 'crown' ? this.crownPower() : 1);
     const ratio = m.maxHp > 0 ? m.hp / m.maxHp : 1;
     const hpScale = m.greater ? 1 : 1 + (boost.weakHealth || 0) / 100; // Overseer's Whistle: weak minions are tougher
     if (m.def.hitsToKill) {

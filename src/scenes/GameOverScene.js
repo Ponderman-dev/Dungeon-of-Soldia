@@ -6,6 +6,9 @@ import { floorCrop } from '../entities/floorTexture.js';
 import { itemIconKey } from '../entities/itemIconTexture.js';
 import G from '../data/gameOver.json';
 import heroes from '../data/heroes.json';
+import { loadProgress } from '../systems/progress.js';
+import shop from '../data/shop.json';
+import { dressed } from '../systems/looks.js';
 import items from '../data/items.json';
 import dungeons from '../data/dungeons.json';
 import { gameOverLayout } from '../systems/gameOverLayout.js';
@@ -146,7 +149,7 @@ export default class GameOverScene extends Phaser.Scene {
 
   // One hero: head portrait on the floor (their colour under it), name, fell on N to <killer>, 4 stats, items.
   drawHeroRow(page, h, i, y, hh, L) {
-    const P = G.hero, x = G.side, pad = G.pad, col = G.heroColors[i % G.heroColors.length], def = heroDef(h.id);
+    const P = G.hero, x = G.side, pad = G.pad, col = G.heroColors[i % G.heroColors.length], def = dressed(heroDef(h.id), loadProgress(), shop.looks);
     page.add(drawWindow(this.add.graphics(), x, y, W, hh));
     const px = x + pad, py = y + pad, ps = P.portrait;
     page.add(floorCrop(this, dungeons.A.tileColors[0], 200, px, py, ps, ps));

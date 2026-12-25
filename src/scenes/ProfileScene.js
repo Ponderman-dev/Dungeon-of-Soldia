@@ -7,6 +7,8 @@ import { bareIconKey } from '../entities/itemIconTexture.js';
 import { profileBannerKey } from '../entities/profileBanner.js';
 import D from '../data/profile.json';
 import heroes from '../data/heroes.json';
+import shop from '../data/shop.json';
+import { dressed } from '../systems/looks.js';
 import items from '../data/items.json';
 import unlocks from '../data/unlocks.json';
 import dungeons from '../data/dungeons.json';
@@ -98,7 +100,7 @@ export default class ProfileScene extends Phaser.Scene {
 
   // A hero standing at (x, feet); `shadow` = a dark shape (locked).
   hero(page, id, x, feet, scale, shadow = false) {
-    const ch = new Character(this, x, feet, heroDef(id)).setScale(scale);
+    const ch = new Character(this, x, feet, dressed(heroDef(id), this.progress, shop.looks)).setScale(scale);
     if (shadow) for (const p of Object.values(ch.parts)) p.image.setTint(SHADOW).setTintMode(Phaser.TintModes.FILL);
     page.add(ch);
     return ch;

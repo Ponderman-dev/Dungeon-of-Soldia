@@ -26,7 +26,7 @@ function packGrid(grid) {
 const ORDER = ['common', 'rare', 'epic', 'legendary', 'potion'];
 const TYPES = { stat: 'Stats', onhit: 'On hit', special: 'Special', skill: 'Skill', minion: 'Minion', squad: 'Squad', potion: 'Potion' };
 const list = Object.entries(items).map(([id, it]) => ({
-  id, n: it.name, r: it.rarity, t: it.type || 'special', d: it.description || '', s: it.perStack || '',
+  id, n: it.name, r: it.rarity, t: it.type || 'special', d: [it.description, it.details, it.warning].filter(Boolean).join('\n'), s: it.perStack || '',
   i: icons[id] ? packGrid(framedIconPixels(icons[id], rarities[it.rarity] && rarities[it.rarity].frame)) : null,
 })).sort((a, b) => ORDER.indexOf(a.r) - ORDER.indexOf(b.r) || a.n.localeCompare(b.n));
 const rar = Object.fromEntries(ORDER.map((r) => [r, { l: rarities[r].label, c: '#' + Number(rarities[r].color).toString(16).padStart(6, '0') }]));

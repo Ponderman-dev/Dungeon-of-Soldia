@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
-import { drawWindow, drawRarityFrame, drawBandCard, drawBox, hexNum, rarityShine, tintFrame } from '../entities/uiKit.js';
+import { drawWindow, drawRarityFrame, drawBandCard, drawBox, drawOffCross, hexNum, rarityShine, tintFrame, colorStyle } from '../entities/uiKit.js';
 import Character, { headPortrait } from '../entities/Character.js';
 import itemTypes from '../data/itemTypes.json';
 import rarities from '../data/rarities.json';
-import { canReceive } from '../systems/items.js';
+import { canReceive, itemOff, itemsOff } from '../systems/items.js';
 import { itemIconKey } from '../entities/itemIconTexture.js';
 import { bookPageIconKey, skillIconKey } from '../entities/skillIconTexture.js';
 import { FRAMED_SIZE } from '../systems/itemIcons.js';
@@ -48,7 +48,7 @@ const CARD_GAP = 24; // room between two reward cards (user, session 70: 'more b
 const CARD_PAD = 20; // room inside a reward card, above and below its icon / text (was 14)
 // When the cards do not fit the screen at that spacing (4 cards: 3 items + the Shared Potion), the pick step tries
 // these tighter ones in turn (user, session 70: 'with shared potion it is too much to the bottom').
-const CARD_FITS = [{ gap: CARD_GAP, pad: CARD_PAD }, { gap: 16, pad: 16 }, { gap: 10, pad: 12 }, { gap: 6, pad: 8 }];
+const CARD_FITS = [{ gap: CARD_GAP, pad: CARD_PAD }, { gap: 16, pad: 16 }, { gap: 10, pad: 12 }, { gap: 6, pad: 8 }, { gap: 6, pad: 8, small: true }, { gap: 4, pad: 6, small: true, line: 3 }]; // small = a 2x icon without the kind word under it, wider text; line = a closer line gap (4 wordy cards)
 const STAT_LABEL = { attack: 'ATK', health: 'HP', defense: 'DEF', resist: 'RES', evasion: 'EVA', crit: 'CRIT', attackEfficiency: 'SPD' };
 const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
 
@@ -199,7 +199,7 @@ export default class RewardScene extends Phaser.Scene {
   // its text needs (its texts are made ONCE and measured, session 50: making them twice stuttered the sheet).
   // compact = the small card on 'Who gets it?': a smaller icon and only the description.
   drawCard(item, x, y, h = null, highlighted = false, compact = false) {
-    const CARD_PAD = this.cardPad ?? CARD_FITS[0].pad;
+    const CARD_PAD = this.cardPad ?? CARD_FITS[0].pad, small = !compact && this.cardSmall; // small: the last fits (CARD_FITS)
     const card = this.add.container(x, y);
     this.track(card);
     const g = this.add.graphics();
@@ -209,21 +209,26 @@ export default class RewardScene extends Phaser.Scene {
     // The name: 16px, or two 16px lines when it is long (never an in-between size: they blur); the band grows with it.
     const name = this.add.text(16, 9, item.name, { fontFamily: FONT, fontSize: '16px', color: UI.text, lineSpacing: 6, wordWrap: { width: CARD_W - 16 - 14 - rare.width - 10, useAdvancedWrap: true } });
     const band = Math.max(BAND_H, Math.ceil(name.height) + 16);
-    const scale = compact ? 2 : 3, icon = FRAMED_SIZE * scale, tx = compact ? 16 + icon + 14 : TEXT_X, top = band + (compact ? 12 : CARD_PAD);
+    const scale = compact || small ? 2 : 3, icon = FRAMED_SIZE * scale, tx = compact ? 16 + icon + 14 : small ? ICON_PAD + icon + 12 : TEXT_X, top = band + (compact ? 12 : CARD_PAD);
     const wrap = { width: CARD_W - tx - 14, useAdvancedWrap: true };
-    const desc = this.add.text(tx, top, item.description, { fontFamily: FONT, fontSize: `${DESC_PX}px`, color: MUTE, lineSpacing: DESC_LINE_GAP, wordWrap: wrap });
-    const per = item.perStack && !compact ? this.add.text(tx, desc.y + desc.height + BLOCK_GAP, `Per stack: ${item.perStack}`, this.perStackStyle()) : null;
-    const textH = desc.height + (per ? BLOCK_GAP + per.height : 0);
-    const need = band + Math.max(compact ? icon + 24 : icon + CARD_PAD + 32, (compact ? 12 : CARD_PAD) + textH + (compact ? 12 : CARD_PAD));
+    // Coloured words (Chill blue, Burn orange, heals green...: uiKit colorStyle, data/textColors.json); one short effect per line in the data.
+    const desc = this.add.text(tx, top, item.description, colorStyle(item.description, { fontFamily: FONT, fontSize: `${DESC_PX}px`, color: MUTE, lineSpacing: this.cardLine ?? DESC_LINE_GAP, wordWrap: wrap }));
+    const perStr = `Per stack: ${item.perStack}`;
+    const per = item.perStack && !compact ? this.add.text(tx, desc.y + desc.height + BLOCK_GAP, perStr, colorStyle(perStr, { ...this.perStackStyle(), wordWrap: wrap })) : null;
+    // A drawback the player must not miss (items.json `warning`, Sharpest Blade): red, on the small card too.
+    const warn = item.warning ? this.add.text(tx, (per || desc).y + (per || desc).height + BLOCK_GAP, item.warning, { ...this.perStackStyle(), color: UI.red, wordWrap: wrap }) : null;
+    const textH = (warn || per || desc).y + (warn || per || desc).height - top;
+    const need = band + Math.max(compact ? icon + 24 : small ? icon + 2 * CARD_PAD : icon + CARD_PAD + 32, (compact ? 12 : CARD_PAD) + textH + (compact ? 12 : CARD_PAD));
     if (h == null) h = need;
     const paint = (lit) => drawBandCard(g.clear(), 0, 0, CARD_W, h, R, band, { lit }); // the card's line + band = its rarity (the tapped card lights up)
     paint(highlighted);
     if (item.rarity === 'legendary') rarityShine(this, card, CARD_W, h, R);
     const ix = (compact ? 16 : ICON_PAD) + icon / 2;
     card.add(this.add.image(ix, compact ? band + (h - band) / 2 : band + CARD_PAD + icon / 2, itemIconKey(this, item.id, item.rarity)).setScale(scale));
-    if (!compact) card.add(this.add.text(ix, band + CARD_PAD + icon + 14, itemTypes[item.type].label.toUpperCase(), { fontFamily: FONT, fontSize: '8px', color: SOFT }).setOrigin(0.5));
+    if (!compact && !small) card.add(this.add.text(ix, band + CARD_PAD + icon + 14, itemTypes[item.type].label.toUpperCase(), { fontFamily: FONT, fontSize: '8px', color: SOFT }).setOrigin(0.5));
     card.add([name, rare, desc]);
     if (per) card.add(per);
+    if (warn) card.add(warn);
     card.paint = paint;
     card.h = h;
     return card;
@@ -241,6 +246,8 @@ export default class RewardScene extends Phaser.Scene {
     for (const fit of CARD_FITS) {
       if (cards) for (const c of cards) { this.stepObjects.splice(this.stepObjects.indexOf(c), 1); c.destroy(); }
       this.cardPad = fit.pad;
+      this.cardSmall = !!fit.small;
+      this.cardLine = fit.line ?? null;
       CARD_GAP = fit.gap;
       cards = this.payload.choices.map((item) => this.drawCard(item, PAD, 0)); // each as tall as it needs
       heights = cards.map((c) => c.h);
@@ -248,6 +255,8 @@ export default class RewardScene extends Phaser.Scene {
       if (total <= room) break;
     }
     this.cardPad = null;
+    this.cardSmall = false;
+    this.cardLine = null;
     const top = this.fitSheet(total + 16) + HEAD - 8;
     this.text(GAME_WIDTH / 2, top, 'CHOOSE A REWARD', 28, UI.text, true).setOrigin(0.5, 0);
 
@@ -500,6 +509,16 @@ export default class RewardScene extends Phaser.Scene {
     return stats.map((st) => `${STAT_LABEL[st]} ${Math.round(hero.stats[st])}>${Math.round(after.stats[st])}`).join('  ');
   }
 
+  // Sharpest Blade (item `blocks`): what giving `item` to this hero would waste, or null. Either the item itself would
+  // not work (the hero holds a Blade), or the item (a Blade) switches off items the hero already has.
+  offWarning(hero, item) {
+    const defs = this.payload.state.itemDefs;
+    if (itemOff({ items: [...hero.items, item.id] }, item, defs)) return { text: "WON'T WORK: Sharpest Blade" };
+    const lost = itemsOff(hero, defs, item).length - itemsOff(hero, defs).length;
+    if (lost > 0) return { text: `TURNS OFF ${lost} ITEM${lost > 1 ? 'S' : ''} (X)` };
+    return null;
+  }
+
   // "Who gets it?" (session 70): the item's small card on top, then ONE ROW PER HERO: a plain face, name + level, one
   // green line of what changes, and (only when some hero has items) the items it already holds. The picked row is lit
   // and ticked. Tap a row, then GIVE (a plain flat box).
@@ -536,8 +555,10 @@ export default class RewardScene extends Phaser.Scene {
       const line = ok ? this.changeLine(hero, item) : hero.alive ? 'Can\'t take more' : 'Fallen';
       const name = this.text(PAD + TX, y + 20, hero.name.toUpperCase(), 17, UI.text, true).setAlpha(alpha);
       this.text(PAD + TX + name.width + 10, y + 20 + ROW_NAME_H - 4, `Lv ${hero.level}`, 8, SOFT).setAlpha(alpha);
-      if (line) this.text(PAD + TX, y + 54, line, 8, ok ? UI.green : SOFT).setAlpha(alpha);
-      if (lines && hero.items.length) this.drawIconGrid(hero, PAD + TX, y + 78, iconW, y + rowH - 8 - (y + 78), alpha);
+      const off = ok ? this.offWarning(hero, item) : null; // Sharpest Blade: in red instead of the change line
+      if (off) this.text(PAD + TX, y + 54, off.text, 8, UI.red);
+      else if (line) this.text(PAD + TX, y + 54, line, 8, ok ? UI.green : SOFT).setAlpha(alpha);
+      if (lines && hero.items.length) this.drawIconGrid(hero, PAD + TX, y + 78, iconW, y + rowH - 8 - (y + 78), alpha, item);
 
       if (ok) this.track(this.add.zone(PAD + CARD_W / 2, y + rowH / 2, CARD_W, rowH).setInteractive()).onPress(() => this.selectHero(i));
       y += rowH + rowGap;
@@ -552,7 +573,9 @@ export default class RewardScene extends Phaser.Scene {
 
   // All the hero's items (framed icons, a white number = copies) in a box from (x, top), w wide and h tall: up to
   // 3 lines at full size; when even 3 lines are too few the icons shrink until every one fits (user: no "+N").
-  drawIconGrid(hero, x, top, w, h, alpha) {
+  // Items that do nothing (Sharpest Blade), or would once the hero takes `extra`, are dim with a red X.
+  drawIconGrid(hero, x, top, w, h, alpha, extra = null) {
+    const off = new Set(itemsOff(hero, this.payload.state.itemDefs, extra));
     const counts = new Map();
     for (const id of hero.items) counts.set(id, (counts.get(id) || 0) + 1);
     const kinds = [...counts.entries()];
@@ -568,7 +591,8 @@ export default class RewardScene extends Phaser.Scene {
       const def = this.payload.state.itemDefs[id];
       const ix = Math.round(x + (i % n) * step);
       const iy = Math.round(top + Math.floor(i / n) * step);
-      this.track(this.add.image(ix, iy, itemIconKey(this, id, def.rarity)).setOrigin(0).setScale(scale).setAlpha(alpha));
+      this.track(this.add.image(ix, iy, itemIconKey(this, id, def.rarity)).setOrigin(0).setScale(scale).setAlpha(off.has(id) ? alpha * 0.4 : alpha));
+      if (off.has(id)) this.track(drawOffCross(this.add.graphics(), ix, iy, FRAMED_SIZE * scale).setAlpha(alpha));
       if (count > 1) this.track(this.add.text(ix + FRAMED_SIZE * scale + 1, iy + FRAMED_SIZE * scale + 1, String(count), style).setOrigin(1, 1).setAlpha(alpha));
     });
   }
@@ -584,7 +608,8 @@ export default class RewardScene extends Phaser.Scene {
   }
 
   drawButton() {
-    this.drawConfirm(this.selected ? `Give to ${this.selected.name}` : 'Pick a hero', !!this.selected);
+    const bad = this.selected && this.offWarning(this.selected, this.chosen);
+    this.drawConfirm(this.selected ? `${bad ? 'Give anyway:' : 'Give to'} ${this.selected.name}` : 'Pick a hero', !!this.selected);
   }
 
   selectHero(i) {

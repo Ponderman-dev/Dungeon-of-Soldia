@@ -25,6 +25,7 @@ import unlocks from '../../data/unlocks.json';
 import defeatData from '../../data/defeat.json';
 import { T, itemDefs, BANNER_Y, charScale, DEPTH } from './shared.js';
 import { SIM, simWon, nextSimSquad } from '../demoMode.js';
+import { headHeight } from '../../systems/looks.js';
 
 export const resultsMethods = {
   onWin() {
@@ -116,7 +117,7 @@ export const resultsMethods = {
     const S = this.speech;
     if (!S || !S.c.active) return;
     const R = dialogue.rules, ch = S.v.ch;
-    const headY = ch.y + (ch.hopOffset || 0) - S.v.unit.def.height * charScale(S.v.unit.def) - R.abovePx;
+    const headY = ch.y + (ch.hopOffset || 0) - headHeight(S.v.unit.def) * charScale(S.v.unit.def) - R.abovePx;
     const x = Math.round(Phaser.Math.Clamp(ch.x, S.w / 2 + 6, GAME_WIDTH - S.w / 2 - 6));
     S.c.setPosition(x, Math.round(headY));
     // The tail: a small stepped point under the window, pointing at the hero (moves along the bottom when clamped).

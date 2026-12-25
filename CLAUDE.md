@@ -67,6 +67,7 @@ and suggest a fresh session per task.
 - `docs/systems/tutorial.md`: HOW TO PLAY tips on the first run (`tutorial.json`, `TutorialScene`, `systems/tutorial.js`).
 - `docs/systems/ui.md`: interface look (the DUSK look: square windows, flat salmon / maroon buttons; `onPress`), `entities/uiKit.js`.
 - `docs/systems/studio.md`: Character Studio page (draw, animate, effects editor, applying studio designs).
+- `docs/seeker-plan.md`: Seeker store + Solana plan (wallet, Seeker perks, paid looks, store checklist, steps in order).
 - `docs/transition-plan.md`: screen/page/window transitions plan (motion tokens, helpers, phases).
 - Older plans: `docs/big-update-plan.md` (phases A-H), `docs/item-list.md` (old 72-item list).
 
@@ -89,6 +90,8 @@ and suggest a fresh session per task.
 ## Preview pages (republish to the SAME url; ignore the "download link" warning, a false alarm from Phaser)
 - NO NEW PAGES: drawing = the Character Studio; any other 'look and pick' review = REUSE the Skill Effects page
   (`docs/proposals/skill-fx`, swap its content per topic, keep it small). New page only if the user asks.
+  The old review page (NySVH2UU...) is GONE (2026-12-24). REVIEW PAGE NOW = https://claude.ai/artifact/Rds4ttodddqTnoDaac4vWd (has `db`; holds the
+  SKIN REVIEW: `node docs/proposals/skill-fx/make-skin-review.mjs <out>`, notes in db `skins2`).
 - NEVER read a published page back (the game page is our own 2.5 MB build): publish the file; if it is refused as
   'not viewed', the live copy is saved to a file: don't open it, just publish again.
 - Game: `npm run build:page`, copy `dist-page.html` to the SCRATCHPAD as `dungeon-of-soldia.html` with `<!DOCTYPE html>` on top, Artifact publish,

@@ -49542,8 +49542,8 @@
       {
         "id": "raise_dead",
         "name": "Raise Dead",
-        "everyMs": 4200,
-        "firstMs": 2000,
+        "everyMs": 5000,
+        "firstMs": 5000,
         "castMs": 800,
         "army": [
           {
@@ -49565,15 +49565,6 @@
             ]
           },
           {
-            "name": "Raise Abominations",
-            "summon": [
-              {
-                "id": "bone_abomination",
-                "count": 2
-              }
-            ]
-          },
-          {
             "name": "Skeleton Dragon!",
             "hpBelow": 50,
             "summon": [
@@ -49586,7 +49577,8 @@
           }
         ],
         "armyMax": 10,
-        "everyMaxMs": 7200
+        "unstoppable": true,
+        "interruptible": false
       },
       {
         "id": "soul_drain",
@@ -67393,7 +67385,45 @@
     },
     "armyScale": {
       "healthPercent": 200,
-      "attackPercent": 50
+      "attackPercent": 25,
+      "enrage": {
+        "afterMs": 100000,
+        "everyMs": 10000,
+        "maxSteps": 20,
+        "mods": [
+          {
+            "stat": "attack",
+            "percent": 25
+          },
+          {
+            "stat": "attackEfficiency",
+            "percent": 10
+          }
+        ]
+      }
+    },
+    "opening": {
+      "army": true,
+      "summon": {
+        "id": "risen_skeleton",
+        "count": 6,
+        "near": true
+      }
+    },
+    "hpCalls": {
+      "id": "raise_dead",
+      "name": "Raise Abominations",
+      "at": [
+        75,
+        50,
+        25
+      ],
+      "summon": [
+        {
+          "id": "bone_abomination",
+          "count": 2
+        }
+      ]
     }
   },
   "ignatius": {
@@ -207682,7 +207712,7 @@
     "name": "Skeleton Dragon",
     "tier": "strong",
     "xp": 100,
-    "damageType": "melee",
+    "damageType": "ranged",
     "weak": [
       "melee"
     ],
@@ -209273,18 +209303,23 @@
                 "ease": "ease"
               },
               {
-                "t": 150,
-                "v": -3,
+                "t": 50,
+                "v": 2,
                 "ease": "ease"
               },
               {
-                "t": 240,
-                "v": 3,
+                "t": 130,
+                "v": 1,
+                "ease": "ease"
+              },
+              {
+                "t": 220,
+                "v": -2,
                 "ease": "ease"
               },
               {
                 "t": 330,
-                "v": 2,
+                "v": -1,
                 "ease": "ease"
               },
               {
@@ -209302,18 +209337,23 @@
                 "ease": "ease"
               },
               {
-                "t": 150,
-                "v": -3,
+                "t": 50,
+                "v": 2,
                 "ease": "ease"
               },
               {
-                "t": 240,
-                "v": 3,
+                "t": 130,
+                "v": 1,
+                "ease": "ease"
+              },
+              {
+                "t": 220,
+                "v": -2,
                 "ease": "ease"
               },
               {
                 "t": 330,
-                "v": 2,
+                "v": -1,
                 "ease": "ease"
               },
               {
@@ -209329,18 +209369,23 @@
                 "ease": "hold"
               },
               {
-                "t": 150,
-                "v": 1,
+                "t": 50,
+                "v": 2,
                 "ease": "hold"
               },
               {
-                "t": 240,
+                "t": 130,
                 "v": 2,
+                "ease": "hold"
+              },
+              {
+                "t": 220,
+                "v": 0,
                 "ease": "hold"
               },
               {
                 "t": 330,
-                "v": 2,
+                "v": 1,
                 "ease": "hold"
               },
               {
@@ -209358,18 +209403,23 @@
                 "ease": "ease"
               },
               {
-                "t": 150,
-                "v": -3,
+                "t": 50,
+                "v": 2,
                 "ease": "ease"
               },
               {
-                "t": 240,
-                "v": 3,
+                "t": 130,
+                "v": 1,
+                "ease": "ease"
+              },
+              {
+                "t": 220,
+                "v": -2,
                 "ease": "ease"
               },
               {
                 "t": 330,
-                "v": 2,
+                "v": -1,
                 "ease": "ease"
               },
               {
@@ -209387,18 +209437,23 @@
                 "ease": "ease"
               },
               {
-                "t": 150,
+                "t": 50,
+                "v": 5,
+                "ease": "ease"
+              },
+              {
+                "t": 130,
+                "v": 3,
+                "ease": "ease"
+              },
+              {
+                "t": 220,
                 "v": -4,
                 "ease": "ease"
               },
               {
-                "t": 240,
-                "v": 6,
-                "ease": "ease"
-              },
-              {
                 "t": 330,
-                "v": 4,
+                "v": -1,
                 "ease": "ease"
               },
               {
@@ -209410,17 +209465,22 @@
             "frame": [
               {
                 "t": 0,
-                "v": 0,
-                "ease": "hold"
-              },
-              {
-                "t": 150,
                 "v": 1,
                 "ease": "hold"
               },
               {
-                "t": 240,
-                "v": 0,
+                "t": 50,
+                "v": 2,
+                "ease": "hold"
+              },
+              {
+                "t": 130,
+                "v": 2,
+                "ease": "hold"
+              },
+              {
+                "t": 220,
+                "v": 1,
                 "ease": "hold"
               },
               {
@@ -209443,18 +209503,23 @@
                 "ease": "ease"
               },
               {
-                "t": 150,
-                "v": -3,
+                "t": 50,
+                "v": 2,
                 "ease": "ease"
               },
               {
-                "t": 240,
-                "v": 3,
+                "t": 130,
+                "v": 1,
+                "ease": "ease"
+              },
+              {
+                "t": 220,
+                "v": -2,
                 "ease": "ease"
               },
               {
                 "t": 330,
-                "v": 2,
+                "v": -1,
                 "ease": "ease"
               },
               {
@@ -209472,18 +209537,23 @@
                 "ease": "ease"
               },
               {
-                "t": 150,
-                "v": -3,
+                "t": 50,
+                "v": 2,
                 "ease": "ease"
               },
               {
-                "t": 240,
-                "v": 3,
+                "t": 130,
+                "v": 1,
+                "ease": "ease"
+              },
+              {
+                "t": 220,
+                "v": -2,
                 "ease": "ease"
               },
               {
                 "t": 330,
-                "v": 2,
+                "v": -1,
                 "ease": "ease"
               },
               {
@@ -213223,7 +213293,7 @@
     "bodyWidth": 22,
     "flying": true,
     "hover": 18,
-    "hitLook": "bite",
-    "inFront": 60
+    "inFront": 60,
+    "shotLook": "ghostFire"
   }
 }

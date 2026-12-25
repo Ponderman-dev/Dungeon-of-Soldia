@@ -268,18 +268,31 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   const crystal = s.enemies.find((e) => e.def.id === 'phylactery'); crystal.hp = crystal.maxHp = 1e6;
   const ev = run(s, 10200);
   ok('...a crystal left alone: he REFORMS at 50% health', m.alive && !m.dust && ev.some((e) => e.type === 'reform') && Math.abs(m.hp / m.maxHp - 0.5) < 0.1, (m.hp / m.maxHp).toFixed(2)); }
-// His army: the kinds in turn, every everyMs..everyMaxMs; the Dragon once, only under its health %.
+// His army: the kinds in turn, every everyMs; the Dragon once, only under its health %.
 { const { s, es } = mk(['morthul'], 100); const m = es[0]; const rd = m.def.abilities.find((a) => a.army), army = rd.army;
   const turns = army.filter((w) => w.hpBelow === undefined), dragon = army.find((w) => w.hpBelow !== undefined);
   m.abilities = m.abilities.filter((a) => a.def.army); m.maxHp = 1e7;
   const calls = (ms, hp) => { const out = []; for (let t = 0; t < ms; t += 50) { m.hp = m.maxHp * hp; const ev = s.update(50); const c = ev.find((e) => e.type === 'bossAbility' && e.ability.army);
     if (c) { out.push({ t, name: c.ability.name, n: ev.filter((e) => e.type === 'enemySpawn').map((e) => e.unit.def.id) }); for (const e of s.enemies) if (e !== m) e.alive = false; } } return out; };
+  m.hp = m.maxHp; const open = m.def.opening.summon, first = s.update(50).filter((e) => e.type === 'enemySpawn').map((e) => e.unit.def.id);
+  ok('Morthul starts the fight with his skeletons already up, once', first.length === open.count && first.every((id) => id === open.id) && !s.update(50).some((e) => e.type === 'enemySpawn'), first.length);
+  for (const e of s.enemies) if (e !== m) e.alive = false;
   const full = calls(60000, 1);
-  ok('Morthul calls his kinds in turn, the right number of each', full.length > 5 && full.every((c, i) => { const w = turns[i % turns.length]; return c.name === w.name && c.n.length === w.summon[0].count && c.n.every((id) => id === w.summon[0].id); }), full.map((c) => c.n.length).join());
+  ok('...then calls his kinds in turn (the skeletons at the start were the first), the right number of each', full.length > 5 && full.every((c, i) => { const w = turns[(i + 1) % turns.length]; return c.name === w.name && c.n.length === w.summon[0].count && c.n.every((id) => id === w.summon[0].id); }), full.map((c) => c.n.length).join());
   const gaps = full.slice(1).map((c, i) => c.t - full[i].t);
-  ok('...with a random gap: the wait + the wind-up (5-8 s)', gaps.every((g) => g >= rd.everyMs + rd.castMs - 100 && g <= rd.everyMaxMs + rd.castMs + 100) && new Set(gaps).size > 1, gaps.join());
+  ok('...one call every everyMs', gaps.every((g) => Math.abs(g - rd.everyMs) <= 100), gaps.join());
   const low = calls(60000, (dragon.hpBelow - 1) / 100).map((c) => c.name);
-  ok('...the Dragon comes once, only under its health %', !full.some((c) => c.name === dragon.name) && low.slice(0, 2).includes(dragon.name) && low.filter((n) => n === dragon.name).length === 1 && low.length > 4, low.slice(0, 4).join(' > ')); }
+  ok('...the Dragon comes once, only under its health %', !full.some((c) => c.name === dragon.name) && low.slice(0, 2).includes(dragon.name) && low.filter((n) => n === dragon.name).length === 1 && low.length > 4, low.slice(0, 4).join(' > '));
+  let came = 0, cut = 0; for (let t = 0; t < 40000; t += 50) { m.hp = m.maxHp; m.statuses = m.statuses.filter((x) => x.type !== 'stun'); m.statuses.push({ type: 'stun', key: 'stun:test', remaining: 5000, total: 5000 });
+    for (const e of s.update(50)) { if (e.type === 'bossAbility' && e.ability.army) came++; if (e.type === 'castCancel' && e.unit === m) cut++; } for (const e of s.enemies) if (e !== m) e.alive = false; }
+  ok('...and nothing stops a call: stunned all the time, they still come', came >= 4 && cut === 0, `${came} calls, ${cut} cancelled`); }
+// hpCalls: Abominations come at once each time his health falls to a mark, also stunned, also when his army is full.
+{ const { s, es } = mk(['morthul'], 100); const m = es[0], C = m.def.hpCalls; m.abilities = []; s.update(50);
+  for (let i = 0; i < 12; i++) s.spawnEnemyUnit('risen_skeleton', m, []);
+  const at = (p) => { m.hp = (m.maxHp * p) / 100; m.statuses.push({ type: 'stun', key: 'stun:test', remaining: 5000, total: 5000 }); return s.update(50).filter((e) => e.type === 'enemySpawn').map((e) => e.unit.def.id); };
+  const n = C.summon[0].count, got = [90, C.at[0], C.at[0] - 1, C.at[1], C.at[0] + 5, C.at[1] - 1, C.at[2]].map((p) => at(p));
+  ok('Abominations come each time he loses 25% health, once per mark', got.map((x) => x.length).join() === [0, n, 0, n, 0, 0, n].join() && got.flat().every((id) => id === C.summon[0].id), got.map((x) => x.length).join());
+  m.reforms = 1; ok('...a new life brings back the marks below his new health', at(C.at[1]).length === 0 && at(C.at[2]).length === n); }
 // Bone Abomination = BODYGUARD: takes a share of the hits on the boss, taunts the heroes, very high defense, slow attacks.
 { const { s, es, h } = mk(['morthul'], 100); const m = es[0]; h[0].stats.attack = 1000;
   const hit = () => { s.tickBoneGuard(m); m.hp = m.maxHp = 1e6; s.strike(h[0], m, [], { sure: true, fixedAmount: 1000 }); return m.maxHp - m.hp; };
@@ -302,6 +315,13 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   ok(`...and stuns about ${stun.chance}% of the time`, Math.abs(n / 20 - stun.chance) < 6, n / 20);
   fresh(); s.releaseAbility(d, breath, []);
   ok('Bone Breath leaves a pile of poison on every hero', psn.stacks >= 4 && h.every((x) => s.stacks(x, 'poison') === psn.stacks), h.map((x) => s.stacks(x, 'poison')).join()); }
+{ const { s, es, h } = mk(['skeleton_dragon'], 100); const d = es[0]; s.placeLines(); d.abilities.forEach((a) => (a.timer = 1e9)); const hurt = new Set(); d.stats.attackEfficiency = 300; const y0 = d.y; for (let t = 0; t < 12000; t += 50) { for (const x of h) x.hp = x.maxHp; for (const e of s.update(50)) if (e.type === 'attack' && e.attacker === d) hurt.add(e.target.uid); d.hp = d.maxHp; }
+  ok('Skeleton Dragon attacks from range: it stays back and hits any hero', d.damageType === 'ranged' && Math.abs(d.y - y0) < 30 && hurt.size === h.length, `${hurt.size} heroes, moved ${Math.round(d.y - y0)}`); }
+// His army hits softly, so a fight that drags on makes it angry (armyScale.enrage): no fight lasts for ever.
+{ const { s, es } = mk(['morthul'], 100); const m = es[0], E = m.def.armyScale.enrage; m.abilities = []; s.update(50);
+  const sk = s.enemies.find((e) => e.def.id === 'risen_skeleton'), steps = () => sk.statuses.filter((x) => x.type === 'buff').length, a0 = sk.stats.attack;
+  s.floorMs = E.afterMs - 1000; s.update(50); const before = steps(); s.floorMs = E.afterMs + E.everyMs * 3; s.update(50); s.update(50);
+  ok('Morthul: his army gets angrier when the fight drags on', before === 0 && steps() === 4 && sk.stats.attack > a0 * 1.5, `${steps()} steps, ${a0} > ${Math.round(sk.stats.attack)}`); }
 // Curse Wave: every hero loses defense for a while, so his army's (physical) hits hurt more; then it wears off.
 { const { s, es } = mk(['morthul'], 100); const m = es[0], cw = m.abilities.find((a) => a.def.id === 'curse_wave').def, spec = cw.apply[0];
   const cut = (h) => h.statuses.filter((x) => x.type === spec.status).reduce((n, x) => n + (x.defenseFlat || 0), 0);

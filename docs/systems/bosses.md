@@ -31,14 +31,19 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sela 39% (28 s), Vharox 15% (18 s).
 - MORTHUL (user: 'tankier and harder', 'just spam skeletons for the heroes to fight', 'the more skeletons he has, the more defenses'):
   RULES AND ART BUILT, IN THE GAME (2026-12-25).
-  ARMY (`army` on Raise Dead, `armyCall()` in bosses.js): a call every 5-8 s at random (user; = everyMs..everyMaxMs + the 0.8 s wind-up),
-  the kinds in turn: 4 Skeletons, 3 Archers, 2 Bone Abominations, again... NO waves by health (tried, refused). Only the SKELETON DRAGON
-  has a health rule (`hpBelow` 50): once a fight, 1, as the next call. `armyMax` 10 alive in all (the dragon always comes; an
-  Abomination's split can go over). An interrupted call comes again next time.
+  ARMY (after 2 filmed wins, user: 'make his summon uninterupted and his start the round with 6 skeletons first', 'summon every 5s',
+  'abomination spawn every 25% health loss', '100s fight is good'): `opening` = 6 Skeletons as the fight starts; then a call every 5 s
+  (Raise Dead, `army`, `armyCall()`), in turn 3 Archers / 4 Skeletons; `unstoppable`: stuns never cancel or delay it. `hpCalls`
+  (`tickHpCalls()`) = 2 Abominations AT ONCE at 75 / 50 / 25% health, once each, again under 25% after his crystal; no limit. SKELETON DRAGON:
+  under 50% (`hpBelow`), once, as the next call. `armyMax` 10 only stops the 5 s calls (a full army: the same kind comes next time).
+  `armyScale` now 200% health, 25% attack (50% gave 0-8% wins with the faster calls); `armyScale.enrage`: after 100 s the army gets +25% attack
+  every 10 s (else 2 of 24 fights never ended). Bot wins 20% (11/56), ~80 s (longest 156 s). The lines below give the older steps.
   BONE ABOMINATION (user: 'bodyguard, very high defense. slow attacks', 'and taunt'): `bodyguard.sharePercent` 30 = while one lives, the
   nearest takes 30% of every hit on the boss (two do not add up; `bodyguardHit()`), TAUNT every 10 s (all heroes, 3 s, clip
   `grave_taunt`), defense 10 -> 60 (no resist: magic is the answer), attack speed 65 -> 35, health 420 -> 300 to pay for the defense.
   Bot wins 25% (8/32), ~60 s; user keeps the difficulty ('keep it', was 29%).
+  DRAGON IS RANGED (user: 'the skeleton dragon have long range attack'): `damageType` ranged (physical, so Curse Wave helps it), stays back and
+  spits green fire at any hero (`shotLook` ghostFire = the fireball in green, hitLooks.js); melee heroes who come to it get the Tail Sweep.
   SKELETON DRAGON (user: 'tail sweep chance to stun, bone breath give lots of poison stacks, treat it stat like a mini boss'):
   TAIL SWEEP every 7 s (ability `tail_sweep`, target `near` = everyone within 110 px, 60% attack, `chance` 40% to stun 1.2 s; it took over the
   `attack_2` clip, the basic attack is the bite), BONE BREATH every 9 s = 30% attack + 6 poison stacks for 5 s on all heroes. Stats: health

@@ -87,7 +87,8 @@ function dragon() {
   const beat = (ms, up) => ({ length: ms, keys: [[0, R, 0, 0], [0.25, UP, 1, 4], [0.5, R, 0, 0], [0.75, LOW, -1, -4], [1, R, 0, 0]].map(([t, w, y, a]) => [t * ms, 'ease', p(y * up, w, { tail: [a, 0, 0, 0] })]) });
   A.idle = beat(1000, 1);
   A.walk = beat(680, 1.8);
-  A.attack = { length: 480, hitAt: 240, keys: [[0, 'ease', p(0, R)], [150, 'ease', p(-3, UP, { head: [0, 0, -1, 1] })], [240, 'ease', p(3, LOW, { head: [0, 0, 3, 0] })], [330, 'ease', p(2, LOW, { head: [0, 0, 2, 0] })], [480, 'ease', p(0, R)]] };
+  // ranged now (user: 'the skeleton dragon have long range attack'): it SPITS a green fireball; the ball leaves as the clip starts
+  A.attack = { length: 480, hitAt: 240, keys: [[0, 'ease', p(0, R, { head: [0, 0, 0, 1] })], [50, 'ease', p(2, LOW, { head: [0, 0, 3, 2] })], [130, 'ease', p(1, LOW, { head: [0, 0, 2, 2] })], [220, 'ease', p(-2, R, { head: [0, 0, -2, 1] })], [330, 'ease', p(-1, UP, { head: [0, 0, 0, 0] })], [480, 'ease', p(0, R)]] };
   // TAIL SWEEP (a move of its own since the stun: was attack_2, the TAIL WHIP): jaw open, the tail stretches out and cracks round in front of it, through the target
   const whip = (Y, w, a, h = 1) => p(Y, w, { tail: [a, 0, 0, 1], head: [0, 0, 0, h] });
   A.windup_tail_sweep = { length: 700, keys: [[0, 'ease', p(0, R)], [250, 'ease', whip(-3, UP, -20)], [600, 'ease', whip(-4, UP, -35)], [700, 'ease', whip(-4, UP, -35)]] };
@@ -142,7 +143,7 @@ function abomination() {
 
 const url = new URL('../../../src/data/enemies.json', import.meta.url), E = JSON.parse(fs.readFileSync(url, 'utf8'));
 const LOOK = {
-  skeleton_dragon: { ...dragon(), set: { height: 46, hover: 18, inFront: 60 }, note: 'Attack = bite, Tail Sweep = its own move. New detailed death.' },
+  skeleton_dragon: { ...dragon(), set: { height: 46, hover: 18, inFront: 60 }, note: 'Attack = spits green fire, Tail Sweep = its own move. New detailed death.' },
   bone_abomination: { ...abomination(), set: { height: 30 }, note: 'Attack = arm smash, Attack 2 = the big skull bites (it takes turns).' },
 };
 for (const [id, { parts, anims, set, note }] of Object.entries(LOOK)) {

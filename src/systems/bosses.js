@@ -11,7 +11,7 @@
 //       target: 'frontHero' | 'backHero' | 'randomHero' | 'randomHeroes' (+ count) | 'lowestHero' | 'allHeroes' | 'self' | 'allies' | 'meleeNear' | 'near',
 //       radius (meleeNear, near), damageMultiplier, damageType, apply: [status specs, + chance %], healAllies (% of their max health),
 //       summon: { id, count, max, near, beside (px to the sides), hpPercent (summons' health) } (or a list of them), swap: 'partnerId', daggers: { count, damageMultiplier, apply },
-//   armyScale: { healthPercent, attackPercent } (on the boss: everything it summons has that much of its normal health / attack)
+//   armyScale: { healthPercent, attackPercent, enrage (like combat.json fightEnrage) } (on the boss: everything it summons has that much of its normal health / attack)
 //       army: [{ name, summon, hpBelow }] (Morthul: the kinds Raise Dead calls in turn; one with hpBelow comes once, under
 //         that health %: armyCall()) + armyMax (enemies alive at most), everyMaxMs (a random wait everyMs..everyMaxMs),
 //       channel: { intervalMs, ticks, target, damageMultiplier, damageType, apply, drain: { percentMaxHp }, healSelfPercent (per tick), selfFreeze (looks) },
@@ -47,6 +47,8 @@
 //   link: { partner, enrage: [mods], reviveMs, revivePercent }        twin bosses (Rask & Vesh)
 //   bomber: { damageMultiplier, stunMs }     Powder Bandit: runs at ONE random hero (keeps it) and blows itself up when in
 //                                            reach: that hero is hit and stunned; it never attacks normally
+//   opening: { army, summon }   called for free as the fight starts (army: true = it counts as the first kind's turn)
+//   hpCalls: { id, name, at: [75, 50, 25], summon }   comes at once each time his health falls to one of these % (tickHpCalls())
 //   boneGuard: { defense, resist, maxCount } Morthul: + that many points per living enemy beside him (tickBoneGuard())
 //   phylactery: { id, hpPercent, reformMs, reformPercent, toughen, maxReforms, summon, boneGuard (true: the crystal gets his boneGuard too) }   a second life (Morthul; back at most maxReforms times)
 //   heat: { max, perSec, perFireHit, perIceHit, freezeDrop, chillDrop, eruption: { damageMultiplier, damageType, apply } }
@@ -144,6 +146,8 @@ export const bossMethods = {
       if (u.sweeps && u.sweeps.length) this.tickSweeps(u, dt, events);
       if (d.reformFor) this.tickPhylactery(u, dt, events);
       if (d.heat) this.tickHeat(u, dt, events);
+      if (d.opening && !u.opened) { u.opened = true; this.summonFor(u, d.opening, events); } // Morthul: skeletons stand with him from the start
+      if (d.hpCalls && !u.dust) this.tickHpCalls(u, events);
       if (d.boneGuard) this.tickBoneGuard(u);
       if (u.reviveTimer > 0) this.tickRevive(u, dt, events);
       if (d.sky) this.tickSky(u, dt, events);
@@ -152,6 +156,7 @@ export const bossMethods = {
       if (u.adapt) this.tickAdapt(u, dt, events);
       if (u.abilities && u.abilities.length) this.tickAbilities(u, dt, events);
       if (d.boss && this.rules.bossEnrage) this.tickTimeEnrage(u, dt, events);
+      else if (u.armyScale && u.armyScale.enrage && !d.object) this.tickTimeEnrage(u, dt, events, u.armyScale.enrage, this.floorMs || 0); // Morthul's soft-hitting army: a fight can't go on for ever
       else if (FE && !d.object) this.tickTimeEnrage(u, dt, events, FE, this.floorMs || 0);
     }
   },
@@ -266,8 +271,8 @@ export const bossMethods = {
     }
     if (this.isStunned(u) || this.has(u, 'fear')) return;
     for (const ab of u.abilities) {
+      if (ab.def.unstoppable) continue; // tickUnstoppable()
       const a = ab.def.army ? this.armyCall(u, ab.def) : ab.def;
-      if (a.unstoppable) continue; // tickUnstoppable()
       // A heal with nobody hurt waits (it stays ready).
       if (a.needsHurt && !this.enemies.some((e) => e.alive && !e.def.object && e.hp < e.maxHp)) { if (ab.timer > 0) ab.timer -= dt; continue; }
       let ready = false;
@@ -293,13 +298,21 @@ export const bossMethods = {
     return { ...a, name: w.name, summon: w.summon, special: !!special };
   },
 
+  // Morthul's Abominations (`hpCalls`): each time his health falls to one of the `at` % they come at once: no wind-up, nothing stops
+  // it, armyMax does not count. Once per mark; a new life (his crystal) brings back the marks below his new health.
+  tickHpCalls(u, events) {
+    const C = u.def.hpCalls, p = (u.hp / u.maxHp) * 100;
+    if (u.hpMarksLife !== (u.reforms || 0)) { u.hpMarksLife = u.reforms || 0; u.hpMarks = C.at.filter((m) => m < p || !u.hpMarksLife); }
+    while (u.hpMarks.length && p <= u.hpMarks[0]) { u.hpMarks.shift(); this.releaseAbility(u, { id: C.id, name: C.name, summon: C.summon }, events); }
+  },
+
   // `unstoppable` moves (Frost Warden's Hailstorm): their clock runs even while the boss is stunned or busy with another
   // move, and nothing cancels them. Due while he is free: the normal wind-up; due while he is busy or stunned: it goes
   // off at once (session 30, user: Hailstorm must come every 5s; stuns and his other moves used to skip a third of them).
   tickUnstoppable(u, dt, events) {
     for (const ab of u.abilities) {
-      const a = ab.def;
-      if (!a.unstoppable) continue;
+      if (!ab.def.unstoppable) continue;
+      const a = ab.def.army ? this.armyCall(u, ab.def) : ab.def;
       ab.timer -= dt;
       if (ab.timer > 0) continue;
       ab.timer += this.nextGap(u, a);
@@ -425,20 +438,20 @@ export const bossMethods = {
 
   // A move's `summon`: one spec, or a list (War Drum: goblin + archer).
   summonFor(u, a, events) {
-    if (a.army) { // an interrupted call comes again: only one that went off counts
-      if (a.special) (u.armyDone ||= []).push(a.name);
-      else u.armyTurn = (u.armyTurn || 0) + 1;
-    }
+    let came = 0;
     for (const sm of a.summon ? [].concat(a.summon) : []) {
       const room = a.armyMax && !a.special ? a.armyMax - this.enemies.filter((e) => e.alive && e !== u && !e.def.object).length : Infinity; // Morthul: the whole army has a limit
       const have = this.enemies.filter((e) => e.alive && e.def.id === sm.id).length;
       const first = this.rng() < 0.5 ? -1 : 1; // `beside` (px): to its sides, every other one on the other side
       const count = u.enraged && sm.enragedCount ? sm.enragedCount : sm.count; // an enraged twin calls more
       for (let i = 0; i < Math.min(count, room) && have + i < (sm.max ?? Infinity); i++) {
+        came++;
         const sp = this.spawnEnemyUnit(sm.id, u, events, sm.near ? 90 : 60, sm.beside ? { px: sm.beside, side: i % 2 ? -first : first } : null);
         if (sp && sm.hpPercent) sp.hp = sp.maxHp = Math.max(1, Math.round((sp.maxHp * sm.hpPercent) / 100)); // War Drum: weaker summoned goblins
       }
     }
+    if (a.army && a.special) (u.armyDone ||= []).push(a.name);
+    else if (a.army && came) u.armyTurn = (u.armyTurn || 0) + 1; // the army was full: the same kind comes next time
   },
 
   // One tick of a boss channel (Blizzard, Soul Drain).

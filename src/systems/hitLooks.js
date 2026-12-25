@@ -12,7 +12,8 @@ const ph = (q, a, b) => clamp((q - a) / (b - a));
 const easeOut = (p) => 1 - (1 - p) * (1 - p);
 const fade = (q, from = 0.55) => 1 - ph(q, from, 1);
 const K = { steel: 0xdfe8f5, steel2: 0x9fb0c8, spark: 0xffc46b, red: 0xff4a4a, cyan: 0x6ff0ff, cyan2: 0xc9fbff, samurai: 0xe04848,
-  wood: 0xc68a5e, wood2: 0x8a5a32, pink: 0xff8ad8, green: 0x7dffb0, crack: 0x2a2236, dust: 0xa89880 };
+  wood: 0xc68a5e, wood2: 0x8a5a32, pink: 0xff8ad8, green: 0x7dffb0, crack: 0x2a2236, dust: 0xa89880,
+  ghost: 0x5fbf3a, ghost2: 0xc8f060, ghost3: 0x2f7a2a, ghost4: 0x24402a };
 
 // ---- drawing pieces ------------------------------------------------------------------------------
 function sparks(g, x, y, n, cols, p, dist, seed, grav = 0, dir = 0) {
@@ -113,6 +114,17 @@ const LOOKS = {
       sparks(g, x, y, 10, [C.fire, C.fire2, C.blood], ph(q, 0, 0.8), 10, 5, 0.8);
       for (let i = 0; i < 4; i++) { const p = ph(q, 0.25 + i * 0.06, 1); if (p > 0 && p < 1) g.disc(x + (i - 1.5) * 3, y - 2 - p * 8, 1 + p, C.smoke2, (1 - p) * 0.7); }
       return { draws: g.out, tint: [C.fire, 0.45 * (1 - q)], dx: 0 }; } },
+  ghostFire: { ms: 460,
+    shot(s, h, t) { const g = pen(), [ux, uy] = dirOf(s, h), k = Math.floor(t / 45);
+      for (let i = 1; i < 10; i++) { const w = Math.sin(i * 0.9 + t / 40) * (i / 6) * 1.6; const x = h.x - ux * i * 1.1 - uy * w, y = h.y - uy * i * 1.1 + ux * w;
+        g.px(x, y, i < 3 ? K.ghost2 : i < 6 ? K.ghost : i < 8 ? K.ghost3 : K.ghost4, 1 - i / 10); if (i < 5) g.px(x - uy, y + ux, K.ghost, 0.7 - i * 0.12); }
+      for (let i = 0; i < 2; i++) { const e = (k + i * 3) % 6; g.px(h.x - ux * (4 + e * 1.5) + (rnd(k + i) - 0.5) * 3, h.y - uy * (4 + e * 1.5) + e * 0.6, K.ghost2, 0.8 - e * 0.12); }
+      g.disc(h.x, h.y, 2.6, K.ghost); g.disc(h.x + ux * 0.4, h.y + uy * 0.4, 1.6, K.ghost2); g.px(h.x + ux, h.y + uy, C.white); return g.out; },
+    hit(q, u) { const g = pen(), { x, y } = front(u);
+      if (q < 0.18) g.disc(x, y, 4 - q * 12, K.ghost2); if (q > 0.05 && q < 0.6) g.ring(x, y, 3 + q * 12, K.ghost, 1 - q / 0.6);
+      sparks(g, x, y, 10, [K.ghost, K.ghost2, K.ghost3], ph(q, 0, 0.8), 10, 5, 0.8);
+      for (let i = 0; i < 4; i++) { const p = ph(q, 0.25 + i * 0.06, 1); if (p > 0 && p < 1) g.disc(x + (i - 1.5) * 3, y - 2 - p * 8, 1 + p, K.ghost4, (1 - p) * 0.7); }
+      return { draws: g.out, tint: [K.ghost, 0.45 * (1 - q)], dx: 0 }; } },
   spear: { ms: 400,
     shot(s, h, t) { const g = pen(), [ux, uy] = dirOf(s, h); g.line(h.x - ux * 7, h.y - uy * 7, h.x - ux * 3, h.y - uy * 3, C.holy); g.line(h.x - ux * 3, h.y - uy * 3, h.x, h.y, C.white);
       g.px(h.x - ux * 3 - uy, h.y - uy * 3 + ux, C.gold, 0.8); g.px(h.x - ux * 3 + uy, h.y - uy * 3 - ux, C.gold, 0.8); star(g, h.x, h.y, Math.floor(t / 70) % 2 ? 2 : 1, C.gold2, 0.9);
@@ -159,4 +171,4 @@ const LOOKS = {
       for (let i = 0; i < 3; i++) { const p = ph(q, i * 0.12, 0.7 + i * 0.1); if (p <= 0 || p >= 1) continue; const nx = x + (i - 1) * 4 + Math.sin(p * 6 + i) , ny = y - 2 - p * 10; g.px(nx, ny, i % 2 ? C.gold : K.pink, 1 - p); g.px(nx + 1, ny, i % 2 ? C.gold : K.pink, 1 - p); g.line(nx + 1, ny, nx + 1, ny - 3, i % 2 ? C.gold : K.pink, 1 - p); }
       return { draws: g.out, tint: q < 0.3 ? [K.pink, 0.3] : null, dx: 0 }; } },
 };
-export const SHOT_LOOKS = { note: LOOKS.note, ranged: LOOKS.realArrow, fire: LOOKS.fireball, holy: LOOKS.spear, dark: LOOKS.soulWisp, ice: LOOKS.frostOrb, electric: LOOKS.ballLightning };
+export const SHOT_LOOKS = { note: LOOKS.note, ranged: LOOKS.realArrow, fire: LOOKS.fireball, holy: LOOKS.spear, dark: LOOKS.soulWisp, ice: LOOKS.frostOrb, electric: LOOKS.ballLightning, ghostFire: LOOKS.ghostFire }; // ghostFire = the Skeleton Dragon's spit (enemies.json `shotLook`)

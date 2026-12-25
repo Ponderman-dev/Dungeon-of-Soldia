@@ -561,7 +561,9 @@ export const hudMethods = {
       // Morthul's Bone Guard: the defense his army gives him now, over the right end of his bar; the thin bone line = how full it is.
       let q = this.bossGuards[i];
       if (!q) q = this.bossGuards[i] = this.add.text(X + W, 0, '', { fontFamily: UI.font, fontSize: '8px', color: '#efe6cf', stroke: '#000000', strokeThickness: 3 }).setOrigin(1, 1).setDepth(DEPTH.hud);
-      const guard = u.def.boneGuard && u.alive && !u.dust ? u.guardCount || 0 : 0;
+      const kept = u.dust ? this.state.enemies.find((e) => e.alive && e.def.reformFor === u.uid) : u; // he is dust: his crystal has it now
+      const guard = u.def.boneGuard && u.alive && kept && kept.def.boneGuard ? kept.guardCount || 0 : 0;
+      if (guard && u.dust) t.setText(kept.name);
       q.setText(guard ? `DEFENSE +${guard * u.def.boneGuard.defense}` : '').setPosition(X + W, y - 3).setVisible(guard > 0);
       if (guard) { g.fillStyle(0xefe6cf, 0.9).fillRect(X, y + 9, (W * guard) / u.def.boneGuard.maxCount, 2); }
       if (u.def.heat) {

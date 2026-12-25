@@ -49535,7 +49535,8 @@
         "id": "risen_skeleton",
         "count": 10,
         "max": 10
-      }
+      },
+      "boneGuard": true
     },
     "abilities": [
       {
@@ -67386,8 +67387,8 @@
       }
     },
     "boneGuard": {
-      "defense": 6,
-      "resist": 6,
+      "defense": 8,
+      "resist": 8,
       "maxCount": 10
     },
     "armyScale": {

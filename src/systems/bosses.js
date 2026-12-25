@@ -48,7 +48,7 @@
 //   bomber: { damageMultiplier, stunMs }     Powder Bandit: runs at ONE random hero (keeps it) and blows itself up when in
 //                                            reach: that hero is hit and stunned; it never attacks normally
 //   boneGuard: { defense, resist, maxCount } Morthul: + that many points per living enemy beside him (tickBoneGuard())
-//   phylactery: { id, hpPercent, reformMs, reformPercent, toughen, maxReforms, summon }   a second life (Morthul; back at most maxReforms times)
+//   phylactery: { id, hpPercent, reformMs, reformPercent, toughen, maxReforms, summon, boneGuard (true: the crystal gets his boneGuard too) }   a second life (Morthul; back at most maxReforms times)
 //   heat: { max, perSec, perFireHit, perIceHit, freezeDrop, chillDrop, eruption: { damageMultiplier, damageType, apply } }
 //   mirror: { atStart, atHp: [..], statPercent }                       glass clones of the heroes (Sela)
 //   sky: { atHp: [..], durationMs, strikeEveryMs, strike, summon, groundedMs, vulnerable }   flies out of reach (Vharox)
@@ -553,7 +553,7 @@ export const bossMethods = {
   // Real stats, so Armor Break, Curse and piercing work on them.
   tickBoneGuard(u) {
     const B = u.def.boneGuard, had = u.guardCount || 0;
-    const n = Math.min(B.maxCount, this.enemies.filter((e) => e !== u && e.alive && !e.def.object).length);
+    const n = Math.min(B.maxCount, this.enemies.filter((e) => e !== u && e.alive && !e.dust && !e.def.object).length);
     if (n === had) return;
     u.stats.defense += (n - had) * B.defense;
     u.stats.resist += (n - had) * B.resist;
@@ -805,7 +805,7 @@ export const bossMethods = {
     for (const h of this.allUnits()) if (h.foe === u.uid) h.foe = null;
     this.retargetAttacksOn(u, events);
     if (this.focusUid === u.uid) this.focusUid = null;
-    const def = { ...this.enemyDefs[ph.id], id: ph.id, reformFor: u.uid };
+    const def = { ...this.enemyDefs[ph.id], id: ph.id, reformFor: u.uid, ...(ph.boneGuard ? { boneGuard: u.def.boneGuard } : {}) }; // his skeletons guard the crystal the same way
     const crystal = this.spawnEnemyUnit({ ...def, noFloorScaling: true, stats: { ...def.stats, health: Math.round((u.maxHp * ph.hpPercent * u.toughness) / 100) } }, u, events, 40);
     crystal.reformTimer = ph.reformMs;
     events.push({ type: 'dust', unit: u, crystal });

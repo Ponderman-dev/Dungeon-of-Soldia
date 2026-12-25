@@ -37,8 +37,10 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   Abomination's split can go over). An interrupted call comes again next time.
   CRYSTAL: when he turns to dust he fills the Skeletons up to 10 (`phylactery.summon`; user: '10 skeletons guarding', was 6). Bot wins with 10: 48% (19/40), 49 s fights.
   BONE GUARD (user: 'I don't want percentage defense'; one skeleton must matter little, max at 10, he can still be hurt): `boneGuard` =
-  +6 defense and +6 resist per living enemy beside him, at most 10 counted (`tickBoneGuard()`). A 950 hit = 890 with 1, 650 with 5, 370
-  with 10. Real stats: Armor Break, Curse, piercing work on it. Boss bar shows DEFENSE +N and a thin bone line. A percentage was refused.
+  +8 defense and +8 resist per living enemy beside him, at most 10 counted (`tickBoneGuard()`; was 6, user: 'weak'; 10 = 15% bot wins).
+  The CRYSTAL gets the same (`phylactery.boneGuard`; user: 'apply the defense per skeletons on the crystal too'; while he is dust the bar shows the crystal's name and its DEFENSE +N).
+  Bot wins with +8 on both: 29% (15/52), ~60 s fights; 3900 health instead of 4600 hardly helped (13/40), so health stays.
+  A 950 hit = 870 with 1, 550 with 5, 248 with 10. Real stats: Armor Break, Curse, piercing work on it. Boss bar shows DEFENSE +N and a thin bone line. A percentage was refused.
   Health 3600 -> 4600 (5200 gave 17% wins with the crystal guards). CURSE WAVE (user: 'make the curse lower defense so skeletons hit harder, like lowered
   by 30, make this every 25-30 sec'): all heroes -30 flat defense for 6 s (status `armorBreak` with its own `defenseFlat`; the normal Curse = resist is
   untouched), every 25-30 s (first at 9.5 s; was -15 resist every 13 s). Bot wins 40% (16/40), 45 s fights. Soul Drain stays as it is (asked: user 'he sometimes do work is fine').

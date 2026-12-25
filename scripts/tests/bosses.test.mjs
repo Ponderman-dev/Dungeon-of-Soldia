@@ -258,6 +258,9 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   ok('Morthul falls to DUST (still in the fight, cannot be hit) and his crystal appears', m.alive && m.dust && s.untargetable(m) && crystal && crystal.alive && ev.some((e) => e.type === 'dust'));
   const guards = () => s.enemies.filter((e) => e.alive && e.def.id === m.def.phylactery.summon.id).length;
   ok('...he raises skeletons to guard it, and only they and the crystal can be hit', guards() === m.def.phylactery.summon.max && s.targetableEnemies().length === guards() + 1 && s.targetableEnemies().includes(crystal), guards());
+  { const B = m.def.boneGuard, own = s.enemyDefs.phylactery.stats.defense || 0, g = s.enemies.filter((e) => e.alive && e.def.id === m.def.phylactery.summon.id);
+    s.tickBoneGuard(crystal); const full = crystal.stats.defense; for (const e of g.slice(0, 4)) e.alive = false; s.tickBoneGuard(crystal);
+    ok('...the skeletons guard the crystal like they guard him (his dust does not count)', full === own + Math.min(B.maxCount, g.length) * B.defense && crystal.stats.defense === own + (g.length - 4) * B.defense, `${full} > ${crystal.stats.defense}`); }
   const ev2 = []; crystal.hp = 0; s.killUnit(crystal, ev2, h[0]);
   ok('...breaking the crystal ends him for good', !m.alive && !crystal.alive); }
 { const { s, es, h } = mk(['morthul']); const m = es[0];
@@ -302,7 +305,7 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   const hit = (n) => { for (const e of s.enemies) if (e !== m) e.alive = false; for (let i = 0; i < n; i++) s.spawnEnemyUnit('risen_skeleton', m, []); s.tickBoneGuard(m); m.hp = m.maxHp = 1e6; s.strike(h[0], m, []); return m.maxHp - m.hp; };
   const at = [0, 1, 5, B.maxCount, B.maxCount + 5].map((n) => [hit(n), m.stats.defense, m.stats.resist]);
   ok('Bone Guard: flat defense and resist per skeleton', at[1][1] === d0 + B.defense && at[2][1] === d0 + 5 * B.defense && at[2][2] === r0 + 5 * B.resist);
-  ok('...one skeleton matters little, more matter more, he can always be hurt', at[1][0] > at[0][0] * 0.9 && at[2][0] < at[1][0] && at[3][0] < at[2][0] && at[3][0] > at[0][0] * 0.3, at.map((x) => x[0]).join(' > '));
+  ok('...one skeleton matters little, more matter more, he can always be hurt', at[1][0] > at[0][0] * 0.9 && at[2][0] < at[1][0] && at[3][0] < at[2][0] && at[3][0] > at[0][0] * 0.2, at.map((x) => x[0]).join(' > '));
   ok('...it stops growing at maxCount', at[4][1] === at[3][1] && at[3][1] === d0 + B.maxCount * B.defense);
   hit(0); ok('...army gone: his own defense again', m.stats.defense === d0 && m.stats.resist === r0); }
 { const { s, es } = mk(['morthul'], 100); const a = es[0].def.abilities.find((x) => x.army);

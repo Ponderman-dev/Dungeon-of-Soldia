@@ -72,7 +72,7 @@ function cloaked() {
 // D: THE BONE BIRD. Flying, a long beak skull, wings like fans of bone blades, talons hanging under it.
 const BEAK = ['..kk......', '..kbkkkkkk', '...kbbbbbb', '..kbbbbbbb', '.kbbbbbbbb', '.kb###kbbb', '.ks#gy#kbb', '.kks###bbb', '...kssbbbb', '....kkbbbb', '.....kbbbb', '......kb#b', '......kbbb', '.......kbb', '.......ksb', '........ks', '.........k'];
 // D's pick: 'Lets do D but dragon head' (user, 2026-12-25)
-const DRAGON = ['.........kk', '....kk..kbb', '....kbkkkbb', '....kbbbbbb', '.kkkbbbbbbb', 'kbbbbbbbbbb', '.kkbkkbbbbb', '..kb###kbbb', 'kkkbs#gy#bb', 'kbbbss###bb', '.kkkkssbbbb', '.....ksbbbb', '.....ksbbbb', '.....kbbbbb', '....kbb#bbb', '....kbbbbbb', '....kb#b#b#', '.....k#b#b#', '......kkkkk'];
+export const DRAGON = ['.........kk', '....kk..kbb', '....kbkkkbb', '....kbbbbbb', '.kkkbbbbbbb', 'kbbbbbbbbbb', '.kkbkkbbbbb', '..kb###kbbb', 'kkkbs#gy#bb', 'kbbbss###bb', '.kkkkssbbbb', '.....ksbbbb', '.....ksbbbb', '.....kbbbbb', '....kbb#bbb', '....kbbbbbb', '....kb#b#b#', '.....k#b#b#', '......kkkkk'];
 function bird(dragonHead = false) {
   const cv = canvas();
   spine(cv, [[52, 68, 2.4], [55, 74, 2.1], [61, 78, 1.8], [67, 77, 1.4], [70, 73, 0.8]], 4);

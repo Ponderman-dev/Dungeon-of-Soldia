@@ -19,6 +19,7 @@ const SMALL = ['...kkkkkk...', '.kkbbbbbbkk.', 'kbbbbbbbbssk', 'kbbbbbbbbssk', '
 const BODY = ['...kkkkkkkkkk...', '.kkbbbbbbbbbskk.', 'kbb###bbb###bbsk', 'kbbbbbbbbbbbbbsk', '.kb###bbb###bsk.', '.kbbbbbbbbbbbsk.', '..kbbbbbbbbbsk..', '...kkkbbsskkk...', '..kbbbbbbbbbsk..', '..kkkkkkkkkkkk..'];
 const LEGS = ['...kbsk..kbsk...', '...kbsk..kbsk...', '..kbbsk..kbbsk..', '.kbbbsk..kbbbsk.', '.kkkkkk..kkkkkk.'];
 const ARM = ['....kkkk..', '...kbbbbk.', '...kbbbsk.', '...kbbsk..', '..kbbsk...', '..kbbk....', '..kbbk....', '..kssk....', '..kbbk....', '..kbbsk...', '.kbbbbsk..', '.kbbbbbsk.', '.kbkbkbsk.', '.kbkbkbkk.', '..k.k.k...'];
+export const ABOM = { HEAD, SMALL, BODY, LEGS, ARM };
 function abomination() {
   const cv = canvas();
   put(cv, SMALL, 33, 55); put(cv, SMALL, 59, 55);

@@ -54,8 +54,9 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   Morthul's two bone tones, one outline round a whole limb, short simple fingers. Nothing beside a boss may be drawn finer than the boss.
   WAITING FOR THE OK.
   Then the DRAGON again: 'Gimme different look of dragon. Different design', 'Make 4 variation' = `bone-dragon-designs.mjs` ->
-  `dragon-designs.json`: A Bone Serpent, B Bone Beast, C The Cloaked One, D Bone Bird; waiting for the pick (the final.json dragon is out).
-  Review page file `bone-army.js`, notes in db `anims1` under `design_bone4_dragon` / `design_bone3_abomination`. After the OK: cut
+  `dragon-designs.json`: A Bone Serpent, B Bone Beast, C The Cloaked One, D Bone Bird (the final.json dragon is out).
+  PICKED: 'Lets do D but dragon head' = `dragon-picked.json` (same script, `PICKED`), waiting for the OK.
+  Review page file `bone-army.js`, notes in db `anims1` under `design_bone5_dragon` / `design_bone3_abomination`. After the OK: cut
   into parts, animate (idle, walk, attack, hurt, stunned, death, Bone Breath), put in enemies.json.
   Bot wins now 25% (10/40), 35 s fights (the bot never aims at the skeletons on purpose).
 - Ignatius, Sela, Vharox: no ideas shown yet (Vharox's parked SWOOP idea is above).

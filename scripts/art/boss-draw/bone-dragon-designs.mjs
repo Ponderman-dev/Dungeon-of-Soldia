@@ -71,24 +71,32 @@ function cloaked() {
 
 // D: THE BONE BIRD. Flying, a long beak skull, wings like fans of bone blades, talons hanging under it.
 const BEAK = ['..kk......', '..kbkkkkkk', '...kbbbbbb', '..kbbbbbbb', '.kbbbbbbbb', '.kb###kbbb', '.ks#gy#kbb', '.kks###bbb', '...kssbbbb', '....kkbbbb', '.....kbbbb', '......kb#b', '......kbbb', '.......kbb', '.......ksb', '........ks', '.........k'];
-function bird() {
+// D's pick: 'Lets do D but dragon head' (user, 2026-12-25)
+const DRAGON = ['.........kk', '....kk..kbb', '....kbkkkbb', '....kbbbbbb', '.kkkbbbbbbb', 'kbbbbbbbbbb', '.kkbkkbbbbb', '..kb###kbbb', 'kkkbs#gy#bb', 'kbbbss###bb', '.kkkkssbbbb', '.....ksbbbb', '.....ksbbbb', '.....kbbbbb', '....kbb#bbb', '....kbbbbbb', '....kb#b#b#', '.....k#b#b#', '......kkkkk'];
+function bird(dragonHead = false) {
   const cv = canvas();
   spine(cv, [[52, 68, 2.4], [55, 74, 2.1], [61, 78, 1.8], [67, 77, 1.4], [70, 73, 0.8]], 4);
   for (const [x, y, r] of [[34, 71, 1.8], [27, 69, 1.8], [20, 64, 1.7], [15, 57, 1.6]]) limb(cv, [[(x + 38) / 2 - 1, 48, r], [(x * 2 + 34) / 3, (y * 2 + 46) / 3, r + 0.3], [x, y, 0.8]]); // blades
   limb(cv, [[46, 59, 2.4], [36, 49, 2.6], [25, 44, 2.1], [19, 48, 1.2]]);                              // the arm over them
   both(cv, ['..kkkkkkk', '.kbbbbbbb', 'kbb####bb', 'kbbbbbbbb', '.kb####bb', '.kbbbbbbb', '..kb###bb', '...kbbbbb', '....kkkkk'], 43, 57);
   limb(cv, [[47, 65, 1.8], [45, 70, 1.5]]); both(cv, ['.kkkk.', 'kbbbsk', 'kbkbkb', '.k.k.k'], 41, 70);
-  head(cv, BEAK, 62);
+  if (dragonHead) {
+    limb(cv, [[46, 46, 2.2], [40, 42, 2], [35, 39, 1.7], [33, 35, 1.2]]); // horns, swept back
+    head(cv, DRAGON, 59);
+  } else head(cv, BEAK, 62);
   return finish(cv);
 }
 export const LOOKS = [
   ['A', 'Bone Serpent: a coiled snake of spine bones, two fangs, small arms, no wings.', serpent],
   ['B', 'Bone Beast: heavy, crouching on big paws, a spiked bone crest.', beast],
   ['C', 'The Cloaked One: tall, wrapped in its purple wings like a cloak.', cloaked],
-  ['D', 'Bone Bird: flying, a long beak skull, wings like fans of bone blades.', bird],
+  ['D', 'Bone Bird: flying, a long beak skull, wings like fans of bone blades.', () => bird()],
 ];
+export const PICKED = [['A', 'Your D with a dragon head: horns, brow spikes and a toothy snout.', () => bird(true)]];
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
-  const options = LOOKS.map(([label, idea, draw]) => ({ label, idea, parts: { body: draw() } }));
-  console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h}, ${o.parts.body.art.palette.length} colours`).join(' | '));
-  fs.writeFileSync(new URL('../../../docs/proposals/art-redraw/bone-army/dragon-designs.json', import.meta.url), JSON.stringify({ id: 'dragon', name: 'Skeleton Dragon: 4 new designs', zoom: 3, options }, null, 1));
+  for (const [list, file, name] of [[LOOKS, 'dragon-designs', 'Skeleton Dragon: 4 new designs'], [PICKED, 'dragon-picked', 'Skeleton Dragon: your D with a dragon head']]) {
+    const options = list.map(([label, idea, draw]) => ({ label, idea, parts: { body: draw() } }));
+    console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h}, ${o.parts.body.art.palette.length} colours`).join(' | '));
+    fs.writeFileSync(new URL(`../../../docs/proposals/art-redraw/bone-army/${file}.json`, import.meta.url), JSON.stringify({ id: 'dragon', name, zoom: 3, options }, null, 1));
+  }
 }

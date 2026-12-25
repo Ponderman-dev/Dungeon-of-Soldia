@@ -11,8 +11,8 @@ import { LOOKS, rage } from './kraken-rage.mjs';
 // mass of waves with ROUND ends and thin strands; only the mass as a whole has an outline (an octopus arm = its own outline, a point, suckers).
 export const WHITE = C({ b: 'f4f2ea', r: '5a6078', m: 'c4cad8', d: '8e96ac' }); // base, outline, strand, deep strand
 const at = (path, i, q) => { const [x, y, r] = path[i], [a, b] = path[Math.min(path.length - 1, i + 1)], L = Math.hypot(a - x, b - y) || 1; return `${Math.floor(x - ((b - y) / L) * r * q)},${Math.floor(y + ((a - x) / L) * r * q)}`; };
-export function hairMass(cv, locks, H = WHITE) {
-  const all = new Map(tube([[52, 41, 12], [52, 50, 11]], [H.m, H.m, H.m])); // behind her head and neck
+export function hairMass(cv, locks, H = WHITE, nape = 12) {
+  const all = new Map(tube([[52, 41, nape], [52, 50, nape - 1]], [H.m, H.m, H.m])); // behind her head and neck
   for (const pts of locks) {
     const path = curve(pts, 26), n = path.length, cells = tube(pts, [H.b, H.b, H.b]);
     const own = new Map(cells);
@@ -32,6 +32,11 @@ export const MANES = {
     [[46, 38, 6], [38, 43, 5.6], [33, 50, 4.8], [35, 57, 4.2], [30, 63, 3.4], [32, 68, 2.4]],
     [[47, 38, 6], [41, 46, 6], [39, 54, 5], [42, 61, 4.2], [38, 67, 3.2], [40, 71, 2.2]],
   ],
+  // THE PICK: A 'but smaller hair' (user): the same soft waves, slimmer, close to her shoulders, ending at the waist
+  small: [
+    [[46, 39, 5.4], [40, 44, 5], [36, 50, 4.4], [37, 56, 3.8], [34, 61, 2.9], [36, 64, 2]],
+    [[47, 40, 5], [43, 47, 5], [42, 54, 4.4], [43, 60, 3.4], [41, 65, 2.2]],
+  ],
   floating: [
     [[46, 37, 6], [39, 37, 5.4], [33, 41, 4.8], [27, 39, 4], [22, 43, 3.2], [18, 41, 2.2]],
     [[46, 46, 6], [41, 54, 5.2], [35, 59, 4.4], [30, 57, 3.6], [26, 61, 2.9], [22, 59, 2]],
@@ -44,13 +49,11 @@ export const MANES = {
   ],
 };
 const ink = LOOKS[0][2];
-export const furious = (mane) => rage({ ...ink, mane: (cv) => hairMass(cv, MANES[mane]), front });
+export const furious = (mane) => rage({ ...ink, mane: (cv) => hairMass(cv, MANES[mane], WHITE, mane === 'small' ? 10 : 12), front });
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   const options = [
-    ['A', 'Soft waves: long white hair that falls in loose waves past her hips.', furious('waves')],
-    ['B', 'Floating: the white waves drift out to both sides, as if under water.', furious('floating')],
-    ['C', 'Seashell: the white hair rises and fans out behind her head and crown like a big round shell.', furious('rising')],
+    ['Smaller', 'Your pick A with smaller hair: the same soft white waves, slimmer and shorter, ending at her waist.', furious('small')],
   ].map(([label, idea, body]) => ({ label, idea, parts: { body } }));
   console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h} ${o.parts.body.art.palette.length} colours`).join(' | '));
-  fs.writeFileSync(new URL('../../../docs/proposals/art-redraw/kraken/rage-hair.json', import.meta.url), JSON.stringify({ id: 'kraken', note: 'kraken_rage_hair', name: 'Ink Fury: pick her white hair', zoom: 3, peers: [{ name: 'Hair before', zoom: 3, parts: { body: rage(ink) }, alpha: 1 }], options }, null, 1));
+  fs.writeFileSync(new URL('../../../docs/proposals/art-redraw/kraken/rage-hair.json', import.meta.url), JSON.stringify({ id: 'kraken', note: 'kraken_rage_hair', name: 'Ink Fury: smaller white hair', zoom: 3, peers: [{ name: 'A before', zoom: 3, parts: { body: furious('waves') }, alpha: 1 }], options }, null, 1));
 }

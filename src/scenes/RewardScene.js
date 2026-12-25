@@ -16,7 +16,7 @@ import { showTips } from './TutorialScene.js';
 import tokenRules from '../data/tokens.json';
 import { loadProgress, saveProgress } from '../systems/progress.js';
 import { tutorialOn } from '../systems/tutorial.js';
-import { rerollState, spendReroll, floorsToNext } from '../systems/tokens.js';
+import { rerollState, spendReroll, rerollsLeft } from '../systems/tokens.js';
 
 // The interface look (config.js UI, entities/uiKit.js; session 70, mock-up docs/proposals/skill-fx/make-ui-reward.py):
 // no sheet window, the cards stand alone on a dark scrim; a rarity band on top of each card; gold = chosen.
@@ -271,7 +271,7 @@ export default class RewardScene extends Phaser.Scene {
     this.cardLine = null;
     const top = this.fitSheet(total + 16) + HEAD - 8;
     // With the REROLL button: the banner and the title stand left, the button right of them.
-    const left = this.canReroll;
+    const left = this.canReroll && rerollsLeft(loadProgress(), tokenRules) > 0; // no token = no button (user)
     if (left) this.banner.setOrigin(0, 0).setX(PAD);
     this.text(left ? PAD : GAME_WIDTH / 2, top, 'CHOOSE A REWARD', 28, UI.text, true).setOrigin(left ? 0 : 0.5, 0);
     if (left) this.drawReroll(GAME_WIDTH - PAD - REROLL_W, this.top + 4, REROLL_W, REROLL_H);
@@ -303,12 +303,11 @@ export default class RewardScene extends Phaser.Scene {
   drawReroll(x, y, w, h) {
     const saved = loadProgress();
     const s = rerollState(saved, tokenRules, { usedHere: this.rerolled, usedThisRun: this.payload.state.rerollsUsed || 0 });
-    const n = floorsToNext(saved, tokenRules);
-    const under = s.can ? `${s.left} LEFT` : { used: 'USED', run: 'RUN LIMIT', none: `${n} FLOOR${n > 1 ? 'S' : ''}` }[s.why]; // none left: 'NEXT IN / 38 FLOORS'
+    const under = s.can ? `${s.left} LEFT` : { used: 'USED', run: 'RUN LIMIT' }[s.why];
     drawBox(this.track(this.add.graphics()), x, y, w, h, { off: !s.can });
     const icon = this.track(this.add.graphics()).fillStyle(s.can ? COLORS.gold : hexNum(UI.dim), 1), mid = x + w / 2;
     REROLL_ICON.forEach((row, j) => [...row].forEach((c, i) => { if (c === 'w') icon.fillRect(mid - 15 + i * 3, y + 10 + j * 3, 3, 3); }));
-    this.text(mid, y + 46, s.why === 'none' ? 'NEXT IN' : 'REROLL', 8, s.can ? UI.text : UI.dim).setOrigin(0.5, 0);
+    this.text(mid, y + 46, 'REROLL', 8, s.can ? UI.text : UI.dim).setOrigin(0.5, 0);
     this.text(mid, y + 60, under, 8, s.can ? UI.gold : UI.dim).setOrigin(0.5, 0);
     if (s.can) this.track(this.add.zone(x + w / 2, y + h / 2, w + 8, h + 12).setInteractive()).onPress(() => this.reroll());
   }

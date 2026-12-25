@@ -15,7 +15,8 @@ Tokens are plain numbers in the save (user: not NFTs). Nothing is sold yet (plan
 - **Which screens:** every item pick (fights, bosses, chests, mimic, Monster House, puzzle, wheel): the ones that give
   `openRewardSheet` a `roll`. Not the golden book, the Skill Dealer or the Merchant's trade.
 - **Button** (`RewardScene.drawReroll`): right of CHOOSE A REWARD (user), with how many are left; dim with the reason when
-  it can't be used. Tall and narrow (user): icon on top, words under it. The banner and title then stand left. Not on a new player's first run (HOW TO PLAY): title centred.
+  it can't be used. Tall and narrow (user): icon on top, words under it. The banner and title then stand left. No token left = no button (user), and none on a new
+  player's first run (HOW TO PLAY): the title is centred then.
 - **Trying it:** TEST tools > `+5 reroll tokens` and `Seeker owner on / off` (next reward screen). Not in store builds.
 - **Balance:** `node scripts/tests/curve.mjs 1 smart rerolls=5` (the bot rerolls when all item cards are common).
 - **Before selling them:** show the rarity chances by the button (loot box rules), check the store's rules.

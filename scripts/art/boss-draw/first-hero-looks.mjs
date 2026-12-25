@@ -244,16 +244,36 @@ export function finalBoss(colours, { back, look, front = () => [], arms }) {
   const lay = (p) => { if (p instanceof Map) { cv.lay(new Map([...p].filter(([, c]) => K[c]).map(([k, c]) => { const [x, y] = k.split(','); return [`${+x + DX},${y}`, K[c]]; })), null); return; } const [x, y, rows, whole] = p; cv.lay(typed(rows.length > 1 && !whole ? outlined(rows) : rows, K, x + DX, y), null); };
   back().forEach(lay); lay(LEGS); lay(TORSO); (look.over || []).forEach(lay); lay(ARM_R); arms().forEach(lay); lay(cutTop(ARM_L, 8)); lay(mirror(ARM_R, 0, 7));
   lay(look.collar); (look.behind || []).forEach(lay); if (look.horned) { lay(HORNED); lay(mirror(HORNED)); } lay(look.head); front().forEach(lay);
-  for (const [x, y, rows] of BURN) { const [bx, by] = look.burn ? look.burn[0] : [x, y]; const b = [bx, by, rows, 'whole']; lay(b); lay(mirror(b)); }
+  if (look.burn !== 'none') for (const [x, y, rows] of BURN) { const [bx, by] = look.burn ? look.burn[0] : [x, y]; const b = [bx, by, rows, 'whole']; lay(b); lay(mirror(b)); }
   return finish(cv);
 }
 const HOT = { y: 'f07850', Y: 'ffd890', o: 'c84a3c', X: 'b4c4de', Z: '7486b0' };
-export const options = [['A', 'The Burnt King: a tall gold crown, horned shoulders, a crimson cloak down to the ground and a greatsword with a burning crack.', CLOTH.A], ['B', 'The Grave of Kings: the swords of six dead heroes float behind him. White torn cloth down to the ground.', { ...CLOTH.F, Y: 'e8f2ff' }],
+export const FINAL_OPTIONS = () => [['A', 'The Burnt King: a tall gold crown, horned shoulders, a crimson cloak down to the ground and a greatsword with a burning crack.', CLOTH.A], ['B', 'The Grave of Kings: the swords of six dead heroes float behind him. White torn cloth down to the ground.', { ...CLOTH.F, Y: 'e8f2ff' }],
   ['C', 'The Raven King: two huge violet wings and a burning blade in each hand.', WEAVE.C], ['D', 'The Horned Hunter: giant antlers, a green cloak with thick fur and a jagged sword.', WEAVE.D], ['E', 'The Black Sun: a burning black sun behind his crest, horned shoulders and a cloak like the night sky.', WEAVE.E]]
   .map(([label, idea, cloth]) => ({ label, idea, parts: { body: finalBoss({ ...COLOURS, ...HOT, ...cloth }, FINAL[label]) } }));
+// ---- CLOTHES ONLY (user: 'good but not what i want, I just want the red clothes tweak'): armour, helmet, sword and size exactly as
+// picked; ONLY the cloth changes (hood, shoulders, cloak, waist). No crown, wings, sun, horns, eye fire or giant sword.
+const OWN_SWORD = () => [...Array.from({ length: 19 }, (_, i) => [Math.round(15.6 - 0.5 * i), 46 + i, [i < 15 ? BLACK.row : BLACK.tip[i - 15]]]), GUARD];
+// a tall standing collar behind the head: two points, the dark lining inside, a rim
+const standing = (tip, rim) => form((x, y) => { const d = Math.abs(x - MID), top = d > 22 ? 99 : 9 - ((d / 22) ** 2.2) * (9 - tip), out = 22 - Math.max(0, y - tip) * 0.24; return y < top || y > 27 || d > out ? null : y < top + 1.3 || d > out - 1.2 ? rim : d > out - 4 ? ((x + y) % 6 === 0 ? 'R' : 'r') : (Math.round(d * 1.4 + y * 0.5) % 6 === 0 ? 'e' : 'Q'); });
+// a long scarf end blowing to the right, split at its tip
+const ribbon = ([x0, y0], [x1, y1], wave, half, phase = 0) => form((x, y) => { const t = (x - x0) / (x1 - x0); if (t < 0 || t > 1) return null; const c = y0 + (y1 - y0) * t + Math.sin(t * 7 + phase) * wave * t, h = half * (0.75 + 0.35 * Math.sin(t * 3)), v = y - c; if (Math.abs(v) > h || (t > 0.84 && Math.abs(v) < (t - 0.84) * half * 5)) return null; return v < -h * 0.35 ? 'u' : v > h * 0.4 ? 'R' : 'r'; });
+const RAGGED = [[5, 52], [8, 44], [12, 55], [16, 47], [21, 55], [25, 48], [32, 55], [38, 48], [43, 56], [47, 46], [53, 55], [57, 42], [63, 50], [66, 36], [72, 43], [74, 28], [77, 31], [80, 24]];
+const ember = (x, y, up) => { const h = up + Math.sin(x * 1.3) * 1.2 + Math.sin(x * 0.45 + 1) * 1.4; return h < 1 ? 'Y' : h < 2.6 ? 'y' : h < 4.4 ? 'o' : h < 9 && (x * 5 + y * 3) % 13 === 0 ? 'y' : null; };
+const CLOTHES = {
+  A: { back: () => [...FINAL.A.back(), standing(1, 'g')], look: FINAL.A.look },
+  B: { back: () => [ribbon([36, 20], [80, 2], 5, 3.4), cloak({ low: RAGGED }), ribbon([38, 23], [77, 14], -4, 3, 1)], look: FINAL.B.look },
+  C: { back: () => [cloak({ low: Array.from({ length: 26 }, (_, i) => [5 + i * 3, at([[5, 50], [12, 53], [16, 50], [44, 50], [50, 53], [58, 50], [70, 40], [80, 25]], 5 + i * 3) + (i % 2 ? 2 : -2)]), deco: (x, y, up, down) => { const f = Math.floor(y / 5), q = (x + (f % 2) * 4 + 80) % 8; if (x > 13 && x < 48 && y > 30 + Math.abs(x - MID) * 0.25) return null; const curve = 4 - Math.round(((q - 4) / 4) ** 2 * 3); return down < 2 ? null : y % 5 === curve ? 'e' : q === 4 && y % 5 < 3 ? 'u' : q < 4 ? 'r' : 'R'; } }),
+      ...[[13, 2], [18, 6], [21, 11], [22, 17]].flatMap(([d, y]) => { const q = feather([MID + 9, 24], [MID + d, y], 2.8, ['u', 'r', 'R']); return [q, twin(q)]; })], look: FINAL.C.look },
+  D: { back: () => [cloak({ low: RAGGED, deco: ember })], look: { head: HOODS.B, collar: shoulders((x) => [8, 9, 11, 9, 7, 9, 10, 8][x % 8], (x, y, up) => (up === 0 ? 'y' : up === 1 ? 'o' : null)), over: [[RAG[0], RAG[1], RAG[2].map((q, i) => (i > 8 ? q.replace(/[a-zA-Z]/g, 'y') : i === 8 ? q.replace(/[rRe]/g, 'o') : q))]] } },
+  E: { back: () => [FINAL.E.back()[1], standing(4, 'g')], look: { ...FINAL.E.look, behind: [] } },
+};
+export const options = [['A', 'The King: crimson and gold. A tall standing collar, a wide cloak down to the ground with gold hems.', CLOTH.A], ['B', 'The Ghost: ash white. A torn cloak in long strips and two long scarf ends blowing behind him.', CLOTH.F],
+  ['C', 'The Raven: violet. The whole cloak is made of feathers, with long feathers standing up round the hood.', WEAVE.C], ['D', 'The Burnt One: dark burnt red. The torn edges of all his clothes are still glowing and burning away.', { u: '9a4a4c', r: '6a2f3a', R: '572733', e: '46202c', Q: '2c1a24', Z: 'f2b63c' }], ['E', 'The Night: midnight blue with gold stars. The hood is down, a standing collar, a cloak with gold hems.', WEAVE.E]]
+  .map(([label, idea, cloth]) => ({ label, idea, parts: { body: finalBoss({ ...COLOURS, ...HOT, ...cloth }, { ...CLOTHES[label], look: { ...CLOTHES[label].look, horned: false, burn: 'none' }, arms: OWN_SWORD }) } }));
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   for (const [n, p] of Object.entries({ HEAD, HEAD_B, HEAD_C, HEAD_D, HEAD_E, HEAD_F, RAG, TABARD, TORSO, LEGS, ARM_L, GUARD, ARM_R, COLLAR })) p[2].forEach((r, i) => { if (r.length !== p[2][0].length) throw new Error(`${n} row ${i}: ${r.length} letters`); });
   console.log(options.map((o) => `${o.label} ${o.parts.body.w}x${o.parts.body.h} ${o.parts.body.art.palette.length} colours`).join(' | '));
   const dir = new URL('../../../docs/proposals/art-redraw/first-hero/', import.meta.url); fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(new URL('looks.json', dir), JSON.stringify({ id: 'first_hero', note: 'first_hero9', name: 'Final boss, the First Hero: five final bosses', zoom: 3, options }, null, 1));
+  fs.writeFileSync(new URL('looks.json', dir), JSON.stringify({ id: 'first_hero', note: 'first_hero10', name: 'Final boss, the First Hero: new clothes', zoom: 3, options }, null, 1));
 }

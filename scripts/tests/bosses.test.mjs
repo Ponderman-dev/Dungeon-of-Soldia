@@ -277,6 +277,15 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   ok('...with a random gap: the wait + the wind-up (5-8 s)', gaps.every((g) => g >= rd.everyMs + rd.castMs - 100 && g <= rd.everyMaxMs + rd.castMs + 100) && new Set(gaps).size > 1, gaps.join());
   const low = calls(60000, (dragon.hpBelow - 1) / 100).map((c) => c.name);
   ok('...the Dragon comes once, only under its health %', !full.some((c) => c.name === dragon.name) && low.slice(0, 2).includes(dragon.name) && low.filter((n) => n === dragon.name).length === 1 && low.length > 4, low.slice(0, 4).join(' > ')); }
+// Curse Wave: every hero loses defense for a while, so his army's (physical) hits hurt more; then it wears off.
+{ const { s, es } = mk(['morthul'], 100); const m = es[0], cw = m.abilities.find((a) => a.def.id === 'curse_wave').def, spec = cw.apply[0];
+  const cut = (h) => h.statuses.filter((x) => x.type === spec.status).reduce((n, x) => n + (x.defenseFlat || 0), 0);
+  s.releaseAbility(m, cw, []);
+  ok('Curse Wave lowers the defense of every hero', spec.defenseFlat < 0 && s.heroes.every((h) => cut(h) === spec.defenseFlat), s.heroes.map(cut).join());
+  s.releaseAbility(m, cw, []);
+  ok('...a second one does not add up', s.heroes.every((h) => cut(h) === spec.defenseFlat));
+  const gaps = Array.from({ length: 50 }, () => s.nextGap(m, cw) + cw.castMs);
+  ok('...and it comes every 25-30 s', Math.min(...gaps) >= 25000 && Math.max(...gaps) <= 30000); }
 // armyScale: what Morthul calls is tougher and hits softer than the same enemy elsewhere, also after an Abomination splits.
 { const { s, es } = mk(['morthul'], 100); const m = es[0], A = m.def.armyScale;
   const near = (a, b) => Math.abs(a / b - 1) < 0.03, plain = (id) => s.makeUnit(s.enemyDefs[id], 'enemy', s.floorNo || 1, 1);

@@ -49605,16 +49605,18 @@
       {
         "id": "curse_wave",
         "name": "Curse Wave",
-        "everyMs": 13000,
+        "everyMs": 24300,
         "firstMs": 9500,
         "castMs": 700,
         "target": "allHeroes",
         "apply": [
           {
-            "status": "curse",
-            "durationMs": 6000
+            "status": "armorBreak",
+            "durationMs": 6000,
+            "defenseFlat": -30
           }
-        ]
+        ],
+        "everyMaxMs": 29300
       }
     ],
     "statusImmune": [

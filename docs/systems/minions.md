@@ -34,3 +34,4 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   used to carry poison / stun into the next fight). A Death Coil skeleton of the hero's own kind gets the same
   `spawner.upgrades` (Necromage: Warrior at 5, Knight at 10); it still sits outside his cap of 2 (an extra body).
   The Bone Acolyte's 'I have raised' flag is `usedRaise` (`raised` = a Death Coil already raised from this body).
+- **True 3x pixels (session 81):** Rat, Wisp, Imp, Mimic (small treasure chest), Phoenix, Dark Spirit redrawn at the heroes' pixel size (`scripts/art/last-3x.mjs`, `minZoom: 3`); `bodyWidth` and all rules unchanged.

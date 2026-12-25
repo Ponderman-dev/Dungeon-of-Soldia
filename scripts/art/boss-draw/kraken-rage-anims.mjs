@@ -285,8 +285,8 @@ function tentacle() {
   const { pal, letters } = palette(), one = (f) => { const cv = canvas(); f(cv); return letters(cv); };
   const draw = (cv, pts) => {
     limb(cv, pts, A, { twin: false, spots: [0.24, 0.31, 0.38, 0.45], streak: [0.12, 0.75] });
-    const path = curve(pts, 30), n = path.length; // big suckers down one side, smaller to the tip
-    for (let k = 0; k < 9; k++) { const i = Math.floor((0.95 - k * 0.095) * (n - 2)), [x, y, w] = path[i], [a, b] = path[i + 1], L = Math.hypot(a - x, b - y) || 1, u = Math.floor(x + ((b - y) / L) * w * -0.45), v = Math.floor(y - ((a - x) / L) * w * -0.45), big = w > 3.4; for (let i2 = 0; i2 <= (w > 2.2 ? 1 : 0); i2++) for (let j = 0; j <= (big ? 1 : 0); j++) if (cv.g[v + j]?.[u + i2] && cv.g[v + j][u + i2] !== A.r) cv.put(u + i2, v + j, A.p); }
+    const path = curve(pts, 30), n = path.length; // big suckers down one side, smaller to the tip. Which way the arm runs = from 3 points before to 3 after: curve() repeats the point at every joint, so 'the next point' gave no direction there and a sucker jumped to the middle (user: 'the second bottom dot behaves very weird')
+    for (let k = 0; k < 9; k++) { const i = Math.floor((0.95 - k * 0.095) * (n - 2)), [x, y, w] = path[i], [sx, sy] = path[Math.max(0, i - 3)], [a, b] = path[Math.min(n - 1, i + 3)], L = Math.hypot(a - sx, b - sy) || 1, u = Math.floor(x + ((b - sy) / L) * w * -0.45), v = Math.floor(y - ((a - sx) / L) * w * -0.45), big = w > 3.4; for (let i2 = 0; i2 <= (w > 2.2 ? 1 : 0); i2++) for (let j = 0; j <= (big ? 1 : 0); j++) if (cv.g[v + j]?.[u + i2] && cv.g[v + j][u + i2] !== A.r) cv.put(u + i2, v + j, A.p); }
   };
   const S1 = store((id) => { const [a, b, q, ph, up] = id.split('|'); return one((cv) => {
     const pts = a === 'twist' ? TP.tall.map(([, y], i) => [52 + Math.sin((+ph / 8) * Math.PI * 2 - i * 1.05) * (i ? 2 + i * 1.15 * +q : 0), y + (i > 5 ? 3 : 0), TR[i]]) : bend(TP, a, b, +q, +ph / 8, 0.16, TR);

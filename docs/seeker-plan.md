@@ -32,7 +32,10 @@ packages on 2026-12-24. The rest is our design or still to test.
     wide hat: with a dark face and glowing eyes it was 'too resembling FF' (Black Mage), so a puffy scholar cap with a tassel), Highwayman (no purple). Both options of a hero can be used (2 free skins each). All six: Knight Plate Knight / Shieldbearer, Rogue Night Blade / Highwayman, Mage Scholar / Elder.
     ALL SIX KEPT (user, 2026-12-24: 'Keep, draw the next 7'); `kept: true` in draw.mjs, NOT in the game yet. The other seven heroes, two each, are on the
     review page WAITING FOR A YES: Berserker Raider / Pit Fighter, Archer Hunter / Watchman, Samurai Ronin / House Guard, Cleric Herbalist / Pilgrim,
-    Necromage Gravedigger / Crypt Monk, Warden Gatekeeper / Dungeon Keeper, Alchemist Apothecary / Brewer. How to unlock them: OPEN. TYPE 2: OPEN.
+    Necromage Gravedigger / Crypt Monk, Warden Gatekeeper / Dungeon Keeper, Alchemist Apothecary / Brewer. User on these 14 (2026-12-25): 'most of these new
+    skin i wouldnt pick because its super mundane design. But i like samurai house guard' = House Guard KEPT. New recipe = like him: a WARRIOR in one full
+    matching armour set, bold colour + a little gold, helmet / mask with a clear shape, bigger weapon; never a townsman with a job. First three to
+    check the direction, waiting for a yes: Iron Boar (Berserker), Hawk Guard (Archer), Bone Lord (Necromage). How to unlock them: OPEN. TYPE 2: OPEN.
   Suggested, not agreed yet: launch with a smaller first batch and add the rest in updates.
 - The shop still sells LOOKS only, never power.
 

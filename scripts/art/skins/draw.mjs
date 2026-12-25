@@ -105,6 +105,21 @@ const SKINS = [
     body: [-6, 0, ['MM.MMMMMM.##', 'MAMeeeewwM##', 'MeeeeewwwwkM', '.eeeeewwwwk.', 'sseeeewwwkss', '..MAAMMMMM..', '..eeewwwwk..', '..eeewwwwk..', '.eeeewwwwwk.', '.MAAAMMMMMM.']],
     head: [-7, -6, ['....CCCCCC....', '..CCssssssCC..', '.CsssssssssCC.', '.CsssssssssCC.', 'SdsssssssssCaS', 'SdOOOsssOOOCaS', 'Sdss#ssss#sCaS', 'Sdss#ssss#sCaS', 'SdddddCCdddaaS', 'SddddddddddaaS', '.SdddddddddaS.', '.SddddddddaaS.', '..SddddddaaS..', '...SddddaaS...', '....SddaS.....', '.....SSS......']],
     weapon: [2, 1, ['....P....', '...PlP...', '..PlOlP..', '..PlllP..', '..PllpP..', '...PpP...', '..WPPPW..', '..WxxxW..', '..sWxWs..', ...rep('...WxW...', 6)], 2] } },
+  // ROUND 2 for the seven heroes. User on the 14 below: 'most of these new skin i wouldnt pick because its super mundane design. But i
+  // like samurai house guard'. So the recipe = the House Guard's: a WARRIOR in one full matching armour set, a bold colour with a
+  // little gold, a helmet / mask with a shape you know at once, a bigger weapon. Never a townsman with a job.
+  { id: 'free_berserker_c', name: 'Iron Boar', hero: 'berserker', idea: 'A dark iron boar helm: two ivory tusks, a barred jaw and a spiky RED mane. Heavy iron shoulders with gold edges over red war cloth, and a big double axe.', parts: {
+    body: [-7, 0, ['.SSSSSSSSSSSS.', 'SqqqSrzzDSqSSS', 'SqqSrzzzDDSSSS', 'GggGrzzzDDGGGG', '.ssSrzzzDDSsC.', '.ssWWxggxWWsC.', '...rzzDzDDr...', '...rzzDzDDr...', '...SqS..SqS...', '..SqqS..SqSS..', '..SSSS..SSSS..']],
+    head: [-8, -9, ['......z.........', '...z..zz..z.....', '...zz.zZz.zz....', '....zzzZzzzD.z..', '.....zzZzzDDDD..', '..SqqqzZzDSSSS..', '.SqqqqqzDSSSSSS.', '.SqqqqqzDSSSSSS.', '.GgggggggGGGGGG.', '.Sq#ss#sss#C#SS.', '.Sq#ss#sss#C#SS.', 'eeqqqqqqqSSSSSee', 'eeeqaqaqaqSSSeew', '.eeeqqqqqSSSeew.', '..eeeqqqqSSeew..', '....SSSSSSSS....']],
+    weapon: [1, -4.5, ['.SS.....SS.', 'SdaS.x.SdaS', 'SddaSxSddaS', 'SdddaxddaaS', 'SdddaxddaaS', 'SddaSxSdaaS', 'SdaS.x.SaaS', '.SS..x..SS.', '.....x.....', '....sxs....', '....sxC....', '.....x.....', '.....G.....'], 5] } },
+  { id: 'free_archer_c', name: 'Hawk Guard', hero: 'archer', idea: 'A deep BLUE hood with feather tufts and a gold hawk mask with a beak, a cape of blue feathers with white tips, and a gold and blue bow shaped like wings.', parts: {
+    body: [-6, 0, ['..BBBBBBBB..', '.BbmbggbBmB.', 'BbmbbggBBmBB', 'BmbBbggBBBmB', 'sOBObggBOBOs', '..WWxggxWW..', '..BbbbBBBB..', '..BbbbBBBB..', '..xxW..xWW..', '..WWW..WWW..']],
+    head: [-8, -9, ['.bb..........BB.', '.bmb.BBbbBB.BBB.', '.bmbBbbbbbBBBBB.', '..bbbbbbbbBBBB..', '.BbggggggGGGBBB.', '.Bgg##gghg##GBB.', '.Bgg##gghg##GBB.', '.BbggggyyggGGBB.', '.BbbsssuysssCBB.', '..BbsssuysssCB..', '..BbbssssssCBB..', '...BBbbbbbBBB...']],
+    weapon: [2, 1.5, BOW(['.gg....', 'GbgG...', '..dbB..', '..d.bB.', '..d.bBO', '..d..bB', '..d..bB', '..d..bB'], '..d.sgs'), 3] } },
+  { id: 'free_necromage_c', name: 'Bone Lord', hero: 'necromancer', idea: 'The same skull and green hair with two great ram horns, armour made of ribs and bone shoulders over a deep PURPLE robe, a green sash, and a scythe.', parts: {
+    body: [-6, 0, ['.PPPPPPPPPP.', 'keePeeewPeek', 'kewPpeePPewk', '.ePeeeeewPe.', '..PppeePPP..', '..PeeeeewP..', '..KLLLLLKN..', '..PppPpPPP..', '.PppPppPPPP.', '.PP.PPP.PPP.']],
+    head: [-10, -9, ['.........L..L.......', '..kkk...LnLLnL...kkk', '.keeekkLnnLLnKkkeeek', 'keewkeeeLLLLKeeekwek', 'kew..kkeeeeeewkk..ek', 'kew..keeeeeeeewk..ek', 'keek.k##eeee##wk.kek', '.kk..k##eeee##wk.kk.', '.....keee##eewwk....', '......ke#e#e#ewk....', '......keeeeeewk.....', '.......kkkkkkk......']],
+    weapon: [2, 1, ['..SSSSSSS...', '.SddddddaSS.', '..SxSSSdddaS', '...x...SSdaS', '...x.....SaS', '...x......S.', '..KLK.......', '...x........', '..exe.......', ...rep('...x........', 6)], 3] } },
   // FREE SET 1, the other seven heroes, same rules: clearly different headgear + main colours + weapon shape, two or three calm
   // tones, facing the player, ordinary gear, nothing that looks like another game's character (a red cap + moustache + blue shirt = Mario) or a
   // pointed cloth hood with eye holes.
@@ -128,7 +143,7 @@ const SKINS = [
     body: [-5, 0, ['.eewssewk.', 'eeeewswwwk', 'eeeeewwwwk', 'seeeewwwks', '.BbbbbBBB.', '.BbbBbBBB.', '.BbbBbBBB.', 'BbbbBbBBBB', '..cc..cx..', '..WW..WW..']],
     head: [-10, -9, ['........SqSS.....', '.........SS......', '......SSSSSSSS...', '.....SqqqSSSSSS..', '....SqqSSSSSSSSS.', 'rr..rzzzzzzzzDDr.', '.rzrSqssssssssSS.', 'rzr.Sqss#sss#CSS.', 'rr..Sqss#sss#CSS.', '....SsssssssssCS.', '.....SsssssssCS..', '......CCCCCCCC...']],
     weapon: [3, -4, ['....S.', ...rep('...SOS', 3), '..SOdS', ...rep('..SOS.', 4), '.SOdS.', ...rep('.SOS..', 3), '.qqqq.', 'srrs..', '.szr..', '..z...']] } },
-  { id: 'free_samurai_b', name: 'House Guard', hero: 'samurai', idea: 'A round RED lacquered helmet with side guards and a plain gold brim, an iron half mask with his one white eye above it, red plate over blue cloth, and a broader sword.', parts: {
+  { id: 'free_samurai_b', name: 'House Guard', hero: 'samurai', kept: true, idea: 'A round RED lacquered helmet with side guards and a plain gold brim, an iron half mask with his one white eye above it, red plate over blue cloth, and a broader sword.', parts: {
     body: [-5, 0, ['rrrrrrrrrr', 'rzzDrrzDDr', 'rBzzzDDDBr', 'sBgGgGgGBs', '.BzzzDDDB.', '.WxxggxxW.', '.rzDrrzDr.', '.rzDrrzDr.', '.Bbb..bBB.', '..WW..WW..']],
     head: [-8, -9, ['.......gG.......', '.....rrrrrr.....', '...rrzzzDDDrr...', '..rzzzzDDDDDDr..', '..rzzzzDDDDDDr..', '.GgggggggGGGGGG.', 'rr############rr', 'rzr#######O##rDr', 'rzrqqqqqqqSSSrDr', 'rr.qaqaqaqSSS.rr', '...SqqqqqSSSS...', '....SSSSSSSS....']],
     weapon: [3, -4, ['.....SS', '....SOS', '...SOdS', '...SOdS', ...rep('..SOdS.', 8), 'GggggG.', '..bs...', '.sBb...', '..bs...', '..B....']] } },

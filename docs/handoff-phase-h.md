@@ -1,33 +1,42 @@
 # Handoff (phase H). Short on purpose: only the current state. Old sessions: `docs/handoff-archive.md` (search it).
 
-## START HERE (skins, 2026-12-24): NEXT = MORE HERO SKINS (user: 'handoff for more skin')
-- BRANCH: the skins are NOT on `main` yet. Start from `claude/gifted-edison-rifr6t` (it has all of `main` up to 2026-12-24).
-  User: 'Wait for bosses' = do not bring `main` up and do not update the game page until the boss session
-  (`claude/tender-clarke-a2otys`: Morthul, Ignatius, Sela art) is on `main` and the user says so. Then: merge `main`, full tests, `main`
-  up, ONE game page update with both. The game page may already show the boss art: never replace it from a branch without it.
-- PLAN PER HERO (docs/seeker-plan.md 'SKINS PER HERO'): 2 sold + 2 free by playing + 1 Seeker (the user first counted 3 play skins, the
-  Seeker one is now the third free one). Prices, gems, payments = KIV, build nothing.
-  - SEEKER: DONE, all 10, in the game, locked (`seeker: true`).
-  - SOLD: 5 of 20 done. Knight 2 (Dragon, Lion) = full. Rogue 1 (Fox), Mage 1 (Mushroom), Necromage 1 (Pumpkin): 1 more each.
-    Berserker, Archer, Samurai, Cleric, Warden, Alchemist: none yet, 2 each. = 15 to draw. Style = brand new characters.
-  - FREE BY PLAYING: the 2 types are NOT decided, the user wants to work them out together. Their words: 'for the free skin I want like a
-    subtle change, not an entirely new concept skin' (said before the Seeker talk; check it still holds). My ideas, not agreed:
-    boss trophy (wears a piece of a beaten boss), veteran (battle-worn gear after many runs).
-- FIRST STEP: ask which one: the 15 sold ones, or the free types. For sold: agree on short ideas per hero BEFORE drawing, then draw a
-  first batch of 3, show it, then the rest.
-- HOW: add to SKINS in `scripts/art/skins/draw.mjs` (letters = colours; helpers `part`, `lay`, `cape`, `crown`, `rep`), look at it with
-  `scripts/art/skins/sheet.cjs`, show it on the REVIEW PAGE (never the simulator). User says yes -> `picked: true`, a line in `shop.json`
-  looks (id, name, hero, price), run draw.mjs, `shop.test.mjs`. Rules: docs/systems/art.md 'Hero skins'.
-- REVIEW PAGE https://claude.ai/artifact/Rds4ttodddqTnoDaac4vWd is SHARED with the boss session: update only `index.html`, keep `bosses.js`; on a
-  conflict check that only `bosses.js` changed, then send again on the live version. Read the user's notes first (db `skins2`).
-- WHAT THE USER REFUSED (don't repeat): only a recolour; only a few added details; sci-fi (light swords, glowing robot eyes); a Seeker skin
-  that is a whole new person; near-black outlines; new gear on some parts and old clothes on others; a dragon HEAD on the Knight (they
-  wanted a knight's helmet, 'like davion').
-- IN-GAME CHECK: the test browser's WebGL drops slices of tilted parts (plain heroes too). For true pictures make `getContext('webgl')`
-  return null before the page loads (Phaser then draws with canvas). Not seen on a real phone so far: ask the user to watch for it.
+## START HERE (session 80 done): NEXT = THE FLOOR 200 BOSS, the FINAL boss (user: "next session we do floor 200 boss")
+- BRANCH: `main` has EVERYTHING (session 80 brought it up). Start the next branch from `main`.
+- THE TASK: ART + ANIMATION only. **No gameplay planning** (user: 'we dont want to plan gameplay yet'): no fight rules, numbers
+  or data until they ask. The boss has no name, no theme and no entry in the game; `dungeons.json` bosses stop at 160.
+- FIRST: ask what the final boss should be. Show the three huge dragon ideas again before drawing new ones
+  (`LOOKS=docs/proposals/art-redraw/vharox-upgrade/floor200-ideas.json`: A Storm King, B Thundercloud Wyrm, C Black Tempest; they were
+  'overkill' for Vharox) and offer 2-3 other simple ideas. ONE question at a time.
+- THEN: 3 drawn looks -> pick -> small tweaks (they like 'a bit more details') -> moves, each with a `_2` version -> ask about a 2nd
+  phase (they asked for one on the Kraken: enraged look, normal death turns into it, all moves again, spin + whip).
+- STYLE: like the other bosses (SELA / FROST WARDEN: one flat colour per area, soft coloured outline, one light streak, slit eyes, about
+  10-16 old-ramp colours). 3x pixels, near the others' size (about 50-60 tall, 60-70 wide). NO HOLY (memory). A 2nd phase = new SHAPES, not a recolour.
+- WHAT THIS USER REFUSED (don't repeat): tilted or stretched pixels, long thin bodies, stick arms, limbs bigger or smaller
+  than his own, hands / thighs that detach from the body when he moves, eyes that look like an iris, a second mouth,
+  a weapon across the face, wings swapping in front of / behind the body, messy armpits, sideways lean in normal moves,
+  SUPER BIG, round shiny shading ('artstyle looks super different'), a heavy body when it should be pretty, hair that looks like
+  tentacles (two things next to each other need different colour AND shape), a change into phase 2 that is too short.
+  A new VIEW of an approved character = the same face, hands and feet at true size, compared next to the standing one.
+- HOW TO BUILD: copy the Kraken: look as layer functions (`scripts/art/boss-draw/kraken-detail.mjs`), limbs = skeletons with named poses,
+  `film()` clips (`kraken-anims.mjs`; phase 2, spin, change: `kraken-rage-anims.mjs`). At most 41 pictures per part. Check frame sheets
+  yourself before showing. A boss with wings / legs: `vharox-anims.mjs`. Rules: `docs/systems/art.md`.
+- REVIEW PAGE (always, never a file, never the simulator unasked): https://claude.ai/artifact/Rds4ttodddqTnoDaac4vWd ,
+  shared with the hero skins (another chat may update it: take the live version first); update ONLY `bosses.js`: how = art.md 'REVIEW PAGE'.
+  A character not in the game yet: `EXTRA=<file.json>`. Notes: db collection `anims1`.
+- SESSION 80 DID: FLOOR 180 = THE ABYSS KRAKEN, art + animation, on the review page, NOT in the game (bosses.md 'FLOOR 180'): calm look
+  (picked) + moves; enraged look INK FURY with smaller white hair (picked) + all moves; the change from her death (made longer);
+  a tentacle-only sprite. ALL APPROVED (user: 'Kraken moves good. Gameplay for later'): don't ask about her again, don't plan her fight until they ask.
+- PIXEL SIZE (user asked): all heroes, all 9 bosses and the Kraken are 3x. Not 3x: Ice Knight (3.45x) and the minions Rat, Wisp, Imp,
+  Mimic, Phoenix, Dark Spirit (2x). Offered to redraw them, no answer yet.
+- LATER: her gameplay and putting both bosses in the game; Vharox's flying swoop is parked (bosses.md). The game page was not
+  republished with the new boss art (only on "show me").
+
+## HERO SKINS (2026-12-25): 28 in the game, the user moved on from skins
+- 13 FREE (every hero 1; Knight, Rogue, Mage 2), 10 Seeker, 5 for sale. TEST builds open them all; store / itch builds keep them locked.
+- OPEN: how the free ones are unlocked in the real game (my offer: floor 20 with that hero, floor 40 for the second); 15 more for
+  sale; prices, gems, payments = KIV, build nothing. Notes: `docs/seeker-plan.md`, art.md 'Hero skins'.
 
 ## STILL OPEN (session 78): THE NEW ENEMIES' GIMMICKS (user: 'later we talk about these new enemies gimmick')
-- BRANCH: `main` has EVERYTHING (session 78 brought it up). Start the next branch from `main`. Version 0.2.7.
 - ROADMAP (user): 10-12 more enemies -> 5 mini-bosses for floor 61+ -> 3 skins per hero -> Seeker store.
 - THE TASK: a TALK first (the user wants to discuss, not have things changed unasked): go through the 15 batch-3 enemies'
   gimmicks one by one in simple words, ask what should change, THEN change. NO holy (memory rule). Batch the design,

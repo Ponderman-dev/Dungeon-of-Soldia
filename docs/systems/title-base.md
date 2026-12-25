@@ -177,9 +177,9 @@ Next ideas: real screens behind the NPCs, settings.
   over, profile, the leaderboard's YOU row). Glossary, NEW HERO reveal, other leaderboard players and demo pages = classic. The picture only, never
   stats, size or reach. Put on: Shop try-on WEAR / TAKE OFF, or Heroes > hero > LOOKS (tap an owned look; CLASSIC = off). The camp's
   heroes change when the page closes (`BaseScene.redress`). A fight takes the looks when the run starts. TEST builds
-  have 'TEST: GET IT FREE' under BUY (never with VITE_TESTER=1).
+  own EVERY look (`openAllLooks`, main.js; never with VITE_TESTER=1), so the shop shows WEAR there, not BUY.
   SEEKER looks (`seeker: true`, no price): `forSale()` keeps them out of the shop and deals; the hero page shows them locked (tag
-  SEEKER, title 'FREE FOR SEEKER OWNERS' while trying one on). TEST builds: tap it a second time ('TEST: GET') = yours.
+  SEEKER, title 'FREE FOR SEEKER OWNERS' while trying one on). TEST builds: owned like all looks.
 - SHOP button (user: sells LOOKS only, daily deals + timer, premium currency = real money / crypto; NO gold from runs):
   PICKED A (`shop-picked-A.png`): gem balance + '+' top right on every tab; tabs DEALS / LOOKS / GEMS. DEALS = the camp
   merchant (camp.json npcs 'shop') on the dungeon floor with a white speech bubble, timer bar 'NEW DEALS IN 08:14:33'

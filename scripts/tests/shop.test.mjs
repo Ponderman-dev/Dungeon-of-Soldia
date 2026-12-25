@@ -4,9 +4,10 @@ import { lookDef, forSale, dailyDeals, localDay } from '../../src/systems/looks.
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const S = r('shop.json'), heroes = r('heroes.json');
-ok('every look is for a real hero; a sold one has a price, a Seeker one has none', S.looks.every((l) => heroes.find((h) => h.id === l.hero) && (l.seeker ? l.price === undefined : l.price > 0)));
+ok('every look is for a real hero; a sold one has a price, a free / Seeker one has none', S.looks.every((l) => heroes.find((h) => h.id === l.hero) && (l.seeker || l.free ? l.price === undefined : l.price > 0)));
 ok('every hero has exactly one Seeker look', heroes.every((h) => S.looks.filter((l) => l.seeker && l.hero === h.id).length === 1));
-ok('the shop never sells a Seeker look', forSale(S.looks).length > 0 && forSale(S.looks).every((l) => !l.seeker));
+ok('the shop never sells a Seeker or free look', forSale(S.looks).length > 0 && forSale(S.looks).every((l) => !l.seeker && !l.free));
+ok('every hero has a free look', heroes.every((h) => S.looks.some((l) => l.free && l.hero === h.id)));
 ok('look ids are unique', new Set(S.looks.map((l) => l.id)).size === S.looks.length);
 const look = S.looks[0], knight = heroes.find((h) => h.id === look.hero), dressed = lookDef(knight, look);
 for (const l of S.looks) {
@@ -30,7 +31,7 @@ ok('no look = the hero as is', lookDef(knight, null) === knight);
   ok('deals: change the next day', JSON.stringify(a.map((d) => d.look.id)) !== JSON.stringify(c.map((d) => d.look.id)) || JSON.stringify(a) !== JSON.stringify(c)); }
 ok('local day is a whole number', Number.isInteger(localDay()));
 // ---- wearing a look ----
-import { wornLook, wearLook, dressed as dress } from '../../src/systems/looks.js';
+import { ownsLook, openAllLooks, wornLook, wearLook, dressed as dress } from '../../src/systems/looks.js';
 import { emptyProgress, cleanProgress } from '../../src/systems/progress.js';
 { const p = emptyProgress(), other = S.looks.find((l) => l.hero !== look.hero);
   ok('wear: a new player wears nothing', dress(knight, p, S.looks) === knight);
@@ -42,6 +43,8 @@ import { emptyProgress, cleanProgress } from '../../src/systems/progress.js';
   ok('wear: it survives saving and loading', wornLook(look.hero, cleanProgress(JSON.parse(JSON.stringify(p))), S.looks) === look);
   ok('wear: never changes anything but the art', Object.keys(knight).every((k) => k === 'parts' || dress(knight, p, S.looks)[k] === knight[k]));
   wearLook(p, look.hero, null, S.looks);
+  { const q = emptyProgress(); openAllLooks(); const all = S.looks.every((l) => ownsLook(l.id, q) && wearLook(q, l.hero, l.id, S.looks)); openAllLooks(false);
+    ok('test builds can wear every look, and the save owns none of them', all && !ownsLook(look.id, q) && !wornLook(look.hero, q, S.looks) && !q.looks.length); }
   ok('wear: taken off = the hero as is', dress(knight, p, S.looks) === knight);
   const hacked = cleanProgress({ wearing: { knight: look.id, mage: 5 }, looks: [] });
   ok('wear: a hand-edited save cannot wear a look it does not own, and wrong types are dropped', !wornLook('knight', hacked, S.looks) && !('mage' in hacked.wearing));

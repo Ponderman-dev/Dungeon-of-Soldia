@@ -9,7 +9,7 @@ import camp from '../data/camp.json';
 import heroes from '../data/heroes.json';
 import dungeons from '../data/dungeons.json';
 import { loadProgress, saveProgress } from '../systems/progress.js';
-import { lookDef, forSale, dailyDeals, localDay, wornLook, wearLook } from '../systems/looks.js';
+import { lookDef, forSale, dailyDeals, localDay, ownsLook, wornLook, wearLook } from '../systems/looks.js';
 import * as sfx from '../audio/sfx.js';
 
 // The Shop (docs/systems/title-base.md section 5, user's pick A), opened over the camp (the camp waits, paused).
@@ -23,7 +23,6 @@ const GEM_CSS = '#' + GEM.toString(16).padStart(6, '0');
 const W = GAME_WIDTH - L.side * 2;
 const heroDef = (id) => heroes.find((h) => h.id === id);
 const num = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-const TESTER = import.meta.env.VITE_TESTER === '1'; // the store / playtest builds: no test buttons
 let lastTab = 'deals';
 
 // Time left until midnight (local), as '08:14:33'.
@@ -55,7 +54,7 @@ export default class ShopScene extends Phaser.Scene {
   }
 
   gems() { return this.progress.gems || 0; }
-  owned(id) { return (this.progress.looks || []).includes(id); }
+  owned(id) { return ownsLook(id, this.progress); }
   worn(look) { return wornLook(look.hero, this.progress, S.looks) === look; }
 
   // ---- helpers -----------------------------------------------------------------------------------
@@ -249,7 +248,6 @@ export default class ShopScene extends Phaser.Scene {
       buy.setX(x0);
       this.gem(page, x0 + buy.width + 28, by + 36, 2);
       p.setX(x0 + buy.width + 38);
-      if (!TESTER) this.button(page, x, by + 128, W, 44, S.wear.testBuy, () => this.gain(look, price), DIM, UI.dim); // never in the store build
     }
     this.text(page, cx, by + 96, `You have ${num(this.gems())}`, 'small', UI.dim).setOrigin(0.5, 0);
   }

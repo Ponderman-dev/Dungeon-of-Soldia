@@ -8,7 +8,7 @@ import heroes from '../data/heroes.json';
 import unlocks from '../data/unlocks.json';
 import dungeons from '../data/dungeons.json';
 import shop from '../data/shop.json';
-import { lookDef, wornLook, wearLook } from '../systems/looks.js';
+import { lookDef, ownsLook, wornLook, wearLook } from '../systems/looks.js';
 import { heroPage, glossaryPage } from './heroes/heroPages.js';
 import { perkMods } from '../systems/party.js';
 import { loadProgress, saveProgress, isUnlocked, requirementProgress, describeRequirement, tileGoal } from '../systems/progress.js';
@@ -121,8 +121,8 @@ export default class HeroesScene extends Phaser.Scene {
   // ---- HERO PAGE (pick C) --------------------------------------------------------------------------
 
   // The hero page (heroes/heroPages.js): banner backdrop, playtime records, looks, HERO DETAILS.
-  showHero(def) {
-    heroPage(this, def);
+  showHero(def, from = 0) {
+    heroPage(this, def, from);
   }
 
   // The look `def` shows on this page: the one being tried on, else the one they wear (CLASSIC by default).
@@ -138,21 +138,15 @@ export default class HeroesScene extends Phaser.Scene {
     if (wearLook(this.progress, def.id, l.look ? l.id : null, shop.looks)) saveProgress(this.progress);
   }
 
-  // TEST builds only: a Seeker look is given for free (players get it from the Seeker check, seeker-plan.md step 4).
-  testGet(def, l) {
-    this.progress.looks = [...(this.progress.looks || []), l.id];
-    this.pickLook(def, { ...l, owned: true });
-  }
-
   perkText(def) { return perkText(def); }
 
   // ---- ARMOURY (looks) ---------------------------------------------------------------------------
 
   // This hero's looks: CLASSIC (the hero as is) + every shop look for it. owned = can wear it (CLASSIC always).
   looksOf(def) {
-    const mine = this.progress.looks || [], worn = wornLook(def.id, this.progress, shop.looks);
+    const worn = wornLook(def.id, this.progress, shop.looks);
     return [{ id: 'classic', name: D.lookName, look: null, owned: true, worn: !worn },
-      ...shop.looks.filter((l) => l.hero === def.id).map((l) => ({ id: l.id, name: l.name, look: l, owned: mine.includes(l.id), worn: l === worn, seeker: !!l.seeker, tag: l.seeker ? D.armoury.seeker : `${l.price} ${D.armoury.currency}` }))];
+      ...shop.looks.filter((l) => l.hero === def.id).map((l) => ({ id: l.id, name: l.name, look: l, owned: ownsLook(l.id, this.progress), worn: l === worn, seeker: !!l.seeker, tag: l.seeker ? D.armoury.seeker : l.free ? D.armoury.free : `${l.price} ${D.armoury.currency}` }))];
   }
 
   // The hero big on the floor in the look being tried, then a tile per look: tap = try it on. Not owned = its gem

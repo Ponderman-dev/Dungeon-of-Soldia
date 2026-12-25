@@ -24,6 +24,7 @@ const CLIP_LABEL = Object.fromEntries(CLIPS.map((c) => [c.id, c.label]));
 const LOOPS = CLIPS.filter((c) => c.loop).map((c) => c.id);
 // A clip's button text: the standard clips by name, a boss / enemy move by the move's own name.
 function clipLabel(id, d, hero) {
+  if (/_2$/.test(id) && d.anims[id.slice(0, -2)]) return clipLabel(id.slice(0, -2), d, hero) + ' 2';
   if (hero && (id === 'skillAttack' || id === 'skillSupport')) {
     const sk = skills[(hero.skills || {})[id === 'skillAttack' ? 'attack' : 'support']];
     return sk ? sk.name : CLIP_LABEL[id];
@@ -33,9 +34,11 @@ function clipLabel(id, d, hero) {
   const ab = (d.abilities || []).find((a) => a.id === m[2]);
   return (ab ? ab.name : title(m[2])) + (m[1] === 'windup' ? ' (wind-up)' : '');
 }
+// ALT=<file.json> { <id>: anims }: a second version of the same moves, played under the first one by the same buttons (A / B).
+const ALT = process.env.ALT ? JSON.parse(fs.readFileSync(process.env.ALT, 'utf8')) : {};
 const card = (id, group, d, extra = {}) => ({
-  id: group + '_' + id, name: d.name, group, zoom: zoomOf(d), hover: d.flying ? d.hover || 30 : 0, alpha: d.alpha || 1,
-  parts: d.parts, anims: d.anims, clips: Object.keys(d.anims).map((c) => [c, clipLabel(c, d, extra.hero)]), note: extra.note || '',
+  id: group + '_' + id + (ALT[id] ? '_ab' : ''), name: d.name, group, zoom: zoomOf(d), hover: d.flying ? d.hover || 30 : 0, alpha: d.alpha || 1,
+  parts: d.parts, anims: d.anims, alt: ALT[id], clips: Object.keys(d.anims).map((c) => [c, clipLabel(c, d, extra.hero)]), note: extra.note || '',
 });
 
 const cards = [], missing = [];
@@ -53,15 +56,27 @@ for (const [id, d] of Object.entries(M)) if (d && d.parts && d.anims) cards.push
 const PEERS = { rimeArcher: ['skeletonArcher', 'goblinArcher'], bogHag: ['shaman', 'cultist'], coilCrawler: ['beetle'],
   abyssSpawn: ['slime'], abyssMite: ['slime'], wyvernWhelp: ['bat'], voidEye: ['ghost'], fallenPaladin: ['shieldbearer'], stormCaller: ['shaman'],
   doomHerald: ['cultist'], frostRevenant: ['ice_knight'], pitFiend: ['orcBrute'], glassWeaver: ['spider'], stormWyvern: ['hound'], soulLeech: ['bat'] };
-const OPT_DIR = process.env.OPTIONS_DIR || root + 'docs/proposals/art-redraw/batch3-v5/';
+// (All 15 are picked and in the game: the options show only with OPTIONS_DIR=docs/proposals/art-redraw/batch3-v5/)
+const OPT_DIR = process.env.OPTIONS_DIR || '';
 const slimPeer = (id) => ({ name: E[id].name, zoom: zoomOf(E[id]), parts: E[id].parts, idle: E[id].anims.idle, alpha: E[id].alpha || 1 });
 const designs = !fs.existsSync(OPT_DIR) ? [] : Object.keys(BATCH3).filter((id) => fs.existsSync(OPT_DIR + id + '.json')).map((id) => {
   const o = JSON.parse(fs.readFileSync(OPT_DIR + id + '.json', 'utf8'));
-  return { id: 'design_' + id, name: o.name, group: 'design', floors: BATCH3[id].from ? 'floor ' + BATCH3[id].from + '+' : '', zoom: o.zoom || 3,
+  return { id: 'design_' + id, name: o.name, stack: false, group: 'design', floors: BATCH3[id].from ? 'floor ' + BATCH3[id].from + '+' : '', zoom: o.zoom || 3,
     peers: (PEERS[id] || []).filter((x) => E[x]).map(slimPeer), options: o.options };
 });
-const GROUPS = [['design', 'New designs'], ['hero', 'Heroes'], ['boss', 'Bosses'], ['enemy', 'Enemies'], ['redraw', '3x redraws'], ['new', 'New enemies'], ['minion', 'Minions']];
+// BIG looks (a boss): LOOKS=<file.json> { id, name, zoom, options }: each option in a row of its own, under the character as it is now (a boss not in the game yet: under Sela, for size and style).
+// An option with `film: { ms, pics: [parts, ...] }` is played on repeat instead of standing still; `note` = the id its notes are saved under.
+// The file may hold a LIST of these (one card each); `per` = options side by side, `bare` = only the options (no Knight, no 'Now').
+if (process.env.LOOKS) for (const o of [JSON.parse(fs.readFileSync(process.env.LOOKS, 'utf8'))].flat().reverse()) { designs.unshift({ id: 'design_' + (o.note || o.id), name: o.name, group: 'design', floors: '', zoom: o.zoom || 3, stack: true, per: o.per || 1, bare: !!o.bare, verdict: !!o.verdict, peers: o.peers ? o.peers : E[o.id] ? [{ name: 'Now', zoom: zoomOf(E[o.id]), parts: E[o.id].parts, alpha: 1 }] : ['sela'].map((q) => ({ name: E[q].name.split(' ')[0], zoom: zoomOf(E[q]), parts: E[q].parts, alpha: 1 })), options: o.options }); }
+// EXTRA=<file.json>[,...] { id, name, parts, anims, note }: a character that is not in the game data yet (kraken-anims.mjs).
+for (const f of (process.env.EXTRA || '').split(',').filter(Boolean)) { const d = JSON.parse(fs.readFileSync(f, 'utf8')); cards.push({ ...card(d.id, 'boss', d), group: 'latest', note: d.note || '' }); }
+// LATEST: what was just built, first on the page in its own tab (its notes stay under the same id).
+const LATEST = { boss_vharox: 'New art and new moves. Buttons ending in 2 are second versions: in a fight he takes turns between the two. "Sky" = he takes off, "Lightning" = he calls a bolt down while he is up there.' };
+for (const c of cards) if (LATEST[c.id]) Object.assign(c, { group: 'latest', note: LATEST[c.id] });
+const GROUPS = [['latest', 'Just built'], ['design', 'New designs'], ['hero', 'Heroes'], ['boss', 'Bosses'], ['enemy', 'Enemies'], ['redraw', '3x redraws'], ['new', 'New enemies'], ['minion', 'Minions']];
 const ORDER = GROUPS.map((g) => g[0]);
+// ONLY=boss_x,boss_y: just those cards.
+if (process.env.ONLY) { const only = process.env.ONLY.split(','); cards.splice(0, cards.length, ...cards.filter((c) => only.includes(c.id))); }
 cards.sort((a, b) => ORDER.indexOf(a.group) - ORDER.indexOf(b.group));
 const knight = heroes.find((h) => h.id === 'knight');
 const data = { designs, cards, groups: GROUPS, loops: LOOPS, knight: { parts: knight.parts, anims: { idle: knight.anims.idle }, alpha: 1 } };
@@ -162,8 +177,8 @@ function makeCard(c) {
   // room for the sprite: its height at battle zoom + head room for jumps and swings
   let top = 0; for (const p of Object.values(c.parts)) top = Math.min(top, p.y - p.h / 2);
   const H = Math.max(150, Math.round(-top * c.zoom + c.hover + 70));
-  div.innerHTML = '<div class="top"><h2></h2><span class="grp"></span></div><div class="stage"><canvas height="' + H + '"></canvas></div><div class="clips"></div>'
-    + '<div class="body"><p class="note"></p><div class="verdict"><button data-v="good" class="good">Good</button><button data-v="change">Change</button></div>'
+  div.innerHTML = '<div class="top"><h2></h2><span class="grp"></span></div><div class="stage"><canvas height="' + (c.alt ? H * 2 : H) + '"></canvas></div><div class="clips"></div>'
+    + '<div class="body"><p class="note"></p><div class="verdict">' + (c.alt ? '<button data-v="pickA">Pick A</button><button data-v="pickB">Pick B</button>' : '<button data-v="good" class="good">Good</button><button data-v="change">Change</button>') + '</div>'
     + '<textarea placeholder="What should change? (which move, what looks wrong)"></textarea><div class="status"></div></div>';
   div.querySelector('h2').textContent = c.name;
   div.querySelector('.grp').textContent = GROUP_NAME[c.group];
@@ -191,17 +206,19 @@ function makeDesign(c) {
   const div = document.createElement('div'); div.className = 'card'; div.dataset.group = c.group;
   const row = [{ label: 'Knight', col: '#c8bdb0', d: DATA.knight, z: 3, idle: knightIdle }]
     .concat(c.peers.map((p) => ({ label: p.name, col: '#9fc7e0', d: p, z: p.zoom, idle: p.idle })))
-    .concat(c.options.map((o) => ({ label: o.label, col: '#ffd27a', d: { parts: o.parts, alpha: 1 }, z: c.zoom })));
-  for (const r of row) { r.box = boxOf(r.d.parts, r.z); r.slot = Math.max(r.box.w, 46); }
-  const W = row.reduce((n, r) => n + r.slot + 6, 4), H = Math.max(...row.map((r) => r.box.h)) + 56;
-  div.innerHTML = '<div class="top"><h2></h2><span class="grp"></span></div><div class="stage" style="overflow-x:auto"><canvas height="' + H + '" style="min-width:' + W + 'px"></canvas></div>'
-    + '<div class="body"><ul class="ideas"></ul><div class="verdict">' + c.options.map((o) => '<button data-v="pick' + o.label + '">Pick ' + o.label + '</button>').join('') + '</div>'
+    .concat(c.options.map((o) => ({ label: o.label, col: '#ffd27a', d: { parts: o.parts, alpha: 1 }, film: o.film, z: c.zoom })));
+  for (const r of row) { r.box = boxOf(r.film ? r.film.pics.flatMap((q) => Object.values(q)) : r.d.parts, r.z); r.slot = Math.max(r.box.w, 46); }
+  const first = 1 + c.peers.length, sets = c.stack ? (c.bare ? [] : [row.slice(0, first)]) : [row];
+  if (c.stack) for (let i = first; i < row.length; i += c.per || 1) sets.push(row.slice(i, i + (c.per || 1)));
+  const sizes = sets.map((set) => ({ row: set, W: set.reduce((n, r) => n + r.slot + 6, 4), H: Math.max(...set.map((r) => r.box.h)) + 56 }));
+  div.innerHTML = '<div class="top"><h2></h2><span class="grp"></span></div>' + sizes.map(({ W, H }) => '<div class="stage" style="overflow-x:auto"><canvas height="' + H + '" style="min-width:' + W + 'px"></canvas></div>').join('')
+    + '<div class="body"><ul class="ideas"></ul><div class="verdict">' + (c.verdict ? '<button data-v="good">Good</button><button data-v="change">Change</button>' : c.options.map((o) => '<button data-v="pick' + o.label + '">Pick ' + o.label + '</button>').join('')) + '</div>'
     + '<textarea placeholder="What should change? (colours, size, a detail from another option...)"></textarea><div class="status"></div></div>';
   div.querySelector('h2').textContent = c.name;
   div.querySelector('.grp').textContent = c.floors;
   const ul = div.querySelector('.ideas');
   for (const o of c.options) { const li = document.createElement('li'), b = document.createElement('b'); b.textContent = o.label + ' '; li.appendChild(b); li.appendChild(document.createTextNode(o.idea)); ul.appendChild(li); }
-  const state = { row, H, W, cv: div.querySelector('canvas'), seen: false }; rows.push(state); div._state = state;
+  const states = sizes.map((z, i) => ({ ...z, cv: div.querySelectorAll('canvas')[i], seen: false })); rows.push(...states); div._state = { set seen(v) { for (const q of states) q.seen = v; } };
   const st = div.querySelector('.status'), ta = div.querySelector('textarea');
   const set = (v) => div.querySelectorAll('.verdict button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
   div.querySelectorAll('.verdict button').forEach((b) => b.addEventListener('click', () => { notes[c.id] = { ...(notes[c.id] || {}), verdict: b.dataset.v }; set(b.dataset.v); save(c.id, st); }));
@@ -221,6 +238,7 @@ function drawRows(now) {
     let x = gap / 2;
     for (const r of row) {
       if (!r.parts) r.parts = prepare(r.d);
+      if (r.film) { r.film.ready ||= r.film.pics.map((q) => prepare({ parts: q })); r.parts = r.film.ready[Math.floor(now / r.film.ms / (slow ? 3 : 1)) % r.film.ready.length]; }
       const mid = Math.round(x + r.slot / 2);
       drawChar(k, r.parts, r.d.alpha || 1, r.z, Math.round(mid - r.box.w / 2 - r.box.x0 * r.z), ground, r.idle ? pose(r.idle, now % (r.idle.length || 1000)) : {});
       k.fillStyle = r.col;
@@ -237,17 +255,21 @@ function frame(now) {
     const { c, cv, H } = s;
     if (!s.parts) s.parts = prepare(c);
     const w = cv.clientWidth || 360; if (cv.width !== w) cv.width = w;
-    const k = cv.getContext('2d'); k.imageSmoothingEnabled = false; k.clearRect(0, 0, cv.width, H);
-    const ground = H - 14;
+    const k = cv.getContext('2d'); k.imageSmoothingEnabled = false; k.clearRect(0, 0, cv.width, cv.height);
+    for (const [n, anims] of [c.anims, c.alt].entries()) {
+    if (!anims) continue;
+    const ground = H - 14 + n * H;
+    if (c.alt) { k.fillStyle = '#ffd27a'; k.font = 'bold 15px system-ui'; k.textAlign = 'left'; k.fillText(n ? 'B  blocky' : 'A  smooth (now)', 10, ground - H + 34); }
     k.fillStyle = 'rgba(0,0,0,0.25)'; k.fillRect(0, ground, cv.width, 2);
     const hero = c.group === 'hero';
     if (!hero) drawChar(k, knightParts, 1, 3, 44, ground, pose(knightIdle, now % (knightIdle.length || 1000)));
-    const clip = c.anims[s.clip], len = (clip && clip.length) || 1000;
+    const clip = anims[s.clip], len = (clip && clip.length) || 1000;
     let t = (now - s.start) * (slow ? 0.35 : 1);
     t = DATA.loops.includes(s.clip) ? t % len : Math.min(t % (len + 900), len); // one-shot moves: play, hold a moment, again
     const fx = Math.round(cv.width * (hero ? 0.5 : 0.6)), fy = ground - c.hover;
     if (c.hover) { k.fillStyle = 'rgba(0,0,0,0.3)'; k.beginPath(); k.ellipse(fx, ground - 2, 22, 5, 0, 0, Math.PI * 2); k.fill(); }
     drawChar(k, s.parts, c.alpha, c.zoom, fx, fy, pose(clip, t));
+    }
   }
   requestAnimationFrame(frame);
 }
@@ -276,7 +298,7 @@ for (const c of DATA.cards) { const d = makeCard(c); list.appendChild(d); watch.
 // the filter row: one group at a time (or all), and slow motion
 const count = (g) => DATA.cards.concat(DATA.designs).filter((c) => g === 'all' || c.group === g).length;
 for (const [g, label] of [['all', 'All']].concat(DATA.groups)) {
-  if (!count(g)) continue;
+  if (!count(g) || (g !== 'all' && count(g) === count('all'))) continue; // (one group only: no tab of its own)
   const b = document.createElement('button'); b.textContent = label + ' ' + count(g); if (g === 'all') b.classList.add('on');
   b.addEventListener('click', () => { bar.querySelectorAll('button[data-g]').forEach((x) => x.classList.toggle('on', x === b)); list.querySelectorAll('.card').forEach((d) => { d.style.display = g === 'all' || d.dataset.group === g ? '' : 'none'; }); });
   b.dataset.g = g; bar.appendChild(b);
@@ -284,6 +306,7 @@ for (const [g, label] of [['all', 'All']].concat(DATA.groups)) {
 const sb = document.createElement('button'); sb.textContent = 'Slow motion'; sb.setAttribute('aria-pressed', 'false');
 sb.addEventListener('click', () => { slow = !slow; sb.classList.toggle('on', slow); sb.setAttribute('aria-pressed', String(slow)); });
 bar.appendChild(sb);
+if (!DATA.cards.length) bar.style.display = 'none';
 const gen = document.getElementById('general'), gst = document.getElementById('st-general');
 let gtm; gen.addEventListener('input', () => { notes.general = { text: gen.value }; gst.textContent = 'Typing...'; clearTimeout(gtm); gtm = setTimeout(() => save('general', gst), 700); });
 paint();
@@ -295,5 +318,13 @@ requestAnimationFrame(frame);
 }
 </script></body></html>
 `;
-fs.writeFileSync(out, html);
+// EMBED=1: writes a SCRIPT instead of a page. The online review page (shared with other reviews) loads it with one line,
+// <script src="bosses.js"></script>, and it puts these cards at the top in a box of their own (shadow root: no clashes).
+function embed(page) {
+  const css = page.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/:root/g, ':host').replace(/\bbody \{/, ':host { display: block;').replace(/main \{[^}]*\}/, 'main { padding: 0 0 24px; } #list { max-width: 640px; }');
+  const markup = page.match(/<main>([\s\S]*?)<\/main>/)[0].replace(/<h1>[\s\S]*?(?=<div class="bar")/, `<h1>${process.env.TITLE || 'Just built'}</h1><p class="lead">${process.env.LEAD || 'Tap a button to see that move, then tap Good or Change.'}</p>`);
+  const code = page.match(/<script>([\s\S]*)<\/script>/)[1].replace(/document\.(getElementById|activeElement)/g, 'root.$1');
+  return `{\nconst host = document.createElement('section'), root = host.attachShadow({ mode: 'open' });\nroot.innerHTML = ${JSON.stringify(`<style>${css}</style>${markup}`)};\n(document.querySelector('main') || document.body).prepend(host);\n${code}\n}\n`;
+}
+fs.writeFileSync(out, process.env.EMBED ? embed(html) : html);
 console.log('wrote', out, Math.round(html.length / 1024), 'KB,', cards.length, 'cards; no clips:', missing.join(', ') || 'none');

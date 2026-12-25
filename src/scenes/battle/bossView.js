@@ -101,12 +101,16 @@ export const bossViewMethods = {
         this.setBar(v);
         this.drawChips(v);
         this.puff(v.ch.x, v.ch.y, 0x8a8a9a, 9);
-        this.tweens.add({ targets: v.ch, alpha: 0.2, duration: 400 });
+        v.heap = v.ch.collapse(); // his robe sinks to an empty heap (death clip); without one he just turns see-through
+        v.heapFade = this.tweens.add({ targets: v.ch, alpha: v.heap ? 0.7 : 0.2, duration: 400, delay: v.heap ? v.ch.anims.death.length : 0 });
         this.popText(v, 'Break the crystal!', '#c8a0ff', true);
         return true;
       case 'reform':
         if (!v) return true;
         this.setBar(v);
+        if (v.heapFade) v.heapFade.stop();
+        if (v.heap) v.ch.rise(900); // the heap gathers itself up again
+        v.heap = false;
         this.tweens.add({ targets: v.ch, alpha: e.unit.def.alpha ?? 1, duration: 400 });
         this.popText(v, 'Revived!', '#c070ff', true);
         this.cameras.main.shake(160, 0.004);
@@ -123,6 +127,7 @@ export const bossViewMethods = {
         }
         if (e.quiet) {
           for (const t of e.targets) { const tv = this.views.get(t.uid); if (tv && v) this.showProjectile(v, tv, 'lightning'); }
+          if (v) v.ch.playClip(`release_${e.ability.id}`); // (Vharox calls a bolt down from the sky)
           return true;
         }
         if (v && !(v.ch.def.anims && v.ch.def.anims[`release_${e.ability.id}`])) v.ch.flash(0xff4a3a, 160); // (a move with its own clip is not flashed)
@@ -296,6 +301,7 @@ export const bossViewMethods = {
       case 'skyPhase':
         if (!v) return true;
         this.bossBanner('TAKES TO THE SKY!');
+        v.ch.playClip('release_sky');
         this.tweens.add({ targets: v, leapLift: 90, duration: 600, ease: 'Quad.easeOut' });
         return true;
       case 'grounded':

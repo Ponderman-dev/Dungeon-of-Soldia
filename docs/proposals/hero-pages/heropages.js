@@ -1,9 +1,18 @@
 // HERO PAGES review (2026-12-26): its own file on the shared review page, above the other cards. Pictures = real screenshots
-// (hp-<hero><n>.png, 390 x 844). Notes: db collection `heropages1`, docs layout / mage / knight { verdict, text }.
+// (hp-<hero><n>.png, 390 x 844). Notes: db collection `heropages1`, docs layout / <hero id> { verdict, text }.
 {
 const COL = 'heropages1', KEY = 'soldia-heropages1';
-const PAGES = [['mage', 'Mage', 'The academy that expelled her, far away, with one light still on.', ['Classic', 'Scholar', 'Elder', 'Mushroom Sage', 'Genesis Mage']],
-  ['knight', 'Knight', 'The wall of the city he sealed, with one broken tower.', ['Classic', 'Plate Knight', 'Shieldbearer', 'Dragon Knight', 'Lion Knight', 'Genesis Knight']]];
+const PAGES = [
+  ["mage", "Mage", "The academy that expelled her, far away, with one light still on.", ["Classic", "Scholar", "Elder", "Mushroom Sage", "Genesis Mage"]],
+  ["knight", "Knight", "The wall of the city he sealed, with one broken tower.", ["Classic", "Plate Knight", "Shieldbearer", "Dragon Knight", "Lion Knight", "Genesis Knight"]],
+  ["berserker", "Berserker", "The war camps that threw him out.", ["Classic", "Iron Boar", "Genesis Berserker"]],
+  ["rogue", "Rogue", "The lord\u2019s town at night, one window still lit.", ["Classic", "Night Blade", "Highwayman", "Fox Trickster", "Genesis Rogue"]],
+  ["archer", "Archer", "The edge of her forest.", ["Classic", "Skytalon", "Genesis Archer"]],
+  ["samurai", "Samurai", "The hill where he buried his master, under a red sun.", ["Classic", "House Guard", "Genesis Samurai"]],
+  ["cleric", "Cleric", "The house of the dawn, with a candle in its window.", ["Classic", "Thornrose", "Genesis Cleric"]],
+  ["necromancer", "Necromage", "The village graveyard, and a light in the crypt.", ["Classic", "Bone Lord", "Pumpkin Reaper", "Genesis Necromage"]],
+  ["warden", "Warden", "The deep cells, and the chain he still carries.", ["Classic", "Dreadgate", "Genesis Warden"]],
+  ["alchemist", "Alchemist", "His crooked workshop, smoking again.", ["Classic", "Viper", "Genesis Alchemist"]]];
 let notes = {}, db = null; const dirty = new Set(), views = {}, timers = {};
 try { notes = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -15,7 +24,7 @@ const css = el('style'); css.textContent = `.hp{margin:0 0 28px;color:#f2ead8;fo
 .hp .shot{position:relative;touch-action:pan-y;user-select:none}.hp img{display:block;width:100%;max-width:390px;margin:0 auto;image-rendering:pixelated}
 .hp .step{display:flex;align-items:center;gap:8px;padding:10px 14px 0}.hp .step b{flex:1;text-align:center}`;
 const root = el('section', 'hp'), row = el('div', 'row');
-root.append(css, el('h2', '', 'Hero pages: minimalist'), el('p', '', 'A smaller, calmer picture: one colour per hero, one simple shape, nothing else. Step through the skins with the arrows or a swipe.'), row);
+root.append(css, el('h2', '', 'Hero pages: all ten'), el('p', '', 'One colour, one moon and one simple shape per hero. No crosses. Step through the skins with the arrows or a swipe.'), row);
 function send(id) {
   const v = views[id]; if (!db) { v.st.textContent = 'Saved on this device only'; return; }
   const n = notes[id] || {}, sent = JSON.stringify(n); v.st.textContent = 'Saving...';
@@ -38,7 +47,7 @@ for (const [id, name, story, skins] of PAGES) {
   let at = 1, x0 = null;
   const show = (d) => { at = (at + d + skins.length) % skins.length; img.src = `hp-${id}${at}.png`; img.alt = `${name} page showing the ${skins[at]} skin`; label.textContent = `${skins[at]} (${at + 1} of ${skins.length})`; };
   prev.setAttribute('aria-label', 'Previous skin'); next.setAttribute('aria-label', 'Next skin'); prev.onclick = () => show(-1); next.onclick = () => show(1);
-  img.width = 390; img.height = 844; img.style.height = 'auto'; img.draggable = false;
+  img.loading = 'lazy'; img.width = 390; img.height = 844; img.style.height = 'auto'; img.draggable = false;
   shot.onpointerdown = (e) => { x0 = e.clientX; }; addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 30) show(e.clientX < x0 ? 1 : -1); x0 = null; }); shot.onpointercancel = () => { x0 = null; };
   top.append(el('h2', '', name)); shot.append(img); step.append(prev, label, next); words.append(el('p', '', story)); show(0);
   card.append(top, shot, step, words, form(id, `The ${name}\u2019s background: what should change?`)); row.append(card);

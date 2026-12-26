@@ -19,7 +19,7 @@ import * as sfx from '../audio/sfx.js';
 // The Heroes button (docs/systems/title-base.md section 5, user's pick C), opened over the camp (the camp waits,
 // paused). LIST: every hero in 2 columns (locked = a shadow, its goal and a progress bar). Tap a hero:
 // - from the camp: the HERO PAGE (session 57, user's pick 4): the hero in front of their banner, playtime records,
-//   the looks to try on, HERO DETAILS (= the glossary card). ARMOURY = a bigger try-on page (showArmoury).
+//   the skins (WEAR), DETAILS (= the glossary card).
 // - from the GLOSSARY: the hero CARD (pick F): hero, intro, stats, kit. Both drawn by heroes/heroPages.js.
 const L = D.layout;
 const gold = () => Phaser.Display.Color.HexStringToColor(UI.gold).color; // read when drawn
@@ -45,7 +45,6 @@ export default class HeroesScene extends Phaser.Scene {
     this.progress = loadProgress();
     pageBackdrop(this, Number(L.bg)).setInteractive();
     this.page = null;
-    this.tryOn = {}; // hero id -> look id being tried on (one they do not own), this visit only
     this.showList();
     pageEnter(this); // the page slides in from the side (uiKit)
   }
@@ -122,17 +121,10 @@ export default class HeroesScene extends Phaser.Scene {
   // The hero page (heroes/scenePage.js): the line-up of skins, WEAR, records, DETAILS.
   showHero(def) { scenePage(this, def); }
 
-  // The look `def` shows on this page: the one being tried on, else the one they wear (CLASSIC by default).
+  // The look `def` wears (CLASSIC by default).
   wearing(def) {
     const looks = this.looksOf(def);
-    return looks.find((l) => l.id === this.tryOn[def.id]) || looks.find((l) => l.worn) || looks[0];
-  }
-
-  // Tap on a look: owned = the hero wears it from now on, everywhere (saved; CLASSIC = back to normal); not owned = try it on.
-  pickLook(def, l) {
-    delete this.tryOn[def.id];
-    if (!l.owned) { this.tryOn[def.id] = l.id; return; }
-    if (wearLook(this.progress, def.id, l.look ? l.id : null, shop.looks)) saveProgress(this.progress);
+    return looks.find((l) => l.worn) || looks[0];
   }
 
   // WEAR on the line-up page: this owned look, everywhere from now on.
@@ -148,34 +140,6 @@ export default class HeroesScene extends Phaser.Scene {
     const worn = wornLook(def.id, this.progress, shop.looks);
     return [{ id: 'classic', name: D.lookName, look: null, owned: true, worn: !worn },
       ...shop.looks.filter((l) => l.hero === def.id && (SHOP_OPEN || l.free || l.seeker || ownsLook(l, this.progress))).map((l) => ({ id: l.id, name: l.name, look: l, owned: ownsLook(l, this.progress), worn: l === worn, seeker: !!l.seeker, tag: l.seeker ? D.armoury.seeker : l.free ? D.armoury.free : `${l.price} ${D.armoury.currency}` }))];
-  }
-
-  // The hero big on the floor in the look being tried, then a tile per look: tap = try it on. Not owned = its gem
-  // price (bought in the SHOP). (Not opened from anywhere since the hero page shows the looks itself.)
-  showArmoury(def) {
-    const page = this.newPage(), A = L.armoury, x = L.side, cx = GAME_WIDTH / 2;
-    this.top(page, '< BACK', 'ARMOURY', () => this.showHero(def));
-    const looks = this.looksOf(def), wearing = this.wearing(def);
-    page.add(drawWindow(this.add.graphics(), x, A.y, W, A.stageH, { line: gold(), fill: 0x14141c }));
-    page.add(floorCrop(this, dungeons.A.tileColors[0], 200, x + 2, A.y + 2, W - 4, A.stageH - 4));
-    page.add(this.add.ellipse(cx, A.y + A.feetDy, 80, 12, 0x000000, 0.35));
-    this.hero(page, def, cx, A.y + A.feetDy, A.heroScale, false, wearing.look);
-    const nm = this.text(page, cx, A.y + 18, def.name.toUpperCase() + ' - ' + wearing.name.toUpperCase(), 'normal').setOrigin(0.5, 0);
-    page.addAt(drawWindow(this.add.graphics(), cx - nm.width / 2 - 16, A.y + 10, nm.width + 32, 36), page.list.indexOf(nm));
-    const tw = (W - A.gap * (A.cols - 1)) / A.cols, ty = A.y + A.stageH + A.gap;
-    looks.forEach((l, i) => {
-      const tx = x + (i % A.cols) * (tw + A.gap), tyy = ty + Math.floor(i / A.cols) * (A.tileH + A.gap), on = l.id === wearing.id;
-      page.add(drawWindow(this.add.graphics(), tx, tyy, tw, A.tileH, { line: on ? gold() : l.owned ? UI.line : DIM }));
-      this.hero(page, def, tx + tw / 2, tyy + A.tileH - 44, A.tileScale, false, l.look);
-      this.text(page, tx + tw / 2, tyy + A.tileH - 34, l.name.toUpperCase(), 'small', on ? UI.gold : UI.text).setOrigin(0.5, 0);
-      this.text(page, tx + tw / 2, tyy + A.tileH - 18, l.owned ? D.armoury.owned : l.tag, 'small', l.owned ? UI.green : UI.dim).setOrigin(0.5, 0);
-      page.add(this.add.zone(tx, tyy, tw, A.tileH).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(() => {
-        if (this.modal || on) return;
-        sfx.play('tap'); this.pickLook(def, l); this.showArmoury(def);
-      }));
-    });
-    const rows = Math.ceil(looks.length / A.cols), ny = ty + rows * (A.tileH + A.gap) + 4;
-    this.text(page, cx, ny, looks.length > 1 ? D.armoury.note : D.armoury.noneYet, 'small', UI.dim, { wordWrap: { width: W }, align: 'center' }).setOrigin(0.5, 0);
   }
 
   // ---- GLOSSARY HERO (the card: opened from the Glossary, or HERO DETAILS on the hero page) ----------------

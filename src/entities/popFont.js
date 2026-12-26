@@ -25,11 +25,14 @@ export function popFontKey(scene, px, family = FAMILY) {
   const key = `pop-font-${family}-${px}`;
   if (scene.cache.bitmapFont.has(key)) return key;
   const font = `${px}px '${family}', monospace`;
-  const pad = 1;
+  const pad = 2; // the outline + an empty line, so no letter leaks into its neighbour's cell (a faint line under the numbers)
   const probe = document.createElement('canvas').getContext('2d');
   probe.font = font;
-  const m = probe.measureText('Mgjy|0');
-  const up = Math.ceil(m.actualBoundingBoxAscent), down = Math.ceil(m.actualBoundingBoxDescent);
+  let up = 0, down = 0; // the tallest and the deepest of ALL its letters
+  for (let c = FIRST; c <= LAST; c++) {
+    const m = probe.measureText(String.fromCharCode(c));
+    up = Math.max(up, Math.ceil(m.actualBoundingBoxAscent)); down = Math.max(down, Math.ceil(m.actualBoundingBoxDescent));
+  }
   const cellH = up + down + pad * 2;
   const adv = [];
   for (let c = FIRST; c <= LAST; c++) adv.push(Math.round(probe.measureText(String.fromCharCode(c)).width));

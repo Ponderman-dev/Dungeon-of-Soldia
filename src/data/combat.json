@@ -155,8 +155,8 @@
     "defaultCastMs": 700
   },
   "popups": {
-    "_about": "How long a floating fight number or word stays before it is gone (ms; it rises and fades the whole time). normalMs = hits, damage over time, heals, words; skillMs = the big skill numbers. Were 800 / 1000 (user: they hang around too long and clutter the fight). size = how big they are drawn (1 = the interface font's full size; user: 70%). dimmest = how solid they are at the lowest DAMAGE TEXT level in Settings (1 = solid).",
-    "size": 0.7,
+    "_about": "How long a floating fight number or word stays before it is gone (ms; it rises and fades the whole time). normalMs = hits, damage over time, heals, words; skillMs = the big skill numbers. Were 800 / 1000 (user: they hang around too long and clutter the fight). size = how big they are drawn (1 = the interface font's full size; user: 85%). dimmest = how solid they are at the lowest DAMAGE TEXT level in Settings (1 = solid).",
+    "size": 0.85,
     "dimmest": 0.25,
     "normalMs": 650,
     "skillMs": 800

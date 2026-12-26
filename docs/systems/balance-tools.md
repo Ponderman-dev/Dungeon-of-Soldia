@@ -28,4 +28,5 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   **2.5 = 3 reach floor 160 (all 3 beat the 8th boss), deepest run 265, none pass 300**; 3.5 = 2, deepest 200; 5 = none
   pass 140. Floors 1-80 are untouched (median floor 53 in every variant). Bosses themselves are still won almost
   every time on floors 100+: it is the normal floors between them that end the runs now.
-
+- BOSS VERSIONS (`node scripts/dev/boss-versions.mjs <floor> <squads> now "<id>.path=value,..."`): the same ready squads fight each version of a boss, so a
+  number change is judged fairly; also counts his moves per fight. Data files are not changed. About a minute (4 processes).

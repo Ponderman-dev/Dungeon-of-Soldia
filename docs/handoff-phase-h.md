@@ -1,5 +1,26 @@
 # Handoff (phase H). Short on purpose: only the current state. Old sessions: `docs/handoff-archive.md` (search it).
 
+## START HERE, BOSS MECHANICS (2026-12-26): NEXT = IGNATIUS, THE FORGE HEART, floor 120 (user: 'Handoff for ignatius')
+- BRANCH: `main` has EVERYTHING (Morthul's rework merged with the wallet / reroll / resurrection work). Start from `main`.
+- THE TASK: the user is reworking the MECHANICS of 4 bosses: Morthul DONE, then Ignatius, Sela (140), Vharox (160). The art and clips of
+  all four are done and approved. Read `docs/systems/bosses.md` 'MECHANICS REWORK' (Morthul = the example of how deep they go).
+- IGNATIUS TODAY: melee, weak to ice, resists fire. HEAT 0-100: +5 a second, +6 per fire hit, -8 per ice hit, freeze -30; full = ERUPTION (2.2x
+  fire on everyone + burn). SLAG HAMMER every 8 s (front hero, armor break). MOLTEN GROUND every 6 s (burn near him). Code: `tickHeat()` /
+  `addHeat()` in bosses.js; his seams glow with his heat, and the boss bar has a heat gauge.
+- HIS PROBLEM: fights end in 16-24 s and squads win 23% (56/240), so he erupts only about once every second fight: his heat never matters.
+- FIRST: the user has NOT picked yet. Ask again (these three were offered): A HEAT RACE (my pick: stronger as he heats up; cool him down or survive
+  the eruption and he turns to hard rock and cracks open for big damage), B THE FORGE (goes back to an anvil to forge armor and weapons, break them first),
+  C LAVA FLOOR (lava slowly fills the room). Or their own idea. Then ONE question at a time, simple words.
+- WHAT THEY LIKED ON MORTHUL (their words, a hint, not a rule for Ignatius): '100s fight is good'; 'tankier' but softer hits 'to prolonged the fight'; about 25-30%
+  bot wins; summons and shields you can SEE; flat defense, not percent. Show how a mechanic looks, not only its numbers.
+- HOW: rules + data -> test -> screenshots -> balance -> docs -> commit. New art or effects go on the REVIEW PAGE (memory). Videos when they ask:
+  `node scripts/dev/record-bosses.mjs <outDir> 120` (wins only, in the background, minutes each).
+- BALANCE: `node scripts/dev/boss-versions.mjs 120 7 now "ignatius.stats.health=6000,ignatius.stats.attack=8"` = the SAME squads fight every version (about a minute).
+  Compare versions inside one run: random squads alone swing 18-29% between runs.
+- GAME PAGE: NOT updated with Morthul (user: 'dont show m yet'). Publish only when they say 'show me'; build it from `main`.
+- Hero id `bard` is `warden` now (`oldIds.js` keeps old saves working). A branch of another chat may still say `bard`: fix it when merging.
+- The tracks below belong to other chats (wallet, floor 200 boss...); this one did not touch them.
+
 ## START HERE, TRACK 1 (2026-12-25): NEXT = WALLET LOGIN, PROFILE PAGE, SEEKER PERKS (user: 'Hand off')
 - BRANCH: `main` has EVERYTHING (skins + boss art); the game page was rebuilt from it with every skin open. Start from `main`.
 - WHAT THE USER ASKED (their words): 'change the profile page, and login page, like login with your wallet'; 'a segment where Seeker

@@ -181,7 +181,7 @@ export default class BattleScene extends Phaser.Scene {
     if (back) this.floor = back.copy.floor;
     this.layer = this.buildFloor(this.floor, 0);
     this.floorText.setText(`FLOOR ${this.floor}`);
-    this.landing = !!back; // how the squad comes in: squadArrives, resurrectShow.js
+    this.risen = !!back; // beginFloor fades in out of the black
     this.beginFloor(); // a fight, or a special room (roomMethods.js)
   }
 

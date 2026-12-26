@@ -14,6 +14,6 @@ numbers: `src/data/tokens.json` `resurrect`, words + layout: `src/data/defeat.js
 - **How it runs:** `results.js` onLoss (offer?) > `resurrect()` spends the token and restarts BattleScene with the registry's `resurrect`; `create()` puts
   the squad and the run back. Without it `endRun()` records the run. Closing the app on the defeat screen = the run is recorded as usual at the next start.
 - **The look** (`scenes/battle/resurrectShow.js`, numbers `src/data/tokenFx.json` `resurrect`; the first version with light beams, a gold button and a crash landing was
-  'too grand'): a plain box button with a gold line; the graves sink away and the heroes stand up; then `style` = `count` (black screen, the floor number runs
-  back), `walk` (they walk out at the bottom) or `floors` (the floors pass under them). The user picks one of the three.
+  'too grand'): a plain box button with a gold line; the graves sink away and the heroes stand up, the screen goes black and the
+  floor number runs back (picked by the user out of 3), then the squad walks in as on every floor.
 - **Trying it:** TEST tools > `+1 resurrection`, `Squad falls now`.

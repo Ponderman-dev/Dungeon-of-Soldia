@@ -25,7 +25,7 @@ import unlocks from '../../data/unlocks.json';
 import tokenRules from '../../data/tokens.json';
 import { rerollCards, bankFloors, spendToken } from '../../systems/tokens.js';
 import { resurrectOffer } from '../../systems/resurrection.js';
-import { resurrectButton, resurrectShow, prepareFloors } from './resurrectShow.js';
+import { resurrectButton, resurrectShow } from './resurrectShow.js';
 import defeatData from '../../data/defeat.json';
 import { T, itemDefs, BANNER_Y, charScale, DEPTH } from './shared.js';
 import { SIM, simWon, nextSimSquad } from '../demoMode.js';
@@ -285,7 +285,6 @@ export const resultsMethods = {
   // offer = { floor, left }: RESURRECT stands above it (systems/resurrection.js) and the button ends the run.
   showDefeat(onBack, offer = null) {
     const D = defeatData;
-    if (offer) prepareFloors(this, this.floor, offer.floor);
     const top = 1000; // above everything (flying enemies sit high too)
     const dim = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, D.dimColor).setOrigin(0).setAlpha(0).setDepth(top).setInteractive(); // also blocks taps on the fight
     this.tweens.add({ targets: dim, alpha: D.dimAlpha, duration: D.dimMs });

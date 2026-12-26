@@ -446,3 +446,7 @@ line colours replace the dark outline. Still no lip under a button. Samples: `do
   Four wordy cards: RewardScene `CARD_FITS` ends with two `small` fits (2x icon, wider text; `line` = closer lines).
 - Window line colours that mean 'can't be used' are listed in `uiKit.js DIM_LINES`; any other colour that is not `UI.line` draws as
   CHOSEN (gold). A new grey must be added there (2026-12-26).
+- **Stutter check of every menu (2026-12-26, CPU 4x slower):** building a shader is not enough, a graphics card finishes it at its first
+  DRAW: the first visit to Shop / Glossary pages paused 0.12-0.16 s. `drawAllOnce` now also draws one batch per picture count
+  (`drawEachCount`, warmUp.js): 0.08 s or less, like a second visit. When measuring, WAIT for the title's loading to end
+  (`Title.busy === false`); jumping past it skips the warm-up and shows freezes players never get.

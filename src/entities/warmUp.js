@@ -121,5 +121,17 @@ export function drawAllOnce(scene) {
     scene.add.image(0, 0, keys[0]).setOrigin(0).setCrop(0, 0, 2, 2),
     scene.add.image(0, 0, keys[0]).setOrigin(0).setTint(0x1c1c26).setTintMode(Phaser.TintModes.FILL),
   ]);
-  return [...out, box];
+  return [...out, box, ...drawEachCount(scene, keys)];
+}
+
+// The shaders warmShader built, each USED once: a graphics card finishes a shader only at its first draw, so the first
+// page that happened to draw 9, 12 or 13 pictures in one go still paused (~0.1 s, Glossary / Shop, 2026-12-26). One box per
+// count: that many different pictures, then a window shape (another kind of drawing, which ends the batch).
+function drawEachCount(scene, keys) {
+  const max = Math.min((scene.game.renderer && scene.game.renderer.maxTextures) || 0, keys.length), boxes = [];
+  for (let n = 1; n <= max; n++) {
+    const pics = keys.slice(0, n).map((k) => scene.add.image(0, 0, k).setOrigin(0).setScale(0.05));
+    boxes.push(scene.add.container(0, 0, [...pics, scene.add.graphics().fillStyle(0xffffff, 1).fillRect(0, 0, 8, 8)]));
+  }
+  return boxes;
 }

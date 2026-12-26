@@ -159,7 +159,7 @@
     "size": 0.7,
     "dimmest": 0.25,
     "normalMs": 650,
-    "skillMs": 600
+    "skillMs": 800
   },
   "gainText": {
     "_about": "The name of a new item / skill book page over the hero who got it (BattleScene.gainText): one fixed pixel size, never scaled, abovePx over the health bar (clear of the icon pop), fades in sliding up, holds, rises and fades. The item's icon pops up too (itemFx.json iconPop).",

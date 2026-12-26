@@ -16,5 +16,5 @@ Camp > QUESTS. Skins, Genesis skins, banners and tokens are earned by playing; e
 - **Page (user's pick C):** next skin big (nearest to done, `nextLook`), today's quests, a tile per kind; a tile opens its page. Store builds hide the
   Seeker tile for non-owners, like the Seeker page. TEST builds can wear every skin elsewhere, but this page shows the true progress.
 - **Neat rules** (user: 'make it all neater'): a fact is said once (the goal's number only in the count: 'Beat elites 5 / 5'), icons / words / bars /
-  counts each in one column, same back box and centred title as the other pages, gold frame = worn / in use only.
+  counts each in one column, same back box as the other pages, title in the middle of the SCREEN (user; not of the room beside the back box), a line under the skin cards says what to do, gold frame = worn / in use only.
 - **Trying it:** TEST tools > `Quest progress (one good run)`. **Numbers:** `node scripts/dev/quest-pace.mjs` = what a run gives (half a minute).

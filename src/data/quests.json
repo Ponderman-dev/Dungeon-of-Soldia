@@ -20,10 +20,10 @@
     ]
   },
   "text": {
-    "title": "QUESTS", "back": "< CAMP", "backSub": "< BACK", "next": "NEXT SKIN: {name}", "kills": "{hero} kills", "floors": "{hero} floors",
-    "cardKills": "{have} / {need} kills", "cardFloors": "{have} / {need} floors", "allDone": "EVERY SKIN IS YOURS", "allDoneSub": "More skins are coming",
+    "title": "QUESTS", "back": "< CAMP", "backSub": "< BACK", "next": "NEXT SKIN: {name}", "kills": "Kills with {hero}", "floors": "Floors with {hero}",
+    "howKills": "Take the hero on runs.\nEvery enemy they beat adds up.", "howFloors": "Take the hero on runs.\nEvery floor they clear adds up.", "allDone": "EVERY SKIN IS YOURS", "allDoneSub": "More skins are coming",
     "today": "TODAY: 1 REROLL TOKEN", "done": "{n} / {max}", "paid": "Got it!", "skins": "SKINS", "seeker": "SEEKER SKINS", "banners": "BANNERS", "tokens": "TOKENS",
-    "seekerOnly": "Only for Seeker owners", "seekerTitle": "SEEKER",  "gift": "Gift for owners", "wear": "WEAR", "takeOff": "TAKE OFF", "use": "USE", "inUse": "IN USE", "yours": "YOURS",
+    "seekerOnly": "Only for Seeker owners.", "seekerTitle": "SEEKER",  "gift": "Gift for owners", "wear": "WEAR", "takeOff": "TAKE OFF", "use": "USE", "inUse": "IN USE", "yours": "YOURS",
     "have": "YOU HAVE", "rerolls": "Rerolls", "resurrections": "Resurrections", "earn": "EARN MORE", "always": "Starts again when done", "rerollTitle": "1 REROLL TOKEN", "rerollText": "Clear floors",
     "newIn": "New in {time}", "note": "Kills and bosses count when a run ends.", "news": "QUEST DONE!", "newsClose": "Tap to close",
     "newsLook": "{name} skin", "newsBanner": "{name} banner", "newsReroll": "{n}x Reroll token", "newsResurrect": "{n}x Resurrection token"
@@ -35,7 +35,7 @@
     "today": { "y": 346, "rowH": 48, "barX": 176, "barW": 80 },
     "tiles": { "y": 538, "h": 134, "gap": 12 },
     "cards": { "y": 72, "h": 214, "gap": 12, "perPage": 6, "floorH": 112, "scale": 3 },
-    "pagerY": 762, "noteY": 818,
+    "pagerY": 762, "noteY": 818, "howY": 820,
     "banners": { "y": 72, "h": 176, "gap": 12, "picH": 108 }
   },
   "icons": {

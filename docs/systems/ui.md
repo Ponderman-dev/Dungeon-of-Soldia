@@ -35,14 +35,13 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
 - Code: `src/config.js` `UI` (font, sizes, colours); `src/entities/uiKit.js`: `drawWindow(g, x, y, w, h, {fill, line,
   alpha})`, `drawCursor(g, x, y)`, `uiText()`, `uiStyle()`, `uiButton()` (window + label + cursor + pressed = white).
 - Screens done: fight HUD (floor window, skill buttons = windows with red/green letters, cooldown = grey fill draining
-  from the top + the seconds), all fight texts (pop-ups: FIGHT POP-UPS below,
+  from the top + the seconds), all fight texts (popups 8, big/skill numbers 16 = combat.json skillFx.numberSizePx,
   banners 24), reward sheet + "who gets it" + skill book steps, squad select + hero card, room hint window, puzzle,
   test button. Next: per-screen changes with the user (reward, battle, hero select, puzzle).
 - **Defeat screen (screen review, user):** `BattleScene.showDefeat()`: the screen dims to black first, then a big red SQUAD DEFEATED pops in (small shake), then "The squad reached floor N, before <line>" (a random line from `src/data/defeat.json`: `withKiller` lines name the enemy whose hit felled the last hero, `death` events carry `killer`; `noKiller` when nobody did), then a BACK button to the squad screen (the old 3s auto-return, `restartDelayMs`, is gone). Timings and texts in defeat.json.
-- **FIGHT POP-UPS (2026-12-25, user: 'text damage are mostly blocking all visual', then 'simpler font and less big size'):** combat.json `popups`: `font`,
-  `normalPx`, `bigPx` (skills, crits, big moments), `slotPx`. Every hit keeps its OWN flying number (adding hits up into one running number was tried and
-  turned down: the user prefers the many numbers, 'addicting... go brrr'). `popFont.js popFontKey` = whole pixels, one thin 1px outline. Damage-over-time
-  ticks do NOT flash the body white (user); real hits do.
+- **FIGHT POP-UPS (2026-12-26, user: 'text damage are mostly blocking all visual'):** the look stays (one number per hit), but they are gone sooner:
+  combat.json `popups` `normalMs` / `skillMs` (were 800 / 1000), and drawn at 70% (`size`; `popFont.js`: whole pixels, a thin 1px outline). Their brightness = Settings DAMAGE TEXT. NOTHING flashes white when it is hurt (hits, thorns, damage-over-time ticks: user); skill hits keep their orange flash.
+  Tried: one running number per fighter (turned down), simpler smaller fonts (parked, commit 369a906).
 - **Pop-ups and bars at the edges (2026-10-19):** the same WORD popped over one fighter again within `POP_REPEAT_MS` (600) is skipped (a Samurai's 'Counter! Blocked! Counter!' pile); numbers always show. Health bars (+ Lv label, shields, chips) are clamped inside the screen when a fighter stands at a side wall (`BattleScene.syncBar`). Skill names (`BattleScene.skillName`) never land on another skill name or the 'Floor cleared!' banner: they go above them. Reward sheet: when a step changes the sheet's size, the new step's content waits hidden until the sheet has resized, then fades in (no title over the banner while it moves).
 - **Speech bubbles (session 20, user idea, purely for show):** a hero says a short line in a small OFF-WHITE window (dark line + dark text, `drawWindow(..., { plain: true })` so the theme never repaints it; session 41 user: the themed dark box was unreadable) with
   a stepped tail over its head (`BattleScene.sayLine` / `placeSpeech`, the bubble follows the hero). When: the run's

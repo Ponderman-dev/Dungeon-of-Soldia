@@ -3,6 +3,8 @@
 // interface font is drawn ONCE per size into one picture (every letter white with its black outline), and a pop is a
 // BitmapText of that picture, coloured by its tint: no canvas, no upload, however many numbers fly.
 import { UI } from '../config.js';
+import { gridPx } from './uiKit.js';
+import combatRules from '../data/combat.json';
 
 const FIRST = 32, LAST = 126; // the letters it holds (plain ASCII)
 const COLS = 16;
@@ -15,8 +17,11 @@ export function popFontHas(text) {
 
 // The bitmap font of `family` at `px` (made on first use, then kept). Every pixel is full or empty (nothing blurs) and the
 // outline is ONE thin black pixel round the letter, so a number covers as little of the fight as it can.
+const FAMILY = UI.font.split(',')[0].replace(/'/g, '');
+// The size a pop-up is drawn at: the interface size (uiKit's grid) x combat.json popups.size.
+export const popPx = (sizePx) => Math.round(gridPx(sizePx) * combatRules.popups.size);
 const SNAP = 110; // a pixel this strong (0-255) counts as part of the letter
-export function popFontKey(scene, px, family) {
+export function popFontKey(scene, px, family = FAMILY) {
   const key = `pop-font-${family}-${px}`;
   if (scene.cache.bitmapFont.has(key)) return key;
   const font = `${px}px '${family}', monospace`;

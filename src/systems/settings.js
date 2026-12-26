@@ -5,7 +5,11 @@
 export function readSettings(progress, defs) {
   const saved = (progress && progress.settings) || {};
   const out = {};
-  for (const [id, def] of Object.entries(defs.defaults)) out[id] = isValid(defs, id, saved[id]) ? saved[id] : def;
+  for (const [id, def] of Object.entries(defs.defaults)) {
+    const was = (cardOf(defs, id) || {}).was, v = saved[id];
+    const now = was && typeof v !== 'number' && String(v) in was ? was[String(v)] : v; // a setting that changed kind (ON / OFF -> a bar) keeps an old save's choice
+    out[id] = isValid(defs, id, now) ? now : def;
+  }
   return out;
 }
 
@@ -38,4 +42,10 @@ export function stepSetting(progress, defs, id, dir) {
   if (!c || c.type !== 'bar') return false;
   const v = Math.max(0, Math.min(c.max, readSettings(progress, defs)[id] + dir));
   return changeSetting(progress, defs, id, v);
+}
+
+// DAMAGE TEXT level (0 .. max) -> how solid the fight's floating texts are drawn (alpha): level 1 = `dimmest`, max = 1.
+// Level 0 hides the numbers; the words (Miss!, LEVEL UP) still show, at the dimmest.
+export function textAlpha(level, max, dimmest) {
+  return dimmest + (1 - dimmest) * (Math.max(1, level) - 1) / (max - 1);
 }

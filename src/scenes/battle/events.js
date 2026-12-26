@@ -1,6 +1,5 @@
 // Part of BattleScene (mixed into its prototype at the bottom of ../BattleScene.js; `this` is the scene).
 // Turning BattleState events into pictures and sounds: showEvents() / showEvent() and skill book events.
-import combatRules from '../../data/combat.json';
 import Phaser from 'phaser';
 import { GAME_WIDTH, CHAR_SCALE, UI } from '../../config.js';
 import damageTypes from '../../data/damageTypes.json';
@@ -143,13 +142,12 @@ export const eventsMethods = {
         if (!ownMoves(t)) t.ch.flash(Phaser.Display.Color.HexStringToColor(FX.attackColor).color, FX.flashMs);
         else if (crit) t.ch.flash(0xff4a3a, FX.flashMs);
         t.ch.hurt();
-        this.popText(t, `${amount}${mark}`, crit ? UI.fightGold : FX.attackColor, true, combatRules.popups.bigPx);
+        this.popText(t, `${amount}${mark}`, crit ? UI.fightGold : FX.attackColor, true, FX.numberSizePx);
         return;
       }
-      // A boss with its own animation (flinch clip, move clips) does not blink white on every hit (user: 'she didn't
-      // need to flash white, only crit the red flash'): its flinch shows the hit, and only a CRIT flashes it, red.
-      if (!ownMoves(t)) t.ch.flash();
-      else if (crit) t.ch.flash(0xff4a3a, FX.flashMs);
+      // NO WHITE FLASH on a hit (user: 'remove the white flash'; it hid the art in big fights): the flinch, the hit's own look
+      // and the number show it. A boss with its own flinch clip flashes red on a CRIT only.
+      if (ownMoves(t) && crit) t.ch.flash(0xff4a3a, FX.flashMs);
       t.ch.hurt();
       const color = e.attacker.side === 'hero' ? damageTypes[e.damageType || e.attacker.damageType].color : '#ff6b6b';
       this.popText(t, `${amount}${mark}`, crit ? UI.fightGold : color, crit);
@@ -372,7 +370,6 @@ export const eventsMethods = {
       if (!v.selfFrozen && (!v.healFxAt || this.time.now - v.healFxAt > 450)) { v.healFxAt = this.time.now; this.addMoment('heal', v); } // not on every tiny heal; not inside Frozen Rest's ice
     } else if (e.type === 'thorns') {
       const v = this.views.get(e.unit.uid);
-      v.ch.flash();
       this.setBar(v);
       this.popText(v, `${e.amount} thorns`, '#e8a0ff');
       const hv = e.holder ? this.views.get(e.holder.uid) : null;
@@ -439,12 +436,11 @@ export const eventsMethods = {
         v.ch.castCancel();
         v.ch.die(); // death clip (if it has one)
         this.drawChips(v);
-        // A last white flash, it squashes flat into the floor, then a grey puff of smoke and it is gone.
+        // It squashes flat into the floor, then a grey puff of smoke and it is gone.
         // A LONG death clip (a boss, session 66) plays out first: the squash comes over its last part, and a won
         // floor waits for it (dyingUntil, onWin).
         const hold = Math.max(0, (v.ch.anims.death ? v.ch.anims.death.length : 0) - 420);
         this.dyingUntil = Math.max(this.dyingUntil || 0, this.time.now + 380 + hold);
-        v.ch.flash(0xffffff, 120);
         this.tweens.add({ targets: [v.bg, v.fill, v.shieldFill, v.chipBox], alpha: 0, duration: 250 });
         this.tweens.add({ targets: v.ch, scaleY: v.ch.scaleY * 0.1, alpha: 0.6, delay: 120 + hold, duration: 300, ease: 'Quad.easeIn' });
         // dyingEnemies: enemies whose death is still playing; a won floor waits for them (BattleScene.update). Counted

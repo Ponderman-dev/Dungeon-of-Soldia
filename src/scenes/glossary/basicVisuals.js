@@ -106,7 +106,7 @@ export const basicVisualMethods = {
   visualNumber(page, x, y, text, color, px = 16) {
     return this.text(page, x, y, text, px, color, { fontStyle: 'bold', stroke: '#000000', strokeThickness: 4, align: 'center' }).setOrigin(0.5, 1);
   },
-  vWord(page, x, y, text, color, px = combat.popups.bigPx) {
+  vWord(page, x, y, text, color, px = FXC.numberSizePx) {
     const t = this.visualNumber(page, x, y, text, color, px);
     t.setScale(0.6); this.vTween({ targets: t, scale: 1, duration: 200, ease: 'Back.easeOut' });
     this.vTween({ targets: t, y: y - 14, alpha: 0, delay: 650, duration: 450, onComplete: () => t.destroy() });

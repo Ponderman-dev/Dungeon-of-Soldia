@@ -182,8 +182,8 @@ Next ideas: real screens behind the NPCs, settings.
 - SETTINGS — BUILT (session 37): `SettingsScene` (opened by the gear on the camp AND the title; that scene pauses, '< CAMP' /
   '< BACK' resumes it), data `settings.json` (tabs, cards, defaults, layout), logic `systems/settings.js` (readSettings /
   changeSetting / stepSetting; values saved in progress.settings). REAL: BATTLE SPEED (BattleScene.applySettings: scene
-  time + tweens + fight step x speed), SCREEN SHAKE off (camera shake does nothing), DAMAGE NUMBERS off (popText skips
-  numbers, words still show), VIBRATION (navigator.vibrate on hero hits, gap in settings.json), EFFECTS volume (sfx.refresh,
+  time + tweens + fight step x speed), SCREEN SHAKE off (camera shake does nothing), DAMAGE TEXT (a 0-10 bar, 10 = solid; 0 = popText
+  skips numbers, words still show at the dimmest: `textAlpha`; an old save's ON / OFF = 10 / 0), VIBRATION (navigator.vibrate on hero hits, gap in settings.json), EFFECTS volume (sfx.refresh,
   0 = silent). MUSIC = music volume (music.refresh; sound.md MUSIC). WALLET / BACK UP = 'Coming soon'. CREDITS /
   HELP (session 53) = a scrolling text window (`entities/infoWindow.js`, data `info.json`: title + sections {head,
   lines}; HELP shows glossary.json basics by title + its own lines; drag / wheel scrolls when taller than the window;

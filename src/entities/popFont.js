@@ -4,6 +4,7 @@
 // BitmapText of that picture, coloured by its tint: no canvas, no upload, however many numbers fly.
 import { UI } from '../config.js';
 import { gridPx } from './uiKit.js';
+import combatRules from '../data/combat.json';
 
 const FIRST = 32, LAST = 126; // the letters it holds (plain ASCII)
 const COLS = 16;
@@ -14,17 +15,21 @@ export function popFontHas(text) {
   return true;
 }
 
-// The bitmap font for texts asked at `sizePx` with a `stroke` px black outline (made on first use, then kept).
-export function popFontKey(scene, sizePx, stroke = 3) {
-  const px = gridPx(sizePx); // the same size the Text style would get (uiKit: Ironslab's grid)
-  const key = `pop-font-${px}-${stroke}`;
+// The bitmap font of `family` at `px` (made on first use, then kept). Every pixel is full or empty (nothing blurs) and the
+// outline is ONE thin black pixel round the letter, so a number covers as little of the fight as it can.
+const FAMILY = UI.font.split(',')[0].replace(/'/g, '');
+// The size a pop-up is drawn at: the interface size (uiKit's grid) x combat.json popups.size.
+export const popPx = (sizePx) => Math.round(gridPx(sizePx) * combatRules.popups.size);
+const SNAP = 110; // a pixel this strong (0-255) counts as part of the letter
+export function popFontKey(scene, px, family = FAMILY) {
+  const key = `pop-font-${family}-${px}`;
   if (scene.cache.bitmapFont.has(key)) return key;
-  const font = `${px}px ${UI.font}`;
-  const pad = Math.ceil(stroke / 2) + 1;
+  const font = `${px}px '${family}', monospace`;
+  const pad = 1;
   const probe = document.createElement('canvas').getContext('2d');
   probe.font = font;
-  const m = probe.measureText('Mgjy|');
-  const up = Math.ceil(m.fontBoundingBoxAscent ?? m.actualBoundingBoxAscent), down = Math.ceil(m.fontBoundingBoxDescent ?? m.actualBoundingBoxDescent);
+  const m = probe.measureText('Mgjy|0');
+  const up = Math.ceil(m.actualBoundingBoxAscent), down = Math.ceil(m.actualBoundingBoxDescent);
   const cellH = up + down + pad * 2;
   const adv = [];
   for (let c = FIRST; c <= LAST; c++) adv.push(Math.round(probe.measureText(String.fromCharCode(c)).width));
@@ -32,26 +37,33 @@ export function popFontKey(scene, sizePx, stroke = 3) {
   const canvas = document.createElement('canvas');
   canvas.width = cellW * COLS;
   canvas.height = cellH * Math.ceil(adv.length / COLS);
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   ctx.font = font;
   ctx.textBaseline = 'alphabetic';
-  ctx.lineWidth = stroke;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.strokeStyle = '#000000';
   ctx.fillStyle = '#ffffff';
   const chars = {};
   adv.forEach((a, i) => {
-    const letter = String.fromCharCode(FIRST + i);
     const x = (i % COLS) * cellW, y = Math.floor(i / COLS) * cellH, w = a + pad * 2;
-    if (stroke > 0) ctx.strokeText(letter, x + pad, y + pad + up);
-    ctx.fillText(letter, x + pad, y + pad + up);
+    ctx.fillText(String.fromCharCode(FIRST + i), x + pad, y + pad + up);
     chars[FIRST + i] = {
       x, y, width: w, height: cellH, centerX: Math.floor(w / 2), centerY: Math.floor(cellH / 2),
       xOffset: -pad, yOffset: 0, xAdvance: a, data: {}, kerning: {},
       u0: x / canvas.width, v0: 1 - y / canvas.height, u1: (x + w) / canvas.width, v1: 1 - (y + cellH) / canvas.height,
     };
   });
+  const W = canvas.width, H = canvas.height;
+  const img = ctx.getImageData(0, 0, W, H), d = img.data;
+  const ink = new Uint8Array(W * H);
+  for (let i = 0; i < ink.length; i++) ink[i] = d[i * 4 + 3] >= SNAP ? 1 : 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x;
+    let edge = false;
+    if (!ink[i]) for (let j = Math.max(0, y - 1); j <= Math.min(H - 1, y + 1) && !edge; j++) for (let k = Math.max(0, x - 1); k <= Math.min(W - 1, x + 1); k++) if (ink[j * W + k]) { edge = true; break; }
+    const v = ink[i] ? 255 : 0;
+    d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v;
+    d[i * 4 + 3] = ink[i] || edge ? 255 : 0;
+  }
+  ctx.putImageData(img, 0, 0);
   scene.textures.addCanvas(key, canvas);
   scene.cache.bitmapFont.add(key, { data: { font: key, size: px, lineHeight: cellH, retroFont: false, chars }, texture: key, frame: null });
   return key;

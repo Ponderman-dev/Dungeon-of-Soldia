@@ -154,6 +154,13 @@
     "_about": "Skills wind up before they go off (castMs per skill in skills.json, else defaultCastMs). The skill goes on cooldown when tapped; stunned, frozen or silenced during the wind-up = the skill is lost (still on cooldown). No basic attacks and no walking while winding up.",
     "defaultCastMs": 700
   },
+  "popups": {
+    "_about": "How long a floating fight number or word stays before it is gone (ms; it rises and fades the whole time). normalMs = hits, damage over time, heals, words; skillMs = the big skill numbers. Were 800 / 1000 (user: they hang around too long and clutter the fight). size = how big they are drawn (1 = the interface font's full size; user: 70%). dimmest = how solid they are at the lowest DAMAGE TEXT level in Settings (1 = solid).",
+    "size": 0.7,
+    "dimmest": 0.25,
+    "normalMs": 450,
+    "skillMs": 600
+  },
   "gainText": {
     "_about": "The name of a new item / skill book page over the hero who got it (BattleScene.gainText): one fixed pixel size, never scaled, abovePx over the health bar (clear of the icon pop), fades in sliding up, holds, rises and fades. The item's icon pops up too (itemFx.json iconPop).",
     "sizePx": 8,

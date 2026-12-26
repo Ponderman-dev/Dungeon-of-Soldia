@@ -222,7 +222,6 @@ export const bossViewMethods = {
         const lane = { x1: l.x1 / S, y1: l.y1 / S, x2: l.x2 / S, y2: l.y2 / S, w: l.widthPx / S };
         this.addFx(bossFx.CHARGE_TRAIL_MS, (q) => bossFx.chargeTrailFx(q, lane, e.ms / bossFx.CHARGE_TRAIL_MS), ['boss', 'chargeTrail']);
         this.cameras.main.shake(e.ms, 0.006);
-        v.ch.flash(0xffffff, e.ms);
         const dash = { p: 0 };
         let ghostAt = 0;
         let at = (x, y) => { v.leapX = x - sp.x; v.leapY = y - sp.y; };
@@ -279,7 +278,6 @@ export const bossViewMethods = {
         this.tweens.add({ targets: k, p: 1, duration: 420,
           onUpdate: () => { const a = 7 * (1 - k.p); v.shakeX = (Math.random() * 2 - 1) * a; v.shakeY = (Math.random() * 2 - 1) * a * 0.6; },
           onComplete: () => { v.shakeX = v.shakeY = 0; } });
-        v.ch.flash(0xffffff, 120);
         return true;
       }
       case 'bomberBlast': { // Powder Bandit: it blows itself up on its hero (fire and smoke, a short hard shake)

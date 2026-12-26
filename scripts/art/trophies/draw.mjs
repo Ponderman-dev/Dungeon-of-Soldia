@@ -1,8 +1,11 @@
-// THE TROPHIES (user's pick C, the trophy shelf): a statue on a carved stone foot; its small plate = bronze, silver or gold (how hard).
+// THE TROPHIES' PICTURES: node scripts/art/trophies/draw.mjs writes src/data/trophies.json (list + `art` names: achievements.json).
+// The game puts each on a carved stone foot (systems/trophies.js); its small plate = bronze, silver or gold (how hard).
 // Bosses, heroes and enemies = the game's own art, things = typed in things.mjs. Rules (user): no dark outline, no simple shapes, not much gold.
-import { read, blank, put, crop, trim, typed, mirror, figure } from './kit.mjs';
+import { ROOT, read, blank, put, crop, trim, typed, mirror, figure } from './kit.mjs';
 import { THINGS, P } from './things.mjs';
-import { LIST } from './list.mjs';
+import fs from 'node:fs';
+import { pixelsToArt } from '../../../src/systems/pixelArt.js';
+import { SIZE } from '../../../src/systems/trophies.js';
 
 const E = read('src/data/enemies.json'), HERO = Object.fromEntries(read('src/data/heroes.json').map((h) => [h.id, h.parts])), FOUNTAIN = read('src/data/roomProps.json').fountain.parts;
 const LATER = { kraken: read('docs/proposals/art-redraw/kraken/anims.json').parts, first_hero: read('docs/proposals/art-redraw/first-hero/anims.json').parts };
@@ -50,23 +53,20 @@ const OTHER = {
   roster: group(38, 30, [[face('berserker'), 0, 15], [face('samurai'), 12, 14], [face('cleric'), 24, 15], [face('mage'), 5, 29], [face('archer'), 19, 29]]),
   trio: group(34, 30, [[hero('rogue', ['head', 'body']), 0, 27], [hero('mage', ['head', 'body']), 20, 27], [hero('knight', ['head', 'body']), 10, 30]]),
 };
-// `art` in list.mjs: 'boss:grukk', 'hero:mage', 'enemy:slime' or the name of a thing.
+// `art` in achievements.json: 'boss:grukk', 'hero:mage', 'enemy:slime' or the name of a thing.
 const artOf = (a) => { const [k, id] = a.split(':'); const g = k === 'boss' ? BUSTS[id] : k === 'hero' ? hero(id) : k === 'enemy' ? enemy(id) : OTHER[a] || THINGS[a]; if (!g) throw new Error('no picture: ' + a); return trim(g); };
 
-const RANK = [[0x7a4326, 0xb0683a, 0xd8945a], [0x5a6078, 0x8e96ac, 0xc4cad8], [0xb86a1e, 0xf2b63c, 0xffe880]];
-const W = 38, H = 46, TOP = 37;
-function statue(art, rank, isBust) {
-  const g = blank(W, H), [d, m, l] = RANK[rank], a = blank(W, H);
+const { w: W, top: TOP } = SIZE;
+function finish(art, isBust) {
   if (art.length > TOP + 1 || art[0].length > W) throw new Error('too big for the shelf: ' + art[0].length + 'x' + art.length);
-  const FOOT = typed({ ...P, D: d, M: m, L: l }, mirror(['.ssssssssssss', 'sllllllllllll', 'smmmmmmmmmmmm', '.sssssssDDDDD', '..smlmmDLLMMM', '..smmmmDMMMMM', '.smlmmmsDDDDD', 'smllmmmmmmmmm', 'sssssssssssss']));
-  put(a, art, Math.round((W - art[0].length) / 2), TOP - art.length + 1);
-  if (isBust) a.forEach((row, y) => row.forEach((c, x) => { const up = TOP - y; if (c !== null && up < 6 && Math.abs(x - 18.5) > 8 + up * 1.5) row[x] = null; })); // narrower towards the foot
-  put(g, a, 0, 0); return put(g, FOOT, 6, TOP);
+  if (!isBust) return art;
+  const mid = (art[0].length - 1) / 2; // a bust gets narrower towards the foot
+  return art.map((row, y) => row.map((c, x) => { const up = art.length - 1 - y; return up < 6 && Math.abs(x - mid) > 8 + up * 1.5 ? null : c; }));
 }
-// Not earned yet: four dark blues. A boss is hidden behind the stone question mark until it is beaten.
-const dark = (g, up = 0) => g.map((r) => r.map((c) => { if (c === null) return null; const v = (c >> 16) * 0.3 + ((c >> 8) & 255) * 0.59 + (c & 255) * 0.11; return [0x1b2140, 0x232a4e, 0x2d3660, 0x3b4675, 0x55629a, 0x6f7db4][(v < 60 ? 0 : v < 115 ? 1 : v < 180 ? 2 : 3) + up]; }));
-const FOOT_ROWS = (g, foot) => g.map((r, y) => (y >= TOP ? foot[y] : r));
-const mystery = (rank) => { const s = statue(THINGS.question, rank, false); return FOOT_ROWS(dark(s, 2), dark(s)); };
-
-// Every achievement with its two pictures: on (earned), off (not yet).
-export const TROPHIES = LIST.map((a) => { const isBoss = a.art.startsWith('boss:'), on = statue(artOf(a.art), a.rank, isBoss); return { ...a, hidden: isBoss, on, off: isBoss ? mystery(a.rank) : dark(on) }; });
+const FOOT = mirror(['.ssssssssssss', 'sllllllllllll', 'smmmmmmmmmmmm', '.sssssssDDDDD', '..smlmmDLLMMM', '..smmmmDMMMMM', '.smlmmmsDDDDD', 'smllmmmmmmmmm', 'sssssssssssss']);
+const PLATES = [[0x7a4326, 0xb0683a, 0xd8945a], [0x5a6079, 0x8e96ad, 0xc4cad9], [0xb86a1e, 0xf2b63c, 0xffe880]];
+const pack = (g) => { const colours = new Set(g.flat().filter((c) => c !== null)); if (colours.size > 36) throw new Error('more than 36 colours'); return pixelsToArt(g); };
+const list = read('src/data/achievements.json').groups.flatMap((g) => g.list);
+const out = { question: pack(trim(THINGS.question)), feet: PLATES.map(([D, M, L]) => pack(typed({ ...P, D, M, L }, FOOT))), art: Object.fromEntries(list.map((a) => [a.id, pack(finish(artOf(a.art), a.art.startsWith('boss:')))])) };
+const about = 'Made by scripts/art/trophies/draw.mjs: do not edit by hand. art = the picture of each achievement (achievements.json id), feet = the stone foot with a bronze / silver / gold plate, question = a boss not beaten yet.';
+fs.writeFileSync(ROOT + 'src/data/trophies.json', `{\n"_about": ${JSON.stringify(about)},\n"question": ${JSON.stringify(out.question)},\n"feet": ${JSON.stringify(out.feet)},\n"art": {\n${Object.entries(out.art).map(([k, v]) => `"${k}": ${JSON.stringify(v)}`).join(',\n')}\n}\n}\n`);

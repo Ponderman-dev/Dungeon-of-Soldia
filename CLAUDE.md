@@ -58,6 +58,7 @@ and suggest a fresh session per task.
 - `docs/systems/rewards.md`: reward screen, drop roll, potion, who-gets-it.
 - `docs/systems/tokens.md`: reroll tokens (earning, Seeker daily ones, limits, the REROLL button).
 - `docs/systems/quests.md`: QUESTS page (skins, Seeker skins, banners, tokens, daily quests; replaced the leaderboard).
+- `docs/systems/achievements.md`: the trophy shelf (72 achievements, question marks for unbeaten bosses, how pictures are made).
 - `docs/systems/seeker.md`: Seeker owner perks (page on the Profile, Genesis skins / banner / badge, the one switch).
 - `docs/systems/resurrection.md`: RESURRECT after a defeat (5 floors back, the squad as it was; tokens, once per run).
 - `docs/systems/floors-rooms.md`: door walk between floors, special rooms, dungeons.

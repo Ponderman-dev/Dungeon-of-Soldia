@@ -19,10 +19,11 @@ import { newRunStats, finishRun } from '../../systems/runStats.js';
 import { packRun } from '../../systems/runShare.js';
 import { version } from '../../../package.json';
 import profileData from '../../data/profile.json';
+import achievementData from '../../data/achievements.json';
 import questData from '../../data/quests.json';
 import shopData from '../../data/shop.json';
 import { rollDaily, settleQuests } from '../../systems/quests.js';
-import { checkAchievements } from '../../systems/achievements.js';
+import { checkAchievements, achievementList } from '../../systems/achievements.js';
 import { mergeSeen } from '../../systems/glossary.js';
 import unlocks from '../../data/unlocks.json';
 import tokenRules from '../../data/tokens.json';
@@ -247,7 +248,7 @@ export const resultsMethods = {
     this.lostMs = Date.now() - this.runStartedAt; // the time on the defeat screen does not count
     const saved = loadProgress();
     const offer = gaveUp || tutorialOn(saved) ? null : resurrectOffer(saved, tokenRules, this.trail, { floor: this.floor, used: this.resurrections });
-    if (!offer) this.endRun();
+    if (!offer) this.endRun(gaveUp);
     this.showDefeat(() => { if (offer) this.endRun(); this.scene.start('GameOver', this.runResult); }, offer);
   },
 
@@ -265,7 +266,7 @@ export const resultsMethods = {
   },
 
   // The run is over: it goes into the save, and `runResult` is what the game-over page shows.
-  endRun() {
+  endRun(gaveUp = false) {
     // Save the run (floor reached, enemies defeated) and see which heroes it unlocked.
     const progress = clearPendingRun(loadProgress()); // the run ends here: its checkpoint is replaced by the real result
     const bestBefore = progress.stats.bestFloor;
@@ -275,10 +276,10 @@ export const resultsMethods = {
     });
     summary.share = packRun(summary, version); // the whole run as one text, kept in the save (Profile > RUNS shows it)
     recordRun(progress, { code: summary.code, share: summary.share, floor: summary.floor, kills: this.state.kills || 0, ms: summary.ms, bosses: summary.bosses.map((b) => b.id), items: summary.itemCount, heroes: summary.heroes.map((h) => h.id), heroStats: summary.heroes });
-    // Achievements (profile.json): kept in the save; the run's new ones ride along in the summary.
+    // Achievements (achievements.json): kept in the save; the run's new ones ride along in the summary.
     mergeSeen(progress, this.seenBuf, { enemies: this.state.enemies, heroes: this.state.heroes });
     const newly = unlockedIds(allHeroDefs, progress, unlocks).filter((id) => !this.openAtStart.includes(id)); // goals fill up mid-run too: compared with the START of the run
-    summary.achievements = checkAchievements(progress, profileData.achievements, { summary, itemDefs, heroesUnlocked: unlockedIds(allHeroDefs, { ...progress, unlockAll: false }, unlocks).length }); // the test toggle does not count
+    summary.achievements = checkAchievements(progress, achievementList(achievementData), { summary, itemDefs, gaveUp, heroesUnlocked: unlockedIds(allHeroDefs, { ...progress, unlockAll: false }, unlocks).length }); // the test toggle does not count
     settleQuests(progress, questData, shopData.looks, { banners: profileData.banners, earned: summary.achievements }); // skins and tokens earned (the camp's QUESTS button shows a dot)
     endTutorialRun(progress); // HOW TO PLAY runs on the first run only (user): a lost run ends it too
     saveProgress(progress);

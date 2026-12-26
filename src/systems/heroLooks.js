@@ -11,7 +11,7 @@ const ph = (q, a, b) => clamp((q - a) / (b - a));
 const easeOut = (p) => 1 - (1 - p) * (1 - p);
 
 // ---- Cleric ----
-const CLER = { light: 0xfff4c0, gold: 0xffd86a, deep: 0xc89a2a };
+const CLER = { light: 0xfff4c0, gold: 0xffd86a, deep: 0xc89a2a, leaf: 0x8cc24a, leaf2: 0x4f8f3a };
 // A vertical column of light from y0 down to y1: white core, gold edges, `w` wide.
 function beam(g, x, y0, y1, w, a) {
   if (a <= 0 || w <= 0) return;
@@ -278,11 +278,13 @@ export const LOOKS = {
     const tint = Math.max(thump(460) * 0.6, thump(640) * 0.55, ms > 640 ? 0.15 : 0);
     return { draws: g.out, tints: [['caster', 0, tint > 0.02 ? [BERS.deep, Math.round(tint * 20) / 20] : null]] };
   },
-  // ---- Cleric: gold, light from above, a halo, angel wings ----
-  // CHARGE: a golden halo appears over her head and brightens, motes of light drift down onto her, a soft gold glow.
+  // ---- Cleric: gold, light from above, leaves round her staff, wings ----
+  // CHARGE: the leaf on her staff lights up and little leaves circle it (it was a halo; she wears antlers now), motes of light drift down onto her, a soft gold glow.
   clericCharge(q, c, t) {
     const g = pen(); const u = c.caster;
-    const hy = u.top - 3; for (let x = -4; x <= 4; x++) { const y = Math.round(Math.sqrt(Math.max(0, 1 - (x * x) / 16)) * 1.2); g.px(u.x + x, hy - y, CLER.gold, 0.4 + 0.6 * q); g.px(u.x + x, hy + y, CLER.gold, 0.4 + 0.6 * q); }
+    const o = u.wx != null ? { x: u.wx, y: u.wtop + 3 } : { x: u.x + u.hw + 1, y: u.top + 7 }; // the leaf on top of her staff
+    g.disc(o.x, o.y, 2 + 2 * q, CLER.gold, 0.2 + 0.3 * q); g.disc(o.x, o.y, 1 + q, CLER.light, 0.3 + 0.4 * q);
+    for (let i = 0; i < 4; i++) { const an = t / 200 + (i * Math.PI) / 2, r = 7 - 2 * q, x = o.x + Math.cos(an) * r, y = o.y + Math.sin(an) * r * 0.8; g.rect(x, y, 2, 1, CLER.leaf, 0.4 + 0.6 * q); g.px(x + (i % 2), y + 1, CLER.leaf2, 0.4 + 0.6 * q); }
     for (let i = 0; i < 8; i++) { const s = (q * 1.4 + i / 8) % 1; g.px(u.x + (rnd(i * 7) - 0.5) * 16 + Math.sin(t / 200 + i) * 1.5, u.top - 22 + s * 26, i % 2 ? C.white : CLER.light, s * (1 - s) * 3 * q); }
     const pulse = 0.6 + 0.4 * Math.sin(t / 120);
     return { draws: g.out, tints: [['caster', 0, [CLER.gold, Math.round((0.1 + 0.25 * q) * pulse * 20) / 20]]] };

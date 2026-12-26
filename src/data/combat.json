@@ -252,7 +252,7 @@
       "holdMs": 700,
       "outMs": 300,
       "defaultColor": "#ffffff",
-      "heroColors": { "knight": "#9cc8ff", "berserker": "#ff8a7a", "rogue": "#7fe8ff", "cleric": "#ffe08a", "necromancer": "#a8f08a", "archer": "#b8f07a", "mage": "#c8a8ff", "warden": "#c8d0dc", "samurai": "#ff6a7f", "alchemist": "#7ae0b0" }
+      "heroColors": { "knight": "#ffc870", "berserker": "#ff8a7a", "rogue": "#7fe8ff", "cleric": "#ffe08a", "necromancer": "#a8f08a", "archer": "#b8f07a", "mage": "#c8a8ff", "warden": "#c8d0dc", "samurai": "#ff6a7f", "alchemist": "#7ae0b0" }
     },
     "areaColor": "0xffb27a",
     "areaMs": 520

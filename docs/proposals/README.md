@@ -62,4 +62,4 @@ something. Clips: run vite from the scratchpad (e.g. port 5177), `node docs/prop
 map + caption: CLIPS in `item-review/make-item-review.mjs`. Build `node docs/proposals/item-review/make-item-review.mjs
 <dir>/item-review.html`, publish with `root` = <dir> and files clips/* (clips NOT in git). Notes: db collection `notes3`.
 (The old 'New item effects' url above briefly held a first clip-only version of this review; not used.)
-- `no-crosses/`: BEFORE / AFTER page of the crosses taken out of the art (2026-12-26; only a plus with a longer bottom counts, equal plus signs stay).
+- `no-crosses/`: BEFORE / AFTER page (https://claude.ai/artifact/JPiDALBfRssZAGwD7G5cHx) of the skills that still showed the old hero sprites, and of the crosses taken out of the art (2026-12-26; only a plus with a longer bottom counts, equal plus signs stay).

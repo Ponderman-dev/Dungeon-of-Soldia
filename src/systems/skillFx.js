@@ -31,13 +31,17 @@ function rays(g, x, y, n, len, c, p, rot = 0) {
 }
 // The Rogue's colours (cyan).
 const ROGUE = { light: 0xc8f8ff, mid: 0x5fe0f0, deep: 0x1f6f80 };
-// The Knight's colours (steel blue) and his little pixel shield: rim, face, white cross glint.
-const KNIGHT = { white: 0xffffff, light: 0xcfe4ff, mid: 0x6fa8ff, deep: 0x3b6fd4 };
-const SHIELD = ['.#####.', '#xxxxx#', '#xx+xx#', '#x+++x#', '.#x+x#.', '.#xxx#.', '..#x#..', '...#...'];
-function shieldPx(g, cx, cy, rim, face, a, s = 1) {
+// The Knight's colours (his new sprite, 2026-12-26: a red shield with a gold rim; it was blue) and the picture of that
+// very shield (heroes.json knight parts.shield), so what he hits with is what he carries.
+const KNIGHT = { white: 0xffffff, light: 0xffe880, mid: 0xf2b63c, deep: 0xc8403a };
+const SHIELD = ['.000000.', '01111100', '01222200', '01233200', '01233200', '01222400', '.012400.', '..0100..', '...00...'];
+const SHIELD_COLORS = [0xb86a1e, 0xf2b63c, 0xc8403a, 0xffe880, 0x7a2030];
+function shieldPx(g, cx, cy, flash, a, s = 1) { // flash = all white (the moment it lands / pops up)
   if (a <= 0) return;
-  SHIELD.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') g.rect(Math.round(cx + (x - 3.5) * s), Math.round(cy + (y - 4) * s), s, s, ch === '#' ? rim : ch === '+' ? 0xffffff : face, a); }));
+  SHIELD.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') g.rect(Math.round(cx + (x - 4) * s), Math.round(cy + (y - 4.5) * s), s, s, flash ? KNIGHT.white : SHIELD_COLORS[ch], a); }));
 }
+// The blade of whoever holds one (fxBody gives the weapon's place; else beside the body): where a glint shows.
+const bladeTip = (u) => (u.wx != null ? { x: u.wx, y: u.wtop + 3 } : { x: u.x + u.hw + 2, y: u.mid - 4 });
 // A little dust kicked up at someone's feet.
 function dustPx(g, x, y, p, seed = 1, size = 1) {
   if (p <= 0 || p >= 1) return;
@@ -118,7 +122,7 @@ const CAST = {
     return { draws: g.out, tints: [['targets', 0, q < 0.2 ? [C.white, last ? 0.8 : 0.5] : null]] };
   },
   // Rogue: the CHARGE beat of her skills (wind-up): she flickers cyan, faster and faster, specks streak into her from
-  // the sides, her two knives glint in turn.
+  // the sides, her knife glints (one knife: her new sprite).
   rogueCharge(q, c, t) {
     const g = pen(); const u = c.caster;
     for (let i = 0; i < 8; i++) {
@@ -126,7 +130,7 @@ const CAST = {
       g.rect(x, y, 2, 1, i % 3 ? ROGUE.light : ROGUE.mid, s * 0.9);
     }
     const blink = Math.floor(t / (110 - 60 * q)) % 2;
-    for (const [side, on] of [[-1, blink], [1, 1 - blink]]) if (on) { const x = u.x + side * (u.hw + 2), y = u.mid; g.px(x, y, C.white); g.px(x, y - 1, ROGUE.light); g.px(x, y + 1, ROGUE.light); g.px(x - 1, y, ROGUE.light); g.px(x + 1, y, ROGUE.light); }
+    if (blink) { const { x, y } = bladeTip(u); g.px(x, y, C.white); g.px(x, y - 1, ROGUE.light); g.px(x, y + 1, ROGUE.light); g.px(x - 1, y, ROGUE.light); g.px(x + 1, y, ROGUE.light); }
     const pulse = 0.5 + 0.5 * Math.sin(t / (60 - 30 * q));
     return { draws: g.out, tints: [['caster', 0, [ROGUE.mid, Math.round((0.1 + 0.3 * q) * pulse * 20) / 20]]] };
   },
@@ -213,7 +217,7 @@ const CAST = {
     return g.out;
   },
   // Knight: Defense Bash (calm 3-beat look, user-approved demo docs/proposals/skill-fx, 2026-10-18). IMPACT: the print of
-  // his blue shield flashes on the target where he hits it (white, then steel blue), a few steel chips fly away from
+  // his red and gold shield flashes on the target where he hits it (white first), a few red and gold sparks fly away from
   // him, the target skids back in a little dust. (The stun stars are the stun status's own loop.)
   shieldBash(q, c) {
     const g = pen(); const u = c.targets[0]; if (!u) return g.out;
@@ -224,7 +228,7 @@ const CAST = {
     if (hit < 0) return g.out;
     const px = u.x + (dx / d) * (u.hw + 1), py = u.mid + (dy / d) * 4; // the side of the target facing him
     const sp = ph(hit, 0, 420);
-    if (sp < 1) shieldPx(g, px, py, hit < 70 ? KNIGHT.white : KNIGHT.light, hit < 70 ? KNIGHT.white : KNIGHT.mid, sp < 0.35 ? 1 : 1 - (sp - 0.35) / 0.65, 3); // 3x (user: 'bigger!')
+    if (sp < 1) shieldPx(g, px, py, hit < 70, sp < 0.35 ? 1 : 1 - (sp - 0.35) / 0.65, 3); // 3x (user: 'bigger!')
     const away = Math.atan2(-dy, -dx);
     for (let i = 0; i < 8; i++) {
       const p = ph(hit, 0, 380 + rnd(i) * 140); if (p <= 0 || p >= 1) continue;
@@ -235,7 +239,7 @@ const CAST = {
     return { draws: g.out, tints: [['targets', 0, hit < 70 ? [C.white, 0.75] : null]] };
   },
   // Knight: Challenge (calm 3-beat look). He lands in a puff of dust and SHOUTS: three sound waves roll out towards
-  // the enemies, each taunted enemy flashes red (the taunt status draws its own "!"), a little blue shield pops up
+  // the enemies, each taunted enemy flashes red (the taunt status draws its own "!"), his little red shield pops up
   // beside him (+defense).
   challenge(q, c) {
     const g = pen(); const u = c.caster; const ms = q * CAST_MS.challenge;
@@ -244,10 +248,10 @@ const CAST = {
     for (let k = 0; k < 3; k++) { const p = ph(ms, k * 70, k * 70 + 420); if (p > 0 && p < 1) shoutPx(g, u.x + Math.cos(ang) * u.hw, u.top + 4, 4 + 42 * easeOut(p), ang, k === 2 ? KNIGHT.light : KNIGHT.white, 1 - p * p, k === 0 ? 3 : 2); }
     dustPx(g, u.x, u.y, ph(ms, 0, 450), 9, 1.5);
     const bp = ph(ms, 60, 900);
-    if (bp > 0 && bp < 1) shieldPx(g, u.x - u.hw - 10, u.mid - 4 - Math.round(easeOut(bp) * 5), bp < 0.12 ? KNIGHT.white : KNIGHT.light, bp < 0.12 ? KNIGHT.white : KNIGHT.mid, bp < 0.7 ? 1 : 1 - (bp - 0.7) / 0.3, 2);
+    if (bp > 0 && bp < 1) shieldPx(g, u.x - u.hw - 10, u.mid - 4 - Math.round(easeOut(bp) * 5), bp < 0.12, bp < 0.7 ? 1 : 1 - (bp - 0.7) / 0.3, 2);
     return { draws: g.out, tints: [['caster', 0, ms < 420 ? [KNIGHT.light, 0.55 * (1 - ms / 420)] : null], ...c.targets.map((e, i) => ['targets', i, ms > 80 + i * 60 && ms < 180 + i * 60 ? [ROAR, 0.4] : null])] };
   },
-  // Knight: the CHARGE beat of both his skills (plays during the wind-up, q = wind-up progress): he glows steel blue,
+  // Knight: the CHARGE beat of both his skills (plays during the wind-up, q = wind-up progress): he glows gold,
   // more and more, little specks get pulled into him, a soft glow under his feet, a glint on his weapon at the end.
   knightCharge(q, c, t) {
     const g = pen(); const u = c.caster;
@@ -255,8 +259,8 @@ const CAST = {
       const s = (q * 1.7 + i / 8) % 1, a = rnd(i * 13) * Math.PI * 2, r = 22 * (1 - easeOut(s));
       g.rect(u.x + Math.cos(a) * r, u.mid + Math.sin(a) * r * 0.8, i % 3 ? 1 : 2, i % 3 ? 1 : 2, i % 2 ? KNIGHT.light : KNIGHT.mid, s * 0.9);
     }
-    g.ring(u.x, u.y, 4 + 5 * q, 1.5 + q, KNIGHT.mid, 0.3 + 0.5 * q);
-    if (q > 0.6) { const b = Math.sin(t / 30) > 0 ? 1 : 0.4, x = u.x + u.hw + 2, y = u.mid - 4; g.px(x, y, KNIGHT.white, b); for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.px(x + dx, y + dy, KNIGHT.light, b); }
+    g.ring(u.x, u.y, 4 + 5 * q, KNIGHT.mid, 0.3 + 0.5 * q, 1.5 + q);
+    if (q > 0.6) { const b = Math.sin(t / 30) > 0 ? 1 : 0.4, { x, y } = bladeTip(u); g.px(x, y, KNIGHT.white, b); for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.px(x + dx, y + dy, KNIGHT.light, b); }
     const pulse = 0.6 + 0.4 * Math.sin(t / 40);
     return { draws: g.out, tints: [['caster', 0, [KNIGHT.mid, Math.round((0.12 + 0.28 * q) * pulse * 20) / 20]]] };
   },

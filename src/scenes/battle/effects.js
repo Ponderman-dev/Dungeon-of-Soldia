@@ -2,7 +2,7 @@
 // Drawn effects: status body effects, elites, bombs, hit / item effects, pop-up words, deaths and graves (docs/systems/effects.md, statuses.md).
 import Phaser from 'phaser';
 import { drawGrave } from '../../entities/grave.js';
-import { GAME_WIDTH, GAME_HEIGHT, CHAR_SCALE, UI } from '../../config.js';
+import { GAME_WIDTH, GAME_HEIGHT, CHAR_SCALE, UI, isWhiteFlash } from '../../config.js';
 import combatRules from '../../data/combat.json';
 import damageTypes from '../../data/damageTypes.json';
 import * as sfx from '../../audio/sfx.js';
@@ -68,6 +68,7 @@ export const effectsMethods = {
       let look;
       try { look = statusLook(kinds, v.box, now + (u.uid % 7) * 137, TUNE); } // each fighter a little out of step
       catch (err) { console.error(err); continue; } // a broken effect must never stop the fight
+      if (v.hitTint && isWhiteFlash(v.hitTint[0])) v.hitTint = null; // no white flashes (config.js)
       // A Gravedigger's Spade shadow (`unit.ghost`) is always a one-colour ghostly purple silhouette (a dark one vanished on the dark floor): its tint wins over every status tint.
       v.ch.setStatusLook(u.ghost ? [0x7a5cf0, 0.9] : (!selfFrozen && v.hitTint) || look.tint, look.ice); // frozen: the ice wins over the green heal glow
       // Still sliding in with its floor (an elite's shield at the start): the screen-space effects wait until it

@@ -33,7 +33,7 @@ export const skillsMethods = {
   // or nothing to aim at). Skills cost no mana: only the cooldown limits them.
   canCast(hero, index) {
     const slot = hero.skills[index];
-    if (!slot || !hero.alive || hero.casting || this.isStunned(hero) || this.has(hero, 'silence')) return false;
+    if (!slot || !hero.alive || hero.casting || this.isStunned(hero) || this.has(hero, 'silence') || this.has(hero, 'charm')) return false;
     const skill = this.currentSpell(hero, index);
     if (slot.cooldownLeft > 0) return false;
     if (this.targetsAllies(skill)) return true;
@@ -119,7 +119,7 @@ export const skillsMethods = {
     if (!hero.casting) return;
     const c = hero.casting;
     const skill = c.channel ? c.channel.skill : this.currentSpell(hero, c.index);
-    if (this.isStunned(hero) || this.has(hero, 'silence')) {
+    if (this.isStunned(hero) || this.has(hero, 'silence') || this.has(hero, 'charm')) {
       hero.casting = null;
       events.push({ type: 'castCancel', unit: hero, skill, reason: 'interrupted' });
       return;

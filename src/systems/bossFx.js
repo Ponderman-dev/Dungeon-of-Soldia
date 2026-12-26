@@ -219,6 +219,43 @@ export function chargeLaneFx(q, lane, t, waitQ = 0, upPx = 0) {
 
 // GANG CHARGE dash: a bright streak down the lane behind him (white core, red glow), speed lines and dust, all fading.
 // q = 0..1 over CHARGE_TRAIL_MS; the dash itself takes the first `dashQ` of it.
+// Drowned Harpooner: the anchor flies out on its rope (hitQ = the part of q it takes), bites with a splash, and the rope
+// stays taut while the hero (`to`, where it is right now) is hauled over; at the end the rope drops away.
+export function harpoonFx(q, from, to, hitQ, t) {
+  const g = pen(), ROPE = 0xc8a878, ROPE2 = 0x7a5a3c, IRON = 0xd8e2e6, IRON2 = 0x7d8f98, WET = 0x9fe6e8;
+  const out = clamp(q / hitQ), end = clamp((q - 0.92) / 0.08);
+  const head = { x: from.x + (to.x - from.x) * out, y: from.y + (to.mid - from.y) * out };
+  const dx = head.x - from.x, dy = head.y - from.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, n = Math.round(d);
+  for (let i = 0; i <= n; i += 1) { // a twisted rope: it snakes on the way out, then it is tight
+    const k = i / n, w = out < 1 ? Math.sin(k * Math.PI * 3 - t / 45) * 2.5 * Math.sin(k * Math.PI) : 0;
+    g.px(from.x + dx * k - uy * w, from.y + dy * k + ux * w + end * 6 * Math.sin(k * Math.PI), i % 3 ? ROPE : ROPE2, 1 - end);
+  }
+  // the anchor: its shank along the rope, two arms with flukes bent back
+  const at = (f, s, c) => g.px(head.x + ux * f - uy * s, head.y + uy * f + ux * s, c, 1 - end);
+  for (let f = -4; f <= 2; f++) at(f, 0, f % 2 ? IRON2 : IRON);
+  for (const s of [-1, 1]) { at(2, s, IRON); at(1.5, 2 * s, IRON); at(0.5, 3 * s, IRON2); at(-1, 3.5 * s, IRON); }
+  for (const s of [-1, 1]) at(-3, s, IRON2);
+  const hit = clamp((q - hitQ) / 0.3);
+  if (hit > 0 && hit < 1) for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + rnd(i), r = 3 + 11 * hit; g.px(head.x + Math.cos(a) * r, head.y + Math.sin(a) * r * 0.8 + hit * hit * 6, i % 2 ? WET : 0xffffff, 1 - hit); }
+  return g.out;
+}
+
+// Deep Angler: its lamp flares: rays shoot out of the light and a pale glow washes over the heroes.
+export const LAMP_FLARE_MS = 650;
+export function lampFlareFx(q, from, targets) {
+  const g = pen(), WARM = 0xfff2a8, SEA = 0xb8fff0, a = 1 - q;
+  for (let i = 0; i < 16; i++) {
+    const an = (i / 16) * Math.PI * 2 + 0.2, r0 = 3 + q * 10, r1 = r0 + (i % 2 ? 9 : 16) * (1 - q * 0.5);
+    g.line(from.x + Math.cos(an) * r0, from.y + Math.sin(an) * r0, from.x + Math.cos(an) * r1, from.y + Math.sin(an) * r1, i % 2 ? SEA : WARM, a);
+  }
+  for (const u of targets) {
+    const p = clamp((q - 0.1) / 0.6);
+    if (p <= 0 || p >= 1) continue;
+    for (let i = 0; i < 14; i++) g.px(u.x + (rnd(i * 5) - 0.5) * u.hw * 3, u.top + rnd(i * 5 + 1) * (u.bot - u.top) - p * 4, i % 3 ? WARM : 0xffffff, 1 - p);
+  }
+  return g.out;
+}
+
 export const CHARGE_TRAIL_MS = 900;
 export function chargeTrailFx(q, lane, dashQ = 0.4) {
   const g = pen();

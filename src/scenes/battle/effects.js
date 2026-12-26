@@ -47,6 +47,7 @@ export const effectsMethods = {
         k.stacks += 1;
         k.age = Math.min(k.age, age);
       }
+      if (kinds.charm && u.side === 'hero') kinds.sirenSong = kinds.charm; // the Siren's song (an enemy under Discord has the Bard's own hearts)
       if (kinds.shield && u.statuses.some((st) => st.key === 'shield:fireheart')) { // Fire Heart: a red, fiery shield
         kinds.fireShield = kinds.shield;
         if (!u.statuses.some((st) => st.type === 'shield' && st.key !== 'shield:fireheart')) delete kinds.shield;

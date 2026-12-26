@@ -216,12 +216,25 @@ LOOPS.graveMark = (g, u, t) => {
   const y = Math.round(u.top - 7 + Math.sin(t / 300)), a = 0.75 + 0.25 * Math.sin(t / 200);
   g.rect(0, y, 1, 5, 0xe8dcff, a); g.rect(-1, y + 1, 3, 1, 0xe8dcff, a);
 };
+// The Siren's song on a HERO (a charm): pink and sea-green notes circle its head and little hearts rise from it.
+LOOPS.sirenSong = (g, u, t, s) => {
+  const on = ph(s.age, 0, 250), PINK = 0xff9fd8, SEA = 0x8ff0dc;
+  for (let i = 0; i < 4; i++) {
+    const a = t / 260 + (i * Math.PI) / 2, x = Math.round(Math.cos(a) * (u.hw + 4)), y = Math.round(u.top - 1 + Math.sin(a) * 3), c = i % 2 ? PINK : SEA, al = on * (Math.sin(a) > 0 ? 1 : 0.55);
+    g.rect(x, y, 2, 2, c, al); g.rect(x + 1, y - 4, 1, 4, c, al); g.px(x + 2, y - 4, c, al); g.px(x + 3, y - 3, c, al); g.px(x, y, C.white, al);
+  }
+  for (let i = 0; i < 3; i++) {
+    const q = (t / 1100 + i / 3) % 1, x = Math.round((i - 1) * 5 + Math.sin(t / 200 + i) * 1.5), y = Math.round(u.top - 3 - q * 11), al = on * (1 - q);
+    g.px(x - 1, y, PINK, al); g.px(x + 1, y, PINK, al); g.rect(x - 1, y + 1, 3, 1, PINK, al); g.px(x, y + 2, PINK, al);
+  }
+};
 LOOPS.doom = LOOPS.curse; // Eclipse Idol's Doom: the same dark swirl as Curse (no new art yet)
 export const LOOPING = Object.keys(LOOPS);
 
 // Body colour per status (the whole sprite is mixed towards it). The first one in this list that the
 // fighter has wins. Pulsing ones change with time; amounts are rounded to steps of 0.05 (textures are cached).
 const TINTS = [
+  ['sirenSong', (t) => [0xff9fd8, 0.2 + 0.1 * Math.sin(t / 150)]],
   ['fear', () => [C.dark2, 0.25]],
   ['invulnerable', (t) => [C.holy, 0.3 + 0.2 * Math.sin(t / 150)]],
   ['graveMark', (t) => [C.dark, 0.25 + 0.1 * Math.sin(t / 250)]],

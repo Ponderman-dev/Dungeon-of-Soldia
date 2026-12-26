@@ -29,21 +29,21 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   override it with their element). LOOK: PLACEHOLDER for now: each borrows another enemy's parts + clips recoloured
   (`look`, `hue`; its move clips renamed to the new move); set `art: 'own'` in RULES once real art is written. Tests:
   `enemies-batch3.test.mjs`. NO HOLY (user: only one hero uses holy and no item does): none of them hits with holy or is weak to it. Not balance-tuned yet (one balance pass at the end of the batch).
-- **OCEAN ENEMIES (user, 2026-12-26: 'themed on the ocean, that would suit Kraken Abyss boss'; ONLY floors 120+; IN PROGRESS, nothing in the
-  game yet):** plan OK'd by the user. Lantern Jelly 120+ fodder, flies (electric; shocks melee heroes who hit it; weak ranged), Drowned Harpooner
-  120+ (ranged; harpoon pulls the BACK hero to the front; weak fire), Reef Shark 130+ (melee, bleed; faster per hero under 50% health; weak
-  electric), Deep Angler 140+ (dark; its light blinds, then it bites the weakest hero; weak ice), Siren 150+ (ice; wind-up song, one hero fights the
-  squad for 2 s, a stun stops it; weak electric), Coral Titan 160+ strong max 1 (melee; hides in its shell, then takes extra; weak magical).
-  HOW OFTEN (user: 'I also want them to be among the common floors', amounts OK'd): roster `weight` 300 from floor 120 (measured: 73% of fights in the
-  120s, 85-95% in 130-159, about 30% of all enemies from 161), and floors 161-179 (the Kraken's waters) weight 1000 (about 60% of all enemies;
-  needs a new per-floor weight in the roster). Then back to 300. Balance all six together at the end.
-  LOOKS: `node scripts/art/ocean-draw/ocean.mjs` (hand-typed rows, A / B each) -> `docs/proposals/art-redraw/ocean/looks.json`. Review page: its own file
-  `ocean.js` (`EMBED=1 ONLY=none LOOKS=...`), picks in db `anims1` under `design_ocean_<id>`. NEXT: read the picks, change, animate (few pictures), build.
-- OCEAN ENEMIES, ROUND 2 (2026-12-26): user PICKED jelly B, harpooner B, shark B, angler A, siren A, titan B, then 'reduce details like 15%'.
-  Simpler versions = `FINAL` in `scripts/art/ocean-draw/ocean2.mjs` (it prints how much calmer each is: 10-21%), on the review page as A (simpler) / B (as picked),
-  answers in db `anims1`, `design_ocean2_<id>`. Next: the user's yes, then animation (few pictures), abilities, spawn weights.
-- OCEAN ENEMIES, ROUND 3 (2026-12-26): user: 'simpler version for all, start animating them'. PARTS + CLIPS for all six: `node scripts/art/ocean-draw/ocean-anims.mjs`
-  -> `docs/proposals/art-redraw/ocean/<id>-anims.json` (parts, anims, height, hover, minZoom 3). Few pictures per part (1-4). Second attacks: shark bite, titan
-  double snap (`attack_2`). Move clips: `harpoon`, `light`, `song`, `shell` (windup_ / release_; the ability ids must be these). The windup_shell pose = hidden:
-  hold it while the Shell Up status lasts, then play the release. On the review page (`EXTRA=` + `ONLY=boss_<id>`), verdicts in db `anims1`, `boss_<id>`.
-  NEXT: the user's verdict, then abilities + data + spawn weights, one balance pass for all six.
+- **OCEAN ENEMIES (user, 2026-12-26: 'themed on the ocean, that would suit Kraken Abyss boss'; only floors 120+; IN THE GAME):** rules + weights in
+  `scripts/art/add-enemies-ocean.mjs` (run it again after changing a number there), code in `battle/enemyTraits.js`, test `enemies-ocean.test.mjs`.
+  - **Lantern Jelly** 120+ fodder, flies, electric (weak ranged). `sting`: 50% to shock a melee hero who hits it (not item hits).
+  - **Drowned Harpooner** 120+ ranged (weak fire). Harpoon every 9 s: hits the BACK hero, then drags them to 80 px in front of it. A dodge = no drag.
+  - **Reef Shark** 130+ melee, bleed (weak electric). `bloodScent`: +20% attack speed per living hero under 50% health.
+  - **Deep Angler** 140+ flies, dark bites (weak ice). Blinding Light every 10 s: all heroes miss 30% for 4 s; for 5 s it `hunt`s the weakest hero, first bite x1.8.
+  - **Siren** 150+ ice (weak electric). Siren Song every 12 s (1.5 s wind-up, a stun stops it): one hero is charmed 2 s: attacks the nearest other hero, no
+    skills, no move orders. Those hits are a share of the FRIEND's health (combat.json `charmedHero`), never the last blow. Not with one hero left.
+  - **Coral Titan** 160+ (first seen 161) strong, max 1, melee (weak magical). Shell Up every 13 s: 3 s hidden (-75% damage, no attacks), then +35% damage taken for 4 s.
+  - All but the Jelly can be elite. Monster Houses can have them. No holy anywhere (user rule).
+  - HOW OFTEN (user OK'd): roster `weight` can be a list of [floor, weight] steps (`rosterFor()`): 300 from 120, 1000 on 161-179 (the Kraken's waters), 300 from 181.
+  - BALANCE (`node scripts/dev/deep-enemies.mjs [reps] [kinds|floors|both] ["id.stats.attack=8,..."]`, the saved ready squads of floors 120-160, about a minute):
+    each kind alone sits inside the older deep enemies (Storm Wyvern is still the worst). Floors won without / with them: 121-139 90 / 87%, 141-159 60 / 56%,
+    161-179 24 / 20%, 181-199 10 / 4%.
+  - LOOKS: parts + clips from `scripts/art/ocean-draw/ocean-anims.mjs` -> `docs/proposals/art-redraw/ocean/<id>-anims.json` (picked looks, 15% simpler, few pictures).
+    The Titan's `windup_shell` ends hidden and is held until `shellOpen` plays the release. Effects: `harpoonFx`, `lampFlareFx` (bossFx.js), `sirenSong` (statusFx.js).
+  - Also fixed: a normal enemy's small move (`minor`) now plays its release clip (Storm Caller, Doom Herald, Bog Hag... had one that was never shown).
+  - The Kraken itself (floor 180) has art and moves but is NOT in the game yet.

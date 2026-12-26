@@ -63,8 +63,12 @@ export const movementMethods = {
       const others = this.enemies.filter((e) => e.alive && e !== unit);
       return others.length ? this.nearest(unit, others) : null;
     }
+    // The Siren's song: a charmed hero attacks the nearest other hero (minions only when no hero is left; alone: nobody).
+    if (unit.side === 'hero' && !unit.minion && this.has(unit, 'charm')) return this.charmedFoe(unit);
     const taunter = this.tauntedBy(unit);
     if (taunter) return taunter;
+    const prey = unit.hunt && this.huntPrey(unit); // Deep Angler, after its light
+    if (prey) return this.setFoe(unit, prey);
     const foes = (unit.side === 'hero' ? this.targetableEnemies() : this.defenders());
     if (!foes.length) return null;
     if (unit.side === 'hero' && !unit.minion) { // minions ignore tap focus and orders
@@ -112,7 +116,7 @@ export const movementMethods = {
   // NO ROOM LEFT around `target` for this enemy: it is not in reach and every spot to hit it from is taken.
   crowded(unit, target) {
     const M = this.rules.movement;
-    if (!M || !M.spotRing || unit.side !== 'enemy' || unit.minion || unit.damageType !== 'melee' || !this.hasPositions(unit) || !this.hasPositions(target)) return false;
+    if (!M || !M.spotRing || unit.hunt || unit.side !== 'enemy' || unit.minion || unit.damageType !== 'melee' || !this.hasPositions(unit) || !this.hasPositions(target)) return false;
     return !this.inReach(unit, target) && !this.freeSpot(unit, target);
   },
 
@@ -159,7 +163,7 @@ export const movementMethods = {
   blockedTarget(unit, target) {
     const M = this.rules.movement;
     if (unit.side !== 'hero' || unit.minion || !unit.chase || unit.chase.uid !== target.uid || unit.chase.stall < M.blockedMs) return null;
-    if (this.tauntedBy(unit)) return null;
+    if (this.tauntedBy(unit) || this.has(unit, 'charm')) return null;
     const close = this.targetableEnemies().filter((e) => this.inReach(unit, e));
     return close.length ? this.nearest(unit, close) : null;
   },
@@ -250,7 +254,7 @@ export const movementMethods = {
         if (u.knock.remaining <= 0) u.knock = null;
         continue;
       }
-      if (this.isStunned(u) || u.pending || u.casting || u.bossCast || u.def.object || u.dust || u.burrowed || u.chargeAway > 0) continue; // frozen in place, busy, an object, underground
+      if (this.isStunned(u) || u.pending || u.casting || u.bossCast || u.shelled || u.def.object || u.dust || u.burrowed || u.chargeAway > 0) continue; // frozen in place, busy, an object, underground
       if (this.has(u, 'rooted')) continue; // Warden's Shackles: chained to the spot (it can still attack what is in reach)
       let goal = null;
       // A lit Kobold Sapper bomb is NOT avoided (user: it blocked walking and the bomb never hit): fighters keep going.

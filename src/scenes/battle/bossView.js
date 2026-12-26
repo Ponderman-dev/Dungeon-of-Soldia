@@ -76,6 +76,21 @@ export const bossViewMethods = {
           this.cameras.main.shake(90, 0.003);
         });
         return true;
+      case 'harpoon': { // Drowned Harpooner: the anchor flies on its rope and hauls the hero in
+        const tv = this.views.get(e.target.uid);
+        if (!v || !tv) return true;
+        const ms = e.hitMs + e.pullMs + 60, b = this.fxBody(v), from = { x: b.wx ?? b.x, y: b.wy ?? b.mid };
+        // (a dodged throw: the rope drops as the anchor lands, there is nobody on it)
+        this.addFx(ms, (q, now) => (tv.ch.active && e.unit.alive && (q * ms < e.hitMs + 80 || e.target.knock) ? bossFx.harpoonFx(q, from, this.fxBody(tv), e.hitMs / ms, now) : []), ['boss', 'harpoon']);
+        return true;
+      }
+      case 'shellUp': return true; // Coral Titan: the hidden pose of its wind-up is held
+      case 'shellOpen': // ...it bursts out again, wide open
+        if (!v) return true;
+        v.ch.moveRelease(e.id);
+        this.puff(v.ch.x, v.ch.y, 0xffb49a, 8);
+        this.popText(v, 'Exposed!', '#ff9a7a', true);
+        return true;
       case 'blink': { // Blink Imp: a purple flash where it was and where it lands
         const c1 = this.add.circle(e.from.x, e.from.y - 20, 14, 0xd04a8a, 0.7).setDepth(DEPTH.popup - 1);
         this.tweens.add({ targets: c1, scale: 0.1, alpha: 0, duration: 260, onComplete: () => c1.destroy() });
@@ -130,8 +145,17 @@ export const bossViewMethods = {
           // A normal enemy's small move (Shaman's Mend, Shieldbearer's Guard, Golem's Enrage, Hound's Howl): its name pops
           // up over it and a ring in the move's colour bursts on each target. No banner, no shake.
           const a = e.ability;
-          const color = a.healAllies ? 0x6dff8f : a.shield ? 0x6fd0ff : 0xff8a3a;
-          if (v) { this.popText(v, a.name, `#${color.toString(16).padStart(6, '0')}`); v.ch.flash(color, 140); }
+          const color = a.color ? Number('0x' + a.color.slice(1)) : a.healAllies ? 0x6dff8f : a.shield ? 0x6fd0ff : 0xff8a3a;
+          if (v) { this.popText(v, a.name, `#${color.toString(16).padStart(6, '0')}`);
+            const clips = v.ch.def.anims || {};
+            if (clips[`release_${a.id}`] || clips[`windup_${a.id}`]) { if (!a.shell) v.ch.moveRelease(a.id); } // its own clip (a shell stays shut: 'shellOpen')
+            else v.ch.flash(color, 140);
+          }
+          if (v && a.hunt) { // Deep Angler: the lamp flares
+            const L = v.ch.def.parts.lure, k = v.ch.scaleX / CHAR_SCALE, from = { x: v.ch.x / CHAR_SCALE + L.x * k, y: v.ch.y / CHAR_SCALE + L.y * Math.abs(k) };
+            const hit = e.targets.map((t) => this.views.get(t.uid)).filter(Boolean).map((tv) => this.fxBody(tv));
+            this.addFx(bossFx.LAMP_FLARE_MS, (q) => bossFx.lampFlareFx(q, from, hit), ['boss', 'lampFlare']);
+          }
           for (const t of e.targets) this.ring(this.views.get(t.uid), color, 0.8);
           return true;
         }

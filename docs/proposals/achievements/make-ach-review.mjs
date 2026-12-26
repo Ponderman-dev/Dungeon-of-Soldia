@@ -1,16 +1,17 @@
 // ACHIEVEMENTS review cards. Usage: node docs/proposals/achievements/make-ach-review.mjs <folder with the pictures> <out achievements.js>
 // Goes on the shared REVIEW PAGE as its own file achievements.js (same way as quests.js). Answers: db collection `ach1`: docs
-// `look` { pick 'A' / 'B' / 'C', text } and `list` { pick 'good' / 'change', text }.
+// `shelf2` and `list2` { pick 'good' / 'change', text } (round 1 was `look`: C, the trophy shelf).
 import fs from 'node:fs';
-import { GROUPS as LIST, COUNT } from './list.mjs';
+import { GROUPS as LIST, LIST as EVERY } from './list.mjs';
 const [, , dir, out] = process.argv;
 const img = (n) => 'data:image/png;base64,' + fs.readFileSync(`${dir}/${n}.png`).toString('base64');
+const TAG = { was: '', num: 'New number', later: 'New, once this boss is in the game' }, count = (t) => EVERY.filter((a) => a.tag === t).length, had = count('was') + count('num');
 const GROUPS = [
-  { id: 'look', title: 'Which look?', text: 'Same 16 drawings in all three. Dark ones are not earned yet.', pick: true, shots: [
-    ['tile-screen', 'Picture tiles', 'A small painting for each one, in its own colors. Square, like the rest of the game.'],
-    ['medal-screen', 'Medals', 'Bronze, silver or gold shows how hard it was. The ribbon color shows the kind.'],
-    ['trophy-screen', 'Trophy shelf', 'Statues on wooden shelves that fill up as you play. The small plate is bronze, silver or gold.']] },
-  { id: 'list', title: `The list: ${COUNT.all} achievements`, text: `Today there are ${COUNT.was}. All of them stay, and ${COUNT.all - COUNT.was} are new. The numbers are first guesses.`, shots: [], list: LIST.map((g) => [g.name, g.list.map((a) => [a.name, a.text, a.later ? 'New, once this boss is in the game' : a.was ? '' : 'New'])]) },
+  { id: 'shelf2', title: 'The trophy shelf', text: 'A sample player who has beaten Morthul. Bosses you have not beaten are a question mark with no name. Other trophies are dark until you earn them.', shots: [
+    ['page1', 'Page 1', 'Bosses and the way down.'], ['page2', 'Page 2', 'Fighting and hunting.'], ['page3', 'Page 3', 'Treasure and heroes.'], ['page4', 'Page 4', 'Great runs and never give up.'],
+    ['tap', 'Tap a question mark', 'It only tells you the floor.']] },
+  { id: 'list2', title: 'Every trophy earned', text: `The full list is under the pictures: ${EVERY.length} achievements. ${had} are in the game today and ${EVERY.length - had} are new.`, shots: [1, 2, 3, 4].map((n) => ['full' + n, 'Page ' + n, 'All earned.']),
+    list: LIST.map((g) => [g.name, g.list.map((a) => [a.name, a.text, TAG[a.tag] ?? 'New'])]) },
 ];
 const data = GROUPS.map((g) => ({ ...g, shots: g.shots.map(([n, t, d]) => [img(n), t, d]) }));
 const js = `{

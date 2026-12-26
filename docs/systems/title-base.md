@@ -218,11 +218,15 @@ Next ideas: real screens behind the NPCs, settings.
   Coming soon). Achievements: `systems/achievements.js`, checked in BattleScene.onLoss after recordRun (the test
   'unlock all' toggle does not count for ROSTER). Lifetime stats added to progress.stats (playMs, bossesBeaten,
   bossIds, itemsFound, heroRuns, deaths). The camp's name box shows the saved name. Test: achievements.test.mjs.
-- ACHIEVEMENTS REWORK, round 1 (2026-12-26, user: 'we have 10 bosses', 'a lot more achievement', 'new graphics'): NOT in the game, WAITING FOR THE
-  USER'S PICK on the review page (own file `achievements.js`, db `ach1`: docs `look` {pick A/B/C, text}, `list` {pick good / change, text}). Looks: A picture
-  tiles, B medals, C trophy shelf; bosses and heroes = the game's own art cropped, things typed by hand. Draft list of 50 (the 20 of today keep
-  their ids, so saves and banners still work; Kraken and First Hero wait until those bosses are in the game). Source: `docs/proposals/achievements/`
-  (`list.mjs`, `art.mjs`, `shoot.mjs`, `make-ach-review.mjs`). NEXT: draw the other 34 in the picked look, check the numbers with quest-pace.mjs, build.
+- ACHIEVEMENTS REWORK (2026-12-26, user: 'we have 10 bosses', 'a lot more achievement', 'new graphics'): NOT in the game yet. PICKED C = the TROPHY
+  SHELF (statues on stone feet, wooden shelves, 4 per shelf, 4 pages). User: a boss not beaten yet = a QUESTION MARK, never its dark shape ('they know
+  what kind of boss it is'); so its name is '???' too and a tap only says 'Beat the boss of floor N'. Other trophies stay dark shapes.
+  ROUND 2 on the review page, WAITING FOR THE USER'S OK: 72 achievements, all drawn (own file `achievements.js`, db `ach1`: docs `shelf2`, `list2`
+  {pick good / change, text}). The 20 of today keep their ids (saves, banners); three get a new number, because `node
+  scripts/dev/achievement-pace.mjs` (bot runs) showed them far off: Medic 20 000 -> 5 000 healing (the best 2% of runs reach 6 500), Hitter 50 000 -> 500 000
+  damage (the middle run does 119 000), Hoarder 10 -> 40 kinds (the middle run holds 32). Kraken and First Hero wait for their bosses.
+  Source: `docs/proposals/achievements/` (`list.mjs`, `things.mjs`, `art.mjs`, `mock.js`, `shoot.mjs`, `make-ach-review.mjs`). NEXT after the OK: build it (profile.json
+  list, a trophy page, new `when` kinds in achievements.js; an achievement already earned stays earned).
 - PROFILE (camp profile box) PICKED D (`profile-picked-D.png`; others tried: `profile-variations.png`). User: set ONE
   hero for your profile, a custom art BANNER, then stats and achievements. Top card = banner (EDIT top right) with the
   profile hero standing on the black name strip, NO frame or floor tile behind him (user), head over the banner art;

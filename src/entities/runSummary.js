@@ -16,7 +16,7 @@ import dungeons from '../data/dungeons.json';
 import { loadProgress } from '../systems/progress.js';
 import { dressed } from '../systems/looks.js';
 import { gameOverLayout } from '../systems/gameOverLayout.js';
-import { clockText } from '../systems/runStats.js';
+import { clockText, millions } from '../systems/runStats.js';
 
 const DIM = 0x55556a;
 const W = GAME_WIDTH - G.side * 2;
@@ -26,7 +26,7 @@ const shortName = (name) => name.replace(/^The /, '').split(' the ')[0]; // 'Gru
 const copiesText = (scene, rx, by, n, px) => scene.add.text(rx, by, String(n), { fontFamily: UI.font, fontSize: `${px}px`, color: '#ffffff', stroke: '#000000', strokeThickness: Math.max(3, px / 3) }).setOrigin(1, 1);
 const num = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); // 48 210
 // 999 / 1.8K / 48.9K / 149K: at most 5 characters, so 4 stats fit side by side on a hero card.
-const short = (n) => (n < 1000 ? num(n) : n < 100000 ? `${(n / 1000).toFixed(1)}K` : `${Math.round(n / 1000)}K`);
+const short = (n) => millions(n) || (n < 1000 ? num(n) : n < 100000 ? `${(n / 1000).toFixed(1)}K` : `${Math.round(n / 1000)}K`);
 const hex = (c) => Phaser.Display.Color.HexStringToColor(c).color;
 
 // The whole summary between `runY` (the run card's top) and `bottomY`; `title` = SQUAD DEFEATED above it, when it fits.

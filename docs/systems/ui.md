@@ -450,3 +450,6 @@ line colours replace the dark outline. Still no lip under a button. Samples: `do
   DRAW: the first visit to Shop / Glossary pages paused 0.12-0.16 s. `drawAllOnce` now also draws one batch per picture count
   (`drawEachCount`, warmUp.js): 0.08 s or less, like a second visit. When measuring, WAIT for the title's loading to end
   (`Title.busy === false`); jumping past it skips the warm-up and shows freezes players never get.
+- **Every menu page opened once (2026-12-26):** all 122 items, 51 enemies, bosses, statuses, basics, heroes + looks, runs, medals, pickers,
+  windows; old and new save: no freeze over 0.2 s at CPU 4x. Fixed: two-line enemy names ran into 'Walks', the 12th BAD status fell off
+  the screen, numbers over a million ran out of their cells (`runStats.js millions`: 12.3M).

@@ -1,7 +1,7 @@
 // Run stats for the game-over summary (src/systems/runStats.js): counted from BattleState's events.
 import fs from 'fs';
 import BattleState from '../../src/systems/BattleState.js';
-import { newRunStats, countEvents, finishRun, clockText, makeRunCode } from '../../src/systems/runStats.js';
+import { newRunStats, countEvents, finishRun, clockText, makeRunCode, millions } from '../../src/systems/runStats.js';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const heroes = r('heroes.json'), byId = (id) => heroes.find((h) => h.id === id);
@@ -59,3 +59,4 @@ const mk = (ids, enemies, floor = 1) => {
   ok('run code: SOL-XXXX-XXXX-XXXX, no look-alike characters, unique', codes.size === 20000 && [...codes].every((c) => /^SOL-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/.test(c)));
   const rs2 = newRunStats([]); ok('run code: made at run start and kept in the summary', finishRun(rs2, [], { floor: 3, kills: 1, ms: 0 }).code === rs2.code); }
 ok('clock: 24:13 and 1:02:09', clockText(1453000) === '24:13' && clockText(3729000) === '1:02:09');
+ok('very big numbers are short', millions(999499) === null && millions(undefined) === null && millions(999500) === '1.0M' && millions(12345678) === '12.3M' && millions(123456789) === '123M' && millions(1234567890) === '1.2B');

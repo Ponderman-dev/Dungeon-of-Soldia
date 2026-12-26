@@ -109,3 +109,10 @@ export function clockText(ms) {
   const two = (n) => String(n).padStart(2, '0');
   return h ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
 }
+
+// A very big number short, so it fits its box: 1.2M, 340M, 1.2B; null under a million (each page writes those its own way).
+export function millions(n) {
+  if (!(n >= 999500)) return null;
+  const [v, unit] = n >= 999.5e6 ? [n / 1e9, 'B'] : [n / 1e6, 'M'];
+  return `${v < 99.95 ? v.toFixed(1) : Math.round(v)}${unit}`;
+}

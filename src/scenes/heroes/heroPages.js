@@ -4,6 +4,7 @@
 // - glossaryPage (Glossary > HEROES, and HERO DETAILS above; pick F 'card', scrolls): the hero big, a one-line
 //   intro, the STORY, the hero's stats and the full kit (passive first) with icons.
 // Drawing only, no rules. Data: heroPage.json (layout.page / layout.card2), heroes.json, skills.json.
+import { millions } from '../../systems/runStats.js';
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, SKILL_COLORS, UI } from '../../config.js';
 import { drawWindow, drawStrip, backdropStrip } from '../../entities/uiKit.js';
@@ -124,7 +125,7 @@ function recordCells(s, page, def, x, y, w, rh) {
   RECORDS.forEach(([label, key], i) => {
     const cx = x + (i % 3) * cw + cw / 2, cy = y + Math.floor(i / 3) * rh;
     s.text(page, cx, cy + 4, label, 'small', UI.dim).setOrigin(0.5, 0);
-    s.text(page, cx, cy + 20, num(r[key]), 'normal', UI.gold).setOrigin(0.5, 0);
+    s.text(page, cx, cy + 20, millions(r[key]) || num(r[key]), 'normal', UI.gold).setOrigin(0.5, 0);
   });
   g.fillRect(x + cw, y + 2, 2, rh * 2 - 8).fillRect(x + cw * 2, y + 2, 2, rh * 2 - 8).fillRect(x + 8, y + rh - 4, w - 16, 2);
   return y + rh * 2;

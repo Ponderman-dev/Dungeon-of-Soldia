@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, UI } from '../config.js';
+import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
 import { drawWindow, uiText, drawCursor, drawButton, buttonTextColor, drawStrip, pageEnter, pageLeave, markBar, pageBackdrop, backBox, colorStyle } from '../entities/uiKit.js';
 import Character from '../entities/Character.js';
 import { bareIconKey } from '../entities/itemIconTexture.js';
@@ -192,8 +192,10 @@ export default class GlossaryScene extends Phaser.Scene {
       this.button(page, tx, T.y, tw, T.h, id.toUpperCase(), () => { if (id !== tab) { sfx.play('tap'); this.showStatuses(id); } }, id === tab ? 'gold' : 'plain');
       tx += tw + T.gap;
     });
-    STATUS_IDS.filter((id) => G.statuses[id].tab === tab).forEach((id, i) => {
-      const y = R.y + i * (R.h + R.gap), def = statusDefs[id] || {}, met = this.seen.statuses.includes(id);
+    const list = STATUS_IDS.filter((id) => G.statuses[id].tab === tab);
+    const gap = Math.min(R.gap, Math.floor((GAME_HEIGHT - 10 - R.y - list.length * R.h) / Math.max(1, list.length - 1))); // a long list (BAD has 12) stands closer
+    list.forEach((id, i) => {
+      const y = R.y + i * (R.h + gap), def = statusDefs[id] || {}, met = this.seen.statuses.includes(id);
       page.add(drawWindow(this.add.graphics(), x, y, W, R.h, { line: met ? UI.line : DIM }));
       const chipC = met ? Phaser.Display.Color.HexStringToColor(css(def.color || '#555555')).color : 0x2a2a34;
       page.add(this.add.graphics().fillStyle(chipC, 1).fillRect(x + 12, y + R.h / 2 - 9, R.chipW, 18));
@@ -228,8 +230,9 @@ export default class GlossaryScene extends Phaser.Scene {
     if (!id) { this.text(page, GAME_WIDTH / 2, y + h / 2, 'Meet enemies in the dungeon to fill this book.', 'small', UI.dim, { align: 'center', wordWrap: { width: W - P * 2 } }).setOrigin(0.5); return; }
     const def = { id, ...enemies[id] }, st = def.stats || {};
     this.sprite(page, def, x + 56, y + 92, 76);
-    this.text(page, x + 112, y + 24, def.name.toUpperCase(), 'normal', UI.text, { wordWrap: { width: W - 128 } });
-    this.text(page, x + 112, y + 56, def.flying ? 'Flies' : 'Walks', 'small', UI.dim);
+    const name = this.text(page, x + 112, y + 24, def.name.toUpperCase(), 'normal', UI.text, { wordWrap: { width: W - 128 } });
+    this.text(page, x + 112, Math.max(y + 56, name.y + name.height + 6), // under a name of two lines too
+      def.flying ? 'Flies' : 'Walks', 'small', UI.dim);
     const dt = (t) => (damageTypes[t] && damageTypes[t].name) || t;
     const list = (a) => (a && a.length ? a.map((t) => dt(t.type || t)).join(', ') : 'nothing');
     const rows = [

@@ -29,7 +29,8 @@ import { enemySpots } from '../systems/formation.js';
 import { pickSquad } from '../systems/party.js';
 import { newRunStats } from '../systems/runStats.js';
 import { dressSquad, restoreSquad, standUp } from '../systems/resurrection.js';
-import { loadProgress, saveProgress, clearPendingRun, settleSavedRun, unlockedIds } from '../systems/progress.js';
+import { loadProgress, saveProgress, clearPendingRun, unlockedIds } from '../systems/progress.js';
+import { settleCutOff } from './cutOffRun.js';
 import { newSeenBuffer } from '../systems/glossary.js';
 import { DUNGEON_ID, ENEMY_Y, BAR_WIDTH, WALL_H, DOOR_X, T, M, itemDefs, skillDefs, BANNER_Y, charScale, DEPTH, SLOT_HUD, SKILL_BTN } from './battle/shared.js';
 import { roomMethods } from './roomMethods.js';
@@ -103,7 +104,7 @@ export default class BattleScene extends Phaser.Scene {
       leveling,
     });
     this.runStats = newRunStats(this.state.heroes); // per-hero damage, healing, kills... for the game-over summary (systems/runStats.js)
-    this.runStartedAt = Date.now();
+    this.startRunClock();
     this.seenBuf = newSeenBuffer(); // what the Glossary learns this run (saved at each floor clear and at the end)
     // A demo page: the squad exactly as the smart player had it before the demo floor (src/data/demoSquad.json,
     // made by scripts/tests/make-demo-squad.mjs): its levels, items and skill pages.
@@ -121,7 +122,7 @@ export default class BattleScene extends Phaser.Scene {
     // A run that was cut off (the game was closed mid-run) is recorded now, as it stood at its last cleared floor
     // (progress.js). A TEST floor jump restarts this scene inside the same run: its checkpoint is just dropped.
     if (jump) saveProgress(clearPendingRun(loadProgress()));
-    else if (!DEMO && !back) settleSavedRun();
+    else if (!DEMO && !back) settleCutOff();
     this.openAtStart = back ? back.openAtStart : unlockedIds(allHeroDefs, loadProgress(), unlocks); // to tell which heroes this run opens (results.js onLoss)
     this.registry.remove('testJump');
     this.testRoom = jump ? { floor: jump.floor, kind: jump.room } : null;
@@ -135,7 +136,7 @@ export default class BattleScene extends Phaser.Scene {
       this.state.kills = back.kills;
       this.state.rerollsUsed = back.rerollsUsed;
       this.runStats = standUp(back.runStats);
-      this.runStartedAt = Date.now() - back.ms;
+      this.startRunClock(back.ms);
     }
 
     this.drawHeroSlots();

@@ -119,7 +119,7 @@ export default class RewardScene extends Phaser.Scene {
       this.bookPages = rollBookPages(bookData, this.chosen.book, Math.random, this.squadIds(), { bossNo: this.chosen.bossNo });
       this.showPages();
     } else this.showPick(true);
-    showTips(this, 'reward', 'pick', { floor: this.payload.floor, pointAt: () => (this.tutCards ? { holes: this.tutCards } : null) }); // HOW TO PLAY (first run): the cards spotlighted
+    showTips(this, 'reward', 'pick', { floor: this.payload.floor, pointAt: () => (this.tutCards ? { holes: this.tutCards, keep: this.tutCards.map((c) => ({ ...c, h: BAND_H + 8 })) } : null) }); // HOW TO PLAY (first run): the cards spotlighted
   }
 
   // ---- helpers -----------------------------------------------------------------------
@@ -597,12 +597,18 @@ export default class RewardScene extends Phaser.Scene {
     const card = this.drawCard(item, PAD, 0, null, false, true);
     const itemH = card.h;
     // Each hero row grows for its item icons (0 to ROW_ITEM_LINES lines; then they shrink to fit).
-    const rowGap = 16, TX = 86, cardGap = 22, btnGap = 12; // airier rows (user, session 70)
+    let rowGap = 16, cardGap = 22; // airier rows (user, session 70)
+    const TX = 86, btnGap = 12;
     const iconW = CARD_W - TX - 44;
     const perLine = Math.max(1, Math.floor((iconW + 3) / (FRAMED_SIZE + 3)));
     const lines = Math.max(0, ...heroes.map((h) => Math.min(ROW_ITEM_LINES, Math.ceil(new Set(h.items).size / perLine))));
-    const rowH = 92 + (lines ? lines * (FRAMED_SIZE + 3) + 3 : 0);
-    const T = this.fitSheet(TITLE_H + itemH + cardGap + (rowH + rowGap) * heroes.length + btnGap + BTN_H + 14) + HEAD - 8;
+    let rowH = 92 + (lines ? lines * (FRAMED_SIZE + 3) + 3 : 0);
+    const need = () => TITLE_H + itemH + cardGap + (rowH + rowGap) * heroes.length + btnGap + BTN_H + 14;
+    // Too tall for the screen (many item kinds late in a run): closer rows first, then lower ones (the icons shrink).
+    const room = SHEET_MAX_BOTTOM - SHEET_TOP - HEAD;
+    if (need() > room) { rowGap = 8; cardGap = 12; }
+    if (need() > room) rowH -= Math.ceil((need() - room) / heroes.length);
+    const T = this.fitSheet(need()) + HEAD - 8;
     this.text(GAME_WIDTH / 2, T, 'WHO GETS IT?', 26, UI.text, true).setOrigin(0.5, 0);
     this.backButton(() => this.showPick()); // back to the 3 rewards (changed your mind)
     card.setY(T + TITLE_H);

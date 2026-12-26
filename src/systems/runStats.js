@@ -74,14 +74,16 @@ export function countEvents(rs, events, { floor = 0, floorMs = 0 } = {}) {
 }
 
 // The summary the game-over screen shows (plain data). heroUnits = the run's heroes (their items at the end);
+// `at` = the floor the squad stands on now (not `floor` after a resurrection: that is the deepest one of the run).
+// Per hero: fellFloor = where they fell (or stand), reached = the deepest floor they got to, for records and medals.
 // bossFloors = the dungeon's boss floors (the next one after `floor` is shown); bestBefore = best floor before this run.
-export function finishRun(rs, heroUnits, { floor, kills, ms, bestBefore = 0, bossFloors = [] }) {
+export function finishRun(rs, heroUnits, { floor, at = floor, kills, ms, bestBefore = 0, bossFloors = [] }) {
   const heroes = heroUnits.map((u) => {
     const h = rs.heroes[u.uid];
     return {
       id: h.id, name: h.name,
       damage: Math.round(h.damage), healing: Math.round(h.healing), taken: Math.round(h.taken), kills: h.kills,
-      fellFloor: h.fellFloor ?? floor, killer: h.killer,
+      fellFloor: h.fellFloor ?? at, reached: Math.max(h.deepest || 0, h.fellFloor ?? at), killer: h.killer,
       items: [...new Set(u.items || [])],
       copies: (u.items || []).reduce((c, id) => ({ ...c, [id]: (c[id] || 0) + 1 }), {}), // id -> copies held
     };

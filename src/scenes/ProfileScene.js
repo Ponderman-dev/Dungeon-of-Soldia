@@ -179,7 +179,8 @@ export default class ProfileScene extends Phaser.Scene {
       this.button(page, x, y, W, R.h, '', () => { sfx.play('tap'); this.showRun(r); });
       this.text(page, x + L.pad, y + R.floorY, `FLOOR ${r.floor}`, 'normal', UI.gold);
       this.squadHeads(page, r, x + R.heads.x, y + R.heads.y, R.heads.step, R.heads.scale);
-      this.text(page, x + L.pad, y + R.infoY, [clockText(r.ms), `${num(r.kills)} kills`, dayText(r.at)].filter(Boolean).join('  '), 'small', UI.dim);
+      this.text(page, x + L.pad, y + R.infoY, `${clockText(r.ms)}  ${num(r.kills)} kills`, 'small', UI.dim);
+      this.text(page, x + L.pad, y + R.dayY, dayText(r.at) || '', 'small', UI.dim); // its own line: beside the kills it ran into the heads
       this.text(page, x + R.arrowX, y + R.h / 2, '>', 'small', UI.dim).setOrigin(0.5);
     });
     if (pages < 2) return;

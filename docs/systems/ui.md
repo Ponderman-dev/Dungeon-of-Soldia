@@ -444,3 +444,5 @@ line colours replace the dark outline. Still no lip under a button. Samples: `do
   '400% Fire' takes the element's colour); `systems/textColors.js` `colorRuns()` splits a line; uiKit `colorStyle(str, style)` = the
   style for a SMALL text with those colours (still ONE picture). Used on the reward cards, the Merchant's offers and the Glossary's item card.
   Four wordy cards: RewardScene `CARD_FITS` ends with two `small` fits (2x icon, wider text; `line` = closer lines).
+- Window line colours that mean 'can't be used' are listed in `uiKit.js DIM_LINES`; any other colour that is not `UI.line` draws as
+  CHOSEN (gold). A new grey must be added there (2026-12-26).

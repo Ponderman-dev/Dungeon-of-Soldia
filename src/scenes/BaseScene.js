@@ -15,6 +15,7 @@ import { isSeeker } from '../systems/seeker.js';
 import { genesisToken } from '../entities/genesisToken.js';
 import unlocks from '../data/unlocks.json';
 import questData from '../data/quests.json';
+import { SHOP_OPEN } from './shopOpen.js';
 import { rollDaily, settleQuests } from '../systems/quests.js';
 import { loadProgress, saveProgress, unlockedIds, isUnlocked } from '../systems/progress.js';
 import profileData from '../data/profile.json';
@@ -87,7 +88,8 @@ export default class BaseScene extends Phaser.Scene {
       this.stopWander(ch);
       const from = { x: ch.x, y: out ? ch.y : top }, to = { x: out ? ch.x : ch.home.x, y: out ? top : ch.home.y };
       ch.setPosition(from.x, from.y).setVisible(true).setWalking(true);
-      ch.wanderTween = this.tweens.addCounter({ from: 0, to: 1, delay: i * C.staggerMs, // (stopWander stops it: EXPEDITION mid-walk) duration: (Math.abs(to.y - from.y) / C.upSpeed) * 1000,
+      ch.wanderTween = this.tweens.addCounter({ from: 0, to: 1, delay: i * C.staggerMs, // (stopWander stops it: EXPEDITION mid-walk)
+        duration: (Math.abs(to.y - from.y) / C.upSpeed) * 1000,
         onUpdate: (tw) => { const t = tw.getValue(); ch.setPosition(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t).setDepth(ch.y); },
         onComplete: () => {
           ch.setWalking(false);
@@ -170,7 +172,7 @@ export default class BaseScene extends Phaser.Scene {
       // the squad screen is built while the finger holds (no hitch in the slide)
       onDown: () => { if (!this.leaving && !this.modal) prepareScreen(this, 'Squad', { fromCamp: true }, GAME_HEIGHT); },
       onCancel: () => dropScreen(this), enabled: () => !this.leaving && !this.modal });
-    const B = U.tabs;
+    const B = SHOP_OPEN ? U.tabs : { ...U.tabs, ...U.tabs.noShop, buttons: U.tabs.buttons.filter((b) => b.scene !== 'Shop') }; // no shop yet: three wider plates
     B.buttons.forEach((b, i) => {
       const x = B.xs[i], pg = this.add.graphics();
       const icon = this.add.image(x + B.w / 2, B.y + B.iconY, layerTexture(this, `camp-icon-${b.id}`, campLayers().icons[b.id])).setScale(B.iconPx);

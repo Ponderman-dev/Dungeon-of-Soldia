@@ -59,7 +59,7 @@ On itch.io: your profile menu -> **Upload new project**.
   (a skill fires at once at the usual target; TAP = tap the enemy too, in Settings > GAME).
 - Title screen (forest from above) -> tap -> the camp, a random unlocked hero walks in.
 - Camp: EXPEDITION opens the squad screen; HEROES (hero pages with banners, records, try-on looks), GLOSSARY,
-  LEADERS, SHOP (looks; gems not for sale yet), profile and settings.
+  QUESTS, profile and settings.
 - Music: title / camp, squad, battle floors (RPG 8 + 10 taking turns), bosses; sound effects everywhere.
 - Runs, unlocks and best floor are saved in the player's browser (clearing site data resets them).
 

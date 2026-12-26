@@ -39,8 +39,9 @@ export function restoreSquad(state, copy) {
 }
 
 // The run's stats go on (what was done was done: kills, bosses, time), only who fell where is forgotten.
+// `deepest` = how far each hero had got: that still counts for their records (runStats.js finishRun `reached`).
 export function standUp(runStats) {
-  for (const h of Object.values(runStats.heroes)) Object.assign(h, { fellFloor: null, killer: null, lastHitBy: null });
+  for (const h of Object.values(runStats.heroes)) Object.assign(h, { deepest: Math.max(h.deepest || 0, h.fellFloor || 0), fellFloor: null, killer: null, lastHitBy: null });
   return runStats;
 }
 

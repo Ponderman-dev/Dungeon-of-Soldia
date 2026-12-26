@@ -72,3 +72,9 @@ export function dailyDeals(looks, deals, day) {
 export function localDay(now = new Date()) {
   return Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000);
 }
+
+// Has a new day begun since `saved`? Only a LATER date counts: turning the phone's date back and forth must not give the
+// daily tokens and quests again and again. (Turning it ever further ahead still works: only a server could tell.)
+export const isNewDay = (saved, day) => day > saved;
+// A saved day more than this far in the future = the clock was wrong once; it is mended on load (progress.js mendDays).
+export const CLOCK_BACK_DAYS = 2;

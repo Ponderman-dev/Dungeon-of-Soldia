@@ -19,7 +19,7 @@ export function isMet(a, progress, ctx = {}) {
   if (w.run === 'itemKinds') return (run.items || []).length >= w.value;
   if (w.run === 'heroDamage') return heroes.some((h) => h.damage >= w.value);
   if (w.run === 'heroHealing') return heroes.some((h) => h.healing >= w.value);
-  if (w.run === 'allReach') return heroes.length > 0 && heroes.every((h) => h.fellFloor >= w.value);
+  if (w.run === 'allReach') return heroes.length > 0 && heroes.every((h) => (h.reached ?? h.fellFloor) >= w.value);
   return false;
 }
 

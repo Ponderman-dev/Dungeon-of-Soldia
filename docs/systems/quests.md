@@ -10,7 +10,7 @@ Camp > QUESTS. Skins, Genesis skins, banners and tokens are earned by playing; e
 - **Genesis skins:** Seeker owners only: 200 floors with that hero; `gift` (Genesis Knight) at once. Play before owning a Seeker counts.
 - **Banners:** the achievements of profile.json, only shown here.
 - **Tokens:** daily quests (3 of a pool of 6, new at midnight, all done = 1 reroll), 50 floors = 1 reroll (tokens.md), 10 bosses = 1 resurrection.
-- **Daily quests** are picked from the day's number and counted from when the camp first opens that day (`rollDaily`).
+- **Daily quests** are picked from the day's number and counted from when the camp first opens that day (`rollDaily`; only a later date is a new day, see tokens.md).
 - **Given by themselves** (`settleQuests`): when a run ends, in the camp, on the page. No COLLECT, so nothing can be missed. Fresh rewards wait in
   `news`: a gold dot on the camp button, then the QUEST DONE window. Kills, bosses and hero floors are saved when the run ends.
 - **Page (user's pick C):** next skin big (nearest to done, `nextLook`), today's quests, a tile per kind; a tile opens its page. Store builds hide the

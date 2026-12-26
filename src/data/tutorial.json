@@ -42,7 +42,7 @@
       "title": "TAP AN ENEMY", "text": "Tap an enemy and the whole squad attacks it first. Great for dangerous foes." },
     { "id": "skill", "where": "battle", "when": "skillReady", "floor": 1, "point": "skill",
       "title": "SKILLS", "text": "A lit button is a ready skill: tap it! Each hero has an attack skill and a support skill. They charge again over time." },
-    { "id": "pick", "where": "reward", "when": "pick", "floor": 1, "point": "cards",
+    { "id": "pick", "where": "reward", "when": "pick", "floor": 1, "point": "cards", "low": true,
       "title": "REWARDS", "text": "After every floor, pick 1 of 3 rewards. Items work by themselves, all the time. Skill books make a skill stronger." },
     { "id": "assign", "where": "reward", "when": "assign", "floor": 1, "point": "heroes",
       "title": "WHO GETS IT?", "text": "Tap the hero who gets it, then tap the button at the bottom." },

@@ -3,7 +3,7 @@ import fs from 'fs';
 import BattleState from '../../src/systems/BattleState.js';
 import { squadCopy, keepTrail, restoreSquad, standUp, resurrectOffer } from '../../src/systems/resurrection.js';
 import { tokensLeft, spendToken, spendReroll, dailyRerolls } from '../../src/systems/tokens.js';
-import { emptyProgress, cleanProgress } from '../../src/systems/progress.js';
+import { emptyProgress, cleanProgress, recordRun, checkpointRun } from '../../src/systems/progress.js';
 import { newRunStats, countEvents, finishRun } from '../../src/systems/runStats.js';
 import { frozenItems } from './util.mjs';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
@@ -50,4 +50,13 @@ const anyPage = Object.values(page).flat().find((p) => p.kind === 'stat');
   const n = make(); standUp(rs);
   ok('the new squad goes on with the same stats', n.heroes.every((u) => rs.heroes[u.uid] && rs.heroes[u.uid].id === u.def.id));
   const sum = finishRun(rs, n.heroes, { floor: 23, kills: 1, ms: 1 });
-  ok('kills and bosses stay, who fell where is forgotten', sum.heroes[0].kills === 1 && sum.bosses.length === 1 && sum.heroes[0].killer === null); }
+  ok('kills and bosses stay, who fell where is forgotten', sum.heroes[0].kills === 1 && sum.bosses.length === 1 && sum.heroes[0].killer === null);
+  // The deepest floor each hero got to stays theirs, wherever the run ends after that.
+  const [a, b] = finishRun(rs, n.heroes, { floor: 23, at: 19, kills: 1, ms: 1 }).heroes;
+  ok('a hero who fell deeper before keeps that floor for the records', a.reached === 23 && a.fellFloor === 19);
+  ok('one who had not fallen there does not get it', b.reached === 19);
+  countEvents(rs, [{ type: 'death', unit: n.heroes[0], killer: foe }], { floor: 21 }); standUp(rs);
+  ok('a second resurrection does not lower it', finishRun(rs, n.heroes, { floor: 23, at: 20, kills: 1, ms: 1 }).heroes[0].reached === 23);
+  const p = recordRun(emptyProgress(), { floor: 23, kills: 1, heroStats: [a, b] }), rec = p.stats.heroRecords;
+  ok('the hero records use it', rec[a.id].bestFloor === 23 && rec[a.id].floors === 22 && rec[b.id].bestFloor === 19);
+  ok('...and a checkpoint keeps it', checkpointRun(emptyProgress(), { floor: 23, heroStats: [a] }).pendingRun.heroStats[0].reached === 23); }

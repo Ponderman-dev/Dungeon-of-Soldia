@@ -20,6 +20,7 @@ import settingsDefs from '../../data/settings.json';
 import { readSettings, cardOf, textAlpha, changeSetting } from '../../systems/settings.js';
 import pauseData from '../../data/pause.json';
 import { SLOT_Y, BAR_WIDTH, itemDefs, skillDefs, SKILL_Y, SKILL_W, SKILL_H, SKILL_BTN, DEPTH, SLOT_HUD } from './shared.js';
+import { newRunClock } from '../../systems/runClock.js';
 import { headHeight } from '../../systems/looks.js';
 
 // The stack count beside a status icon (drawChips).
@@ -455,9 +456,22 @@ export const hudMethods = {
     this.refreshSpeed();
   },
 
+  // The run's play time (systems/runClock.js): it stands still in the pause window and while the app is in the background.
+  startRunClock(ms = 0) {
+    const E = Phaser.Core.Events, on = this.game.events;
+    this.runClock = newRunClock(ms);
+    if (this.dropClock) this.dropClock();
+    const hide = () => this.runClock.hold('hidden'), show = () => this.runClock.release('hidden');
+    on.on(E.HIDDEN, hide).on(E.VISIBLE, show);
+    this.dropClock = () => { on.off(E.HIDDEN, hide).off(E.VISIBLE, show); this.dropClock = null; };
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.dropClock && this.dropClock());
+  },
+
   openPause() {
     if (this.mode === 'lost' || !this.scene.isActive()) return;
     sfx.play('tap');
+    this.runClock.hold('pause');
+    this.events.once(Phaser.Scenes.Events.RESUME, () => this.runClock.release('pause'));
     this.scene.launch('Pause');
     this.scene.pause();
   },

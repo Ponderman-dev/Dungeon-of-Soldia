@@ -204,11 +204,14 @@ export function drawWindow(g, x, y, w, h, { fill = UI.window, line = UI.line, al
   return themedWindow(g, x, y, w, h, block, { fill, line, alpha });
 }
 
+// The line colours that mean 'can't be used' (any other one that is not UI.line = chosen: a gold frame).
+const DIM_LINES = [0x8a8a9a, 0x55556a, 0x4a4a5a, UI.goldTheme.offEdge];
+
 // THE THEMED window: a dark outline, a gold frame with a darker inner edge, a slate fill, pale gold studs on the corners.
 // A window asked for with another line colour keeps that meaning: gold = chosen (pale gold frame), dim = grey frame.
 function themedWindow(g, x, y, w, h, block, { fill, line, alpha }) {
   const T = UI.goldTheme;
-  const frame = line === UI.line ? T.frame : line === 0x8a8a9a || line === 0x55556a ? T.dim : T.chosen;
+  const frame = line === UI.line ? T.frame : DIM_LINES.includes(line) ? T.dim : T.chosen;
   const body = fill === UI.window ? T.fill : fill === UI.pressed ? T.pressedFill : fill;
   block(0, T.outline); block(2, frame);
   if (T.flatEdge) block(4, body); else { block(4, T.frameDark); block(6, body); }
@@ -228,7 +231,7 @@ function squareWindow(g, x, y, w, h, { fill, line, alpha, quiet }) {
     g.fillStyle(T.frame, alpha).fillRect(x, y, w, h).fillStyle(body === T.tileFill ? T.fill : body, alpha).fillRect(x + 2, y + 2, w - 4, h - 4);
     return g;
   }
-  const frame = line === UI.line ? T.frame : line === 0x8a8a9a || line === 0x55556a ? T.dim : T.chosen;
+  const frame = line === UI.line ? T.frame : DIM_LINES.includes(line) ? T.dim : T.chosen;
   const body = fill === UI.window ? T.fill : fill === UI.pressed ? T.pressedFill : fill;
   return bevelRect(g, x, y, w, h, frame === T.frame ? UI.bevel.outline : frame, body, { alpha });
 }

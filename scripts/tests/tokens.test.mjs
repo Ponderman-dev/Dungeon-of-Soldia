@@ -2,7 +2,7 @@
 import fs from 'fs';
 import { rerollsLeft, dailyRerolls, bankFloors, floorsToNext, rerollState, spendReroll, rerollCards } from '../../src/systems/tokens.js';
 import { rollChoices } from '../../src/systems/rewards.js';
-import { emptyProgress, cleanProgress } from '../../src/systems/progress.js';
+import { emptyProgress, cleanProgress, mendDays } from '../../src/systems/progress.js';
 import { frozenItems } from './util.mjs';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
@@ -23,6 +23,11 @@ const R = r('tokens.json'), rw = r('rewards.json'), { floorsPerToken: N, seekerP
   ok('...then the kept ones', p.tokens.reroll === 1);
   ok('the next day is full again, and unused ones do not add up', dailyRerolls(p, R, 6) === D && dailyRerolls(p, R, 9) === D);
   spendReroll(p, R, 6); ok('...and counts from there', dailyRerolls(p, R, 6) === D - 1);
+  while (dailyRerolls(p, R, 6)) spendReroll(p, R, 6);
+  ok('the date turned back gives nothing, and forward again neither', dailyRerolls(p, R, 5) === 0 && (p.tokens.reroll = 1) && spendReroll(p, R, 5) && dailyRerolls(p, R, 6) === 0);
+  { const q = { ...emptyProgress(), seeker: true }; for (let i = 0; i < D; i++) spendReroll(q, R, 900); q.quests.day = 900; mendDays(q, 100);
+    ok('a clock once set far ahead does not lock the tokens and quests', q.tokens.day === 100 && q.quests.day === 100 && dailyRerolls(q, R, 100) === 0 && dailyRerolls(q, R, 101) === D);
+    q.tokens.day = 101; mendDays(q, 100); ok('...one day back (travel) changes nothing', q.tokens.day === 101); }
   p.seeker = false; ok('no Seeker = no daily ones', dailyRerolls(p, R, 9) === 0); }
 { const p = emptyProgress(); p.tokens.reroll = 99;
   ok('once per reward screen', rerollState(p, R, { usedHere: true }).why === 'used');

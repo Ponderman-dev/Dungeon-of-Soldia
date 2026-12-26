@@ -4,6 +4,7 @@
 import { heroId } from './oldIds.js';
 import { cleanAddress } from './wallet.js';
 import { emptyQuests, cleanQuests } from './quests.js';
+import { localDay, CLOCK_BACK_DAYS } from './looks.js';
 
 export const SAVE_KEY = 'dungeon-of-soldia-save-v1';
 
@@ -42,10 +43,20 @@ function defaultStorage() {
   }
 }
 
+// The phone's clock was once set far ahead: the saved days would lock today's tokens and quests until then, so they come
+// back to today, with what was used still used (the next real day is full again).
+export function mendDays(progress, today = localDay()) {
+  const far = (d) => d - today > CLOCK_BACK_DAYS, t = progress.tokens, q = progress.quests;
+  if (far(t.day)) t.day = today;
+  if (far(t.resurrectDay)) t.resurrectDay = today;
+  if (far(q.day)) q.day = today;
+  return progress;
+}
+
 export function loadProgress(storage = defaultStorage()) {
   try {
     const raw = storage && storage.getItem(SAVE_KEY);
-    return raw ? cleanProgress(JSON.parse(raw)) : emptyProgress();
+    return raw ? mendDays(cleanProgress(JSON.parse(raw))) : emptyProgress();
   } catch {
     return emptyProgress(); // damaged save: start over instead of crashing
   }
@@ -72,7 +83,7 @@ function cleanRun(r) {
     floor: count(r.floor), kills: count(r.kills), ms: count(r.ms), items: count(r.items),
     bosses: strings(r.bosses), heroes: heroIds(r.heroes).slice(0, 3),
     heroStats: (Array.isArray(r.heroStats) ? r.heroStats : []).filter((h) => isObj(h) && typeof h.id === 'string').slice(0, 3)
-      .map((h) => ({ id: heroId(h.id), fellFloor: count(h.fellFloor), kills: count(h.kills), damage: count(h.damage), healing: count(h.healing) })),
+      .map((h) => ({ id: heroId(h.id), fellFloor: count(h.fellFloor), reached: count(h.reached ?? h.fellFloor), kills: count(h.kills), damage: count(h.damage), healing: count(h.healing) })),
   };
 }
 
@@ -177,8 +188,9 @@ export function recordRun(progress, { code = null, share = null, floor, kills, m
   for (const h of heroStats) {
     const r = { runs: 0, bestFloor: 0, floors: 0, kills: 0, damage: 0, healing: 0, deaths: 0, ...s.heroRecords[h.id] };
     r.runs += 1;
-    r.bestFloor = Math.max(r.bestFloor, h.fellFloor || 0);
-    r.floors += Math.max(0, (h.fellFloor || 0) - 1); // floors walked alive, all runs added up (quests.js: Genesis skins)
+    const reached = h.reached ?? h.fellFloor ?? 0; // the deepest floor, also when a resurrection led back up
+    r.bestFloor = Math.max(r.bestFloor, reached);
+    r.floors += Math.max(0, reached - 1); // floors walked alive, all runs added up (quests.js: Genesis skins)
     r.kills += h.kills || 0;
     r.damage += h.damage || 0;
     r.healing += h.healing || 0;
@@ -201,17 +213,19 @@ export function clearPendingRun(progress) {
   progress.pendingRun = null;
   return progress;
 }
-export function settlePendingRun(progress) {
+// `after(progress, run)` = what else a finished run brings (medals: cutOffRun.js), before it is saved.
+export function settlePendingRun(progress, after = null) {
   const run = progress.pendingRun;
   if (!run) return false;
   progress.pendingRun = null;
   recordRun(progress, run);
+  if (after) after(progress, run);
   return true;
 }
 // The same, straight on the stored save (the title page and a new run call this).
-export function settleSavedRun(storage = defaultStorage()) {
+export function settleSavedRun(storage = defaultStorage(), after = null) {
   const progress = loadProgress(storage);
-  if (!settlePendingRun(progress)) return false;
+  if (!settlePendingRun(progress, after)) return false;
   saveProgress(progress, storage);
   return true;
 }

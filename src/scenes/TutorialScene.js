@@ -66,27 +66,28 @@ export default class TutorialScene extends Phaser.Scene {
     const small = uiText(this, cx, 0, WD.step.replace('{n}', num.n).replace('{all}', num.all), 'small', UI.gold).setOrigin(0.5, 0);
     const title = uiText(this, cx, 0, step.title, 'normal', UI.text, { align: 'center', wordWrap: { width: inner, useAdvancedWrap: true } }).setOrigin(0.5, 0);
     const text = uiText(this, cx, 0, step.text, 'small', UI.text, { align: 'center', lineSpacing: 8, wordWrap: { width: inner, useAdvancedWrap: true } }).setOrigin(0.5, 0);
-    const h = B.pad + small.height + B.titleGap + title.height + B.titleGap + text.height + B.pad + 2 * B.btnH + B.btnGap + B.pad;
+    const h = B.pad + small.height + B.titleGap + title.height + B.titleGap + text.height + B.pad + (step.low ? B.btnH : 2 * B.btnH + B.btnGap) + B.pad; // low = a lower window: its buttons side by side
     // The window sits away from what the tip is about: a step's `at` (top / bottom) wins (the rooms tip stays off the
     // chests); else the free spot nearest the top (target low on the screen) or the bottom (target high), never on a spotlight.
     const low = Math.min(B.bottomY, GAME_HEIGHT - h - 16);
-    const marks = [...holes, ...[T.arrow, T.tap, T.drag && T.drag.from, T.drag && T.drag.to].filter(Boolean).map((p) => ({ x: p.x - 20, y: p.y - 50, w: 40, h: 70 }))];
+    const keep = (T.keep || []).flatMap((r) => [r, r, r]); // spots to cover last of all (the reward cards' names)
+    const marks = [...holes, ...keep, ...[T.arrow, T.tap, T.drag && T.drag.from, T.drag && T.drag.to].filter(Boolean).map((p) => ({ x: p.x - 20, y: p.y - 50, w: 40, h: 70 }))];
     const mid = marks.length ? marks.reduce((a, r) => a + r.y + r.h / 2, 0) / marks.length : null;
-    const y = step.at === 'top' ? B.topY : step.at === 'bottom' ? low : mid === null ? Math.round((GAME_HEIGHT - h) / 2) : boxSpot(GAME_HEIGHT, h, marks, mid > GAME_HEIGHT / 2 ? B.topY : low);
+    const y = step.at === 'top' ? B.topY : step.at === 'bottom' ? low : mid === null ? Math.round((GAME_HEIGHT - h) / 2) : boxSpot(GAME_HEIGHT, h, marks, mid > GAME_HEIGHT / 2 ? B.topY : low, { margin: step.low ? 8 : 16 });
     box.add(drawBox(this.add.graphics(), x, y, w, h, { lit: true }));
     let ty = y + B.pad;
     for (const t of [small, title, text]) { t.setY(ty); box.add(t); ty += t.height + B.titleGap; }
     ty += B.pad - B.titleGap;
     const button = (label, main, by, onTap) => {
-      const bx = x + B.pad, bw = w - 2 * B.pad;
+      const bw = step.low ? (inner - B.btnGap) / 2 : inner, bx = x + B.pad + (step.low && !main ? bw + B.btnGap : 0);
       box.add(drawBox(this.add.graphics(), bx, by, bw, B.btnH, { sel: main }));
-      box.add(uiText(this, cx, by + B.btnH / 2, label, main ? 'normal' : 'small', main ? UI.gold : UI.text).setOrigin(0.5));
+      box.add(uiText(this, bx + bw / 2, by + B.btnH / 2, label, main ? 'normal' : 'small', main ? UI.gold : UI.text).setOrigin(0.5));
       const zone = this.add.zone(bx, by, bw, B.btnH).setOrigin(0).setInteractive({ useHandCursor: true });
       zone.onPress(() => { if (!this.busy) onTap(); });
       box.add(zone);
     };
     button(WD.ok, true, ty, () => this.next());
-    button(WD.skip, false, ty + B.btnH + B.btnGap, () => this.skip());
+    button(WD.skip, false, step.low ? ty : ty + B.btnH + B.btnGap, () => this.skip());
     if (T.arrow) this.drawArrow(T.arrow);
     if (this.at === 0) { sfx.play('cardOpen'); popIn(this, box.list.filter((o) => !(o instanceof Phaser.GameObjects.Zone))); }
   }

@@ -2,7 +2,7 @@
 // cards of a reward screen for new ones, once per screen; a resurrection: systems/resurrection.js. The save keeps `tokens`:
 // reroll = tokens that keep (earned, later also bought), floors = floors cleared since the last earned one,
 // day / used = how many of the Seeker owner's free daily ones went today; resurrect, resurrectDay, resurrectUsed = the same.
-import { localDay } from './looks.js';
+import { localDay, isNewDay } from './looks.js';
 import { isSeeker } from './seeker.js';
 
 // Two kinds of token, the same way of counting; the fields of `tokens` each one uses:
@@ -12,7 +12,7 @@ const FIELDS = { reroll: { kept: 'reroll', day: 'day', used: 'used' }, resurrect
 export function dailyLeft(progress, rules, kind, day = localDay()) {
   if (!isSeeker(progress)) return 0;
   const t = progress.tokens, F = FIELDS[kind];
-  return Math.max(0, rules[kind].seekerPerDay - (t[F.day] === day ? t[F.used] : 0));
+  return Math.max(0, rules[kind].seekerPerDay - (isNewDay(t[F.day], day) ? 0 : t[F.used]));
 }
 
 // All tokens of a kind the player can use now.
@@ -22,7 +22,7 @@ export const tokensLeft = (progress, rules, kind, day = localDay()) => dailyLeft
 export function spendToken(progress, rules, kind, day = localDay()) {
   const t = progress.tokens, F = FIELDS[kind];
   if (dailyLeft(progress, rules, kind, day) > 0) {
-    if (t[F.day] !== day) Object.assign(t, { [F.day]: day, [F.used]: 0 });
+    if (isNewDay(t[F.day], day)) Object.assign(t, { [F.day]: day, [F.used]: 0 });
     t[F.used] += 1;
     return true;
   }

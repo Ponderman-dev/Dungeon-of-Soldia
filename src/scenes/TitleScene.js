@@ -7,7 +7,8 @@ import logoArt from '../data/logo.json';
 import { layerTexture } from '../entities/pixelLayer.js';
 import { drawWindow, uiText, drawGear } from '../entities/uiKit.js';
 import { warmUpSteps, drawAllOnce } from '../entities/warmUp.js';
-import { loadProgress, settleSavedRun } from '../systems/progress.js';
+import { loadProgress } from '../systems/progress.js';
+import { settleCutOff } from './cutOffRun.js';
 import * as sfx from '../audio/sfx.js';
 import * as music from '../audio/music.js';
 
@@ -139,7 +140,7 @@ export default class TitleScene extends Phaser.Scene {
     this.logo = ui.slice(); // the logo (the intro brings them in after its glide)
     ui.push(tap);
     // Best floor (user: unreadable small): the big pixel font in gold on a dark strip.
-    settleSavedRun(); // a run that was cut off (the game was closed mid-run) is recorded now (progress.js)
+    settleCutOff(); // a run that was cut off (the game was closed mid-run) is recorded now (progress.js)
     const best = loadProgress().stats.bestFloor;
     if (best > 0) {
       const B = title.best, label = uiText(this, cx, B.y, B.text.replace('{n}', best), B.size, UI.gold, { stroke: '#000000', strokeThickness: 4 }).setOrigin(0.5);

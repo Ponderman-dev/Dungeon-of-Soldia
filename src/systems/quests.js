@@ -4,7 +4,7 @@
 // day's quests [{ id, hero?, value, from }] (from = the counter when the day began), paid = that day's reward was given,
 // news = rewards the player has not been told about yet [{ kind: look | banner | reroll | resurrect, id?, n? }].
 // Rewards are given by themselves (settleQuests: when a run ends, in the camp and on the Quests page): nothing to miss.
-import { localDay } from './looks.js';
+import { localDay, isNewDay } from './looks.js';
 import { isSeeker } from './seeker.js';
 
 export const emptyQuests = () => ({ used: {}, day: 0, list: [], paid: false, news: [] });
@@ -43,7 +43,7 @@ const counter = (p, def, hero) => (def.type === 'hero' ? record(p, hero).kills :
 // A new day: other quests, counted from now on. `unlocked` = the player's heroes (one quest names one). true = it was a new day.
 export function rollDaily(progress, Q, looks, unlocked, day = localDay()) {
   const q = progress.quests;
-  if (q.day === day && q.list.length) return false;
+  if (!isNewDay(q.day, day) && q.list.length) return false; // (a date turned back is no new day)
   let seed = (day * 2654435761) >>> 0;
   const pick = (list) => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return list.splice(Math.floor((seed / 4294967296) * list.length), 1)[0]; };
   const pool = Q.daily.pool.slice();

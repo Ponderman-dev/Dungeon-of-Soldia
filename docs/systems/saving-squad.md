@@ -137,7 +137,9 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - A run that ends normally (defeat or GIVE UP) drops the checkpoint and records the real result as before (`onLoss`).
 - A checkpoint still in the save when the title page opens or a new run starts is a run that was cut off (game closed,
   phone killed the app): `settleSavedRun()` records it once, as it stood at its last cleared floor (runs, best floor,
-  kills, floors, play time, hero records, recent runs; so unlocks count too).
+  kills, floors, play time, hero records, recent runs; so unlocks count too). The scenes call it through `scenes/cutOffRun.js`
+  -> `systems/cutOffRun.js`, which also gives its achievements and quest rewards (2026-12-26).
+- Run time (`systems/runClock.js`, `startRunClock` in battle/hud.js) stands still in the pause window and while the app is hidden.
 - NOT done for a cut-off run: achievements (they need the full run summary) and the game-over screen. There is still
   no 'continue run'.
 - Special rooms do not checkpoint (only won fights), so a cut-off run can be one room floor behind.

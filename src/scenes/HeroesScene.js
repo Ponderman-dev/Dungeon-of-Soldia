@@ -1,3 +1,4 @@
+import { SHOP_OPEN } from './shopOpen.js';
 import Phaser from 'phaser';
 import { GAME_WIDTH, UI } from '../config.js';
 import { drawWindow, uiText, comingSoonWindow, drawButton, buttonTextColor, pageEnter, pageLeave, markBar, pageBackdrop, backBox, titleX, drawBox, hexNum } from '../entities/uiKit.js';
@@ -143,10 +144,11 @@ export default class HeroesScene extends Phaser.Scene {
   // ---- ARMOURY (looks) ---------------------------------------------------------------------------
 
   // This hero's looks: CLASSIC (the hero as is) + every shop look for it. owned = can wear it (CLASSIC always).
+  // While the shop is not open (shopOpen.js) the looks it would sell are left out, unless owned.
   looksOf(def) {
     const worn = wornLook(def.id, this.progress, shop.looks);
     return [{ id: 'classic', name: D.lookName, look: null, owned: true, worn: !worn },
-      ...shop.looks.filter((l) => l.hero === def.id).map((l) => ({ id: l.id, name: l.name, look: l, owned: ownsLook(l, this.progress), worn: l === worn, seeker: !!l.seeker, tag: l.seeker ? D.armoury.seeker : l.free ? D.armoury.free : `${l.price} ${D.armoury.currency}` }))];
+      ...shop.looks.filter((l) => l.hero === def.id && (SHOP_OPEN || l.free || l.seeker || ownsLook(l, this.progress))).map((l) => ({ id: l.id, name: l.name, look: l, owned: ownsLook(l, this.progress), worn: l === worn, seeker: !!l.seeker, tag: l.seeker ? D.armoury.seeker : l.free ? D.armoury.free : `${l.price} ${D.armoury.currency}` }))];
   }
 
   // The hero big on the floor in the look being tried, then a tile per look: tap = try it on. Not owned = its gem

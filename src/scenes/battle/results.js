@@ -51,7 +51,7 @@ export const resultsMethods = {
     // ...and the RUN SO FAR is kept too (progress.js checkpointRun): if the game is closed before the run ends, it is
     // recorded as having reached the next floor (best floor, kills, play time, hero records). Not on the simulator page.
     if (!SIM) {
-      const soFar = finishRun(this.runStats || newRunStats(this.state.heroes), this.state.heroes, { floor: this.reached(this.floor + 1), kills: this.state.kills || 0, ms: Date.now() - this.runStartedAt, bestBefore: saved.stats.bestFloor, bossFloors: [] });
+      const soFar = finishRun(this.runStats || newRunStats(this.state.heroes), this.state.heroes, { floor: this.reached(this.floor + 1), at: this.floor + 1, kills: this.state.kills || 0, ms: this.runClock.ms(), bestBefore: saved.stats.bestFloor, bossFloors: [] });
       checkpointRun(saved, { code: soFar.code, share: packRun(soFar, version), floor: soFar.floor, kills: soFar.kills, ms: soFar.ms, bosses: soFar.bosses.map((b) => b.id), items: soFar.itemCount, heroes: soFar.heroes.map((h) => h.id), heroStats: soFar.heroes });
     }
     saveProgress(mergeSeen(saved, this.seenBuf, { enemies: this.state.enemies, heroes: this.state.heroes }));
@@ -244,7 +244,7 @@ export const resultsMethods = {
     this.drawBossHud();
     this.banner.setText('');
     if (SIM) return void this.time.delayedCall(defeatData.simRestartMs, () => { nextSimSquad(); this.scene.restart(); }); // the simulator page: it just starts over
-    this.lostMs = Date.now() - this.runStartedAt; // the time on the defeat screen does not count
+    this.lostMs = this.runClock.ms(); // the time on the defeat screen does not count
     const saved = loadProgress();
     const offer = gaveUp || tutorialOn(saved) ? null : resurrectOffer(saved, tokenRules, this.trail, { floor: this.floor, used: this.resurrections });
     if (!offer) this.endRun();
@@ -271,7 +271,7 @@ export const resultsMethods = {
     const bestBefore = progress.stats.bestFloor;
     rollDaily(progress, questData, shopData.looks, unlockedIds(allHeroDefs, progress, unlocks)); // played past midnight: this run counts for the new day
     const summary = finishRun(this.runStats || newRunStats(this.state.heroes), this.state.heroes, {
-      floor: this.reached(), kills: this.state.kills || 0, ms: this.lostMs, bestBefore, bossFloors: Object.keys(this.dungeon.bosses || {}),
+      floor: this.reached(), at: this.floor, kills: this.state.kills || 0, ms: this.lostMs, bestBefore, bossFloors: Object.keys(this.dungeon.bosses || {}),
     });
     summary.share = packRun(summary, version); // the whole run as one text, kept in the save (Profile > RUNS shows it)
     recordRun(progress, { code: summary.code, share: summary.share, floor: summary.floor, kills: this.state.kills || 0, ms: summary.ms, bosses: summary.bosses.map((b) => b.id), items: summary.itemCount, heroes: summary.heroes.map((h) => h.id), heroStats: summary.heroes });

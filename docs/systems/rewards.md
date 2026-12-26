@@ -25,4 +25,5 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   (no bleed any more); Mage without the unused `beat`; Necromage shield + minion (no poison); Warden cc + freeze (Chain
   Hook stun, Lockdown chill; `control` was a tag no item asks for); Alchemist dark + poison + heal + shield (no fire /
   ice / burn / freeze / cc). When a hero's kit changes, update its `provides` too.
-
+- **2026-12-26:** 'Who gets it?' with many item kinds: closer rows first, then lower ones (icons shrink), so the last row never runs
+  under the button.

@@ -38,3 +38,5 @@ guide character). Teaches battle controls, rewards, run rules, camp and squad.
   `chooseCard` -> assign; `results.onLoss` -> `endTutorialRun`. A TEST floor jump shows no tips.
 - **TEST:** the TEST tools panel has 'Replay HOW TO PLAY (back to camp)': resets the save's tutorial, drops the run,
   opens the camp.
+- A step with `low: true` has its two buttons side by side (a lower window); a target's `keep` rects are covered last of all
+  (`pick`: the reward cards' names; 2026-12-26).

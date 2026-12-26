@@ -50,7 +50,8 @@ ok('icons are clean rectangles', Object.values(Q.icons).every((rows) => rows.eve
   p.deeds.elites += 50; p.deeds.fountains += 5;
   const n = p.tokens.reroll; settle(p);
   ok('all three done = the token, once', dailyGoals(p, Q).every((d) => d.done) && p.tokens.reroll === n + Q.daily.amount && p.quests.paid && (settle(p), p.tokens.reroll === n + Q.daily.amount));
-  rollDaily(p, Q, looks, start, 500); ok('the next day counts from zero', dailyGoals(p, Q).every((d) => d.have === 0) && !p.quests.paid); }
+  rollDaily(p, Q, looks, start, 500); ok('the next day counts from zero', dailyGoals(p, Q).every((d) => d.have === 0) && !p.quests.paid);
+  const list = JSON.stringify(p.quests); ok('the date turned back brings no new quests', !rollDaily(p, Q, looks, start, 499) && JSON.stringify(p.quests) === list); }
 
 { const p = emptyProgress(), b = prof.banners.find((x) => x.unlock); settle(p, { banners: prof.banners, earned: [b.unlock] });
   ok('a banner opened by an achievement is news', p.quests.news.some((n) => n.kind === 'banner' && n.id === b.id)); }

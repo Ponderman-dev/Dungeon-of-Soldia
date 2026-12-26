@@ -23,3 +23,6 @@ Tokens are plain numbers in the save (user: not NFTs). Nothing is sold yet (plan
 - **Trying it:** TEST tools > `+5 reroll tokens` and `Seeker owner on / off` (next reward screen). Not in store builds.
 - **Balance:** `node scripts/tests/curve.mjs 1 smart rerolls=5` (the bot rerolls when all item cards are common).
 - **Before selling them:** show the rarity chances by the button (loot box rules), check the store's rules.
+- **Phone's date (2026-12-26):** a new day = only a LATER date (`looks.js isNewDay`, also for daily quests), so flipping the date
+  back and forth gives nothing. A saved day over `CLOCK_BACK_DAYS` (2) ahead of today is mended on load (`progress.js mendDays`).
+  Setting the date ever further AHEAD still works: only a server can stop that.

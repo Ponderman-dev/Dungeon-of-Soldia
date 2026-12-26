@@ -66,11 +66,11 @@ function statCells(s, page, def, x, y, w, cols = 4, rh = 24) {
   return y + Math.ceil(STATS.length / cols) * rh;
 }
 
-// Up to 4 looks = one row; more = rows of 3 (the Knight has 6).
-const lookCols = (count) => (count > 4 ? 3 : Math.max(3, count)), lookRows = (count) => Math.ceil(count / lookCols(count));
+// Up to 4 looks = one row; more, or a long name (SHIELDBEARER), = rows of 3 (the Knight has 6).
+const lookCols = (looks) => (looks.length === 4 && looks.every((l) => l.name.split(' ')[0].length <= 10) ? 4 : 3), lookRows = (looks) => Math.ceil(looks.length / lookCols(looks));
 // The looks in a row of small tiles, named by their first word: the page already says which hero it is (tap = wear an owned one / try on another: HeroesScene.pickLook; the page redraws). Returns the y under it.
 function lookRow(s, page, def, x, y0, w, h, redraw) {
-  const looks = s.looksOf(def), cur = s.wearing(def), n = lookCols(looks.length), tw = (w - 8 * (n - 1)) / n;
+  const looks = s.looksOf(def), cur = s.wearing(def), n = lookCols(looks), tw = (w - 8 * (n - 1)) / n;
   looks.forEach((l, i) => {
     const tx = x + (i % n) * (tw + 8), y = y0 + Math.floor(i / n) * (h + 8), on = l.id === cur.id;
     win(s, page, tx, y, tw, h, { line: on ? gold() : l.owned ? UI.line : DIM, fill: UI.goldTheme.tileFill });
@@ -86,7 +86,7 @@ function lookRow(s, page, def, x, y0, w, h, redraw) {
     const fx = x + looks.length * (tw + 8), fw = w - looks.length * (tw + 8);
     s.text(page, fx + fw / 2, y0 + h / 2, D.armoury.soon, 'small', UI.dim, { align: 'center', wordWrap: { width: fw - 12 } }).setOrigin(0.5);
   }
-  return y0 + lookRows(looks.length) * (h + 8) - 8;
+  return y0 + lookRows(looks) * (h + 8) - 8;
 }
 
 // The kit, PASSIVE first (user: 'the passive should be the highest'), then attack, support, perk; each with its icon,
@@ -175,7 +175,7 @@ export function heroPage(s, def, from = 0) {
   y = namePlate(s, page, def, CX, y + C.h + 10) + GAP;
   const rh = C.recordH, rt = section(s, page, X, y, W, SEC + 8 + rh * 2 + 6, D.recordsTitle);
   y = recordCells(s, page, def, X + 4, rt, W - 8, rh) + 6 + GAP;
-  const lt = section(s, page, X, y, W, SEC + 8 + lookRows(s.looksOf(def).length) * (C.lookH + 8) + 2, s.wearing(def).seeker && !s.wearing(def).owned ? D.armoury.seekerTitle : D.armouryTitle);
+  const lt = section(s, page, X, y, W, SEC + 8 + lookRows(s.looksOf(def)) * (C.lookH + 8) + 2, s.wearing(def).seeker && !s.wearing(def).owned ? D.armoury.seekerTitle : D.armouryTitle);
   y = lookRow(s, page, def, X + 10, lt, W - 20, C.lookH, redraw) + 10 + GAP;
   s.button(page, X, y, W, C.buttonH, D.detailsButton, () => { if (page.swiped) return; sfx.play('tap'); s.showEntry(def, () => s.showHero(def)); }, 'solid');
   scrollable(s, top, page, C.y - 8, y + C.buttonH - 8, from, (v) => { at = v; }); // two rows of looks do not fit: the page scrolls

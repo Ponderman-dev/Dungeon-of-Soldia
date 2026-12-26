@@ -271,3 +271,5 @@ Next ideas: real screens behind the NPCs, settings.
   top edge, square corners. The 4 tabs are plain. EXPEDITION only is 'a tiny bit fancy': a thick gold band top and
   bottom, bigger words (30px), no crossed swords. REJECTED: corner studs, swords both sides, inner gold line, diamonds
   on the bands, side lines. The header panel is unchanged. Mock-ups: `docs/proposals/ui-concepts/mock5.html` (P-R).
+- **Shop hidden in store / itch builds (2026-12-26, user):** `scenes/shopOpen.js` SHOP_OPEN = test build, or `"open": true` in shop.json.
+  Closed: no SHOP plate (three wider ones, `camp.json ui.tabs.noShop`) and no unowned sold looks on the hero page.

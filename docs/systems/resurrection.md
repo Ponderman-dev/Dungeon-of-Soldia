@@ -17,3 +17,5 @@ numbers: `src/data/tokens.json` `resurrect`, words + layout: `src/data/defeat.js
   'too grand'): a plain box button with a gold line; the graves sink away and the heroes stand up, the screen goes black and the
   floor number runs back (picked by the user out of 3), then the squad walks in as on every floor.
 - **Trying it:** TEST tools > `+1 resurrection`, `Squad falls now`.
+- **Hero floors (2026-12-26):** `standUp()` keeps each hero's `deepest` floor; `finishRun` gives `reached` (deepest, for hero
+  records, Genesis floors, the 'all reach' medals) beside `fellFloor` (where they fell this time, shown on the page).

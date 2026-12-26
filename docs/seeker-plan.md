@@ -83,7 +83,7 @@ packages on 2026-12-24. The rest is our design or still to test.
   skin', 'ress token', 'All have progress'. Look: picked C (next reward big) of 3 (`docs/proposals/quests/`, db `quests1`).
 - CONFIRMED (user: 'keep the floors'): Genesis skins by floors with that hero, 200 each.
 - MY PICKS, not confirmed by the user: the other numbers; the Genesis Knight as a gift at once, the other 9 by floors (before: all 10 at once).
-- OPEN: more free skins (offer: one more for each of the 7 heroes that have only 1 = 20 in all). An art job.
+- KIV (user, 2026-12-26: "Kiv skin"; do not start or offer it until they bring it up): more free skins (idea: one more for each of the 7 heroes that have only 1 = 20 in all). An art job.
 
 ## REROLL TOKENS + SKIN PROGRESSION (user, 2026-12-25)
 - USER'S IDEA: 'one token consume one reroll', 'reroll one time the items reward screen'; Seeker owners get them free, 'daily we can have like 5 times'

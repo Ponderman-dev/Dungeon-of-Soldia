@@ -1,9 +1,9 @@
-// THE HERO PAGE, line-up (user, 2026-12-26: 'a different layout that highlights the skins better'): a full-width scene from the
-// hero's story (scripts/art/hero-rooms, made from the game's own dungeon), the hero big in the middle wearing one skin, the skins before and after it waiting in
-// the shade at both sides. Swipe the scene, tap a side or a small tile = that skin steps forward (only a look: nothing changes
-// until WEAR). Under it: the skin's name, what it asks, the tiles, WEAR, RECORDS and DETAILS. Data: heroPage.json `lineup`.
+// THE HERO PAGE, line-up (user, 2026-12-26: 'a different layout that highlights the skins better'): a full-width, MINIMALIST
+// picture (scripts/art/hero-backs), the hero big in the middle wearing one skin, the skins before and after it waiting in the shade
+// at both sides. Swipe the scene, tap a side or a small tile = that skin steps forward (only a look: nothing changes
+// until WEAR). Under it: the skin's name, what it asks, the tiles, WEAR, the records and DETAILS. Data: heroPage.json `lineup`.
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../../config.js';
-import { drawBox, drawButton, buttonTextColor, hexNum, popIn, uiText } from '../../entities/uiKit.js';
+import { drawBox, drawButton, buttonTextColor, hexNum } from '../../entities/uiKit.js';
 import { heroScene } from '../../entities/heroBanner.js';
 import { lookGoal } from '../../systems/quests.js';
 import { recordCells, section } from './heroPages.js';
@@ -90,19 +90,8 @@ export function scenePage(s, def, at = null, dir = 0) {
     page.add(drawBox(s.add.graphics(), X, T.buttonY, W, T.buttonH, { off: true }));
     s.text(page, CX, T.buttonY + T.buttonH / 2, cur.worn ? T.worn : T.locked, 'normal', cur.worn ? UI.green : UI.dim).setOrigin(0.5);
   }
-  const half = (W - 12) / 2;
-  s.button(page, X, T.rowY, half, T.rowH, T.records, () => { sfx.play('tap'); records(s, def); }, 'solid');
-  s.button(page, X + half + 12, T.rowY, half, T.rowH, T.details, () => { sfx.play('tap'); s.showEntry(def, () => scenePage(s, def, at)); }, 'solid');
-}
-
-// RECORDS: this hero's lifetime numbers in a window. Tap anywhere to close.
-function records(s, def) {
-  const h = 176, y = Math.round((GAME_HEIGHT - h) / 2), shade = s.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.6).setOrigin(0).setInteractive();
-  const box = (s.modal = s.add.container(0, 0, [shade]).setDepth(100));
-  const top = section(s, box, X, y, W, h, D.recordsTitle);
-  recordCells(s, box, def, X + 4, top + 4, W - 8, 48);
-  box.add(uiText(s, CX, y + h - 16, 'Tap to close', 'small', UI.dim).setOrigin(0.5));
-  sfx.play('cardOpen');
-  popIn(s, box.list.slice(1), [shade]);
-  s.time.delayedCall(200, () => shade.once('pointerup', () => { sfx.play('cardClose'); box.destroy(); s.time.delayedCall(0, () => { s.modal = null; }); }));
+  // This hero's lifetime numbers, and the way to the story and skills.
+  const top = section(s, page, X, T.recordsY, W, T.recordsH, D.recordsTitle);
+  recordCells(s, page, def, X + 4, top + 4, W - 8, T.recordRowH);
+  s.button(page, X, T.rowY, W, T.rowH, T.details, () => { sfx.play('tap'); s.showEntry(def, () => scenePage(s, def, at)); }, 'solid');
 }

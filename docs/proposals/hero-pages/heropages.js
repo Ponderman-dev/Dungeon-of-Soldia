@@ -2,8 +2,8 @@
 // (hp-<hero><n>.png, 390 x 844). Notes: db collection `heropages1`, docs layout / mage / knight { verdict, text }.
 {
 const COL = 'heropages1', KEY = 'soldia-heropages1';
-const PAGES = [['mage', 'Mage', 'What is left of the library she melted: one end still smoulders, the other is frozen. Her books and rune circle are on the floor.', ['Classic', 'Scholar', 'Elder', 'Mushroom Sage', 'Genesis Mage']],
-  ['knight', 'Knight', 'The gate he sealed, with his own shield chained over the bars. Something is still waiting behind them.', ['Classic', 'Plate Knight', 'Shieldbearer', 'Dragon Knight', 'Lion Knight', 'Genesis Knight']]];
+const PAGES = [['mage', 'Mage', 'The academy that expelled her, far away, with one light still on.', ['Classic', 'Scholar', 'Elder', 'Mushroom Sage', 'Genesis Mage']],
+  ['knight', 'Knight', 'The wall of the city he sealed, with one broken tower.', ['Classic', 'Plate Knight', 'Shieldbearer', 'Dragon Knight', 'Lion Knight', 'Genesis Knight']]];
 let notes = {}, db = null; const dirty = new Set(), views = {}, timers = {};
 try { notes = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -15,7 +15,7 @@ const css = el('style'); css.textContent = `.hp{margin:0 0 28px;color:#f2ead8;fo
 .hp .shot{position:relative;touch-action:pan-y;user-select:none}.hp img{display:block;width:100%;max-width:390px;margin:0 auto;image-rendering:pixelated}
 .hp .step{display:flex;align-items:center;gap:8px;padding:10px 14px 0}.hp .step b{flex:1;text-align:center}`;
 const root = el('section', 'hp'), row = el('div', 'row');
-root.append(css, el('h2', '', 'Hero backgrounds, second try'), el('p', '', 'Now built from the game\u2019s own dungeon: same wall, floor, torches and props as the squad screen. Step through the skins with the arrows or a swipe.'), row);
+root.append(css, el('h2', '', 'Hero pages: minimalist'), el('p', '', 'A smaller, calmer picture: one colour per hero, one simple shape, nothing else. Step through the skins with the arrows or a swipe.'), row);
 function send(id) {
   const v = views[id]; if (!db) { v.st.textContent = 'Saved on this device only'; return; }
   const n = notes[id] || {}, sent = JSON.stringify(n); v.st.textContent = 'Saving...';
@@ -45,7 +45,7 @@ for (const [id, name, story, skins] of PAGES) {
 }
 const lay = el('div', 'card'), lt = el('div', 'top'), lp = el('div', 'in'), im = el('img');
 im.src = 'hp-locked.png'; im.alt = 'The Mage page with a skin that is not earned yet'; im.width = 390; im.height = 844; im.style.height = 'auto';
-lt.append(el('h2', '', 'The layout')); lp.append(el('p', '', 'A skin you do not own yet shows its goal. Nothing changes until WEAR is pressed; the green dot marks the skin worn now. RECORDS opens a small window, DETAILS the story and skills.'));
+lt.append(el('h2', '', 'The layout')); lp.append(el('p', '', 'A skin you do not own yet shows its goal. Nothing changes until WEAR is pressed; the green dot marks the skin worn now. The records are back on the page. DETAILS opens the story and skills.'));
 lay.append(lt, im, lp, form('layout', 'The layout: what should change?')); row.append(lay);
 const main = document.querySelector('main') || document.body; main.prepend(root); paint();
 (async () => {

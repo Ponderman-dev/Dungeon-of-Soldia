@@ -33,9 +33,9 @@
     "alchemist": "Every bottle is an experiment, and every experiment explodes. He was banned from three towns, two guilds and one very angry bridge. The dungeon is the only lab with no neighbours to complain and endless strange ingredients to try. He calls the monsters 'test subjects'. Down here, the explosions are a feature."
   },
   "lineup": {
-    "wear": "WEAR", "worn": "WEARING", "locked": "NOT YOURS YET", "yours": "OWNED", "records": "RECORDS", "details": "DETAILS",
-    "headH": 72, "roleY": 57, "sceneX": -1, "sceneY": 72, "scenePx": 4, "feetY": 528, "scale": 7, "sideX": 134, "sideFeetY": 494, "sideScale": 4, "sideTint": "0x7f86a8", "arrowY": 600, "slideMs": 170,
-    "panelY": 566, "nameY": 590, "noteY": 614, "thumbY": 632, "thumbH": 68, "thumbGap": 6, "thumbMax": 78, "buttonY": 712, "buttonH": 52, "rowY": 774, "rowH": 44
+    "wear": "WEAR", "worn": "WEARING", "locked": "NOT YOURS YET", "yours": "OWNED", "details": "DETAILS",
+    "headH": 72, "roleY": 57, "sceneX": -1, "sceneY": 72, "scenePx": 4, "feetY": 344, "scale": 7, "sideX": 134, "sideFeetY": 320, "sideScale": 4, "sideTint": "0x7f86a8", "arrowY": 408, "slideMs": 170,
+    "panelY": 372, "nameY": 398, "noteY": 422, "thumbY": 442, "thumbH": 72, "thumbGap": 6, "thumbMax": 78, "buttonY": 526, "buttonH": 52, "recordsY": 594, "recordsH": 166, "recordRowH": 62, "rowY": 774, "rowH": 44
   },
   "layout": {
     "side": 24,

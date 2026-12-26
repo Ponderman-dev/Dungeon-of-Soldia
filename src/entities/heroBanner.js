@@ -3,7 +3,7 @@
 // into the game code (Vite `?inline`, like the sounds): no fetch, so the one-file preview page has them too.
 const files = import.meta.glob('../assets/banners/*.png', { eager: true, query: '?inline', import: 'default' });
 
-const scenes = import.meta.glob('../assets/scenes/*.png', { eager: true, query: '?inline', import: 'default' }); // the full rooms (98 x 124)
+const scenes = import.meta.glob('../assets/scenes/*.png', { eager: true, query: '?inline', import: 'default' }); // the hero page pictures (98 x 75)
 
 export const hasBanner = (id) => !!files[`../assets/banners/${id}.png`];
 
@@ -14,7 +14,7 @@ export function heroBanner(scene, id, x, y, scale, maxW, maxH) {
 }
 
 export const hasScene = (id) => !!scenes[`../assets/scenes/${id}.png`];
-// The scene behind hero `id` on their page (made by scripts/art/hero-rooms), its top-left at (x, y).
+// The scene behind hero `id` on their page (made by scripts/art/hero-backs), its top-left at (x, y).
 export const heroScene = (scene, id, x, y, scale) => picture(scene, 'scene_' + id, scenes[`../assets/scenes/${id}.png`], x, y, scale, 9999, 9999);
 
 function picture(scene, key, url, x, y, scale, maxW, maxH) {

@@ -218,6 +218,11 @@ Next ideas: real screens behind the NPCs, settings.
   Coming soon). Achievements: `systems/achievements.js`, checked in BattleScene.onLoss after recordRun (the test
   'unlock all' toggle does not count for ROSTER). Lifetime stats added to progress.stats (playMs, bossesBeaten,
   bossIds, itemsFound, heroRuns, deaths). The camp's name box shows the saved name. Test: achievements.test.mjs.
+- ACHIEVEMENTS REWORK, round 1 (2026-12-26, user: 'we have 10 bosses', 'a lot more achievement', 'new graphics'): NOT in the game, WAITING FOR THE
+  USER'S PICK on the review page (own file `achievements.js`, db `ach1`: docs `look` {pick A/B/C, text}, `list` {pick good / change, text}). Looks: A picture
+  tiles, B medals, C trophy shelf; bosses and heroes = the game's own art cropped, things typed by hand. Draft list of 50 (the 20 of today keep
+  their ids, so saves and banners still work; Kraken and First Hero wait until those bosses are in the game). Source: `docs/proposals/achievements/`
+  (`list.mjs`, `art.mjs`, `shoot.mjs`, `make-ach-review.mjs`). NEXT: draw the other 34 in the picked look, check the numbers with quest-pace.mjs, build.
 - PROFILE (camp profile box) PICKED D (`profile-picked-D.png`; others tried: `profile-variations.png`). User: set ONE
   hero for your profile, a custom art BANNER, then stats and achievements. Top card = banner (EDIT top right) with the
   profile hero standing on the black name strip, NO frame or floor tile behind him (user), head over the banner art;

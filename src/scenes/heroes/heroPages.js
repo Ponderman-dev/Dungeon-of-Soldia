@@ -50,7 +50,7 @@ function namePlate(s, page, def, cx, y, size = 'big', role = def.role) {
 const SEC = 28; // a section's title strip height
 
 // A section: a window with a title strip (the DUSK look's strip, salmon title). Returns where its content starts.
-function section(s, page, x, y, w, h, title) {
+export function section(s, page, x, y, w, h, title) {
   win(s, page, x, y, w, h);
   page.add(drawStrip(s.add.graphics(), x + 2, y + 2, w - 4, SEC - 2));
   s.text(page, x + P, y + SEC / 2 + 1, title, 'small', UI.goldTheme.title).setOrigin(0, 0.5);
@@ -119,7 +119,7 @@ function kitRows(s, page, def, x, y, w) {
 // (no window). Returns the y under them.
 const RECORDS = [['RUNS', 'runs'], ['BEST FLOOR', 'bestFloor'], ['KILLS', 'kills'], ['DEATHS', 'deaths'], ['DAMAGE', 'damage'], ['HEALING', 'healing']];
 const num = (n) => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-function recordCells(s, page, def, x, y, w, rh) {
+export function recordCells(s, page, def, x, y, w, rh) {
   const r = ((s.progress.stats || {}).heroRecords || {})[def.id] || {}, cw = w / 3;
   const g = s.add.graphics().fillStyle(UI.goldTheme.tileEdge, 1); page.add(g);
   RECORDS.forEach(([label, key], i) => {

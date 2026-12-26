@@ -32,6 +32,11 @@
     "warden": "Kept the keys of the dungeon's deepest cells for twenty quiet years. Then the things below broke every lock at once, and the prisoners got out. The keys still hang from his belt, heavier than ever. Now he goes down floor by floor to lock them up again, one chain at a time, and he never loses a prisoner twice.",
     "alchemist": "Every bottle is an experiment, and every experiment explodes. He was banned from three towns, two guilds and one very angry bridge. The dungeon is the only lab with no neighbours to complain and endless strange ingredients to try. He calls the monsters 'test subjects'. Down here, the explosions are a feature."
   },
+  "lineup": {
+    "wear": "WEAR", "worn": "WEARING", "locked": "NOT YOURS YET", "yours": "OWNED", "records": "RECORDS", "details": "DETAILS",
+    "headH": 72, "roleY": 57, "sceneY": 30, "feetY": 528, "scale": 7, "sideX": 134, "sideFeetY": 494, "sideScale": 4, "sideTint": "0x7f86a8", "arrowY": 600, "slideMs": 170,
+    "panelY": 566, "nameY": 590, "noteY": 614, "thumbY": 632, "thumbH": 68, "thumbGap": 6, "thumbMax": 78, "buttonY": 712, "buttonH": 52, "rowY": 774, "rowH": 44
+  },
   "layout": {
     "side": 24,
     "pad": 16,

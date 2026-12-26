@@ -11,6 +11,8 @@ import dungeons from '../data/dungeons.json';
 import shop from '../data/shop.json';
 import { lookDef, ownsLook, wornLook, wearLook } from '../systems/looks.js';
 import { heroPage, glossaryPage } from './heroes/heroPages.js';
+import { scenePage } from './heroes/scenePage.js';
+import { hasScene } from '../entities/heroBanner.js';
 import { perkMods } from '../systems/party.js';
 import { loadProgress, saveProgress, isUnlocked, requirementProgress, describeRequirement, tileGoal } from '../systems/progress.js';
 import * as sfx from '../audio/sfx.js';
@@ -120,7 +122,8 @@ export default class HeroesScene extends Phaser.Scene {
 
   // The hero page (heroes/heroPages.js): banner backdrop, playtime records, looks, HERO DETAILS.
   showHero(def, from = 0) {
-    heroPage(this, def, from);
+    if (hasScene(def.id)) scenePage(this, def); // the new page (line-up of skins), for heroes whose scene is drawn
+    else heroPage(this, def, from);
   }
 
   // The look `def` shows on this page: the one being tried on, else the one they wear (CLASSIC by default).
@@ -135,6 +138,9 @@ export default class HeroesScene extends Phaser.Scene {
     if (!l.owned) { this.tryOn[def.id] = l.id; return; }
     if (wearLook(this.progress, def.id, l.look ? l.id : null, shop.looks)) saveProgress(this.progress);
   }
+
+  // WEAR on the line-up page: this owned look, everywhere from now on.
+  wear(def, l) { if (wearLook(this.progress, def.id, l.look ? l.id : null, shop.looks)) saveProgress(this.progress); }
 
   perkText(def) { return perkText(def); }
 

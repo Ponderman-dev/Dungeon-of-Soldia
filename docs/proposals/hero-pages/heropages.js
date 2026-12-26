@@ -1,0 +1,53 @@
+// HERO PAGES review (2026-12-26): its own file on the shared review page, above the other cards. Pictures = real screenshots
+// (hp-<hero><n>.png, 390 x 844). Notes: db collection `heropages1`, docs layout / mage / knight { verdict, text }.
+{
+const COL = 'heropages1', KEY = 'soldia-heropages1';
+const PAGES = [['mage', 'Mage', 'The academy library on the day she was expelled: fire eats the left shelves, ice holds the right ones, the storm is at the window.', ['Classic', 'Scholar', 'Elder', 'Mushroom Sage', 'Genesis Mage']],
+  ['knight', 'Knight', 'Soldia\u2019s gate on the night it fell: the jammed portcullis, one torn banner, and eyes on the stair below.', ['Classic', 'Plate Knight', 'Shieldbearer', 'Dragon Knight', 'Lion Knight', 'Genesis Knight']]];
+let notes = {}, db = null; const dirty = new Set(), views = {}, timers = {};
+try { notes = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const css = el('style'); css.textContent = `.hp{margin:0 0 28px}.hp .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:14px}
+.hp .shot{position:relative;touch-action:pan-y;user-select:none}.hp img{display:block;width:100%;max-width:390px;margin:0 auto;image-rendering:pixelated}
+.hp .step{display:flex;align-items:center;gap:8px;padding:10px 14px 0}.hp .step b{flex:1;text-align:center}`;
+const root = el('section', 'hp'), row = el('div', 'row');
+root.append(css, el('h2', '', 'New hero page: skins first'), el('p', '', 'Step through the skins with the arrows or a swipe. Real pictures from the game. If you like it, I draw the other eight heroes the same way.'), row);
+function send(id) {
+  const v = views[id]; if (!db) { v.st.textContent = 'Saved on this device only'; return; }
+  const n = notes[id] || {}, sent = JSON.stringify(n); v.st.textContent = 'Saving...';
+  db.collection(COL).doc(id).set({ verdict: n.verdict || '', text: n.text || '', updatedAt: new Date().toISOString() })
+    .then(() => { if (JSON.stringify(notes[id] || {}) === sent) { dirty.delete(id); v.st.textContent = 'Saved'; } else send(id); }, () => { v.st.textContent = 'Could not save. Your note is kept on this device.'; });
+}
+function change(id, part, wait) {
+  notes[id] = { ...(notes[id] || {}), ...part }; dirty.add(id); try { localStorage.setItem(KEY, JSON.stringify(notes)); } catch (e) {}
+  clearTimeout(timers[id]); timers[id] = setTimeout(() => send(id), wait);
+}
+function form(id, hint) {
+  const box = el('div', 'in'), ver = el('div', 'verdict'), ta = el('textarea'), st = el('div', 'st');
+  for (const [v, label] of [['keep', 'Yes'], ['change', 'Change'], ['drop', 'No']]) { const b = el('button', '', label); b.dataset.v = v; b.onclick = () => { change(id, { verdict: (notes[id] || {}).verdict === v ? '' : v }, 0); paint(); }; ver.append(b); }
+  ta.id = 'hp-note-' + id; ta.placeholder = hint; ta.setAttribute('aria-label', hint); ta.oninput = () => { st.textContent = 'Typing...'; change(id, { text: ta.value }, 700); }; st.setAttribute('role', 'status');
+  box.append(ver, ta, st); views[id] = { ver, ta, st }; return box;
+}
+function paint() { for (const [id, v] of Object.entries(views)) { const n = notes[id] || {}; for (const b of v.ver.children) { const on = b.dataset.v === n.verdict; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); } if (document.activeElement !== v.ta) v.ta.value = n.text || ''; } }
+for (const [id, name, story, skins] of PAGES) {
+  const card = el('div', 'card'), top = el('div', 'top'), shot = el('div', 'shot'), img = el('img'), step = el('div', 'step'), prev = el('button', '', '\u2039'), label = el('b'), next = el('button', '', '\u203a'), words = el('div', 'in');
+  let at = 1, x0 = null;
+  const show = (d) => { at = (at + d + skins.length) % skins.length; img.src = `hp-${id}${at}.png`; img.alt = `${name} page showing the ${skins[at]} skin`; label.textContent = `${skins[at]} (${at + 1} of ${skins.length})`; };
+  prev.setAttribute('aria-label', 'Previous skin'); next.setAttribute('aria-label', 'Next skin'); prev.onclick = () => show(-1); next.onclick = () => show(1);
+  img.width = 390; img.height = 844; img.style.height = 'auto'; img.draggable = false;
+  shot.onpointerdown = (e) => { x0 = e.clientX; }; addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 30) show(e.clientX < x0 ? 1 : -1); x0 = null; }); shot.onpointercancel = () => { x0 = null; };
+  top.append(el('h2', '', name)); shot.append(img); step.append(prev, label, next); words.append(el('p', '', story)); show(0);
+  card.append(top, shot, step, words, form(id, `The ${name}\u2019s background: what should change?`)); row.append(card);
+}
+const lay = el('div', 'card'), lt = el('div', 'top'), lp = el('div', 'in'), im = el('img');
+im.src = 'hp-locked.png'; im.alt = 'The Mage page with a skin that is not earned yet'; im.width = 390; im.height = 844; im.style.height = 'auto';
+lt.append(el('h2', '', 'The layout')); lp.append(el('p', '', 'A skin you do not own yet shows its goal. Nothing changes until WEAR is pressed; the green dot marks the skin worn now. RECORDS opens a small window, DETAILS the story and skills.'));
+lay.append(lt, im, lp, form('layout', 'The layout: what should change?')); row.append(lay);
+const main = document.querySelector('main') || document.body; main.prepend(root); paint();
+(async () => {
+  try { db = window.claude ? await window.claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) return;
+  db.collection(COL).onSnapshot((snap) => { for (const d of snap.docs) if (!dirty.has(d.id)) { const v = d.data() || {}; notes[d.id] = { verdict: v.verdict || '', text: v.text || '' }; } paint(); }, () => {});
+  for (const id of dirty) send(id);
+})();
+}

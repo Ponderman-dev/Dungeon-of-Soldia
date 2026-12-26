@@ -15,7 +15,7 @@ import { layerTexture } from './pixelLayer.js';
 import { warmCamp } from './campLayers.js';
 import { doorArtLayers } from '../systems/doorArt.js';
 import { torchLayers } from '../systems/torchArt.js';
-import { heroBanner, hasBanner } from './heroBanner.js';
+import { heroBanner, hasBanner, heroScene, hasScene } from './heroBanner.js';
 import { profileBannerKey, profileBannerIds } from './profileBanner.js';
 import { uiText } from './uiKit.js';
 import { lookDef } from '../systems/looks.js';
@@ -74,11 +74,11 @@ export function warmUpSteps(scene) {
   // The Profile banners (crops of the title forest: working the forest out is slow, ~80 ms).
   for (const id of profileBannerIds()) steps.push(() => profileBannerKey(scene, id));
   // Banners are PNGs decoded by the browser: wait for each one.
-  steps.push(() => Promise.all(heroes.filter((h) => hasBanner(h.id)).map((h) => new Promise((done) => {
-    const img = heroBanner(scene, h.id, -400, -400, 1, 1, 1);
-    const check = (n) => { if (scene.textures.exists('banner_' + h.id) || n > 200) { img.destroy(); done(); } else setTimeout(() => check(n + 1), 10); };
+  const picture = (key, img) => new Promise((done) => {
+    const check = (n) => { if (scene.textures.exists(key) || n > 200) { img.destroy(); done(); } else setTimeout(() => check(n + 1), 10); };
     check(0);
-  }))));
+  });
+  steps.push(() => Promise.all(heroes.map((h) => (hasScene(h.id) ? picture('scene_' + h.id, heroScene(scene, h.id, -900, -900, 1)) : hasBanner(h.id) ? picture('banner_' + h.id, heroBanner(scene, h.id, -400, -400, 1, 1, 1)) : null))));
   // Text: the font's letters in every text size, drawn once.
   steps.push(() => { for (const size of ['small', 'normal', 'big']) uiText(scene, -400, -400, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 +-%/>.,:!?()', size).destroy(); });
   // The graphics card's drawing programs (shaders), one per texture count (below).

@@ -151,6 +151,7 @@ Next ideas: real screens behind the NPCs, settings.
   (Studio), the hero big on a real dungeon floor (`floorArtPixels`) with name + role over it, swipe / arrows = looks
   (skins), look name window + dots; a small HP/ATK/DEF/RES strip; LORE and STATS buttons. Locked heroes: shadow +
   their real unlock goal and a progress bar (unlocks.json). Skins, lore and per-hero records are NEW systems.
+- LEADERS IS GONE (user, 2026-12-26): the camp button is QUESTS now, see `quests.md`. What follows is history.
 - LEADERS — BUILT, LOOK ONLY (session 37): `LeadersScene` (camp LEADERS button, camp.json `scene`), data `leaders.json`
   (SAMPLE players for week / all time, stand-in `youRank`, layout). WEEK timer counts down to Monday 00:00 (phone time),
   ALL TIME = crown + HALL OF FAME; podium = stone blocks on the floor crop, first hero of each top-3 squad + name tag;

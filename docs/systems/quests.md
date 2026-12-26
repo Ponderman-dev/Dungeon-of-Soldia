@@ -1,0 +1,18 @@
+# Quests (2026-12-26, replaced the sample leaderboard)
+
+Camp > QUESTS. Skins, Genesis skins, banners and tokens are earned by playing; everything has a progress bar. Rules: `src/systems/quests.js`
+(no Phaser), numbers + words + layout: `src/data/quests.json`, page: `src/scenes/QuestsScene.js`, tests: `scripts/tests/quests.test.mjs`.
+
+- **Counters:** goals read what the save counts anyway (`stats`, `deeds`, `stats.heroRecords[hero].kills` / `.floors`). `floors` = floors that hero
+  walked alive, new here. `progress.quests` holds only: `used` (paid-out part of repeating quests), the day's quests, `news`.
+- **Free skins:** kills with that hero, a different goal per hero, because heroes kill at very different speeds (median per bot run: Rogue 135,
+  Cleric 20). First skin = about 5 good runs, second = 3x. A new free skin needs a goal in `skins` (the test says so).
+- **Genesis skins:** Seeker owners only: 200 floors with that hero; `gift` (Genesis Knight) at once. Play before owning a Seeker counts.
+- **Banners:** the achievements of profile.json, only shown here.
+- **Tokens:** daily quests (3 of a pool of 6, new at midnight, all done = 1 reroll), 50 floors = 1 reroll (tokens.md), 10 bosses = 1 resurrection.
+- **Daily quests** are picked from the day's number and counted from when the camp first opens that day (`rollDaily`).
+- **Given by themselves** (`settleQuests`): when a run ends, in the camp, on the page. No COLLECT, so nothing can be missed. Fresh rewards wait in
+  `news`: a gold dot on the camp button, then the QUEST DONE window. Kills, bosses and hero floors are saved when the run ends.
+- **Page (user's pick C):** next skin big (nearest to done, `nextLook`), today's quests, a tile per kind; a tile opens its page. Store builds hide the
+  Seeker tile for non-owners, like the Seeker page. TEST builds can wear every skin elsewhere, but this page shows the true progress.
+- **Trying it:** TEST tools > `Quest progress (one good run)`. **Numbers:** `node scripts/dev/quest-pace.mjs` = what a run gives (half a minute).

@@ -1,0 +1,51 @@
+{
+  "_about": "QUESTS page (docs/systems/quests.md; rules systems/quests.js, screen scenes/QuestsScene.js, user's pick C). skins = kills with that hero for each free skin (measured with scripts/dev/quest-pace.mjs: about 5 good runs for a hero's first skin, 3x that for the second; every hero kills at a different pace). seeker = Seeker owners only: floors walked with that hero for each Genesis skin; `gift` is theirs at once. repeat = token quests that start again; stat = progress.stats; reroll's 50 floors are tokens.json floorsPerToken. daily = `count` of the `pool` a day, all done = the reward; type stat / deed = progress.stats / progress.deeds, hero = kills with one of the player's heroes (heroShare x that hero's first skin goal, rounded to 5). {n} = the goal, {hero} = the hero's name.",
+  "skins": {
+    "free_knight_a": 250, "free_knight_b": 750, "free_rogue_a": 600, "free_rogue_b": 1800, "free_mage_a": 300, "free_mage_b": 900,
+    "free_berserker_c": 400, "free_archer_c": 300, "free_necromage_c": 350, "free_cleric_c": 100, "free_warden_c": 200, "free_alchemist_c": 150, "free_samurai_b": 300
+  },
+  "seeker": { "gift": "genesis_knight", "floors": 200 },
+  "repeat": [
+    { "id": "resurrect", "token": "resurrect", "stat": "bossesBeaten", "value": 10, "title": "1 RESURRECTION TOKEN", "text": "Beat {n} bosses", "icon": "heart" }
+  ],
+  "daily": {
+    "count": 3, "token": "reroll", "amount": 1, "heroShare": 0.1,
+    "pool": [
+      { "id": "elites", "type": "deed", "key": "elites", "value": 5, "text": "Beat {n} elites", "icon": "swords" },
+      { "id": "floors", "type": "stat", "key": "totalFloors", "value": 30, "text": "Clear {n} floors", "icon": "flag" },
+      { "id": "kills", "type": "stat", "key": "totalKills", "value": 100, "text": "Beat {n} enemies", "icon": "swords" },
+      { "id": "boss", "type": "stat", "key": "bossesBeaten", "value": 1, "text": "Beat a boss", "icon": "crown" },
+      { "id": "hero", "type": "hero", "text": "{n} kills with {hero}", "icon": "helmet" },
+      { "id": "fountain", "type": "deed", "key": "fountains", "value": 1, "text": "Rest at a fountain", "icon": "drop" }
+    ]
+  },
+  "text": {
+    "title": "QUESTS", "back": "< CAMP", "backSub": "< QUESTS", "next": "NEXT SKIN: {name}", "kills": "{n} kills with {hero}", "floors": "{n} floors with {hero}",
+    "cardKills": "{hero}: {n} kills", "cardFloors": "{hero}: {n} floors", "allDone": "EVERY SKIN IS YOURS", "allDoneSub": "More skins are coming",
+    "today": "TODAY: 1 REROLL TOKEN", "done": "{n} / {max} done", "paid": "Got it!", "skins": "SKINS", "seeker": "SEEKER SKINS", "banners": "BANNERS", "tokens": "TOKENS",
+    "seekerOnly": "Only for Seeker owners", "seekerTitle": "SEEKER", "seekerShort": "SEEKER ONLY", "gift": "A gift for owners", "wear": "WEAR", "takeOff": "TAKE OFF", "use": "USE", "inUse": "IN USE", "yours": "YOURS",
+    "have": "YOU HAVE", "rerolls": "Rerolls", "resurrections": "Resurrections", "earn": "EARN MORE", "always": "Starts again when done", "rerollTitle": "1 REROLL TOKEN", "rerollText": "Clear {n} floors",
+    "todayHead": "TODAY", "newIn": "New in {time}", "allThree": "ALL {n} DONE", "note": "Kills and bosses count when a run ends.", "news": "QUEST DONE!", "newsClose": "Tap to close",
+    "newsLook": "{name} skin", "newsBanner": "{name} banner", "newsReroll": "{n}x Reroll token", "newsResurrect": "{n}x Resurrection token"
+  },
+  "colors": { "mint": "#6ff0d0", "done": "#5fe36a", "bar": "#0b0f20", "barEdge": "#46507a", "rule": "#2a3050" },
+  "layout": {
+    "side": 24, "pad": 16, "back": { "x": 24, "y": 20, "w": 76, "h": 34 }, "backSubW": 92, "titleY": 26,
+    "stage": { "y": 72, "h": 262, "floorH": 170, "feetDy": 156, "scale": 5 },
+    "today": { "y": 346, "rowH": 48 },
+    "tiles": { "y": 538, "h": 134, "gap": 12 },
+    "cards": { "y": 72, "h": 212, "gap": 12, "perPage": 6, "floorH": 112, "scale": 3 },
+    "pagerY": 760,
+    "banners": { "y": 72, "h": 188, "gap": 12, "picH": 108 }
+  },
+  "icons": {
+    "swords": ["w........w", "ww......ww", ".ww....ww.", "..ww..ww..", "...wwww...", "....ww....", "w..wwww..w", ".www..www.", ".ww....ww.", "w.w....w.w"],
+    "flag": ["wwwwwwwwww", "wwwwwwwwww", "wwwwwwwwww", "wwww..wwww", "www....www", "wwww..wwww", "wwwwwwwwww", "wwww..wwww", "www....www", "w........w"],
+    "crown": ["w...ww...w", "w...ww...w", "ww.wwww.ww", "wwwwwwwwww", "wwwwwwwwww", "wwwwwwwwww", "..........", "wwwwwwwwww"],
+    "helmet": ["...wwww...", ".wwwwwwww.", "wwwwwwwwww", "wwwwwwwwww", "w...ww...w", "w...ww...w", "wwwwwwwwww", "wwww..wwww", ".www..www.", "..ww..ww.."],
+    "drop": ["....ww....", "....ww....", "...wwww...", "..wwwwww..", ".wwwwwwww.", ".wwwwwwww.", "wwwwwww.ww", "wwwwww..ww", ".wwww..ww.", "..wwwwww.."],
+    "tick": ["........w", ".......ww", "w.....ww.", "ww...ww..", ".ww.ww...", "..www....", "...w....."],
+    "reroll": ["...wwww..w", "..ww..wwww", ".ww....www", "ww....wwww", "ww........", "........ww", "wwww....ww", "www....ww.", "wwww..ww..", "w..wwww..."],
+    "heart": [".www..www.", "wwwwwwwwww", "wwww..wwww", "wwww..wwww", "ww......ww", "ww......ww", ".www..www.", "..ww..ww..", "...wwww...", "....ww...."]
+  }
+}

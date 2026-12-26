@@ -499,7 +499,7 @@ export function drawFlatButton(g, x, y, w, h, { primary = false, bands = false, 
   return g;
 }
 export const buttonTextColor = (enabled = true, pressed = false, primary = false) => (!enabled ? UI.dim : primary ? UI.goldTheme.buttonText : UI.goldTheme.secondText);
-// A MENU PAGE's background (Glossary, Heroes, Leaders, Settings, Shop, Profile, Game Over): a full-screen rectangle in
+// A MENU PAGE's background (Glossary, Heroes, Quests, Settings, Shop, Profile, Game Over): a full-screen rectangle in
 // `bg` (UI.pageBg instead when set) + a dithered checker (UI.dither = [a, b, cellPx]).
 // Returns the rectangle (pages make it block taps).
 export function pageBackdrop(scene, bg) {

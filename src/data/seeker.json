@@ -5,7 +5,7 @@
   "none": { "head": "NO TOKEN FOUND", "text": "This wallet has no Seeker Genesis Token.\nUse the wallet on your Seeker phone.", "list": "WHAT OWNERS GET" },
   "active": { "head": "PERKS ACTIVE", "text": "Thank you for playing on a Seeker.", "list": "YOUR PERKS" },
   "perks": [
-    { "id": "skins", "icon": "shirt", "name": "GENESIS SKINS", "off": "One for every hero", "on": "One for every hero" },
+    { "id": "skins", "icon": "shirt", "name": "GENESIS SKINS", "off": "Knight now, more by quests", "on": "More in the camp's QUESTS" },
     { "id": "banner", "icon": "flag", "name": "BANNER AND BADGE", "off": "Shown on your profile", "on": "Shown on your profile" },
     { "id": "rerolls", "icon": "reroll", "name": "REROLL TOKENS", "off": "{max} free every day", "on": "{n} of {max} left today" },
     { "id": "resurrect", "icon": "heart", "name": "RESURRECTION", "off": "{max} free every day, after a defeat", "on": "{n} of {max} left today" }

@@ -3,6 +3,7 @@
 
 import { heroId } from './oldIds.js';
 import { cleanAddress } from './wallet.js';
+import { emptyQuests, cleanQuests } from './quests.js';
 
 export const SAVE_KEY = 'dungeon-of-soldia-save-v1';
 
@@ -19,6 +20,7 @@ export function emptyProgress() {
     looks: [], // looks bought in the Shop (shop.json ids)
     wearing: {}, // hero id -> the look worn (systems/looks.js wornLook; no entry = CLASSIC)
     tokens: { reroll: 0, floors: 0, day: 0, used: 0, resurrect: 0, resurrectDay: 0, resurrectUsed: 0 }, // reroll and resurrection tokens (systems/tokens.js)
+    quests: emptyQuests(), // the daily quests, what was paid out, rewards not shown yet (systems/quests.js)
     wallet: '', // the connected wallet's public address (systems/wallet.js)
     seeker: false, // a Seeker owner (the wallet check will set it; an offline copy)
     seenUnlocked: [], // heroes the player has already seen unlocked on the squad screen (for the NEW badge)
@@ -114,6 +116,7 @@ export function cleanProgress(data) {
     looks: strings(data.looks),
     wearing: Object.fromEntries(Object.entries(isObj(data.wearing) ? data.wearing : {}).filter(([, v]) => typeof v === 'string').map(([id, v]) => [heroId(id), v])),
     tokens: Object.fromEntries(Object.keys(fresh.tokens).map((k) => [k, tokens[k] || 0])),
+    quests: cleanQuests(data.quests),
     wallet: cleanAddress(data.wallet),
     seeker: data.seeker === true,
     seenUnlocked: heroIds(data.seenUnlocked),
@@ -172,9 +175,10 @@ export function recordRun(progress, { code = null, share = null, floor, kills, m
   // Per-hero records (Heroes page STATS): heroStats = the run summary's heroes (runStats.js finishRun).
   s.heroRecords = { ...(s.heroRecords || {}) };
   for (const h of heroStats) {
-    const r = { runs: 0, bestFloor: 0, kills: 0, damage: 0, healing: 0, deaths: 0, ...s.heroRecords[h.id] };
+    const r = { runs: 0, bestFloor: 0, floors: 0, kills: 0, damage: 0, healing: 0, deaths: 0, ...s.heroRecords[h.id] };
     r.runs += 1;
     r.bestFloor = Math.max(r.bestFloor, h.fellFloor || 0);
+    r.floors += Math.max(0, (h.fellFloor || 0) - 1); // floors walked alive, all runs added up (quests.js: Genesis skins)
     r.kills += h.kills || 0;
     r.damage += h.damage || 0;
     r.healing += h.healing || 0;

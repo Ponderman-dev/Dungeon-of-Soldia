@@ -14,7 +14,9 @@ import { dressed } from '../systems/looks.js';
 import { isSeeker } from '../systems/seeker.js';
 import { genesisToken } from '../entities/genesisToken.js';
 import unlocks from '../data/unlocks.json';
-import { loadProgress, unlockedIds, isUnlocked } from '../systems/progress.js';
+import questData from '../data/quests.json';
+import { rollDaily, settleQuests } from '../systems/quests.js';
+import { loadProgress, saveProgress, unlockedIds, isUnlocked } from '../systems/progress.js';
 import profileData from '../data/profile.json';
 import * as sfx from '../audio/sfx.js';
 import * as music from '../audio/music.js';
@@ -42,6 +44,9 @@ export default class BaseScene extends Phaser.Scene {
 
   create() {
     music.play('camp');
+    // Today's quests start counting here, before a run; what is already done is given (systems/quests.js).
+    const now = loadProgress(), rolled = rollDaily(now, questData, shop.looks, unlockedIds(heroes, now, unlocks));
+    if (settleQuests(now, questData, shop.looks).length || rolled) saveProgress(now);
     // The same stone floor as the battle rooms, with no wall: the top stays open, the way deeper. (The camp's pixel
     // layers are worked out once and kept: entities/campLayers.js.)
     const C = campLayers();
@@ -143,7 +148,7 @@ export default class BaseScene extends Phaser.Scene {
   }
 
   // The hub in the navy look (session 70; camp.json ui): a tall top bar (portrait, name, best floor, gear)
-  // and a framed box at the bottom with the flat crimson EXPEDITION button and four plates (HEROES, GLOSSARY, LEADERS,
+  // and a framed box at the bottom with the flat crimson EXPEDITION button and four plates (HEROES, GLOSSARY, QUESTS,
   // SHOP). Each panel is drawn before what sits on it; buttons are flat (uiKit squareButton / drawOct).
   drawUi() {
     const n0 = this.children.list.length; // what drawUi adds: the bottom part first, then the top (for uiShift)
@@ -175,6 +180,14 @@ export default class BaseScene extends Phaser.Scene {
       pressable(this, this.add.zone(x + B.w / 2, B.y + B.h / 2, B.w, B.h).setInteractive(), { redraw: draw, sink: [icon, label],
         onTap: () => (b.scene ? this.openOver(b.scene) : this.comingSoon(b.label, b.who)), enabled: () => !this.leaving && !this.modal });
     });
+
+    // The gold dot on QUESTS: a quest was done since the page was last open.
+    const qi = B.buttons.findIndex((b) => b.scene === 'Quests');
+    const dot = this.add.graphics();
+    const drawDot = () => { dot.clear(); if (loadProgress().quests.news.length) dot.fillStyle(0x0b0f20, 1).fillRect(B.xs[qi] + B.w - 22, B.y + 8, 14, 14).fillStyle(hexNum(UI.gold), 1).fillRect(B.xs[qi] + B.w - 20, B.y + 10, 10, 10); };
+    drawDot();
+    this.events.on(Phaser.Scenes.Events.RESUME, drawDot);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.RESUME, drawDot));
 
     const n1 = this.children.list.length;
     // The top bar: the profile hero's head + name + best floor (tap = Profile) | the gear (tap = Settings).

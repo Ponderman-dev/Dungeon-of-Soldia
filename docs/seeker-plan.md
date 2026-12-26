@@ -74,20 +74,15 @@ packages on 2026-12-24. The rest is our design or still to test.
 - CLASHES with skins as normal cNFTs (those can be resold). Fits: a plain unlock tied to the wallet, or an NFT locked to its owner. Not decided yet.
 - Not legal advice: paid rerolls are still 'pay for a random result' (Belgium is strict); read the store policy and ask someone qualified before selling them.
 - TOKENS ARE NOT NFTs (user): reroll and resurrection tokens 'can just be inside the game'.
-- NO LEADERBOARD (user: 'we don't need to make the leaderboard actually'). The game still has a SAMPLE board with made-up players (Herald in camp,
-  LeadersScene, leaders.json): must not ship like that; removing it waits for the user's OK (and what the Herald does then).
+- NO LEADERBOARD (user: 'we don't need to make the leaderboard actually'); REMOVED 2026-12-26, QUESTS took its place. It was a SAMPLE board with made-up players.
 - What this changes: nobody competes, so cheating only touches the cheater's own game, and sold tokens can be counted on the phone, WITHOUT a server.
   The price of that: bought tokens are lost if the app is deleted or the phone changes. Say so before buying; skins come back with the wallet.
 
-## QUESTS PAGE = REPLACES THE LEADERBOARD (user, 2026-12-26; LOOK NOT PICKED YET, nothing in the game)
-- USER: 'Quest is okay.' Quests give: 'unlock progress for seekers skin', 'banners unlock', 'reroll tokens', 'skins, prolly need to make more
-  free skin', 'ress token'. 'All have progress' = every quest shows a progress bar.
-- So Genesis skins get quest progress (today an owner has all 10 at once). TO DECIDE: does an owner start with one, or none?
-- MOCK-UPS, ROUND 1: on the REVIEW PAGE (own file `quests.js`, answers in db `quests1`): A tabs / B one list with the Herald / C next reward big;
-  plus skins, Seeker and banner pages. Code: `docs/proposals/quests/` (`mock.js`, `shoot.cjs` with a vite dev server, `make-quests-review.mjs`).
-- ALL GOALS IN THE PICTURES ARE SAMPLES (500 kills with a hero, 100 floors with a hero, 10 bosses = 1 resurrection, all 3 daily quests = 1 reroll):
-  measure runs first, then propose. Banner goals = the real ones (profile.json). More free skins = a later art job.
-- When built: LeadersScene + leaders.json go, the camp's LEADERS button becomes QUESTS.
+## QUESTS PAGE = REPLACES THE LEADERBOARD (user, 2026-12-26): BUILT, see `docs/systems/quests.md`
+- USER: 'Quest is okay.' Rewards: 'unlock progress for seekers skin', 'banners unlock', 'reroll tokens', 'skins, prolly need to make more free
+  skin', 'ress token', 'All have progress'. Look: picked C (next reward big) of 3 (`docs/proposals/quests/`, db `quests1`).
+- MY PICKS, not confirmed by the user: the numbers; the Genesis Knight as a gift at once, the other 9 by floors (before: all 10 at once).
+- OPEN: more free skins (offer: one more for each of the 7 heroes that have only 1 = 20 in all). An art job.
 
 ## REROLL TOKENS + SKIN PROGRESSION (user, 2026-12-25)
 - USER'S IDEA: 'one token consume one reroll', 'reroll one time the items reward screen'; Seeker owners get them free, 'daily we can have like 5 times'

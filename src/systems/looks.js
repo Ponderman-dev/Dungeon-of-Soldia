@@ -2,7 +2,7 @@
 // scripts/art/skins/draw.mjs). Same part names and turning points as the hero, so every animation clip works on it.
 // Also the shop's daily deals (picked from the date).
 
-import { isSeeker } from './seeker.js';
+import { ownsGenesis } from './seeker.js';
 
 // The body's width / height in character pixels, weapon left out.
 const bodyParts = (parts) => Object.entries(parts).filter(([n]) => n !== 'weapon').map(([, p]) => p);
@@ -24,8 +24,8 @@ export const headHeight = (def) => def.lookHeight || def.height;
 // TEST builds open every look (user: 'make them unlocked'; main.js turns it on). Store / playtest builds never do.
 let allOpen = false;
 export function openAllLooks(on = true) { allOpen = on; }
-// Owned = bought / earned (progress.looks), or a Genesis skin while the player is a Seeker owner.
-export const ownsLook = (look, progress) => allOpen || (!!look.seeker && isSeeker(progress)) || ((progress && progress.looks) || []).includes(look.id);
+// Owned = bought / earned (progress.looks); a Genesis skin only while the player is a Seeker owner.
+export const ownsLook = (look, progress) => allOpen || (look.seeker ? ownsGenesis(look, progress) : ((progress && progress.looks) || []).includes(look.id));
 
 // ---- wearing a look: progress.wearing = { hero id: look id }; no entry = CLASSIC, the hero as is ----
 

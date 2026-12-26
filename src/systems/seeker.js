@@ -5,15 +5,18 @@ export const isSeeker = (progress) => !!progress && progress.seeker === true;
 // The Genesis skins (shop.json `seeker: true`).
 export const genesisLooks = (looks) => looks.filter((l) => l.seeker);
 
-// Is every Genesis skin worn right now?
-export const wearsGenesis = (progress, looks) => genesisLooks(looks).every((l) => (progress.wearing || {})[l.hero] === l.id);
+// An owner's Genesis skins are earned one by one (systems/quests.js puts them in progress.looks); they rest while there is no Seeker.
+export const ownsGenesis = (look, progress) => isSeeker(progress) && (progress.looks || []).includes(look.id);
 
-// Puts the Genesis skin on every hero (on) or takes them off again (other skins stay). Owners only.
+// Is every Genesis skin the player has worn right now?
+export const wearsGenesis = (progress, looks) => { const mine = genesisLooks(looks).filter((l) => ownsGenesis(l, progress)); return mine.length > 0 && mine.every((l) => (progress.wearing || {})[l.hero] === l.id); };
+
+// Puts every Genesis skin the player has on its hero (on) or takes them off again (other skins stay). Owners only.
 export function wearGenesis(progress, looks, on = true) {
   if (!isSeeker(progress)) return false;
   const wearing = { ...(progress.wearing || {}) };
   for (const l of genesisLooks(looks)) {
-    if (on) wearing[l.hero] = l.id;
+    if (on) { if (ownsGenesis(l, progress)) wearing[l.hero] = l.id; }
     else if (wearing[l.hero] === l.id) delete wearing[l.hero];
   }
   progress.wearing = wearing;

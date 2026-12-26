@@ -10,7 +10,7 @@ numbers: `src/data/tokens.json` `resurrect`, words + layout: `src/data/defeat.js
   floor, unlocks, game over page), and floors walked again give no reroll-token progress (`bankFloor`).
 - **When it is offered:** the defeat screen shows RESURRECT only with a token (user's rule for tokens: none = no button). Once per run (`maxPerRun`), not on floor 1, not
   after GIVE UP, not on the HOW TO PLAY run. The button under it is then END RUN.
-- **Tokens:** a Seeker owner has 1 free a day (`seekerPerDay`); kept ones = `tokens.resurrect` in the save (later sold; nothing gives them yet).
+- **Tokens:** a Seeker owner has 1 free a day (`seekerPerDay`); kept ones = `tokens.resurrect` in the save (one per 10 bosses beaten: `quests.md`; later sold).
 - **How it runs:** `results.js` onLoss (offer?) > `resurrect()` spends the token and restarts BattleScene with the registry's `resurrect`; `create()` puts
   the squad and the run back. Without it `endRun()` records the run. Closing the app on the defeat screen = the run is recorded as usual at the next start.
 - **The look** (`scenes/battle/resurrectShow.js`, numbers `src/data/tokenFx.json` `resurrect`; the first version with light beams, a gold button and a crash landing was

@@ -67,13 +67,13 @@ export const UI = {
   },
   // EIGHT-SIDED badges and tiles (uiKit drawOct): how far the corners are cut (px, in 2px steps) and the line's width.
   oct: { cut: 0, line: 2 }, // cut 0 = square corners (user, session 70: camp + squad had cut corners, the rest of the game square: all square now)
-  // How a menu page (Glossary, Heroes, Leaders, Shop, Settings, Profile) comes and goes (uiKit pageEnter / pageLeave):
+  // How a menu page (Glossary, Heroes, Quests, Shop, Settings, Profile) comes and goes (uiKit pageEnter / pageLeave):
   // it slides in over the screen behind and back out the same side, motion.normal both ways (user, session 41: 'slides
   // from the side instead of appearing', then 'variationize, not all from one side'). from = the side each page comes
   // from, matching where its camp button sits ('left' | 'right' | 'top' | 'bottom'); a page opened over another page
   // (Glossary -> Heroes) comes from `overPage`; any other page from `fallback`.
   page: {
-    from: { Glossary: 'left', Heroes: 'bottom', Leaders: 'bottom', Shop: 'right', Settings: 'top', Profile: 'top' },
+    from: { Glossary: 'left', Heroes: 'bottom', Quests: 'bottom', Shop: 'right', Settings: 'top', Profile: 'top' },
     overPage: 'right', fallback: 'right',
   },
   // ONE MOTION LANGUAGE (docs/transition-plan.md; user, session 41: QUICK and snappy, tab content slides SIDEWAYS,

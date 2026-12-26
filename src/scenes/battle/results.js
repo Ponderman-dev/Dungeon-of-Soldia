@@ -19,6 +19,9 @@ import { newRunStats, finishRun } from '../../systems/runStats.js';
 import { packRun } from '../../systems/runShare.js';
 import { version } from '../../../package.json';
 import profileData from '../../data/profile.json';
+import questData from '../../data/quests.json';
+import shopData from '../../data/shop.json';
+import { rollDaily, settleQuests } from '../../systems/quests.js';
 import { checkAchievements } from '../../systems/achievements.js';
 import { mergeSeen } from '../../systems/glossary.js';
 import unlocks from '../../data/unlocks.json';
@@ -266,6 +269,7 @@ export const resultsMethods = {
     // Save the run (floor reached, enemies defeated) and see which heroes it unlocked.
     const progress = clearPendingRun(loadProgress()); // the run ends here: its checkpoint is replaced by the real result
     const bestBefore = progress.stats.bestFloor;
+    rollDaily(progress, questData, shopData.looks, unlockedIds(allHeroDefs, progress, unlocks)); // played past midnight: this run counts for the new day
     const summary = finishRun(this.runStats || newRunStats(this.state.heroes), this.state.heroes, {
       floor: this.reached(), kills: this.state.kills || 0, ms: this.lostMs, bestBefore, bossFloors: Object.keys(this.dungeon.bosses || {}),
     });
@@ -275,6 +279,7 @@ export const resultsMethods = {
     mergeSeen(progress, this.seenBuf, { enemies: this.state.enemies, heroes: this.state.heroes });
     const newly = unlockedIds(allHeroDefs, progress, unlocks).filter((id) => !this.openAtStart.includes(id)); // goals fill up mid-run too: compared with the START of the run
     summary.achievements = checkAchievements(progress, profileData.achievements, { summary, itemDefs, heroesUnlocked: unlockedIds(allHeroDefs, { ...progress, unlockAll: false }, unlocks).length }); // the test toggle does not count
+    settleQuests(progress, questData, shopData.looks, { banners: profileData.banners, earned: summary.achievements }); // skins and tokens earned (the camp's QUESTS button shows a dot)
     endTutorialRun(progress); // HOW TO PLAY runs on the first run only (user): a lost run ends it too
     saveProgress(progress);
     this.runResult = { summary, lastRun: { floor: summary.floor, kills: this.state.kills || 0, newly } };

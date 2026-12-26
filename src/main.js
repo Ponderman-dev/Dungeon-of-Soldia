@@ -17,7 +17,7 @@ import GameOverScene from './scenes/GameOverScene.js';
 import ProfileScene from './scenes/ProfileScene.js';
 import HeroesScene from './scenes/HeroesScene.js';
 import GlossaryScene from './scenes/GlossaryScene.js';
-import LeadersScene from './scenes/LeadersScene.js';
+import QuestsScene from './scenes/QuestsScene.js';
 import ShopScene from './scenes/ShopScene.js';
 import TutorialScene from './scenes/TutorialScene.js';
 import { openAllLooks } from './systems/looks.js';
@@ -38,7 +38,7 @@ const game = new Phaser.Game({
     mode: Phaser.Scale.FIT, // scale the 390x844 screen to fit any phone/window
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, TitleScene, BaseScene, SquadScene, BattleScene, RewardScene, PuzzleScene, MerchantScene, GambleScene, PauseScene, SettingsScene, GameOverScene, ProfileScene, HeroesScene, GlossaryScene, LeadersScene, ShopScene, TutorialScene, ...(TESTER ? [] : [DebugScene])],
+  scene: [BootScene, TitleScene, BaseScene, SquadScene, BattleScene, RewardScene, PuzzleScene, MerchantScene, GambleScene, PauseScene, SettingsScene, GameOverScene, ProfileScene, HeroesScene, GlossaryScene, QuestsScene, ShopScene, TutorialScene, ...(TESTER ? [] : [DebugScene])],
 });
 
 // Dev server only (never in the built page): browser checks drive the game through this.

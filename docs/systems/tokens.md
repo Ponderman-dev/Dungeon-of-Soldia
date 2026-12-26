@@ -7,6 +7,7 @@ Tokens are plain numbers in the save (user: not NFTs). Nothing is sold yet (plan
 - **Earned:** every `floorsPerToken` (50) floors cleared, all runs added up, rooms count too. Counted when the squad walks
   on (`goToNextFloor` > `bankFloor`), a gold "+1 Reroll token" shows over a hero. These keep.
   A save from before tokens gets its `stats.totalFloors` counted once.
+- **Daily quests:** all 3 done = 1 more (`quests.md`).
 - **Seeker owner:** `seekerPerDay` (3) free ones a day (phone's day, `looks.js localDay`), used first, unused ones do not
   add up. `progress.seeker` is false for everyone until the wallet check sets it.
 - **Limits:** once per screen, `maxPerRun` (5) per run (`state.rerollsUsed`).

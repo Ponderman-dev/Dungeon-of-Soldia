@@ -4,7 +4,8 @@
 import rawItems from '../data/items.json';
 import rarities from '../data/rarities.json';
 import roomRules from '../data/rooms.json';
-import { loadProgress, saveProgress } from '../systems/progress.js';
+import heroDefs from '../data/heroes.json';
+import { loadProgress, saveProgress, recordRun } from '../systems/progress.js';
 import { resetTutorial } from '../systems/tutorial.js';
 import tokenRules from '../data/tokens.json';
 import { tokensLeft, rerollsLeft } from '../systems/tokens.js';
@@ -43,7 +44,8 @@ export function toggleTestPanel(game) {
     <div style="margin-bottom:10px"><button data-a="tokens" style="${btn}">+5 reroll tokens</button>
       <button data-a="res" style="${btn}">+1 resurrection</button>
       <button data-a="fall" style="${btn}">Squad falls now</button>
-      <button data-a="seeker" style="${btn}">Seeker owner on / off</button></div>
+      <button data-a="seeker" style="${btn}">Seeker owner on / off</button>
+      <button data-a="quests" style="${btn}">Quest progress (one good run)</button></div>
     <div style="margin-bottom:6px">Give to <select data-r="hero" style="${field}"></select>
       <input data-r="find" placeholder="search item" style="${field}width:120px"></div>
     <div data-r="items"></div>`;
@@ -95,6 +97,14 @@ export function toggleTestPanel(game) {
       p.tokens.resurrect += 1;
       saveProgress(p);
       return say(`Resurrections now: ${tokensLeft(p, tokenRules, 'resurrect')} (offered on the defeat screen)`);
+    }
+    if (a === 'quests') { // as if a good run had just ended; the Quests page gives what is done when it opens
+      const p = loadProgress(), ids = heroDefs.map((h) => h.id);
+      recordRun(p, { floor: 60, kills: 230, bosses: ['test', 'test'], heroStats: ids.map((id) => ({ id, fellFloor: 60, kills: 60 })) });
+      p.stats.bossIds = p.stats.bossIds.filter((id) => id !== 'test');
+      p.deeds.elites += 5;
+      saveProgress(p);
+      return say('+60 kills and +59 floors for every hero, +2 bosses. Open QUESTS in the camp');
     }
     if (a === 'tokens' || a === 'seeker') { // seen on the next reward screen
       const p = loadProgress();

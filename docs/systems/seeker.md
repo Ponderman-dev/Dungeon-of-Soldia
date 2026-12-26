@@ -5,7 +5,8 @@ icons / layout: `src/data/seeker.json`, tests: `scripts/tests/seeker.test.mjs`.
 
 - **One switch:** `progress.seeker` (`isSeeker()`). NO WALLET YET: the later wallet check must set it (and clear it when the token is
   gone); until then only the pretend wallet and the TEST tools do. Perks are never stored one by one: they follow the switch.
-- **Genesis skins:** `ownsLook(look, progress)` opens `seeker: true` looks for an owner. WEAR ALL / TAKE OFF = `wearGenesis`.
+- **Genesis skins:** earned one by one with quests (`quests.md`; the Genesis Knight is a gift at once), kept in `progress.looks`, usable only while
+  the switch is on (`ownsGenesis`). WEAR ALL / TAKE OFF = `wearGenesis` (the ones they have).
 - **Banner:** `genesis` in profile.json (`seeker: true`; `banners.js` hangs the token as the moon). Not an owner any more = `fixBanner`.
 - **Badge:** the small token + a teal line on the profile card; in the camp's header beside the portrait (camp.json `header.token`).
 - **Rerolls:** 3 free a day (`docs/systems/tokens.md`).

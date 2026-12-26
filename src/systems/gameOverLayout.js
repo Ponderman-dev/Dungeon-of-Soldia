@@ -1,4 +1,4 @@
-// Where everything on the game-over page goes (no Phaser), so nothing can cover the run code or the buttons however
+// Where everything on the game-over page goes (no Phaser), so nothing can cover the buttons however
 // deep the run went. `G` = gameOver.json, `width` = the cards' width, `bottomY` = the lowest y the bosses box may reach,
 // `itemCounts` = item kinds per hero, `bosses` = how many were beaten.
 // Tries G.fits in order and takes the first that fits: full page -> without the damage-share bar -> item icons closer

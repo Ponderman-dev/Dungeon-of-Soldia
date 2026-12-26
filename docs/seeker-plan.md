@@ -66,6 +66,43 @@ packages on 2026-12-24. The rest is our design or still to test.
   signed message and remembers each token's mint address (official advice for rewards).
 - **Reading the blockchain** needs a provider ('RPC'). Its key is visible inside the app, so use one that can be limited.
 
+## WHAT WE SELL (user, 2026-12-25)
+- DECK with all store / money ideas (user asked, 2026-12-25; private): https://claude.ai/artifact/2g1RNmXFXND3G2if2osSzo. Keep it in step with this section.
+- USER'S RULE: tokens are 'like services... you use it inside the game, and there is nothing to gain except the progress inside your game'; besides that
+  'we're just gonna sell skins that they use inside the game that never have anything monetary in value that can be exchanged'.
+- So: no cash-out, no trading, no selling on, of tokens, run items or skins. Skins are always sold as the exact one shown, never random.
+- CLASHES with skins as normal cNFTs (those can be resold). Fits: a plain unlock tied to the wallet, or an NFT locked to its owner. Not decided yet.
+- Not legal advice: paid rerolls are still 'pay for a random result' (Belgium is strict); read the store policy and ask someone qualified before selling them.
+- TOKENS ARE NOT NFTs (user): reroll and resurrection tokens 'can just be inside the game'.
+- NO LEADERBOARD (user: 'we don't need to make the leaderboard actually'). The game still has a SAMPLE board with made-up players (Herald in camp,
+  LeadersScene, leaders.json): must not ship like that; removing it waits for the user's OK (and what the Herald does then).
+- What this changes: nobody competes, so cheating only touches the cheater's own game, and sold tokens can be counted on the phone, WITHOUT a server.
+  The price of that: bought tokens are lost if the app is deleted or the phone changes. Say so before buying; skins come back with the wallet.
+
+## REROLL TOKENS + SKIN PROGRESSION (user, 2026-12-25)
+- USER'S IDEA: 'one token consume one reroll', 'reroll one time the items reward screen'; Seeker owners get them free, 'daily we can have like 5 times'
+  (replaces the 'daily boost for one run'); monetization = 'reselling the reroll tokens to make their run way better'.
+- CHANGED (user, same day): Seeker owners get 3 a day, not 5 ('3 daily is enough'). Everyone else can EARN rerolls: 'play enough games to unlock a
+  free reroll if you don't buy it, or if you don't have the Seeker Genesis token'. DECIDED (user): 1 token per 50 floors cleared, added up over all runs, not per
+  run played (else quick losses farm them); the save already counts `totalFloors`. Earned and bought ones keep; the 3 daily ones reset each day.
+- PAID REROLLS stay in the plan (user: 'they are paying for the service to re-roll', not for the items). Shop words: 'shows 3 new item choices, once per
+  reward screen', never 'win' / 'lucky'; rarity chances beside the button; policy + law check before selling is switched on.
+- USER on skins: 'progression to unlock skin, like how many enemies you have to kill to unlock the next' = the free skins open by KILLS, one after the
+  other. The save already counts kills per hero (`stats.heroRecords[id].kills`). Numbers: measure kills per run first, then propose.
+- BUILT (2026-12-25): the free part of rerolls: earning, the REROLL button, the Seeker daily ones (off until the wallet check). See `docs/systems/tokens.md`.
+  Measured (120 bot runs each, stopped at floor 80): 5 rerolls a run = average floor 55.9 > 58.7.
+- MY PICKS, not confirmed by the user: boss rewards can be rerolled (same rarities), potion / book cards stay, at most 5 per run.
+- BEFORE SELLING ANY: (1) it sells POWER, unlike skins: show it on shared runs. (2) Paying for a random result can count as a loot
+  box: read the store policy and get advice on local rules, show the odds. (3) A phone-only count (and the phone's clock) can be edited: OK now
+  that there is no leaderboard (see WHAT WE SELL). So: build the mechanic with free tokens first.
+- BALANCE: rerolls make runs stronger: teach the smart player to use them and run curve.mjs before release.
+
+## RESURRECTION TOKENS (user, 2026-12-25): BUILT, see `docs/systems/resurrection.md` (not sold yet)
+- USER'S IDEA: 'after a game over... one more try, like a resurrection for go back to previous 5 floors'; it 'consumes token that we can sell' too.
+  DECIDED: Genesis owners get it 'only 1 time a day, so they need to be mindful of their run when to use'; more = resurrection tokens sold in our store.
+- Settled (offered by Claude, user: 'Build resurrection'): a true rewind with that floor's items, all 3 heroes back, once per run, a boss passed on the way is fought again.
+- Selling it has the same 3 checks as reroll tokens, except that it is not a random result (so no loot-box question).
+
 ## WALLET ACCOUNT + cNFT IDEA (user, 2026-12-25; NOT agreed, talk first)
 User: login with a wallet, a Seeker section on the profile, Solana help, decide what belongs to the account and what to the phone, and
 'all of the skins can be turned into CNFTs'. Everything below is a suggestion, to go through with them.
@@ -87,6 +124,13 @@ User: login with a wallet, a Seeker section on the profile, Solana help, decide 
   - TRADING: a player who sells the cNFT loses the skin, so the game must re-check the wallet and take it off.
   - Reading cNFTs needs a provider that supports them (the 'DAS' service), not every free one.
   - It touches money (minting costs, resale fees) = the KIV topic. Never promise value; read the store policy first.
+- COSTS looked up 2026-12-25 (official pages): Cloudflare Workers free up to 100 000 requests a day, then from $5 a month; Helius (reads cNFTs) free
+  with 2 lookups a second, then $49 a month; cNFT storage once: 0.34 SOL for 16 384, about 8.5 SOL for 1 million. User: 'not so sure
+  yet, cant decide atm' = server and cNFTs are KIV; do the UI first.
+- UI MOCK-UPS, ROUND 1 (2026-12-25, on the REVIEW PAGE, waiting for picks; answers in db `wallet1`): login A two buttons / B welcome window /
+  C quiet corner; profile A two new boxes / B wallet tab / C adventurer pass; guest, signing, Seeker (found / active / none), help. Drawn with the
+  game's own code (ROUND 2, user: 'seeker genesis logo is too big' = token half as wide; 'make it neater' = no box in a box, one column each for icons /
+  words / buttons, a fact said once, help = '?' top right): `docs/proposals/wallet-ui/` (`mock.js`; `shoot.cjs` = pictures; `make-wallet-review.mjs` = the page). None is in the game.
 - FIRST QUESTIONS (one at a time): 1. All skins as cNFTs, or only the sold ones first? 2. Is a small server OK (monthly cost)?
   3. Should records and unlocked heroes follow the wallet to a new phone? 4. What does the daily boost do?
 
@@ -95,7 +139,7 @@ User: login with a wallet, a Seeker section on the profile, Solana help, decide 
 2. **Android app, no wallet:** test app on a real phone: speed, sound, save, back button, offline.
    Needs `dl.google.com` allowed in the cloud environment.
 3. **Connect wallet** (Settings > WALLET) on Solana's test network. Needs `api.devnet.solana.com` allowed.
-4. **Seeker perk:** badge + banner, then the free skin, then the daily boost.
+4. **Seeker perk:** BUILT without the wallet (2026-12-25): page, badge, banner, Genesis skins, 3 rerolls a day (`docs/systems/seeker.md`). Resurrection too. Left: the real wallet check.
 5. **Shop with SOL / SKR** on the test network: buy, restore, cancelled, no money, no internet, paid but the app closed.
 6. **Skins:** the first 5 for sale are IN THE SHOP (2026-12-24), prices are placeholders (500 gems). Drawn in
    `scripts/art/skins/draw.mjs`, rules in docs/systems/art.md 'Hero skins'. USER RULE: never only a recolour.
@@ -122,8 +166,7 @@ User: login with a wallet, a Seeker section on the profile, Solana help, decide 
 - Keep the music credit (Title Theme, CC BY-SA 4.0) in CREDITS.
 
 ## Still open (user)
-- What the daily boost does. Suggested: ONE extra reward reroll or one extra starting item choice, not raw attack / health.
-  Boosted runs must be marked before any online leaderboard.
+- The daily boost: DECIDED = reroll tokens, see 'REROLL TOKENS'.
 - Which skins launch, and their prices.
 - For each drawn skin: play-unlock, sold or Seeker? What does a player do to unlock the 3 play skins?
 - Package name, website address.

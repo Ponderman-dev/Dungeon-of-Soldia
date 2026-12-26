@@ -43,8 +43,8 @@ import { emptyProgress, cleanProgress } from '../../src/systems/progress.js';
   ok('wear: it survives saving and loading', wornLook(look.hero, cleanProgress(JSON.parse(JSON.stringify(p))), S.looks) === look);
   ok('wear: never changes anything but the art', Object.keys(knight).every((k) => k === 'parts' || dress(knight, p, S.looks)[k] === knight[k]));
   wearLook(p, look.hero, null, S.looks);
-  { const q = emptyProgress(); openAllLooks(); const all = S.looks.every((l) => ownsLook(l.id, q) && wearLook(q, l.hero, l.id, S.looks)); openAllLooks(false);
-    ok('test builds can wear every look, and the save owns none of them', all && !ownsLook(look.id, q) && !wornLook(look.hero, q, S.looks) && !q.looks.length); }
+  { const q = emptyProgress(); openAllLooks(); const all = S.looks.every((l) => ownsLook(l, q) && wearLook(q, l.hero, l.id, S.looks)); openAllLooks(false);
+    ok('test builds can wear every look, and the save owns none of them', all && !ownsLook(look, q) && !wornLook(look.hero, q, S.looks) && !q.looks.length); }
   ok('wear: taken off = the hero as is', dress(knight, p, S.looks) === knight);
   const hacked = cleanProgress({ wearing: { knight: look.id, mage: 5 }, looks: [] });
   ok('wear: a hand-edited save cannot wear a look it does not own, and wrong types are dropped', !wornLook('knight', hacked, S.looks) && !('mage' in hacked.wearing));

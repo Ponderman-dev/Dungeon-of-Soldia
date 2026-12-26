@@ -59,7 +59,8 @@ export function hushDuring(cue, run) {
 }
 
 // Plays a cue from sounds.json (e.g. 'tap', 'levelUp'). Never throws: a sound can never break the game.
-export async function play(cue) {
+// `pitch` on top of the cue's own (1.1 = a bit higher): the same sound climbing (tokenFx shows).
+export async function play(cue, pitch = 1) {
   try {
     if (muted || !effects || cue === hushed) return;
     const c = soundData.cues[cue];
@@ -80,7 +81,7 @@ export async function play(cue) {
     if (!buf) return;
     const src = a.createBufferSource();
     src.buffer = buf;
-    src.playbackRate.value = (c.pitch ?? 1) * (1 + (Math.random() * 2 - 1) * (c.pitchJitter || 0));
+    src.playbackRate.value = pitch * (c.pitch ?? 1) * (1 + (Math.random() * 2 - 1) * (c.pitchJitter || 0));
     const g = a.createGain();
     g.gain.value = c.volume ?? 1;
     src.connect(g).connect(master);

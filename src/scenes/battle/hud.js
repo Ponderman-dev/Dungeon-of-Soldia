@@ -17,7 +17,7 @@ import statusIcons from '../../data/statusIcons.json';
 import { iconList, iconLayout, ICON_PX } from '../../systems/statusIcons.js';
 import { loadProgress, saveProgress } from '../../systems/progress.js';
 import settingsDefs from '../../data/settings.json';
-import { readSettings, cardOf, changeSetting } from '../../systems/settings.js';
+import { readSettings, cardOf, textAlpha, changeSetting } from '../../systems/settings.js';
 import pauseData from '../../data/pause.json';
 import { SLOT_Y, BAR_WIDTH, itemDefs, skillDefs, SKILL_Y, SKILL_W, SKILL_H, SKILL_BTN, DEPTH, SLOT_HUD } from './shared.js';
 import { headHeight } from '../../systems/looks.js';
@@ -465,11 +465,11 @@ export const hudMethods = {
   // GIVE UP (pause window): the run ends here like a defeat (game over summary, best floor kept).
   giveUp() {
     if (this.mode === 'lost') return;
-    this.onLoss();
+    this.onLoss({ gaveUp: true });
   },
 
   // The player's Settings (systems/settings.js): battle speed runs the whole scene (fight, tweens, timers) faster;
-  // screen shake off = the camera never shakes; damage numbers off = popText skips numbers; vibration = buzz(); skill aim (TAP / INSTANT) = aim.js.
+  // screen shake off = the camera never shakes; damage text = how bright popText draws, 0 = it skips numbers; vibration = buzz(); skill aim (TAP / INSTANT) = aim.js.
   applySettings() {
     const set = readSettings(loadProgress(), settingsDefs);
     this.speed = set.battleSpeed;
@@ -478,7 +478,8 @@ export const hudMethods = {
     const cam = this.cameras.main;
     if (!set.shake) cam.shake = function () { return this; };
     else delete cam.shake;
-    this.showNumbers = set.damageNumbers;
+    this.showNumbers = set.damageNumbers > 0;
+    this.popAlpha = textAlpha(set.damageNumbers, cardOf(settingsDefs, 'damageNumbers').max, combatRules.popups.dimmest);
     this.vibrate = set.vibration;
     this.skillAim = set.skillAim; // SKILL AIM: TAP = one-enemy skills wait for an enemy tap (aim.js), INSTANT = fire at once
     if (!this.skillAim && this.endAim) this.endAim();

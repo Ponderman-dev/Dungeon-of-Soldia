@@ -2,6 +2,8 @@
 // scripts/art/skins/draw.mjs). Same part names and turning points as the hero, so every animation clip works on it.
 // Also the shop's daily deals (picked from the date).
 
+import { isSeeker } from './seeker.js';
+
 // The body's width / height in character pixels, weapon left out.
 const bodyParts = (parts) => Object.entries(parts).filter(([n]) => n !== 'weapon').map(([, p]) => p);
 const widthOf = (parts) => { const b = bodyParts(parts); return Math.max(...b.map((p) => p.x + p.w / 2)) - Math.min(...b.map((p) => p.x - p.w / 2)); };
@@ -22,14 +24,16 @@ export const headHeight = (def) => def.lookHeight || def.height;
 // TEST builds open every look (user: 'make them unlocked'; main.js turns it on). Store / playtest builds never do.
 let allOpen = false;
 export function openAllLooks(on = true) { allOpen = on; }
-export const ownsLook = (id, progress) => allOpen || ((progress && progress.looks) || []).includes(id);
+// Owned = bought / earned (progress.looks), or a Genesis skin while the player is a Seeker owner.
+export const ownsLook = (look, progress) => allOpen || (!!look.seeker && isSeeker(progress)) || ((progress && progress.looks) || []).includes(look.id);
 
 // ---- wearing a look: progress.wearing = { hero id: look id }; no entry = CLASSIC, the hero as is ----
 
 // The look hero `heroId` wears, or null. Only an OWNED look of that very hero counts (a save can be edited by hand).
 export function wornLook(heroId, progress, looks) {
   const id = progress && progress.wearing && progress.wearing[heroId];
-  return (id && ownsLook(id, progress) && looks.find((l) => l.id === id && l.hero === heroId)) || null;
+  const look = id && looks.find((l) => l.id === id && l.hero === heroId);
+  return look && ownsLook(look, progress) ? look : null;
 }
 
 // Puts a look on its hero (lookId null = takes it off). Returns false (nothing changed) if it is not owned / not theirs.
@@ -37,7 +41,8 @@ export function wearLook(progress, heroId, lookId, looks) {
   const wearing = { ...(progress.wearing || {}) };
   if (lookId === null) delete wearing[heroId];
   else {
-    if (!ownsLook(lookId, progress) || !looks.some((l) => l.id === lookId && l.hero === heroId)) return false;
+    const look = looks.find((l) => l.id === lookId && l.hero === heroId);
+    if (!look || !ownsLook(look, progress)) return false;
     wearing[heroId] = lookId;
   }
   progress.wearing = wearing;

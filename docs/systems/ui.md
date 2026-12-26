@@ -39,6 +39,9 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   banners 24), reward sheet + "who gets it" + skill book steps, squad select + hero card, room hint window, puzzle,
   test button. Next: per-screen changes with the user (reward, battle, hero select, puzzle).
 - **Defeat screen (screen review, user):** `BattleScene.showDefeat()`: the screen dims to black first, then a big red SQUAD DEFEATED pops in (small shake), then "The squad reached floor N, before <line>" (a random line from `src/data/defeat.json`: `withKiller` lines name the enemy whose hit felled the last hero, `death` events carry `killer`; `noKiller` when nobody did), then a BACK button to the squad screen (the old 3s auto-return, `restartDelayMs`, is gone). Timings and texts in defeat.json.
+- **FIGHT POP-UPS (2026-12-26, user: 'text damage are mostly blocking all visual'):** the look stays (one number per hit), but they are gone sooner:
+  combat.json `popups` `normalMs` / `skillMs` (were 800 / 1000), and drawn at 70% (`size`; `popFont.js`: whole pixels, a thin 1px outline). Their brightness = Settings DAMAGE TEXT. NOTHING flashes white when it is hurt (hits, thorns, damage-over-time ticks: user); skill hits keep their orange flash.
+  Tried: one running number per fighter (turned down), simpler smaller fonts (parked, commit 369a906).
 - **Pop-ups and bars at the edges (2026-10-19):** the same WORD popped over one fighter again within `POP_REPEAT_MS` (600) is skipped (a Samurai's 'Counter! Blocked! Counter!' pile); numbers always show. Health bars (+ Lv label, shields, chips) are clamped inside the screen when a fighter stands at a side wall (`BattleScene.syncBar`). Skill names (`BattleScene.skillName`) never land on another skill name or the 'Floor cleared!' banner: they go above them. Reward sheet: when a step changes the sheet's size, the new step's content waits hidden until the sheet has resized, then fades in (no title over the banner while it moves).
 - **Speech bubbles (session 20, user idea, purely for show):** a hero says a short line in a small OFF-WHITE window (dark line + dark text, `drawWindow(..., { plain: true })` so the theme never repaints it; session 41 user: the themed dark box was unreadable) with
   a stepped tail over its head (`BattleScene.sayLine` / `placeSpeech`, the bubble follows the hero). When: the run's
@@ -431,6 +434,9 @@ line colours replace the dark outline. Still no lip under a button. Samples: `do
   (headScale 3, fit the 56px box) and still (`freeze()`).
 - **Camp + squad top bars lower:** `camp.json` ui.header and SquadScene `TOP`: h 90 (was 70), everything in them 18px lower (room above on phones;
   the TEST tab no longer covers the name).
+- **ITEM TEXTS: THE LONG WORDING IS BACK, COLOURED WORDS STAY (user, later on 2026-12-25: 'go back first, but the colored text, keep it').** items.json has
+  the full sentences again (new items: write them that way; `details` is not used by any item now, the code still shows it if set). The short
+  texts of the next point are kept in git: commit `089110b1`, `src/data/items.json`. Only change to the old wording: Aid Kit 'heals them' (user's note).
 - **SHORT ITEM TEXTS + COLOURED WORDS (user 2026-12-25: bring the session 77 text rewrite in):** items.json `description` = a few SHORT
   lines, one effect each (`\n`); `details` = the small print, NOT on the reward card, only on the Glossary's item card and the item
   list page; `perStack` short too. New items: write them the same way (test `item-text.test.mjs`). COLOURS: `src/data/textColors.json`

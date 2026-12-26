@@ -56,6 +56,9 @@ and suggest a fresh session per task.
 - `docs/systems/minions.md`: weak/greater minions, upkeep.
 - `docs/systems/items.md`: item rules, icons, procs, stacking, all item batches (G1-G8, phase H rework).
 - `docs/systems/rewards.md`: reward screen, drop roll, potion, who-gets-it.
+- `docs/systems/tokens.md`: reroll tokens (earning, Seeker daily ones, limits, the REROLL button).
+- `docs/systems/seeker.md`: Seeker owner perks (page on the Profile, Genesis skins / banner / badge, the one switch).
+- `docs/systems/resurrection.md`: RESURRECT after a defeat (5 floors back, the squad as it was; tokens, once per run).
 - `docs/systems/floors-rooms.md`: door walk between floors, special rooms, dungeons.
 - `docs/systems/enemies.md`: roster, enemy traits, floor director, elites, Monster House, new enemy batches.
 - `docs/systems/bosses.md`: the 8 bosses (`bosses.js`), boss HUD, `bosscheck.mjs`.
@@ -82,7 +85,6 @@ and suggest a fresh session per task.
   zip it alone, test it, bump the version (`docs/itch-publish.md`). A source-code zip ONLY when the user says "source".
 - `npm run build:studio`  build the Character Studio into ONE file `studio-page.html`
 - `npm run build:house-demo`  Monster House demo page `house-demo-page.html`
-- User pastes a run code (`SOL-...`): `node scripts/read-run.mjs '<code>'` (only the LONG code holds the run; `docs/systems/title-base.md`)
 - Balance: `node scripts/tests/curve.mjs 3 smart` (difficulty), `node scripts/tests/review.mjs 4 all` (heroes/items),
   `node scripts/tests/itemruns.mjs` (one item); see `docs/systems/balance-tools.md`.
 - Browser checks: run vite from the SCRATCHPAD dir (keep logs and screenshots out of the repo).

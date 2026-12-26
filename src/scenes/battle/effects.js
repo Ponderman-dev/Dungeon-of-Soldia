@@ -2,7 +2,7 @@
 // Drawn effects: status body effects, elites, bombs, hit / item effects, pop-up words, deaths and graves (docs/systems/effects.md, statuses.md).
 import Phaser from 'phaser';
 import { drawGrave } from '../../entities/grave.js';
-import { GAME_WIDTH, GAME_HEIGHT, CHAR_SCALE, UI } from '../../config.js';
+import { GAME_WIDTH, GAME_HEIGHT, CHAR_SCALE, UI, isWhiteFlash } from '../../config.js';
 import combatRules from '../../data/combat.json';
 import damageTypes from '../../data/damageTypes.json';
 import * as sfx from '../../audio/sfx.js';
@@ -16,7 +16,7 @@ import { eliteGlow, crownPixels, eliteSprite, eliteBodyColor, eliteOverlay, ELIT
 import { artPixels, partArt } from '../../systems/pixelArt.js';
 import * as bossFx from '../../systems/bossFx.js';
 import { projectileFx, impactFx, critFx, IMPACT_MS, ELEMENT_SLASH, CRIT_MS, MOMENT_MS, dodgeFx, blockFx, soakFx, shieldBreakFx, healFx, graceFx, deathPuffFx } from '../../systems/hitFx.js';
-import { popFontKey, popFontHas, smallFontKey, SMALL_TEXT_PAD } from '../../entities/popFont.js';
+import { popFontKey, popPx, popFontHas, smallFontKey, SMALL_TEXT_PAD } from '../../entities/popFont.js';
 import { BAR_WIDTH, POP_REPEAT_MS, FX, itemDefs, TUNE, charScale, DEPTH } from './shared.js';
 import { headHeight } from '../../systems/looks.js';
 
@@ -68,6 +68,7 @@ export const effectsMethods = {
       let look;
       try { look = statusLook(kinds, v.box, now + (u.uid % 7) * 137, TUNE); } // each fighter a little out of step
       catch (err) { console.error(err); continue; } // a broken effect must never stop the fight
+      if (v.hitTint && isWhiteFlash(v.hitTint[0])) v.hitTint = null; // no white flashes (config.js)
       // A Gravedigger's Spade shadow (`unit.ghost`) is always a one-colour ghostly purple silhouette (a dark one vanished on the dark floor): its tint wins over every status tint.
       v.ch.setStatusLook(u.ghost ? [0x7a5cf0, 0.9] : (!selfFrozen && v.hitTint) || look.tint, look.ice); // frozen: the ice wins over the green heal glow
       // Still sliding in with its floor (an elite's shield at the start): the screen-space effects wait until it
@@ -836,7 +837,7 @@ export const effectsMethods = {
   popText(view, text, color, big = false, sizePx = null) {
     // The same WORD (Counter!, Blocked!) already floating over this fighter is not shown again: a Samurai
     // countering a lot made an unreadable pile. Numbers always show.
-    if (!this.showNumbers && !/[a-z]/i.test(text)) return; // Settings: DAMAGE NUMBERS off
+    if (!this.showNumbers && !/[a-z]/i.test(text)) return; // Settings: DAMAGE TEXT at 0
     const now = this.time.now;
     view.recentPops = view.recentPops || {};
     if (/[a-z]/i.test(text)) {
@@ -847,7 +848,7 @@ export const effectsMethods = {
     // Pop-ups that appear together stack upwards instead of overlapping.
     view.popSlot = ((view.popSlot ?? -1) + 1) % 4;
     // Above where the fighter is right now (a hero may be away at an enemy).
-    const y = view.ch.y + view.ch.hopOffset - headHeight(view.unit.def) * charScale(view.unit.def) - 22 - view.popSlot * 15;
+    const y = view.ch.y + view.ch.hopOffset - headHeight(view.unit.def) * charScale(view.unit.def) - 22 - view.popSlot * Math.ceil(15 * combatRules.popups.size);
     // Pop texts are REUSED (a finished one waits in a pool) and are BITMAP texts (entities/popFont.js): the font is drawn
     // once per size and the colour is a tint, so a new number makes no canvas and uploads nothing. (They were Phaser
     // Texts: every new number redrew a canvas and sent it to the graphics card, many per second in a big fight.)
@@ -860,17 +861,17 @@ export const effectsMethods = {
     let t = pool.pop();
     while (t && !t.active) t = pool.pop(); // (a destroyed one is dropped)
     if (t) t.setText(text).setPosition(view.ch.x, y).setScale(1).setAlpha(1).setVisible(true);
-    else if (bitmap) t = this.add.bitmapText(view.ch.x, y, popFontKey(this, parseFloat(fontSize)), text).setOrigin(0.5);
+    else if (bitmap) t = this.add.bitmapText(view.ch.x, y, popFontKey(this, popPx(fontSize)), text).setOrigin(0.5);
     else t = this.add.text(view.ch.x, y, text, { fontFamily: UI.font, fontSize, color, stroke: '#000000', strokeThickness: 3, align: 'center' }).setOrigin(0.5);
     if (bitmap) t.setTint(Phaser.Display.Color.HexStringToColor(color).color);
-    t.setDepth(DEPTH.popup);
+    t.setDepth(DEPTH.popup).setAlpha(this.popAlpha ?? 1); // Settings: DAMAGE TEXT
     const done = () => { if (t.active) { t.setVisible(false); pool.push(t); } };
     t.x = Phaser.Math.Clamp(t.x, t.width / 2 + 4, GAME_WIDTH - t.width / 2 - 4); // keep it on screen
     if (sizePx) {
       t.setScale(1.5); // skill numbers pop in big, then settle
       this.tweens.add({ targets: t, scale: 1, duration: 150, ease: 'Back.easeOut' });
     }
-    this.tweens.add({ targets: t, y: y - 30, alpha: 0, duration: sizePx ? 1000 : 800, onComplete: done });
+    this.tweens.add({ targets: t, y: y - 30, alpha: 0, duration: sizePx ? combatRules.popups.skillMs : combatRules.popups.normalMs, onComplete: done });
   },
 
   // A new item or book page on a hero (user: the old 20px '+Name' popup looked 'stretchy and big'): its name at one

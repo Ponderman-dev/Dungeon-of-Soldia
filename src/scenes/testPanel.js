@@ -6,6 +6,8 @@ import rarities from '../data/rarities.json';
 import roomRules from '../data/rooms.json';
 import { loadProgress, saveProgress } from '../systems/progress.js';
 import { resetTutorial } from '../systems/tutorial.js';
+import tokenRules from '../data/tokens.json';
+import { tokensLeft, rerollsLeft } from '../systems/tokens.js';
 
 const RARITY_ORDER = ['common', 'rare', 'epic', 'legendary'];
 let panel = null;
@@ -38,6 +40,10 @@ export function toggleTestPanel(game) {
     <div style="margin-bottom:10px"><button data-a="level" style="${btn}">All heroes +1 level</button>
       <button data-a="heal" style="${btn}">Heal all</button></div>
     <div style="margin-bottom:10px"><button data-a="tutorial" style="${btn}">Replay HOW TO PLAY (back to camp)</button></div>
+    <div style="margin-bottom:10px"><button data-a="tokens" style="${btn}">+5 reroll tokens</button>
+      <button data-a="res" style="${btn}">+1 resurrection</button>
+      <button data-a="fall" style="${btn}">Squad falls now</button>
+      <button data-a="seeker" style="${btn}">Seeker owner on / off</button></div>
     <div style="margin-bottom:6px">Give to <select data-r="hero" style="${field}"></select>
       <input data-r="find" placeholder="search item" style="${field}width:120px"></div>
     <div data-r="items"></div>`;
@@ -84,12 +90,27 @@ export function toggleTestPanel(game) {
       game.scene.start('Base', { fromTitle: true });
       return toggleTestPanel(game);
     }
+    if (a === 'res') {
+      const p = loadProgress();
+      p.tokens.resurrect += 1;
+      saveProgress(p);
+      return say(`Resurrections now: ${tokensLeft(p, tokenRules, 'resurrect')} (offered on the defeat screen)`);
+    }
+    if (a === 'tokens' || a === 'seeker') { // seen on the next reward screen
+      const p = loadProgress();
+      if (a === 'tokens') p.tokens.reroll += 5; else p.seeker = !p.seeker;
+      saveProgress(p);
+      return say(`Seeker owner: ${p.seeker ? 'yes' : 'no'}. Rerolls now: ${rerollsLeft(p, tokenRules)}`);
+    }
     if (!s) return say('Start a run first', true);
     if (a === 'jump') {
       const floor = Math.max(1, Math.floor(Number($('floor').value) || 1));
       s.testJump(floor, $('room').value || null);
       say(`Floor ${floor}`);
       setTimeout(fillHeroes, 300);
+    } else if (a === 'fall') { // the real defeat: the fight sees them dead and ends the run
+      if (!s.testFall()) return say('Only during a fight', true);
+      say('The squad fell');
     } else if (a === 'level') {
       s.testLevelUp();
       say('Everyone +1 level');

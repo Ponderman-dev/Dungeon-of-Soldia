@@ -25,7 +25,6 @@ export function campLayers() {
     props,
     fire: fireLayers(camp),
     icons: Object.fromEntries(camp.ui.tabs.buttons.map((b) => [b.id, propLayer(b.icon, false)])),
-    gem: propLayer(camp.ui.header.gem, false),
   };
   return made;
 }
@@ -41,5 +40,4 @@ export function warmCamp(scene) {
   layerTexture(scene, 'camp-pit-front', C.fire.front);
   C.fire.flames.forEach((f, i) => layerTexture(scene, `camp-flame-${i}`, f));
   for (const [id, lay] of Object.entries(C.icons)) layerTexture(scene, `camp-icon-${id}`, lay);
-  layerTexture(scene, 'camp-gem', C.gem);
 }

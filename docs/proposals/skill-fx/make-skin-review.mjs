@@ -2,7 +2,7 @@
 // same move, with the user's verdict + note. Notes: db collection `skins2`, doc per skin id { verdict 'keep' / 'change' /
 // 'drop', text }, doc `general` { text }. (Round 1, `skins1`, showed the old recolours: the user wants new shapes instead.)
 // The online page is SHARED: `bosses.js` (boss animation review, make-anim-review.mjs EMBED=1) puts its cards above the skins.
-// Publish only index.html (patch mode, on the live version) and never drop bosses.js or its script line.
+// Publish only index.html (patch mode, on the live version) and never drop bosses.js / last3x.js or their script lines.
 // Usage: node docs/proposals/skill-fx/make-skin-review.mjs <out.html> [skin ids]
 import fs from 'node:fs';
 import { CLIPS } from '../../../src/systems/animClips.js';
@@ -164,7 +164,8 @@ paint(); requestAnimationFrame(frame);
 })();
 }
 </script>
-<script src="bosses.js"></script></body></html>
+<script src="bosses.js"></script>
+<script src="last3x.js"></script></body></html>
 `;
 fs.writeFileSync(process.argv[2], html);
 console.log('wrote', process.argv[2], Math.round(html.length / 1024), 'KB,', data.looks.length, 'skins');

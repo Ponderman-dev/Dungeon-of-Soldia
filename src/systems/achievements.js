@@ -1,3 +1,5 @@
+import { isSeeker } from './seeker.js';
+
 // Achievements (no Phaser): checked when a run ends, after its results are saved (progress.recordRun).
 // The list is data (profile.json achievements); each `when` is one of:
 //   { stat, value }  a lifetime number (progress.stats, or heroesUnlocked) reaches value
@@ -29,7 +31,7 @@ export function checkAchievements(progress, list, ctx = {}) {
   return fresh;
 }
 
-// Banners the player may pick: those with no unlock, or whose achievement is earned.
+// Banners the player may pick: those with no unlock, or whose achievement is earned; `seeker` ones = Seeker owners only.
 export function openBanners(progress, banners) {
-  return banners.filter((b) => !b.unlock || (progress.achievements || []).includes(b.unlock)).map((b) => b.id);
+  return banners.filter((b) => (b.seeker ? isSeeker(progress) : !b.unlock) || (progress.achievements || []).includes(b.unlock)).map((b) => b.id);
 }

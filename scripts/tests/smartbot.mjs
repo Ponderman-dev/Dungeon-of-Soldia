@@ -14,6 +14,7 @@ import { loadItems, canReceive, countOf, itemOff, itemsOff } from '../../src/sys
 import { rollChoices, squadSources } from '../../src/systems/rewards.js';
 import { enemiesForFloor } from '../../src/systems/dungeon.js';
 import { maybeAddBook, rollBookPages, pageFit, bossNumber } from '../../src/systems/books.js';
+import { rerollCards } from '../../src/systems/tokens.js';
 import { roomForFloor } from '../../src/systems/rooms.js';
 import { squadItemCount, merchantItem } from '../../src/systems/merchant.js';
 import { flipWins } from '../../src/systems/gamble.js';
@@ -153,6 +154,11 @@ export function playRun(squad, opts = {}) {
   const reward = (count = DATA.rw.choices, odds = null, rarities = null) => { // rarities: a boss floor's set rarities
     let cards = rollChoices({ itemDefs: DATA.itemDefs, rules: DATA.rw, floor: out.floor, count, heroes: s.heroes, potionChance: odds || rarities ? 0 : DATA.rw.potionChance, offered: s.offeredOnce, rng, odds, rarities, bump: !rarities && (!odds || s.monsterHouse) && s.floorHadElite ? DATA.rules.elites.rewardBump : 0 });
     if (!odds && !rarities) cards = maybeAddBook(cards, DATA.bookData, s.heroes, DATA.bookData.bookChancePerScreen, rng);
+    // opts.rerolls = reroll tokens this run may use: the bot spends one when every item card is only a common.
+    if ((s.rerollsUsed || 0) < (opts.rerolls || 0) && !rarities && cards.every((c) => c.kind || c.rarity === 'common')) {
+      s.rerollsUsed = (s.rerollsUsed || 0) + 1;
+      cards = rerollCards(cards, (exclude, n) => rollChoices({ itemDefs: DATA.itemDefs, rules: DATA.rw, floor: out.floor, count: n, heroes: s.heroes, offered: s.offeredOnce, rng, odds, exclude }));
+    }
     takeReward(s, cards, opts, out.log);
   };
   let prevRoom = null;

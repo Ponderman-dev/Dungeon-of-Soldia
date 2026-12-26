@@ -1,4 +1,4 @@
-// Reads a LONG run share code (the COPY button: game over, Profile > RUNS). Usage: node scripts/read-run.mjs '<code>'
+// Reads a LONG run share code (copied from the game before 2026-12-26, when COPY was taken out). Usage: node scripts/read-run.mjs '<code>'
 import fs from 'node:fs';
 import { readRun } from '../src/systems/runShare.js';
 import { clockText } from '../src/systems/runStats.js';

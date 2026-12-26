@@ -146,7 +146,7 @@ export default class HeroesScene extends Phaser.Scene {
   looksOf(def) {
     const worn = wornLook(def.id, this.progress, shop.looks);
     return [{ id: 'classic', name: D.lookName, look: null, owned: true, worn: !worn },
-      ...shop.looks.filter((l) => l.hero === def.id).map((l) => ({ id: l.id, name: l.name, look: l, owned: ownsLook(l.id, this.progress), worn: l === worn, seeker: !!l.seeker, tag: l.seeker ? D.armoury.seeker : l.free ? D.armoury.free : `${l.price} ${D.armoury.currency}` }))];
+      ...shop.looks.filter((l) => l.hero === def.id).map((l) => ({ id: l.id, name: l.name, look: l, owned: ownsLook(l, this.progress), worn: l === worn, seeker: !!l.seeker, tag: l.seeker ? D.armoury.seeker : l.free ? D.armoury.free : `${l.price} ${D.armoury.currency}` }))];
   }
 
   // The hero big on the floor in the look being tried, then a tile per look: tap = try it on. Not owned = its gem

@@ -1,5 +1,6 @@
-// The LONG share code (no Phaser): the run code with the whole run packed on the end, so a pasted code can be read
-// without the player's save. Read one: `node scripts/read-run.mjs <code>`. Made by packRun from a finishRun summary.
+// A whole run packed into one short text (no Phaser), kept in the save per run (progress.stats.recentRuns `share`): it is
+// what Profile > RUNS reads when a run is tapped (savedSummary). Made by packRun from a finishRun summary. Players no longer
+// see or copy it (user, 2026-12-26); one copied before that: `node scripts/read-run.mjs <code>`.
 //   SOL-XXXX-XXXX-XXXX.1.<version>.<run>.<hero>.<hero>.<hero>.<bosses>.<check>       (. between parts, - inside one)
 //   version = 0-2-8 | run = floor-kills-seconds | bosses = id-floor-seconds repeated (0 = none)
 //   hero = id-damage-healing-taken-kills-fellFloor-killer-items (killer 0 = unknown; items = tag + 2 for the copies, 0 = none)
@@ -52,4 +53,19 @@ export function readRun(text, ids = []) {
   const b = parts.at(-1) === '0' ? [] : parts.at(-1).split('-'), bosses = [];
   for (let i = 0; i + 2 < b.length; i += 3) bosses.push({ id: name(b[i]), floor: from36(b[i + 1]), ms: from36(b[i + 2]) * 1000 });
   return { ok: true, code, version: parts[2].replace(/-/g, '.'), floor, kills, ms: sec * 1000, heroes, bosses };
+}
+
+// A saved run (progress.stats.recentRuns) as a summary like finishRun's, for entities/runSummary.js; null when only its
+// floor / time / kills were kept (runs from before 2026-12-24). heroes / items / enemies = the data files.
+export function savedSummary(run, { heroes, items, enemies }) {
+  const r = run.share ? readRun(run.share, [...heroes.map((h) => h.id), ...Object.keys(items), ...Object.keys(enemies)]) : null;
+  if (!r || !r.ok) return null;
+  const foe = (id) => ({ id, name: enemies[id] ? enemies[id].name : '???' }); // ??? = no longer in the game
+  const squad = r.heroes.map((h) => ({ ...h, def: heroes.find((d) => d.id === h.id) })).filter((h) => h.def);
+  if (!squad.length) return null;
+  return {
+    floor: r.floor, kills: r.kills, ms: r.ms,
+    heroes: squad.map(({ def, ...h }) => ({ ...h, name: def.name, killer: h.killer && foe(h.killer), items: h.items.map((i) => i.id), copies: Object.fromEntries(h.items.map((i) => [i.id, i.copies])) })),
+    bosses: r.bosses.map((b) => ({ ...b, ...foe(b.id) })), nextBoss: null,
+  };
 }

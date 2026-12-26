@@ -1,5 +1,5 @@
 {
-  "_about": "Game-over summary (GameOverScene), layout C 'HERO ROWS' (user's pick 2026-12-04, over A columns / B scoreboard): run card, damage-share bar, one card per hero (head portrait, name, fell to, 4 stats, items with copies), bosses beaten, run code, CAMP / TRY AGAIN. Everything on one page. Screen px. fits = the layouts tried in order until the page fits (systems/gameOverLayout.js): icon step, damage-share bar, title. Stats: systems/runStats.js.",
+  "_about": "Game-over summary (entities/runSummary.js: GameOverScene and Profile > RUNS), layout C 'HERO ROWS' (user's pick 2026-12-04, over A columns / B scoreboard): run card, damage-share bar, one card per hero (head portrait, name, fell to, 4 stats, items with copies), bosses beaten, CAMP / TRY AGAIN. Everything on one page. Screen px. fits = the layouts tried in order until the page fits (systems/gameOverLayout.js): icon step, damage-share bar, title. Stats: systems/runStats.js.",
   "side": 24,
   "pad": 12,
   "gap": 8,
@@ -15,7 +15,6 @@
   "hero": { "h": 140, "icon": 22, "portrait": 56, "headScale": 3, "colorBarH": 4, "textX": 80, "nameY": 14, "fellY": 40,
     "statsY": 76, "valueDy": 12, "statX": [0, 88, 170, 240], "itemsY": 114, "extraRowH": 24 },
   "bosses": { "h": 44, "labelY": 9, "rowY": 26, "rowH": 13, "cols": 2 },
-  "code": { "h": 26, "gap": 10, "btnW": 72, "space": 10, "doneMs": 1500 },
-  "bottom": { "h": 64, "gap": 12, "margin": 24 },
+  "bottom": { "h": 64, "gap": 12, "margin": 24, "space": 12 },
   "bg": "0x0c0b10"
 }

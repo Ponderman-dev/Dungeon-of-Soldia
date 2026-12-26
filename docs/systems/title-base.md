@@ -94,8 +94,8 @@ Next ideas: real screens behind the NPCs, settings.
 ## 4b. HUB v2 (session 42, user: 'everything, more like a hub' -> 'mobile game menu', 'neater and more concise') — BUILT
 - Tried in a scratch copy: A mobile menu, B dungeon entrance (gate + NPC stations), then neater A1 (no side buttons) / A2
   (icon column), headers H1 / H2. User picked A1 + H1 + a GOLD BORDER on EXPEDITION.
-- Header = ONE gold panel (camp.json `ui.header`): portrait + name + BEST FLOOR n (tap = Profile) | gems (progress.gems,
-  pixel gem `gem`) | gear (tap = Settings), thin frameDark dividers.
+- Header = ONE gold panel (camp.json `ui.header`): portrait + name + BEST FLOOR n (tap = Profile) | gear (tap = Settings).
+  The portrait = the PROFILE hero's head in the skin it wears; a Seeker owner's turning token beside it (user, 2026-12-25; the gems were removed).
 - EXPEDITION (`ui.expedition`): gold window + crimson button inset `frame` px, crossed swords (`swords` rows), sub line
   'NEXT BOSS: FLOOR n' (`dungeon.js nextBossFloor`: first boss floor past the best floor; `subDone` after the last).
 - Tab bar (`ui.tabs`): gold line + dark band, 4 raised buttons HEROES / GLOSSARY / LEADERS / SHOP (icon 4x + label).
@@ -190,8 +190,8 @@ Next ideas: real screens behind the NPCs, settings.
 - SETTINGS — BUILT (session 37): `SettingsScene` (opened by the gear on the camp AND the title; that scene pauses, '< CAMP' /
   '< BACK' resumes it), data `settings.json` (tabs, cards, defaults, layout), logic `systems/settings.js` (readSettings /
   changeSetting / stepSetting; values saved in progress.settings). REAL: BATTLE SPEED (BattleScene.applySettings: scene
-  time + tweens + fight step x speed), SCREEN SHAKE off (camera shake does nothing), DAMAGE NUMBERS off (popText skips
-  numbers, words still show), VIBRATION (navigator.vibrate on hero hits, gap in settings.json), EFFECTS volume (sfx.refresh,
+  time + tweens + fight step x speed), SCREEN SHAKE off (camera shake does nothing), DAMAGE TEXT (a 0-10 bar, 10 = solid; 0 = popText
+  skips numbers, words still show at the dimmest: `textAlpha`; an old save's ON / OFF = 10 / 0), VIBRATION (navigator.vibrate on hero hits, gap in settings.json), EFFECTS volume (sfx.refresh,
   0 = silent). MUSIC = music volume (music.refresh; sound.md MUSIC). WALLET / BACK UP = 'Coming soon'. CREDITS /
   HELP (session 53) = a scrolling text window (`entities/infoWindow.js`, data `info.json`: title + sections {head,
   lines}; HELP shows glossary.json basics by title + its own lines; drag / wheel scrolls when taller than the window;
@@ -208,8 +208,10 @@ Next ideas: real screens behind the NPCs, settings.
 - PROFILE — BUILT (session 37): `ProfileScene` (camp profile box; camp pauses like Settings, `BaseScene.openOver`),
   data `profile.json` (defaults, 20 achievements, 4 banners, shortNames, layout). Main page = banner card (profile hero
   on the name strip, EDIT, CHANGE; tap the name = rename: a see-through <input> over the name field opens the phone
-  keyboard, letters/numbers/spaces, max 12) + STATS / RUNS / ACHIEVE. tabs (RUNS, user 2026-12-24: the last 20 runs, 4 per page with
-  < >: floor, squad heads, time, kills, day, run code, COPY = the long share code, or the short one for older runs; medal = bare item icon `bareIconKey`, locked =
+  keyboard, letters/numbers/spaces, max 12) + STATS / RUNS / ACHIEVE. tabs (RUNS, user 2026-12-24 + 2026-12-26: the last 20 runs, 5 per page with
+  < >: floor, squad heads, time, kills, day; TAP ONE = its own page (`showRun`): the game-over summary again,
+  `entities/runSummary.js`, read back from the save by `runShare.savedSummary`; runs from before 2026-12-24 kept only floor / time /
+  kills / squad and say so. No codes, no COPY; medal = bare item icon `bareIconKey`, locked =
   dark shape + '???', tap = what it asks). PROFILE HERO page (unlocked heroes only), BANNER page (built-in banners =
   title forest crops, `systems/banners.js`; locked ones say their achievement; YOUR ART '+' and DRAW NEW IN STUDIO =
   Coming soon). Achievements: `systems/achievements.js`, checked in BattleScene.onLoss after recordRun (the test
@@ -237,21 +239,17 @@ Next ideas: real screens behind the NPCs, settings.
   portrait (`headPortrait()`: a Character with every part but the head hidden) on a floor tile with the colour bar,
   name, 'Fell on floor N to <KILLER>', DAMAGE / HEALING / KILLS / TAKEN in 4 columns (`statX`; 1000+ shown as 1.8K so
   they never touch), items with copies (an extra icon row grows the card; too long = smaller steps, then the share bar
-  is dropped); BOSSES BEATEN (name, floor, time; NEXT: FLOOR N); run code; CAMP / TRY AGAIN 64px tall. Spare room is
+  is dropped); BOSSES BEATEN (name, floor, time; NEXT: FLOOR N); CAMP / TRY AGAIN 64px tall. Spare room is
   spread over the gaps. All numbers in `gameOver.json`.
-  COPY (user, 2026-12-04): a COPY button beside "RUN <code>" (`drawCode()`, `systems/clipboard.js copyText()`:
-  clipboard API, else the hidden-textarea copy); shows COPIED! (or FAILED) for `code.doneMs`.
   COPIES (user, 2026-11-28): the summary keeps `copies` (id -> n) per hero and per item; a white number on the icon
   (2+ copies only, like the reward screen) on the hero card and the ITEMS page; "Held by Knight x2, Cleric."
-  RUN CODE (user, 2026-11-28): every run gets `SOL-XXXX-XXXX-XXXX` (`runStats.makeRunCode()`, crypto random, 31^12
-  codes so players never share one in practice), made at Battle create, shown right of "Tap a hero." as
-  "RUN <code>", saved in `progress.stats.recentRuns` (last 20, newest first: code, share, floor, kills, ms, heroes, at).
-  LONG SHARE CODE (user, 2026-12-24): COPY copies the run code with the whole run packed on the end
-  (`systems/runShare.js packRun`: floor, time, heroes, stats, killers, items + copies, bosses, game version; ~100-900
-  letters). A pasted one is read with `node scripts/read-run.mjs '<code>'`. A SHORT code alone holds no run data. Not
-  cheat-proof (the check only catches typos / cut-off codes). Renaming an item/hero/enemy ID makes old codes show '?TAG'.
+  RUN CODES ARE GONE FROM THE SCREENS (user, 2026-12-26: 'useless, ditch it'): no code and no COPY on the game-over page or
+  the Profile. Behind the scenes each run still gets one: `progress.stats.recentRuns` (last 20, newest first: code, share, floor,
+  kills, ms, heroes, at), where `share` = the whole run as one text (`systems/runShare.js packRun`: floor, time, heroes, stats,
+  killers, items + copies, bosses, game version; ~100-900 letters). Renaming an item/hero/enemy ID makes old runs lose that
+  entry. A code copied before that date can still be read: `node scripts/read-run.mjs '<code>'`.
   Tests: run-share.test.mjs.
-  LAYOUT THAT ALWAYS FITS (user, 2026-12-24: bosses box over the run code): `systems/gameOverLayout.js` tries
+  LAYOUT THAT ALWAYS FITS (user, 2026-12-24: bosses box over the buttons): `systems/gameOverLayout.js` tries
   `gameOver.json fits` in order: all -> no damage-share bar -> item icons overlapping -> no title. Bosses: 2 columns, the
   box grows by row. Test: game-over-layout.test.mjs (0-50 item kinds per hero, 0-9 bosses).
 - GAME OVER (replaces today's `BattleScene.showDefeat()`) PICKED B (`gameover-picked-B.png`; others tried:

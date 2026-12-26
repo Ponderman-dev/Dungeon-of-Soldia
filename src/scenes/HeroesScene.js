@@ -10,9 +10,8 @@ import unlocks from '../data/unlocks.json';
 import dungeons from '../data/dungeons.json';
 import shop from '../data/shop.json';
 import { lookDef, ownsLook, wornLook, wearLook } from '../systems/looks.js';
-import { heroPage, glossaryPage } from './heroes/heroPages.js';
+import { glossaryPage } from './heroes/heroPages.js';
 import { scenePage } from './heroes/scenePage.js';
-import { hasScene } from '../entities/heroBanner.js';
 import { perkMods } from '../systems/party.js';
 import { loadProgress, saveProgress, isUnlocked, requirementProgress, describeRequirement, tileGoal } from '../systems/progress.js';
 import * as sfx from '../audio/sfx.js';
@@ -120,11 +119,8 @@ export default class HeroesScene extends Phaser.Scene {
 
   // ---- HERO PAGE (pick C) --------------------------------------------------------------------------
 
-  // The hero page (heroes/heroPages.js): banner backdrop, playtime records, looks, HERO DETAILS.
-  showHero(def, from = 0) {
-    if (hasScene(def.id)) scenePage(this, def); // the new page (line-up of skins), for heroes whose scene is drawn
-    else heroPage(this, def, from);
-  }
+  // The hero page (heroes/scenePage.js): the line-up of skins, WEAR, records, DETAILS.
+  showHero(def) { scenePage(this, def); }
 
   // The look `def` shows on this page: the one being tried on, else the one they wear (CLASSIC by default).
   wearing(def) {

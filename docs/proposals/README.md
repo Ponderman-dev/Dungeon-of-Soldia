@@ -14,7 +14,7 @@ its sources stay; the page is still at its url and in git history) and `minion-p
 
 FOLDERS NOT IN THE TABLE BELOW: `art-redraw/` = the REDRAWN ART, still in use (scripts/art/apply-redraw.mjs,
 boss-anims.mjs and enemy-anims.mjs read its `*-parts.json`; see docs/systems/art.md): do not delete.
-`hero-banners/` = make-banners.py (draws src/assets/banners). `music/`, `floor-rooms/`, `item-sheet/` = sources of
+`hero-banners/` = make-banners.py (the old small hero banners, now in `hero-banners/old/`). `music/`, `floor-rooms/`, `item-sheet/` = sources of
 finished review rounds.
 
 | Page | Published at | Source |

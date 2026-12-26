@@ -460,9 +460,11 @@ line colours replace the dark outline. Still no lip under a button. Samples: `do
 - **HERO PAGE, line-up (2026-12-26, user: 'a different layout that highlights the skins better'; layout 'okay'):** `scenes/heroes/scenePage.js`,
   numbers and words in heroPage.json `lineup`. A full-width picture (300 px high, user: 'reduce the size for the banner'), the hero big (7x) in
   one skin, the skins before / after in the shade at both sides; swipe / tap a side / a tile / an arrow = look, only WEAR changes it (green
-  dot = worn now). Under it the records and DETAILS. Used for every hero with a picture (`hasScene`); the others keep the old `heroPage`.
+  dot = worn now). Under it the records and DETAILS. All 10 heroes use it; the old `heroPage` (banner + looks row) is gone.
 - **Hero page pictures: MINIMALIST (user, third round):** `node scripts/art/hero-backs/make.mjs` -> `src/assets/scenes/<hero>.png` (98 x 75, shown 4x).
-  One colour family per hero, a big disc behind them, ONE flat dark shape, plain ground; no texture, no props. REFUSED before: bright
+  One colour family per hero, a big disc behind them, ONE flat dark shape, plain ground; no texture, no props. NO CROSSES in the art (user, 2026-12-26). REFUSED before: bright
   detailed paintings ('entirely different game feeling'), dungeon rooms from the game's own wall and props ('still a lot', 'very samey as
-  the camp'). Done: mage, knight; waiting for the user's yes before the other 8.
+  the camp'). User: 'good'. All 10 done: a new hero needs an entry
+  in `BACKS` (keep the shape at the sides, x 0-30 and 68-97, above row 38: the hero and the side skins cover the rest). The old small
+  banners are kept in `docs/proposals/hero-banners/old/`. Drawing in the game: `entities/heroScene.js`.
   Review: `docs/proposals/hero-pages/heropages.js` + screenshots on the shared review page, notes in db `heropages1`.

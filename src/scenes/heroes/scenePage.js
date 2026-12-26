@@ -4,7 +4,7 @@
 // until WEAR). Under it: the skin's name, what it asks, the tiles, WEAR, the records and DETAILS. Data: heroPage.json `lineup`.
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../../config.js';
 import { drawBox, drawButton, buttonTextColor, hexNum } from '../../entities/uiKit.js';
-import { heroScene } from '../../entities/heroBanner.js';
+import { heroScene } from '../../entities/heroScene.js';
 import { lookGoal } from '../../systems/quests.js';
 import { recordCells, section } from './heroPages.js';
 import * as sfx from '../../audio/sfx.js';

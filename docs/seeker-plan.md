@@ -81,7 +81,8 @@ packages on 2026-12-24. The rest is our design or still to test.
 ## QUESTS PAGE = REPLACES THE LEADERBOARD (user, 2026-12-26): BUILT, see `docs/systems/quests.md`
 - USER: 'Quest is okay.' Rewards: 'unlock progress for seekers skin', 'banners unlock', 'reroll tokens', 'skins, prolly need to make more free
   skin', 'ress token', 'All have progress'. Look: picked C (next reward big) of 3 (`docs/proposals/quests/`, db `quests1`).
-- MY PICKS, not confirmed by the user: the numbers; the Genesis Knight as a gift at once, the other 9 by floors (before: all 10 at once).
+- CONFIRMED (user: 'keep the floors'): Genesis skins by floors with that hero, 200 each.
+- MY PICKS, not confirmed by the user: the other numbers; the Genesis Knight as a gift at once, the other 9 by floors (before: all 10 at once).
 - OPEN: more free skins (offer: one more for each of the 7 heroes that have only 1 = 20 in all). An art job.
 
 ## REROLL TOKENS + SKIN PROGRESSION (user, 2026-12-25)

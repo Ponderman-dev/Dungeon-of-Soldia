@@ -1,11 +1,11 @@
 // The BEFORE / AFTER page: the skills that still showed the OLD hero sprites (top), and the crosses that were taken out of the art (user, 2026-12-26; an equal plus is fine, only a
 // plus with a longer bottom counts). The moving ones are recorded from the real effect code, old and new.
-// Usage: node docs/proposals/no-crosses/make.mjs <folder with the old src/> <out.html> <folder with the src/ before the skill round>
+// Usage: node docs/proposals/no-crosses/make.mjs <folder with the old src/> <out.html> <folder with the src/ before the skill round> <folder with the src/ before the skins + leaves round>
 //   (old src: git archive 'Hero pages: leftovers of the old page removed...' src package.json | tar -x -C <folder>)
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-const [oldRoot, out, oldSkills] = process.argv.slice(2);
+const [oldRoot, out, oldSkills, oldSkins] = process.argv.slice(2);
 const now = new URL('../../../', import.meta.url).pathname;
 const { partArt, artPixels, artSize } = await import(pathToFileURL(now + 'src/systems/pixelArt.js'));
 const { bodyBox } = await import(pathToFileURL(now + 'src/systems/statusFx.js'));
@@ -36,21 +36,30 @@ async function side(root) {
 }
 const heroes = JSON.parse(fs.readFileSync(now + 'src/data/heroes.json', 'utf8'));
 const draw = (def, dx) => { const o = []; for (const p of Object.values(def.parts)) { const a = partArt(p), { w, h } = artSize(a); artPixels(a).forEach((r, y) => r.forEach((c, x) => { if (c !== null) o.push([Math.round(p.x - w / 2) + x + dx, Math.round(p.y - h / 2) + y, 1, 1, c, 1]); })); } return o; };
-const bod = (def, dx) => { const b = bodyBox(def.parts, def.height), w = def.parts.weapon, s = artSize(partArt(w)); return { ...b, x: b.cx + dx, y: 0, wx: w.x + dx, wy: w.y, wtop: w.y - s.h / 2 }; };
+const bod = (def, dx) => { const b = bodyBox(def.parts, def.height), w = def.parts.weapon, s = artSize(partArt(w)); return { ...b, x: b.cx + dx, y: 0, wx: w.x + dx, wy: w.y, wtop: w.y - s.h / 2, ...(def.parts.shield ? { shield: artPixels(partArt(def.parts.shield)) } : {}) }; };
+const skins = JSON.parse(fs.readFileSync(now + 'src/data/shop.json', 'utf8')).looks;
+const who = (id) => heroes.find((h) => h.id === id) || { ...heroes[0], parts: skins.find((l) => l.id === id).parts }; // a hero, or a Knight skin
 const PLAY = { bashFx: ['knight', 'shieldBash', -18, 18], challengeFx: ['knight', 'challenge', -4, 22], knightFx: ['knight', 'knightCharge', 0], rogueFx: ['rogue', 'rogueCharge', 0], clericFx: ['cleric', 'clericCharge', 0] };
-const bodies = Object.fromEntries(Object.entries(PLAY).map(([k, [id, , x, fx]]) => [k, [...draw(heroes.find((h) => h.id === id), x), ...(fx == null ? [] : draw(foe, fx))]]));
-async function skills(root) {
+const PLAY2 = { lionFx: ['lion_knight', 'shieldBash', -18, 18], woodFx: ['free_knight_b', 'shieldBash', -18, 18], dragonFx: ['dragon_knight', 'challenge', -4, 22], sanctFx: ['cleric', 'sanctuaryNew', 0] };
+const bodies = Object.fromEntries(Object.entries({ ...PLAY, ...PLAY2 }).map(([k, [id, , x, fx]]) => [k, [...draw(who(id), x), ...(fx == null ? [] : draw(foe, fx))]]));
+async function skills(root, play = PLAY) {
   const icons = JSON.parse(fs.readFileSync(path.join(root, 'src/data/skillIcons.json'), 'utf8')), K = await import(pathToFileURL(path.resolve(root, 'src/systems/skillFx.js')));
   const o = Object.fromEntries(['defense_bash', 'passive_knight', 'brawl_leap', 'passive_cleric'].map((id) => [id, { palette: icons[id].palette, rows: icons[id].rows }]));
-  for (const [k, [id, fx, x, foeX]] of Object.entries(PLAY)) {
-    const c = bod(heroes.find((h) => h.id === id), x), e = foeX == null ? null : bod(foe, foeX), ms = (K.CAST_MS[fx] || 800) * 1.4;
-    o[k] = []; for (let i = 0; i < 26; i++) { const d = K.castFx(fx, i / 26, { caster: c, targets: e ? [e] : [], squad: [c], enemies: e ? [e] : [], hitMs: 60 }, (i / 26) * ms); o[k].push(r2((d.draws || d).filter((v) => v.every((n) => n != null && !Number.isNaN(n))))); }
+  for (const [k, [id, fx, x, foeX]] of Object.entries(play)) {
+    const c = bod(who(id), x), e = foeX == null ? null : bod(foe, foeX), ms = (K.CAST_MS[fx] || 800) * 1.4;
+    o[k] = []; for (let i = 0; i < 26; i++) { const d = K.castFx(fx, i / 26, { caster: c, targets: e ? [e] : [c], squad: [c], enemies: e ? [e] : [], hitMs: 60 }, (i / 26) * ms); o[k].push(r2((d.draws || d).filter((v) => v.every((n) => n != null && !Number.isNaN(n))))); }
   }
   return o;
 }
-const DATA = { bodies, body, step: STEP, before: { ...await side(oldRoot), ...await skills(oldSkills) }, after: { ...await side(now), ...await skills(now) } };
+const fx = async (root) => { const o = await skills(root, PLAY2); return Object.fromEntries(Object.keys(PLAY2).map((k) => [k, o[k]])); };
+const DATA = { bodies, body, step: STEP, before: { ...await side(oldRoot), ...await skills(oldSkills), ...await fx(oldSkins) }, after: { ...await side(now), ...await skills(now), ...await fx(now) } };
 for (const s of [DATA.before, DATA.after]) s.passive = s === DATA.before ? s.passive : s.passive_cleric;
 const CARDS = [
+  ['New: skin shields and leaves', [
+    ['sanctFx', 'Cleric: Sanctuary', 'Leaves grow and close around the hero. The angel wings are gone.'],
+    ['lionFx', 'Lion Knight: Defense Bash', 'He hits with the shield of the skin. Its sign looked like a cross, so it is a lion face now.'],
+    ['woodFx', 'Shieldbearer: Defense Bash', 'His wooden door shield.'],
+    ['dragonFx', 'Dragon Knight: Challenge', 'His dragon shield pops up beside him.']]],
   ['Skills that showed the old heroes', [
     ['bashFx', 'Knight: Defense Bash', 'He hits with the shield he really carries.'],
     ['challengeFx', 'Knight: Challenge', 'His own shield pops up beside him.'],
@@ -93,14 +102,14 @@ figure + figure figcaption { background: #f0b84a; color: #1a1408; font-weight: 7
 canvas { display: block; width: 100%; aspect-ratio: 1; image-rendering: pixelated; }
 </style></head><body><main>
 <h1>Before and after</h1>
-<p>Skills that still showed the old heroes come first, then the crosses. Skills that already fit the new heroes were not touched.</p>
+<p>The newest changes come first. Skills that already fit the new heroes were not touched.</p>
 ${CARDS.map(([t, l]) => `<h2>${t}</h2><div class="list">${l.map(([k, n, d]) => `<article><div class="two"><figure><figcaption>Before</figcaption><canvas data-k="${k}" data-s="before" role="img" aria-label="${n}, before"></canvas></figure><figure><figcaption>After</figcaption><canvas data-k="${k}" data-s="after" role="img" aria-label="${n}, after"></canvas></figure></div><div class="t"><h3>${n}</h3><p>${d}</p></div></article>`).join('')}</div>`).join('\n')}
 </main><script>
 {
 const D = ${JSON.stringify(DATA)};
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hex = (c) => '#' + c.toString(16).padStart(6, '0');
-const VIEW = { mark: [-18, -34, 36], holy: [-24, -30, 36], stone: [-8, -14, 16], bashFx: [-32, -40, 64], challengeFx: [-32, -44, 64], knightFx: [-18, -28, 36], rogueFx: [-18, -28, 36], clericFx: [-18, -30, 36] }; // left, top, size in game pixels
+const VIEW = { mark: [-18, -34, 36], holy: [-24, -30, 36], stone: [-8, -14, 16], bashFx: [-32, -40, 64], challengeFx: [-32, -44, 64], knightFx: [-18, -28, 36], rogueFx: [-18, -28, 36], clericFx: [-18, -30, 36], sanctFx: [-20, -32, 40], lionFx: [-36, -44, 72], woodFx: [-36, -44, 72], dragonFx: [-42, -48, 80] }; // left, top, size in game pixels
 const list = [...document.querySelectorAll('canvas')].map((c) => {
   const k = c.dataset.k, v = D[c.dataset.s][k], g = c.getContext('2d');
   if (v.rows) {
@@ -111,7 +120,7 @@ const list = [...document.querySelectorAll('canvas')].map((c) => {
   const [l, t, s] = VIEW[k], z = Math.floor(360 / s); c.width = c.height = z * s;
   const paint = (a) => { for (const [x, y, w, h, col, al] of a) { g.globalAlpha = al; g.fillStyle = hex(col); g.fillRect((x - l) * z, (y - t) * z, w * z, h * z); } g.globalAlpha = 1; };
   const show = (i) => { g.clearRect(0, 0, c.width, c.height); if (k !== 'stone') paint(D.bodies[k] || D.body); paint(v[i % v.length]); };
-  show(k === 'holy' ? 17 : k === 'bashFx' || k === 'challengeFx' ? 7 : 20);
+  show(k === 'holy' ? 17 : k === 'sanctFx' ? 9 : /^(bash|challenge|lion|wood|dragon)Fx$/.test(k) ? 7 : 20);
   return v.length > 1 ? show : null;
 }).filter(Boolean);
 if (!still) { let last = -1; const tick = (t) => { const i = Math.floor(t / 70); if (i !== last) { last = i; for (const s of list) s(i); } requestAnimationFrame(tick); }; requestAnimationFrame(tick); }

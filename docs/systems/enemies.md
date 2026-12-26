@@ -29,3 +29,13 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   override it with their element). LOOK: PLACEHOLDER for now: each borrows another enemy's parts + clips recoloured
   (`look`, `hue`; its move clips renamed to the new move); set `art: 'own'` in RULES once real art is written. Tests:
   `enemies-batch3.test.mjs`. NO HOLY (user: only one hero uses holy and no item does): none of them hits with holy or is weak to it. Not balance-tuned yet (one balance pass at the end of the batch).
+- **OCEAN ENEMIES (user, 2026-12-26: 'themed on the ocean, that would suit Kraken Abyss boss'; ONLY floors 120+; IN PROGRESS, nothing in the
+  game yet):** plan OK'd by the user. Lantern Jelly 120+ fodder, flies (electric; shocks melee heroes who hit it; weak ranged), Drowned Harpooner
+  120+ (ranged; harpoon pulls the BACK hero to the front; weak fire), Reef Shark 130+ (melee, bleed; faster per hero under 50% health; weak
+  electric), Deep Angler 140+ (dark; its light blinds, then it bites the weakest hero; weak ice), Siren 150+ (ice; wind-up song, one hero fights the
+  squad for 2 s, a stun stops it; weak electric), Coral Titan 160+ strong max 1 (melee; hides in its shell, then takes extra; weak magical).
+  HOW OFTEN (user: 'I also want them to be among the common floors', amounts OK'd): roster `weight` 300 from floor 120 (measured: 73% of fights in the
+  120s, 85-95% in 130-159, about 30% of all enemies from 161), and floors 161-179 (the Kraken's waters) weight 1000 (about 60% of all enemies;
+  needs a new per-floor weight in the roster). Then back to 300. Balance all six together at the end.
+  LOOKS: `node scripts/art/ocean-draw/ocean.mjs` (hand-typed rows, A / B each) -> `docs/proposals/art-redraw/ocean/looks.json`. Review page: its own file
+  `ocean.js` (`EMBED=1 ONLY=none LOOKS=...`), picks in db `anims1` under `design_ocean_<id>`. NEXT: read the picks, change, animate (few pictures), build.

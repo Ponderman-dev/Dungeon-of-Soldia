@@ -42,3 +42,8 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - OCEAN ENEMIES, ROUND 2 (2026-12-26): user PICKED jelly B, harpooner B, shark B, angler A, siren A, titan B, then 'reduce details like 15%'.
   Simpler versions = `FINAL` in `scripts/art/ocean-draw/ocean2.mjs` (it prints how much calmer each is: 10-21%), on the review page as A (simpler) / B (as picked),
   answers in db `anims1`, `design_ocean2_<id>`. Next: the user's yes, then animation (few pictures), abilities, spawn weights.
+- OCEAN ENEMIES, ROUND 3 (2026-12-26): user: 'simpler version for all, start animating them'. PARTS + CLIPS for all six: `node scripts/art/ocean-draw/ocean-anims.mjs`
+  -> `docs/proposals/art-redraw/ocean/<id>-anims.json` (parts, anims, height, hover, minZoom 3). Few pictures per part (1-4). Second attacks: shark bite, titan
+  double snap (`attack_2`). Move clips: `harpoon`, `light`, `song`, `shell` (windup_ / release_; the ability ids must be these). The windup_shell pose = hidden:
+  hold it while the Shell Up status lasts, then play the release. On the review page (`EXTRA=` + `ONLY=boss_<id>`), verdicts in db `anims1`, `boss_<id>`.
+  NEXT: the user's verdict, then abilities + data + spawn weights, one balance pass for all six.

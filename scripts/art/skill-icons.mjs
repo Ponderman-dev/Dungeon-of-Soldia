@@ -110,7 +110,11 @@ const iconOf = (draw) => {
   return { palette: keys.map((k) => '0x' + PAL[k].slice(1)), rows: rows.map((r) => r.join('')) };
 };
 
+// Drawn by hand in skillIcons.json (no crosses = no plus with a longer bottom; user, 2026-12-26), or added there later: never overwritten from here.
+const BY_HAND = ['defense_bash', 'sanctuary', 'passive_cleric', 'passive_warden'];
+const now = JSON.parse(fs.readFileSync(new URL('../../src/data/skillIcons.json', import.meta.url), 'utf8'));
 const out = { _about: 'A 16x16 pixel icon per hero skill (key = skill id) and per hero passive (key = passive_<heroId>). Written by scripts/art/skill-icons.mjs; same format as itemIcons.json.' };
 for (const [id, draw] of Object.entries(ICONS)) out[id] = iconOf(draw);
+for (const id of Object.keys(now)) if (BY_HAND.includes(id) || !out[id]) out[id] = now[id];
 fs.writeFileSync(new URL('../../src/data/skillIcons.json', import.meta.url), JSON.stringify(out, null, 2) + '\n');
 console.log('skill icons written:', Object.keys(ICONS).length);

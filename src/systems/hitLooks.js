@@ -141,10 +141,10 @@ const LOOKS = {
       return { draws: g.out, tint: q < 0.2 ? [C.white, 0.35] : null, dx: 0 }; } },
   spear: { ms: 400,
     shot(s, h, t) { const g = pen(), [ux, uy] = dirOf(s, h); g.line(h.x - ux * 7, h.y - uy * 7, h.x - ux * 3, h.y - uy * 3, C.holy); g.line(h.x - ux * 3, h.y - uy * 3, h.x, h.y, C.white);
-      g.px(h.x - ux * 3 - uy, h.y - uy * 3 + ux, C.gold, 0.8); g.px(h.x - ux * 3 + uy, h.y - uy * 3 - ux, C.gold, 0.8); star(g, h.x, h.y, Math.floor(t / 70) % 2 ? 2 : 1, C.gold2, 0.9);
+      g.disc(h.x, h.y, 1, Math.floor(t / 70) % 2 ? C.gold2 : C.gold, 0.9); g.px(h.x, h.y, C.white); // a round glowing tip (no crossbar: it read as a cross)
       for (let i = 0; i < 3; i++) g.px(h.x - ux * (9 + i * 2) + (rnd(i + Math.floor(t / 60)) - 0.5) * 2, h.y - uy * (9 + i * 2), C.holy, 0.6 - i * 0.18); return g.out; },
-    hit(q, u) { const g = pen(), { x, y } = front(u); const p = 1 - ph(q, 0, 0.4);
-      if (p > 0 && p < 1) { g.line(x, y - 6 * p, x, y + 6 * p, C.white, p); g.line(x - 4 * p, y - 1, x + 4 * p, y - 1, C.gold2, p); }
+    hit(q, u) { const g = pen(), { x, y } = front(u); const p = ph(q, 0, 0.45);
+      if (p > 0 && p < 1) { g.disc(x, y, 3.5 * (1 - p), C.white, 1 - p); g.disc(x, y, 2 * (1 - p), C.gold2); g.ring(x, y, 2 + 5 * p, C.gold, 1 - p); } // a round gold burst
       for (let i = 0; i < 5; i++) { const w = ph(q, 0.1 + i * 0.07, 0.8 + i * 0.04); if (w > 0 && w < 1) g.px(x - 4 + i * 2, y - w * 11, i % 2 ? C.holy : C.white, 1 - w); }
       return { draws: g.out, tint: q < 0.35 ? [C.white, 0.45] : null, dx: 0 }; } },
   soulWisp: { ms: 520,

@@ -780,7 +780,7 @@ export const effectsMethods = {
     this.tweens.add({ targets: core, scale: 2, alpha: 0, duration: D.poofMs * 0.6, ease: 'Quad.easeOut', onComplete: () => core.destroy() });
   },
 
-  // A pixel tombstone (grey stone, dark cross) standing at x, y (its foot); it pops up out of the smoke.
+  // A pixel tombstone (grey stone, worn writing) standing at x, y (its foot); it pops up out of the smoke.
   makeGrave(x, y) {
     const grave = drawGrave(this.add.graphics().setDepth(DEPTH.hero - 0.5), CHAR_SCALE);
     grave.setPosition(x, y).setScale(0.3, 0.3);

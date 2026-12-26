@@ -207,14 +207,16 @@ const LOOPS = {
     }
   },
 };
-// Gravedigger's Spade GRAVE MARK: pale purple wisps climb out of the ground around the feet, a small cross over the head.
+// Gravedigger's Spade GRAVE MARK: pale purple wisps climb out of the ground around the feet, a small skull over the head.
 LOOPS.graveMark = (g, u, t) => {
   for (let i = 0; i < 6; i++) {
     const q = (t / 1400 + i / 6) % 1, x = (i / 5 - 0.5) * 2 * (u.hw + 2) + Math.sin(t / 220 + i * 2) * 1.5;
     g.rect(x, q * u.mid, 1, 2, i % 2 ? C.dark : 0xd8a8ff, 0.9 * (1 - q));
   }
-  const y = Math.round(u.top - 7 + Math.sin(t / 300)), a = 0.75 + 0.25 * Math.sin(t / 200);
-  g.rect(0, y, 1, 5, 0xe8dcff, a); g.rect(-1, y + 1, 3, 1, 0xe8dcff, a);
+  const y = Math.round(u.top - 8 + Math.sin(t / 300)), a = 0.75 + 0.25 * Math.sin(t / 200);
+  g.rect(-1, y, 3, 1, 0xe8dcff, a); g.rect(-2, y + 1, 5, 1, 0xe8dcff, a); // the top of the skull
+  for (const x of [-2, 0, 2]) g.px(x, y + 2, 0xe8dcff, a); // between the empty eyes
+  g.rect(-2, y + 3, 5, 1, 0xe8dcff, a); g.px(-1, y + 4, 0xe8dcff, a); g.px(1, y + 4, 0xe8dcff, a); // jaw and teeth
 };
 LOOPS.doom = LOOPS.curse; // Eclipse Idol's Doom: the same dark swirl as Curse (no new art yet)
 export const LOOPING = Object.keys(LOOPS);

@@ -68397,7 +68397,7 @@
     },
     "armyScale": {
       "healthPercent": 200,
-      "attackPercent": 25,
+      "attackPercent": 15,
       "squeeze": 0.75,
       "enrage": {
         "afterMs": 100000,
@@ -214314,7 +214314,7 @@
     "shotLook": "ghostFire",
     "barrier": {
       "on": "phylactery",
-      "cutPercent": 50
+      "cutPercent": 80
     }
   }
 }

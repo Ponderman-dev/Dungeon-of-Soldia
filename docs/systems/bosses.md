@@ -36,7 +36,7 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   (Raise Dead, `army`, `armyCall()`), in turn 3 Archers / 4 Skeletons; `unstoppable`: stuns never cancel or delay it. `hpCalls`
   (`tickHpCalls()`) = 2 Abominations AT ONCE at 75 / 50 / 25% health, once each, again under 25% after his crystal; no limit. SKELETON DRAGON:
   under 50% (`hpBelow`), once, as the next call. `armyMax` 10 only stops the 5 s calls (a full army: the same kind comes next time).
-  `armyScale` now 200% health, 25% attack (50% gave 0-8% wins with the faster calls); `armyScale.enrage`: after 100 s the army gets +25% attack
+  `armyScale` now 200% health, 15% attack (25% before the 80% dragon barrier; 50% gave 0-8% wins with the faster calls); `armyScale.enrage`: after 100 s the army gets +25% attack
   every 10 s (else 2 of 24 fights never ended). Bot wins 20% (11/56), ~80 s (longest 156 s). The lines below give the older steps.
   BONE ABOMINATION (user: 'bodyguard, very high defense. slow attacks', 'and taunt'): `bodyguard.sharePercent` 30 = while one lives, the
   nearest takes 30% of every hit on the boss (two do not add up; `bodyguardHit()`), TAUNT every 10 s (all heroes, 3 s, clip
@@ -50,11 +50,12 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   ONE CRYSTAL (bug fixed): poison put on his dust pile 'killed' him again and made extra crystals (up to 6 in a fight); `applyStatus()` skips dust,
   `turnToDust()` runs once. Bot wins after it 17% (4/24; small sample, was 29% of 21).
   DRAGON BARRIER (user: 'they destroy the crystal before the dragon', picked B 'give it like a dragon barrier on the crystal'): while the Skeleton
-  Dragon lives the crystal takes 50% less (`skeleton_dragon.barrier: { on, cutPercent }`, `barrierCut()`: hits and DoTs); his 10 s keep running.
+  Dragon lives the crystal takes 80% less (user picked B; 50% before) (`skeleton_dragon.barrier: { on, cutPercent }`, `barrierCut()`: hits and DoTs); his 10 s keep running.
   Event `dragonBarrier { on }`. Look (`bossFx.js`): shell of purple scales, two dragon wings, horned head, a soul thread from the dragon; it bursts
   when he falls. CRYSTAL v2 (user: 'bigger and glowier, hard to see'): 27 x 40 (was 13 x 21), `scripts/art/boss-draw/crystal.mjs --apply`, then
   `shatter-deaths.mjs phylactery`; `crystalGlowFx()` behind + `crystalShineFx()` in front; `phylactery.place` puts it in front of his dust, on the
-  side away from the dragon. Bot wins 17% (4/24), ~75 s. In the same wins the crystal still often breaks first, later than before.
+  side away from the dragon. Same squads on every version: 17% army attack won 103/448 (23%), 15% a little
+  more (22/104 against 19/104), so ~25%, ~95 s. Wins that skip the dragon: 7 of 11 at 50%, now almost none (0 of 22).
   DRAGON IS RANGED (user: 'the skeleton dragon have long range attack'): `damageType` ranged (physical, so Curse Wave helps it), stays back and
   spits green fire at any hero (`shotLook` ghostFire = the fireball in green, hitLooks.js); melee heroes who come to it get the Tail Sweep.
   SKELETON DRAGON (user: 'tail sweep chance to stun, bone breath give lots of poison stacks, treat it stat like a mini boss'):

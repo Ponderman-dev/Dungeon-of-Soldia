@@ -17,6 +17,6 @@ const opt = (label, idea, ms, p) => ({ label, idea, parts: p[0], film: { ms, pic
 const old = JSON.parse(fs.readFileSync(process.argv[2]));
 fs.writeFileSync(process.argv[3], JSON.stringify([{ id: 'phylactery', note: 'crystal_v2', name: "Morthul's crystal", zoom: 3, per: 1, verdict: true, peers: [{ name: 'Old crystal', zoom: 3, parts: { body: old.phylactery.parts.body }, alpha: 1 }], options: [
   opt('Crystal', 'Bigger and brighter, his soul as a skull inside, held by a bony hand.', 100, pics(24, 100, (t) => frame(fx.crystalGlowFx(H, t), fx.crystalShineFx(H, t)))),
-  opt('Dragon barrier', 'While the dragon lives: half damage to the crystal.', 100, pics(24, 100, (t) => frame(fx.crystalGlowFx(H, t), [...fx.crystalShineFx(H, t), ...fx.dragonBarrierFx(H, t)]))),
+  opt('Dragon barrier', 'While the dragon lives: 80% less damage to the crystal.', 100, pics(24, 100, (t) => frame(fx.crystalGlowFx(H, t), [...fx.crystalShineFx(H, t), ...fx.dragonBarrierFx(H, t)]))),
   opt('Barrier breaks', 'The moment the dragon falls.', 60, pics(24, 60, (t) => t < 500 ? frame(fx.crystalGlowFx(H, t), fx.dragonBarrierFx(H, t)) : frame(fx.crystalGlowFx(H, t), t < 1100 ? fx.barrierBreakFx(H, (t - 500) / 600) : []))),
 ] }]));

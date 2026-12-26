@@ -79,6 +79,16 @@ packages on 2026-12-24. The rest is our design or still to test.
 - What this changes: nobody competes, so cheating only touches the cheater's own game, and sold tokens can be counted on the phone, WITHOUT a server.
   The price of that: bought tokens are lost if the app is deleted or the phone changes. Say so before buying; skins come back with the wallet.
 
+## QUESTS PAGE = REPLACES THE LEADERBOARD (user, 2026-12-26; LOOK NOT PICKED YET, nothing in the game)
+- USER: 'Quest is okay.' Quests give: 'unlock progress for seekers skin', 'banners unlock', 'reroll tokens', 'skins, prolly need to make more
+  free skin', 'ress token'. 'All have progress' = every quest shows a progress bar.
+- So Genesis skins get quest progress (today an owner has all 10 at once). TO DECIDE: does an owner start with one, or none?
+- MOCK-UPS, ROUND 1: on the REVIEW PAGE (own file `quests.js`, answers in db `quests1`): A tabs / B one list with the Herald / C next reward big;
+  plus skins, Seeker and banner pages. Code: `docs/proposals/quests/` (`mock.js`, `shoot.cjs` with a vite dev server, `make-quests-review.mjs`).
+- ALL GOALS IN THE PICTURES ARE SAMPLES (500 kills with a hero, 100 floors with a hero, 10 bosses = 1 resurrection, all 3 daily quests = 1 reroll):
+  measure runs first, then propose. Banner goals = the real ones (profile.json). More free skins = a later art job.
+- When built: LeadersScene + leaders.json go, the camp's LEADERS button becomes QUESTS.
+
 ## REROLL TOKENS + SKIN PROGRESSION (user, 2026-12-25)
 - USER'S IDEA: 'one token consume one reroll', 'reroll one time the items reward screen'; Seeker owners get them free, 'daily we can have like 5 times'
   (replaces the 'daily boost for one run'); monetization = 'reselling the reroll tokens to make their run way better'.

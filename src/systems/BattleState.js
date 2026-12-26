@@ -180,7 +180,7 @@ export default class BattleState {
     if (ls && unit.hp < (unit.maxHp * (unit.specials.lastStandBelow ?? 30)) / 100) change += ls;
     // Opening Horn: faster for the first `openingHornMs` (4s) of every floor.
     if (unit.side === 'hero' && unit.specials && unit.specials.openingHorn && (this.floorMs || 0) < (unit.specials.openingHornMs || 0)) change += unit.specials.openingHorn;
-    if (unit.side === 'enemy') change += this.auraSpeed(unit) - this.ghastlySlow(unit); // War Drum; Ghastly Fire burns slow
+    if (unit.side === 'enemy') change += this.auraSpeed(unit) - this.ghastlySlow(unit) + this.bloodScentSpeed(unit); // War Drum; Ghastly Fire burns slow; Reef Shark
     const speed = (unit.stats.attackEfficiency / 100) * Math.max(0.2, 1 + change / 100);
     return this.rules.baseAttackIntervalMs / speed;
   }
@@ -270,7 +270,7 @@ export default class BattleState {
   // (blocked in a crowd). Spots are kept inside the fight floor. Returns true when it was set.
   setMove(heroUid, x, y, events = null) {
     const hero = this.heroes.find((h) => h.uid === heroUid);
-    if (!hero || !hero.alive || hero.minion || !this.hasPositions(hero)) return false;
+    if (!hero || !hero.alive || hero.minion || !this.hasPositions(hero) || this.has(hero, 'charm')) return false; // (a hero under the Siren's song does not listen)
     const L = this.rules.movement.layout;
     const MO = this.rules.moveOrders;
     hero.walkTo = {
@@ -439,6 +439,7 @@ export default class BattleState {
     if (this.spirits && this.spirits.length) this.spirits = this.spirits.filter((x) => (x.remaining -= dt) > 0 && x.target.alive); // Reaper's Bell spirits fade
     this.tickBookTimers(dt, events); // skill book Aftershock pulses
     this.tickBosses(dt, events); // boss moves, eggs, heat, revives... (bosses.js)
+    this.tickEnemyTraits(dt, events); // the Coral Titan's shell (enemyTraits.js)
     this.tickElites(dt, events); // elite regen and shields (elites.js)
     if (this.teamElementsMs > 0) this.teamElementsMs -= dt; // Arcane Ward's Team Elements
 
@@ -505,7 +506,7 @@ export default class BattleState {
         }
       }
       if (!unit.alive || busy) continue;
-      if (unit.casting || unit.bossCast) continue; // winding up a skill: no basic attacks meanwhile
+      if (unit.casting || unit.bossCast || unit.shelled) continue; // winding up a skill (or hidden in its shell): no basic attacks meanwhile
       if (unit.def.object || unit.dust || this.untargetable(unit)) continue; // objects never attack; dust / in the sky cannot
       unit.timer += dt;
       const interval = this.interval(unit);
@@ -581,6 +582,8 @@ export default class BattleState {
   landAttack(unit, target, events) {
     if (!target.alive) target = this.pickTarget(unit);
     if (!target) return;
+    if (unit.side === 'hero' && target.side !== 'enemy') return this.charmedHit(unit, target, events); // the Siren's song (enemyTraits.js)
+    const bite = unit.hunt ? this.huntBite(unit, target, events) : 0; // Deep Angler: a harder bite on its prey
     const fired = this.countBeats(unit, events, target); // "every Nth attack" passives that go off on THIS attack
     // A heal beat (Cleric): instead of hitting the enemy, the attack heals the most hurt ally.
     for (const f of fired) {
@@ -592,7 +595,7 @@ export default class BattleState {
     const pure = this.pureSteel(unit); // Sharpest Blade: all its holder's attacks
     const heart = pure ? this.heartStrike(unit) : 0; // ...every 5th one strikes at the heart
     const plus = (metro || 0) + (pure ? unit.specials.pureSteel || 0 : 0) + (unit.side === 'hero' ? this.spendMomentum(unit) : 0); // Metronome beat + Pure Steel + Momentum page
-    const hit = this.strike(unit, target, events, { basic: true, riders: true, ...(coil.length ? { extraRiders: coil } : {}), ...(heart ? { multiplier: heart } : {}), ...(plus ? { damagePercent: plus } : {}), ...(unit.hitType ? { damageType: unit.hitType } : {}) }); // an elite hits with its element; riders = element charms in the same hit
+    const hit = this.strike(unit, target, events, { basic: true, riders: true, ...(coil.length ? { extraRiders: coil } : {}), ...(heart ? { multiplier: heart } : bite ? { multiplier: bite } : {}), ...(plus ? { damagePercent: plus } : {}), ...(unit.hitType ? { damageType: unit.hitType } : {}) }); // an elite hits with its element; riders = element charms in the same hit
     if (heart && !hit.dodged) {
       events.push({ type: 'proc', unit, label: 'Heart strike!', itemId: 'sharpest_blade', target });
       // Armor break (user): the enemy's defense drops by `heartStrikeBreak`% for a while, for the whole squad.
@@ -714,6 +717,7 @@ export default class BattleState {
       this.heatFromHit(target, opts.damageType || attacker.damageType, events); // Ignatius: fire heats him, ice cools him
     }
     if (!result.dodged && target.def.reformFor) result.amount = this.barrierCut(target, result.amount); // Morthul's crystal behind the dragon's barrier
+    if (!result.dodged && target.shelled) result.amount = this.shellCut(target, result.amount); // Coral Titan in its shell
     if (!result.dodged && target.side === 'enemy' && target.def.boss) result.amount = this.bodyguardHit(attacker, target, result.amount, events); // Bone Abomination takes its share
     if (!result.dodged) for (const [itemId, label] of this.bonusItems || []) events.push({ type: 'proc', unit: attacker, label, itemId, target });
     // Tough Skin: EVERY hit the holder takes deals `toughSkin` less (2 per copy), never below 1. Silent (no icon pop).
@@ -768,6 +772,7 @@ export default class BattleState {
     if (!result.dodged && !opts.item) this.aegisSpikes(attacker, target, result, events);
     const rage = attacker.def.passive && attacker.def.passive.rage;
     if (rage && !result.dodged && opts.basic) this.gainRage(attacker, rage.perHitDealt * (result.crit ? rage.critMultiplier : 1), events); // Berserker: his hits fill Rage (crits twice)
+    if (target.def.sting && !result.dodged && !opts.item) this.jellySting(target, attacker, events); // Lantern Jelly
     if (react.overload && !result.dodged) {
       // Overload: a fire burst on the enemies around the target.
       const near = this.enemies.filter((e) => e.alive && e !== target && (!this.hasPositions(e) || !this.hasPositions(target) || this.distance(e, target) <= react.overload.radius));

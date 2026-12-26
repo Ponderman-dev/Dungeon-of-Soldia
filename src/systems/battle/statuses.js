@@ -206,6 +206,7 @@ export const statusesMethods = {
     if (spec.status === 'buff') this.refreshStats();
     events.push({ type: 'status', unit: target, change: 'apply', status });
     if (spec.status === 'taunt') this.redirectToTaunter(target, events);
+    if (spec.status === 'charm') target.walkTo = null; // the Siren's song ends a move order
     if (spec.status === 'charm' && target.pending) {
       target.pending = null; // charmed: whatever it was swinging at, it now turns on its friends
       events.push({ type: 'attackCancel', unit: target, reason: 'charmed' });
@@ -276,6 +277,7 @@ export const statusesMethods = {
           events.push({ type: 'proc', unit: src || unit, label: 'Exposed!', itemId: 'gag_rune', target: unit });
         }
         if (status.type === 'buff') buffEnded = true;
+        if (status.type === 'charm' && unit.side === 'hero' && unit.pending && unit.pending.target.side === 'hero') { unit.pending = null; events.push({ type: 'attackCancel', unit, reason: 'charmed' }); } // the song is over: the swing at a friend is dropped
         events.push({ type: 'status', unit, change: 'expire', status });
         if (status.fuse) this.doomFuse(unit, status, events);
         if (status.type === 'invulnerable' && status.healPercentOnEnd > 0) {
@@ -326,7 +328,7 @@ export const statusesMethods = {
           carry[type] -= amount;
           if (amount < 1) continue; // too small to show yet: it is added to the next tick
         } else amount = computeDotDamage(unit, total, damageType, this.rules, this.damageTypes, { ignoresArmor });
-        amount = this.barrierCut(unit, amount);
+        amount = this.shellCut(unit, this.barrierCut(unit, amount));
         const d = this.dealDamage(unit, amount, events);
         const shares = {}; // who put the stacks on, as parts of the tick (run stats)
         for (const st of stacks) if (st.sourceUid != null && total > 0) shares[st.sourceUid] = (shares[st.sourceUid] || 0) + (st.damage * mult(st)) / total;

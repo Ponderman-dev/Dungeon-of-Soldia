@@ -118,6 +118,11 @@
     "_about": "Soul Lantern: every `every` squad kills (from pick-up) each lantern gives +1% health, attack, attack speed and +1 flat defense.",
     "every": 7
   },
+  "charmedHero": {
+    "_about": "THE SIREN'S SONG (ocean enemies, floors 150+): a charmed hero hits the nearest other hero for a share of THAT hero's max health instead of its own attack: percentPerSec for every second between its attacks (at most maxIntervalMs), so fast and slow heroes hurt about the same. Never the last blow. battle/enemyTraits.js charmedHit.",
+    "percentPerSec": 12,
+    "maxIntervalMs": 1500
+  },
   "bossBreakFree": {
     "_about": "Bosses (session 59, user: no perma-freeze / perma-stun): after a stun or freeze on a boss ENDS, the boss cannot be stunned or frozen again for `ms` (a 'Resist' pops). The window is counted from when the control was put on: its duration (already halved by the boss's statusDurationScale) + ms. A boss's own moves on itself are never blocked.",
     "statuses": [

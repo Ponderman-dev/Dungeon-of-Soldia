@@ -15,9 +15,12 @@ export function enemiesForFloor(dungeon, n, rng = Math.random, memory = {}, enem
 }
 
 // The roster entries that can appear on floor n: `from` (first floor) <= n, and n <= `until`
-// (last floor, optional: old weak enemies drop out deeper down).
+// (last floor, optional: old weak enemies drop out deeper down). A `weight` can be a list of [floor, weight] steps
+// (the ocean enemies crowd the floors before the Kraken): the last step at or above floor n counts, given back as a number.
 export function rosterFor(dungeon, n) {
-  return (dungeon.roster || []).filter((e) => e.from <= n && (e.until === undefined || n <= e.until));
+  return (dungeon.roster || [])
+    .filter((e) => e.from <= n && (e.until === undefined || n <= e.until))
+    .map((e) => (Array.isArray(e.weight) ? { ...e, weight: ([...e.weight].reverse().find(([f]) => f <= n) || e.weight[0])[1] } : e));
 }
 
 // `count` enemies drawn by `weight` (default 100) from the roster of floor n. An entry with `max`

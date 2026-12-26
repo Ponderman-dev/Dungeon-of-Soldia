@@ -1,0 +1,96 @@
+{
+  "_about": "ACHIEVEMENTS = the trophy shelf (Profile > ACHIEVE.; docs/systems/achievements.md). groups = headings, 4 trophies a shelf; pages = which groups share a page. Each: rank 0 bronze / 1 silver / 2 gold plate; art = its picture (made by scripts/art/trophies/draw.mjs into trophies.json); floor = a boss: a question mark until it is beaten; soon = its boss is not in the game yet (never earned, not in the totals); when = the rule (systems/achievements.js). Ids are kept in saves: never rename one. Numbers: scripts/dev/achievement-pace.mjs.",
+  "pages": [[0, 1], [2, 3], [4, 5], [6, 7]],
+  "text": {"title":"ACHIEVEMENTS","back":"< BACK","unknown":"???","bossHint":"Beat the boss of floor {floor}","soon":"Coming soon","earned":"EARNED","close":"Tap to close"},
+  "layout": {"side":24,"bar":{"y":96,"h":40},"listY":150,"headH":14,"groupGap":8,"cols":4,"rowH":114,"picH":92,"scale":2,"shelfOut":8,"shelfTop":4,"shelfH":20,"pager":{"y":790,"w":64,"h":36},"info":{"y":250,"h":300,"scale":3},"wood":["0x7a4e2e","0x4a2e22"],"barBack":"0x0b0f20","earned":"#5fe36a"},
+  "groups": [
+    { "name": "Bosses", "list": [
+      {"id":"grukk","name":"Grukk","text":"Beat Grukk, floor 20","rank":0,"art":"boss:grukk","floor":20,"when":{"boss":["grukk"]}},
+      {"id":"brood_mother","name":"Brood","text":"Beat the Brood Mother, floor 40","rank":0,"art":"boss:brood_mother","floor":40,"when":{"boss":["brood_mother"]}},
+      {"id":"frost_warden","name":"Warden","text":"Beat the Frost Warden, floor 60","rank":0,"art":"boss:frost_warden","floor":60,"when":{"boss":["frost_warden"]}},
+      {"id":"bandits","name":"Bandits","text":"Beat Rask and Vesh, floor 80","rank":1,"art":"boss:bandits","floor":80,"when":{"boss":["rask","vesh"]}},
+      {"id":"morthul","name":"Morthul","text":"Beat Morthul, floor 100","rank":1,"art":"boss:morthul","floor":100,"when":{"boss":["morthul"]}},
+      {"id":"ignatius","name":"Ignatius","text":"Beat Ignatius, floor 120","rank":1,"art":"boss:ignatius","floor":120,"when":{"boss":["ignatius"]}},
+      {"id":"sela","name":"Sela","text":"Beat Sela, floor 140","rank":2,"art":"boss:sela","floor":140,"when":{"boss":["sela"]}},
+      {"id":"vharox","name":"Vharox","text":"Beat Vharox, floor 160","rank":2,"art":"boss:vharox","floor":160,"when":{"boss":["vharox"]}},
+      {"id":"kraken","name":"Kraken","text":"Beat the Abyss Kraken, floor 180","rank":2,"art":"boss:kraken","floor":180,"soon":true,"when":{"boss":["kraken"]}},
+      {"id":"first_hero","name":"1st Hero","text":"Beat the First Hero, floor 200","rank":2,"art":"boss:first_hero","floor":200,"soon":true,"when":{"boss":["first_hero"]}},
+      {"id":"first_boss","name":"1st boss","text":"Beat any boss","rank":0,"art":"broken_crown","when":{"stat":"bossesBeaten","value":1}},
+      {"id":"bosses_50","name":"Kingslayer","text":"Beat 50 bosses","rank":2,"art":"kingslayer","when":{"stat":"bossesBeaten","value":50}}
+    ] },
+    { "name": "The way down", "list": [
+      {"id":"floor_10","name":"Floor 10","text":"Reach floor 10","rank":0,"art":"torch","when":{"stat":"bestFloor","value":10}},
+      {"id":"floor_25","name":"Floor 25","text":"Reach floor 25","rank":0,"art":"lantern","when":{"stat":"bestFloor","value":25}},
+      {"id":"floor_50","name":"Floor 50","text":"Reach floor 50","rank":0,"art":"gate","when":{"stat":"bestFloor","value":50}},
+      {"id":"floor_75","name":"Floor 75","text":"Reach floor 75","rank":1,"art":"keys","when":{"stat":"bestFloor","value":75}},
+      {"id":"floor_100","name":"Floor 100","text":"Reach floor 100","rank":1,"art":"stairs","when":{"stat":"bestFloor","value":100}},
+      {"id":"floor_125","name":"Floor 125","text":"Reach floor 125","rank":1,"art":"map","when":{"stat":"bestFloor","value":125}},
+      {"id":"floor_150","name":"Floor 150","text":"Reach floor 150","rank":2,"art":"compass","when":{"stat":"bestFloor","value":150}},
+      {"id":"floor_175","name":"Floor 175","text":"Reach floor 175","rank":2,"art":"crystal","when":{"stat":"bestFloor","value":175}}
+    ] },
+    { "name": "Fighting", "list": [
+      {"id":"kills_1000","name":"Slayer","text":"Defeat 1 000 enemies","rank":0,"art":"swords","when":{"stat":"totalKills","value":1000}},
+      {"id":"kills_10000","name":"Butcher","text":"Defeat 10 000 enemies","rank":1,"art":"skull_axes","when":{"stat":"totalKills","value":10000}},
+      {"id":"kills_25000","name":"Reaper","text":"Defeat 25 000 enemies","rank":2,"art":"scythe","when":{"stat":"totalKills","value":25000}},
+      {"id":"spree","name":"Spree","text":"One hero beats 300 enemies in a run","rank":1,"art":"daggers","when":{"run":"heroKills","value":300}},
+      {"id":"elites_50","name":"Hunter","text":"Beat 50 elites","rank":0,"art":"horned_helm","when":{"deed":"elites","value":50}},
+      {"id":"elites_500","name":"Headhunter","text":"Beat 500 elites","rank":2,"art":"beast_skull","when":{"deed":"elites","value":500}},
+      {"id":"controls_1000","name":"Lockdown","text":"Stun or freeze enemies 1 000 times","rank":1,"art":"ice_block","when":{"deed":"controls","value":1000}},
+      {"id":"heavy_hitter","name":"Hitter","text":"One hero deals 500 000 damage in a run","rank":2,"art":"hammer","when":{"run":"heroDamage","value":500000}}
+    ] },
+    { "name": "Hunting", "list": [
+      {"id":"hunt_slime","name":"Slimes","text":"Beat 500 Slimes","rank":0,"art":"enemy:slime","when":{"beaten":["slime"],"value":500}},
+      {"id":"hunt_goblin","name":"Goblins","text":"Beat 400 goblins of any kind","rank":0,"art":"enemy:goblin","when":{"beaten":["goblin","goblinArcher","shaman"],"value":400}},
+      {"id":"hunt_spider","name":"Spiders","text":"Beat 200 Giant Spiders","rank":0,"art":"enemy:spider","when":{"beaten":["spider"],"value":200}},
+      {"id":"hunt_skeleton","name":"Skeletons","text":"Beat 500 skeletons of any kind","rank":1,"art":"enemy:risen_skeleton","when":{"beaten":["skeletonArcher","risen_skeleton","rimeArcher"],"value":500}},
+      {"id":"hunt_ghost","name":"Ghosts","text":"Beat 150 Ghosts or Banshees","rank":1,"art":"enemy:ghost","when":{"beaten":["ghost","banshee"],"value":150}},
+      {"id":"hunt_golem","name":"Golems","text":"Beat 40 Stone Golems","rank":1,"art":"enemy:golem","when":{"beaten":["golem"],"value":40}},
+      {"id":"hunt_wyvern","name":"Wyverns","text":"Beat 150 wyverns, small or big","rank":2,"art":"enemy:wyvernWhelp","when":{"beaten":["wyvernWhelp","stormWyvern"],"value":150}},
+      {"id":"mimics_10","name":"Bite back","text":"Beat 10 Mimics","rank":1,"art":"enemy:mimic","when":{"beaten":["mimic"],"value":10}}
+    ] },
+    { "name": "Treasure", "list": [
+      {"id":"items_500","name":"Finder","text":"Find 500 items","rank":0,"art":"sack","when":{"stat":"itemsFound","value":500}},
+      {"id":"items_2500","name":"Collector","text":"Find 2 500 items","rank":2,"art":"backpack","when":{"stat":"itemsFound","value":2500}},
+      {"id":"legendary","name":"Legend","text":"Hold a legendary item","rank":0,"art":"sword_stone","when":{"run":"legendaries","value":1}},
+      {"id":"legendary_7","name":"Mythic","text":"Hold 7 different legendaries in one run","rank":2,"art":"star_crown","when":{"run":"legendaries","value":7}},
+      {"id":"hoarder","name":"Hoarder","text":"40 kinds of items in one run","rank":1,"art":"chest","when":{"run":"itemKinds","value":40}},
+      {"id":"copycat","name":"Copycat","text":"Hold 8 copies of the same item","rank":1,"art":"rings","when":{"run":"copies","value":8}},
+      {"id":"packed","name":"Packed","text":"Hold 100 items in one run","rank":1,"art":"crate","when":{"run":"itemsHeld","value":100}},
+      {"id":"item_book","name":"Item book","text":"Find 100 different items","rank":2,"art":"item_book","when":{"seen":"items","value":100}}
+    ] },
+    { "name": "Heroes", "list": [
+      {"id":"all_heroes","name":"Roster","text":"Unlock every hero","rank":1,"art":"roster","when":{"stat":"heroesUnlocked","value":10}},
+      {"id":"together","name":"United","text":"All 3 heroes reach floor 20","rank":0,"art":"trio","when":{"run":"allReach","value":20}},
+      {"id":"hero_knight","name":"Knight","text":"Reach floor 50 with the Knight","rank":0,"art":"hero:knight","when":{"hero":"knight","value":50}},
+      {"id":"hero_rogue","name":"Rogue","text":"Reach floor 50 with the Rogue","rank":0,"art":"hero:rogue","when":{"hero":"rogue","value":50}},
+      {"id":"hero_archer","name":"Archer","text":"Reach floor 50 with the Archer","rank":0,"art":"hero:archer","when":{"hero":"archer","value":50}},
+      {"id":"hero_berserker","name":"Berserker","text":"Reach floor 50 with the Berserker","rank":1,"art":"hero:berserker","when":{"hero":"berserker","value":50}},
+      {"id":"hero_mage","name":"Mage","text":"Reach floor 50 with the Mage","rank":1,"art":"hero:mage","when":{"hero":"mage","value":50}},
+      {"id":"hero_cleric","name":"Cleric","text":"Reach floor 50 with the Cleric","rank":1,"art":"hero:cleric","when":{"hero":"cleric","value":50}},
+      {"id":"hero_samurai","name":"Samurai","text":"Reach floor 50 with the Samurai","rank":1,"art":"hero:samurai","when":{"hero":"samurai","value":50}},
+      {"id":"hero_warden","name":"Warden","text":"Reach floor 50 with the Warden","rank":1,"art":"hero:warden","when":{"hero":"warden","value":50}},
+      {"id":"hero_alchemist","name":"Alchemist","text":"Reach floor 50 with the Alchemist","rank":1,"art":"hero:alchemist","when":{"hero":"alchemist","value":50}},
+      {"id":"hero_necromancer","name":"Necromancer","short":"Necro","text":"Reach floor 50 with the Necromancer","rank":1,"art":"hero:necromancer","when":{"hero":"necromancer","value":50}}
+    ] },
+    { "name": "Great runs", "list": [
+      {"id":"together_60","name":"Camp","text":"All 3 heroes reach floor 60","rank":1,"art":"campfire","when":{"run":"allReach","value":60}},
+      {"id":"boss_rush","name":"Boss rush","text":"Beat 5 bosses in one run","rank":2,"art":"totem","when":{"run":"bosses","value":5}},
+      {"id":"quick_kill","name":"Quick work","text":"Beat a boss in under 10 seconds","rank":1,"art":"wing_boot","when":{"run":"bossUnderMs","value":10000}},
+      {"id":"last_stand","name":"Last stand","text":"Beat a boss with only one hero left","rank":1,"art":"torn_flag","when":{"run":"lastStand","value":1}},
+      {"id":"medic","name":"Medic","text":"One hero heals 5 000 in a run","rank":2,"art":"heart_flask","when":{"run":"heroHealing","value":5000}},
+      {"id":"wall","name":"The wall","text":"One hero takes 5 000 damage in a run","rank":1,"art":"tower_shield","when":{"run":"heroTaken","value":5000}},
+      {"id":"horde","name":"Horde","text":"Defeat 800 enemies in one run","rank":2,"art":"skull_heap","when":{"run":"kills","value":800}},
+      {"id":"oops","name":"Oops","text":"Lose the whole squad before floor 5","rank":0,"art":"snapped_sword","when":{"run":"fellBefore","value":5}}
+    ] },
+    { "name": "Never give up", "list": [
+      {"id":"runs_25","name":"Regular","text":"Play 25 runs","rank":0,"art":"old_boot","when":{"stat":"runs","value":25}},
+      {"id":"runs_100","name":"Devoted","text":"Play 100 runs","rank":2,"art":"tent","when":{"stat":"runs","value":100}},
+      {"id":"play_10h","name":"Time flies","text":"Play for 10 hours","rank":1,"art":"hourglass","when":{"stat":"playMs","value":36000000}},
+      {"id":"floors_2500","name":"Wanderer","text":"Clear 2 500 floors in all","rank":2,"art":"signpost","when":{"stat":"totalFloors","value":2500}},
+      {"id":"fountains_25","name":"Rested","text":"Rest at 25 fountains","rank":0,"art":"fountain","when":{"deed":"fountains","value":25}},
+      {"id":"bestiary","name":"Bestiary","text":"Meet 40 kinds of enemies","rank":1,"art":"bestiary","when":{"seen":"met","value":40}},
+      {"id":"skins_5","name":"Dressed up","text":"Earn 5 skins","rank":1,"art":"cape_stand","when":{"looks":true,"value":5}},
+      {"id":"deaths_100","name":"Fallen","text":"Lose 100 heroes","rank":0,"art":"gravestone","when":{"stat":"deaths","value":100}}
+    ] }
+  ]
+}

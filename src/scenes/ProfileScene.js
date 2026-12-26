@@ -3,14 +3,15 @@ import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
 import { drawWindow, uiText, comingSoonWindow, drawButton, buttonTextColor, pageEnter, pageLeave, menuHead, menuTabs, menuPager, pageBackdrop } from '../entities/uiKit.js';
 import Character, { headPortrait } from '../entities/Character.js';
 import { floorCrop } from '../entities/floorTexture.js';
-import { bareIconKey } from '../entities/itemIconTexture.js';
 import { profileBannerKey } from '../entities/profileBanner.js';
 import D from '../data/profile.json';
+import achievementData from '../data/achievements.json';
 import heroes from '../data/heroes.json';
 import shop from '../data/shop.json';
 import { dressed, lookDef } from '../systems/looks.js';
 import { isSeeker } from '../systems/seeker.js';
 import { showSeekerPage, seekerPageOpen, SEEKER_LINE } from './profile/seekerPage.js';
+import { showTrophyPage, catchUpAchievements } from './profile/trophyPage.js';
 import { walletBar, walletShown } from './profile/walletView.js';
 import { genesisToken } from '../entities/genesisToken.js';
 import title from '../data/title.json';
@@ -18,7 +19,7 @@ import items from '../data/items.json';
 import unlocks from '../data/unlocks.json';
 import dungeons from '../data/dungeons.json';
 import { loadProgress, saveProgress, isUnlocked, topHero } from '../systems/progress.js';
-import { openBanners } from '../systems/achievements.js';
+import { openBanners, achievementList } from '../systems/achievements.js';
 import { clockText } from '../systems/runStats.js';
 import { savedSummary } from '../systems/runShare.js';
 import { drawRunSummary, drawRunCard } from '../entities/runSummary.js';
@@ -28,12 +29,13 @@ import * as sfx from '../audio/sfx.js';
 
 // The Profile (docs/systems/title-base.md section 5, user's pick D), opened from the camp's profile box (the camp waits,
 // paused). Top card: the banner with the profile hero standing on the name strip (tap the name = rename; EDIT = banner
-// page, CHANGE = profile hero page). Tabs STATS (lifetime numbers) / RUNS (the last 20, tap one = its summary) / ACHIEVE. (medals, profile.json achievements).
+// page, CHANGE = profile hero page). Tabs STATS (lifetime numbers) / RUNS (the last 20, tap one = its summary) / ACHIEVEMENTS (opens the
+// trophy shelf, profile/trophyPage.js).
 // Data: profile.json; saved in progress.profile / progress.achievements / progress.stats.
 const L = D.layout;
 const gold = () => Phaser.Display.Color.HexStringToColor(UI.gold).color; // read when drawn
 const DIM = Number(L.dim);
-const SHADOW = 0x1c1c26; // locked heroes / medals: a dark shadow
+const SHADOW = 0x1c1c26; // locked heroes: a dark shadow
 const W = GAME_WIDTH - L.side * 2;
 const heroDef = (id) => heroes.find((h) => h.id === id);
 const num = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -58,6 +60,7 @@ export default class ProfileScene extends Phaser.Scene {
     this.progress = loadProgress();
     this.profile = { ...D.defaults, ...this.progress.profile };
     if (!heroDef(this.profile.hero) || !this.isOpen(this.profile.hero)) this.profile.hero = D.defaults.hero;
+    catchUpAchievements(this.progress);
     this.fixBanner();
     pageBackdrop(this, Number(L.bg)).setInteractive();
     this.page = null;
@@ -158,10 +161,9 @@ export default class ProfileScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true }).onPress(() => { if (!this.modal) this.rename(name); }));
     if (walletShown(this.progress)) walletBar(this, page, L.wallet.y, L.wallet.h, () => this.showMain());
     // Tabs.
-    page.add(menuTabs(this, x, W, L.tabs, [['stats', 'STATS'], ['runs', 'RUNS'], ['achieve', 'ACHIEVEMENTS']], lastTab, (id) => { if (this.modal) return; sfx.play('tap'); lastTab = id; this.showMain(); }, 'small'));
+    page.add(menuTabs(this, x, W, L.tabs, [['stats', 'STATS'], ['runs', 'RUNS'], ['achieve', 'ACHIEVEMENTS']], lastTab, (id) => { if (this.modal) return; sfx.play('tap'); if (id === 'achieve') { showTrophyPage(this); return; } lastTab = id; this.showMain(); }, 'small'));
     if (lastTab === 'stats') this.drawStats(page);
-    else if (lastTab === 'runs') this.drawRuns(page);
-    else this.drawMedals(page);
+    else this.drawRuns(page);
   }
 
   // RUNS: the last runs (progress.stats.recentRuns, newest first), a few per page: floor, time / kills / day, squad heads.
@@ -222,35 +224,6 @@ export default class ProfileScene extends Phaser.Scene {
       this.text(page, bx + L.pad, by + S.h / 2 - 20, label, 'small', UI.dim); // the pair sits in the middle of its box
       this.text(page, bx + L.pad, by + S.h / 2 - 2, v, 'normal');
     });
-  }
-
-  // 'N / M EARNED' with a gold bar, then the medal grid (earned = gold line + icon, else a dark shadow + '???').
-  drawMedals(page) {
-    const M = L.medals, x = L.side, list = D.achievements, got = this.progress.achievements || [];
-    const n = list.filter((a) => got.includes(a.id)).length;
-    const label = this.text(page, x, M.y, `${n} / ${list.length} EARNED`, 'small');
-    const bx = x + label.width + 12, bw = W - label.width - 12;
-    page.add(this.add.graphics().fillStyle(0x26262f, 1).fillRect(bx, M.y - 1, bw, M.barH).fillStyle(gold(), 1).fillRect(bx, M.y - 1, Math.round((bw * n) / list.length), M.barH));
-    const gap = (W - M.cols * M.cell) / (M.cols - 1);
-    list.forEach((a, i) => {
-      const cx = x + (i % M.cols) * (M.cell + gap), cy = M.gridY + Math.floor(i / M.cols) * (M.h + M.gap), on = got.includes(a.id);
-      page.add(drawWindow(this.add.graphics(), cx, cy, M.cell, M.h, { line: on ? gold() : UI.line }));
-      if (items[a.icon]) {
-        const icon = this.add.image(cx + M.cell / 2, cy + M.iconY, bareIconKey(this, a.icon)).setScale(M.iconScale);
-        if (!on) icon.setTint(SHADOW).setTintMode(Phaser.TintModes.FILL);
-        page.add(icon);
-      }
-      this.text(page, cx + M.cell / 2, cy + M.h - 12, on ? a.label : '???', 'small', on ? UI.text : UI.dim).setOrigin(0.5);
-      page.add(this.add.zone(cx, cy, M.cell, M.h).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(() => this.medalInfo(a, on)));
-    });
-  }
-
-  // A medal tapped: its name, what it asks, earned or not. Tap to close.
-  medalInfo(a, on) {
-    if (this.modal) return;
-    this.modal = comingSoonWindow(this, on ? a.label : '???', a.text, { onClose: () => this.time.delayedCall(0, () => { this.modal = null; }) });
-    const soon = this.modal.list.find((o) => o.text === 'Coming soon');
-    if (soon) soon.setText(on ? 'EARNED' : 'NOT YET').setColor(on ? UI.gold : UI.dim);
   }
 
   // ---- rename ------------------------------------------------------------------------------------
@@ -355,7 +328,7 @@ export default class ProfileScene extends Phaser.Scene {
       page.add(this.add.zone(tx, ty, B.tileW, B.tileH).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(() => {
         if (this.modal) return;
         if (!on && b.seeker) { this.soon(b.name, 'For Seeker owners', 'LOCKED'); return; }
-        if (!on) { const a = D.achievements.find((v) => v.id === b.unlock); this.soon(b.name, `Unlock: ${a ? a.text : '???'}`, 'LOCKED'); return; }
+        if (!on) { const a = achievementList(achievementData).find((v) => v.id === b.unlock); this.soon(b.name, `Unlock: ${a ? a.text : '???'}`, 'LOCKED'); return; }
         if (b.id !== chosen) { sfx.play('tap'); this.showBanners(b.id); }
       }));
     });

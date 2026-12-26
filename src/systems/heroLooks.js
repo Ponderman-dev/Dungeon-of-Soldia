@@ -11,12 +11,25 @@ const ph = (q, a, b) => clamp((q - a) / (b - a));
 const easeOut = (p) => 1 - (1 - p) * (1 - p);
 
 // ---- Cleric ----
-const CLER = { light: 0xfff4c0, gold: 0xffd86a, deep: 0xc89a2a, leaf: 0x8cc24a, leaf2: 0x4f8f3a };
+const CLER = { light: 0xfff4c0, gold: 0xffd86a, deep: 0xc89a2a, leaf: 0x8cc24a, leaf2: 0x4f8f3a, leaf3: 0xb8e07a };
 // A vertical column of light from y0 down to y1: white core, gold edges, `w` wide.
 function beam(g, x, y0, y1, w, a) {
   if (a <= 0 || w <= 0) return;
   const half = Math.max(0.5, w / 2);
   for (let y = Math.round(y0); y <= y1; y++) for (let dx = -Math.ceil(half); dx <= Math.ceil(half); dx++) { const e = Math.abs(dx) / (half + 0.5); g.px(x + dx, y, e < 0.45 ? C.white : CLER.gold, a * (e < 0.45 ? 1 : 0.75) * Math.min(1, (y - y0) / 8 + 0.2)); }
+}
+// A big leaf growing from (x, y) at `ang` from straight up: thin at both ends, a light side, a dark side and a dark rib.
+function leafPx(g, x, y, ang, len, wide, a) {
+  if (a <= 0 || len < 2) return;
+  const sx = Math.sin(ang), cy = Math.cos(ang), seen = new Set();
+  for (let k = 0; k <= len; k += 0.5) {
+    const w = Math.sin(Math.PI * Math.pow(k / len, 0.8)) * wide;
+    for (let d = -w; d <= w; d += 0.5) {
+      const px = Math.round(x + sx * k + cy * d), py = Math.round(y - cy * k + sx * d), id = px + ',' + py;
+      if (seen.has(id)) continue; seen.add(id);
+      g.px(px, py, Math.abs(d) < 0.5 && k < len - 2 ? CLER.leaf2 : d * (sx < 0 ? -1 : 1) < 0 ? CLER.leaf3 : CLER.leaf, a);
+    }
+  }
 }
 
 // ---- Necromancer: green + purple, smoke, skulls, souls ----
@@ -278,7 +291,7 @@ export const LOOKS = {
     const tint = Math.max(thump(460) * 0.6, thump(640) * 0.55, ms > 640 ? 0.15 : 0);
     return { draws: g.out, tints: [['caster', 0, tint > 0.02 ? [BERS.deep, Math.round(tint * 20) / 20] : null]] };
   },
-  // ---- Cleric: gold, light from above, leaves round her staff, wings ----
+  // ---- Cleric: gold, light from above, leaves ----
   // CHARGE: the leaf on her staff lights up and little leaves circle it (it was a halo; she wears antlers now), motes of light drift down onto her, a soft gold glow.
   clericCharge(q, c, t) {
     const g = pen(); const u = c.caster;
@@ -312,20 +325,16 @@ export const LOOKS = {
     const tints = [['targets', 0, hit >= 0 && hit < 400 ? [CLER.gold, 0.45 * (1 - hit / 400)] : null], ...c.enemies.map((e, i) => ['enemies', i, hitList.includes(e) && hit > 60 + hitList.indexOf(e) * 70 && hit < 200 + hitList.indexOf(e) * 70 ? [0xfff4c0, 0.8] : null])];
     return { draws: g.out, tints };
   },
-  // SANCTUARY: a soft column of light comes down onto the hurt hero, angel WINGS unfold from their back, then fold
-  // around them and fade (the shield); the hero glows gold and little green-gold "+" rise (the regen).
+  // SANCTUARY: a soft column of light comes down onto the hurt hero, big LEAVES grow up around their feet, open, then
+  // close around them and fade (the shield; they were angel wings before her new sprite); the hero glows gold and little green-gold "+" rise (the regen).
   sanctuaryNew(q, c, t) {
     const g = pen(); const u = c.targets[0]; if (!u) return g.out;
     const ms = q * LOOK_MS.sanctuaryNew, land = c.hitMs || 200, hit = ms - land, top = u.top - 26;
     if (hit < 0) beam(g, u.x, top, top + (u.y - top) * easeOut(ms / land), 3, 0.7);
     else if (hit < 300) beam(g, u.x, top, u.y, 4 * (1 - hit / 300), 0.7 * (1 - hit / 300));
-    if (hit >= 0 && hit < 1000) { // wings: unfold (0-300), hold, fold forward around the body (600-1000) and fade
-      const open = easeOut(ph(hit, 0, 300)) * (1 - easeOut(ph(hit, 600, 1000))), a = 1 - ph(hit, 800, 1000);
-      for (const side of [-1, 1]) for (let f = 0; f < 6; f++) { // 6 feathers fan up and out from the shoulder
-        const ang = 0.15 + open * (0.35 + f * 0.24), len = 11 - f * 0.8;
-        const sx = u.x + side * 2, sy = u.top + 8;
-        g.line(sx, sy, sx + side * Math.sin(ang) * len, sy - Math.cos(ang) * len * 0.85 + f * 0.6, f % 2 ? C.white : CLER.light, 0.9 * a);
-      }
+    if (hit >= 0 && hit < 1000) { // leaves: grow and open (0-300), hold, close around the body (600-1000) and fade
+      const grow = easeOut(ph(hit, 0, 300)), open = grow * (1 - easeOut(ph(hit, 600, 900))), a = 1 - ph(hit, 800, 1000), tall = (u.bot - u.top) * 0.8;
+      for (let f = 2; f >= 0; f--) for (const side of [-1, 1]) leafPx(g, u.x + side * 2, u.y + 1, side * (0.12 + open * (0.4 + f * 0.42)), tall * grow * (1 - f * 0.17), 2.6, 0.95 * a);
     }
     for (let i = 0; i < 6; i++) { const s = ((ms - 300) / 900 + i / 6) % 1; if (ms < 300 || ms > LOOK_MS.sanctuaryNew - 150) break; const x = u.x + (rnd(i * 5) - 0.5) * 14, y = u.mid + 4 - s * 16; g.px(x, y, 0x9cffb0, 1 - s); g.px(x - 1, y, 0x9cffb0, 1 - s); g.px(x + 1, y, 0x9cffb0, 1 - s); g.px(x, y - 1, 0x9cffb0, 1 - s); g.px(x, y + 1, 0x9cffb0, 1 - s); }
     const glow = hit < 0 ? 0 : 0.18 + 0.12 * Math.sin(t / 150);

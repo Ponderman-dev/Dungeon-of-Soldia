@@ -18,3 +18,5 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   is then not put on the dead enemy. Max health from a temporary BUFF (Titan page) comes and goes by SHARE of health in
   `refreshStats()` (`hero.buffHp`): 50/100 -> 60/120 -> 50/100; it used to be a free 20% heal on every cast.
 - **GRAVE MARK (`graveMark`, 2026-12-23):** Gravedigger's Spade's debuff; does nothing by itself, a marked enemy rises as a shadow when it dies (minions.md). Tombstone icon, purple wisps + a small cross over the head (statusFx.js).
+- **Charm on a HERO (Siren, 2026-12-26):** the hero attacks the nearest other hero, no skills and no move orders; each hit is a share of the friend's health
+  (combat.json `charmedHero`), never the last blow. Pink / sea-green notes circle its head (`sirenSong` in statusFx.js). Charm on an enemy (Discord) is unchanged.

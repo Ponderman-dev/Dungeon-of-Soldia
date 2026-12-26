@@ -37,6 +37,8 @@
 //     target also 'lowestAlly' (most hurt enemy) / 'lowestOtherAlly' (not itself) / 'otherAllies'; shield: { percentOwnHp, durationMs } on the target
 //     burrow: { ms, stunMs, damageMultiplier } (Cave Worm), blink: true (Blink Imp: appears next to its target first)
 //     target 'strongestHero' (highest attack: Bog Hag), chain: { jumps, ... } (Storm Caller; battle/enemyTraits.js)
+//     recoverMs: no basic attack for that long after the move goes off (its release clip plays out)
+//     harpoon / shell / hunt (+ needsSquad: only with 2+ heroes alive): the OCEAN ENEMIES' moves (battle/enemyTraits.js)
 //   raise: { radius, into }                  Bone Acolyte: the first enemy dying near it comes back as `into`
 //   adapt: { ms }                            Crystal Sentinel: resists the last damage type that hit it, weak to the rest
 //   aura: { ids, attackSpeedPercent }        other enemies with these ids attack faster while it lives (War Drum)
@@ -245,7 +247,7 @@ export const bossMethods = {
   },
 
   tickAbilities(u, dt, events) {
-    if (u.dust || this.untargetable(u)) return;
+    if (u.dust || u.shelled || this.untargetable(u)) return;
     this.tickUnstoppable(u, dt, events);
     const c = u.bossCast;
     if (c) {
@@ -275,6 +277,7 @@ export const bossMethods = {
       const a = ab.def.army ? this.armyCall(u, ab.def) : ab.def;
       // A heal with nobody hurt waits (it stays ready).
       if (a.needsHurt && !this.enemies.some((e) => e.alive && !e.def.object && e.hp < e.maxHp)) { if (ab.timer > 0) ab.timer -= dt; continue; }
+      if (a.needsSquad && this.heroes.filter((h) => h.alive).length < 2) { if (ab.timer > 0) ab.timer -= dt; continue; } // Siren: nobody left to turn on
       let ready = false;
       if (a.hpBelow !== undefined) ready = !ab.done && (u.hp / u.maxHp) * 100 < a.hpBelow;
       else {
@@ -385,6 +388,7 @@ export const bossMethods = {
       return;
     }
     if (a.burrow) return this.startBurrow(u, a.burrow, events); // Cave Worm
+    if (a.recoverMs) u.timer = Math.min(u.timer, this.interval(u) - a.recoverMs); // its release clip plays out before the next basic attack
     const targets = this.abilityTargets(u, a.target, a.radius, a.count);
     if (a.target === 'lowestOtherAlly' && !targets.length) return; // a Shieldbearer alone: no one to guard, no popup
     // Blink Imp: it appears next to its target first (then the hit below).
@@ -400,6 +404,9 @@ export const bossMethods = {
     if (a.spikes) this.startSpikes(u, a.spikes, events);
     if (a.chain && targets[0]) return this.enemyChain(u, targets[0], a.chain, events); // Storm Caller (enemyTraits.js)
     if (a.sweep) return this.startSweep(u, a, targets, events);
+    if (a.harpoon) return this.throwHarpoon(u, targets[0], a, events); // Drowned Harpooner
+    if (a.shell) this.shellUp(u, a, events); // Coral Titan
+    if (a.hunt) this.startHunt(u, a, events); // Deep Angler
     for (const t of targets) {
       if (!t.alive) continue;
       if (a.percentMaxHp) this.percentHit(u, t, a.percentMaxHp, events, 'percentHit', a.minionPercent);

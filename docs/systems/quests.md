@@ -8,7 +8,7 @@ Camp > QUESTS. Skins, Genesis skins, banners and tokens are earned by playing; e
 - **Free skins:** kills with that hero, a different goal per hero, because heroes kill at very different speeds (median per bot run: Rogue 135,
   Cleric 20). First skin = about 5 good runs, second = 3x. A new free skin needs a goal in `skins` (the test says so).
 - **Genesis skins:** Seeker owners only: 200 floors with that hero; `gift` (Genesis Knight) at once. Play before owning a Seeker counts.
-- **Banners:** the achievements of profile.json, only shown here.
+- **Banners:** banners of profile.json that open with an achievement (achievements.json), only shown here.
 - **Tokens:** daily quests (3 of a pool of 6, new at midnight, all done = 1 reroll), 50 floors = 1 reroll (tokens.md), 10 bosses = 1 resurrection.
 - **Daily quests** are picked from the day's number and counted from when the camp first opens that day (`rollDaily`; only a later date is a new day, see tokens.md).
 - **Given by themselves** (`settleQuests`): when a run ends, in the camp, on the page. No COLLECT, so nothing can be missed. Fresh rewards wait in

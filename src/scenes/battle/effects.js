@@ -47,6 +47,7 @@ export const effectsMethods = {
         k.stacks += 1;
         k.age = Math.min(k.age, age);
       }
+      if (kinds.charm && u.side === 'hero') kinds.sirenSong = kinds.charm; // the Siren's song (an enemy under Discord has the Bard's own hearts)
       if (kinds.shield && u.statuses.some((st) => st.key === 'shield:fireheart')) { // Fire Heart: a red, fiery shield
         kinds.fireShield = kinds.shield;
         if (!u.statuses.some((st) => st.type === 'shield' && st.key !== 'shield:fireheart')) delete kinds.shield;
@@ -408,6 +409,8 @@ export const effectsMethods = {
     // The weapon part (staff, bow, lute, flask, sword): the skill looks anchor on it, so they follow a redesigned hero.
     const w = v.unit.def.parts && v.unit.def.parts.weapon;
     if (w) { b.wx = (v.ch.x + w.x * v.ch.scaleX) / CHAR_SCALE; b.wy = y + w.y * k; b.wtop = y + (w.y - w.h / 2) * k; b.wbot = y + (w.y + w.h / 2) * k; }
+    const sh = v.unit.def.parts && v.unit.def.parts.shield; // the Knight's shield, his skin's own one: his skills show it
+    if (sh) { if (!v.shieldGrid) v.shieldGrid = artPixels(partArt(sh)); b.shield = v.shieldGrid; }
     return b;
   },
 

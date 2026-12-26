@@ -55,3 +55,6 @@ ok('an arrow rain wave draws arrows on its targets and the floor', castFx('arrow
 ok('a wave recipe draws for every wave', ['rogueSlash'].every((k) => [0, 2, 4].every((w) => castFx(k, 0.3, { ...c, wave: w, waves: 5 }, 0).draws.length > 0)));
 ok('unknown recipes are harmless', castFx('nope', 0.5, c, 0).draws.length === 0 && shotFx('nope', 0.5, { x: 0, y: 0 }, { x: 1, y: 1 }, 0).length === 0);
 ok('war cry colours the squad red and the enemies grey', castFx('warCry', 0.7, c, 0).tints.some(([l, , t]) => l === 'squad' && t) && castFx('warCry', 0.7, c, 0).tints.some(([l, , t]) => l === 'enemies' && t));
+// The Knight's hits show the shield he holds: a skin's own one (fxBody gives `shield`), else his plain one.
+{ const G = 0x123456, own = [[G, G], [G, null]], at = (shield) => castFx('shieldBash', 0.4, { ...c, caster: { ...c.caster, shield }, hitMs: 0 }, 0).draws;
+  ok('Defense Bash shows a skin\'s own shield', at(own).some((d) => d[4] === G) && !at(undefined).some((d) => d[4] === G)); }

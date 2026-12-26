@@ -30,3 +30,5 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   every time on floors 100+: it is the normal floors between them that end the runs now.
 - BOSS VERSIONS (`node scripts/dev/boss-versions.mjs <floor> <squads> now "<id>.path=value,..."`): the same ready squads fight each version of a boss, so a
   number change is judged fairly; also counts his moves per fight. Data files are not changed. About a minute (4 processes).
+- DEEP ENEMIES (`node scripts/dev/deep-enemies.mjs [reps] [kinds|floors|both] ["id.stats.attack=8,..."]`): floors 120+ are too deep for `curve.mjs`, so the
+  saved ready squads fight there: each enemy kind alone (same threat budget) and real floors with / without the ocean enemies. About a minute.

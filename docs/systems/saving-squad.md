@@ -140,7 +140,7 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   kills, floors, play time, hero records, recent runs; so unlocks count too). The scenes call it through `scenes/cutOffRun.js`
   -> `systems/cutOffRun.js`, which also gives its achievements and quest rewards (2026-12-26).
 - Run time (`systems/runClock.js`, `startRunClock` in battle/hud.js) stands still in the pause window and while the app is hidden.
-- NOT done for a cut-off run: achievements (they need the full run summary) and the game-over screen. There is still
+- NOT done for a cut-off run: the game-over screen, and the trophy for a boss beaten with one hero left (not in its share code). There is still
   no 'continue run'.
 - Special rooms do not checkpoint (only won fights), so a cut-off run can be one room floor behind.
 - The simulator / demo pages never checkpoint or settle; a TEST floor jump drops the checkpoint (same run).

@@ -1,5 +1,6 @@
 // The long share code (src/systems/runShare.js): what goes in comes back out, damaged codes are refused.
 import { settleCutOffRun } from '../../src/systems/cutOffRun.js';
+import { achievementList } from '../../src/systems/achievements.js';
 import fs from 'fs';
 import { packRun, readRun, idTag, savedSummary } from '../../src/systems/runShare.js';
 import { emptyProgress, recordRun, checkpointRun, saveProgress, loadProgress, settleSavedRun } from '../../src/systems/progress.js';
@@ -39,7 +40,7 @@ ok('an item no longer in the game does not break it', readRun(code, []).heroes[0
   ok('...with real names', S.heroes[0].name === D.heroes.find((h) => h.id === 'knight').name && S.heroes[0].killer.name === D.enemies.goblin.name && S.heroes[1].killer === null && S.bosses[0].name === D.enemies.grukk.name);
   ok('an older run has no summary', savedSummary({ share: null }, D) === null && savedSummary({ share: 'SOL-BROKEN' }, D) === null); }
 // A run that was cut off earns its medals too (systems/cutOffRun.js).
-{ const data = { heroes: r2('heroes.json'), items: r2('items.json'), enemies: r2('enemies.json'), unlocks: r2('unlocks.json'), quests: r2('quests.json'), looks: r2('shop.json').looks, achievements: r2('profile.json').achievements, banners: r2('profile.json').banners };
+{ const data = { heroes: r2('heroes.json'), items: r2('items.json'), enemies: r2('enemies.json'), unlocks: r2('unlocks.json'), quests: r2('quests.json'), looks: r2('shop.json').looks, achievements: achievementList(r2('achievements.json')), banners: r2('profile.json').banners };
   const m = new Map(), store = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
   const legend = Object.keys(data.items).find((id) => data.items[id].rarity === 'legendary'), boss = Object.keys(data.enemies).find((id) => data.achievements.some((a) => a.when.boss && a.when.boss.join() === id));
   const deep = data.achievements.find((a) => a.when.run === 'allReach').when.value;
@@ -48,5 +49,6 @@ ok('an item no longer in the game does not break it', readRun(code, []).heroes[0
   const p = emptyProgress(); checkpointRun(p, { ...run, share: packRun(run, '1'), heroes: heroes.map((h) => h.id), heroStats: heroes, bosses: [boss] }); saveProgress(p, store);
   ok('a cut-off run is recorded', settleCutOffRun(data, store) === true && loadProgress(store).stats.runs === 1);
   const got = loadProgress(store).achievements, has = (f) => data.achievements.filter(f).every((a) => got.includes(a.id));
-  ok('...with its boss medal, its legendary item and its floor', has((a) => a.when.boss && a.when.boss.join() === boss) && has((a) => a.when.run === 'legendaryItem') && has((a) => a.when.run === 'allReach' && a.when.value === deep), got.join());
+  ok('...with its boss medal, its legendary item and its floor', has((a) => a.when.boss && a.when.boss.join() === boss) && has((a) => a.when.run === 'legendaries' && a.when.value === 1) && has((a) => a.when.run === 'allReach' && a.when.value === deep), got.join());
+  ok('...but not the one for falling early', !data.achievements.some((a) => a.when.run === 'fellBefore' && got.includes(a.id)));
   ok('...once', settleCutOffRun(data, store) === false); }

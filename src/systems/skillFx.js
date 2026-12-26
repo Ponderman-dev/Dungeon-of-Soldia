@@ -36,9 +36,13 @@ const ROGUE = { light: 0xc8f8ff, mid: 0x5fe0f0, deep: 0x1f6f80 };
 const KNIGHT = { white: 0xffffff, light: 0xffe880, mid: 0xf2b63c, deep: 0xc8403a };
 const SHIELD = ['.000000.', '01111100', '01222200', '01233200', '01233200', '01222400', '.012400.', '..0100..', '...00...'];
 const SHIELD_COLORS = [0xb86a1e, 0xf2b63c, 0xc8403a, 0xffe880, 0x7a2030];
-function shieldPx(g, cx, cy, flash, a, s = 1) { // flash = all white (the moment it lands / pops up)
+const SHIELD_GRID = SHIELD.map((row) => [...row].map((ch) => (ch === '.' ? null : SHIELD_COLORS[ch])));
+// `shield` = the shield he holds, as rows of colours (fxBody gives it: a skin's own shield), else the plain one above.
+// A taller shield is drawn at a smaller whole step, so every skin's hit is about as big.
+function shieldPx(g, cx, cy, shield, flash, a, s = 1) { // flash = all white (the moment it lands / pops up)
   if (a <= 0) return;
-  SHIELD.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') g.rect(Math.round(cx + (x - 4) * s), Math.round(cy + (y - 4.5) * s), s, s, flash ? KNIGHT.white : SHIELD_COLORS[ch], a); }));
+  const grid = shield || SHIELD_GRID, h = grid.length, w = grid[0].length, k = Math.max(1, Math.round((s * SHIELD.length) / h));
+  grid.forEach((row, y) => row.forEach((c, x) => { if (c !== null) g.rect(Math.round(cx + (x - w / 2) * k), Math.round(cy + (y - h / 2) * k), k, k, flash ? KNIGHT.white : c, a); }));
 }
 // The blade of whoever holds one (fxBody gives the weapon's place; else beside the body): where a glint shows.
 const bladeTip = (u) => (u.wx != null ? { x: u.wx, y: u.wtop + 3 } : { x: u.x + u.hw + 2, y: u.mid - 4 });
@@ -228,7 +232,7 @@ const CAST = {
     if (hit < 0) return g.out;
     const px = u.x + (dx / d) * (u.hw + 1), py = u.mid + (dy / d) * 4; // the side of the target facing him
     const sp = ph(hit, 0, 420);
-    if (sp < 1) shieldPx(g, px, py, hit < 70, sp < 0.35 ? 1 : 1 - (sp - 0.35) / 0.65, 3); // 3x (user: 'bigger!')
+    if (sp < 1) shieldPx(g, px, py, k.shield, hit < 70, sp < 0.35 ? 1 : 1 - (sp - 0.35) / 0.65, 3); // 3x (user: 'bigger!')
     const away = Math.atan2(-dy, -dx);
     for (let i = 0; i < 8; i++) {
       const p = ph(hit, 0, 380 + rnd(i) * 140); if (p <= 0 || p >= 1) continue;
@@ -248,7 +252,7 @@ const CAST = {
     for (let k = 0; k < 3; k++) { const p = ph(ms, k * 70, k * 70 + 420); if (p > 0 && p < 1) shoutPx(g, u.x + Math.cos(ang) * u.hw, u.top + 4, 4 + 42 * easeOut(p), ang, k === 2 ? KNIGHT.light : KNIGHT.white, 1 - p * p, k === 0 ? 3 : 2); }
     dustPx(g, u.x, u.y, ph(ms, 0, 450), 9, 1.5);
     const bp = ph(ms, 60, 900);
-    if (bp > 0 && bp < 1) shieldPx(g, u.x - u.hw - 10, u.mid - 4 - Math.round(easeOut(bp) * 5), bp < 0.12, bp < 0.7 ? 1 : 1 - (bp - 0.7) / 0.3, 2);
+    if (bp > 0 && bp < 1) shieldPx(g, u.x - u.hw - 10, u.mid - 4 - Math.round(easeOut(bp) * 5), u.shield, bp < 0.12, bp < 0.7 ? 1 : 1 - (bp - 0.7) / 0.3, 2);
     return { draws: g.out, tints: [['caster', 0, ms < 420 ? [KNIGHT.light, 0.55 * (1 - ms / 420)] : null], ...c.targets.map((e, i) => ['targets', i, ms > 80 + i * 60 && ms < 180 + i * 60 ? [ROAR, 0.4] : null])] };
   },
   // Knight: the CHARGE beat of both his skills (plays during the wind-up, q = wind-up progress): he glows gold,

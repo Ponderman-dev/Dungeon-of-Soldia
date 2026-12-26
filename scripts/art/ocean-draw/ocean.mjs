@@ -31,10 +31,10 @@ export const P = (left, bottom, rows, anchor) => {
     let k = palette.indexOf('0x' + LETTERS[c]); if (k < 0) k = palette.push('0x' + LETTERS[c]) - 1; return k.toString(36); }).join(''));
   return { x: left + w / 2, y: bottom - h / 2, w, h, anchor: anchor || [w / 2, h], art: { palette, rows: out } };
 };
-const C = (bottom, rows, anchor) => P(-Math.floor(Math.max(...rows.map((r) => r.length)) / 2), bottom, rows, anchor); // centred
+export const C = (bottom, rows, anchor) => P(-Math.floor(Math.max(...rows.map((r) => r.length)) / 2), bottom, rows, anchor); // centred
 const rep = (r, n) => Array(n).fill(r);
 // blank columns `from`.. of rows a..b (the weapon hand is drawn with the weapon, so the body has none on that side)
-const wipe = (rows, a, b, from) => rows.map((r, i) => (i >= a && i <= b ? r.slice(0, from).padEnd(r.length, '.') : r));
+export const wipe = (rows, a, b, from) => rows.map((r, i) => (i >= a && i <= b ? r.slice(0, from).padEnd(r.length, '.') : r));
 
 export const D = {};
 // ================= 1. LANTERN JELLY (120+, small, in groups; flies): stings those who hit it =================
@@ -102,8 +102,8 @@ D.siren = ['Siren (floor 150)', [
 ]];
 
 // ================= 6. CORAL TITAN (160+, strong, max 1): hides in its shell, then is open to hits =================
-const claw = ['....DD......', '..DDZZD..DD.', '.DZXZzD.DZzD', 'DZXZzD..DZzD', 'DZZzzD.OZzzD', 'DXZzO.OZZzzD', 'DZZzzOZZzzzD', 'DZZzzzzzzzzD', '.DZZZzzzzzD.', '..DZzzzzzD..', '...DDzzDD...', '...DZzD.....', '...DZzzD....', '....DZzzD...', '.....DDzzD..'];
-const limb = ['.....DDDD.....', '...DDZZzzD....', '..DZZzzzzzD...', '.DZZzDDDDzzD..', '.DZzD...DDzzD.', 'DZzzD.....DDD.', 'DZzD..DDDD....', 'DzzD.DZzzzD...', '.DzzDZzDDzzD..', '.DzzDZzD.DDD..', '..DzDzzD......', '..DzD.DzD.....', '...DD.DzD.....', '.......DD.....'];
+export const claw = ['....DD......', '..DDZZD..DD.', '.DZXZzD.DZzD', 'DZXZzD..DZzD', 'DZZzzD.OZzzD', 'DXZzO.OZZzzD', 'DZZzzOZZzzzD', 'DZZzzzzzzzzD', '.DZZZzzzzzD.', '..DZzzzzzD..', '...DDzzDD...', '...DZzD.....', '...DZzzD....', '....DZzzD...', '.....DDzzD..'];
+export const limb = ['.....DDDD.....', '...DDZZzzD....', '..DZZzzzzzD...', '.DZZzDDDDzzD..', '.DZzD...DDzzD.', 'DZzzD.....DDD.', 'DZzD..DDDD....', 'DzzD.DZzzzD...', '.DzzDZzDDzzD..', '.DzzDZzD.DDD..', '..DzDzzD......', '..DzD.DzD.....', '...DD.DzD.....', '.......DD.....'];
 D.coralTitan = ['Coral Titan (floor 160, big)', [
   ['A', 'Giant crab: a living reef grows on its back (pink and yellow coral, kelp, a little anemone), two huge claws, eyes on stalks.', {
     legsL: P(-22, 0, limb, [13, 3]),

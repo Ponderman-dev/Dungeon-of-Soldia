@@ -39,3 +39,6 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   needs a new per-floor weight in the roster). Then back to 300. Balance all six together at the end.
   LOOKS: `node scripts/art/ocean-draw/ocean.mjs` (hand-typed rows, A / B each) -> `docs/proposals/art-redraw/ocean/looks.json`. Review page: its own file
   `ocean.js` (`EMBED=1 ONLY=none LOOKS=...`), picks in db `anims1` under `design_ocean_<id>`. NEXT: read the picks, change, animate (few pictures), build.
+- OCEAN ENEMIES, ROUND 2 (2026-12-26): user PICKED jelly B, harpooner B, shark B, angler A, siren A, titan B, then 'reduce details like 15%'.
+  Simpler versions = `FINAL` in `scripts/art/ocean-draw/ocean2.mjs` (it prints how much calmer each is: 10-21%), on the review page as A (simpler) / B (as picked),
+  answers in db `anims1`, `design_ocean2_<id>`. Next: the user's yes, then animation (few pictures), abilities, spawn weights.

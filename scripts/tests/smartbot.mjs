@@ -10,10 +10,11 @@
 // `opts.random` = the old behaviour (random card, random hero) for comparison.
 import fs from 'fs';
 import BattleState from '../../src/systems/BattleState.js';
-import { loadItems, canReceive, countOf } from '../../src/systems/items.js';
+import { loadItems, canReceive, countOf, itemOff, itemsOff } from '../../src/systems/items.js';
 import { rollChoices, squadSources } from '../../src/systems/rewards.js';
 import { enemiesForFloor } from '../../src/systems/dungeon.js';
 import { maybeAddBook, rollBookPages, pageFit, bossNumber } from '../../src/systems/books.js';
+import { rerollCards } from '../../src/systems/tokens.js';
 import { roomForFloor } from '../../src/systems/rooms.js';
 import { squadItemCount, merchantItem } from '../../src/systems/merchant.js';
 import { flipWins } from '../../src/systems/gamble.js';
@@ -43,7 +44,9 @@ const front = (h) => (h.def.role === 'Tank' ? 1.2 : h.def.damageType === 'melee'
 // How good `item` is on `hero` right now (0 = useless). The card with the best (item, hero) wins.
 export function scoreFor(item, hero, s, sources) {
   if (!hero.alive || !canReceive(hero, item)) return 0;
+  if (itemOff({ items: [...hero.items, item.id] }, item, s.itemDefs)) return 0.01; // the hero holds a Sharpest Blade: it would do nothing
   let v = RARITY[item.rarity] || 1;
+  if (item.blocks) v *= Math.pow(0.7, itemsOff(hero, s.itemDefs, item).length - itemsOff(hero, s.itemDefs).length); // a Blade switches off the element items already held
   if (item.needs) v *= [].concat(item.needs).some((n) => sources.has(n)) ? 1.3 : 0.15;
   const melee = hero.def.damageType === 'melee';
   if (['sharp_edge', 'excalibur'].includes(item.id) && !melee) return 0.05;
@@ -151,6 +154,11 @@ export function playRun(squad, opts = {}) {
   const reward = (count = DATA.rw.choices, odds = null, rarities = null) => { // rarities: a boss floor's set rarities
     let cards = rollChoices({ itemDefs: DATA.itemDefs, rules: DATA.rw, floor: out.floor, count, heroes: s.heroes, potionChance: odds || rarities ? 0 : DATA.rw.potionChance, offered: s.offeredOnce, rng, odds, rarities, bump: !rarities && (!odds || s.monsterHouse) && s.floorHadElite ? DATA.rules.elites.rewardBump : 0 });
     if (!odds && !rarities) cards = maybeAddBook(cards, DATA.bookData, s.heroes, DATA.bookData.bookChancePerScreen, rng);
+    // opts.rerolls = reroll tokens this run may use: the bot spends one when every item card is only a common.
+    if ((s.rerollsUsed || 0) < (opts.rerolls || 0) && !rarities && cards.every((c) => c.kind || c.rarity === 'common')) {
+      s.rerollsUsed = (s.rerollsUsed || 0) + 1;
+      cards = rerollCards(cards, (exclude, n) => rollChoices({ itemDefs: DATA.itemDefs, rules: DATA.rw, floor: out.floor, count: n, heroes: s.heroes, offered: s.offeredOnce, rng, odds, exclude }));
+    }
     takeReward(s, cards, opts, out.log);
   };
   let prevRoom = null;

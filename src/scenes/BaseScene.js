@@ -7,17 +7,21 @@ import { lightTint } from '../systems/campArt.js';
 import { campLayers } from '../entities/campLayers.js';
 import dungeons from '../data/dungeons.json';
 import { layerTexture } from '../entities/pixelLayer.js';
-import Character from '../entities/Character.js';
+import Character, { headPortrait } from '../entities/Character.js';
 import heroes from '../data/heroes.json';
+import shop from '../data/shop.json';
+import { dressed } from '../systems/looks.js';
+import { isSeeker } from '../systems/seeker.js';
+import { genesisToken } from '../entities/genesisToken.js';
 import unlocks from '../data/unlocks.json';
-import { loadProgress, unlockedIds } from '../systems/progress.js';
+import { loadProgress, unlockedIds, isUnlocked } from '../systems/progress.js';
 import profileData from '../data/profile.json';
 import * as sfx from '../audio/sfx.js';
 import * as music from '../audio/music.js';
 import { showTips } from './TutorialScene.js';
 
 // The Base: a campfire camp on the dungeon's flagstones (docs/systems/title-base.md). Pixel art: systems/campArt.js,
-// camp.json. A mobile-game hub: a top bar (profile, gems, settings), 3 heroes idle round the fire in the middle, a box
+// camp.json. A mobile-game hub: a top bar (profile, settings), 3 heroes idle round the fire in the middle, a box
 // at the bottom with the EXPEDITION button (slides up into the squad screen) and 4 plates (drawUi).
 const P = camp.pixel;
 const U = camp.ui;
@@ -95,17 +99,26 @@ export default class BaseScene extends Phaser.Scene {
 
   // Up to 3 random unlocked heroes round the fire, each idly wandering near its spot (camp.json hero).
   drawHeroes() {
-    const H = camp.hero, open = Phaser.Utils.Array.Shuffle(unlockedIds(heroes, loadProgress(), unlocks).slice());
+    const H = camp.hero, progress = loadProgress(), open = Phaser.Utils.Array.Shuffle(unlockedIds(heroes, progress, unlocks).slice());
     const defs = open.map((id) => heroes.find((h) => h.id === id)).filter(Boolean).slice(0, H.spots.length);
     this.heroes = defs.map((def, i) => {
       const [x, y] = H.spots[i];
-      const ch = this.add.existing(new Character(this, x, y, def).setDepth(y));
+      const ch = this.add.existing(new Character(this, x, y, dressed(def, progress, shop.looks)).setDepth(y));
       ch.home = { x, y };
       ch.face(x <= camp.fire.x ? 1 : -1);
       if (this.fromSquad) ch.setVisible(false); // they walk down from the top after the slide (arrive)
       else ch.wanderTimer = this.time.delayedCall(Phaser.Math.Between(...H.pauseMs) * (0.3 + 0.4 * i), () => this.wander(ch, x, y));
       return ch;
     });
+  }
+
+  // Back from the Shop / Heroes page: a hero whose look changed there puts it on.
+  redress() {
+    const progress = loadProgress();
+    for (const ch of this.heroes) {
+      const def = dressed(heroes.find((h) => h.id === ch.def.id), progress, shop.looks);
+      if (JSON.stringify(def.parts) !== JSON.stringify(ch.def.parts)) ch.relook(def);
+    }
   }
 
   // One idle stroll: a few steps to a random spot near home, a look at the fire, a pause, then again.
@@ -129,7 +142,7 @@ export default class BaseScene extends Phaser.Scene {
     } });
   }
 
-  // The hub in the navy look (session 70; camp.json ui): a tall top bar (portrait badge, name, best floor, gems, gear)
+  // The hub in the navy look (session 70; camp.json ui): a tall top bar (portrait, name, best floor, gear)
   // and a framed box at the bottom with the flat crimson EXPEDITION button and four plates (HEROES, GLOSSARY, LEADERS,
   // SHOP). Each panel is drawn before what sits on it; buttons are flat (uiKit squareButton / drawOct).
   drawUi() {
@@ -164,27 +177,36 @@ export default class BaseScene extends Phaser.Scene {
     });
 
     const n1 = this.children.list.length;
-    // The top bar: portrait + name + best floor (tap = Profile) | gems | the gear (tap = Settings).
+    // The top bar: the profile hero's head + name + best floor (tap = Profile) | the gear (tap = Settings).
     const H = U.header, g = this.add.graphics();
     g.fillStyle(T.fill, 1).fillRect(0, 0, W, H.h).fillStyle(T.frame, 1).fillRect(0, H.h, W, 2);
     const P = H.portrait, px = P.x + P.s / 2, py = P.y + P.s / 2;
     badge(g, P.x, P.y, P.s, P.s);
-    g.fillStyle(T.stud, 1).fillRect(px - 5, py - 14, 10, 10).fillRect(px - 10, py - 2, 20, 4).fillRect(px - 13, py + 2, 26, 10); // a little person (for now)
     const playerName = () => (loadProgress().profile.name || profileData.defaults.name);
     const nameText = uiText(this, H.textX, H.nameY, playerName(), 'normal');
-    const onResume = () => nameText.setText(playerName()); // renamed on the Profile
-    this.events.on(Phaser.Scenes.Events.RESUME, onResume);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.RESUME, onResume)); // scene events outlive a restart: no pile-up
-    uiText(this, H.textX + 1, H.bestY, H.best.replace('{n}', progress.stats.bestFloor), 'small', UI.gold);
-    const M = H.gems, mid = M.y + M.h / 2;
-    g.fillStyle(T.slot, 1).fillRect(M.x, M.y, M.w, M.h);
-    this.add.image(M.x + 16, mid, layerTexture(this, 'camp-gem', campLayers().gem)).setScale(3);
-    uiText(this, M.x + 36, mid + 1, String(progress.gems || 0), 'small').setOrigin(0, 0.5);
+    const best = uiText(this, H.textX + 1, H.bestY, H.best.replace('{n}', progress.stats.bestFloor), 'small', UI.gold);
+    // The portrait = the PROFILE HERO's head in the skin it wears (user), and a Seeker owner's turning Genesis token beside
+    // it. In a box of its own, made anew after every page (hero, skin or owner may have changed there).
+    const face = this.add.container(0, 0);
+    const drawFace = () => {
+      const now = loadProgress(), pick = now.profile.hero, id = heroes.some((h) => h.id === pick) && isUnlocked(pick, now, unlocks) ? pick : profileData.defaults.hero;
+      const def = dressed(heroes.find((h) => h.id === id), now, shop.looks), art = def.parts.head, seeker = isSeeker(now);
+      const head = headPortrait(this, def, px, py, Math.max(1, Math.min(P.headScale, Math.floor((P.s - 6) / Math.max(art.w, art.h)))));
+      head.freeze();
+      face.removeAll(true);
+      face.add(head);
+      if (seeker) face.add(genesisToken(this, H.token.x, py, H.token.r, H.token.px));
+      nameText.setText(playerName()).setX(H.textX + (seeker ? H.token.room : 0));
+      best.setX(nameText.x + 1);
+    };
+    drawFace();
+    this.events.on(Phaser.Scenes.Events.RESUME, drawFace);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.RESUME, drawFace)); // scene events outlive a restart: no pile-up
     const R = H.gear, gg = this.add.graphics(), gear = this.add.graphics();
     drawGear(gear, 0, 0, hexNum(UI.gold)).setPosition(R.x + R.s / 2, R.y + R.s / 2);
     const drawG = (pressed) => badge(gg.clear(), R.x, R.y, R.s, R.s, pressed);
     drawG(false);
-    this.add.zone(M.x / 2, H.h / 2, M.x, H.h).setInteractive().onPress(() => this.openOver('Profile'));
+    this.add.zone((R.x - 8) / 2, H.h / 2, R.x - 8, H.h).setInteractive().onPress(() => this.openOver('Profile'));
     pressable(this, this.add.zone(R.x + R.s / 2, R.y + R.s / 2, R.s + 8, R.s + 8).setInteractive(), { redraw: drawG, sink: [gear], onTap: () => this.openOver('Settings'), enabled: () => !this.leaving && !this.modal });
 
     const shown = (list) => list.filter((o) => !(o instanceof Phaser.GameObjects.Zone));
@@ -208,7 +230,7 @@ export default class BaseScene extends Phaser.Scene {
     this.leaving = true;
     // Like TO EXPEDITION (user, session 41): the camp's buttons leave first, then the page comes in; when it has gone
     // again the buttons come back in (taps stay off until they are home).
-    this.events.once(Phaser.Scenes.Events.RESUME, () => uiShift(this, this.uiParts, true, { onDone: () => { this.leaving = false; } }));
+    this.events.once(Phaser.Scenes.Events.RESUME, () => { this.redress(); uiShift(this, this.uiParts, true, { onDone: () => { this.leaving = false; } }); });
     uiShift(this, this.uiParts, false, { onDone: () => { this.scene.launch(key, { from: 'Base' }); this.scene.pause(); } });
   }
 

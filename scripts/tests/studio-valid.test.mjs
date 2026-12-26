@@ -28,3 +28,6 @@ const bad = {
 for (const [name, d] of Object.entries(bad)) ok(`a design with ${name} is skipped`, !validDesign(d));
 ok('a normal effect row passes', validEffect({ group: 'hit', name: 'slash', speed: 1.5, colors: { '0xff0000': '0x00ff00' } }));
 ok('effect rows with a __proto__ group, a bad speed or bad colours are skipped', !validEffect({ group: '__proto__', name: 'x' }) && !validEffect({ group: 'a', name: 'b', speed: 'fast' }) && !validEffect({ group: 'a', name: 'b', colors: { x: '<b>' } }));
+// extra pictures of a part (pixel animation): up to 40, no more
+const withPics = (n) => ({ height: 10, parts: { body: { x: 0, y: 0, w: 1, h: 1, art: { palette: ['0x000000'], rows: ['0'] }, frames: Array.from({ length: n }, () => ['0']) } } });
+ok('a part may have 40 extra pictures, not 41', validLook(withPics(40)) && !validLook(withPics(41)));

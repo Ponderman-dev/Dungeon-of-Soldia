@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
-import { drawWindow, drawRarityFrame, drawBandCard, drawBox, hexNum, rarityShine, tintFrame } from '../entities/uiKit.js';
+import { drawWindow, drawRarityFrame, drawBandCard, drawBox, drawOffCross, hexNum, rarityShine, tintFrame, colorStyle } from '../entities/uiKit.js';
 import Character, { headPortrait } from '../entities/Character.js';
 import itemTypes from '../data/itemTypes.json';
 import rarities from '../data/rarities.json';
-import { canReceive } from '../systems/items.js';
+import { canReceive, itemOff, itemsOff } from '../systems/items.js';
 import { itemIconKey } from '../entities/itemIconTexture.js';
 import { bookPageIconKey, skillIconKey } from '../entities/skillIconTexture.js';
 import { FRAMED_SIZE } from '../systems/itemIcons.js';
@@ -13,6 +13,12 @@ import bookData from '../data/skillBooks.json';
 import { rollBookPages, pageFit, groupMate } from '../systems/books.js';
 import { SKILL_COLORS } from '../config.js';
 import { showTips } from './TutorialScene.js';
+import tokenRules from '../data/tokens.json';
+import { loadProgress, saveProgress } from '../systems/progress.js';
+import { tutorialOn } from '../systems/tutorial.js';
+import { pixelBurst } from '../entities/pixelBurst.js';
+import fx from '../data/tokenFx.json';
+import { rerollState, spendReroll, rerollsLeft } from '../systems/tokens.js';
 
 // The interface look (config.js UI, entities/uiKit.js; session 70, mock-up docs/proposals/skill-fx/make-ui-reward.py):
 // no sheet window, the cards stand alone on a dark scrim; a rarity band on top of each card; gold = chosen.
@@ -44,11 +50,15 @@ const BACK_W = 72; // the '< BACK' box (top left, on the FLOOR N CLEARED row)
 const BACK_H = 32;
 const TITLE_H = 42; // the step title above the cards
 const BTN_H = 72; // the confirm button at the bottom (Give / Enhance): a flat box (user, session 70: bigger; was 52)
+const REROLL_W = 92; // the REROLL button, right of the step title: tall and narrow (user: 'bigger vertically, shorter horizontally')
+const REROLL_H = 78;
+// Two arrows in a circle, 2px a cell.
+const REROLL_ICON = ['...wwww..w', '..ww..wwww', '.ww....www', 'ww....wwww', 'ww........', '........ww', 'wwww....ww', 'www....ww.', 'wwww..ww..', 'w..wwww...'];
 const CARD_GAP = 24; // room between two reward cards (user, session 70: 'more breathing space'; was 12)
 const CARD_PAD = 20; // room inside a reward card, above and below its icon / text (was 14)
 // When the cards do not fit the screen at that spacing (4 cards: 3 items + the Shared Potion), the pick step tries
 // these tighter ones in turn (user, session 70: 'with shared potion it is too much to the bottom').
-const CARD_FITS = [{ gap: CARD_GAP, pad: CARD_PAD }, { gap: 16, pad: 16 }, { gap: 10, pad: 12 }, { gap: 6, pad: 8 }];
+const CARD_FITS = [{ gap: CARD_GAP, pad: CARD_PAD }, { gap: 16, pad: 16 }, { gap: 10, pad: 12 }, { gap: 6, pad: 8 }, { gap: 6, pad: 8, small: true }, { gap: 4, pad: 6, small: true, line: 3 }]; // small = a 2x icon without the kind word under it, wider text; line = a closer line gap (4 wordy cards)
 const STAT_LABEL = { attack: 'ATK', health: 'HP', defense: 'DEF', resist: 'RES', evasion: 'EVA', crit: 'CRIT', attackEfficiency: 'SPD' };
 const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
 
@@ -61,7 +71,7 @@ export default class RewardScene extends Phaser.Scene {
   }
 
   init(payload) {
-    this.payload = payload; // { state, choices, floor, onDone }
+    this.payload = payload; // { state, choices, floor, onDone, reroll: (cards) => new cards, or null = no REROLL button }
   }
 
   // The living heroes' ids: hero-only skill book pages are only offered for them (books.js rollBookPages).
@@ -77,6 +87,9 @@ export default class RewardScene extends Phaser.Scene {
     this.stepObjects = [];
     this.busy = false;
     this.closing = false;
+    this.rerolled = false; // one reroll per reward screen
+    // No REROLL on a new player's first run: the HOW TO PLAY tips need the screen simple.
+    this.canReroll = !!this.payload.reroll && !tutorialOn(loadProgress());
     // The animations wait until the sheet has drawn twice (session 50: building the cards takes one long frame on a
     // phone, and the slide then jumped to catch up = a stutter). timeScale 0 holds every tween at its start.
     this.holdTweens(() => sfx.play('rewardUp'));
@@ -174,6 +187,7 @@ export default class RewardScene extends Phaser.Scene {
   clearStep() {
     for (const o of this.stepObjects) o.destroy();
     this.stepObjects = [];
+    if (this.banner) this.banner.setOrigin(0.5, 0).setX(GAME_WIDTH / 2); // showPick may move it left
   }
 
   text(x, y, str, size, color, bold = false, wrap = 0) {
@@ -199,7 +213,7 @@ export default class RewardScene extends Phaser.Scene {
   // its text needs (its texts are made ONCE and measured, session 50: making them twice stuttered the sheet).
   // compact = the small card on 'Who gets it?': a smaller icon and only the description.
   drawCard(item, x, y, h = null, highlighted = false, compact = false) {
-    const CARD_PAD = this.cardPad ?? CARD_FITS[0].pad;
+    const CARD_PAD = this.cardPad ?? CARD_FITS[0].pad, small = !compact && this.cardSmall; // small: the last fits (CARD_FITS)
     const card = this.add.container(x, y);
     this.track(card);
     const g = this.add.graphics();
@@ -209,21 +223,26 @@ export default class RewardScene extends Phaser.Scene {
     // The name: 16px, or two 16px lines when it is long (never an in-between size: they blur); the band grows with it.
     const name = this.add.text(16, 9, item.name, { fontFamily: FONT, fontSize: '16px', color: UI.text, lineSpacing: 6, wordWrap: { width: CARD_W - 16 - 14 - rare.width - 10, useAdvancedWrap: true } });
     const band = Math.max(BAND_H, Math.ceil(name.height) + 16);
-    const scale = compact ? 2 : 3, icon = FRAMED_SIZE * scale, tx = compact ? 16 + icon + 14 : TEXT_X, top = band + (compact ? 12 : CARD_PAD);
+    const scale = compact || small ? 2 : 3, icon = FRAMED_SIZE * scale, tx = compact ? 16 + icon + 14 : small ? ICON_PAD + icon + 12 : TEXT_X, top = band + (compact ? 12 : CARD_PAD);
     const wrap = { width: CARD_W - tx - 14, useAdvancedWrap: true };
-    const desc = this.add.text(tx, top, item.description, { fontFamily: FONT, fontSize: `${DESC_PX}px`, color: MUTE, lineSpacing: DESC_LINE_GAP, wordWrap: wrap });
-    const per = item.perStack && !compact ? this.add.text(tx, desc.y + desc.height + BLOCK_GAP, `Per stack: ${item.perStack}`, this.perStackStyle()) : null;
-    const textH = desc.height + (per ? BLOCK_GAP + per.height : 0);
-    const need = band + Math.max(compact ? icon + 24 : icon + CARD_PAD + 32, (compact ? 12 : CARD_PAD) + textH + (compact ? 12 : CARD_PAD));
+    // Coloured words (Chill blue, Burn orange, heals green...: uiKit colorStyle, data/textColors.json); one short effect per line in the data.
+    const desc = this.add.text(tx, top, item.description, colorStyle(item.description, { fontFamily: FONT, fontSize: `${DESC_PX}px`, color: MUTE, lineSpacing: this.cardLine ?? DESC_LINE_GAP, wordWrap: wrap }));
+    const perStr = `Per stack: ${item.perStack}`;
+    const per = item.perStack && !compact ? this.add.text(tx, desc.y + desc.height + BLOCK_GAP, perStr, colorStyle(perStr, { ...this.perStackStyle(), wordWrap: wrap })) : null;
+    // A drawback the player must not miss (items.json `warning`, Sharpest Blade): red, on the small card too.
+    const warn = item.warning ? this.add.text(tx, (per || desc).y + (per || desc).height + BLOCK_GAP, item.warning, { ...this.perStackStyle(), color: UI.red, wordWrap: wrap }) : null;
+    const textH = (warn || per || desc).y + (warn || per || desc).height - top;
+    const need = band + Math.max(compact ? icon + 24 : small ? icon + 2 * CARD_PAD : icon + CARD_PAD + 32, (compact ? 12 : CARD_PAD) + textH + (compact ? 12 : CARD_PAD));
     if (h == null) h = need;
     const paint = (lit) => drawBandCard(g.clear(), 0, 0, CARD_W, h, R, band, { lit }); // the card's line + band = its rarity (the tapped card lights up)
     paint(highlighted);
     if (item.rarity === 'legendary') rarityShine(this, card, CARD_W, h, R);
     const ix = (compact ? 16 : ICON_PAD) + icon / 2;
     card.add(this.add.image(ix, compact ? band + (h - band) / 2 : band + CARD_PAD + icon / 2, itemIconKey(this, item.id, item.rarity)).setScale(scale));
-    if (!compact) card.add(this.add.text(ix, band + CARD_PAD + icon + 14, itemTypes[item.type].label.toUpperCase(), { fontFamily: FONT, fontSize: '8px', color: SOFT }).setOrigin(0.5));
+    if (!compact && !small) card.add(this.add.text(ix, band + CARD_PAD + icon + 14, itemTypes[item.type].label.toUpperCase(), { fontFamily: FONT, fontSize: '8px', color: SOFT }).setOrigin(0.5));
     card.add([name, rare, desc]);
     if (per) card.add(per);
+    if (warn) card.add(warn);
     card.paint = paint;
     card.h = h;
     return card;
@@ -241,6 +260,8 @@ export default class RewardScene extends Phaser.Scene {
     for (const fit of CARD_FITS) {
       if (cards) for (const c of cards) { this.stepObjects.splice(this.stepObjects.indexOf(c), 1); c.destroy(); }
       this.cardPad = fit.pad;
+      this.cardSmall = !!fit.small;
+      this.cardLine = fit.line ?? null;
       CARD_GAP = fit.gap;
       cards = this.payload.choices.map((item) => this.drawCard(item, PAD, 0)); // each as tall as it needs
       heights = cards.map((c) => c.h);
@@ -248,10 +269,17 @@ export default class RewardScene extends Phaser.Scene {
       if (total <= room) break;
     }
     this.cardPad = null;
+    this.cardSmall = false;
+    this.cardLine = null;
     const top = this.fitSheet(total + 16) + HEAD - 8;
-    this.text(GAME_WIDTH / 2, top, 'CHOOSE A REWARD', 28, UI.text, true).setOrigin(0.5, 0);
+    // With the REROLL button: the banner and the title stand left, the button right of them.
+    const left = this.canReroll && rerollsLeft(loadProgress(), tokenRules) > 0; // no token = no button (user)
+    if (left) this.banner.setOrigin(0, 0).setX(PAD);
+    this.text(left ? PAD : GAME_WIDTH / 2, top, 'CHOOSE A REWARD', 28, UI.text, true).setOrigin(left ? 0 : 0.5, 0);
+    if (left) this.drawReroll(GAME_WIDTH - PAD - REROLL_W, this.top + 4, REROLL_W, REROLL_H);
 
     let y = top + TITLE_H + 8;
+    this.itemCards = cards;
     this.tutCards = []; // where the cards end up (HOW TO PLAY spotlight)
     this.payload.choices.forEach((item, i) => {
       const h = heights[i];
@@ -271,6 +299,53 @@ export default class RewardScene extends Phaser.Scene {
       }
       y += h + CARD_GAP;
     });
+  }
+
+  // REROLL beside the title (systems/tokens.js): one token = new item cards, once per screen. The small line = how many
+  // are left, or (dim) why it can't be used.
+  drawReroll(x, y, w, h) {
+    const saved = loadProgress();
+    const s = rerollState(saved, tokenRules, { usedHere: this.rerolled, usedThisRun: this.payload.state.rerollsUsed || 0 });
+    const under = s.can ? `${s.left} LEFT` : { used: 'USED', run: 'RUN LIMIT' }[s.why];
+    drawBox(this.track(this.add.graphics()), x, y, w, h, { off: !s.can });
+    const mid = x + w / 2, F = fx.reroll;
+    this.rerollIcon = this.track(this.rerollArrows(s.can ? COLORS.gold : hexNum(UI.dim), 3).setPosition(mid, y + 25));
+    // Ready to use: the arrows give a half turn now and then (they look the same after it).
+    if (s.can) this.idleSpin = this.tweens.add({ targets: this.rerollIcon, angle: 180, duration: F.idleSpinMs, delay: F.idleEveryMs / 2, repeat: -1, repeatDelay: F.idleEveryMs, ease: 'Back.easeInOut' });
+    this.text(mid, y + 46, 'REROLL', 8, s.can ? UI.text : UI.dim).setOrigin(0.5, 0);
+    this.text(mid, y + 60, under, 8, s.can ? UI.gold : UI.dim).setOrigin(0.5, 0);
+    if (s.can) this.track(this.add.zone(x + w / 2, y + h / 2, w + 8, h + 12).setInteractive()).onPress(() => this.reroll());
+  }
+
+  // The two arrows, their middle at the graphics' own spot, `px` screen pixels a cell.
+  rerollArrows(color, px) {
+    const g = this.add.graphics().fillStyle(color, 1), half = (REROLL_ICON.length * px) / 2;
+    REROLL_ICON.forEach((row, j) => [...row].forEach((c, i) => { if (c === 'w') g.fillRect(i * px - half, j * px - half, px, px); }));
+    return g;
+  }
+
+  reroll() {
+    if (this.busy || this.closing || this.step !== 'pick') return;
+    const saved = loadProgress(), st = this.payload.state;
+    if (!rerollState(saved, tokenRules, { usedHere: this.rerolled, usedThisRun: st.rerollsUsed || 0 }).can || !spendReroll(saved, tokenRules)) return;
+    saveProgress(saved); // paid first: the token is gone even if the game is closed now
+    st.rerollsUsed = (st.rerollsUsed || 0) + 1;
+    this.rerolled = true;
+    if (this.idleSpin) this.idleSpin.stop();
+    // The arrows spin with a few gold sparks; the cards leave and come in with the reward screen's own moves (finish(), showPick(true)).
+    const icon = this.rerollIcon, F = fx.reroll;
+    this.busy = true;
+    pixelBurst(this, { x: icon.x, y: icon.y, colors: [COLORS.gold, 0xffffff], count: F.sparks, speed: [60, 240], depth: 50, parent: this.sheet });
+    this.tweens.add({ targets: icon, scale: 1.5, duration: 130, yoyo: true, ease: 'Quad.easeOut' });
+    for (const c of this.itemCards) this.tweens.add({ targets: c, y: c.y + GAME_HEIGHT, delay: Math.max(0, F.spinMs - 300), duration: 300, ease: 'Cubic.easeIn' });
+    this.tweens.add({ targets: icon, angle: 720, duration: F.spinMs, ease: 'Cubic.easeOut', onComplete: () => {
+      this.payload.choices = this.payload.reroll(this.payload.choices);
+      sfx.play('rewardUp');
+      this.busy = false;
+      this.top = null; // the title and the button stay put (fitSheet would fade them)
+      this.holdTweens();
+      this.showPick(true);
+    } });
   }
 
   chooseCard(item) {
@@ -500,6 +575,16 @@ export default class RewardScene extends Phaser.Scene {
     return stats.map((st) => `${STAT_LABEL[st]} ${Math.round(hero.stats[st])}>${Math.round(after.stats[st])}`).join('  ');
   }
 
+  // Sharpest Blade (item `blocks`): what giving `item` to this hero would waste, or null. Either the item itself would
+  // not work (the hero holds a Blade), or the item (a Blade) switches off items the hero already has.
+  offWarning(hero, item) {
+    const defs = this.payload.state.itemDefs;
+    if (itemOff({ items: [...hero.items, item.id] }, item, defs)) return { text: "WON'T WORK: Sharpest Blade" };
+    const lost = itemsOff(hero, defs, item).length - itemsOff(hero, defs).length;
+    if (lost > 0) return { text: `TURNS OFF ${lost} ITEM${lost > 1 ? 'S' : ''} (X)` };
+    return null;
+  }
+
   // "Who gets it?" (session 70): the item's small card on top, then ONE ROW PER HERO: a plain face, name + level, one
   // green line of what changes, and (only when some hero has items) the items it already holds. The picked row is lit
   // and ticked. Tap a row, then GIVE (a plain flat box).
@@ -536,8 +621,10 @@ export default class RewardScene extends Phaser.Scene {
       const line = ok ? this.changeLine(hero, item) : hero.alive ? 'Can\'t take more' : 'Fallen';
       const name = this.text(PAD + TX, y + 20, hero.name.toUpperCase(), 17, UI.text, true).setAlpha(alpha);
       this.text(PAD + TX + name.width + 10, y + 20 + ROW_NAME_H - 4, `Lv ${hero.level}`, 8, SOFT).setAlpha(alpha);
-      if (line) this.text(PAD + TX, y + 54, line, 8, ok ? UI.green : SOFT).setAlpha(alpha);
-      if (lines && hero.items.length) this.drawIconGrid(hero, PAD + TX, y + 78, iconW, y + rowH - 8 - (y + 78), alpha);
+      const off = ok ? this.offWarning(hero, item) : null; // Sharpest Blade: in red instead of the change line
+      if (off) this.text(PAD + TX, y + 54, off.text, 8, UI.red);
+      else if (line) this.text(PAD + TX, y + 54, line, 8, ok ? UI.green : SOFT).setAlpha(alpha);
+      if (lines && hero.items.length) this.drawIconGrid(hero, PAD + TX, y + 78, iconW, y + rowH - 8 - (y + 78), alpha, item);
 
       if (ok) this.track(this.add.zone(PAD + CARD_W / 2, y + rowH / 2, CARD_W, rowH).setInteractive()).onPress(() => this.selectHero(i));
       y += rowH + rowGap;
@@ -552,7 +639,9 @@ export default class RewardScene extends Phaser.Scene {
 
   // All the hero's items (framed icons, a white number = copies) in a box from (x, top), w wide and h tall: up to
   // 3 lines at full size; when even 3 lines are too few the icons shrink until every one fits (user: no "+N").
-  drawIconGrid(hero, x, top, w, h, alpha) {
+  // Items that do nothing (Sharpest Blade), or would once the hero takes `extra`, are dim with a red X.
+  drawIconGrid(hero, x, top, w, h, alpha, extra = null) {
+    const off = new Set(itemsOff(hero, this.payload.state.itemDefs, extra));
     const counts = new Map();
     for (const id of hero.items) counts.set(id, (counts.get(id) || 0) + 1);
     const kinds = [...counts.entries()];
@@ -568,7 +657,8 @@ export default class RewardScene extends Phaser.Scene {
       const def = this.payload.state.itemDefs[id];
       const ix = Math.round(x + (i % n) * step);
       const iy = Math.round(top + Math.floor(i / n) * step);
-      this.track(this.add.image(ix, iy, itemIconKey(this, id, def.rarity)).setOrigin(0).setScale(scale).setAlpha(alpha));
+      this.track(this.add.image(ix, iy, itemIconKey(this, id, def.rarity)).setOrigin(0).setScale(scale).setAlpha(off.has(id) ? alpha * 0.4 : alpha));
+      if (off.has(id)) this.track(drawOffCross(this.add.graphics(), ix, iy, FRAMED_SIZE * scale).setAlpha(alpha));
       if (count > 1) this.track(this.add.text(ix + FRAMED_SIZE * scale + 1, iy + FRAMED_SIZE * scale + 1, String(count), style).setOrigin(1, 1).setAlpha(alpha));
     });
   }
@@ -584,7 +674,8 @@ export default class RewardScene extends Phaser.Scene {
   }
 
   drawButton() {
-    this.drawConfirm(this.selected ? `Give to ${this.selected.name}` : 'Pick a hero', !!this.selected);
+    const bad = this.selected && this.offWarning(this.selected, this.chosen);
+    this.drawConfirm(this.selected ? `${bad ? 'Give anyway:' : 'Give to'} ${this.selected.name}` : 'Pick a hero', !!this.selected);
   }
 
   selectHero(i) {

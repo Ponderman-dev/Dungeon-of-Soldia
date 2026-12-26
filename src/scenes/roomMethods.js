@@ -10,6 +10,9 @@ import roomProps from '../data/roomProps.json';
 import bookData from '../data/skillBooks.json';
 import rewardRules from '../data/rewards.json';
 import rarities from '../data/rarities.json';
+import tokenRules from '../data/tokens.json';
+import { sceneFadeIn } from '../entities/uiKit.js';
+import { squadCopy, keepTrail } from '../systems/resurrection.js';
 import { itemDefs } from './battle/shared.js';
 import { roomForFloor } from '../systems/rooms.js';
 import { flipWins, wheelStop } from '../systems/gamble.js';
@@ -77,11 +80,14 @@ export const roomMethods = {
 
   // After the heroes walked in: a fight, or the room's props wake up.
   beginFloor() {
+    keepTrail(this.trail, squadCopy(this.state, this.floor, this.director), tokenRules.resurrect.floorsBack); // for a resurrection
     const go = () => (this.layer.room ? this.startRoom() : this.startFighting());
     // The first floor of a run: a hero says something as the fight starts (purely for show, BattleScene.sayLine; the
     // fight does not wait for it).
     const first = !this.saidStart;
     this.saidStart = true;
+    if (this.risen) sceneFadeIn(this); // back from a resurrection: out of its black screen
+    this.risen = false;
     this.enterHeroes(() => {
       if (first) this.sayLine('start');
       go();
@@ -223,7 +229,7 @@ export const roomMethods = {
   itemPick(banner, after, odds = null, bump = 0) {
     const choices = this.rollItems(odds, bump);
     if (!choices.length) return after();
-    this.openRewardSheet(choices, after, banner);
+    this.openRewardSheet(choices, after, banner, [odds, bump]);
   },
 
   // The lid swings open, gold sparkles, then the item pick.
@@ -377,9 +383,9 @@ export const roomMethods = {
     sfx.play('puzzleSolved');
     this.puff(prop.x, PROP_Y - 60, prizeColor(bet), 12);
     this.time.delayedCall(1000, () => {
-      const choices = this.rollItems(null, 0, Array(rewardRules.choices).fill(bet.rarity));
+      const roll = [null, 0, Array(rewardRules.choices).fill(bet.rarity)], choices = this.rollItems(...roll);
       if (!choices.length) return after();
-      this.openRewardSheet(choices, after, 'THE WHEEL PAYS OUT');
+      this.openRewardSheet(choices, after, 'THE WHEEL PAYS OUT', roll);
     });
   },
 
@@ -429,6 +435,7 @@ export const roomMethods = {
   // Through the door to the next floor (after a won fight or a finished room).
   goToNextFloor() {
     if (this.mode === 'lost') return; // GIVE UP during the reward / room hand-over: nobody walks on behind the defeat screen
+    this.bankFloor();
     this.showSlots(false);
     if (this.dungeon.bosses && this.dungeon.bosses[this.floor + 1]) music.play('bossWait'); // the song fades out as the squad walks into the door to a boss (user, session 59)
     this.heroesWalkToDoor(() => {

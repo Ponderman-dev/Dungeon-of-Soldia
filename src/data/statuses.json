@@ -143,6 +143,13 @@
     "defenseFlat": -15,
     "debuff": true
   },
+  "graveMark": {
+    "popup": false,
+    "label": "GRAVE",
+    "color": "#8a5cd8",
+    "textColor": "#ffffff",
+    "debuff": true
+  },
   "curse": {
     "popup": false,
     "label": "CURSE",

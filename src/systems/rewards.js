@@ -48,8 +48,9 @@ function pickWeighted(list, weightOf, rng) {
 // card; rollChoices adds them to it. `odds` (optional) replaces the floor's rarity odds (the Mimic's prize: rare/epic only).
 // `bump` (after a fight with an elite): that many random cards roll their rarity one step higher (common > rare > epic >
 // legendary; a legendary stays legendary; a step with nothing left in the pool is skipped).
-export function rollChoices({ itemDefs, count, heroes, rules, floor = 1, potionChance = 0, rng = Math.random, offered = null, odds: oddsOverride = null, bump = 0, rarities: fixed = null }) {
-  const pool = Object.values(itemDefs).filter((item) => item.kind !== 'potion' && heroes.some((h) => canReceive(h, item)) && !(item.oncePerRun && offered && offered.has(item.id)));
+// `exclude`: item ids that may not come (a reroll never shows the same cards again, systems/tokens.js).
+export function rollChoices({ itemDefs, count, heroes, rules, floor = 1, potionChance = 0, rng = Math.random, offered = null, odds: oddsOverride = null, bump = 0, rarities: fixed = null, exclude = [] }) {
+  const pool = Object.values(itemDefs).filter((item) => item.kind !== 'potion' && !exclude.includes(item.id) && heroes.some((h) => canReceive(h, item)) && !(item.oncePerRun && offered && offered.has(item.id)));
   const sources = squadSources(heroes, itemDefs);
   const odds = oddsOverride || rarityOddsFor(floor, rules);
   const choices = [];

@@ -74,6 +74,7 @@ export const statusesMethods = {
 
   applyStatus(target, spec, source, skillId, events) {
     const info = this.statusDefs[spec.status] || {};
+    if (info.dot && source && target.side === 'enemy' && this.steelType(source, spec.damageType || info.damageType)) return; // Sharpest Blade: no burn from its holder
     if ((target.def.statusImmune || []).includes(spec.status)) {
       events.push({ type: 'immuneStatus', unit: target, status: spec.status }); // Frost Warden: no Chill / Freeze
       return;
@@ -158,7 +159,7 @@ export const statusesMethods = {
       if ((spec.status === 'freeze' || spec.status === 'chill') && target.side === 'enemy') status.coldTaken = Math.max(0, ...this.heroes.filter((h) => h.alive && h.specials).map((h) => h.specials.graveFrostTaken || 0)); // Grave Frost (frozen or chilled) // Dark Spirit: extra dark on every hit (riders())
       if (spec.fuse) status.fuse = spec.fuse; // Doom Herald: goes off when it runs out (doomFuse)
       if (spec.untilFightEnd) status.fightOnly = true; // gone when the next floor's enemies come (Glass Cannon page)
-      if (spec.status === 'taunt' || spec.status === 'guarded') status.sourceUid = source.uid; // who taunted / who guards
+      if (spec.status === 'taunt' || spec.status === 'guarded' || spec.status === 'graveMark') status.sourceUid = source.uid; // who taunted / who guards / whose Grave Mark
       if (spec.status === 'shield') {
         // Size: a flat `amount`, plus `percentMaxHp` of the holder's health, plus `attackMultiplier` x the
         // caster's attack. The same shield (same source + skill) is refilled instead of stacking.

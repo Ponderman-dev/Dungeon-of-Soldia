@@ -1,6 +1,8 @@
 // Saved progress and hero unlocks (no Phaser here). Stored in the browser's localStorage, which also
 // works inside Capacitor. Every storage call is wrapped, so a blocked/full storage never breaks the game.
 
+import { cleanAddress } from './wallet.js';
+
 export const SAVE_KEY = 'dungeon-of-soldia-save-v1';
 
 export function emptyProgress() {
@@ -14,6 +16,10 @@ export function emptyProgress() {
     kept: [], // heroes opened under the goals before session 79: they stay open (keptHeroes)
     gems: 0, // Shop currency (paid packs later)
     looks: [], // looks bought in the Shop (shop.json ids)
+    wearing: {}, // hero id -> the look worn (systems/looks.js wornLook; no entry = CLASSIC)
+    tokens: { reroll: 0, floors: 0, day: 0, used: 0, resurrect: 0, resurrectDay: 0, resurrectUsed: 0 }, // reroll and resurrection tokens (systems/tokens.js)
+    wallet: '', // the connected wallet's public address (systems/wallet.js)
+    seeker: false, // a Seeker owner (the wallet check will set it; an offline copy)
     seenUnlocked: [], // heroes the player has already seen unlocked on the squad screen (for the NEW badge)
     revealed: [], // heroes whose 'NEW HERO' reveal has played on the squad screen (unlockReveals)
     unlockAll: false, // the "unlock every hero" toggle
@@ -91,6 +97,8 @@ export function cleanProgress(data) {
   const tutorial = tut ? { done: tut.done === true, seen: strings(tut.seen) } : { done: stats.runs > 0, seen: [] };
   const pendingRun = cleanRun(data.pendingRun);
   const deeds = counts(data.deeds);
+  // Reroll tokens: a save from before them gets its floors so far counted (bankFloors turns them into tokens).
+  const tokens = isObj(data.tokens) ? counts(data.tokens) : { floors: stats.totalFloors };
   return {
     ...fresh,
     stats,
@@ -101,6 +109,10 @@ export function cleanProgress(data) {
     kept: Array.isArray(data.kept) ? strings(data.kept) : keptHeroes(stats, pendingRun),
     gems: count(data.gems),
     looks: strings(data.looks),
+    wearing: Object.fromEntries(Object.entries(isObj(data.wearing) ? data.wearing : {}).filter(([, v]) => typeof v === 'string')),
+    tokens: Object.fromEntries(Object.keys(fresh.tokens).map((k) => [k, tokens[k] || 0])),
+    wallet: cleanAddress(data.wallet),
+    seeker: data.seeker === true,
     seenUnlocked: strings(data.seenUnlocked),
     revealed: strings(data.revealed),
     unlockAll: data.unlockAll === true,

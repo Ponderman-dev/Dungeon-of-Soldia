@@ -389,8 +389,7 @@
     "_about": "Base screen interface (screen px), the navy look (session 70; mock-up docs/proposals/skill-fx/make-ui-flat.py take A). header = the tall top bar across the screen (h; a line under it): an eight-sided portrait badge (tap = Profile), the name big + the best floor small, the gems in a dark box, an eight-sided gear badge (tap = Settings). frame = the framed box at the bottom that holds the buttons. expedition = the flat crimson eight-sided main button in it: big text (size px, textY from its middle) + sub line (subY) ('{n}' = the first boss floor past the best floor; after the last boss: subDone). Tap = its buttons leave (UI.motion.fast), the screen slides up into the squad screen. tabs = four eight-sided plates (xs = their left edges) with icon (pixel rows, iconPx per art px) + the name inside; `scene` = the screen it opens. soon = the 'Coming soon' window.",
     "side": 10,
     "soon": {"w": 280, "h": 160},
-    "header": {"h": 90, "portrait": {"x": 12, "y": 27, "s": 52}, "textX": 76, "nameY": 30, "bestY": 62, "best": "BEST FLOOR {n}", "gems": {"x": 248, "y": 37, "w": 74, "h": 32}, "gear": {"x": 334, "y": 30, "s": 46},
-      "gem": {"palette": ["0x2a7ad8", "0x6ac8ff", "0xd8f4ff", "0x1a4a8a"], "rows": ["..1111..", ".122211.", "12221110", "01111103", ".011103.", "..0103..", "...03..."]}},
+    "header": { "h": 90, "token": {"x": 88, "r": 8, "px": 2, "room": 36}, "portrait": {"x": 12, "y": 27, "s": 52, "headScale": 3}, "textX": 76, "nameY": 30, "bestY": 62, "best": "BEST FLOOR {n}", "gear": {"x": 334, "y": 30, "s": 46}},
     "frame": {"x": 10, "y": 604, "w": 370, "h": 230},
     "expedition": {"x": 28, "y": 622, "w": 334, "h": 72, "text": "EXPEDITION", "size": 24, "textY": -9, "subY": 20, "sub": "NEXT BOSS: FLOOR {n}", "subDone": "HOW DEEP CAN YOU GO?"},
     "tabs": {

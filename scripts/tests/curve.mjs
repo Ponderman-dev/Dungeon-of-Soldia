@@ -2,7 +2,7 @@
 // thoughtful item drafting, skill books and special rooms. Prints how deep runs go, the survival curve, where runs
 // die, boss win rates, fight length and hero strength. Uses all CPU cores (one worker per core).
 // Usage: node scripts/tests/curve.mjs [runsPerSquad=3] [smart|random] [key=value tweaks...]
-//   tweaks change combat.json for this run only, e.g. hpPerStep=0.4 attackPerStep=0.6 speed=0.7 heal=25
+//   tweaks change combat.json for this run only, e.g. hpPerStep=0.4 attackPerStep=0.6 speed=0.7 heal=25 ; rerolls=5 = that many reroll tokens per run
 import os from 'os';
 import { Worker, isMainThread, parentPort, workerData } from 'worker_threads';
 import { playRun, allSquads, seeded, DATA } from './smartbot.mjs';
@@ -20,7 +20,7 @@ function tweakRules(tweaks) {
 if (!isMainThread) {
   const { jobs, mode, tweaks } = workerData;
   const rules = tweakRules(tweaks);
-  const res = jobs.map(([squad, seed]) => ({ squad, ...playRun(squad, { rng: seeded(seed), random: mode === 'random', rules }) }));
+  const res = jobs.map(([squad, seed]) => ({ squad, ...playRun(squad, { rng: seeded(seed), random: mode === 'random', rules, rerolls: tweaks.rerolls || 0 }) }));
   parentPort.postMessage(res);
 } else {
   const N = Number(process.argv[2] || 3), mode = process.argv[3] || 'smart';

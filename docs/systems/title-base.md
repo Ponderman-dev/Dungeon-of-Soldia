@@ -94,8 +94,8 @@ Next ideas: real screens behind the NPCs, settings.
 ## 4b. HUB v2 (session 42, user: 'everything, more like a hub' -> 'mobile game menu', 'neater and more concise') — BUILT
 - Tried in a scratch copy: A mobile menu, B dungeon entrance (gate + NPC stations), then neater A1 (no side buttons) / A2
   (icon column), headers H1 / H2. User picked A1 + H1 + a GOLD BORDER on EXPEDITION.
-- Header = ONE gold panel (camp.json `ui.header`): portrait + name + BEST FLOOR n (tap = Profile) | gems (progress.gems,
-  pixel gem `gem`) | gear (tap = Settings), thin frameDark dividers.
+- Header = ONE gold panel (camp.json `ui.header`): portrait + name + BEST FLOOR n (tap = Profile) | gear (tap = Settings).
+  The portrait = the PROFILE hero's head in the skin it wears; a Seeker owner's turning token beside it (user, 2026-12-25; the gems were removed).
 - EXPEDITION (`ui.expedition`): gold window + crimson button inset `frame` px, crossed swords (`swords` rows), sub line
   'NEXT BOSS: FLOOR n' (`dungeon.js nextBossFloor`: first boss floor past the best floor; `subDone` after the last).
 - Tab bar (`ui.tabs`): gold line + dark band, 4 raised buttons HEROES / GLOSSARY / LEADERS / SHOP (icon 4x + label).
@@ -170,8 +170,16 @@ Next ideas: real screens behind the NPCs, settings.
   (progress.gems, 0: no payments yet), tabs DEALS (merchant npc + bubble, timer to midnight, 3 daily deals from the date
   with -33/-40/-20%) / LOOKS (3-col grid) / GEMS (4 packs, Coming soon). Tap a look = try-on (big on the floor, arrows =
   other looks, BUY: enough gems -> progress.looks, else 'Not enough gems'). Looks are STAND-IN recolours
-  (`systems/looks.js` lookDef: hue / sat / metal on the hero's palette; real looks = new sprites later; owned looks are
-  not worn in fights yet). Test: shop.test.mjs.
+  (`systems/looks.js` lookDef: hue / sat / metal on the hero's palette; real looks = new sprites later). Test: shop.test.mjs.
+  WEARING (2026-12-24, seeker-plan.md step 1): `progress.wearing` = { hero id: look id } (no entry = CLASSIC). `wearLook` puts
+  on / takes off (owned looks of that hero only), `dressed(def, progress, looks)` = the hero as the player dressed them;
+  EVERY screen that shows the player's own hero must use it (camp, squad screen, fight, reward via the fight's defs, game
+  over, profile, the leaderboard's YOU row). Glossary, NEW HERO reveal, other leaderboard players and demo pages = classic. The picture only, never
+  stats, size or reach. Put on: Shop try-on WEAR / TAKE OFF, or Heroes > hero > LOOKS (tap an owned look; CLASSIC = off). The camp's
+  heroes change when the page closes (`BaseScene.redress`). A fight takes the looks when the run starts. TEST builds
+  own EVERY look (`openAllLooks`, main.js; never with VITE_TESTER=1), so the shop shows WEAR there, not BUY.
+  SEEKER looks (`seeker: true`, no price): `forSale()` keeps them out of the shop and deals; the hero page shows them locked (tag
+  SEEKER, title 'FREE FOR SEEKER OWNERS' while trying one on). TEST builds: owned like all looks.
 - SHOP button (user: sells LOOKS only, daily deals + timer, premium currency = real money / crypto; NO gold from runs):
   PICKED A (`shop-picked-A.png`): gem balance + '+' top right on every tab; tabs DEALS / LOOKS / GEMS. DEALS = the camp
   merchant (camp.json npcs 'shop') on the dungeon floor with a white speech bubble, timer bar 'NEW DEALS IN 08:14:33'

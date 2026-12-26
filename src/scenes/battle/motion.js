@@ -10,6 +10,7 @@ import * as newFx from '../../systems/newItemFx.js';
 import { projectileFx } from '../../systems/hitFx.js';
 import { castFx, shotFx, CAST_MS, SHOT_MS } from '../../systems/skillFx.js';
 import { M, FX, DASH_BY_NAME, SKILL_FX_BY_NAME, LOOK_BY_NAME, charScale, DEPTH } from './shared.js';
+import { headHeight } from '../../systems/looks.js';
 
 export const motionMethods = {
   // ---- hero attack motion (melee run-up, arrows) --------------------------------------------
@@ -47,6 +48,7 @@ export const motionMethods = {
     const arrow = this.add.container(from.x, from.y);
     arrow.kind = a.unit.hitType || a.unit.def.shotLook || a.unit.damageType; // an elite archer shoots its element; the Bard a note (heroes.json shotLook)
     if (a.unit.specials && a.unit.specials.demonHead && ['fire', 'electric', 'dark'].includes(arrow.kind)) arrow.kind = 'ice'; // Frozen Demon Head: its shots are ice
+    arrow.kind = this.state.steelType(a.unit, a.unit.damageType) || arrow.kind; // Sharpest Blade: the Mage's element shots turn plain
     a.arrow = arrow;
     this.flyArrow(a, arrow, t, hitInMs);
     a.ch.shoot(); // weapon kick + lean back (works wherever it stands)
@@ -418,7 +420,7 @@ export const motionMethods = {
     const N = FX.name;
     const hero = caster.unit.def && caster.unit.def.id;
     const color = (caster.unit.side === 'hero' && N.heroColors[hero]) || N.defaultColor;
-    let y = Math.round(caster.ch.y + caster.ch.hopOffset - caster.unit.def.height * charScale(caster.unit.def) - N.abovePx);
+    let y = Math.round(caster.ch.y + caster.ch.hopOffset - headHeight(caster.unit.def) * charScale(caster.unit.def) - N.abovePx);
     // Never on top of another skill name or the 'Floor cleared!' banner: it goes above them instead.
     this.nameLabels = (this.nameLabels || []).filter((o) => o.t.active);
     const blocks = this.nameLabels.map((o) => o.box);

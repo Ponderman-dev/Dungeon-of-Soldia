@@ -66,25 +66,27 @@ function statCells(s, page, def, x, y, w, cols = 4, rh = 24) {
   return y + Math.ceil(STATS.length / cols) * rh;
 }
 
-// The looks in a row of small tiles (tap = try on; the page redraws). Returns the y under it.
-function lookRow(s, page, def, x, y, w, h, redraw) {
-  const looks = s.looksOf(def), cur = s.wearing(def), n = Math.max(3, looks.length), tw = (w - 8 * (n - 1)) / n;
+// Up to 4 looks = one row; more = rows of 3 (the Knight has 6).
+const lookCols = (count) => (count > 4 ? 3 : Math.max(3, count)), lookRows = (count) => Math.ceil(count / lookCols(count));
+// The looks in a row of small tiles, named by their first word: the page already says which hero it is (tap = wear an owned one / try on another: HeroesScene.pickLook; the page redraws). Returns the y under it.
+function lookRow(s, page, def, x, y0, w, h, redraw) {
+  const looks = s.looksOf(def), cur = s.wearing(def), n = lookCols(looks.length), tw = (w - 8 * (n - 1)) / n;
   looks.forEach((l, i) => {
-    const tx = x + i * (tw + 8), on = l === cur;
+    const tx = x + (i % n) * (tw + 8), y = y0 + Math.floor(i / n) * (h + 8), on = l.id === cur.id;
     win(s, page, tx, y, tw, h, { line: on ? gold() : l.owned ? UI.line : DIM, fill: UI.goldTheme.tileFill });
     s.hero(page, def, tx + tw / 2, y + h - 36, 2, false, l.look);
-    s.text(page, tx + tw / 2, y + h - 28, l.name.toUpperCase(), 'small', on ? UI.gold : UI.text).setOrigin(0.5, 0);
-    s.text(page, tx + tw / 2, y + h - 14, l.owned ? D.armoury.owned : `${l.price} ${D.armoury.currency}`, 'small', l.owned ? UI.green : UI.dim).setOrigin(0.5, 0);
+    s.text(page, tx + tw / 2, y + h - 28, l.name.toUpperCase().split(' ')[0], 'small', on ? UI.gold : UI.text).setOrigin(0.5, 0);
+    s.text(page, tx + tw / 2, y + h - 14, l.worn ? D.armoury.worn : l.owned ? D.armoury.owned : l.tag, 'small', l.owned ? UI.green : UI.dim).setOrigin(0.5, 0);
     page.add(s.add.zone(tx, y, tw, h).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(() => {
-      if (s.modal || on) return;
-      sfx.play('tap'); s.tryOn[def.id] = l.id; redraw();
+      if (s.modal || on || page.swiped) return; // swiped = that was a scroll, not a tap
+      sfx.play('tap'); s.pickLook(def, l); redraw();
     }));
   });
   if (looks.length < n) {
     const fx = x + looks.length * (tw + 8), fw = w - looks.length * (tw + 8);
-    s.text(page, fx + fw / 2, y + h / 2, D.armoury.soon, 'small', UI.dim, { align: 'center', wordWrap: { width: fw - 12 } }).setOrigin(0.5);
+    s.text(page, fx + fw / 2, y0 + h / 2, D.armoury.soon, 'small', UI.dim, { align: 'center', wordWrap: { width: fw - 12 } }).setOrigin(0.5);
   }
-  return y + h;
+  return y0 + lookRows(looks.length) * (h + 8) - 8;
 }
 
 // The kit, PASSIVE first (user: 'the passive should be the highest'), then attack, support, perk; each with its icon,
@@ -130,7 +132,8 @@ function recordCells(s, page, def, x, y, w, rh) {
 
 // Drag (or mouse wheel) scrolls `body` between the top bar (viewTop) and the screen bottom; a thin bar shows where.
 // `page` holds only the top bar and `body` when this is called.
-function scrollable(s, page, body, viewTop, bottom) {
+// `from` = where it starts; `kept(at)` hears every move (the hero page redraws on a tap and must not jump back up).
+function scrollable(s, page, body, viewTop, bottom, from = 0, kept = () => {}) {
   const viewH = GAME_HEIGHT - viewTop, contentH = bottom + 16 - viewTop, max = Math.max(0, contentH - viewH);
   if (!max) return;
   // The content scrolls up UNDER a strip of page background, and the top bar (BACK) is moved over that strip
@@ -141,25 +144,27 @@ function scrollable(s, page, body, viewTop, bottom) {
   const bar = s.add.graphics(); page.add(bar);
   let at = 0, drag = null;
   const set = (v) => {
-    at = Math.max(0, Math.min(max, v)); body.y = -at;
+    at = Math.max(0, Math.min(max, v)); body.y = -at; kept(at);
     const bh = Math.max(30, (viewH * viewH) / contentH), by = viewTop + (viewH - bh) * (at / max);
     bar.clear().fillStyle(DIM, 1).fillRect(GAME_WIDTH - 9, viewTop + 4, 4, viewH - 8).fillStyle(gold(), 1).fillRect(GAME_WIDTH - 9, Math.round(by), 4, Math.round(bh));
   };
-  const down = (p) => { if (p.y >= viewTop) drag = { y: p.y, at }; };
-  const move = (p) => { if (drag && p.isDown) set(drag.at - (p.y - drag.y)); };
+  const down = (p) => { body.swiped = false; if (p.y >= viewTop) drag = { y: p.y, at }; };
+  const move = (p) => { if (drag && Math.abs(p.y - drag.y) > 8) body.swiped = true; if (drag && p.isDown) set(drag.at - (p.y - drag.y)); };
   const up = () => { drag = null; };
   const wheel = (p, o, dx, dy) => set(at + dy);
   s.input.on('pointerdown', down); s.input.on('pointermove', move); s.input.on('pointerup', up); s.input.on('wheel', wheel);
   body.once('destroy', () => { s.input.off('pointerdown', down); s.input.off('pointermove', move); s.input.off('pointerup', up); s.input.off('wheel', wheel); });
-  set(0);
+  set(from);
 }
 
 // ---------- HERO PAGE (pick 4: banner backdrop; user: 'make everything neater') ----------
 // The hero in front of their banner (no text over the art), name + role under the card, then two sections:
 // YOUR RECORDS and LOOKS, then HERO DETAILS. Every gap is GAP; sections share one look (window + title strip).
-export function heroPage(s, def) {
-  const page = s.newPage(), C = L.page, redraw = () => s.showHero(def);
-  s.top(page, '< BACK', null, () => s.showList());
+export function heroPage(s, def, from = 0) {
+  let at = from;
+  const top = s.newPage(), C = L.page, redraw = () => s.showHero(def, at);
+  s.top(top, '< BACK', null, () => s.showList());
+  const page = s.add.container(0, 0); top.add(page);
   let y = C.y;
   win(s, page, X, y, W, C.h, { line: gold(), fill: 0x14141c });
   page.add(floorCrop(s, FLOOR(), 200, X + 2, y + C.floorY, W - 4, C.h - C.floorY - 2));
@@ -170,9 +175,10 @@ export function heroPage(s, def) {
   y = namePlate(s, page, def, CX, y + C.h + 10) + GAP;
   const rh = C.recordH, rt = section(s, page, X, y, W, SEC + 8 + rh * 2 + 6, D.recordsTitle);
   y = recordCells(s, page, def, X + 4, rt, W - 8, rh) + 6 + GAP;
-  const lt = section(s, page, X, y, W, SEC + 8 + C.lookH + 10, D.armouryTitle);
+  const lt = section(s, page, X, y, W, SEC + 8 + lookRows(s.looksOf(def).length) * (C.lookH + 8) + 2, s.wearing(def).seeker && !s.wearing(def).owned ? D.armoury.seekerTitle : D.armouryTitle);
   y = lookRow(s, page, def, X + 10, lt, W - 20, C.lookH, redraw) + 10 + GAP;
-  s.button(page, X, y, W, C.buttonH, D.detailsButton, () => { sfx.play('tap'); s.showEntry(def, () => s.showHero(def)); }, 'solid');
+  s.button(page, X, y, W, C.buttonH, D.detailsButton, () => { if (page.swiped) return; sfx.play('tap'); s.showEntry(def, () => s.showHero(def)); }, 'solid');
+  scrollable(s, top, page, C.y - 8, y + C.buttonH - 8, from, (v) => { at = v; }); // two rows of looks do not fit: the page scrolls
 }
 
 // ---------- GLOSSARY HERO (pick F: card; user: 'describe the skills, passive first, a longer story') ----------

@@ -434,12 +434,12 @@ export const eventsMethods = {
       if (e.unit.side === 'enemy' || e.unit.minion) {
         v.ch.stopMove(); // it fades out where it fell
         v.ch.castCancel();
-        v.ch.die(); // death clip (if it has one)
+        v.ch.die(!!v.heap); // death clip (if it has one)
         this.drawChips(v);
         // It squashes flat into the floor, then a grey puff of smoke and it is gone.
         // A LONG death clip (a boss, session 66) plays out first: the squash comes over its last part, and a won
         // floor waits for it (dyingUntil, onWin).
-        const hold = Math.max(0, (v.ch.anims.death ? v.ch.anims.death.length : 0) - 420);
+        const hold = v.heap ? 0 : Math.max(0, (v.ch.anims.death ? v.ch.anims.death.length : 0) - 420);
         this.dyingUntil = Math.max(this.dyingUntil || 0, this.time.now + 380 + hold);
         this.tweens.add({ targets: [v.bg, v.fill, v.shieldFill, v.chipBox], alpha: 0, duration: 250 });
         this.tweens.add({ targets: v.ch, scaleY: v.ch.scaleY * 0.1, alpha: 0.6, delay: 120 + hold, duration: 300, ease: 'Quad.easeIn' });

@@ -1,6 +1,7 @@
 // Profile banners (no Phaser): built-in banners are crops of the title screen's night forest (systems/titleArt.js):
 // sky + moon glow + moon + forest, cut out at a banner's `crop` [x, y] (title art px). Data: profile.json banners.
 // Returns a layer { w, h, ax, ay, pixels } for entities/pixelLayer.js.
+import { tokenCell } from './seeker.js';
 import { skyLayer, moonLayers, canopyLayer } from './titleArt.js';
 
 const cache = new Map();
@@ -32,7 +33,15 @@ export function bannerLayer(T, banner, { w, h, width, height }) {
   };
   paint(S.sky, 0, 0);
   paint(S.moon.glow, M.x, M.y);
-  paint(S.moon.moon, M.x, M.y);
+  const K = banner.token; // the Seeker banner: the Genesis token hangs in the sky as the moon, over a teal night
+  if (!K) paint(S.moon.moon, M.x, M.y);
   paint(S.forest, 0, 0);
+  if (K) {
+    for (let i = 0; i < pixels.length; i++) pixels[i] = mix(pixels[i], Number(K.tint), K.mix);
+    for (let j = -K.r; j < K.r; j++) for (let i = -K.r; i < K.r; i++) {
+      const x = M.x + i - cx, y = M.y + j - cy, c = tokenCell(i, j, K.r);
+      if (c >= 0 && x >= 0 && y >= 0 && x < w && y < h) pixels[y * w + x] = c;
+    }
+  }
   return { w, h, ax: 0, ay: 0, pixels };
 }

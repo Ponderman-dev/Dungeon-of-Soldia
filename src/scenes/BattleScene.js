@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { GAME_WIDTH, UI } from '../config.js';
 import { drawWindow, uiText, uiButton } from '../entities/uiKit.js';
 import allHeroDefs from '../data/heroes.json';
+import shop from '../data/shop.json';
+import { dressed, headHeight } from '../systems/looks.js';
 import unlocks from '../data/unlocks.json';
 import squadIds from '../data/squad.json';
 import { DEMO, demoSquad, simLook, swapSimLook, applyLook } from './demoMode.js';
@@ -26,6 +28,7 @@ import { enemiesForFloor, monsterHouse } from '../systems/dungeon.js';
 import { enemySpots } from '../systems/formation.js';
 import { pickSquad } from '../systems/party.js';
 import { newRunStats } from '../systems/runStats.js';
+import { dressSquad, restoreSquad, standUp } from '../systems/resurrection.js';
 import { loadProgress, saveProgress, clearPendingRun, settleSavedRun, unlockedIds } from '../systems/progress.js';
 import { newSeenBuffer } from '../systems/glossary.js';
 import { DUNGEON_ID, ENEMY_Y, BAR_WIDTH, WALL_H, DOOR_X, T, M, itemDefs, skillDefs, BANNER_Y, charScale, DEPTH, SLOT_HUD, SKILL_BTN } from './battle/shared.js';
@@ -76,7 +79,8 @@ export default class BattleScene extends Phaser.Scene {
     this.applySettings();
     // The squad: from squad.json, or the one the TEST squad button picked (registry `squadIds`).
     const demo = !!DEMO;
-    const heroDefs = pickSquad(allHeroDefs, demo ? demoSquad.heroes.map((h) => h.id) : this.registry.get('squadIds') || squadIds); // the demo page always uses its saved squad
+    const heroDefs = pickSquad(allHeroDefs, demo ? demoSquad.heroes.map((h) => h.id) : this.registry.get('squadIds') || squadIds) // the demo page always uses its saved squad
+      .map((def) => (demo ? def : dressed(def, loadProgress(), shop.looks))); // each hero in the look the player put on (picture only)
     this.slotWidth = GAME_WIDTH / heroDefs.length;
     this.dungeon = dungeons[DUNGEON_ID];
     for (const problem of validateDungeon(this.dungeon, enemyDefs)) console.error('Dungeon data:', problem);
@@ -104,32 +108,34 @@ export default class BattleScene extends Phaser.Scene {
     // A demo page: the squad exactly as the smart player had it before the demo floor (src/data/demoSquad.json,
     // made by scripts/tests/make-demo-squad.mjs): its levels, items and skill pages.
     if (demo) {
-      this.state.heroes.forEach((h, i) => {
-        const saved = demoSquad.heroes[i];
-        while (h.level < saved.level) this.state.levelUp(h);
-        for (const id of saved.items) this.state.giveItem(h.uid, id);
-        saved.pages.forEach((pages, k) => { for (const page of pages) this.state.addPage(h.uid, k, page); });
-      });
-      for (const h of this.state.heroes) h.hp = h.maxHp;
+      dressSquad(this.state, demoSquad.heroes);
     }
     // TEST tools (testPanel.js): a floor jump restarts the scene; the squad keeps its levels, items and skill pages.
     const jump = this.registry.get('testJump');
+    // RESURRECTED (results.js resurrect): the same run goes on some floors back, with the squad as it was there.
+    const back = this.registry.get('resurrect');
+    this.registry.remove('resurrect');
+    this.trail = []; // the squad at the start of the last floors (roomMethods.beginFloor)
+    this.fellAt = back ? back.fellAt : 0; // the floor it had reached before: that still counts
+    this.resurrections = back ? back.used : 0;
     // A run that was cut off (the game was closed mid-run) is recorded now, as it stood at its last cleared floor
     // (progress.js). A TEST floor jump restarts this scene inside the same run: its checkpoint is just dropped.
     if (jump) saveProgress(clearPendingRun(loadProgress()));
-    else if (!DEMO) settleSavedRun();
-    this.openAtStart = unlockedIds(allHeroDefs, loadProgress(), unlocks); // to tell which heroes this run opens (results.js onLoss)
+    else if (!DEMO && !back) settleSavedRun();
+    this.openAtStart = back ? back.openAtStart : unlockedIds(allHeroDefs, loadProgress(), unlocks); // to tell which heroes this run opens (results.js onLoss)
     this.registry.remove('testJump');
     this.testRoom = jump ? { floor: jump.floor, kind: jump.room } : null;
     if (jump) {
-      this.state.heroes.forEach((h, i) => {
-        const saved = jump.heroes[i];
-        if (!saved) return;
-        while (h.level < saved.level) this.state.levelUp(h);
-        for (const id of saved.items) this.state.giveItem(h.uid, id);
-        saved.pages.forEach((pages, k) => { for (const page of pages) this.state.addPage(h.uid, k, page); });
-      });
-      for (const h of this.state.heroes) h.hp = h.maxHp;
+      dressSquad(this.state, jump.heroes);
+    }
+
+    if (back) {
+      restoreSquad(this.state, back.copy);
+      this.director = back.copy.director;
+      this.state.kills = back.kills;
+      this.state.rerollsUsed = back.rerollsUsed;
+      this.runStats = standUp(back.runStats);
+      this.runStartedAt = Date.now() - back.ms;
     }
 
     this.drawHeroSlots();
@@ -172,8 +178,10 @@ export default class BattleScene extends Phaser.Scene {
     if (startAt > 1) this.floor = startAt;
     if (demo) this.floor = demoSquad.floor;
     if (jump) this.floor = jump.floor;
+    if (back) this.floor = back.copy.floor;
     this.layer = this.buildFloor(this.floor, 0);
     this.floorText.setText(`FLOOR ${this.floor}`);
+    this.risen = !!back; // beginFloor fades in out of the black
     this.beginFloor(); // a fight, or a special room (roomMethods.js)
   }
 
@@ -276,6 +284,14 @@ export default class BattleScene extends Phaser.Scene {
     this.drawAllBars();
   }
 
+  testFall() {
+    if (this.mode !== 'fighting') return false;
+    const events = [];
+    for (const h of this.state.heroes) if (h.alive) { h.hp = 0; this.state.killUnit(h, events); }
+    this.showEvents(events); // the next update sees nobody left standing
+    return true;
+  }
+
   testHeal() {
     for (const h of this.state.heroes) if (h.alive) h.hp = h.maxHp;
     this.drawAllBars();
@@ -335,7 +351,7 @@ export default class BattleScene extends Phaser.Scene {
   makeView(unit, x, groundY, parent = null) {
     const hover = unit.flying ? unit.def.hover || 0 : 0;
     const ch = new Character(this, x, groundY - hover, unit.def);
-    const barY = groundY - hover - unit.def.height * charScale(unit.def) - 10;
+    const barY = groundY - hover - headHeight(unit.def) * charScale(unit.def) - 10;
     const bg = this.add.rectangle(x, barY, BAR_WIDTH + 2, 7, 0x000000);
     const fill = this.add
       .rectangle(x - BAR_WIDTH / 2, barY, BAR_WIDTH, 5, unit.side === 'hero' ? 0x4cd16a : 0xe04b4b)

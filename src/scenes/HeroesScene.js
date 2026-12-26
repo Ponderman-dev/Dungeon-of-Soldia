@@ -8,10 +8,10 @@ import heroes from '../data/heroes.json';
 import unlocks from '../data/unlocks.json';
 import dungeons from '../data/dungeons.json';
 import shop from '../data/shop.json';
-import { lookDef } from '../systems/looks.js';
+import { lookDef, ownsLook, wornLook, wearLook } from '../systems/looks.js';
 import { heroPage, glossaryPage } from './heroes/heroPages.js';
 import { perkMods } from '../systems/party.js';
-import { loadProgress, isUnlocked, requirementProgress, describeRequirement, tileGoal } from '../systems/progress.js';
+import { loadProgress, saveProgress, isUnlocked, requirementProgress, describeRequirement, tileGoal } from '../systems/progress.js';
 import * as sfx from '../audio/sfx.js';
 
 // The Heroes button (docs/systems/title-base.md section 5, user's pick C), opened over the camp (the camp waits,
@@ -43,7 +43,7 @@ export default class HeroesScene extends Phaser.Scene {
     this.progress = loadProgress();
     pageBackdrop(this, Number(L.bg)).setInteractive();
     this.page = null;
-    this.tryOn = {}; // hero id -> look id being tried on (ARMOURY), this visit only
+    this.tryOn = {}; // hero id -> look id being tried on (one they do not own), this visit only
     this.showList();
     pageEnter(this); // the page slides in from the side (uiKit)
   }
@@ -97,7 +97,7 @@ export default class HeroesScene extends Phaser.Scene {
       const cx = x + (i % 2) * (w + Li.gap), cy = Li.y + Math.floor(i / 2) * (Li.h + Li.gap), open = this.isOpen(def.id);
       page.add(drawBox(this.add.graphics(), cx, cy, w, Li.h, open ? { lit: true } : { off: true }));
       if (open) {
-        this.hero(page, def, cx + w / 2, cy + Li.h - 34, Li.heroScale);
+        this.hero(page, def, cx + w / 2, cy + Li.h - 34, Li.heroScale, false, wornLook(def.id, this.progress, shop.looks));
         this.text(page, cx + w / 2, cy + Li.h - 18, D.shortNames[def.id] || def.name.toUpperCase(), 'normal').setOrigin(0.5);
       } else {
         // Locked (look 2: quiet, no gold): the name dim on top, the goal, a thin progress bar, how far along.
@@ -121,14 +121,21 @@ export default class HeroesScene extends Phaser.Scene {
   // ---- HERO PAGE (pick C) --------------------------------------------------------------------------
 
   // The hero page (heroes/heroPages.js): banner backdrop, playtime records, looks, HERO DETAILS.
-  showHero(def) {
-    heroPage(this, def);
+  showHero(def, from = 0) {
+    heroPage(this, def, from);
   }
 
-  // The look `def` is trying on (ARMOURY), CLASSIC by default.
+  // The look `def` shows on this page: the one being tried on, else the one they wear (CLASSIC by default).
   wearing(def) {
     const looks = this.looksOf(def);
-    return looks.find((l) => l.id === this.tryOn[def.id]) || looks[0];
+    return looks.find((l) => l.id === this.tryOn[def.id]) || looks.find((l) => l.worn) || looks[0];
+  }
+
+  // Tap on a look: owned = the hero wears it from now on, everywhere (saved; CLASSIC = back to normal); not owned = try it on.
+  pickLook(def, l) {
+    delete this.tryOn[def.id];
+    if (!l.owned) { this.tryOn[def.id] = l.id; return; }
+    if (wearLook(this.progress, def.id, l.look ? l.id : null, shop.looks)) saveProgress(this.progress);
   }
 
   perkText(def) { return perkText(def); }
@@ -137,13 +144,13 @@ export default class HeroesScene extends Phaser.Scene {
 
   // This hero's looks: CLASSIC (the hero as is) + every shop look for it. owned = can wear it (CLASSIC always).
   looksOf(def) {
-    const mine = this.progress.looks || [];
-    return [{ id: 'classic', name: D.lookName, look: null, owned: true },
-      ...shop.looks.filter((l) => l.hero === def.id).map((l) => ({ id: l.id, name: l.name, look: l, owned: mine.includes(l.id), price: l.price }))];
+    const worn = wornLook(def.id, this.progress, shop.looks);
+    return [{ id: 'classic', name: D.lookName, look: null, owned: true, worn: !worn },
+      ...shop.looks.filter((l) => l.hero === def.id).map((l) => ({ id: l.id, name: l.name, look: l, owned: ownsLook(l, this.progress), worn: l === worn, seeker: !!l.seeker, tag: l.seeker ? D.armoury.seeker : l.free ? D.armoury.free : `${l.price} ${D.armoury.currency}` }))];
   }
 
   // The hero big on the floor in the look being tried, then a tile per look: tap = try it on. Not owned = its gem
-  // price (bought in the SHOP). Wearing a look in fights comes later (looks are stand-in recolours for now).
+  // price (bought in the SHOP). (Not opened from anywhere since the hero page shows the looks itself.)
   showArmoury(def) {
     const page = this.newPage(), A = L.armoury, x = L.side, cx = GAME_WIDTH / 2;
     this.top(page, '< BACK', 'ARMOURY', () => this.showHero(def));
@@ -156,14 +163,14 @@ export default class HeroesScene extends Phaser.Scene {
     page.addAt(drawWindow(this.add.graphics(), cx - nm.width / 2 - 16, A.y + 10, nm.width + 32, 36), page.list.indexOf(nm));
     const tw = (W - A.gap * (A.cols - 1)) / A.cols, ty = A.y + A.stageH + A.gap;
     looks.forEach((l, i) => {
-      const tx = x + (i % A.cols) * (tw + A.gap), tyy = ty + Math.floor(i / A.cols) * (A.tileH + A.gap), on = l === wearing;
+      const tx = x + (i % A.cols) * (tw + A.gap), tyy = ty + Math.floor(i / A.cols) * (A.tileH + A.gap), on = l.id === wearing.id;
       page.add(drawWindow(this.add.graphics(), tx, tyy, tw, A.tileH, { line: on ? gold() : l.owned ? UI.line : DIM }));
       this.hero(page, def, tx + tw / 2, tyy + A.tileH - 44, A.tileScale, false, l.look);
       this.text(page, tx + tw / 2, tyy + A.tileH - 34, l.name.toUpperCase(), 'small', on ? UI.gold : UI.text).setOrigin(0.5, 0);
-      this.text(page, tx + tw / 2, tyy + A.tileH - 18, l.owned ? D.armoury.owned : `${l.price} ${D.armoury.currency}`, 'small', l.owned ? UI.green : UI.dim).setOrigin(0.5, 0);
+      this.text(page, tx + tw / 2, tyy + A.tileH - 18, l.owned ? D.armoury.owned : l.tag, 'small', l.owned ? UI.green : UI.dim).setOrigin(0.5, 0);
       page.add(this.add.zone(tx, tyy, tw, A.tileH).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(() => {
         if (this.modal || on) return;
-        sfx.play('tap'); this.tryOn[def.id] = l.id; this.showArmoury(def);
+        sfx.play('tap'); this.pickLook(def, l); this.showArmoury(def);
       }));
     });
     const rows = Math.ceil(looks.length / A.cols), ny = ty + rows * (A.tileH + A.gap) + 4;

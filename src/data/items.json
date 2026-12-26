@@ -382,7 +382,7 @@
     "rarity": "common",
     "type": "special",
     "scope": "self",
-    "description": "When a hero drops below 50% health, this hero patches them for 8% of their max health (6s cooldown).",
+    "description": "When a hero drops below 50% health, this hero heals them for 8% of their max health (6s cooldown).",
     "effects": [
       {
         "special": "triage",
@@ -927,6 +927,7 @@
     ]
   },
   "shatter_hammer": {
+    "elemental": true,
     "name": "Shatter Hammer",
     "rarity": "epic",
     "type": "special",
@@ -1641,7 +1642,7 @@
     "rarity": "legendary",
     "type": "minion",
     "scope": "self",
-    "description": "All minions +38% health and attack. Every squad kill raises a skeleton (max 4).",
+    "description": "All minions +38% health and attack. Every squad kill raises a skeleton (max 3).",
     "effects": [
       {
         "special": "boneCharm",
@@ -1654,8 +1655,13 @@
       },
       {
         "special": "necroCrownSkeletons",
-        "percent": 4,
-        "perExtra": 2
+        "percent": 3,
+        "unique": true
+      },
+      {
+        "special": "necroCrownPower",
+        "percent": 50,
+        "unique": true
       }
     ],
     "dropWeight": 80,
@@ -1663,7 +1669,7 @@
     "provides": [
       "minion"
     ],
-    "perStack": "+38% minion health and attack, +2 skeletons"
+    "perStack": "+38% minion health and attack, and this crown's skeletons +50% more"
   },
   "jolly_banner": {
     "name": "Jolly Banner",
@@ -2380,6 +2386,7 @@
     "perStack": "+12% shield"
   },
   "frost_mantle": {
+    "elemental": true,
     "name": "Frost Mantle",
     "rarity": "rare",
     "type": "special",
@@ -2488,12 +2495,27 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "12% on kill: the enemy rises as a shadow that fights for you for 15s (max 3). Not bosses.",
+    "description": "5% on attack: GRAVE MARK an enemy for 10s. If it dies marked, whoever kills it, it rises as a shadow that fights for you for 15s (max 3). Not bosses.",
     "effects": [
       {
+        "proc": "onAttack",
+        "chance": 5,
+        "label": "Grave Mark!",
+        "targets": "target",
+        "notBoss": true,
+        "apply": [
+          {
+            "status": "graveMark",
+            "durationMs": 10000
+          }
+        ],
+        "unique": true,
+        "chancePerExtra": 2.5
+      },
+      {
         "special": "graveSpade",
-        "percent": 12,
-        "perExtra": 6,
+        "unique": true,
+        "percent": 1,
         "spec": {
           "healthPercent": 40,
           "attackPercent": 300,
@@ -2506,7 +2528,7 @@
     "provides": [
       "minion"
     ],
-    "perStack": "+6% chance"
+    "perStack": "+2.5% chance"
   },
   "ice_curse": {
     "name": "Ice Curse",
@@ -2749,20 +2771,23 @@
     "rarity": "legendary",
     "type": "special",
     "scope": "self",
-    "description": "No element only: +40% damage. Every 5th attack is a Heart Strike: 500% + 15% max health, STUN 2.5s, -50% armor. Kills ready the next.",
+    "description": "Every attack: +40% damage. Every 5th attack is a Heart Strike: 300% + 15% max health (2% on bosses), -50% armor. Kills ready the next.",
+    "warning": "WARNING: this hero loses all elements. Element attacks and spells hit as plain damage. Fire, ice, electric and dark items on this hero STOP WORKING.",
+    "blocks": [
+      "fire",
+      "ice",
+      "electric",
+      "dark"
+    ],
     "effects": [
       {
         "special": "heartStrike",
         "unique": true,
-        "percent": 5,
-        "spec": {
-          "status": "stun",
-          "durationMs": 2500
-        }
+        "percent": 5
       },
       {
         "special": "heartStrikeMult",
-        "percent": 500,
+        "percent": 300,
         "perExtra": 50
       },
       {
@@ -2791,10 +2816,7 @@
       }
     ],
     "dropWeight": 90,
-    "provides": [
-      "cc"
-    ],
-    "perStack": "+20% pure damage, +50% and +5% max health on Heart Strikes"
+    "perStack": "+20% damage, +50% and +5% max health on Heart Strikes"
   },
   "euclid_of_elements": {
     "name": "Euclid of Elements",

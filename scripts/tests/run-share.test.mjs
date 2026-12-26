@@ -1,6 +1,6 @@
 // The long share code (src/systems/runShare.js): what goes in comes back out, damaged codes are refused.
 import fs from 'fs';
-import { packRun, readRun, idTag } from '../../src/systems/runShare.js';
+import { packRun, readRun, idTag, savedSummary } from '../../src/systems/runShare.js';
 import { emptyProgress, recordRun, checkpointRun, saveProgress, loadProgress, settleSavedRun } from '../../src/systems/progress.js';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
@@ -31,3 +31,8 @@ ok('an item no longer in the game does not break it', readRun(code, []).heroes[0
   ok('...also for a run that was cut off', loadProgress(store).stats.recentRuns[0].share === code); 
   const o = emptyProgress(); recordRun(o, { code: sum.code, floor: 2, kills: 1 }); saveProgress(o, store);
   ok('an older run without one still loads', loadProgress(store).stats.recentRuns[0].share === null); }
+// Profile > RUNS: a saved run tapped.
+{ const D = { heroes: r('heroes.json'), items: r('items.json'), enemies: r('enemies.json') }, S = savedSummary({ share: code }, D), a = sum.heroes[0];
+  ok('a saved run reads as a summary again', S.floor === 43 && S.heroes.length === 3 && JSON.stringify(S.heroes[0].items) === JSON.stringify(a.items) && S.heroes[0].copies[a.items[1]] === a.copies[a.items[1]]);
+  ok('...with real names', S.heroes[0].name === D.heroes.find((h) => h.id === 'knight').name && S.heroes[0].killer.name === D.enemies.goblin.name && S.heroes[1].killer === null && S.bosses[0].name === D.enemies.grukk.name);
+  ok('an older run has no summary', savedSummary({ share: null }, D) === null && savedSummary({ share: 'SOL-BROKEN' }, D) === null); }

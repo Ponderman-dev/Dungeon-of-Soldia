@@ -20,12 +20,15 @@ import dungeons from '../data/dungeons.json';
 import { loadProgress, saveProgress, isUnlocked, topHero } from '../systems/progress.js';
 import { openBanners } from '../systems/achievements.js';
 import { clockText } from '../systems/runStats.js';
-import { copyText } from '../systems/clipboard.js';
+import { savedSummary } from '../systems/runShare.js';
+import { drawRunSummary, drawRunCard } from '../entities/runSummary.js';
+import G from '../data/gameOver.json';
+import enemies from '../data/enemies.json';
 import * as sfx from '../audio/sfx.js';
 
 // The Profile (docs/systems/title-base.md section 5, user's pick D), opened from the camp's profile box (the camp waits,
 // paused). Top card: the banner with the profile hero standing on the name strip (tap the name = rename; EDIT = banner
-// page, CHANGE = profile hero page). Tabs STATS (lifetime numbers) / RUNS (the last 20, with codes) / ACHIEVE. (medals, profile.json achievements).
+// page, CHANGE = profile hero page). Tabs STATS (lifetime numbers) / RUNS (the last 20, tap one = its summary) / ACHIEVE. (medals, profile.json achievements).
 // Data: profile.json; saved in progress.profile / progress.achievements / progress.stats.
 const L = D.layout;
 const gold = () => Phaser.Display.Color.HexStringToColor(UI.gold).color; // read when drawn
@@ -165,24 +168,19 @@ export default class ProfileScene extends Phaser.Scene {
     else this.drawMedals(page);
   }
 
-  // RUNS: the last runs (progress.stats.recentRuns, newest first), a few per page: floor, squad heads, time / kills /
-  // day, the run code, and COPY (the long code when the run has one, else the short code).
+  // RUNS: the last runs (progress.stats.recentRuns, newest first), a few per page: floor, time / kills / day, squad heads.
+  // Tap one = its own page (showRun).
   drawRuns(page) {
     const R = L.runs, x = L.side, runs = this.progress.stats.recentRuns || [], pages = Math.max(1, Math.ceil(runs.length / R.perPage));
     if (!runs.length) { this.text(page, GAME_WIDTH / 2, R.y + 60, 'No runs yet.', 'small', UI.dim).setOrigin(0.5); return; }
     this.runsPage = Phaser.Math.Clamp(this.runsPage, 0, pages - 1);
     runs.slice(this.runsPage * R.perPage, (this.runsPage + 1) * R.perPage).forEach((r, i) => {
       const y = R.y + i * (R.h + R.gap);
-      page.add(drawWindow(this.add.graphics(), x, y, W, R.h));
+      this.button(page, x, y, W, R.h, '', () => { sfx.play('tap'); this.showRun(r); });
       this.text(page, x + L.pad, y + R.floorY, `FLOOR ${r.floor}`, 'normal', UI.gold);
-      r.heroes.filter(heroDef).forEach((id, k) => {
-        const head = headPortrait(this, heroDef(id), x + R.heads.x + k * R.heads.step, y + R.heads.y, R.heads.scale);
-        head.freeze();
-        page.add(head);
-      });
-      this.text(page, x + L.pad, y + R.infoY, [clockText(r.ms), `${num(r.kills)} kills`, dayText(r.at)].filter(Boolean).join('   '), 'small', UI.dim);
-      this.text(page, x + L.pad, y + R.codeY, r.code, 'small');
-      this.copyButton(page, x + W - R.copy.w - 10, y + R.copy.y, r.share || r.code);
+      this.squadHeads(page, r, x + R.heads.x, y + R.heads.y, R.heads.step, R.heads.scale);
+      this.text(page, x + L.pad, y + R.infoY, [clockText(r.ms), `${num(r.kills)} kills`, dayText(r.at)].filter(Boolean).join('  '), 'small', UI.dim);
+      this.text(page, x + R.arrowX, y + R.h / 2, '>', 'small', UI.dim).setOrigin(0.5);
     });
     if (pages < 2) return;
     const P = R.pager, go = (d) => { sfx.play('tap'); this.runsPage += d; this.showMain(); };
@@ -191,16 +189,29 @@ export default class ProfileScene extends Phaser.Scene {
     this.text(page, GAME_WIDTH / 2, P.y + P.h / 2, `${this.runsPage + 1} / ${pages}`, 'small', UI.dim).setOrigin(0.5);
   }
 
-  // COPY; it says COPIED! (or FAILED) for a moment.
-  copyButton(page, x, y, code) {
-    const C = L.runs.copy;
-    this.button(page, x, y, C.w, C.h, 'COPY', async () => {
-      const done = await copyText(code);
-      if (!label.active) return; // left the page meanwhile
-      label.setText(done ? 'COPIED!' : 'FAILED').setColor(done ? UI.green : UI.red);
-      this.time.delayedCall(L.runs.doneMs, () => { if (label.active) label.setText('COPY').setColor(UI.text); });
-    }, 'plain', 'small');
-    const label = page.list[page.list.length - 2]; // button() adds: box, label, tap zone
+  // A run's squad as still heads in a row, the first one at (x, y).
+  squadHeads(page, run, x, y, step, scale) {
+    run.heroes.map(heroDef).filter(Boolean).forEach((def, k) => {
+      const head = headPortrait(this, def, x + k * step, y, scale);
+      head.freeze();
+      page.add(head);
+    });
+  }
+
+  // One run (tapped in RUNS): the same summary as the game-over page. Runs from before 2026-12-24 kept only their floor,
+  // time, kills and squad: those show the run card and the squad.
+  showRun(run) {
+    const page = this.newPage(), R = L.run, S = savedSummary(run, { heroes, items, enemies });
+    this.top(page, '< RUNS', 'RUN', () => this.showMain(), L.mainTitleY);
+    const day = dayText(run.at);
+    if (S) { drawRunSummary(this, page, { ...S, day }, { runY: R.y, bottomY: R.bottomY }); return; }
+    drawRunCard(this, page, R.y, { ...run, day });
+    const y = R.y + G.run.h + G.gap, squad = run.heroes.filter(heroDef), step = W / Math.max(1, squad.length);
+    page.add(drawWindow(this.add.graphics(), L.side, y, W, R.squadH));
+    this.text(page, L.side + L.pad, y + 12, 'SQUAD', 'small', UI.dim);
+    this.squadHeads(page, run, L.side + step / 2, y + R.headY, step, R.headScale);
+    squad.forEach((id, k) => this.text(page, L.side + step * (k + 0.5), y + R.nameY, D.shortNames[id] || heroDef(id).name.toUpperCase(), 'small').setOrigin(0.5));
+    this.text(page, GAME_WIDTH / 2, y + R.noteY, 'Older run: no more details kept.', 'small', UI.dim).setOrigin(0.5, 0);
   }
 
   // Lifetime numbers in 2 columns of boxes.

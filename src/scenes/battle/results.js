@@ -269,7 +269,7 @@ export const resultsMethods = {
     const summary = finishRun(this.runStats || newRunStats(this.state.heroes), this.state.heroes, {
       floor: this.reached(), kills: this.state.kills || 0, ms: this.lostMs, bestBefore, bossFloors: Object.keys(this.dungeon.bosses || {}),
     });
-    summary.share = packRun(summary, version); // what COPY copies: the code with the whole run in it
+    summary.share = packRun(summary, version); // the whole run as one text, kept in the save (Profile > RUNS shows it)
     recordRun(progress, { code: summary.code, share: summary.share, floor: summary.floor, kills: this.state.kills || 0, ms: summary.ms, bosses: summary.bosses.map((b) => b.id), items: summary.itemCount, heroes: summary.heroes.map((h) => h.id), heroStats: summary.heroes });
     // Achievements (profile.json): kept in the save; the run's new ones ride along in the summary.
     mergeSeen(progress, this.seenBuf, { enemies: this.state.enemies, heroes: this.state.heroes });

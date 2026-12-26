@@ -51,6 +51,7 @@ export function pen() {
   return g;
 }
 
+const MARK_HALF = 7; // half the size of the Mark reticle at most (character pixels)
 // Four L-shaped corner brackets around the body, pulled out by `pad`.
 function brackets(g, u, pad, col) {
   const x0 = Math.round(-u.hw - pad), x1 = Math.round(u.hw + pad), y0 = Math.round(u.top - pad), y1 = Math.round(u.bot + pad);
@@ -140,7 +141,12 @@ const LOOPS = {
     }
   },
   blind(g, u, t) { for (let i = 0; i < 6; i++) g.disc(-8 + i * 3.2 + Math.sin(t / 200 + i) * 1.2, u.top + 3 + Math.cos(t / 250 + i), 2, i % 2 ? C.smoke : C.smoke2, 0.9); },
-  mark(g, u, t) { brackets(g, u, 3 + Math.round(Math.sin(t / 220) + 1), C.mark); g.px(0, u.mid, C.mark, 0.5 + 0.5 * Math.sin(t / 100)); },
+  // A small reticle on the middle of the body, never wider than MARK_HALF (user: it was 'ridiculously big' round a boss).
+  mark(g, u, t) {
+    const h = Math.min(MARK_HALF, u.hw), m = Math.round(u.mid);
+    brackets(g, { hw: h, top: m - h, bot: m + h }, Math.round((Math.sin(t / 220) + 1) / 2), C.mark);
+    g.px(0, m, C.mark, 0.5 + 0.5 * Math.sin(t / 100));
+  },
   bleed(g, u, t, s) {
     const n = Math.min(6, 2 + s.stacks); // more stacks = more drops
     for (let i = 0; i < n; i++) {
@@ -252,7 +258,6 @@ export function statusLook(kinds, u, t, tune = NO_TUNE) {
     tint = [tune.color('status', k, c), Math.round(clamp(a) * 20) / 20];
     break;
   }
-  if (kinds.shock && Math.floor(t / 90) % 5 === 0) tint = [C.white, 0.4]; // the shock twitch flashes
   const ice = kinds.freeze ? Math.ceil(easeOut(ph(kinds.freeze.age, 0, 600)) * 4) / 4 : 0;
   let dx = 0;
   if (kinds.shock && Math.floor(t / 90) % 5 === 0) dx = 1;

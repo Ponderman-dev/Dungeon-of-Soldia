@@ -105,3 +105,8 @@ export const UI = {
     popDropPx: 48, slidePx: 40,
   },
 };
+
+// NO WHITE FLASHES (user, 2026-12-25: 'white flashes needs to go'): a fighter's body is never painted white or nearly
+// white (hits, burn / poison ticks, thorns, skill looks). The flinch clip, hit effect and number show the hit;
+// coloured flashes (red crit, green heal...) stay. True for a colour that counts as white.
+export const isWhiteFlash = (c) => Math.min((c >> 16) & 255, (c >> 8) & 255, c & 255) >= 0xb8;

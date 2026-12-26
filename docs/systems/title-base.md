@@ -218,6 +218,7 @@ Next ideas: real screens behind the NPCs, settings.
   Coming soon). Achievements: `systems/achievements.js`, checked in BattleScene.onLoss after recordRun (the test
   'unlock all' toggle does not count for ROSTER). Lifetime stats added to progress.stats (playMs, bossesBeaten,
   bossIds, itemsFound, heroRuns, deaths). The camp's name box shows the saved name. Test: achievements.test.mjs.
+- ACHIEVEMENTS are the TROPHY SHELF now (2026-12-26): `achievements.md`. The medal grid described here is gone.
 - PROFILE (camp profile box) PICKED D (`profile-picked-D.png`; others tried: `profile-variations.png`). User: set ONE
   hero for your profile, a custom art BANNER, then stats and achievements. Top card = banner (EDIT top right) with the
   profile hero standing on the black name strip, NO frame or floor tile behind him (user), head over the banner art;

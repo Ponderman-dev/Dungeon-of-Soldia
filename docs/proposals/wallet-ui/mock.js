@@ -31,7 +31,7 @@ const ICONS = {
 };
 
 export class Mock extends Phaser.Scene {
-  constructor() { super('Mock'); }
+  constructor(key = 'Mock') { super(key); }
   create({ screen }) { this.scene.bringToTop(); this.root = this.add.container(0, 0); this[screen](); }
   // ---- helpers ----
   t(x, y, s, size = 'normal', col = UI.text, extra = {}) { const o = uiText(this, x, y, s, size, col, extra); this.root.add(o); return o; }

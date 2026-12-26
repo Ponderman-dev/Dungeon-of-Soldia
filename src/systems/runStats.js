@@ -32,6 +32,7 @@ function heroOf(rs, unit) {
 }
 const isHero = (u) => u && u.side === 'hero' && !u.minion;
 const isEnemy = (u) => u && u.side === 'enemy';
+const aliveOf = (rs) => (Object.keys(rs.heroes).length > 1 ? Object.values(rs.heroes).filter((h) => h.fellFloor === null).length : 0);
 const who = (u) => ({ id: u.def.id, name: u.def.name });
 
 // Adds one update's events. `floor` = the floor being fought, `floorMs` = time into it (a boss's beat time).
@@ -62,7 +63,7 @@ export function countEvents(rs, events, { floor = 0, floorMs = 0 } = {}) {
       if (isEnemy(e.unit)) {
         const h = heroOf(rs, e.killer);
         if (h) h.kills += 1;
-        if (e.unit.def.boss) rs.bosses.push({ id: e.unit.def.id, name: e.unit.def.name, floor, ms: Math.round(floorMs) });
+        if (e.unit.def.boss) rs.bosses.push({ id: e.unit.def.id, name: e.unit.def.name, floor, ms: Math.round(floorMs), ...(aliveOf(rs) === 1 ? { alone: true } : {}) }); // alone = one hero left
       } else if (isHero(e.unit)) {
         const h = rs.heroes[e.unit.uid];
         h.fellFloor = floor;

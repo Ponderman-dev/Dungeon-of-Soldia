@@ -8,13 +8,14 @@ import Q from '../data/quests.json';
 import heroes from '../data/heroes.json';
 import shop from '../data/shop.json';
 import profileData from '../data/profile.json';
+import achievementData from '../data/achievements.json';
 import dungeons from '../data/dungeons.json';
 import tokenRules from '../data/tokens.json';
 import unlocks from '../data/unlocks.json';
 import { loadProgress, saveProgress, unlockedIds } from '../systems/progress.js';
 import { lookDef, dressed, wornLook, wearLook } from '../systems/looks.js';
 import { isSeeker } from '../systems/seeker.js';
-import { openBanners } from '../systems/achievements.js';
+import { openBanners, achievementList } from '../systems/achievements.js';
 import { tokensLeft } from '../systems/tokens.js';
 import { lookGoal, lookEarned, nextLook, repeatGoal, dailyGoals, rollDaily, settleQuests } from '../systems/quests.js';
 import * as sfx from '../audio/sfx.js';
@@ -220,7 +221,7 @@ export default class QuestsScene extends Phaser.Scene {
     const B = L.banners, p = this.progress, open = openBanners(p, profileData.banners);
     this.subPage(T.banners);
     BANNERS.forEach((b, i) => {
-      const y = B.y + i * (B.h + B.gap), a = profileData.achievements.find((v) => v.id === b.unlock), mine = open.includes(b.id), using = p.profile.banner === b.id;
+      const y = B.y + i * (B.h + B.gap), a = achievementList(achievementData).find((v) => v.id === b.unlock), mine = open.includes(b.id), using = p.profile.banner === b.id;
       this.box(X, y, W, B.h, using ? GOLD : null);
       this.banner(b.id, X + 4, y + 4, W - 10, B.picH);
       this.text(X + P, y + 124, b.name.toUpperCase(), 'small', UI.gold);

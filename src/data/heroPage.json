@@ -34,7 +34,7 @@
   },
   "lineup": {
     "wear": "WEAR", "worn": "WEARING", "locked": "NOT YOURS YET", "yours": "OWNED", "records": "RECORDS", "details": "DETAILS",
-    "headH": 72, "roleY": 57, "sceneY": 30, "feetY": 528, "scale": 7, "sideX": 134, "sideFeetY": 494, "sideScale": 4, "sideTint": "0x7f86a8", "arrowY": 600, "slideMs": 170,
+    "headH": 72, "roleY": 57, "sceneX": -1, "sceneY": 72, "scenePx": 4, "feetY": 528, "scale": 7, "sideX": 134, "sideFeetY": 494, "sideScale": 4, "sideTint": "0x7f86a8", "arrowY": 600, "slideMs": 170,
     "panelY": 566, "nameY": 590, "noteY": 614, "thumbY": 632, "thumbH": 68, "thumbGap": 6, "thumbMax": 78, "buttonY": 712, "buttonH": 52, "rowY": 774, "rowH": 44
   },
   "layout": {

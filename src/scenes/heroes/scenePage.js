@@ -1,5 +1,5 @@
 // THE HERO PAGE, line-up (user, 2026-12-26: 'a different layout that highlights the skins better'): a full-width scene from the
-// hero's story (scripts/art/hero-scenes), the hero big in the middle wearing one skin, the skins before and after it waiting in
+// hero's story (scripts/art/hero-rooms, made from the game's own dungeon), the hero big in the middle wearing one skin, the skins before and after it waiting in
 // the shade at both sides. Swipe the scene, tap a side or a small tile = that skin steps forward (only a look: nothing changes
 // until WEAR). Under it: the skin's name, what it asks, the tiles, WEAR, RECORDS and DETAILS. Data: heroPage.json `lineup`.
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../../config.js';
@@ -22,7 +22,7 @@ export function scenePage(s, def, at = null, dir = 0) {
   const go = (to, d) => { if (s.modal || s.pageLeaving || to === at) return; sfx.play('tap'); scenePage(s, def, to, d); };
   const tap = (x, y, w, h, fn) => page.add(s.add.zone(x, y, w, h).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(() => { if (!s.modal && !page.swiped) fn(); }));
 
-  page.add(heroScene(s, def.id, 0, T.sceneY, 3));
+  page.add(heroScene(s, def.id, T.sceneX, T.sceneY, T.scenePx));
   // The skins before and after this one (two skins: only the other one, on its own side).
   const side = (d) => (n > 2 ? looks[(at + d + n) % n] : looks[at + d]);
   const stand = (l, x, y, scale, tint) => {

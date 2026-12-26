@@ -2,8 +2,8 @@
 // (hp-<hero><n>.png, 390 x 844). Notes: db collection `heropages1`, docs layout / mage / knight { verdict, text }.
 {
 const COL = 'heropages1', KEY = 'soldia-heropages1';
-const PAGES = [['mage', 'Mage', 'The academy library on the day she was expelled: fire eats the left shelves, ice holds the right ones, the storm is at the window.', ['Classic', 'Scholar', 'Elder', 'Mushroom Sage', 'Genesis Mage']],
-  ['knight', 'Knight', 'Soldia\u2019s gate on the night it fell: the jammed portcullis, one torn banner, and eyes on the stair below.', ['Classic', 'Plate Knight', 'Shieldbearer', 'Dragon Knight', 'Lion Knight', 'Genesis Knight']]];
+const PAGES = [['mage', 'Mage', 'What is left of the library she melted: one end still smoulders, the other is frozen. Her books and rune circle are on the floor.', ['Classic', 'Scholar', 'Elder', 'Mushroom Sage', 'Genesis Mage']],
+  ['knight', 'Knight', 'The gate he sealed, with his own shield chained over the bars. Something is still waiting behind them.', ['Classic', 'Plate Knight', 'Shieldbearer', 'Dragon Knight', 'Lion Knight', 'Genesis Knight']]];
 let notes = {}, db = null; const dirty = new Set(), views = {}, timers = {};
 try { notes = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -15,7 +15,7 @@ const css = el('style'); css.textContent = `.hp{margin:0 0 28px;color:#f2ead8;fo
 .hp .shot{position:relative;touch-action:pan-y;user-select:none}.hp img{display:block;width:100%;max-width:390px;margin:0 auto;image-rendering:pixelated}
 .hp .step{display:flex;align-items:center;gap:8px;padding:10px 14px 0}.hp .step b{flex:1;text-align:center}`;
 const root = el('section', 'hp'), row = el('div', 'row');
-root.append(css, el('h2', '', 'New hero page: skins first'), el('p', '', 'Step through the skins with the arrows or a swipe. Real pictures from the game. If you like it, I draw the other eight heroes the same way.'), row);
+root.append(css, el('h2', '', 'Hero backgrounds, second try'), el('p', '', 'Now built from the game\u2019s own dungeon: same wall, floor, torches and props as the squad screen. Step through the skins with the arrows or a swipe.'), row);
 function send(id) {
   const v = views[id]; if (!db) { v.st.textContent = 'Saved on this device only'; return; }
   const n = notes[id] || {}, sent = JSON.stringify(n); v.st.textContent = 'Saving...';

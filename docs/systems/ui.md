@@ -457,11 +457,13 @@ line colours replace the dark outline. Still no lip under a button. Samples: `do
   `menuTabs` (open tab = lit + gold line, others dim) and `menuPager` (both arrows always there) from `uiKit.js`; same back box, side margin 24 and
   tab row in every layout (`menu-pages.test.mjs`). Exceptions: the Profile's main page (SEEKER box beside the back box) and the Shop (gem
   balance) have no title in that row. Gold line = selected / worn only: stages, cards and info boxes are plain. Glossary chapters = six plain boxes.
-- **HERO PAGE, line-up (2026-12-26, user: 'a different layout that highlights the skins better'; TRIAL, waiting for the user's yes):**
-  `scenes/heroes/scenePage.js`, numbers and words in heroPage.json `lineup`. A full-width scene, the hero big (7x) in one skin, the skins
+- **HERO PAGE, line-up (2026-12-26, user: 'a different layout that highlights the skins better'; layout OK'd by the user; backgrounds on trial):**
+  `scenes/heroes/scenePage.js`, numbers and words in heroPage.json `lineup`. A full-width room, the hero big (7x) in one skin, the skins
   before / after in the shade at both sides; swipe / tap a side / a tile = look, only WEAR changes it (green dot = worn now). RECORDS = a window,
   DETAILS = the card. Used for every hero with a scene (`hasScene`); the others keep the old `heroPage` until theirs is drawn.
-- **Hero scenes:** `scripts/art/hero-scenes/<hero>.py` + `kit.py` -> `src/assets/scenes/<hero>.png` (130 x 200, shown 3x): materials with 7
-  colours each, light from lamps / fire / windows, no outlines. Feet stand at art y 166; rows 14-178 show. Done: mage, knight.
-  `python3 scripts/art/hero-scenes/make.py [hero]`.
+- **Hero rooms (the picture behind the hero):** `scripts/art/hero-rooms/<hero>.mjs` + `kit.mjs` -> `src/assets/scenes/<hero>.png` (98 x 124, shown 4x
+  like the squad screen). THE GAME'S OWN DUNGEON: wall, pillars, floor, arch, torches and camp props come from the game's art code; one big
+  story piece stands at the wall, small worn props around, muted colours, dark away from the torches. The first try (bright painted scenes
+  with deep perspective) was refused: 'entirely different game feeling'. The layout itself: 'okay'. The wall meets the floor at row 72; the hero
+  covers x 33-65 from row 70 down. Done: mage, knight. `node scripts/art/hero-rooms/make.mjs [hero]`.
   Review: `docs/proposals/hero-pages/heropages.js` + screenshots on the shared review page, notes in db `heropages1`.

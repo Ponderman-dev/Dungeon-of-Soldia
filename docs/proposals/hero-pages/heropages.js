@@ -7,7 +7,11 @@ const PAGES = [['mage', 'Mage', 'The academy library on the day she was expelled
 let notes = {}, db = null; const dirty = new Set(), views = {}, timers = {};
 try { notes = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-const css = el('style'); css.textContent = `.hp{margin:0 0 28px}.hp .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:14px}
+const css = el('style'); css.textContent = `.hp{margin:0 0 28px;color:#f2ead8;font:16px/1.5 system-ui,sans-serif}.hp *{box-sizing:border-box;min-width:0}.hp h2{font-size:22px;line-height:1.2;margin:0;color:#f2ead8}.hp p{margin:0 0 10px;color:#c9c6d2;font-size:16px}
+.hp .card{background:#1a2036;border:0;margin:0}.hp .top{display:block;padding:12px 14px 10px}.hp .in{padding:12px 14px 14px}.hp .verdict{display:flex;gap:6px;margin:12px 0 8px}.hp .verdict button{flex:1}
+.hp button{font:inherit;font-size:15px;min-height:44px;min-width:44px;padding:8px 12px;color:#f2ead8;background:#2b3558;border:0;cursor:pointer}.hp button.on{background:#f0b84a;color:#1a1408;font-weight:700}.hp button:focus-visible,.hp textarea:focus-visible{outline:3px solid #fff;outline-offset:1px}
+.hp textarea{display:block;width:100%;min-height:72px;font:inherit;color:#f2ead8;background:#0f1220;border:1px solid #46527e;padding:10px;resize:vertical}.hp .st{min-height:20px;font-size:13px;color:#c9c6d2}
+.hp .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:14px}
 .hp .shot{position:relative;touch-action:pan-y;user-select:none}.hp img{display:block;width:100%;max-width:390px;margin:0 auto;image-rendering:pixelated}
 .hp .step{display:flex;align-items:center;gap:8px;padding:10px 14px 0}.hp .step b{flex:1;text-align:center}`;
 const root = el('section', 'hp'), row = el('div', 'row');

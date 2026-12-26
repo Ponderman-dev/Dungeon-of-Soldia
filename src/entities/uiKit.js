@@ -806,3 +806,38 @@ export function drawOffCross(g, x, y, size) {
   }
   return g;
 }
+
+// ---- the menu pages' shared parts (tidy round 2026-12-26: every menu has the same top row, tabs and page arrows) ----
+// The top row: the back box and the big title beside it (null = no title). Returns the objects to put on the page.
+export function menuHead(scene, B, label, title, onBack) {
+  const out = backBox(scene, B, label, onBack);
+  markBar(out.slice()); // the page's top bar: it does not slide with the page
+  if (title) out.push(uiText(scene, titleX(B, scene.scale.width), B.y + B.h / 2 + 2, title, 'big').setOrigin(0.5));
+  return out;
+}
+// A row of tabs [[id, label], ...] over the width w: the open one lit with a gold line, the others quiet. The widths are
+// equal, or follow the words when a word would not fit. `T` = { y, h, gap }; `pick(id)` only for another tab.
+export function menuTabs(scene, x, w, T, tabs, open, pick, size = 'normal') {
+  const out = [], room = w - T.gap * (tabs.length - 1), words = tabs.map(([id, label]) => uiText(scene, 0, 0, label, size, id === open ? UI.gold : UI.dim).setOrigin(0.5));
+  const spare = (room - words.reduce((n, t) => n + t.width, 0)) / tabs.length, even = room / tabs.length, fits = words.every((t) => t.width + 12 <= even);
+  let tx = x;
+  tabs.forEach(([id], i) => {
+    const tw = fits ? even : words[i].width + spare, x0 = Math.round(tx), x1 = Math.round(tx + tw);
+    out.push(drawBox(scene.add.graphics(), x0, T.y, x1 - x0, T.h, { sel: id === open }), words[i].setPosition(Math.round((x0 + x1) / 2), T.y + T.h / 2));
+    out.push(scene.add.zone(x0, T.y, x1 - x0, T.h).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(() => { if (id !== open) pick(id); }));
+    tx += tw + T.gap;
+  });
+  return out;
+}
+// '< 1 / 4 >': both arrows always stand there, the one with nowhere to go is dark. Nothing for a single page.
+export function menuPager(scene, x, w, y, at, pages, go) {
+  if (pages <= 1) return [];
+  const out = [], bw = 64, bh = 40;
+  for (const [d, bx, label] of [[-1, x, '<'], [1, x + w - bw, '>']]) {
+    const on = at + d >= 0 && at + d < pages;
+    out.push(drawBox(scene.add.graphics(), bx, y, bw, bh, on ? { fill: UI.goldTheme.pressedFill } : { off: true }), uiText(scene, bx + bw / 2, y + bh / 2, label, 'normal', on ? UI.text : UI.dim).setOrigin(0.5));
+    if (on) out.push(scene.add.zone(bx, y, bw, bh).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(() => go(at + d)));
+  }
+  out.push(uiText(scene, x + w / 2, y + bh / 2, `${at + 1} / ${pages}`, 'small', UI.dim).setOrigin(0.5));
+  return out;
+}

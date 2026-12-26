@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
-import { drawWindow, uiText, drawCursor, drawButton, buttonTextColor, drawStrip, pageEnter, pageLeave, markBar, pageBackdrop, backBox, colorStyle } from '../entities/uiKit.js';
+import { drawWindow, uiText, pageEnter, pageLeave, titleX, menuHead, menuTabs, menuPager, pageBackdrop, colorStyle } from '../entities/uiKit.js';
 import Character from '../entities/Character.js';
 import { bareIconKey } from '../entities/itemIconTexture.js';
 import { basicVisualMethods } from './glossary/basicVisuals.js';
@@ -66,13 +66,6 @@ export default class GlossaryScene extends Phaser.Scene {
     return this.page;
   }
 
-  button(page, x, y, w, h, label, onTap, look = 'plain', size = 'normal') {
-    const line = { plain: UI.line, gold: gold(), dim: DIM, solid: UI.line }[look];
-    page.add(look === 'solid' ? drawButton(this.add.graphics(), x, y, w, h) : drawWindow(this.add.graphics(), x, y, w, h, { line }));
-    if (label) page.add(uiText(this, x + w / 2, y + h / 2, label, size, { plain: UI.text, gold: UI.gold, dim: UI.dim, solid: buttonTextColor() }[look]).setOrigin(0.5));
-    if (onTap) page.add(this.add.zone(x, y, w, h).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(onTap));
-  }
-
   text(page, x, y, str, size = 'normal', color = UI.text, extra = {}) {
     const t = uiText(this, x, y, str, size, color, extra);
     page.add(t);
@@ -80,12 +73,7 @@ export default class GlossaryScene extends Phaser.Scene {
   }
 
   top(page, back, title, onBack) {
-    const n0 = page.list.length; // the back button row = the page's top bar (uiKit markBar)
-    // a solid back button; the chapters page puts its title in its panel's strip instead
-    const B = L.back;
-    page.add(backBox(this, B, back, () => { sfx.play('tap'); onBack(); })); // menu look 2: a flat box, small text
-    markBar(page.list.slice(n0));
-    if (title !== 'GLOSSARY') this.text(page, GAME_WIDTH / 2, L.titleY, title, 'big', UI.goldTheme.title).setOrigin(0.5, 0);
+    page.add(menuHead(this, L.back, back, title, () => { sfx.play('tap'); onBack(); }));
   }
 
   // A sprite (enemy or hero def) standing at (x, feet), scaled to fit `maxH` px; `shadow` = dark shape.
@@ -99,11 +87,7 @@ export default class GlossaryScene extends Phaser.Scene {
 
   // '< 1/4 >' page buttons.
   pager(page, y, at, pages, go) {
-    if (pages <= 1) return;
-    const x = L.side;
-    this.button(page, x, y, 64, 40, '<', at > 0 ? () => { sfx.play('tap'); go(at - 1); } : null, at > 0 ? 'solid' : 'dim');
-    this.button(page, x + W - 64, y, 64, 40, '>', at < pages - 1 ? () => { sfx.play('tap'); go(at + 1); } : null, at < pages - 1 ? 'solid' : 'dim');
-    this.text(page, GAME_WIDTH / 2, y + 20, `${at + 1} / ${pages}`, 'small', UI.dim).setOrigin(0.5);
+    page.add(menuPager(this, L.side, W, y, at, pages, (i) => { sfx.play('tap'); go(i); }));
   }
 
   // ---- chapters ----------------------------------------------------------------------------------
@@ -124,24 +108,17 @@ export default class GlossaryScene extends Phaser.Scene {
     const page = this.newPage(), x = L.side, n = this.counts();
     this.top(page, this.from === 'Base' ? '< CAMP' : '< BACK', 'GLOSSARY', () => this.close());
     const open = { basics: () => this.showBasics(), statuses: () => this.showStatuses('bad'), enemies: () => this.showEnemies(0), bosses: () => this.showBosses(), items: () => this.showItems(0), heroes: () => this.openHeroes() };
-    // one panel with a title strip, a recessed row per chapter, the ▶ cursor on the row under the finger (first row at start)
-    const ids = Object.keys(open), RH = L.chapters.rowH, strip = L.chapters.strip, top = L.chapters.y;
-    page.add(drawWindow(this.add.graphics(), x, top, W, ids.length * RH + 24 + strip));
-    page.add(drawStrip(this.add.graphics(), x + 8, top + 8, W - 16, strip - 8));
-    this.text(page, GAME_WIDTH / 2, top + 8 + (strip - 8) / 2, 'GLOSSARY', 'big', UI.goldTheme.title).setOrigin(0.5);
-    const slots = this.add.graphics().fillStyle(UI.goldTheme.slot, 1);
-    ids.forEach((_, i) => slots.fillRect(x + 14, top + strip + 14 + i * RH, W - 28, RH - 8));
-    page.add(slots);
-    const cur = this.add.graphics(); page.add(cur);
-    const rowY = (i) => top + strip + 12 + i * RH;
-    const point = (i) => { cur.clear(); drawCursor(cur, x + 20, rowY(i) + RH / 2, UI.goldTheme.frame); };
-    ids.forEach((id, i) => {
-      const y = rowY(i);
-      this.text(page, x + 44, y + RH / 2, id.toUpperCase(), 'big').setOrigin(0, 0.5);
-      this.text(page, x + W - 20, y + RH / 2, `${n[id][0]}/${n[id][1]}`, 'small', UI.gold).setOrigin(1, 0.5);
-      page.add(this.add.zone(x, y, W, RH).setOrigin(0).setInteractive({ useHandCursor: true }).on('pointerover', () => point(i)).on('pointerdown', () => point(i)).onPress(() => { sfx.play('tap'); open[id](); }));
+    // one plain box per chapter: its name, how much of it is found, a small arrow
+    const C = L.chapters;
+    Object.keys(open).forEach((id, i) => {
+      const y = C.y + i * (C.rowH + C.gap), my = y + C.rowH / 2;
+      page.add(drawWindow(this.add.graphics(), x, y, W, C.rowH));
+      this.text(page, x + L.pad, my, id.toUpperCase(), 'big').setOrigin(0, 0.5);
+      this.text(page, x + W - L.pad - 20, my, `${n[id][0]} / ${n[id][1]}`, 'small', UI.gold).setOrigin(1, 0.5);
+      const g = this.add.graphics().fillStyle(DIM, 1); page.add(g); // the same shut triangle as a BASICS row
+      for (let r = 0; r < 4; r++) g.fillRect(x + W - L.pad - 8 + r * 2, my - 6 + r * 2, 2, 12 - r * 4);
+      page.add(this.add.zone(x, y, W, C.rowH).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(() => { sfx.play('tap'); open[id](); }));
     });
-    point(0);
   }
 
   // BASICS: a DROP-DOWN list (user, session 53): every help page is a title row; tapping one opens it under its title
@@ -184,14 +161,7 @@ export default class GlossaryScene extends Phaser.Scene {
   showStatuses(tab) {
     const page = this.newPage(), x = L.side, T = L.tabs, R = L.statusRows;
     this.top(page, '< BACK', 'STATUSES', () => this.showChapters());
-    // Tab widths follow their words (CONTROL is the long one).
-    const ids = ['bad', 'good', 'control'], room = W - T.gap * 2, letters = ids.reduce((n, id) => n + id.length + 3, 0);
-    let tx = x;
-    ids.forEach((id) => {
-      const tw = Math.round((room * (id.length + 3)) / letters);
-      this.button(page, tx, T.y, tw, T.h, id.toUpperCase(), () => { if (id !== tab) { sfx.play('tap'); this.showStatuses(id); } }, id === tab ? 'gold' : 'plain');
-      tx += tw + T.gap;
-    });
+    page.add(menuTabs(this, x, W, T, [['bad', 'BAD'], ['good', 'GOOD'], ['control', 'CONTROL']], tab, (id) => { sfx.play('tap'); this.showStatuses(id); }));
     const list = STATUS_IDS.filter((id) => G.statuses[id].tab === tab);
     const gap = Math.min(R.gap, Math.floor((GAME_HEIGHT - 10 - R.y - list.length * R.h) / Math.max(1, list.length - 1))); // a long list (BAD has 12) stands closer
     list.forEach((id, i) => {
@@ -208,7 +178,7 @@ export default class GlossaryScene extends Phaser.Scene {
   showEnemies(at, pick = null) {
     const page = this.newPage(), x = L.side, E = L.enemyGrid, per = E.cols * E.rows, met = this.seen.met;
     this.top(page, '< BACK', 'ENEMIES', () => this.showChapters());
-    this.text(page, GAME_WIDTH / 2, E.countY, `${ENEMY_IDS.filter((id) => met.includes(id)).length} / ${ENEMY_IDS.length} met`, 'small', UI.dim).setOrigin(0.5, 0);
+    this.text(page, titleX(L.back, GAME_WIDTH), E.countY, `${ENEMY_IDS.filter((id) => met.includes(id)).length} / ${ENEMY_IDS.length} met`, 'small', UI.dim).setOrigin(0.5, 0);
     const list = ENEMY_IDS.slice(at * per, at * per + per);
     const cw = (W - E.gap * (E.cols - 1)) / E.cols;
     pick = pick || list.find((id) => met.includes(id)) || null;
@@ -226,7 +196,7 @@ export default class GlossaryScene extends Phaser.Scene {
   // An enemy's card: sprite, name, base stats, how it hits, weak / resists, times beaten.
   enemyCard(page, id, y, h) {
     const x = L.side, P = L.pad;
-    page.add(drawWindow(this.add.graphics(), x, y, W, h, { line: id ? gold() : DIM }));
+    page.add(drawWindow(this.add.graphics(), x, y, W, h, { line: id ? UI.line : DIM }));
     if (!id) { this.text(page, GAME_WIDTH / 2, y + h / 2, 'Meet enemies in the dungeon to fill this book.', 'small', UI.dim, { align: 'center', wordWrap: { width: W - P * 2 } }).setOrigin(0.5); return; }
     const def = { id, ...enemies[id] }, st = def.stats || {};
     this.sprite(page, def, x + 56, y + 92, 76);
@@ -259,6 +229,8 @@ export default class GlossaryScene extends Phaser.Scene {
       page.add(drawWindow(this.add.graphics(), x, y, W, B.h, { line: on ? UI.line : DIM }));
       const ch = new Character(this, x + 44, y + B.h - 6, def);
       ch.setScale(Math.min(def.drawScale || 3, (B.h - 10) / (def.height || 32)) * 0.75);
+      const wide = ch.getBounds().width;
+      if (wide > 76) ch.setScale((ch.scaleX * 76) / wide); // Vharox's wings stay inside the box
       if (!on) for (const p of Object.values(ch.parts)) p.image.setTint(SHADOW).setTintMode(Phaser.TintModes.FILL);
       page.add(ch);
       this.text(page, x + 92, y + 16, on ? shortName(def.name).toUpperCase() : '???', 'normal', on ? UI.text : UI.dim);
@@ -271,7 +243,7 @@ export default class GlossaryScene extends Phaser.Scene {
   showItems(at, pick = null) {
     const page = this.newPage(), x = L.side, I = L.itemGrid, per = I.cols * I.rows, found = this.seen.items;
     this.top(page, '< BACK', 'ITEMS', () => this.showChapters());
-    this.text(page, GAME_WIDTH / 2, I.countY, `${ITEM_IDS.filter((id) => found.includes(id)).length} / ${ITEM_IDS.length} found`, 'small', UI.dim).setOrigin(0.5, 0);
+    this.text(page, titleX(L.back, GAME_WIDTH), I.countY, `${ITEM_IDS.filter((id) => found.includes(id)).length} / ${ITEM_IDS.length} found`, 'small', UI.dim).setOrigin(0.5, 0);
     const list = ITEM_IDS.slice(at * per, at * per + per), gap = (W - I.cols * I.cell) / (I.cols - 1);
     pick = pick || list.find((id) => found.includes(id)) || null;
     list.forEach((id, i) => {
@@ -285,7 +257,7 @@ export default class GlossaryScene extends Phaser.Scene {
     this.pager(page, I.pagerY, at, Math.ceil(ITEM_IDS.length / per), (i) => this.showItems(i));
     const y = I.cardY, P = L.pad;
     const card = this.add.graphics(); page.add(card);
-    drawWindow(card, x, y, W, I.cardH, { line: pick ? gold() : DIM });
+    drawWindow(card, x, y, W, I.cardH, { line: pick ? UI.line : DIM }); // gold = the picked tile only
     if (!pick) { this.text(page, GAME_WIDTH / 2, y + I.cardH / 2, 'Find items in the dungeon to fill this page.', 'small', UI.dim, { align: 'center', wordWrap: { width: W - P * 2 } }).setOrigin(0.5); return; }
     const def = items[pick], rar = rarities[def.rarity] || {};
     // the picked item's icon, big, in a box at the card's right (user); the text wraps left of it
@@ -300,7 +272,7 @@ export default class GlossaryScene extends Phaser.Scene {
     const more = def.details ? this.text(page, x + P, desc.y + desc.height + 8, def.details, 'small', UI.dim, { wordWrap: { width: tw }, lineSpacing: 6 }) : desc;
     const warn = def.warning ? this.text(page, x + P, more.y + more.height + 8, def.warning, 'small', UI.red, { wordWrap: { width: tw }, lineSpacing: 6 }) : more; // Sharpest Blade's drawback
     const need = Math.max(I.cardH, warn.y + warn.height + P - y); // long text: the card grows down to fit it
-    if (need > I.cardH) drawWindow(card.clear(), x, y, W, need, { line: gold() });
+    if (need > I.cardH) drawWindow(card.clear(), x, y, W, need);
   }
 
   // HEROES: the Heroes screen (list, hero page, kit) over the Glossary.

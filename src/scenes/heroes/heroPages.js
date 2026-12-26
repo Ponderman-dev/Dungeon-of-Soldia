@@ -24,7 +24,7 @@ const ATK_COL = () => hex(SKILL_COLORS.attack.ready + 0x303030);
 const FLOOR = () => dungeons.A.tileColors[0];
 // The 7 hero stats, in order: [label, stat key, suffix].
 const STATS = [['HP', 'health', ''], ['ATK', 'attack', ''], ['DEF', 'defense', ''], ['RES', 'resist', ''], ['CRIT', 'crit', '%'], ['DODGE', 'evasion', '%'], ['SPEED', 'attackEfficiency', '%']];
-const typeLine = (def) => `${def.role || ''} - ${def.damageType === 'melee' || def.damageType === 'ranged' ? def.damageType : def.damageType + ' magic'}`.toUpperCase();
+const typeLine = (def) => (def.damageType === 'melee' || def.damageType === 'ranged' ? def.damageType : def.damageType + ' magic').toUpperCase();
 
 // ---------- building blocks ----------
 const win = (s, page, x, y, w, h, opt) => { const g = drawWindow(s.add.graphics(), x, y, w, h, opt); page.add(g); return g; };
@@ -32,7 +32,7 @@ const behind = (page, g, t) => { page.remove(g); page.addAt(g, page.list.indexOf
 
 // The dungeon floor in a box with the hero standing on it (wearing the look being tried).
 function stage(s, page, def, x, y, w, h, scale, feetDy, frame = true) {
-  if (frame) win(s, page, x, y, w, h, { line: gold(), fill: 0x14141c });
+  if (frame) win(s, page, x, y, w, h, { fill: 0x14141c });
   page.add(floorCrop(s, FLOOR(), 200, x + 2, y + 2, w - 4, h - 4));
   page.add(s.add.ellipse(x + w / 2, y + feetDy, 14 * scale, 2.4 * scale, 0x000000, 0.35));
   s.hero(page, def, x + w / 2, y + feetDy, scale, false, s.wearing(def).look);
@@ -167,10 +167,10 @@ export function heroPage(s, def, from = 0) {
   s.top(top, '< BACK', null, () => s.showList());
   const page = s.add.container(0, 0); top.add(page);
   let y = C.y;
-  win(s, page, X, y, W, C.h, { line: gold(), fill: 0x14141c });
+  win(s, page, X, y, W, C.h, { fill: 0x14141c });
   page.add(floorCrop(s, FLOOR(), 200, X + 2, y + C.floorY, W - 4, C.h - C.floorY - 2));
-  if (hasBanner(def.id)) page.add(heroBanner(s, def.id, X + 3, y + 2, L.banner.scale, W - 4, C.floorY - 2));
-  page.add(s.add.graphics().fillStyle(gold(), 1).fillRect(X + 2, y + C.floorY, W - 4, 2));
+  if (hasBanner(def.id)) page.add(heroBanner(s, def.id, X + 2, y + 2, L.banner.scale, W - 4, C.floorY - 2));
+  page.add(s.add.graphics().fillStyle(UI.goldTheme.frame, 1).fillRect(X + 2, y + C.floorY, W - 4, 2));
   page.add(s.add.ellipse(CX, y + C.feetDy, 84, 14, 0x000000, 0.35));
   s.hero(page, def, CX, y + C.feetDy, C.heroScale, false, s.wearing(def).look);
   y = namePlate(s, page, def, CX, y + C.h + 10) + GAP;
@@ -191,7 +191,8 @@ export function glossaryPage(s, def, onBack = () => s.showList()) {
   const body = s.add.container(0, 0); page.add(body);
   let y = C.y;
   stage(s, body, def, X, y, W, C.stageH, C.heroScale, C.feetDy);
-  y = namePlate(s, body, def, CX, y + C.stageH + 10, 'big', typeLine(def)) + 8;
+  y = namePlate(s, body, def, CX, y + C.stageH + 10) + 6;
+  y += s.text(body, CX, y, typeLine(def), 'small', UI.dim).setOrigin(0.5, 0).height + 10; // its own line: 'ELEMENTALIST - FIRE MAGIC' was as wide as the screen
   const sum = s.text(body, CX, y, def.summary || '', 'small', UI.text, { wordWrap: { width: W - 20 }, align: 'center', lineSpacing: 5 }).setOrigin(0.5, 0);
   y = sum.y + sum.height + GAP;
   // STORY: its height comes from the text.

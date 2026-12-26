@@ -1,7 +1,7 @@
 import { SHOP_OPEN } from './shopOpen.js';
 import Phaser from 'phaser';
 import { GAME_WIDTH, UI } from '../config.js';
-import { drawWindow, uiText, comingSoonWindow, drawButton, buttonTextColor, pageEnter, pageLeave, markBar, pageBackdrop, backBox, titleX, drawBox, hexNum } from '../entities/uiKit.js';
+import { drawWindow, uiText, comingSoonWindow, drawButton, buttonTextColor, pageEnter, pageLeave, menuHead, pageBackdrop, drawBox, hexNum } from '../entities/uiKit.js';
 import Character from '../entities/Character.js';
 import { floorCrop } from '../entities/floorTexture.js';
 import D from '../data/heroPage.json';
@@ -72,10 +72,7 @@ export default class HeroesScene extends Phaser.Scene {
 
   // The top row (menu look 2): the flat back box, the plain big title beside it.
   top(page, back, title, onBack) {
-    const B = L.back, n0 = page.list.length;
-    page.add(backBox(this, B, back, () => { if (this.modal) return; sfx.play('tap'); onBack(); }));
-    markBar(page.list.slice(n0)); // the page's top bar (uiKit)
-    if (title) this.text(page, titleX(B, GAME_WIDTH), L.titleY, title, 'big').setOrigin(0.5, 0);
+    page.add(menuHead(this, L.back, back, title, () => { if (this.modal) return; sfx.play('tap'); onBack(); }));
   }
 
   hero(page, def, x, feet, scale, shadow = false, look = null) {
@@ -103,11 +100,11 @@ export default class HeroesScene extends Phaser.Scene {
       } else {
         // Locked (look 2: quiet, no gold): the name dim on top, the goal, a thin progress bar, how far along.
         const req = unlocks.requirements[def.id], p = requirementProgress(req, this.progress), T = UI.goldTheme;
-        const mx = cx + w / 2, bw = Li.barW, bx = Math.round(mx - bw / 2);
-        this.text(page, mx, cy + 24, D.shortNames[def.id] || def.name.toUpperCase(), 'normal', UI.dim).setOrigin(0.5);
-        this.text(page, mx, cy + 54, tileGoal(req), 'small').setOrigin(0.5);
-        page.add(this.add.graphics().fillStyle(T.slot, 1).fillRect(bx, cy + 70, bw, Li.barH).fillStyle(hexNum(UI.dim), 1).fillRect(bx, cy + 70, Math.round((bw * Math.min(p.have, p.need)) / p.need), Li.barH));
-        this.text(page, mx, cy + 88, `${Math.min(p.have, p.need)}/${p.need}`, 'small', UI.dim).setOrigin(0.5);
+        const mx = cx + w / 2, my = cy + Li.h / 2, bw = Li.barW, bx = Math.round(mx - bw / 2);
+        this.text(page, mx, my - 34, D.shortNames[def.id] || def.name.toUpperCase(), 'normal', UI.dim).setOrigin(0.5);
+        this.text(page, mx, my - 2, tileGoal(req), 'small').setOrigin(0.5);
+        page.add(this.add.graphics().fillStyle(T.slot, 1).fillRect(bx, my + 16, bw, Li.barH).fillStyle(hexNum(UI.dim), 1).fillRect(bx, my + 16, Math.round((bw * Math.min(p.have, p.need)) / p.need), Li.barH));
+        this.text(page, mx, my + 36, `${Math.min(p.have, p.need)}/${p.need}`, 'small', UI.dim).setOrigin(0.5);
       }
       page.add(this.add.zone(cx, cy, w, Li.h).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(() => {
         if (this.modal) return;

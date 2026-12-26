@@ -1,11 +1,11 @@
 {
   "_about": "The SEEKER PERKS page (scenes/profile/seekerPage.js, docs/systems/seeker.md). perks = its rows, in order; {n} / {max} = the free tokens left today / a day; `rerolls` and `resurrect` are the two kinds (tokens.json). heroes = who stands on the stage [hero id, x from the middle]. Icons: w = a pixel.",
-  "title": "SEEKER PERKS",
+  "title": "SEEKER",
   "found": { "head": "OWN A SEEKER?", "text": "Owners of the Seeker Genesis Token\nget these perks for free.", "list": "WHAT YOU GET" },
   "none": { "head": "NO TOKEN FOUND", "text": "This wallet has no Seeker Genesis Token.\nUse the wallet on your Seeker phone.", "list": "WHAT OWNERS GET" },
   "active": { "head": "PERKS ACTIVE", "text": "Thank you for playing on a Seeker.", "list": "YOUR PERKS" },
   "perks": [
-    { "id": "skins", "icon": "shirt", "name": "GENESIS SKINS", "off": "Knight now, more by quests", "on": "More in the camp's QUESTS" },
+    { "id": "skins", "icon": "shirt", "name": "GENESIS SKINS", "off": "Knight now, more by quests", "on": "More in QUESTS" },
     { "id": "banner", "icon": "flag", "name": "BANNER AND BADGE", "off": "Shown on your profile", "on": "Shown on your profile" },
     { "id": "rerolls", "icon": "reroll", "name": "REROLL TOKENS", "off": "{max} free every day", "on": "{n} of {max} left today" },
     { "id": "resurrect", "icon": "heart", "name": "RESURRECTION", "off": "{max} free every day, after a defeat", "on": "{n} of {max} left today" }
@@ -21,7 +21,7 @@
   "heroes": [["mage", -100], ["archer", 100], ["knight", 0]],
   "spin": { "_about": "The turning token: frames in one loop, ms per frame; the big one also floats up and down.", "frames": 16, "frameMs": 90, "floatPx": 6, "floatMs": 1300 },
   "colors": { "mint": "#6ff0d0", "line": "#397789", "body": "#cfd3e6", "off": "#7c86a8" },
-  "layout": { "stageY": 124, "stageH": 210, "headY": 366, "textY": 398, "listY": 434, "rowH": 62, "tokenY": 212, "tokenR": 11, "ownTokenY": 160, "ownTokenR": 9, "feetY": 306, "heroScale": 4 },
+  "layout": { "stageY": 72, "stageH": 210, "headY": 318, "textY": 352, "listY": 392, "rowH": 62, "tokenY": 160, "tokenR": 11, "ownTokenY": 108, "ownTokenR": 9, "feetY": 254, "heroScale": 4 },
   "icons": {
     "wallet": ["..........www.", ".wwwwwwwwwwww.", "wwwwwwwwwwwwww", "w............w", "w............w", "w.........wwww", "w........ww..w", "w.........wwww", "w............w", "w............w", "wwwwwwwwwwwwww"],
     "shirt": ["..www..www..", ".wwwwwwwwww.", "wwwwwwwwwwww", "wwwwwwwwwwww", "ww.wwwwww.ww", "...wwwwww...", "...wwwwww...", "...wwwwww...", "...wwwwww...", "...wwwwww..."],

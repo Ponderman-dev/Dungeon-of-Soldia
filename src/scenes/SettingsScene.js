@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
-import { drawWindow, uiText, comingSoonWindow, drawButton, buttonTextColor, pageEnter, pageLeave, markBar, pageBackdrop, backBox, titleX, drawBox, hexNum } from '../entities/uiKit.js';
+import { drawWindow, uiText, comingSoonWindow, drawButton, buttonTextColor, pageEnter, pageLeave, menuHead, menuTabs, pageBackdrop, drawBox, hexNum } from '../entities/uiKit.js';
 import defs from '../data/settings.json';
 import { version } from '../../package.json'; // (the version only: the whole file was packed into the game)
 import { loadProgress, saveProgress, deleteProgress } from '../systems/progress.js';
@@ -34,10 +34,7 @@ export default class SettingsScene extends Phaser.Scene {
     this.scene.bringToTop();
     this.progress = loadProgress();
     pageBackdrop(this, Number(L.bg)).setInteractive(); // blocks taps below
-    const B = L.back, n0 = this.children.list.length;
-    backBox(this, B, L.backLabels[this.from] || L.backLabels.Base, () => { if (!this.modal) this.close(); }); // menu look 2: a flat back box, the plain big title beside it
-    markBar(this.children.list.slice(n0)); // the page's top bar (uiKit)
-    uiText(this, titleX(B, GAME_WIDTH), L.titleY, 'SETTINGS', 'big').setOrigin(0.5, 0);
+    menuHead(this, L.back, L.backLabels[this.from] || L.backLabels.Base, 'SETTINGS', () => { if (!this.modal) this.close(); });
     uiText(this, GAME_WIDTH / 2, L.versionY, `v${version}`, 'small', UI.dim).setOrigin(0.5);
     this.page = null;
     this.showTab(lastTab);
@@ -63,14 +60,8 @@ export default class SettingsScene extends Phaser.Scene {
     lastTab = id;
     if (this.page) this.page.destroy();
     const page = (this.page = this.add.container(0, 0));
-    const tabs = defs.tabs, T = L.tabs, W = GAME_WIDTH - L.side * 2;
-    const tw = (W - T.gap * (tabs.length - 1)) / tabs.length;
-    tabs.forEach((tab, i) => {
-      this.button(Math.round(L.side + i * (tw + T.gap)), T.y, Math.round(tw), T.h, tab.label, {
-        look: tab.id === id ? 'gold' : 'dim', into: page,
-        onTap: () => { if (tab.id !== id) { sfx.play('tap'); this.showTab(tab.id); } },
-      });
-    });
+    const tabs = defs.tabs;
+    page.add(menuTabs(this, L.side, GAME_WIDTH - L.side * 2, L.tabs, tabs.map((t) => [t.id, t.label]), id, (to) => { if (!this.modal) { sfx.play('tap'); this.showTab(to); } }));
     const set = readSettings(this.progress, defs);
     let y = L.cardsY;
     for (const card of tabs.find((t) => t.id === id).cards) y = this.drawCard(page, card, y, set) + L.cardGap;

@@ -453,3 +453,7 @@ line colours replace the dark outline. Still no lip under a button. Samples: `do
 - **Every menu page opened once (2026-12-26):** all 122 items, 51 enemies, bosses, statuses, basics, heroes + looks, runs, medals, pickers,
   windows; old and new save: no freeze over 0.2 s at CPU 4x. Fixed: two-line enemy names ran into 'Walks', the 12th BAD status fell off
   the screen, numbers over a million ran out of their cells (`runStats.js millions`: 12.3M).
+- **Tidy round (2026-12-26, user: 'make these menus neater'):** every camp menu now shares `menuHead` (back box + big title beside it),
+  `menuTabs` (open tab = lit + gold line, others dim) and `menuPager` (both arrows always there) from `uiKit.js`; same back box, side margin 24 and
+  tab row in every layout (`menu-pages.test.mjs`). Exceptions: the Profile's main page (SEEKER box beside the back box) and the Shop (gem
+  balance) have no title in that row. Gold line = selected / worn only: stages, cards and info boxes are plain. Glossary chapters = six plain boxes.

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, UI } from '../config.js';
-import { drawWindow, uiText, comingSoonWindow, drawButton, buttonTextColor, pageEnter, pageLeave, markBar, pageBackdrop, backBox } from '../entities/uiKit.js';
+import { drawWindow, uiText, comingSoonWindow, drawButton, buttonTextColor, pageEnter, pageLeave, markBar, menuHead, menuTabs, pageBackdrop } from '../entities/uiKit.js';
 import Character from '../entities/Character.js';
 import { floorCrop } from '../entities/floorTexture.js';
 import { bareIconKey } from '../entities/itemIconTexture.js';
@@ -89,7 +89,7 @@ export default class ShopScene extends Phaser.Scene {
   // '< CAMP' (or '< BACK') and the gem balance with '+' (opens GEMS).
   header(page, back, onBack) {
     const B = L.back, Bl = L.balance, x = GAME_WIDTH - L.side - Bl.w, n0 = page.list.length;
-    page.add(backBox(this, B, back, () => { if (!this.modal) onBack(); })); // menu look 2: a flat box, small text
+    page.add(menuHead(this, B, back, null, () => { if (!this.modal) onBack(); })); // the balance stands where the title would
     page.add(drawWindow(this.add.graphics(), x, B.y, Bl.w, Bl.h));
     this.gem(page, x + 22, B.y + Bl.h / 2, 2);
     this.text(page, x + 40, B.y + Bl.h / 2, num(this.gems()), 'normal', GEM_CSS).setOrigin(0, 0.5);
@@ -125,12 +125,9 @@ export default class ShopScene extends Phaser.Scene {
 
   showTab(tab) {
     lastTab = tab;
-    const page = this.newPage(), x = L.side, T = L.tabs, tw = (W - T.gap * 2) / 3;
+    const page = this.newPage();
     this.header(page, this.from === 'Base' ? '< CAMP' : '< BACK', () => this.close());
-    ['deals', 'looks', 'gems'].forEach((id, i) => {
-      const on = id === tab;
-      this.button(page, x + i * (tw + T.gap), T.y, tw, T.h, id.toUpperCase(), () => { if (!on) { sfx.play('tap'); this.showTab(id); } }, on ? gold() : UI.line, on ? UI.gold : UI.text);
-    });
+    page.add(menuTabs(this, L.side, W, L.tabs, ['deals', 'looks', 'gems'].map((id) => [id, id.toUpperCase()]), tab, (id) => { if (!this.modal) { sfx.play('tap'); this.showTab(id); } }));
     if (tab === 'deals') this.drawDeals(page);
     else if (tab === 'looks') this.drawLooks(page);
     else this.drawGems(page);
@@ -139,7 +136,7 @@ export default class ShopScene extends Phaser.Scene {
   // DEALS: the merchant with a speech bubble, the daily timer, 3 deal rows.
   drawDeals(page) {
     const x = L.side, M = L.merchant, Ti = L.timer, R = L.dealRows;
-    page.add(drawWindow(this.add.graphics(), x, M.y, W, M.h, { line: gold() }));
+    page.add(drawWindow(this.add.graphics(), x, M.y, W, M.h));
     page.add(floorCrop(this, dungeons.A.tileColors[0], 200, x + 2, M.y + 2, W - 4, M.h - 4));
     const merchant = camp.npcs.find((n) => n.id === 'shop');
     if (merchant) page.add(new Character(this, x + 80, M.y + M.h - 24, merchant.def).setScale(4));
@@ -149,10 +146,10 @@ export default class ShopScene extends Phaser.Scene {
     line.setPosition(bx + 12, by + 10);
     page.add(line);
     // Timer bar: new deals at midnight.
-    page.add(drawWindow(this.add.graphics(), x, Ti.y, W, Ti.h, { line: gold() }));
+    page.add(drawWindow(this.add.graphics(), x, Ti.y, W, Ti.h));
     const icon = this.add.image(0, Ti.y + Ti.h / 2, bareIconKey(this, 'hourglass')).setScale(2);
     page.add(icon);
-    const label = this.text(page, 0, Ti.y + Ti.h / 2, 'NEW DEALS IN', 'normal').setOrigin(0, 0.5);
+    const label = this.text(page, 0, Ti.y + Ti.h / 2, 'NEW DEALS', 'normal').setOrigin(0, 0.5);
     const time = this.text(page, 0, Ti.y + Ti.h / 2, dayLeft(), 'normal', UI.gold).setOrigin(0, 0.5);
     const place = () => { const w = 42 + label.width + 12 + time.width, x0 = GAME_WIDTH / 2 - w / 2; icon.setX(x0 + 16); label.setX(x0 + 42); time.setX(x0 + 42 + label.width + 12); };
     place();
@@ -162,12 +159,12 @@ export default class ShopScene extends Phaser.Scene {
       const y = R.y + i * (R.h + R.gap), lk = d.look;
       page.add(drawWindow(this.add.graphics(), x, y, W, R.h));
       this.lookTile(page, lk, x + 2, y + 2, R.tileW, R.h - 4, 4);
-      page.add(this.add.graphics().fillStyle(UI.line, 1).fillRect(x + R.tileW + 2, y + 2, 2, R.h - 4));
+      page.add(this.add.graphics().fillStyle(UI.goldTheme.frame, 1).fillRect(x + R.tileW + 2, y + 2, 2, R.h - 4));
       const tx = x + R.tileW + 18;
       lk.name.toUpperCase().split(' ').forEach((word, k) => this.text(page, tx, y + 12 + k * 22, word, 'normal')); // one word per line
       this.text(page, tx, y + 60, `${heroDef(lk.hero).name.toUpperCase()} look`, 'small', UI.dim);
-      const tag = this.text(page, x + W - 16, y + 18, `-${d.discount}%`, 'small', '#ffffff').setOrigin(1, 0);
-      page.addAt(this.add.graphics().fillStyle(RED, 1).fillRect(tag.x - tag.width - 6, y + 14, tag.width + 12, tag.height + 8), page.list.indexOf(tag));
+      const tag = this.text(page, x + W - 20, y + 60, `-${d.discount}%`, 'small', '#ffffff').setOrigin(1, 0);
+      page.addAt(this.add.graphics().fillStyle(RED, 1).fillRect(tag.x - tag.width - 6, y + 56, tag.width + 12, tag.height + 8), page.list.indexOf(tag));
       const pw = W - R.tileW - 34, py = y + R.h - 58;
       const owned = this.owned(lk);
       this.button(page, tx, py, pw, 44, owned ? (this.worn(lk) ? S.wear.worn : S.wear.owned) : null, () => { sfx.play('tap'); this.showTryOn(lk, d.price); }, owned ? DIM : gold(), UI.dim);
@@ -180,12 +177,12 @@ export default class ShopScene extends Phaser.Scene {
     const x = L.side, G2 = L.grid, cw = (W - G2.gap * (G2.cols - 1)) / G2.cols;
     SOLD.forEach((lk, i) => {
       const cx = x + (i % G2.cols) * (cw + G2.gap), cy = G2.y + Math.floor(i / G2.cols) * (G2.h + G2.gap), owned = this.owned(lk);
-      page.add(drawWindow(this.add.graphics(), cx, cy, cw, G2.h, { line: owned ? gold() : UI.line }));
+      page.add(drawWindow(this.add.graphics(), cx, cy, cw, G2.h, { line: this.worn(lk) ? gold() : UI.line }));
       this.lookTile(page, lk, cx + 2, cy + 2, cw - 4, G2.tileH, 3);
-      page.add(this.add.graphics().fillStyle(UI.line, 1).fillRect(cx + 2, cy + G2.tileH + 2, cw - 4, 2));
+      page.add(this.add.graphics().fillStyle(UI.goldTheme.frame, 1).fillRect(cx + 2, cy + G2.tileH + 2, cw - 4, 2));
       lk.name.toUpperCase().split(' ').forEach((word, k) => this.text(page, cx + cw / 2, cy + G2.tileH + 16 + k * 14, word, 'small').setOrigin(0.5));
       this.text(page, cx + cw / 2, cy + G2.tileH + 50, heroDef(lk.hero).name.toUpperCase().slice(0, 11), 'small', UI.dim).setOrigin(0.5);
-      if (owned) this.text(page, cx + cw / 2, cy + G2.h - 20, this.worn(lk) ? S.wear.worn : S.wear.owned, 'small', UI.gold).setOrigin(0.5);
+      if (owned) this.text(page, cx + cw / 2, cy + G2.h - 20, this.worn(lk) ? S.wear.worn : S.wear.owned, 'small', this.worn(lk) ? UI.gold : UI.green).setOrigin(0.5);
       else this.price(page, cx + cw / 2, cy + G2.h - 20, lk.price);
       page.add(this.add.zone(cx, cy, cw, G2.h).setOrigin(0).setInteractive({ useHandCursor: true }).onPress(() => { if (!this.modal) { sfx.play('tap'); this.showTryOn(lk, lk.price); } }));
     });
@@ -200,7 +197,7 @@ export default class ShopScene extends Phaser.Scene {
       this.gem(page, x + 40, y + P.h / 2, 5);
       if (pk.tag) this.text(page, x + 76, y + 18, pk.tag, 'small', UI.gold);
       this.text(page, x + 76, y + P.h / 2 + 4, num(pk.gems), 'big', GEM_CSS).setOrigin(0, 0.5);
-      const bw = 128, bx = x + W - bw - 16;
+      const bw = 136, bx = x + W - bw - 16;
       page.add(drawButton(this.add.graphics(), bx, y + P.h / 2 - 20, bw, 40));
       this.text(page, bx + bw / 2, y + P.h / 2, pk.price, 'normal', buttonTextColor()).setOrigin(0.5);
     });
@@ -213,7 +210,7 @@ export default class ShopScene extends Phaser.Scene {
   showTryOn(look, price) {
     const page = this.newPage(), x = L.side, T = L.tryOn, i = SOLD.indexOf(look), cx = GAME_WIDTH / 2;
     this.header(page, '< BACK', () => { sfx.play('tap'); this.showTab(lastTab); });
-    page.add(drawWindow(this.add.graphics(), x, T.y, W, T.h, { line: gold() }));
+    page.add(drawWindow(this.add.graphics(), x, T.y, W, T.h));
     page.add(floorCrop(this, dungeons.A.tileColors[0], 200, x + 2, T.y + 2, W - 4, T.h - 4));
     const name = this.text(page, cx, T.y + 46, look.name.toUpperCase(), 'big').setOrigin(0.5);
     page.addAt(drawWindow(this.add.graphics(), cx - name.width / 2 - 20, T.y + 22, name.width + 40, 48), page.list.indexOf(name));

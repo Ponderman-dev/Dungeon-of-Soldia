@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
-import { drawWindow, uiText, comingSoonWindow, drawButton, buttonTextColor, pageEnter, pageLeave, markBar, pageBackdrop, backBox } from '../entities/uiKit.js';
+import { drawWindow, uiText, comingSoonWindow, drawButton, buttonTextColor, pageEnter, pageLeave, menuHead, menuTabs, menuPager, pageBackdrop } from '../entities/uiKit.js';
 import Character, { headPortrait } from '../entities/Character.js';
 import { floorCrop } from '../entities/floorTexture.js';
 import { bareIconKey } from '../entities/itemIconTexture.js';
@@ -105,11 +105,10 @@ export default class ProfileScene extends Phaser.Scene {
     return t;
   }
 
-  top(page, back, name, onBack, titleY = L.titleY) {
-    const B = L.back, n0 = page.list.length;
-    page.add(backBox(this, B, back, () => { if (this.modal) return; sfx.play('tap'); onBack(); })); // menu look 2: a flat box, small text
-    markBar(page.list.slice(n0)); // the page's top bar (uiKit)
-    this.text(page, GAME_WIDTH / 2, titleY, name, 'big').setOrigin(0.5, 0);
+  // `titleY` = the title on its own row (the main page: the SEEKER box has the room beside the back box).
+  top(page, back, name, onBack, titleY = null) {
+    page.add(menuHead(this, L.back, back, titleY === null ? name : null, () => { if (this.modal) return; sfx.play('tap'); onBack(); }));
+    if (titleY !== null) this.text(page, GAME_WIDTH / 2, titleY, name, 'big').setOrigin(0.5, 0);
   }
 
   // A hero standing at (x, feet); `shadow` = a dark shape (locked); `look` = in this skin (default: the one they wear).
@@ -159,10 +158,7 @@ export default class ProfileScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true }).onPress(() => { if (!this.modal) this.rename(name); }));
     if (walletShown(this.progress)) walletBar(this, page, L.wallet.y, L.wallet.h, () => this.showMain());
     // Tabs.
-    const T = L.tabs, tabs = [['stats', 'STATS'], ['runs', 'RUNS'], ['achieve', 'ACHIEVE.']], tw = (W - T.gap * (tabs.length - 1)) / tabs.length;
-    tabs.forEach(([id, label], i) => {
-      this.button(page, x + i * (tw + T.gap), T.y, tw, T.h, label, () => { if (id !== lastTab) { sfx.play('tap'); lastTab = id; this.showMain(); } }, id === lastTab ? 'gold' : 'dim', 'small');
-    });
+    page.add(menuTabs(this, x, W, L.tabs, [['stats', 'STATS'], ['runs', 'RUNS'], ['achieve', 'ACHIEVEMENTS']], lastTab, (id) => { if (this.modal) return; sfx.play('tap'); lastTab = id; this.showMain(); }, 'small'));
     if (lastTab === 'stats') this.drawStats(page);
     else if (lastTab === 'runs') this.drawRuns(page);
     else this.drawMedals(page);
@@ -183,11 +179,7 @@ export default class ProfileScene extends Phaser.Scene {
       this.text(page, x + L.pad, y + R.dayY, dayText(r.at) || '', 'small', UI.dim); // its own line: beside the kills it ran into the heads
       this.text(page, x + R.arrowX, y + R.h / 2, '>', 'small', UI.dim).setOrigin(0.5);
     });
-    if (pages < 2) return;
-    const P = R.pager, go = (d) => { sfx.play('tap'); this.runsPage += d; this.showMain(); };
-    if (this.runsPage > 0) this.button(page, x, P.y, P.w, P.h, '<', () => go(-1));
-    if (this.runsPage < pages - 1) this.button(page, x + W - P.w, P.y, P.w, P.h, '>', () => go(1));
-    this.text(page, GAME_WIDTH / 2, P.y + P.h / 2, `${this.runsPage + 1} / ${pages}`, 'small', UI.dim).setOrigin(0.5);
+    page.add(menuPager(this, x, W, R.pagerY, this.runsPage, pages, (i) => { if (this.modal) return; sfx.play('tap'); this.runsPage = i; this.showMain(); }));
   }
 
   // A run's squad as still heads in a row, the first one at (x, y).
@@ -203,7 +195,7 @@ export default class ProfileScene extends Phaser.Scene {
   // time, kills and squad: those show the run card and the squad.
   showRun(run) {
     const page = this.newPage(), R = L.run, S = savedSummary(run, { heroes, items, enemies });
-    this.top(page, '< RUNS', 'RUN', () => this.showMain(), L.mainTitleY);
+    this.top(page, '< RUNS', 'RUN', () => this.showMain());
     const day = dayText(run.at);
     if (S) { drawRunSummary(this, page, { ...S, day }, { runY: R.y, bottomY: R.bottomY }); return; }
     drawRunCard(this, page, R.y, { ...run, day });
@@ -319,8 +311,8 @@ export default class ProfileScene extends Phaser.Scene {
 
   showHeroPicker(chosen = this.profile.hero) {
     const page = this.newPage(), x = L.side, P = L.pick;
-    this.top(page, '< BACK', 'PROFILE HERO', () => this.showMain());
-    page.add(drawWindow(this.add.graphics(), x, P.y, W, P.h, { line: gold() }));
+    this.top(page, '< BACK', 'HERO', () => this.showMain());
+    page.add(drawWindow(this.add.graphics(), x, P.y, W, P.h));
     page.add(floorCrop(this, dungeons.A.tileColors[0], 200, x + 2, P.y + 2, W - 4, P.h - 4));
     this.text(page, GAME_WIDTH / 2, P.y + 12, heroDef(chosen).name.toUpperCase(), 'normal').setOrigin(0.5, 0);
     this.hero(page, chosen, GAME_WIDTH / 2, P.y + P.h - 16, P.scale);
@@ -342,7 +334,7 @@ export default class ProfileScene extends Phaser.Scene {
   showBanners(chosen = this.profile.banner) {
     const page = this.newPage(), x = L.side, B = L.banner, C = L.card, open = openBanners(this.progress, D.banners);
     this.top(page, '< BACK', 'BANNER', () => this.showMain());
-    page.add(drawWindow(this.add.graphics(), x, B.y, W, C.bannerH + 4, { line: gold() }));
+    page.add(drawWindow(this.add.graphics(), x, B.y, W, C.bannerH + 4));
     this.banner(page, chosen, x + 2, B.y + 2, W - 4, C.bannerH);
     const tileGap = (W - 3 * B.tileW) / 2;
     let y = B.y + C.bannerH + 20;

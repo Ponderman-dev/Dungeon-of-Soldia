@@ -43,7 +43,7 @@ export function showSeekerPage(s) {
       s.hero(page, id, CX + dx, L.feetY, L.heroScale, false, shop.looks.find((l) => l.seeker && l.hero === id));
     }
   } else {
-    for (const [dx, y, w, h, c] of [[-34, 262, 68, 8, 0x9aa3c0], [-28, 270, 56, 6, 0x5a658f], [-20, 276, 40, 16, 0x46507a], [-20, 276, 10, 16, 0x5a658f], [-32, 292, 64, 8, 0x5a658f], [-32, 297, 64, 3, RULE]]) g.fillStyle(c, 1).fillRect(CX + dx, y, w, h);
+    for (const [dx, y, w, h, c] of [[-34, 138, 68, 8, 0x9aa3c0], [-28, 146, 56, 6, 0x5a658f], [-20, 152, 40, 16, 0x46507a], [-20, 152, 10, 16, 0x5a658f], [-32, 168, 64, 8, 0x5a658f], [-32, 173, 64, 3, RULE]]) g.fillStyle(c, 1).fillRect(CX + dx, L.stageY + y, w, h);
     page.add(genesisToken(s, CX, L.tokenY, L.tokenR, 3, { float: true }));
   }
   mid(L.headY, T.head, 'normal', on ? S.colors.mint : UI.text);

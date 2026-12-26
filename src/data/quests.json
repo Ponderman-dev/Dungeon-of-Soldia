@@ -30,7 +30,7 @@
   },
   "colors": { "mint": "#6ff0d0", "done": "#5fe36a", "bar": "#0b0f20", "barEdge": "#46507a", "rule": "#2a3050" },
   "layout": {
-    "side": 24, "pad": 16, "back": { "x": 24, "y": 20, "w": 76, "h": 34 }, "titleY": 24,
+    "side": 24, "pad": 16, "back": { "x": 24, "y": 20, "w": 76, "h": 34 },
     "stage": { "y": 72, "h": 262, "floorH": 170, "feetDy": 156, "scale": 5 },
     "today": { "y": 346, "rowH": 48, "barX": 176, "barW": 80 },
     "tiles": { "y": 538, "h": 134, "gap": 12 },

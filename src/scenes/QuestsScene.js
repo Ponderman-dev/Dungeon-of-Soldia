@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
-import { drawWindow, drawStrip, uiText, drawButton, buttonTextColor, pageEnter, pageLeave, markBar, pageBackdrop, backBox, hexNum, popIn, popOut } from '../entities/uiKit.js';
+import { drawWindow, drawStrip, uiText, drawButton, buttonTextColor, pageEnter, pageLeave, menuHead, menuPager, pageBackdrop, hexNum, popIn, popOut } from '../entities/uiKit.js';
 import Character from '../entities/Character.js';
 import { floorCrop } from '../entities/floorTexture.js';
 import { profileBannerKey } from '../entities/profileBanner.js';
@@ -60,9 +60,7 @@ export default class QuestsScene extends Phaser.Scene {
     if (this.clock) { this.clock.remove(); this.clock = null; }
     if (this.page) this.page.destroy();
     this.page = this.add.container(0, 0);
-    this.page.add(backBox(this, L.back, back, onBack));
-    markBar(this.page.list.slice());
-    this.text(CX, L.titleY, title, 'big').setOrigin(0.5, 0);
+    this.page.add(menuHead(this, L.back, back, title, onBack));
     return this.page;
   }
 
@@ -206,12 +204,7 @@ export default class QuestsScene extends Phaser.Scene {
     });
     // What to do, under the cards (user: 'I don't really know what should I do with the 200 floors').
     this.text(CX, L.howY, (seek && !isSeeker(p) ? T.seekerOnly + ' ' : '') + T[seek ? 'howFloors' : 'howKills'], 'small', seek && !isSeeker(p) ? Q.colors.mint : UI.dim, { align: 'center', lineSpacing: 5 }).setOrigin(0.5);
-    if (pages > 1) {
-      const go = (d) => () => this.showLooks(list, (pg + d) * C.perPage);
-      if (pg > 0) this.button(X, L.pagerY, 64, 40, '<', go(-1), false);
-      if (pg < pages - 1) this.button(X + W - 64, L.pagerY, 64, 40, '>', go(1), false);
-      this.text(CX, L.pagerY + 20, `${pg + 1} / ${pages}`, 'small', UI.dim).setOrigin(0.5);
-    }
+    this.page.add(menuPager(this, X, W, L.pagerY, pg, pages, (i) => { if (this.modal || this.pageLeaving) return; sfx.play('tap'); this.showLooks(list, i * C.perPage); }));
   }
 
   // ---- banners ---------------------------------------------------------------------------------------

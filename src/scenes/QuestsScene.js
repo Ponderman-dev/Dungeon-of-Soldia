@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, UI } from '../config.js';
-import { drawWindow, drawStrip, uiText, drawButton, buttonTextColor, pageEnter, pageLeave, markBar, pageBackdrop, backBox, hexNum, popIn, popOut } from '../entities/uiKit.js';
+import { drawWindow, drawStrip, uiText, drawButton, buttonTextColor, pageEnter, pageLeave, markBar, pageBackdrop, backBox, titleX, hexNum, popIn, popOut } from '../entities/uiKit.js';
 import Character from '../entities/Character.js';
 import { floorCrop } from '../entities/floorTexture.js';
 import { profileBannerKey } from '../entities/profileBanner.js';
@@ -60,10 +60,9 @@ export default class QuestsScene extends Phaser.Scene {
     if (this.clock) { this.clock.remove(); this.clock = null; }
     if (this.page) this.page.destroy();
     this.page = this.add.container(0, 0);
-    const B = { ...L.back, w: back === T.back ? L.back.w : L.backSubW };
-    this.page.add(backBox(this, B, back, onBack));
-    this.text(B.x + B.w + 16, L.titleY, title, 'big');
+    this.page.add(backBox(this, L.back, back, onBack));
     markBar(this.page.list.slice());
+    this.text(titleX(L.back, GAME_WIDTH), L.titleY, title, 'big').setOrigin(0.5, 0);
     return this.page;
   }
 
@@ -78,7 +77,7 @@ export default class QuestsScene extends Phaser.Scene {
   }
   rule(y) { this.put(this.add.graphics()).fillStyle(RULE, 1).fillRect(X + P, y, W - P * 2, 2); }
   head(y, a, b, colB = UI.dim) {
-    this.put(drawStrip(this.add.graphics(), X + 2, y + 2, W - 4, 32));
+    this.put(drawStrip(this.add.graphics(), X + 2, y + 2, W - 6, 32));
     this.text(X + P, y + 18, a).setOrigin(0, 0.5);
     return this.text(X + W - P, y + 18, b, 'small', colB).setOrigin(1, 0.5);
   }
@@ -115,11 +114,26 @@ export default class QuestsScene extends Phaser.Scene {
     this.put(this.add.image(x - cx * s, y - cy * s, key).setOrigin(0).setScale(s).setCrop(cx, cy, w / s, h / s));
   }
 
-  goalText(look, card = false) {
-    const g = lookGoal(this.progress, Q, look), kills = g.kind === 'kills';
-    return fill(T[card ? (kills ? 'cardKills' : 'cardFloors') : g.kind], { n: g.need, hero: heroDef(look.hero).name });
+  // NEAT RULES (user: 'make it all neater'): a fact is said once (the goal's number stands only in the count), icons / words / bars /
+  // counts each in one column, the gold frame = worn / in use only.
+  goalText(look) { return fill(T[lookGoal(this.progress, Q, look).kind], { hero: heroDef(look.hero).name }); }
+  dailyText(d) { return fill(d.def.text, { hero: d.hero ? heroDef(d.hero).name : '' }); }
+
+  // Today's three quests in a box at `y`, one line each: icon, words, bar, count. Returns the box's height and the header's right text.
+  daily(y, rightText) {
+    const D = L.today, p = this.progress, list = dailyGoals(p, Q), h = 36 + D.rowH * list.length;
+    this.box(X, y, W, h);
+    const right = this.head(y, T.today, p.quests.paid ? T.paid : rightText(list), p.quests.paid ? UI.green : UI.dim);
+    list.forEach((d, i) => {
+      const top = y + 36 + i * D.rowH, m = top + D.rowH / 2;
+      if (i) this.rule(top);
+      this.icon(d.done ? 'tick' : d.def.icon, X + 32, m, d.done ? DONE : GOLD);
+      this.text(X + 56, m, this.dailyText(d)).setOrigin(0, 0.5);
+      this.bar(X + D.barX, m - 5, D.barW, d);
+      this.text(X + W - P, m, `${num(d.have)} / ${num(d.need)}`, 'small', d.done ? UI.green : UI.dim).setOrigin(1, 0.5);
+    });
+    return { h, right };
   }
-  dailyText(d) { return fill(d.def.text, { n: d.need, hero: d.hero ? heroDef(d.hero).name : '' }); }
 
   // ---- the main page -------------------------------------------------------------------------------
 
@@ -128,7 +142,7 @@ export default class QuestsScene extends Phaser.Scene {
     this.newPage(T.title, T.back, () => this.close());
     // The next skin, big.
     const next = nextLook(p, Q, shop.looks, this.heroIds), seekerNext = next && next.seeker;
-    this.box(X, S.y, W, S.h, seekerNext ? MINT : GOLD);
+    this.box(X, S.y, W, S.h);
     this.put(floorCrop(this, dungeons.A.tileColors[0], 200, X + 4, S.y + 4, W - 10, S.floorH));
     if (next) {
       const g = lookGoal(p, Q, next), y = S.y + S.floorH + 14;
@@ -143,27 +157,16 @@ export default class QuestsScene extends Phaser.Scene {
       this.text(CX, S.y + S.floorH + 34, T.allDone, 'small', UI.gold).setOrigin(0.5);
       this.text(CX, S.y + S.floorH + 56, T.allDoneSub, 'small', UI.dim).setOrigin(0.5);
     }
-    // Today's quests.
-    const D = L.today, list = dailyGoals(p, Q), n = list.filter((d) => d.done).length;
-    this.box(X, D.y, W, 36 + D.rowH * list.length);
-    this.head(D.y, T.today, p.quests.paid ? T.paid : fill(T.done, { n, max: list.length }), p.quests.paid ? UI.green : UI.dim);
-    list.forEach((d, i) => {
-      const y = D.y + 36 + i * D.rowH, m = y + D.rowH / 2;
-      if (i) this.rule(y);
-      this.icon(d.done ? 'tick' : d.def.icon, X + 36, m, d.done ? DONE : GOLD);
-      this.text(X + 66, m, this.dailyText(d), 'small', d.done ? UI.green : UI.text).setOrigin(0, 0.5);
-      this.right(X + W - P, m - 15, `${num(d.have)} / ${num(d.need)}`);
-      this.bar(X + W - P - 70, m + 5, 70, d);
-    });
-    this.tap(X, D.y, W, 36 + D.rowH * list.length, () => this.showTokens());
+    const D = L.today, today = this.daily(D.y, (list) => fill(T.done, { n: list.filter((d) => d.done).length, max: list.length }));
+    this.tap(X, D.y, W, today.h, () => this.showTokens());
     // One tile per kind of reward.
     const count = (looks) => ({ have: looks.filter((l) => lookEarned(p, Q, l)).length, need: looks.length });
     const open = openBanners(p, profileData.banners), res = repeatGoal(p, Q.repeat[0]), of = (g) => `${g.have} / ${g.need}`;
     const sk = count(FREE), ge = count(GENESIS), ba = { have: BANNERS.filter((b) => open.includes(b.id)).length, need: BANNERS.length };
     const tiles = [
-      { a: T.skins, g: sk, pic: (x, y) => this.look(FREE.find((l) => l.id === 'free_archer_c') || FREE[0], x, y + 36, 3), go: () => this.showLooks(FREE) },
+      { a: T.skins, g: sk, pic: (x, y) => this.look(FREE.find((l) => l.id === 'free_archer_c') || FREE[0], x, y + 34, 3), go: () => this.showLooks(FREE) },
       // like the Seeker perks page: a store build shows it only to owners, until there is a real wallet to connect
-      ...(TEST || isSeeker(p) ? [{ a: T.seeker, g: ge, color: MINT, pic: (x, y) => this.look(GENESIS.find((l) => l.hero === 'rogue') || GENESIS[0], x, y + 36, 3), go: () => this.showLooks(GENESIS) }] : []),
+      ...(TEST || isSeeker(p) ? [{ a: T.seeker, g: ge, color: MINT, pic: (x, y) => this.look(GENESIS.find((l) => l.hero === 'rogue') || GENESIS[0], x, y + 34, 3), go: () => this.showLooks(GENESIS) }] : []),
       { a: T.banners, g: ba, pic: (x, y, w) => this.banner(BANNERS[1].id, x - w / 2 + 16, y - 32, w - 32, 66), go: () => this.showBanners() },
       { a: T.tokens, g: res, pic: (x, y) => { this.icon('reroll', x - 34, y, GOLD, 4); this.icon('heart', x + 34, y, GOLD, 4); }, go: () => this.showTokens() },
     ];
@@ -171,10 +174,10 @@ export default class QuestsScene extends Phaser.Scene {
     tiles.forEach((t, i) => {
       const w = tiles.length % 2 && i === tiles.length - 1 ? W : half, x = X + (i % 2) * (half + G.gap), y = G.y + Math.floor(i / 2) * (G.h + G.gap);
       this.box(x, y, w, G.h);
-      t.pic(x + w / 2, y + 46, w);
-      this.text(x + 12, y + 90, t.a, 'small', t.color ? Q.colors.mint : UI.text);
-      this.right(x + w - 12, y + 90, of(t.g));
-      this.bar(x + 12, y + 110, w - 24, t.g, t.color || GOLD);
+      t.pic(x + w / 2, y + 44, w);
+      this.text(x + 12, y + 92, t.a, 'small', t.color ? Q.colors.mint : UI.text);
+      this.right(x + w - 12, y + 92, of(t.g));
+      this.bar(x + 12, y + 112, w - 24, t.g, t.color || GOLD);
       this.tap(x, y, w, G.h, t.go);
     });
   }
@@ -189,20 +192,19 @@ export default class QuestsScene extends Phaser.Scene {
     list.slice(pg * C.perPage, (pg + 1) * C.perPage).forEach((l, i) => {
       const x = X + (i % 2) * (w + C.gap), y = C.y + Math.floor(i / 2) * (C.h + C.gap), mid = x + w / 2;
       const g = lookGoal(p, Q, l), mine = lookEarned(p, Q, l), worn = wornLook(l.hero, p, shop.looks) === l, by = y + C.floorH;
-      this.box(x, y, w, C.h, mine ? color : null);
+      this.box(x, y, w, C.h, mine && worn ? color : null);
       this.put(floorCrop(this, dungeons.A.tileColors[0], 200, x + 4, y + 4, w - 10, C.floorH - 4));
       this.look(l, mid, y + C.floorH - 14, C.scale);
       this.text(mid, by + 18, l.name.toUpperCase(), 'small', seek ? Q.colors.mint : UI.gold).setOrigin(0.5);
-      this.text(mid, by + 38, g.gift ? T.gift : this.goalText(l, true), 'small', UI.dim).setOrigin(0.5);
+      this.text(mid, by + 36, heroDef(l.hero).name, 'small', UI.dim).setOrigin(0.5);
       if (mine) {
-        this.button(x + 12, by + 54, w - 24, 34, worn ? T.takeOff : T.wear, () => { wearLook(p, l.hero, worn ? null : l.id, shop.looks); saveProgress(p); this.showLooks(list, pg * C.perPage); }, !worn);
-      } else if (g.gift) this.text(mid, by + 72, T.seekerShort, 'small', UI.dim).setOrigin(0.5);
-      else {
-        this.bar(x + 12, by + 56, w - 24, g, color);
-        this.text(mid, by + 82, `${num(g.have)} / ${num(g.need)}`, 'small', UI.dim).setOrigin(0.5);
+        this.button(x + 12, by + 52, w - 24, 36, worn ? T.takeOff : T.wear, () => { wearLook(p, l.hero, worn ? null : l.id, shop.looks); saveProgress(p); this.showLooks(list, pg * C.perPage); }, !worn);
+        return;
       }
+      this.bar(x + 12, by + 56, w - 24, g.gift ? { have: 0, need: 1 } : g, color);
+      this.text(mid, by + 80, g.gift ? T.gift : fill(T[g.kind === 'kills' ? 'cardKills' : 'cardFloors'], g), 'small', UI.dim).setOrigin(0.5);
     });
-    if (seek && !isSeeker(p)) this.text(CX, L.pagerY + 62, T.seekerOnly, 'small', Q.colors.mint).setOrigin(0.5);
+    if (seek && !isSeeker(p)) this.text(CX, L.noteY, T.seekerOnly, 'small', Q.colors.mint).setOrigin(0.5);
     if (pages > 1) {
       const go = (d) => () => this.showLooks(list, (pg + d) * C.perPage);
       if (pg > 0) this.button(X, L.pagerY, 64, 40, '<', go(-1), false);
@@ -218,59 +220,50 @@ export default class QuestsScene extends Phaser.Scene {
     this.subPage(T.banners);
     BANNERS.forEach((b, i) => {
       const y = B.y + i * (B.h + B.gap), a = profileData.achievements.find((v) => v.id === b.unlock), mine = open.includes(b.id), using = p.profile.banner === b.id;
-      this.box(X, y, W, B.h, mine ? GOLD : null);
+      this.box(X, y, W, B.h, using ? GOLD : null);
       this.banner(b.id, X + 4, y + 4, W - 10, B.picH);
-      this.text(X + P, y + 122, b.name.toUpperCase(), 'small', UI.gold);
-      this.text(X + P, y + 140, a.text, 'small', UI.dim);
-      if (mine) return this.button(X + W - P - 96, y + 128, 96, 38, using ? T.inUse : T.use, () => { p.profile = { ...p.profile, banner: using ? profileData.defaults.banner : b.id }; saveProgress(p); this.showBanners(); }, !using);
+      this.text(X + P, y + 124, b.name.toUpperCase(), 'small', UI.gold);
+      this.text(X + P, y + 142, a.text.replace(/\.$/, ''), 'small', UI.dim);
+      if (mine) return this.button(X + W - P - 96, y + 124, 96, 36, using ? T.inUse : T.use, () => { p.profile = { ...p.profile, banner: using ? profileData.defaults.banner : b.id }; saveProgress(p); this.showBanners(); }, !using);
       const g = { have: Math.min(p.stats[a.when.stat] || 0, a.when.value), need: a.when.value };
-      this.right(X + W - P, y + 140, `${g.have} / ${g.need}`);
-      this.bar(X + P, y + 164, W - P * 2, g);
+      this.right(X + W - P, y + 124, `${g.have} / ${g.need}`);
+      this.bar(X + W - P - 120, y + 145, 120, g);
     });
   }
 
   // ---- tokens ------------------------------------------------------------------------------------------
 
-  // A row: icon, title, goal and count, the bar.
-  row(y, h, icon, a, b, g, on = false) {
-    const x = X + 66, top = y + Math.round(h / 2) - (b ? 24 : 16);
-    this.icon(icon, X + 36, y + h / 2, on ? DONE : GOLD);
+  // A token quest: icon, the reward, its goal and count, the bar.
+  row(y, h, icon, a, b, g) {
+    const x = X + 56, top = y + Math.round(h / 2) - 26;
+    this.icon(icon, X + 32, y + h / 2);
     this.text(x, top, a);
-    if (b) this.text(x, top + 17, b, 'small', UI.dim);
-    this.right(X + W - P, top + (b ? 17 : 0), `${num(g.have)} / ${num(g.need)}`, on ? UI.green : UI.dim);
-    this.bar(x, top + (b ? 38 : 21), X + W - P - x, g);
+    this.text(x, top + 18, b, 'small', UI.dim);
+    this.right(X + W - P, top + 18, `${num(g.have)} / ${num(g.need)}`);
+    this.bar(x, top + 40, X + W - P - x, g);
   }
 
   showTokens() {
-    const p = this.progress, list = dailyGoals(p, Q);
+    const p = this.progress, gap = L.tiles.gap;
     this.subPage(T.tokens);
-    let y = 72;
-    this.box(X, y, W, 36 + 52);
+    let y = L.stage.y;
+    this.box(X, y, W, 36 + L.today.rowH);
     this.head(y, T.have, '');
     [['reroll', T.rerolls, 'reroll'], ['heart', T.resurrections, 'resurrect']].forEach(([ic, label, kind], i) => {
-      const x = X + P + i * 146;
-      this.icon(ic, x + 12, y + 62);
-      this.text(x + 32, y + 62, `${tokensLeft(p, tokenRules, kind)}  ${label}`).setOrigin(0, 0.5);
+      const x = X + i * (W / 2 - 40), m = y + 36 + L.today.rowH / 2;
+      this.icon(ic, x + 32, m);
+      this.text(x + 56, m, `${label}: ${tokensLeft(p, tokenRules, kind)}`).setOrigin(0, 0.5);
     });
-    y += 100;
-    const rows = list.length;
-    this.box(X, y, W, 36 + 60 * rows + 60);
-    const left = this.head(y, T.todayHead, fill(T.newIn, { time: midnight() }));
-    this.clock = this.time.addEvent({ delay: 1000, loop: true, callback: () => left.setText(fill(T.newIn, { time: midnight() })) });
-    list.forEach((d, i) => { const yy = y + 36 + i * 60; if (i) this.rule(yy); this.row(yy, 60, d.done ? 'tick' : d.def.icon, this.dailyText(d), null, d, d.done); });
-    const all = { have: list.filter((d) => d.done).length, need: rows }, yy = y + 36 + 60 * rows;
-    this.rule(yy);
-    this.icon('reroll', X + 36, yy + 30, p.quests.paid ? DONE : GOLD);
-    this.text(X + 66, yy + 14, fill(T.allThree, { n: rows }), 'small', UI.gold);
-    this.text(X + 66, yy + 32, T.rerollTitle, 'small', UI.dim);
-    this.right(X + W - P, yy + 23, p.quests.paid ? T.paid : `${all.have} / ${all.need}`, p.quests.paid ? UI.green : UI.dim);
-    y = yy + 60 + 12;
-    this.box(X, y, W, 36 + 80 * (1 + Q.repeat.length));
+    y += 36 + L.today.rowH + gap;
+    const left = () => fill(T.newIn, { time: midnight() }), today = this.daily(y, left);
+    if (!p.quests.paid) this.clock = this.time.addEvent({ delay: 1000, loop: true, callback: () => today.right.setText(left()) });
+    y += today.h + gap;
+    const per = tokenRules.reroll.floorsPerToken, h = 80;
+    this.box(X, y, W, 36 + h * (1 + Q.repeat.length));
     this.head(y, T.earn, T.always);
-    const per = tokenRules.reroll.floorsPerToken;
-    this.row(y + 36, 80, 'reroll', T.rerollTitle, fill(T.rerollText, { n: per }), { have: Math.min(per, p.tokens.floors), need: per });
-    Q.repeat.forEach((r, i) => { const ry = y + 36 + 80 * (i + 1); this.rule(ry); this.row(ry, 80, r.icon, r.title, fill(r.text, { n: r.value }), repeatGoal(p, r)); });
-    this.text(CX, y + 36 + 80 * (1 + Q.repeat.length) + 24, T.note, 'small', UI.dim).setOrigin(0.5);
+    this.row(y + 36, h, 'reroll', T.rerollTitle, T.rerollText, { have: Math.min(per, p.tokens.floors), need: per });
+    Q.repeat.forEach((q, i) => { const ry = y + 36 + h * (i + 1); this.rule(ry); this.row(ry, h, q.icon, q.title, q.text, repeatGoal(p, q)); });
+    this.text(CX, L.noteY, T.note, 'small', UI.dim).setOrigin(0.5);
   }
 
   // ---- what was earned since the last visit -------------------------------------------------------------

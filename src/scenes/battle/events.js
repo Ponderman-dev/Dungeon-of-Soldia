@@ -16,6 +16,8 @@ import { SLOT_Y, T, FX, itemDefs, TUNE, DASH_BY_NAME, LOOK_BY_NAME, waveLook, ch
 // A boss that has its own animation clips: its wind-ups and flinch are animated, so it is not flashed for them.
 const ownMoves = (view) => !!(view.ch.def && view.ch.def.boss && view.ch.def.anims && view.ch.def.anims.hurt);
 
+const BOSS_CONTACT_MS = 40; // a boss's blow is seen touching the hero this long before the hit counts
+
 export const eventsMethods = {
   // A held event can still be drawn: its fighters still have their views.
   lateOk(e) {
@@ -86,7 +88,7 @@ export const eventsMethods = {
       if (lob) this.lobFlask(a, t, e.hitInMs, lob); // Alchemist: his shots are flasks
       else if (e.attacker.def.boneThrow && !this.state.inReach(e.attacker, e.target, 1)) this.throwBone(a, t, e.hitInMs);
       else if (e.attacker.damageType !== 'melee') this.shootArrow(a, t, e.hitInMs);
-      else { a.ch.swing(e.hitInMs); this.stepIn(a, t, e.hitInMs); }
+      else { const reach = Math.max(60, e.hitInMs - (e.attacker.def.swingMs ? BOSS_CONTACT_MS : 0)); a.ch.swing(reach); this.stepIn(a, t, reach); } // a boss's fist touches a moment before the hit counts
     } else if (e.type === 'attackRetarget') {
       // Its target died while the arrow was flying: the arrow bends towards the new target.
       const a = this.views.get(e.attacker.uid);
@@ -160,7 +162,7 @@ export const eventsMethods = {
       sfx.play('bossWarn');
       const bv = this.views.get(e.unit.uid);
       if (bv) { this.popText(bv, e.skill.name, '#ff7a6a', true); if (!ownMoves(bv)) bv.ch.flash(0xff4a3a, 140); }
-      if (bv && e.ability) bv.ch.moveWindUp(e.ability.id, e.castMs); // its wind-up clip (if it has one)
+      if (bv && e.ability) bv.ch.moveWindUp(e.ability.id, e.castMs - (e.ability.landMs || 0)); // its wind-up clip (if it has one)
       // A slam move (Grukk's Quake Jump): it rises into the air during the wind-up (it crashes down in 'bossAbility').
       // Gang Charge (Rask): he LEAPS to the top of the lane (the rules already put him there), lands in a puff of dust,
       // then the whole lane blinks red for the rest of the wind-up.
@@ -178,7 +180,7 @@ export const eventsMethods = {
         const up = Math.min((bv.unit.def.height || 30) * charScale(bv.unit.def) / S + 6, (l.y1 - 155) / S); // over his head, under the boss bars
         bv.laneFx = this.addFx(e.castMs, (q, now) => bossFx.chargeLaneFx(q, lane, now, jump / e.castMs, up), ['boss', 'chargeLane']);
       }
-      if (bv && e.ability && e.ability.slam) this.tweens.add({ targets: Object.assign(bv, { leapLift: bv.leapLift || 0 }), leapLift: e.ability.slam.liftPx, duration: e.castMs, ease: 'Quad.easeOut' });
+      if (bv && e.ability && e.ability.slam) this.tweens.add({ targets: Object.assign(bv, { leapLift: bv.leapLift || 0 }), leapLift: e.ability.slam.liftPx, duration: e.castMs - (e.ability.landMs || 0), ease: 'Quad.easeOut' });
     } else if (e.type === 'castStart') {
       // The hero winds up and a charge bar fills (see drawCastBars); its name shows when it goes off (skillName).
       this.stopStep(this.views.get(e.unit.uid)); // the skill cuts the attack short (Character.stopAttack: the swing)

@@ -184,7 +184,7 @@ export default class BattleState {
     if (unit.side === 'enemy') change += this.auraSpeed(unit) - this.ghastlySlow(unit) + this.bloodScentSpeed(unit); // War Drum; Ghastly Fire burns slow; Reef Shark
     if (unit.def.stages) change += this.stageOf(unit).attackSpeedPercent + unit.forgeSpeed; // Ignatius: faster every stage and with his upgrades
     const speed = (unit.stats.attackEfficiency / 100) * Math.max(0.2, 1 + change / 100);
-    return this.rules.baseAttackIntervalMs / speed;
+    return Math.max((unit.def.stages && this.stageOf(unit).punchEveryMs) || 0, this.rules.baseAttackIntervalMs / speed); // Ignatius: never faster than his stage allows
   }
 
   // Things that happen a little later (Flame Spirit fireballs, Moonlight hits): `this.delays`, ticked in update().
@@ -584,7 +584,7 @@ export default class BattleState {
     const lob = unit.def.passive && unit.def.passive.lobbed; // the Alchemist's flask flies slower (`lobbed.flightMs`)
     if (lob && lob.flightMs && unit.damageType !== 'melee') return lob.flightMs;
     if (unit.def.boneThrow) return unit.def.boneThrow.hitMs; // Bone Abomination: the arm swings back, then the bone flies
-    return (unit.damageType === 'melee' ? timing.swingMs : timing.rangedHitMs) || 0;
+    return (unit.damageType === 'melee' ? (unit.def.stages && this.stageOf(unit).swingMs) ?? unit.def.swingMs ?? timing.swingMs : unit.def.swingMs ?? timing.rangedHitMs) || 0; // a boss swings its own, slower `swingMs`: you see the blow coming
   }
 
   // A basic attack hits. If its target died in the meantime it goes to a new target instead.
@@ -604,7 +604,7 @@ export default class BattleState {
     const pure = this.pureSteel(unit); // Sharpest Blade: all its holder's attacks
     const heart = pure ? this.heartStrike(unit) : 0; // ...every 5th one strikes at the heart
     const plus = (metro || 0) + (pure ? unit.specials.pureSteel || 0 : 0) + (unit.side === 'hero' ? this.spendMomentum(unit) : 0); // Metronome beat + Pure Steel + Momentum page
-    const hit = this.strike(unit, target, events, { basic: true, riders: true, ...(coil.length ? { extraRiders: coil } : {}), ...(heart ? { multiplier: heart } : bite ? { multiplier: bite } : {}), ...(plus ? { damagePercent: plus } : {}), ...(unit.hitType ? { damageType: unit.hitType } : {}) }); // an elite hits with its element; riders = element charms in the same hit
+    const hit = this.strike(unit, target, events, { basic: true, riders: true, ...(coil.length ? { extraRiders: coil } : {}), ...(heart ? { multiplier: heart } : bite ? { multiplier: bite } : unit.def.stages ? { multiplier: this.stageOf(unit).punchPercent / 100 } : {}), ...(plus ? { damagePercent: plus } : {}), ...(unit.hitType ? { damageType: unit.hitType } : {}) }); // an elite hits with its element; riders = element charms in the same hit
     if (heart && !hit.dodged) {
       events.push({ type: 'proc', unit, label: 'Heart strike!', itemId: 'sharpest_blade', target });
       // Armor break (user): the enemy's defense drops by `heartStrikeBreak`% for a while, for the whole squad.
@@ -635,7 +635,7 @@ export default class BattleState {
         if (this.rng() * 100 < (spec.chance ?? 100)) this.applyStatus(target, spec, unit, `enemy_${unit.name}`, events);
       }
     }
-    if (unit.side === 'enemy' && unit.def.hotHammer && target.alive && !hit.dodged) this.hotHit(unit, target, events); // Ignatius
+    if (unit.side === 'enemy' && unit.def.punchBurn && target.alive && !hit.dodged) this.hotHit(unit, target, events); // Ignatius
     if (unit.side === 'enemy' && unit.def.leech && !hit.dodged) this.leechHeal(unit, hit, events); // Soul Leech heals a hurt friend
     // An empowered beat (Mage Spellweaver, Bard Rhythm): a free extra hit and debuffs on the target.
     for (const f of empower) {
@@ -720,6 +720,8 @@ export default class BattleState {
     const result = forced ? { dodged: true, blocked: true, parried: true, crit: false, amount: 0, mult: 1 }
       : opts.fixedAmount ? { dodged: false, crit: false, amount: Math.max(1, Math.round(opts.fixedAmount)), mult: 1 }
         : computeDamage(attacker, target, this.rules, this.damageTypes, this.rng, shred ? { ...opts, defenseShred: shred } : opts);
+    // Ignatius (his stage's `punchCapPercent`): one punch never takes more than that share of a hero's max health, melted armor or not (user).
+    if (opts.basic && attacker.def.stages && target.side === 'hero' && !target.minion) result.amount = Math.min(result.amount, Math.max(1, Math.floor((target.maxHp * this.stageOf(attacker).punchCapPercent) / 100)));
     if (!result.dodged && attacker.side === 'enemy' && target.side === 'hero') result.amount = this.interceptHit(attacker, target, result.amount, events); // Knight takes his share
     if (!result.dodged && attacker.side === 'enemy' && target.side === 'hero') this.addGrudge(target, events, 'hit'); // Knight v4: every hit he takes charges Grudge
     if (!result.dodged && target.side === 'enemy' && !opts.fixedAmount) {

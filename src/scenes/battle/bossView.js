@@ -93,9 +93,6 @@ export const bossViewMethods = {
         if (!v) return true;
         if (e.phase === 'open') { this.popText(v, 'Cracked open!', UI.fightGold, true); this.puff(v.ch.x, v.ch.y, 0x8a7a6a, 9); this.cameras.main.shake(180, 0.005); }
         return true;
-      case 'armorMelt':
-        if (v) { this.popText(v, 'Armor melted!', '#ff8a30', true); v.ch.flash(0xff8a30, 200); this.drawChips(v); }
-        return true;
       case 'slagBoom': {
         const S = CHAR_SCALE, b = e.unit;
         this.addFx(bossFx.SLAG_BOOM_MS, (q) => bossFx.slagBoomFx(q, b.x / S, b.y / S, e.radius / S), ['boss', 'slagBoom']);
@@ -184,6 +181,11 @@ export const bossViewMethods = {
         this.popText(v, 'Revived!', '#c070ff', true);
         this.cameras.main.shake(160, 0.004);
         return true;
+      case 'bossSwing': // the blow of a boss move starts: it lands (`bossAbility`, the damage) `landMs` later
+        if (!v) return true;
+        v.ch.moveRelease(e.ability.id);
+        if (e.ability.slam) v.dropTween = this.tweens.add({ targets: v, leapLift: 0, duration: Math.max(1, e.landMs), ease: 'Quad.easeIn' });
+        return true;
       case 'bossAbility': {
         if (e.minor) {
           // A normal enemy's small move (Shaman's Mend, Shieldbearer's Guard, Golem's Enrage, Hound's Howl): its name pops
@@ -209,11 +211,11 @@ export const bossViewMethods = {
           return true;
         }
         if (v && !(v.ch.def.anims && v.ch.def.anims[`release_${e.ability.id}`])) v.ch.flash(0xff4a3a, 160); // (a move with its own clip is not flashed)
-        if (v) v.ch.moveRelease(e.ability.id); // its release clip (if it has one)
+        if (v && !e.swung) v.ch.moveRelease(e.ability.id); // its release clip (if it has one; `swung` = already on its way, 'bossSwing')
         const slam = e.ability.slam;
         if (v && slam) {
           // Quake Jump: it crashes down from the air, the ground shakes hard and dust bursts out round its feet.
-          this.tweens.add({ targets: v, leapLift: 0, duration: slam.dropMs, ease: 'Quad.easeIn', onComplete: () => {
+          const crash = () => {
             this.cameras.main.shake(slam.shakeMs, slam.shakeIntensity);
             if (e.ability.look === 'iceSlam') { // Ice Slam: a frost crack runs to each target and ice shards burst up round it
               for (const t of e.targets) {
@@ -223,7 +225,9 @@ export const bossViewMethods = {
                 this.addFx(bossFx.ICE_SLAM_MS, (q) => bossFx.iceSlamFx(q, from, to), ['boss', 'iceSlam']);
               }
             } else this.puff(v.ch.x, v.ch.y, 0x8a7a6a, 14);
-          } });
+          };
+          if (e.swung) { if (v.dropTween) v.dropTween.stop(); v.leapLift = 0; crash(); }
+          else this.tweens.add({ targets: v, leapLift: 0, duration: slam.dropMs, ease: 'Quad.easeIn', onComplete: crash });
         }
         sfx.play('bossMove');
         this.bossBanner(e.ability.name);

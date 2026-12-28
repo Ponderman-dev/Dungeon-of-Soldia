@@ -25,11 +25,15 @@ const ev2 = []; s.applyStatus(b, { status: 'stun', durationMs: 500 }, b, 'ground
 // IGNATIUS: a longer window after a FREEZE (his `breakFreeMs.freeze`), the normal one after a stun.
 {
   const T = new BattleState({ heroDefs: noPerks(r('heroes.json')).slice(0, 3), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs: loadItems(frozenItems()), statusDefs: r('statuses.json'), skillDefs: r('skills.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng: () => 0.5 });
-  const [x] = T.spawnEnemies(['ignatius'], 120), hero = T.heroes[0], F = x.def.breakFreeMs.freeze;
+  const [x] = T.spawnEnemies(['ignatius'], 120), hero = T.heroes[0], F = x.def.breakFreeMs.freeze, R = 1 - x.def.debuffResistPercent / 100;
   T.floorMs = 0; T.applyStatus(x, { status: 'freeze', durationMs: 1000 }, hero, 'a', []);
-  ok('Ignatius: his window after a freeze is longer', F > BF.ms && x.breakFreeUntil === 1000 * x.def.statusDurationScale + F);
+  ok('Ignatius: his window after a freeze is longer', F > BF.ms && x.breakFreeUntil === 1000 * x.def.statusDurationScale * R + F);
   x.statuses = []; T.floorMs = x.breakFreeUntil + 1; const at = T.floorMs; T.applyStatus(x, { status: 'stun', durationMs: 1000 }, hero, 'b', []);
-  ok('...after a stun it is the normal one', x.breakFreeUntil === at + 1000 * x.def.statusDurationScale + BF.ms);
+  ok('...after a stun it is the normal one', x.breakFreeUntil === at + 1000 * x.def.statusDurationScale * R + BF.ms);
+  x.statuses = []; const left = (t) => x.statuses.find((z) => z.type === t).total;
+  T.applyStatus(x, { status: 'armorBreak', durationMs: 4000 }, hero, 'c', []); T.applyStatus(x, { status: 'poison', durationMs: 4000, damageMultiplier: 0.1 }, hero, 'd', []); T.applyStatus(x, { status: 'mark', durationMs: 4000 }, x, 'e', []);
+  ok('Ignatius resists debuffs: they last shorter', left('armorBreak') === 4000 * R);
+  ok('...but not damage over time, nor what he puts on himself', left('poison') === 4000 && left('mark') === 4000);
   // WHAT KILLED A HERO: a burn's death names the burn and who lit it; a plain hit names who hit.
   const ev = []; hero.hp = 1; T.applyStatus(hero, { status: 'burn', durationMs: 3000, damageMultiplier: 5, damageType: 'fire' }, x, 'forge_aura', ev);
   T.tickDots(hero, 1000, ev); const d = ev.find((e) => e.type === 'death' && e.unit === hero);

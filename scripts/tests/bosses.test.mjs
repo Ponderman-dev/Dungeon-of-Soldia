@@ -398,9 +398,9 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   const h0 = ig.heat; s.heatFromHit(ig, 'fire', []); const hot = ig.heat - h0;
   const h1 = ig.heat; s.heatFromHit(ig, 'ice', []); const cold = ig.heat - h1;
   ok('...fire hits heat him, ice cools him', hot > 0 && cold < 0);
-  const at0 = { atk: ig.stats.attack, def: ig.stats.defense, ms: s.interval(ig) }, evU = [];
+  const at0 = { atk: ig.stats.attack, def: ig.stats.defense }, evU = [];
   for (let i = 0; i < D.upgrades.length; i++) { ig.heat = D.heat.max - 0.1; s.addHeat(ig, 1, evU); }
-  ok('...full heat = an UPGRADE for good: attack, speed and defense in turn', ig.forged === D.upgrades.length && ig.stats.attack > at0.atk && ig.stats.defense > at0.def && s.interval(ig) < at0.ms && evU.filter((e) => e.type === 'forgeUpgrade').length === D.upgrades.length);
+  ok('...full heat = an UPGRADE for good: attack, speed and defense in turn', ig.forged === D.upgrades.length && ig.stats.attack > at0.atk && ig.stats.defense > at0.def && ig.forgeSpeed > 0 && evU.filter((e) => e.type === 'forgeUpgrade').length === D.upgrades.length);
   ok('...and it hurts nobody', !evU.some((e) => e.type === 'attack'));
   // stages and armour
   const def1 = ig.stats.defense, ms1 = s.interval(ig);
@@ -419,13 +419,14 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   run(s, D.crust.openMs + 50); ok('...then he fights on', !ig.crust && !s.isStunned(ig));
   ig.hp = ig.maxHp * 0.2; ev = run(s, 50);
   ok('...under 25%: BLUE FLAME', ig.stage === 3 && ev.some((e) => e.type === 'forgeStage' && e.def.flame === 'blue')); }
-{ const { s, es, h } = mk(['ignatius']); const ig = es[0], H = enemies.ignatius.hotHammer, ev = [];
-  for (let i = 0; i < H.stacks - 1; i++) s.hotHit(ig, h[0], ev);
-  ok('Ignatius: his hits always burn and heat the armour', h[0].statuses.some((x) => x.type === 'burn') && h[0].statuses.filter((x) => x.type === 'armorBreak').length === H.stacks - 1);
-  s.hotHit(ig, h[1], ev); s.hotHit(ig, h[0], ev);
-  ok('...hitting someone else starts the count over', !ev.some((e) => e.type === 'armorMelt'));
-  for (let i = 1; i < H.stacks; i++) s.hotHit(ig, h[0], ev);
-  ok('...enough in a row MELT it', ev.some((e) => e.type === 'armorMelt' && e.unit === h[0])); }
+{ const { s, es, h } = mk(['ignatius']); const ig = es[0], S = enemies.ignatius.stages, ev = [];
+  for (let i = 0; i < 12; i++) s.hotHit(ig, h[0], ev);
+  ok('Ignatius: punches burn, but never touch the armor', h[0].statuses.some((x) => x.type === 'burn') && !h[0].statuses.some((x) => x.type === 'armorBreak'));
+  ig.stats.attack = 1e6; ig.timer = 0; let worst = 0; const strike = s.strike.bind(s); // one punch never takes more than the stage's share
+  for (let g = 0; g < S.length; g++) { ig.stage = g; h[0].hp = h[0].maxHp; const r = strike(ig, h[0], [], { basic: true, multiplier: 1 }); if (!r.dodged) worst = Math.max(worst, r.amount / h[0].maxHp - S[g].punchCapPercent / 100); }
+  ok('...one punch never takes more than the limit of his stage', worst <= 0.001, worst);
+  ig.stage = S.length - 1; ig.forgeSpeed = 900; ok('...in Blue Flame exactly 2 punches a second at most', s.interval(ig) === 500);
+  ok('...a punch lands sooner than the next one starts', S.every((x) => x.swingMs < x.punchEveryMs)); }
 { const { s, es, h } = mk(['ignatius']); const ig = es[0], P = enemies.ignatius.onFire, ev = []; ig.hp = ig.maxHp = 1e6; h[0].hp = h[0].maxHp = 1e6; s.placeLines(); h[0].x = rules.movement.layout.marginX; /* at the wall */
   for (const ab of ig.abilities) ab.timer = 1e9;
   s.rng = () => 0; s.setOnFire(ig, h[0], ev);

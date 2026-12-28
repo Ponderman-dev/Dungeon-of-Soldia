@@ -114,7 +114,14 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   still 1.9 s in the eruption clip, helpless, and takes 90% less from hits, burns and thorns (`change` in enemies.json, `changeCut()`). One change at a time: a huge
   hit skips none. 50% and 25% (`erupt`) are also a blast on the squad (2.2x fire) and leave him CRACKED OPEN for 4.5 s (+50% damage taken, helpless).
   75% hurts nobody. The old cold ROCK phase is gone (the change took its place).
-  RED-HOT HAMMER: basic hits on the same hero stack -6 defense, the 5th melts it (-100%, 6 s); another target starts over.
+  PUNCHES (2026-12-28, user: 'not seeing he's a fighter', 'last stage he punch twice per second', 'worried 1 punch can destroy a hero', 'let's not do
+  armor melt'): per stage `punchEveryMs` = the fastest he may punch (1.3 / 1 / 0.75 / 0.5 s, whatever his upgrades), `swingMs`, `punchPercent` (the hit
+  and its `punchBurn`, softer each stage) and `punchCapPercent` = the most of a hero's max health ONE punch can take (25 / 22 / 18 / 14). `punchAimPercent`
+  60: punches ignore that share of dodge (blocks still stop them). Red-Hot Hammer / armour melting is GONE. The heat aura is weak (0.02): the punches do the work.
+  `debuffResistPercent` 50 (user: 'he should resist debuff'): hero debuffs last half as long, on top of the boss halving of control; damage over time is not shortened.
+  WHEN A BLOW COUNTS (all bosses; user: heroes died with the fist still up): a melee boss has its own slower `swingMs` and its fist touches 40 ms before the
+  hit counts; a move with `landMs` starts its release clip that long BEFORE the wind-up ends (event `bossSwing`), so damage (`bossAbility`) comes as it lands;
+  thrown knives hit when they arrive (`throwKnife()`, combat.json attackTiming.knifeMs). New boss moves that strike need `landMs`.
   ON FIRE (user's debuff 'stun plus burn, running left and right like the fire is too hot', status `onFire`): from 50% health each basic hit has 25% to do it, at most
   one every 7 s, 2 s long; see statuses.md. INTO THE FURNACE (hero locked in his belly) was built and thrown out (user: 'ditch that').
   SLAG BOMB: one every 12 s next to a hero, 3 hits put it out, 5 s fuse, 70 px. HEAT AURA: everyone burns a little. Slag Hammer stays, Molten Ground is gone.

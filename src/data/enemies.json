@@ -21261,6 +21261,7 @@
     "name": "Grukk the War Drum",
     "boss": true,
     "statusDurationScale": 0.5,
+    "swingMs": 360,
     "weak": [],
     "resists": [],
     "flying": false,
@@ -21664,7 +21665,7 @@
     },
     "abilities": [
       {
-        "id": "cleaver_charge",
+        "id": "cleaver_charge", "landMs": 120,
         "name": "Cleaver Charge",
         "everyMs": 9000,
         "firstMs": 5000,
@@ -21678,7 +21679,7 @@
         ]
       },
       {
-        "id": "quake_jump",
+        "id": "quake_jump", "landMs": 140,
         "name": "Quake Jump",
         "hpBelow": 50,
         "castMs": 800,
@@ -26071,6 +26072,7 @@
     "name": "The Brood Mother",
     "boss": true,
     "statusDurationScale": 0.5,
+    "swingMs": 320,
     "weak": [
       "fire"
     ],
@@ -33760,6 +33762,7 @@
     "name": "The Frost Warden",
     "boss": true,
     "statusDurationScale": 0.5,
+    "swingMs": 360,
     "weak": [
       "fire"
     ],
@@ -34202,7 +34205,7 @@
         }
       },
       {
-        "id": "ice_slam",
+        "id": "ice_slam", "landMs": 130,
         "name": "Ice Slam",
         "everyMs": 7000,
         "firstMs": 3500,
@@ -37645,6 +37648,7 @@
     "name": "Rask the Bandit King",
     "boss": true,
     "statusDurationScale": 0.5,
+    "swingMs": 380,
     "weak": [],
     "resists": [],
     "flying": false,
@@ -68443,7 +68447,9 @@
     "name": "Ignatius the Forge Heart",
     "boss": true,
     "statusDurationScale": 0.5,
+    "swingMs": 400,
     "breakFreeMs": { "freeze": 7000 },
+    "debuffResistPercent": 50,
     "weak": [
       "ice"
     ],
@@ -70498,7 +70504,7 @@
       "attack": 5,
       "defense": 40,
       "resist": 40,
-      "attackEfficiency": 60
+      "attackEfficiency": 135
     },
     "heat": {
       "max": 100,
@@ -70514,7 +70520,7 @@
           {
             "status": "burn",
             "durationMs": 4000,
-            "damageMultiplier": 0.4,
+            "damageMultiplier": 0.32,
             "damageType": "fire"
           }
         ]
@@ -70527,7 +70533,7 @@
     },
     "abilities": [
       {
-        "id": "slag_hammer",
+        "id": "slag_hammer", "landMs": 120,
         "name": "Slag Hammer",
         "everyMs": 8000,
         "firstMs": 4000,
@@ -94087,6 +94093,10 @@
         "below": 100,
         "name": "",
         "attackSpeedPercent": 0,
+        "punchEveryMs": 1300,
+        "swingMs": 400,
+        "punchPercent": 400,
+        "punchCapPercent": 25,
         "burnPercent": 100,
         "heatPerSec": 9,
         "glow": 0,
@@ -94095,7 +94105,11 @@
       {
         "below": 75,
         "name": "HEATING UP",
-        "attackSpeedPercent": 15,
+        "attackSpeedPercent": 40,
+        "punchEveryMs": 1000,
+        "swingMs": 340,
+        "punchPercent": 330,
+        "punchCapPercent": 22,
         "burnPercent": 125,
         "heatPerSec": 10,
         "glow": 0,
@@ -94104,7 +94118,11 @@
       {
         "below": 50,
         "name": "WILDFIRE",
-        "attackSpeedPercent": 35,
+        "attackSpeedPercent": 110,
+        "punchEveryMs": 750,
+        "swingMs": 260,
+        "punchPercent": 260,
+        "punchCapPercent": 18,
         "burnPercent": 175,
         "heatPerSec": 12,
         "glow": 1,
@@ -94114,7 +94132,11 @@
       {
         "below": 25,
         "name": "BLUE FLAME",
-        "attackSpeedPercent": 65,
+        "attackSpeedPercent": 280,
+        "punchEveryMs": 500,
+        "swingMs": 180,
+        "punchPercent": 190,
+        "punchCapPercent": 14,
         "burnPercent": 250,
         "heatPerSec": 15,
         "glow": 2,
@@ -94136,28 +94158,10 @@
         "plateR"
       ]
     },
-    "hotHammer": {
-      "stacks": 5,
-      "burn": [
-        {
-          "status": "burn",
-          "durationMs": 3000,
-          "damageMultiplier": 0.2,
-          "damageType": "fire"
-        }
-      ],
-      "each": {
-        "status": "armorBreak",
-        "durationMs": 5000,
-        "defenseFlat": -6
-      },
-      "melt": {
-        "status": "armorBreak",
-        "durationMs": 6000,
-        "defenseFlat": 0,
-        "defensePercent": -100
-      }
-    },
+    "punchAimPercent": 60,
+    "punchBurn": [
+      { "status": "burn", "durationMs": 3000, "damageMultiplier": 0.014, "damageType": "fire" }
+    ],
     "change": {
         "ms": 1900,
         "damageCutPercent": 90
@@ -94187,7 +94191,7 @@
         {
           "status": "burn",
           "durationMs": 2500,
-          "damageMultiplier": 0.06,
+          "damageMultiplier": 0.02,
           "damageType": "fire"
         }
       ]
@@ -136575,6 +136579,7 @@
     "name": "Vharox the Storm Wyrm",
     "boss": true,
     "statusDurationScale": 0.5,
+    "swingMs": 400,
     "weak": [
       "ice"
     ],
@@ -143045,7 +143050,7 @@
     },
     "abilities": [
       {
-        "id": "thunder_breath",
+        "id": "thunder_breath", "landMs": 120,
         "name": "Thunder Breath",
         "everyMs": 10000,
         "firstMs": 5000,

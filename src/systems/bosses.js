@@ -54,7 +54,7 @@
 //   boneGuard: { defense, resist, maxCount } Morthul: + that many points per living enemy beside him (tickBoneGuard())
 //   phylactery: { id, hpPercent, reformMs, reformPercent, toughen, maxReforms, summon, boneGuard (true: the crystal gets his boneGuard too) }   a second life (Morthul; back at most maxReforms times)
 //   heat: { max, perSec, perFireHit, perIceHit, freezeDrop, chillDrop, eruption: { damageMultiplier, damageType, apply } }
-//   stages / upgrades / armor / hotHammer / crust, heatAura, fuse, abilities with bombs   Ignatius: see ignatius.js
+//   stages / upgrades / armor / punchBurn / crust, heatAura, fuse, abilities with bombs   Ignatius: see ignatius.js
 //   mirror: { atStart, atHp: [..], statPercent }                       glass clones of the heroes (Sela)
 //   sky: { atHp: [..], durationMs, strikeEveryMs, strike, summon, groundedMs, vulnerable }   flies out of reach (Vharox)
 
@@ -262,6 +262,11 @@ export const bossMethods = {
         return;
       }
       c.remaining -= dt;
+      // The blow starts `landMs` before the wind-up is over, so the hit counts as it LANDS (user: heroes fell with the fist still up).
+      if (!c.channel && !c.swung && c.def.landMs && c.remaining <= c.def.landMs) {
+        c.swung = true;
+        events.push({ type: 'bossSwing', unit: u, ability: c.def, landMs: Math.max(0, c.remaining) });
+      }
       if (c.channel) {
         c.channel.timer -= dt;
         while (c.channel.timer <= 0 && c.channel.tick < c.channel.spec.ticks) {
@@ -405,7 +410,7 @@ export const bossMethods = {
       u.foe = t.uid;
       events.push({ type: 'blink', unit: u, from, target: t });
     }
-    events.push({ type: 'bossAbility', unit: u, ability: a, targets: a.sweep ? [] : targets, minor: !!a.minor }); // a sweep marks each hero when it gets there
+    events.push({ type: 'bossAbility', unit: u, ability: a, targets: a.sweep ? [] : targets, minor: !!a.minor, swung: !!(cast && cast.swung) }); // a sweep marks each hero when it gets there
     if (a.spikes) this.startSpikes(u, a.spikes, events);
     if (a.chain && targets[0]) return this.enemyChain(u, targets[0], a.chain, events); // Storm Caller (enemyTraits.js)
     if (a.sweep) return this.startSweep(u, a, targets, events);
@@ -441,12 +446,21 @@ export const bossMethods = {
       for (let i = 0; i < a.daggers.count && pool.length; i++) {
         const t = this.pickWeighted(pool);
         if (!t.alive) continue;
-        this.strike(u, t, events, { multiplier: a.daggers.damageMultiplier, projectile: 'knife', ability: true });
-        if (t.alive) for (const spec of a.daggers.apply || []) this.applyStatus(t, spec, u, `boss_${a.id}_dagger`, events);
+        this.throwKnife(u, u, t, events, (ev) => {
+          this.strike(u, t, ev, { multiplier: a.daggers.damageMultiplier, ability: true, moveName: a.name });
+          if (t.alive) for (const spec of a.daggers.apply || []) this.applyStatus(t, spec, u, `boss_${a.id}_dagger`, ev);
+        });
       }
     }
     if (a.clones) this.spawnClones(u, a.clones.statPercent, events);
     if (a.shatterClones) this.shatterClones(u, a.shatterClones.multiplier, events);
+  },
+
+  // A knife flies from `from` to t; `land(events)` = its hit, when it gets there (combat.json attackTiming.knifeMs; lost if boss u dies first).
+  throwKnife(u, from, t, events, land) {
+    events.push({ type: 'projectile', from, to: t, kind: 'knife' });
+    (u.chargeHits ||= []).push({ t, remaining: this.rules.attackTiming.knifeMs || 0, fn: (_, ev) => land(ev) });
+    if (!this.rules.attackTiming.knifeMs) this.tickChargeHits(u, 0, events);
   },
 
   // A move's `summon`: one spec, or a list (War Drum: goblin + archer).
@@ -819,7 +833,7 @@ export const bossMethods = {
       const f = fan.a.fan;
       const hitOne = (t, ev) => {
         ev.push({ type: 'kunaiHit', unit: t, from: u });
-        if (f.damageMultiplier) this.strike(u, t, ev, { multiplier: f.damageMultiplier, ability: true });
+        if (f.damageMultiplier) this.strike(u, t, ev, { multiplier: f.damageMultiplier, ability: true, moveName: fan.a.name });
         for (let i = 0; i < (f.stacks || 1) && t.alive; i++) for (const spec of f.apply || []) this.applyStatus(t, spec, u, `boss_${fan.a.id}`, ev);
       };
       const hits = [];
@@ -943,7 +957,7 @@ export const bossMethods = {
   shatterClones(u, multiplier, events) {
     for (const c of this.enemies.filter((e) => e.alive && e.def.glass)) {
       const t = this.nearest(c, this.frontDefenders());
-      if (t) this.strike(c, t, events, { multiplier, damageType: 'ice', ability: true, projectile: 'knife' });
+      if (t) this.throwKnife(u, c, t, events, (ev) => this.strike(c, t, ev, { multiplier, damageType: 'ice', ability: true, moveName: 'Shatter' }));
       c.xpless = true;
       this.killUnit(c, events);
     }

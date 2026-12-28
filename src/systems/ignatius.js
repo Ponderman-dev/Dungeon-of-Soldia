@@ -1,12 +1,13 @@
 // IGNATIUS, THE FORGE HEART (floor 120): the rules of his fight (no Phaser). Mixed into BattleState next to bosses.js.
 // User: a FIGHTER with little area damage and no crowd on the floor, who gets more upgrades and stats the longer it goes on.
 // All numbers are data on `ignatius` in enemies.json:
-//   stages: [{ below, name, attackSpeedPercent, burnPercent, heatPerSec, glow, flame, erupt }]   by his health %, only ever forward
+//   stages: [{ below, name, attackSpeedPercent, punchEveryMs, swingMs, punchPercent, punchCapPercent, burnPercent, heatPerSec, glow, flame, erupt }]   by his health %, only ever forward
 //   upgrades: [{ name, attackPercent, attackSpeedPercent, defense, resist }]   each time his heat gauge fills he forges the next one
 //                                                 (in turn, for good, no limit); shares of his attack as the fight began
 //   heatAura: { everyMs, apply }                 his heat: every defender keeps burning a little, all fight long
 //   armor: { at: [health %], defense, resist }    one iron plate falls off at each mark (only a LOOK: the fire behind it shows); the defense stays all fight (user)
-//   hotHammer: { stacks, burn, each, melt }           basic hits on the SAME hero heat its armour, then it melts
+//   punchAimPercent                              his punches ignore that share of a hero's dodge chance
+//   punchBurn: [status]                         every basic punch burns the hero it hits (no armour melting: user)
 //   onFire: { fromStage, chancePercent, everyMs, apply }   his hits may set a hero ON FIRE
 //   bombs: { id, count } on the ability          slag bombs: objects with a fuse (`fuse` on slag_bomb)
 //   change: { ms, damageCutPercent }              every new stage: he stands and ERUPTS into it (the eruption clip), helpless, and takes that much less damage meanwhile (user)
@@ -67,18 +68,11 @@ export const ignatiusMethods = {
     for (const spec of specs || []) if (t.alive) this.applyStatus(t, spec.status === 'burn' || spec.status === 'onFire' ? { ...spec, damageMultiplier: spec.damageMultiplier * k } : spec, u, id, events);
   },
 
-  // RED-HOT HAMMER: each basic hit on the same hero heats its armour (flat Armor Break that adds up); at `stacks` it melts.
-  // Another target: the count starts over (so a taunt or a hero stepping in spreads the hits).
+  // His basic punches burn, and may set a hero ON FIRE. The faster he punches (stage), the softer each punch and its burn (user: a flurry, never one big hit).
   hotHit(u, t, events) {
-    const H = u.def.hotHammer;
-    this.burnBy(u, t, H.burn, 'forge_hit', events);
+    const soft = this.stageOf(u).punchPercent / 100;
+    this.burnBy(u, t, u.def.punchBurn.map((b) => ({ ...b, damageMultiplier: b.damageMultiplier * soft })), 'forge_hit', events);
     this.setOnFire(u, t, events);
-    if (!t.alive) return;
-    u.hot = u.hot && u.hot.uid === t.uid ? { uid: t.uid, n: u.hot.n + 1 } : { uid: t.uid, n: 1 };
-    if (u.hot.n < H.stacks) { this.applyStatus(t, { ...H.each, stackEach: true }, u, 'hot_armor', events); return; }
-    u.hot = null;
-    this.applyStatus(t, H.melt, u, 'melted_armor', events);
-    events.push({ type: 'armorMelt', unit: t, from: u });
   },
 
   // ON FIRE: from stage `fromStage` on, a basic hit has a chance to set the hero alight (burns, can't act, runs in a panic).

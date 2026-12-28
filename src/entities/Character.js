@@ -605,9 +605,12 @@ export default class Character extends Phaser.GameObjects.Container {
   swing(duration, exact = false) {
     // An attack clip with a "hit" marker (`hitAt`) is stretched so the marker lands as the hit lands
     // (the part after it plays as follow-through); without one the whole clip fits the swing time.
-    const atk = this.anims.attack;
-    if (atk && atk.hitAt) duration = (duration * atk.length) / atk.hitAt;
-    if (this.playClip('attack', duration, false, exact)) return;
+    // (each version by its own marker: Vharox's second bite closes later than his first).
+    if (this.anims.attack) {
+      const id = exact ? 'attack' : this.pickClip('attack'), atk = this.anims[id];
+      this.action = { id: 'attack', clip: id, start: this.now(), dur: atk.hitAt ? (duration * atk.length) / atk.hitAt : duration, hold: false };
+      return;
+    }
     const weapon = this.parts.weapon;
     if (!weapon) return;
     if (this.swingTween) this.swingTween.stop();

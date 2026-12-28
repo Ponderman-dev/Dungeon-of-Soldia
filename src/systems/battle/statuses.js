@@ -93,6 +93,9 @@ export const statusesMethods = {
     // BREAK-FREE (user, session 59: bosses got frozen / stunned again and again): a boss that was stunned or frozen
     // cannot be stunned or frozen again until combat.json bossBreakFree.ms after it ended (its own moves on itself
     // still work). 'Resist!' pops once per window. A boss's own `breakFreeMs: { freeze }` = a longer window after THAT status (Ignatius).
+    // A boss's `debuffResistPercent` (Ignatius, user: 'he should resist debuff'): every debuff the heroes put on him lasts that
+    // much shorter, on top of the boss rule for control; damage over time is not shortened.
+    const resist = info.debuff && !info.dot && target.side === 'enemy' && source && source.side === 'hero' ? 1 - (target.def.debuffResistPercent || 0) / 100 : 1;
     const BF = this.rules.bossBreakFree;
     if (BF && target.def.boss && source !== target && BF.statuses.includes(spec.status)) {
       const now = this.floorMs || 0;
@@ -102,13 +105,13 @@ export const statusesMethods = {
         target.resistShown = true;
         return;
       }
-      target.breakFreeUntil = now + (spec.durationMs ?? info.durationMs ?? 0) * (target.def.statusDurationScale ?? 1) + ((target.def.breakFreeMs || {})[spec.status] ?? BF.ms);
+      target.breakFreeUntil = now + (spec.durationMs ?? info.durationMs ?? 0) * (target.def.statusDurationScale ?? 1) * resist + ((target.def.breakFreeMs || {})[spec.status] ?? BF.ms);
       target.resistShown = false;
     }
     if (target.def.heat) this.heatFromStatus(target, spec.status, events);
     if (info.debuff && target.side === 'enemy' && source && source.side === 'hero') (target.debuffedBy = target.debuffedBy || new Set()).add(source.uid); // who has debuffed it (Dirty Fighting)
     if (target.streak && ['stun', 'freeze', 'fear', 'onFire'].includes(spec.status)) target.streak = { uid: null, count: 0 }; // Brawler's Streak combo is lost
-    const scale = info.control ? target.def.statusDurationScale ?? 1 : 1;
+    const scale = (info.control ? target.def.statusDurationScale ?? 1 : 1) * resist;
     if (scale < 1) {
       const was = target.alive;
       this.jailerLost(source, target, spec, (spec.durationMs || 0) * (1 - scale), events); // Warden: the part a boss cuts off becomes damage

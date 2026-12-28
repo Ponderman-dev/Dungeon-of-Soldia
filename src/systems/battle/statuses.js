@@ -90,7 +90,10 @@ export const statusesMethods = {
     // BURST instead (`frostfire`% of attack, half fire half ice, item damage) + Armor Break (combat.json frostfire).
     const ff = source && source.side === 'hero' && source.specials ? source.specials.frostfire || 0 : 0;
     if (ff && spec.status === 'freeze' && target.side === 'enemy' && target.alive) {
-      const F = this.rules.frostfire || {};
+      const F = this.rules.frostfire || {}, now = this.floorMs || 0;
+      // One burst per enemy every `waitMs` (user): its ice fills Frozen Demon Head, whose spikes freeze = the next burst, an endless loop (a boss died in 0.6 s).
+      if (now < (target.nextFrostfire ?? -Infinity)) return;
+      target.nextFrostfire = now + (F.waitMs || 0);
       events.push({ type: 'proc', unit: source, label: 'Frostfire!', itemId: 'frostfire_core', target });
       for (const type of ['fire', 'ice']) if (target.alive) this.strike(source, target, events, { multiplier: ff / 200, damageType: type, item: true, burst: true });
       if (target.alive) this.applyStatus(target, F.armorBreak || { status: 'armorBreak', durationMs: 5000 }, source, `frostfire_${source.uid}`, events);

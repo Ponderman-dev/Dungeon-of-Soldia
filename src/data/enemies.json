@@ -38069,8 +38069,8 @@
     "damageType": "melee",
     "xp": 120,
     "stats": {
-      "health": 2000,
-      "attack": 11,
+      "health": 3600,
+      "attack": 6,
       "defense": 10,
       "attackEfficiency": 65
     },
@@ -45486,8 +45486,8 @@
     "damageType": "ranged",
     "xp": 120,
     "stats": {
-      "health": 1500,
-      "attack": 5,
+      "health": 2700,
+      "attack": 3,
       "defense": 5,
       "evasion": 10,
       "attackEfficiency": 110

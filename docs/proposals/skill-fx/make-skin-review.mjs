@@ -19,8 +19,16 @@ const heroes = read('heroes'), skills = read('skills');
 const LOOPS = CLIPS.filter((c) => c.loop).map((c) => c.id);
 const WANT = [['idle', 'Stand'], ['walk', 'Walk'], ['attack', 'Attack'], ['skillAttack', 0], ['skillSupport', 1], ['victory', 'Victory']];
 // A normal hero that was redrawn: its own card on top, the old drawing (from git) beside the new one. Clear the list once the user is happy.
-const REDRAWN = only.length && !only.includes('new_cleric') ? [] : [{ id: 'new_cleric', name: 'The new Cleric', hero: 'cleric', commit: '57dbf54', animal: 3, idea: 'The brown line under her face is gone. New: pink lips and cheeks, eyelashes, pink flowers in her crown, long hair to the shoulders, and a white dress with a waist.' }];
-for (const r of REDRAWN) skins.unshift({ ...r, parts: heroes.find((h) => h.id === r.hero).parts, before: JSON.parse(execSync(`git show ${r.commit}:src/data/heroes.json`, { cwd: root, maxBuffer: 1e8 })).find((h) => h.id === r.hero).parts });
+const LOOK_OF = (id) => all.find((k) => k.id === id);
+const REDRAWN = only.length && !only.includes('new') ? [] : [
+  { id: 'new_mage', name: 'The new Mage', hero: 'mage', idea: 'No more beard: a girl with long orange hair and lashes under the same purple hood, and a purple dress with an orange belt and hem.' },
+  { id: 'new_cleric', name: 'The new Cleric', hero: 'cleric', idea: 'The brown line under her face is gone, and she has no mouth and no neck. Lashes, pink cheeks, pink flowers in her crown, long hair, and a white dress with a waist.' },
+  ...[['free_mage_a', 'Bare face, lashes and long brown hair.'], ['free_mage_b', 'She was the bald old Elder. New name: Seer.'], ['mushroom_mage', 'No beard: a girl with long white hair.'], ['genesis_mage', 'No beard: a girl with silver hair.'],
+    ['genesis_cleric', 'The band under her face is gone; lashes and pink cheeks.'], ['free_cleric_c', 'Lashes and pink cheeks.']].map(([id, idea]) => ({ id: 'girl_' + id, look: id, name: LOOK_OF(id).name, hero: LOOK_OF(id).hero, idea })),
+];
+const old = (file) => JSON.parse(execSync(`git show 57dbf54:src/data/${file}.json`, { cwd: root, maxBuffer: 1e8 }));
+for (const r of REDRAWN.slice().reverse()) skins.unshift({ ...r, animal: 3, parts: r.look ? LOOK_OF(r.look).parts : heroes.find((h) => h.id === r.hero).parts,
+  before: (r.look ? old('shop').looks.find((l) => l.id === r.look) : old('heroes').find((h) => h.id === r.hero)).parts });
 const used = [...new Set(skins.map((l) => l.hero))].map((id) => heroes.find((h) => h.id === id));
 const data = {
   loops: LOOPS,
@@ -131,7 +139,7 @@ const count = () => { document.getElementById('count').textContent = DATA.looks.
 const seen = new IntersectionObserver((es) => { for (const e of es) e.target._s.seen = e.isIntersecting; }, { rootMargin: '150px' });
 let group = '';
 for (const l of DATA.looks) {
-  const g = ['More ideas', 'Animals, first set (kept as they were)', 'Animals, like the Lion and the Fox', 'The Cleric, redrawn'][l.animal];
+  const g = ['More ideas', 'Animals, first set (kept as they were)', 'Animals, like the Lion and the Fox', 'The Mage and the Cleric, redrawn as girls'][l.animal];
   if (g !== group && DATA.looks.some((k) => k.animal)) { document.getElementById('list').append(el('h2', 'group', g)); group = g; }
   const h = DATA.heroes[l.hero], card = el('section', 'card'), top = el('div', 'top'), cv = el('canvas'), body = el('div', 'in'), moves = el('div', 'moves'), ver = el('div', 'verdict'), ta = el('textarea'), st = el('div', 'st');
   top.append(el('h2', '', l.name), el('span', '', h.name));

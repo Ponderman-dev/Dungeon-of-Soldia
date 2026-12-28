@@ -189,9 +189,9 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - So for both heroes and ALL their skins: no beard, no brown / dark line or white hair under the face, NO MOUTH, NO NECK.
   Cleric: the user picked the version of commit 83c0808 ('NO! start from this version', 'the right': lashes, pink cheeks, leaf collar, wide head); the small face and the old drawing
   were refused. Only the joint changed ('focus only that part', then a drawing: chin strip circled, arrow to the original): one DARK GAP row (`3a2e4a`) between face and leaf collar.
-  FACES (user, 2026-12-28: 'lets make the cleric face and mage face different', then the pick 'the cleric calm eyes and mage hair over one eye'): Cleric = closed eyes (one dark row,
-  2 wide each) with a lash at each outer corner + pink cheeks + longer hair (plain closed eyes were 'not looking too girl'); Mage and her skins = one plain eye (1 wide, 2 tall),
-  her hair swept over the other, no lashes, no cheeks. Refused for the Mage: slim violet eyes.
+  FACES, final (user, 2026-12-28: 'lets make the cleric face and mage face different'; 'ditch the calm eyes, previous one is already strong. mage with hair swept is cool'):
+  Cleric = OPEN eyes with big lashes + pink cheeks (closed calm eyes were tried and refused); Mage and her skins = one plain eye (1 wide, 2 tall), her hair swept over the other,
+  no lashes, no cheeks. Refused for the Mage: slim violet eyes.
   On the Cleric's skins, girl = lashes (the top eye row one pixel wider outwards), pink cheeks, long hair at the sides, a dress with a waist. The skin Elder became Seer (same id).
 - NO HIGHLIGHTS on heroes (user, 2026-12-28: 'Why is this new mage and clerics have highlights? The other heroes don't have highlights'): one flat colour per material plus a darker
   shade on the right side; no light pixels in hair, hood or dress.

@@ -22,7 +22,7 @@ const WANT = [['idle', 'Stand'], ['walk', 'Walk'], ['attack', 'Attack'], ['skill
 const LOOK_OF = (id) => all.find((k) => k.id === id);
 const REDRAWN = only.length && !only.includes('new') ? [] : [
   { id: 'new_mage', name: 'The new Mage', hero: 'mage', idea: 'The face you picked: long orange hair over one eye.' },
-  { id: 'new_cleric', name: 'The new Cleric', hero: 'cleric', idea: 'Calm, closed eyes with lashes, pink cheeks and longer hair. The dark gap between her face and her dress stays.' },
+  { id: 'new_cleric', name: 'The new Cleric', hero: 'cleric', idea: 'Open eyes with big lashes, pink cheeks and the dark gap between her face and her dress.' },
   ...[['free_mage_a', 'Long brown hair over one eye, like the new Mage.'], ['free_mage_b', 'She was the bald old Elder. New name: Seer. Lilac hair over one eye.'], ['mushroom_mage', 'No beard: long white hair over one eye.'], ['genesis_mage', 'No beard: silver hair over one eye.'],
     ['genesis_cleric', 'The band under her face is gone; lashes and pink cheeks.'], ['free_cleric_c', 'Lashes and pink cheeks.']].map(([id, idea]) => ({ id: 'girl_' + id, look: id, name: LOOK_OF(id).name, hero: LOOK_OF(id).hero, idea })),
 ];

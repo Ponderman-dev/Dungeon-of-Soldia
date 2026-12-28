@@ -7,7 +7,7 @@ export const SETS = [
   { id: 'wanderers', name: 'Wanderers', kind: 'free', about: 'Travellers from far away: the road, the desert, the frozen north.',
     skins: ['free_knight_b', 'free_rogue_b', 'free_mage_b', 'free_berserker_d', 'free_archer_d', 'free_samurai_c'] },
   { id: 'beast_hunters', name: 'Beast Hunters', kind: 'bought', about: 'Two for every hero: full armour with an animal helmet, like the Lion and Wolf Knights.',
-    skins: ['lion_knight', 'wolf_knight', 'fox_duelist', 'raven_rogue', 'owl_magus', 'cobra_magus', 'bull_berserker', 'croc_berserker', 'lynx_archer', 'stag_archer', 'tiger_ronin', 'panther_ronin', 'swan_cleric', 'ram_cleric', 'bat_cultist', 'spider_cultist', 'rhino_warden', 'gorilla_warden', 'bee_alchemist', 'scorpion_alchemist'] },
+    skins: ['lion_knight', 'wolf_knight', 'fox_duelist', 'raven_rogue', 'owl_magus', 'cobra_magus', 'bull_berserker', 'boar_berserker', 'lynx_archer', 'stag_archer', 'tiger_ronin', 'panther_ronin', 'swan_cleric', 'ram_cleric', 'bat_cultist', 'goat_cultist', 'rhino_warden', 'gorilla_warden', 'spider_alchemist', 'centipede_alchemist'] },
   { id: 'beastfolk', name: 'Beastfolk', kind: 'bought', about: 'The hero IS the animal.',
     skins: ['turtle_knight', 'raccoon_rogue', 'owl_mage', 'shark_berserker', 'hare_archer', 'tiger_samurai', 'moth_cleric', 'bat_necromage', 'elephant_warden', 'octopus_alchemist'] },
   { id: 'storybook', name: 'Storybook', kind: 'bought', about: 'Strange ones out of old tales: a dragon, a sly fox, a mushroom, a pumpkin, the deep sea.',

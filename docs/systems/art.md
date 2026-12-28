@@ -202,6 +202,9 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   into `shop.json` looks (`parts`; name and price are edited there). The review page shows the ones not picked yet (all when none).
 - A skin keeps the hero's part names and turning points (`part()` works out the anchor), so every clip of the hero works on it.
   `out` moves a big weapon (hand too) to the right so it doesn't cover the face.
+- SETS (user, 2026-12-28: "let's categories each skin into sets"): `scripts/art/skins/sets.mjs` puts every skin in exactly one set (the review page script stops if one is
+  missing or double): Adventurers + Wanderers (free), Beast Hunters (animal worn) + Beastfolk (IS the animal) + Storybook (bought), Genesis (Seeker). PROPOSED: names, grouping
+  and free/bought wait for the user's yes; not in the game (shop.json) yet. A new skin: add its id to a set.
 - SEEKER looks: same hero, whole outfit in the token's metal; `seeker: true`, never sold (docs/seeker-plan.md).
 - Review page: `EMBED=1 node docs/proposals/skill-fx/make-skin-review.mjs <dir>/skins.js`, publish only `skins.js` (its own box at the top of the shared page; index.html loads it with `<script src="skins.js"></script>`). Notes: db `skins2`.
 - Check: `scripts/art/skins/sheet.cjs` = every skin beside its plain hero in 3 moves, one picture. A bigger weapon must not cover the face.

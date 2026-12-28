@@ -39,6 +39,11 @@ packages on 2026-12-24. The rest is our design or still to test.
     the hawk). New, waiting for a yes: Skytalon, Thornrose (Cleric), Dreadgate (Warden), Viper (Alchemist; user: black face, shiny yellow eyes). Dreadgate KEPT. Notes of
     2026-12-25 done and KEPT (user: 'Good.'), so all 13 of FREE SET 1 are kept and IN THE GAME (2026-12-25, `free: true` in shop.json; open in test builds, locked 'SOON' in store builds until the unlock rule is decided): Iron Boar (one right hand), Skytalon ('Maybe a face guard?'), Thornrose (white hair to pink), Viper. The 13 plain
     designs are deleted (git has them). Every skin: ONE right hand, on the weapon (`skins.test.mjs`). How to unlock them: OPEN. TYPE 2: OPEN.
+  - ROUND OF 2026-12-28 (user: 'design more free skin and bought skin', then 'so have animal theme skin, i wanna see for everyone'): 14 drawn, on the
+    review page WAITING FOR A YES, not in the game. ANIMALS, one per hero (`animal: true` in draw.mjs): Shellguard (turtle Knight), Raccoon Bandit, Owl Sage,
+    Shark Raider, Hare Ranger, White Tiger (Samurai), Blood Bat (Necromage), Elephant Keeper (Warden), Moon Moth (Cleric), Octo Brewer (Alchemist).
+    Others: Stormhorn (Berserker), White Crane (Samurai), Dune Stalker (Archer) = meant as free second skins; Deep Diver (Warden) = meant for sale.
+    OPEN: are the animals free or for sale (my offer: for sale, like Lion and Fox)?
   Suggested, not agreed yet: launch with a smaller first batch and add the rest in updates.
 - The shop still sells LOOKS only, never power.
 

@@ -189,6 +189,7 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - A skin keeps the hero's part names and turning points (`part()` works out the anchor), so every clip of the hero works on it.
   `out` moves a big weapon (hand too) to the right so it doesn't cover the face.
 - SEEKER looks: same hero, whole outfit in the token's metal; `seeker: true`, never sold (docs/seeker-plan.md).
+- Review page: `EMBED=1 node docs/proposals/skill-fx/make-skin-review.mjs <dir>/skins.js`, publish only `skins.js` (its own box at the top of the shared page; index.html loads it with `<script src="skins.js"></script>`). Notes: db `skins2`.
 - Check: `scripts/art/skins/sheet.cjs` = every skin beside its plain hero in 3 moves, one picture. A bigger weapon must not cover the face.
 - NEVER PAY TO WIN: the fight measures a fighter by its art (`bodySize`: reach, pushing), so `lookDef` keeps the hero's own width as
   `bodyWidth` and its `height`; `lookHeight` / `headHeight()` = only where the health bar and words sit. Tested in shop.test.mjs.

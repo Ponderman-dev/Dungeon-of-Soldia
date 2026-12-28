@@ -2,14 +2,16 @@
 // same move, with the user's verdict + note. Notes: db collection `skins2`, doc per skin id { verdict 'keep' / 'change' /
 // 'drop', text }, doc `general` { text }. (Round 1, `skins1`, showed the old recolours: the user wants new shapes instead.)
 // The online page is SHARED: `bosses.js` (boss animation review, make-anim-review.mjs EMBED=1) puts its cards above the skins.
-// Publish only index.html (patch mode, on the live version) and never drop bosses.js / last3x.js or their script lines.
+// Publish only the file you made (patch mode, on the live version); never drop another file or its script line in index.html.
+// EMBED=1 writes <out> as `skins.js` instead: the same cards in a box of their own (shadow root) at the top of whatever page loads it
+// (2026-12-28: another chat's wallet screens hold index.html). Then publish only skins.js.
 // Usage: node docs/proposals/skill-fx/make-skin-review.mjs <out.html> [skin ids]
 import fs from 'node:fs';
 import { CLIPS } from '../../../src/systems/animClips.js';
 import { skins as all } from '../../../scripts/art/skins/draw.mjs';
 
 const only = (process.argv[3] || '').split(',').filter(Boolean); // a check of named skins (never for the online page)
-const todo = all.filter((s) => only.length ? only.includes(s.id) : !s.picked && !s.kept), kept = all.filter((s) => s.kept), skins = todo.length ? todo : kept.length ? kept : all; // what still needs a yes; nothing left = the kept ones
+const todo = all.filter((s) => only.length ? only.includes(s.id) : !s.picked && !s.kept), kept = all.filter((s) => s.kept), skins = (todo.length ? todo : kept.length ? kept : all).slice().sort((a, b) => b.animal - a.animal); // what still needs a yes; nothing left = the kept ones
 const root = new URL('../../../', import.meta.url).pathname;
 const read = (f) => JSON.parse(fs.readFileSync(root + 'src/data/' + f + '.json', 'utf8'));
 const heroes = read('heroes'), skills = read('skills');
@@ -39,6 +41,7 @@ p { margin: 0 0 10px; max-width: 66ch; color: #c9c6d2; }
 #bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; background: #0f1220; }
 #count { margin-left: auto; color: #f0b84a; font-weight: 600; }
 #list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+h2.group { grid-column: 1 / -1; margin-top: 12px; }
 .card { background: #1a2036; }
 .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 12px 14px 10px; }
 .top span { color: #c9c6d2; font-size: 15px; }
@@ -55,7 +58,7 @@ textarea { display: block; width: 100%; min-height: 64px; font: inherit; color: 
 .st { min-height: 20px; font-size: 13px; color: #c9c6d2; }
 </style></head><body><main>
 <h1>New hero skins</h1>
-<p>${todo.length ? 'New ones to judge. Already in the shop: ' + all.filter((s) => s.picked).map((s) => s.name).join(', ') + '. Kept, waiting to go in: ' + all.filter((s) => s.kept).map((s) => s.name).join(', ') + '.' : kept.length ? 'Nothing left to pick. These ' + kept.length + ' are kept and wait to go into the game.' : 'All ' + all.length + ' finished skins, now in the game shop. Nothing left to pick here.'} Tap a move to see it. <b>Keep</b>, <b>Change</b> and <b>Drop</b> still work if you change your mind.</p>
+<p>${todo.length ? todo.length + ' new ones to judge.' : kept.length ? 'Nothing left to pick. These ' + kept.length + ' are kept and wait to go into the game.' : 'All ' + all.length + ' finished skins, now in the game shop. Nothing left to pick here.'} Tap a move to see it. <b>Keep</b>, <b>Change</b> and <b>Drop</b> still work if you change your mind.</p>
 <div id="bar"><button id="size" aria-pressed="false">Show at battle size</button><span id="count"></span></div>
 <div id="list"></div>
 <div class="card" style="margin-top:16px"><div class="in"><h2 style="margin-bottom:10px">What should I draw next?</h2>
@@ -122,7 +125,10 @@ const views = {}, live = [];
 function field(id, ta, st) { let tm; ta.addEventListener('input', () => { notes[id] = { ...(notes[id] || {}), text: ta.value }; dirty.add(id); keep(); st.textContent = 'Typing...'; clearTimeout(tm); tm = setTimeout(() => save(id, st), 700); }); }
 const count = () => { document.getElementById('count').textContent = DATA.looks.filter((l) => (notes[l.id] || {}).verdict).length + ' of ' + DATA.looks.length + ' decided'; };
 const seen = new IntersectionObserver((es) => { for (const e of es) e.target._s.seen = e.isIntersecting; }, { rootMargin: '150px' });
+let group = '';
 for (const l of DATA.looks) {
+  const g = l.animal ? 'Animals: one for each hero' : 'More ideas';
+  if (g !== group && DATA.looks.some((k) => k.animal)) { document.getElementById('list').append(el('h2', 'group', g)); group = g; }
   const h = DATA.heroes[l.hero], card = el('section', 'card'), top = el('div', 'top'), cv = el('canvas'), body = el('div', 'in'), moves = el('div', 'moves'), ver = el('div', 'verdict'), ta = el('textarea'), st = el('div', 'st');
   top.append(el('h2', '', l.name), el('span', '', h.name));
   cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', h.name + ', normal and in the ' + l.name + ' skin');
@@ -167,5 +173,11 @@ paint(); requestAnimationFrame(frame);
 <script src="bosses.js"></script>
 <script src="last3x.js"></script></body></html>
 `;
-fs.writeFileSync(process.argv[2], html);
+const between = (a, b) => html.slice(html.indexOf(a) + a.length, html.indexOf(b));
+const embed = () => {
+  const css = between('<style>', '</style>').replace(':root {', ':host { display: block;').replace('body { margin: 0;', ':host {').replace('* { box', '*, :host { box');
+  const code = between('<script>', '</script>').replaceAll('document.getElementById(', 'ROOT.getElementById(');
+  return `{\nconst HOST = document.createElement('div'), ROOT = HOST.attachShadow({ mode: 'open' });\nROOT.innerHTML = ${JSON.stringify('<style>' + css + '</style><main>' + between('<main>', '</main>') + '</main>')};\ndocument.body.prepend(HOST);\n${code}\n}\n`;
+};
+fs.writeFileSync(process.argv[2], process.env.EMBED ? embed() : html);
 console.log('wrote', process.argv[2], Math.round(html.length / 1024), 'KB,', data.looks.length, 'skins');

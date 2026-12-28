@@ -497,3 +497,36 @@ export function slagBoomFx(q, x, y, r) {
   }
   return g.out;
 }
+
+// SLAG HAMMER (user: 'slag hammer needs like effects too'): the big blow, heavier than his burning punches. A curved white-hot
+// swing comes down on the hero, a jagged flash, then a crown of molten slag is thrown up in thick crooked gobs that arc out, drip and
+// cool to dark slag. u = the hero's body { x, y (feet), top, mid, hw }, blue = the Blue Flame colours.
+export const SLAG_HAMMER_MS = 760;
+const SLAG_HOT = [0xfff8dc, 0xffd848, 0xff8a26, 0xd8401c, 0x5e4c56], SLAG_BLUE = [0xf4ffff, 0x9fe8ff, 0x3f9cff, 0x2a50d8, 0x43506e];
+export function slagHammerFx(q, u, blue = false) {
+  const g = pen(), [core, hot, flame, deep, cold] = blue ? SLAG_BLUE : SLAG_HOT, mid = u.mid;
+  const seg = (a, b) => Math.max(0, Math.min(1, (q - a) / (b - a)));
+  const down = seg(0, 0.16), fade = 1 - seg(0.1, 0.3);
+  if (fade > 0) for (let i = 0; i < 26; i++) { // the streak: a curved swing (never a straight beam: that reads as holy), wide where it lands, ragged at the top
+    const k = i / 25, y = mid - (1 - (1 - k) * 0.35) * (1 - k) * 27, bend = (1 - k) * (1 - k) * 15; if (k < down - 0.7 || k > down + 0.4) continue;
+    const w = 0.6 + k * 3.6 * (0.7 + rnd(i * 3) * 0.5), sway = (rnd(i * 7) - 0.5) * 2 * (1 - k);
+    for (let x = -Math.round(w); x <= Math.round(w); x++) g.px(u.x + bend + x + sway, y, Math.abs(x) < w * 0.45 ? core : Math.abs(x) < w * 0.8 ? hot : flame, fade);
+  }
+  const s = seg(0.08, 0.42); // the flash: long uneven spikes
+  if (s > 0 && s < 1) for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2 + rnd(i) * 0.5, r1 = (9 + rnd(i * 11) * 9) * Math.min(1, s * 3), r0 = r1 * s;
+    g.line(u.x + Math.cos(a) * r0, mid + Math.sin(a) * r0 * 0.8, u.x + Math.cos(a) * r1, mid + Math.sin(a) * r1 * 0.8, i % 3 ? hot : core, 1 - s * 0.6);
+    g.line(u.x + 1 + Math.cos(a) * r0, mid + Math.sin(a) * r0 * 0.8, u.x + 1 + Math.cos(a) * r1 * 0.7, mid + Math.sin(a) * r1 * 0.56, flame, 1 - s * 0.6);
+  }
+  const p = seg(0.1, 1); // the gobs, each with a tail that cools behind it
+  if (p > 0) for (let i = 0; i < 14; i++) {
+    const side = i % 2 ? 1 : -1, far = (7 + rnd(i * 5 + 1) * 17) * side, high = 9 + rnd(i * 3 + 2) * 15, big = i % 3 === 0;
+    for (let k = 0; k < 5; k++) {
+      const c = Math.min(1, p * (1.05 + rnd(i) * 0.5)) - k * 0.045; if (c <= 0) continue;
+      const x = u.x + far * c, y = Math.min(u.y + 1, mid + 2 - Math.sin(c * Math.PI * 0.95) * high + c * c * (u.y - mid)), age = c + k * 0.12;
+      const col = age < 0.3 ? core : age < 0.55 ? hot : age < 0.78 ? flame : age < 0.95 ? deep : cold, a = (1 - seg(0.72, 1)) * (1 - k * 0.17);
+      g.px(x, y, col, a); if (k < 2) g.px(x + side, y, k ? flame : col, a); if (big && k < 3) { g.px(x, y - 1, col, a); g.px(x - side, y - 1, k ? deep : flame, a); g.px(x + side, y - 1, col, a * 0.9); }
+    }
+  }
+  return g.out;
+}

@@ -422,7 +422,7 @@ export const bossMethods = {
       if (!t.alive) continue;
       if (a.percentMaxHp) this.percentHit(u, t, a.percentMaxHp, events, 'percentHit', a.minionPercent);
       if (!t.alive) continue;
-      if (a.damageMultiplier) this.strike(u, t, events, { multiplier: a.damageMultiplier, damageType: a.damageType, ability: true, moveName: a.name });
+      if (a.damageMultiplier) this.strike(u, t, events, { multiplier: a.damageMultiplier, damageType: a.damageType, ability: true, moveName: a.name, noImpact: a.look === 'slagHammer' });
       if (!t.alive) continue;
       for (const spec of a.apply || []) if (spec.chance == null || this.rng() * 100 < spec.chance) this.applyStatus(t, spec, u, `boss_${a.id}`, events); // `chance` %: Tail Sweep's stun
       if (a.healAllies) this.healUnit(t, (t.maxHp * a.healAllies) / 100, events, { aura: false });
@@ -771,7 +771,7 @@ export const bossMethods = {
     const f = lane.x1 === undefined ? null : laneProgress(lane);
     const hitOne = (t, ev) => {
       ev.push({ type: 'chargeHit', unit: t, from: u }); // the scene shakes the hero hard
-      if (a.damageMultiplier) this.strike(u, t, ev, { multiplier: a.damageMultiplier, damageType: a.damageType, ability: true, moveName: a.name });
+      if (a.damageMultiplier) this.strike(u, t, ev, { multiplier: a.damageMultiplier, damageType: a.damageType, ability: true, moveName: a.name, noImpact: a.look === 'slagHammer' });
       if (t.alive) for (const spec of a.apply || []) this.applyStatus(t, spec, u, `boss_${a.id}`, ev);
     };
     u.chargeHits = [...(u.chargeHits || []), ...hit.map((t) => ({ t, remaining: f ? ms * f(t) : 0, fn: hitOne }))];

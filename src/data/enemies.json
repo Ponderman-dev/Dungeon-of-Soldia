@@ -70532,7 +70532,8 @@
     },
     "abilities": [
       {
-        "id": "slag_hammer", "landMs": 120,
+        "id": "slag_hammer",
+        "look": "slagHammer", "landMs": 120,
         "name": "Slag Hammer",
         "everyMs": 8000,
         "firstMs": 4000,

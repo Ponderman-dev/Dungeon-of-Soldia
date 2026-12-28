@@ -53,5 +53,7 @@ const withLook = [...r('heroes.json'), ...Object.values(r('enemies.json')), ...O
 ok('every hitLook in the data is a real melee look', withLook.length > 0 && withLook.every((d) => MELEE_LOOK_NAMES.includes(d.hitLook)), withLook.filter((d) => !MELEE_LOOK_NAMES.includes(d.hitLook)).map((d) => d.name).join());
 ok('only melee fighters have a melee look', withLook.every((d) => d.damageType === 'melee'));
 ok('each melee look lands on the middle of the body', MELEE_LOOK_NAMES.every((k) => centred(impactFx(k, 0.3, u, 0).draws)), MELEE_LOOK_NAMES.filter((k) => !centred(impactFx(k, 0.3, u, 0).draws)).join());
+const { slagHammerFx } = await import('../../src/systems/bossFx.js');
+ok('Slag Hammer smash: draws all the way, blue differs, gone at the end', [0.05, 0.3, 0.6].every((q) => slagHammerFx(q, u).length > 10 && slagHammerFx(q, u).every((d) => d.every(Number.isFinite))) && JSON.stringify(slagHammerFx(0.3, u)) !== JSON.stringify(slagHammerFx(0.3, u, true)) && !slagHammerFx(1, u).length);
 ok('the melee looks all look different', new Set(MELEE_LOOK_NAMES.map((k) => JSON.stringify(impactFx(k, 0.3, u, 0).draws))).size === MELEE_LOOK_NAMES.length);
 ok('a shot hit works without knowing the attacker', ['ranged', 'fire', 'ice', 'electric', 'dark', 'holy'].every((k) => clean(impactFx(k, 0.3, u, 0, 1, null).draws)));

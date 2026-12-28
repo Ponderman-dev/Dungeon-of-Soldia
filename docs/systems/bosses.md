@@ -119,7 +119,8 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   60: punches ignore that share of dodge (blocks still stop them). Red-Hot Hammer / armour melting is GONE. The heat aura is weak (0.02): the punches do the work.
   `debuffResistPercent` 50 (user: 'he should resist debuff'): hero debuffs last half as long, on top of the boss halving of control; damage over time is not shortened.
   HIT LOOK `forgePunch` (hitLooks.js; `forgePunchBlue` = the Blue Flame stage's own `hitLook`): a burning burst round the hero he strikes (user: 'so I can better
-  see who he is hitting'); a boss's blow also shows when a shield or a block stops it.
+  see who he is hitting'); a boss's blow also shows when a shield or a block stops it. SLAG HAMMER has its own, heavier one: `look: 'slagHammer'` =
+  `bossFx.slagHammerFx` (a white-hot streak comes down, jagged flash, molten gobs thrown out that cool; blue in Blue Flame) + a stronger shake, no ring.
   WHEN A BLOW COUNTS (all bosses; user: heroes died with the fist still up): a melee boss has its own slower `swingMs` and its fist touches 40 ms before the
   hit counts; a move with `landMs` starts its release clip that long BEFORE the wind-up ends (event `bossSwing`), so damage (`bossAbility`) comes as it lands;
   thrown knives hit when they arrive (`throwKnife()`, combat.json attackTiming.knifeMs). New boss moves that strike need `landMs`.

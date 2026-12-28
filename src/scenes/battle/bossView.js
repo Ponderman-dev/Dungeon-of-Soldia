@@ -231,9 +231,13 @@ export const bossViewMethods = {
         }
         sfx.play('bossMove');
         this.bossBanner(e.ability.name);
-        for (const t of e.targets) this.ring(this.views.get(t.uid), 0xff4a3a);
+        if (v && e.ability.look === 'slagHammer') { // Ignatius: a molten smash on each hero it lands on (blue in Blue Flame), instead of the ring
+          const blue = ((v.unit.def.stages || [])[v.unit.stage] || {}).flame === 'blue';
+          for (const t of e.targets) { const tv = this.views.get(t.uid); if (!tv) continue; const at = this.fxBody(tv); tv.ch.flash(blue ? 0x9fe8ff : 0xffb040, 120); this.addFx(bossFx.SLAG_HAMMER_MS, (q) => bossFx.slagHammerFx(q, at, blue), ['boss', 'slagHammer']); }
+        } else for (const t of e.targets) this.ring(this.views.get(t.uid), 0xff4a3a);
         const sp = e.ability.spikes; // Ice Spikes: the ground shakes for the whole barrage
         if (sp) this.cameras.main.shake(sp.warnMs + sp.count * (sp.gapMs || 0), 0.003);
+        else if (e.ability.look === 'slagHammer') this.cameras.main.shake(180, 0.006);
         else if (!slam) this.cameras.main.shake(120, 0.003);
         return true;
       }

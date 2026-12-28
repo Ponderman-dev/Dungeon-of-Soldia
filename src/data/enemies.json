@@ -45511,8 +45511,8 @@
       {
         "id": "smoke_daggers",
         "name": "Smoke & Daggers",
-        "everyMs": 11000,
-        "firstMs": 6000,
+        "everyMs": 6000,
+        "firstMs": 4000,
         "castMs": 700,
         "target": "allHeroes",
         "apply": [
@@ -45540,8 +45540,8 @@
       {
         "id": "shadow_kunai",
         "name": "Shadow Kunai",
-        "everyMs": 14000,
-        "firstMs": 14000,
+        "everyMs": 8000,
+        "firstMs": 6000,
         "castMs": 0,
         "fan": {
           "clones": 3,

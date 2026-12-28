@@ -21658,7 +21658,7 @@
     "hitLook": "thump",
     "xp": 150,
     "stats": {
-      "health": 1250,
+      "health": 2500,
       "attack": 7,
       "defense": 8,
       "attackEfficiency": 80
@@ -26701,7 +26701,7 @@
     "hitLook": "claws",
     "xp": 180,
     "stats": {
-      "health": 2500,
+      "health": 3500,
       "attack": 8,
       "defense": 4,
       "attackEfficiency": 90

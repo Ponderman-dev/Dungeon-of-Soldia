@@ -9,7 +9,6 @@
 import fs from 'node:fs';
 import { execSync } from 'node:child_process';
 import { CLIPS } from '../../../src/systems/animClips.js';
-import { MAGE_FACES, withFace } from './mage-faces.mjs';
 import { skins as all } from '../../../scripts/art/skins/draw.mjs';
 
 const only = (process.argv[3] || '').split(',').filter(Boolean); // a check of named skins (never for the online page)
@@ -22,13 +21,13 @@ const WANT = [['idle', 'Stand'], ['walk', 'Walk'], ['attack', 'Attack'], ['skill
 // A normal hero that was redrawn: its own card on top, the old drawing (from git) beside the new one. Clear the list once the user is happy.
 const LOOK_OF = (id) => all.find((k) => k.id === id);
 const REDRAWN = only.length && !only.includes('new') ? [] : [
-  ...MAGE_FACES.map((f) => ({ ...f, hero: 'mage', face: f })), // four faces for the new Mage, the user picks one
-  { id: 'new_cleric', name: 'The new Cleric', hero: 'cleric', idea: 'The version you picked (lashes, pink cheeks, leaf collar). Only the strip you circled changed: a dark gap between her face and her dress, like on the original.' },
-  ...[['free_mage_a', 'Bare face, lashes and long brown hair.'], ['free_mage_b', 'She was the bald old Elder. New name: Seer.'], ['mushroom_mage', 'No beard: a girl with long white hair.'], ['genesis_mage', 'No beard: a girl with silver hair.'],
+  { id: 'new_mage', name: 'The new Mage', hero: 'mage', idea: 'The face you picked: long orange hair over one eye.' },
+  { id: 'new_cleric', name: 'The new Cleric', hero: 'cleric', idea: 'Calm, closed eyes with lashes, pink cheeks and longer hair. The dark gap between her face and her dress stays.' },
+  ...[['free_mage_a', 'Long brown hair over one eye, like the new Mage.'], ['free_mage_b', 'She was the bald old Elder. New name: Seer. Lilac hair over one eye.'], ['mushroom_mage', 'No beard: long white hair over one eye.'], ['genesis_mage', 'No beard: silver hair over one eye.'],
     ['genesis_cleric', 'The band under her face is gone; lashes and pink cheeks.'], ['free_cleric_c', 'Lashes and pink cheeks.']].map(([id, idea]) => ({ id: 'girl_' + id, look: id, name: LOOK_OF(id).name, hero: LOOK_OF(id).hero, idea })),
 ];
 const old = (file) => JSON.parse(execSync(`git show 57dbf54:src/data/${file}.json`, { cwd: root, maxBuffer: 1e8 }));
-for (const r of REDRAWN.slice().reverse()) skins.unshift({ ...r, animal: 3, parts: r.look ? LOOK_OF(r.look).parts : r.face ? withFace(heroes.find((h) => h.id === r.hero).parts, r.face) : heroes.find((h) => h.id === r.hero).parts,
+for (const r of REDRAWN.slice().reverse()) skins.unshift({ ...r, animal: 3, parts: r.look ? LOOK_OF(r.look).parts : heroes.find((h) => h.id === r.hero).parts,
   before: (r.look ? old('shop').looks.find((l) => l.id === r.look) : old('heroes').find((h) => h.id === r.hero)).parts });
 const used = [...new Set(skins.map((l) => l.hero))].map((id) => heroes.find((h) => h.id === id));
 const data = {

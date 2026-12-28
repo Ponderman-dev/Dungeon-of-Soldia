@@ -26,8 +26,11 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   the PRIZE'S RARITY COLOUR (`wheelDef(bet)` + `relook`). A WIN / LOSE key under it while it spins (`wheelKey`); then
   `wheelResult`: win = flash, ring, coins; lose = the wheel goes dark. Always the same size (growing while it spins was
   tried: 'super big, ridiculous'; plain green / red was tried: 'you can use other colors').
-- **FLOOR THEMES (2026-12-28, SAMPLES ONLY, waiting for the user's picks; nothing in the game):** the user wants props that hint at the next boss,
-  and a dungeon that changes "drastically" after floor 100. Proposed: 1-100 = today's room + boss props (from 10 floors before a boss, more in the last 5);
-  101-180 = the broken deep, its room changes again per boss; 181-200 = the First Hero's hall. Samples: floors 19, 101, 119, 199, drawn by
-  `node docs/proposals/floor-themes/make.mjs <out>` (`lib.mjs` = the real floor, door, torches and characters in one picture).
-  Shown on the review page by its own file `floors.js`; notes in db `floors1`. Props stay along the wall and at the far edges; no swords as props (they read as crosses).
+- **FLOOR THEMES (2026-12-28, SAMPLES ONLY, nothing in the game yet):** the user wants props that hint at the next boss, and a dungeon that changes
+  "drastically" after floor 100. First samples (19, 101, 119, 199): user 'good', but NOT 101 = a cave called the broken deep ('doesnt make sense').
+  BUILD-UP (user: 'start the transition like 5 floor before the boss', 'more and more like the before boss'): 5 floors, a bit more on each; 15-19 and 115-119 drawn.
+  One more prop per floor was refused ('u just turn on one prop at a time'). FOUR WAYS drawn for 15-19, waiting for the pick: A ground (earth + log wall),
+  B light (war fires, red light), C war paint (a face round the door), D all three + a different scene per floor (my pick).
+  AFTER 100, waiting for the OK: THE LOST KINGDOM = the First Hero's buried city (ruined on 101; his hall 181-200 is its last whole room; Ignatius = its smithy).
+  Drawn by `node docs/proposals/floor-themes/make.mjs <out>` (`lib.mjs` = the real floor, door, torches and characters in one picture).
+  Review page file `floors.js`, notes in db `floors1` (wayA..wayD / forge5 / kingdom). Props stay along the wall and at the far edges; no swords as props (they read as crosses).

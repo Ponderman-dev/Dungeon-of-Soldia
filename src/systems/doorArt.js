@@ -48,7 +48,7 @@ export function doorArtLayers(D, big) {
   };
   const keyUp = big ? 3 : 1;
   const W = hw * 2 + 2, Hh = openH + ah + keyUp + 2;
-  const frame = layer(W + (big ? 2 * (S.chainOut + 3) : 0), Hh + (big ? S.bonesBelow : 0), hw + 1 + (big ? S.chainOut + 3 : 0), Hh);
+  const frame = layer(W + (big ? 2 * (S.chainOut + 3) : 0), Hh + (big ? S.bonesBelow : 1), hw + 1 + (big ? S.chainOut + 3 : 0), Hh);
   // Jambs: courses of `block` rows, a mortar line between them; the inner edge (the reveal) darker.
   for (let y = top; y < 0; y++) {
     for (let x = -hw; x < hw; x++) {
@@ -84,6 +84,8 @@ export function doorArtLayers(D, big) {
   const kw = big ? 2 : 1; // the keystone sticks up a little
   for (let x = -kw; x < kw; x++) for (let y = top - ah - keyUp; y <= top - ah; y++) frame.set(x, y, y === top - ah - keyUp ? shade(C.stoneLight, 10) : C.stoneLight);
   for (let x = -hw; x < hw; x++) if (Math.abs(x + 0.5) > halfW) frame.set(x, -1, C.stoneLight); // threshold ends
+  // The doorstep of a floor door: one worn row on the floor's first line, over the dark seam there (user: 'a gap of 1 pixel between floor and door').
+  if (!big) for (let x = -hw; x < hw; x++) frame.set(x, 0, x === -hw || x === hw - 1 ? C.stoneDark : (x + hw) % 6 === 5 ? shade(C.stone, -16) : C.stone);
 
   // The doorway behind the halves: black, a faint edge, a hint of steps going down.
   const hole = layer(halfW * 2, openH + archH, halfW, openH + archH);

@@ -412,10 +412,11 @@ export default class BattleScene extends Phaser.Scene {
     // The floor's pixel art (old flagstones, dirt, grass; a brick wall with pillars): entities/floorTexture.js.
     container.add(this.add.image(0, 0, this.floorKey(n, !!kind)).setOrigin(0).setScale(FLOOR_PIXEL));
     const look = themeFor(this.dungeon, n, !!kind);
-    if (floorArt.torches && (!look || look.torches)) drawWallTorches(this, WALL_H, (o) => { container.add(o); return o; }); // torches on the pillars (entities/wallTorches.js)
+    const wallFoot = Math.round(WALL_H / FLOOR_PIXEL) * FLOOR_PIXEL; // where the drawn wall ends (whole art pixels), so nothing shows under the door
+    if (floorArt.torches && (!look || look.torches)) drawWallTorches(this, wallFoot, (o) => { container.add(o); return o; }); // torches on the pillars (entities/wallTorches.js)
 
     // The door in the back wall: closed wooden doors that swing open when the floor is cleared.
-    const door = new Door(this, container, DOOR_X, WALL_H, { look: look && look.door });
+    const door = new Door(this, container, DOOR_X, wallFoot, { look: look && look.door });
 
     // A special room has props instead of enemies.
     const room = kind ? this.buildRoom(kind, container) : null;

@@ -3,7 +3,7 @@
 {
 const COL = 'floors1', KEY = 'soldia-floors1';
 const ROWS = [
-  ['rooms', 'NEW: the boss rooms', 'The back wall is built around each boss, and the door is part of it. Only flat things lie where you fight.', [[20, 'Grukk'], [40, 'Brood Mother'], [60, 'Frost Warden'], [80, 'Rask and Vesh'], [100, 'Morthul']]],
+  ['rooms', 'The boss rooms, redrawn', 'Redrawn in the same small flat pixels as the floors before them. Bigger things are now stacks of small ones. The door also has a doorstep, so there is no gap under it.', [[20, 'Grukk'], [40, 'Brood Mother'], [60, 'Frost Warden'], [80, 'Rask and Vesh'], [100, 'Morthul']]],
   ['brood', 'Floors 35 to 39: the Brood Mother', 'Webs in the corners, wrapped victims hanging from the ceiling, and more spider eggs on every floor.', [35, 36, 37, 38, 39]],
   ['frost', 'Floors 55 to 59: the Frost Warden', 'Icicles and snow first, then ice crystals, and at the end people frozen inside the ice.', [55, 56, 57, 58, 59]],
   ['bandits', 'Floors 75 to 79: Rask and Vesh', 'A bandit hideout: wanted posters, powder kegs, stolen gold, a campfire, then a red flag for Rask and a purple one for Vesh.', [75, 76, 77, 78, 79]],

@@ -85,7 +85,7 @@ export const effectsMethods = {
       // Ignatius: his seams glow as his heat gauge fills (`heat.glow` = those parts; picture 1 from half full, 2 near bursting).
       if (u.def.heat && u.def.heat.glow) {
         const q = u.heat / u.def.heat.max, least = u.def.stages ? this.state.stageOf(u).glow : 0;
-        const pic = u.crust ? (u.crust.phase === 'rock' ? 3 : 2) : Math.max(least, q >= 0.8 ? 2 : q >= 0.5 ? 1 : 0); // after an eruption: cold rock, then cracks full of fire
+        const pic = u.crust ? 2 : Math.max(least, q >= 0.8 ? 2 : q >= 0.5 ? 1 : 0); // changing stage / cracked open: cracks full of fire
         for (const name of u.def.heat.glow) v.ch.setPicture(name, pic);
       }
       if (u.def.stages) this.drawForge(g, v, now);
@@ -116,13 +116,12 @@ export const effectsMethods = {
     for (const b of this.iceBreaks) this.paintFx(g, b.view, iceBreak(b.view.box || bodyBox(b.view.unit.def.parts, b.view.unit.def.height), (now - b.start) / 400));
   },
 
-  // Ignatius: his fire's colours by stage, the fire on him, his armour, and the rock after an eruption.
+  // Ignatius: his fire's colours by stage, the fire on him, and his armour.
   drawForge(g, v, now) {
     const u = v.unit, flame = this.state.stageOf(u).flame;
     if (v.forgeFlame !== flame) { v.forgeFlame = flame; v.ch.setEliteLook(flame ? { key: `forge:${flame}`, color: (c) => bossFx.forgeColor(flame, c) } : null); }
     (u.def.armor.parts || []).forEach((name, k) => { const part = v.ch.parts[name]; if (part) part.image.setVisible(k >= u.def.armor.at.length - u.armorLeft); });
-    if (flame && !u.crust) this.drawForgeFire(v, now, flame);
-    if (u.crust && u.crust.phase === 'rock') this.paintFx(g, v, bossFx.rockFx(v.box, 1 - u.crust.left / u.def.crust.rockMs));
+    if (flame && (!u.crust || this.state.changing(u))) this.drawForgeFire(v, now, flame);
   },
 
   // His fire (bossFx.forgeFire): a layer behind him and one over him; each fire goes where the part it burns on goes.

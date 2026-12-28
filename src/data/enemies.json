@@ -94157,11 +94157,12 @@
         "defensePercent": -100
       }
     },
-    "crust": {
-      "rockMs": 2400,
-      "defense": 60,
-      "resist": 60,
-      "openMs": 4500,
+    "change": {
+        "ms": 1900,
+        "damageCutPercent": 90
+      },
+      "crust": {
+        "openMs": 4500,
       "damageTakenPercent": 50
     },
     "upgrades": [

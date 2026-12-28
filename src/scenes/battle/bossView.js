@@ -70,9 +70,8 @@ export const bossViewMethods = {
         return true;
       }
       // ---- Ignatius (ignatius.js) ----
-      case 'forgeStage': // hotter for good: a banner, a hard shake
+      case 'forgeStage': // hotter for good: a hard shake (the banner with its name comes with the eruption)
         if (!v) return true;
-        if (!e.def.erupt) this.bossBanner(`${e.def.name}!`); // (an eruption brings the name with it)
         this.cameras.main.shake(320, 0.007);
         return true;
       case 'forgeUpgrade':
@@ -92,7 +91,6 @@ export const bossViewMethods = {
       }
       case 'forgeCrust':
         if (!v) return true;
-        if (e.phase === 'rock') this.popText(v, 'Burnt out!', '#b8a8b0', true);
         if (e.phase === 'open') { this.popText(v, 'Cracked open!', UI.fightGold, true); this.puff(v.ch.x, v.ch.y, 0x8a7a6a, 9); this.cameras.main.shake(180, 0.005); }
         return true;
       case 'armorMelt':

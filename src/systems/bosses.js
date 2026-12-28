@@ -637,7 +637,7 @@ export const bossMethods = {
   // ---- Ignatius: heat ----------------------------------------------------------------------------
   tickHeat(u, dt, events) {
     if (u.dust) return;
-    if (u.crust) return; // burnt out: rock, then cracked open
+    if (u.crust) return; // changing stage, or cracked open after it
     this.addHeat(u, ((u.def.stages ? this.stageOf(u).heatPerSec : u.def.heat.perSec) * dt) / 1000, events);
   },
 
@@ -652,14 +652,14 @@ export const bossMethods = {
   },
 
   forgeErupt(u, events) {
-    const h = u.def.heat, targets = this.defenders();
+    const h = u.def.heat, targets = !u.def.stages || this.stageOf(u).erupt ? this.defenders() : []; // (a stage without `erupt`: only the look)
+    if (u.def.change) this.startChange(u, events);
     events.push({ type: 'bossAbility', unit: u, ability: { id: 'eruption', name: u.def.stages ? `${this.stageOf(u).name}!` : 'ERUPTION' }, targets });
     for (const t of targets) {
       if (!t.alive) continue;
       this.strike(u, t, events, { multiplier: h.eruption.damageMultiplier, damageType: h.eruption.damageType, ability: true });
       if (t.alive) this.burnBy(u, t, h.eruption.apply, 'eruption', events);
     }
-    this.startCrust(u, events);
   },
 
   // A hit or status on a hot boss changes its heat (fire up, ice down).

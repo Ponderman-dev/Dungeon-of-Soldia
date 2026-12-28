@@ -9,7 +9,8 @@
 //   hotHammer: { stacks, burn, each, melt }           basic hits on the SAME hero heat its armour, then it melts
 //   onFire: { fromStage, chancePercent, everyMs, apply }   his hits may set a hero ON FIRE
 //   bombs: { id, count } on the ability          slag bombs: objects with a fuse (`fuse` on slag_bomb)
-//   heat.eruption + crust: { rockMs, defense, resist, openMs, damageTakenPercent }   only as a stage with `erupt` begins: a blast, then hard rock, then cracked open
+//   change: { ms, damageCutPercent }              every new stage: he stands and ERUPTS into it (the eruption clip), helpless, and takes that much less damage meanwhile (user)
+//   heat.eruption + crust: { openMs, damageTakenPercent }   a stage with `erupt`: that change is also a blast on the squad, and after it he is cracked open
 export const ignatiusMethods = {
   initForge(u) {
     u.stage = 0;
@@ -32,10 +33,10 @@ export const ignatiusMethods = {
 
   tickForge(u, dt, events) {
     const d = u.def, pct = (u.hp / u.maxHp) * 100;
-    while (u.stage + 1 < d.stages.length && pct <= d.stages[u.stage + 1].below) {
+    if (!this.changing(u) && u.stage + 1 < d.stages.length && pct <= d.stages[u.stage + 1].below) { // one change at a time: a huge hit skips none
       u.stage++;
       events.push({ type: 'forgeStage', unit: u, stage: u.stage, def: this.stageOf(u) });
-      if (this.stageOf(u).erupt) this.forgeErupt(u, events);
+      this.forgeErupt(u, events);
     }
     while (u.armorLeft > 0 && pct <= d.armor.at[d.armor.at.length - u.armorLeft]) {
       u.armorLeft--;
@@ -122,23 +123,28 @@ export const ignatiusMethods = {
     if (b.alive) this.killUnit(b, events);
   },
 
-  // ---- after an eruption: ROCK (very hard, does nothing), then CRACKED OPEN (still helpless, takes more damage).
-  startCrust(u, events) {
-    const C = u.def.crust;
-    if (!C || !u.alive) return;
-    u.crust = { phase: 'rock', left: C.rockMs };
+  // ---- between two stages: the CHANGE (helpless, but hard to hurt), then after a blast CRACKED OPEN (still helpless, takes more damage).
+  changing(u) {
+    return !!u.crust && u.crust.phase === 'change';
+  },
+
+  // Every hit and burn on him while he changes.
+  changeCut(u, amount) {
+    return this.changing(u) && amount > 0 ? Math.max(1, Math.round(amount * (1 - u.def.change.damageCutPercent / 100))) : amount;
+  },
+
+  startChange(u, events) {
+    u.crust = { phase: 'change', left: u.def.change.ms };
     u.bossCast = null;
     u.pending = null;
-    this.addGuard(u, C, 1);
-    events.push({ type: 'forgeCrust', unit: u, phase: 'rock' });
+    events.push({ type: 'forgeCrust', unit: u, phase: 'change' });
   },
 
   tickCrust(u, dt, events) {
     const C = u.def.crust;
     u.crust.left -= dt;
     if (u.crust.left > 0) return;
-    if (u.crust.phase === 'rock') {
-      this.addGuard(u, C, -1);
+    if (u.crust.phase === 'change' && this.stageOf(u).erupt) {
       u.crust = { phase: 'open', left: C.openMs };
       this.applyStatus(u, { status: 'mark', durationMs: C.openMs, damageTakenPercent: C.damageTakenPercent }, u, 'crust', events);
       events.push({ type: 'forgeCrust', unit: u, phase: 'open' });

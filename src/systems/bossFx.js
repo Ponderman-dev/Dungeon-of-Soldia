@@ -484,21 +484,6 @@ function fireRow(F, [, , cx, y0, half, high, count, thick, bend = 0], time, seed
   return g.out;
 }
 
-// Burnt out: smoke curls off the cold rock, and at the end bright cracks run over it (q = 0..1).
-export function rockFx(u, q) {
-  const g = pen(), H = u.bot - u.top;
-  for (let i = 0; i < 7; i++) {
-    const p = (q * 2.4 + i / 7) % 1, x = (rnd(i * 4 + 1) - 0.5) * u.hw * 1.6 + Math.sin(p * 6 + i) * 2;
-    g.disc(x, u.top - p * 16, 1 + p * 1.6, i % 2 ? 0x9a8c94 : 0x7a6c76, 0.55 * (1 - p));
-  }
-  const crack = clamp((q - 0.6) / 0.4);
-  if (crack > 0) for (let i = 0; i < 4; i++) {
-    let x = (i - 1.5) * u.hw * 0.42, y = u.top + H * (0.3 + 0.12 * (i % 2));
-    for (let k = 0; k < 9 * crack; k++) { const nx = x + (rnd(i * 11 + k) - 0.5) * 4, ny = y + 2; g.line(x, y, nx, ny, k < 3 ? 0xffe880 : 0xf07850, 1); x = nx; y = ny; }
-  }
-  return g.out;
-}
-
 // A slag bomb bursts: a flash, a ring of fire on the floor and lumps that fly out (x, y, r in char px, q = 0..1).
 export const SLAG_BOOM_MS = 620;
 export function slagBoomFx(q, x, y, r) {

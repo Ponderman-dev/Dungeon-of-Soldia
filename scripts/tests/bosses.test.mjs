@@ -406,12 +406,16 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   const def1 = ig.stats.defense, ms1 = s.interval(ig);
   ig.hp = ig.maxHp * 0.74; let ev = run(s, 50);
   ok('...under 75%: stage 2, faster, the first iron plate falls but his defense stays', ig.stage === 1 && s.interval(ig) < ms1 && ig.armorLeft === D.armor.at.length - 1 && ig.stats.defense === def1 && ev.some((e) => e.type === 'armorFall'));
+  ok('...he ERUPTS into it: helpless, nobody is hurt by it', s.changing(ig) && s.isStunned(ig) && ev.some((e) => e.type === 'bossAbility' && e.ability.id === 'eruption' && !e.targets.length));
+  const cut = 1 - D.change.damageCutPercent / 100, hpA = ig.hp; s.strike(h[0], ig, [], { fixedAmount: 1000 }); ok('...and takes that much less damage meanwhile', Math.abs(hpA - ig.hp - 1000 * cut) <= 1, hpA - ig.hp);
+  ig.hp = ig.maxHp * 0.2; run(s, 50); ok('...a huge hit skips no stage: one change at a time', ig.stage === 1); ig.hp = ig.maxHp;
+  run(s, D.change.ms + 50); const hpB = ig.hp; s.strike(h[0], ig, [], { fixedAmount: 1000 }); ok('...then he fights on, full damage again', !ig.crust && Math.abs(hpB - ig.hp - 1000) <= 1);
   ig.hp = ig.maxHp; run(s, 50); ok('...healing never takes a stage back', ig.stage === 1);
   ig.hp = ig.maxHp * 0.49; ev = run(s, 50);
   ok('...under 50%: WILDFIRE, he ERUPTS on the whole squad once', ig.stage === 2 && ig.armorLeft === 0 && ev.filter((e) => e.type === 'bossAbility' && e.ability.id === 'eruption').length === 1);
-  const rock = ig.stats.defense; ok('...then he is ROCK: helpless and very hard', ig.crust && ig.crust.phase === 'rock' && s.isStunned(ig) && rock > D.crust.defense);
-  ev = run(s, D.crust.rockMs + 50);
-  ok('...then CRACKED OPEN: takes more damage, still helpless', ig.crust && ig.crust.phase === 'open' && ig.stats.defense === rock - D.crust.defense && ig.statuses.some((x) => x.type === 'mark'));
+  ok('...he is changing again', s.changing(ig));
+  ev = run(s, D.change.ms + 50);
+  ok('...then CRACKED OPEN: takes more damage, still helpless', ig.crust && ig.crust.phase === 'open' && ig.statuses.some((x) => x.type === 'mark'));
   run(s, D.crust.openMs + 50); ok('...then he fights on', !ig.crust && !s.isStunned(ig));
   ig.hp = ig.maxHp * 0.2; ev = run(s, 50);
   ok('...under 25%: BLUE FLAME', ig.stage === 3 && ev.some((e) => e.type === 'forgeStage' && e.def.flame === 'blue')); }

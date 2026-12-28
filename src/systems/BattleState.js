@@ -206,7 +206,7 @@ export default class BattleState {
 
   // Held still by a stun, a freeze or a web (or burnt out).
   heldStill(unit) {
-    return unit.statuses.some((s) => s.type === 'stun' || s.type === 'freeze' || s.type === 'webbed') || !!unit.crust; // (crust: Ignatius burnt out)
+    return unit.statuses.some((s) => s.type === 'stun' || s.type === 'freeze' || s.type === 'webbed') || !!unit.crust; // (crust: Ignatius changing stage or cracked open)
   }
 
   // Can't attack or cast: held still, or ON FIRE (running around in a panic: move()).
@@ -726,6 +726,7 @@ export default class BattleState {
       this.heatFromHit(target, opts.damageType || attacker.damageType, events); // Ignatius: fire heats him, ice cools him
     }
     if (!result.dodged && target.def.reformFor) result.amount = this.barrierCut(target, result.amount); // Morthul's crystal behind the dragon's barrier
+    if (!result.dodged && target.crust) result.amount = this.changeCut(target, result.amount); // Ignatius between two stages
     if (!result.dodged && target.shelled) result.amount = this.shellCut(target, result.amount); // Coral Titan in its shell
     if (!result.dodged && target.side === 'enemy' && target.def.boss) result.amount = this.bodyguardHit(attacker, target, result.amount, events); // Bone Abomination takes its share
     if (!result.dodged) for (const [itemId, label] of this.bonusItems || []) events.push({ type: 'proc', unit: attacker, label, itemId, target });
@@ -836,7 +837,7 @@ export default class BattleState {
     }
     const thorns = ((target.specials && target.specials.thorns) || 0) + (target.taunting ? target.specials.spiteReflect || 0 : 0); // Spite Mail adds reflect while taunting
     if (thorns > 0 && target.alive && target.hp > 0 && attacker.damageType === 'melee' && attacker.alive) {
-      const back = Math.max(1, Math.round((amount * thorns) / 100));
+      const back = this.changeCut(attacker, Math.max(1, Math.round((amount * thorns) / 100)));
       const d = this.dealDamage(attacker, back, events);
       if (!d.immune) events.push({ type: 'thorns', unit: attacker, amount: back - d.absorbed, holder: target });
       this.addGrudge(target, events);

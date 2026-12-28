@@ -3,6 +3,7 @@
 import { GAME_WIDTH, GAME_HEIGHT } from '../config.js';
 import floorArt from '../data/floorArt.json';
 import { floorArtPixels } from '../systems/floorArt.js';
+import { themePixels } from '../systems/floorThemes.js';
 
 export const FLOOR_PIXEL = floorArt.pixel;
 
@@ -27,7 +28,17 @@ export function floorTextureKey(scene, tint, variant, wallH, pixel = floorArt.pi
   const width = Math.ceil(GAME_WIDTH / pixel);
   const height = Math.ceil(GAME_HEIGHT / pixel);
   const seed = (Number(tint) ^ Math.imul(variant + 1, 2654435761)) >>> 0;
-  const { pixels } = floorArtPixels(art, { width, height, wallH: Math.round(wallH / pixel), tint, seed });
+  return picture(scene, key, floorArtPixels(art, { width, height, wallH: Math.round(wallH / pixel), tint, seed }));
+}
+
+// A floor that looks different (systems/floorThemes.js: the way to a boss, the catacombs after 100). look = themeFor(...).
+export function themeTextureKey(scene, look, wallH) {
+  const key = `floorTheme-${look.key}`, P = floorArt.pixel;
+  if (scene.textures.exists(key)) return key;
+  return picture(scene, key, themePixels(look, floorArt, { width: Math.ceil(GAME_WIDTH / P), height: Math.ceil(GAME_HEIGHT / P), wallH: Math.round(wallH / P) }));
+}
+
+function picture(scene, key, { width, height, pixels }) {
   const tex = scene.textures.createCanvas(key, width, height);
   const img = tex.context.createImageData(width, height);
   pixels.forEach((c, i) => {

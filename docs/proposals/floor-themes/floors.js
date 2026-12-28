@@ -1,13 +1,12 @@
 // FLOOR THEMES review (2026-12-28): its own file on the shared review page, above the other cards. Pictures: make.mjs (floor-<n>.png, 390 x 846).
-// Notes: db collection `floors1`, docs cata101 / mine101 / roots101 / castle101 / forgeV2 { verdict, text }.
+// Notes: db collection `floors1`, docs brood / frost / bandits / morthul { verdict, text }.
 {
 const COL = 'floors1', KEY = 'soldia-floors1';
 const ROWS = [
-  ['cata101', '101 A. Catacombs', 'Morthul, the bone boss, was guarding the way down to his dead. Burial shelves, stone tombs, urns and candles.', ['101-catacombs']],
-  ['mine101', '101 B. Old mine', 'Diggers went on where the builders stopped. Timber, a cart track and gold in the rock. It leads down to the forge of Ignatius.', ['101-mine']],
-  ['roots101', '101 C. The roots', 'Something very old grows down here and has pushed through the stones. Pale mushrooms give the light.', ['101-roots']],
-  ['castle101', '101 D. Sunken castle', 'A castle that sank into the ground. The windows show only earth, and empty armour still stands guard.', ['101-castle']],
-  ['forgeV2', 'Five floors to Ignatius, redrawn', 'Now it is one room that heats up. The same stones crack and melt from the sides, and the beast heads wake up one step at a time.', [115, 116, 117, 118, 119]]];
+  ['brood', 'Floors 35 to 39: the Brood Mother', 'Webs in the corners, wrapped victims hanging from the ceiling, and more spider eggs on every floor.', [35, 36, 37, 38, 39]],
+  ['frost', 'Floors 55 to 59: the Frost Warden', 'Icicles and snow first, then ice crystals, and at the end people frozen inside the ice.', [55, 56, 57, 58, 59]],
+  ['bandits', 'Floors 75 to 79: Rask and Vesh', 'A bandit hideout: wanted posters, powder kegs, stolen gold, a campfire, then a red flag for Rask and a purple one for Vesh.', [75, 76, 77, 78, 79]],
+  ['morthul', 'Floors 95 to 99: Morthul', 'Bones pile up, hands reach out of the floor, green fire burns, and his green crystals grow.', [95, 96, 97, 98, 99]]];
 let notes = {}, db = null; const dirty = new Set(), views = {}, timers = {};
 try { notes = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -17,7 +16,7 @@ const css = el('style'); css.textContent = `.fl{margin:0 0 40px;color:#f2ead8;fo
 .fl button{font:inherit;min-height:44px;padding:8px 12px;color:#f2ead8;background:#2b3558;border:0;cursor:pointer}.fl button.on{background:#f0b84a;color:#1a1408;font-weight:700}.fl button:focus-visible,.fl textarea:focus-visible{outline:3px solid #fff;outline-offset:1px}
 .fl textarea{display:block;width:100%;min-height:72px;font:inherit;color:#f2ead8;background:#0f1220;border:1px solid #46527e;padding:10px;resize:vertical}.fl .st{min-height:20px;font-size:13px;color:#c9c6d2}.fl .verdict,.fl textarea{max-width:760px}`;
 const root = el('section', 'fl'), row = el('div', 'row');
-root.append(css, el('h2', '', 'Dungeon floors: after floor 100'), el('p', '', 'Pictures only, not in the game yet. Four new ideas for floor 101, then the redrawn way to Ignatius. Swipe it sideways to walk down.'), row);
+root.append(css, el('h2', '', 'Dungeon floors: the bosses below 100'), el('p', '', 'Pictures only, not in the game yet. The same simple build-up you picked for Grukk, for the other four bosses. Swipe a row sideways to walk down.'), row);
 function send(id) {
   const v = views[id]; if (!db) { v.st.textContent = 'Saved on this device only'; return; }
   const n = notes[id] || {}, sent = JSON.stringify(n); v.st.textContent = 'Saving...';

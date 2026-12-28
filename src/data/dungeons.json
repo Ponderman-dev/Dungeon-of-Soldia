@@ -36,6 +36,12 @@
         "otherwise": 3
       }
     ],
+    "_floorThemes": "Which floors look different (floorThemes.json; the first that fits wins, no 'to' = all the way down). steps = how many floors the build-up takes; floors after that (the boss floor) keep the last step.",
+    "floorThemes": [
+      { "theme": "grukk", "from": 15, "to": 20, "steps": 5 },
+      { "theme": "forge", "from": 115, "to": 120, "steps": 5 },
+      { "theme": "catacombs", "from": 101 }
+    ],
     "tileColors": [
       "0x1d1730",
       "0x172338",

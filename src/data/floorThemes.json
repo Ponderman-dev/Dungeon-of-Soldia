@@ -1,0 +1,550 @@
+{
+  "_about": "FLOOR THEMES (systems/floorThemes.js draws them, no Phaser; which floors: dungeons.json floorThemes). Letters in sprites = colours of that theme's palette, '.' = nothing. Positions are art pixels (130 x 282, 1 art px = 3 screen px; the wall ends at y 67). Props only along the wall and at the far edges, never in the fight path; no crosses, so no swords (user).",
+  "grukk": {
+    "kind": "props",
+    "_about": "Today's room + goblin props, a few more on each floor (user's pick). seeds = the floor layout per step; props: [first step it shows, sprite, x, y, flip]; wall = hangs on the wall (no shadow); hands = paint hand prints; glows: [step, x, y, radius, colour, strength].",
+    "tint": "0x2a1a30",
+    "seeds": [31, 12, 23, 44, 5, 8],
+    "palette": { "b": "0xb3a688", "B": "0x91856a", "d": "0x6a5f4c", "r": "0x7c2f28", "R": "0x953d30", "s": "0x5a2422", "w": "0x3f2a1c", "W": "0x573a26", "L": "0x6e4c30", "h": "0x8a6f4c", "H": "0xa1865c", "n": "0x6e5539", "g": "0x3f5230", "G": "0x50663a", "i": "0x4a4844", "I": "0x69665f", "J": "0x8b877c", "o": "0xc9682c", "y": "0xe6a840", "e": "0x2b1a18", "c": "0x34302d", "C": "0x46413c" },
+    "handColor": "r",
+    "handAlpha": 0.7,
+    "sprites": {
+      "drum": [
+        "...HHHHHHH...",
+        ".HHbbbbbbHHH.",
+        "HbbbBbbbbbbHn",
+        "nHbbbbbbbbHnn",
+        "nnHHHHHHHHnnn",
+        "rRnRRnRRnRRns",
+        "rRRrRRrRRrRrs",
+        ".WLLWLLWLLWw.",
+        ".WLLWLLWLLWw.",
+        "..WLLWLLWWw..",
+        "..nHnnHnnHn..",
+        "..WLLWLLWWw..",
+        ".wWLLWLLWWww.",
+        ".wwWWwWWwwww."
+      ],
+      "smallDrum": [
+        "..HHHHH..",
+        ".HbbbbbH.",
+        "nHbbbbHnn",
+        "rRnRRnRns",
+        ".WLLWLWw.",
+        "..WLWWw..",
+        "..nHnHn..",
+        ".wWLWLww.",
+        ".wwWwwww."
+      ],
+      "banner": [
+        "w..............w",
+        "WLLLLLLLLLLLLLLW",
+        "w.rRRRRRRRRRRr.w",
+        "..rRRRRRRRRRRs..",
+        "..rRbRRRRRRbRs..",
+        "..rbbRRRRRRbbr..",
+        "..rbBRbbbbRBbr..",
+        "..rRbbbbbbbbRs..",
+        "..rRRbebbebRRr..",
+        "..rRRbebbebRrs..",
+        "..rRRBbbbbBRRs..",
+        "..rrRRbBBbRRRr..",
+        "..rRRgbebebgrs..",
+        "..rRRgGRRGgRrs..",
+        "..srRRgGGgRRrs..",
+        "..rRRRRRRRRRr...",
+        "..rRrRRRRrRRs...",
+        "..srR.RRRrRr....",
+        "...rr.rRR.Rs....",
+        "...s...Rr.r.....",
+        ".......r........"
+      ],
+      "spears": [
+        "......J.........",
+        ".....IJ.......J.",
+        ".J...IJi.....JI.",
+        ".JI..Iii....JIi.",
+        ".IJI..W.....IIi.",
+        ".iJI..L....RiW..",
+        "..iiR.L....RL...",
+        "...WR.L....sL...",
+        "....L.W...LW....",
+        "....LRW..LW.....",
+        "....WLsW.LW.....",
+        ".....WRHHHh.....",
+        ".....WLHhHH.....",
+        "......LWhhL.....",
+        "......WLLWL.....",
+        ".....LWWLWWL....",
+        ".....W.WL.WL....",
+        "....LW.LW..W....",
+        "....W..LW..WL..."
+      ],
+      "skullPole": [
+        "b.........b",
+        "bb.......bb",
+        "Bb..bbb..bB",
+        ".BbbbbbbbB.",
+        "..bbbbbbb..",
+        "..beebeeb..",
+        "..beebeeb..",
+        "..BbbebbB..",
+        "...bebeb...",
+        "...BdBdB...",
+        "..RhHhHhR..",
+        ".rR.WLw.Rr.",
+        ".r..WLw..r.",
+        "....WLw..s.",
+        "....WHn....",
+        "....WLw....",
+        "....WLw....",
+        "...wWLww...",
+        "..CcWLwCc..",
+        "..ccCccCc.."
+      ],
+      "pot": [
+        "..I......I...",
+        ".iIIIIIIIIi..",
+        ".IGGgGGGgGIi.",
+        ".iIGGgGGgIii.",
+        "iCIIIIIIIiic.",
+        ".ccCiiiiicc..",
+        ".cCiiiiiicc..",
+        "..ccCiiccc...",
+        "...oyocoy....",
+        "..oyyoyyoo...",
+        ".WLwoyyoWLw..",
+        "wWwWLwLWwwWw."
+      ],
+      "shield": [
+        "...WLLLW...",
+        ".WLLnLLnLW.",
+        ".LLRRnRRLLw",
+        "WLRRyRyRRLw",
+        "WLRRRRRRRLw",
+        "LnnRJIJRnnw",
+        "WLRbRRRbRLw",
+        ".LLRbbbRLw.",
+        ".WLLRRRLww.",
+        "...wWWww..."
+      ],
+      "meat": [
+        "......bb.",
+        ".....bBb.",
+        ".rRR.b...",
+        "rRHRRb...",
+        "rRRRRr...",
+        "srRRrs...",
+        ".srss...."
+      ],
+      "bone": ["bb....bb", "bBBBBBBb", ".b....b."],
+      "hand": [
+        "..r....",
+        "r.r.r..",
+        "r...r..",
+        ".rrr...",
+        ".rrr..r",
+        "..r..r.",
+        "...r..."
+      ]
+    },
+    "hands": [
+      [1, 77, 43],
+      [3, 49, 46]
+    ],
+    "wall": [
+      [3, "banner", 36, 13],
+      [
+        4,
+        "banner",
+        80,
+        13,
+        true
+      ]
+    ],
+    "glows": [
+      [4, 8, 157, 13, "0xc9682c", 0.16]
+    ],
+    "props": [
+      [4, "drum", 28, 62],
+      [5, "smallDrum", 42, 69],
+      [1, "spears", 2, 56],
+      [
+        3,
+        "spears",
+        108,
+        55,
+        true
+      ],
+      [2, "shield", 98, 65],
+      [2, "smallDrum", 87, 68],
+      [3, "skullPole", 1, 99],
+      [
+        5,
+        "skullPole",
+        118,
+        104,
+        true
+      ],
+      [4, "pot", 1, 147],
+      [2, "meat", 13, 163],
+      [1, "bone", 118, 160],
+      [5, "smallDrum", 119, 171],
+      [4, "shield", 1, 205],
+      [3, "meat", 117, 214, true]
+    ]
+  },
+  "catacombs": {
+    "kind": "catacombs",
+    "_about": "The dungeon after floor 100 (user's pick of 4): burial shelves in the wall, dust, tombs, urns, candles. art = what differs from floorArt.json; shelves = spots [middle x, top y]; layouts take turns floor by floor: seed = the stones, fills = what lies on each shelf, props [sprite, x, y, flip]. Candles glow. The first layout is the picture the user picked (floor 101).",
+    "tint": "0x2e2a26",
+    "art": {
+      "wall": {
+        "stone": ["0x46413a", "0x3f3a34", "0x4b463e", "0x39352f"],
+        "mortar": "0x1d1915",
+        "vines": 4,
+        "mossBase": 8
+      },
+      "pillars": {
+        "light": "0x7a7365",
+        "mid": "0x5b5549",
+        "dark": "0x36322b"
+      },
+      "floor": {
+        "stone": ["0x45403a", "0x3f3b35", "0x4a453e", "0x3a3630"],
+        "gap": "0x241f1a",
+        "dirt": ["0x574c3c", "0x4e4435", "0x5e5241"],
+        "dirtPatches": 5,
+        "dirtRadius": [6, 11],
+        "grassTufts": 4,
+        "seamTufts": 3,
+        "mossSpecks": 8
+      },
+      "decor": {
+        "puddles": 0,
+        "mossPatches": 0,
+        "bones": 4,
+        "skulls": 1
+      }
+    },
+    "door": {
+      "stone": "0x575145",
+      "stoneLight": "0x726a5a",
+      "stoneDark": "0x38332b"
+    },
+    "shelf": {
+      "edge": "0x2a2620",
+      "ledge": "0x6b6455",
+      "dark": "0x15120f",
+      "back": "0x1c1814"
+    },
+    "shelves": [
+      [44, 18],
+      [44, 32],
+      [44, 46],
+      [86, 18],
+      [86, 32],
+      [86, 46]
+    ],
+    "bonePalette": {
+      "b": "0xa39a84",
+      "B": "0x877e6b",
+      "d": "0x635b4d",
+      "k": "0x1b1713",
+      "c": "0x6a5f4a",
+      "C": "0x837659",
+      "l": "0x4d4537"
+    },
+    "fills": [
+      [
+        "..bbb....bbb...",
+        ".bbbbb..bbbbb..",
+        ".bkbkb..bkbkb..",
+        ".dbbbd..dbbbd..",
+        "..bBb....bBb..."
+      ],
+      [
+        "...............",
+        ".bb..........b.",
+        "bbbb.CCCcCCc.bb",
+        "bkbbCCcCCcCCcBb",
+        ".ddccccccccccd."
+      ],
+      [
+        "...............",
+        "..b..bb...b....",
+        ".bBbbBBbbbBbb..",
+        "bBddBBddBBddBb.",
+        "dBBdBBBddBBBdBd"
+      ]
+    ],
+    "candle": {
+      "sprites": ["candles"],
+      "dx": 4,
+      "dy": 2,
+      "radius": 12,
+      "color": "0xd99a50",
+      "strength": 0.15
+    },
+    "sprites": {
+      "urn": {
+        "palette": { "e": "0x8a7a62", "d": "0x74654f", "c": "0x5c4f3e", "b": "0x44392d", "y": "0x9a7a48" },
+        "rows": [
+          "..eee..",
+          ".edddc.",
+          "..dcb..",
+          ".edccb.",
+          "edddccb",
+          "edyydcb",
+          "eddddcb",
+          ".ddccb.",
+          "..ccb..",
+          ".dcccb."
+        ]
+      },
+      "candles": {
+        "palette": { "x": "0xa89f8c", "X": "0xd2c8ae", "O": "0xf0b860" },
+        "rows": [
+          "...O.....",
+          "...O...O.",
+          ".O.X...O.",
+          ".O.xX..X.",
+          ".X.xX..xX",
+          ".xXxXX.xX",
+          "xxXxxXxxx"
+        ]
+      },
+      "tomb": {
+        "palette": { "e": "0x7c7566", "d": "0x686254", "c": "0x545045", "b": "0x3c3830" },
+        "rows": [
+          "..eeeeeeeeeeee..",
+          ".eddddddddddddc.",
+          "edccccccccccccdb",
+          "edceddddddddcccb",
+          "edcddcccccddcccb",
+          "edddddddddddddcb",
+          ".ccccccccccccbb.",
+          ".dcbdccbdccbdcb.",
+          ".dcbdccbdccbdcb.",
+          ".dcbdccbdccbdcb.",
+          ".cbbcbbbcbbbcbb.",
+          "dcccccccccccccbb"
+        ]
+      }
+    },
+    "layouts": [
+      {
+        "seed": 21,
+        "fills": [0, 1, 2, 2, 0, 1],
+        "props": [
+          ["urn", 14, 68],
+          ["urn", 21, 70],
+          ["urn", 107, 69, true],
+          ["tomb", 0, 104],
+          ["tomb", 114, 150, true],
+          ["candles", 3, 97],
+          ["candles", 117, 143],
+          ["candles", 35, 72],
+          ["candles", 2, 205]
+        ]
+      },
+      {
+        "seed": 64,
+        "fills": [2, 0, 1, 1, 2, 0],
+        "props": [
+          ["urn", 110, 68],
+          ["urn", 117, 70],
+          ["tomb", 114, 98, true],
+          ["tomb", 0, 186],
+          ["candles", 117, 91],
+          ["candles", 88, 72],
+          ["candles", 2, 140],
+          ["candles", 3, 179]
+        ]
+      },
+      {
+        "seed": 85,
+        "fills": [1, 2, 0, 0, 1, 2],
+        "props": [
+          ["tomb", 2, 74],
+          ["tomb", 112, 74, true],
+          ["candles", 5, 67],
+          ["candles", 115, 67],
+          ["urn", 1, 150],
+          ["urn", 7, 153],
+          ["candles", 119, 186]
+        ]
+      },
+      {
+        "seed": 103,
+        "fills": [1, 1, 0, 2, 2, 0],
+        "props": [
+          ["urn", 30, 69],
+          ["candles", 90, 72],
+          ["urn", 119, 122],
+          ["urn", 113, 125],
+          ["urn", 120, 133],
+          ["tomb", 0, 128],
+          ["candles", 3, 121],
+          ["tomb", 114, 200, true],
+          ["candles", 117, 193]
+        ]
+      },
+      {
+        "seed": 142,
+        "fills": [0, 2, 1, 1, 0, 2],
+        "props": [
+          ["candles", 12, 72],
+          ["candles", 109, 72],
+          ["tomb", 0, 96],
+          ["candles", 3, 89],
+          ["tomb", 0, 166],
+          ["urn", 120, 150],
+          ["candles", 118, 206]
+        ]
+      },
+      {
+        "seed": 167,
+        "fills": [2, 1, 2, 0, 1, 0],
+        "props": [
+          ["urn", 16, 68],
+          ["urn", 36, 70],
+          ["urn", 88, 69, true],
+          ["tomb", 114, 120, true],
+          ["candles", 117, 113],
+          ["candles", 2, 152],
+          ["urn", 2, 208],
+          ["urn", 9, 211]
+        ]
+      }
+    ]
+  },
+  "forge": {
+    "kind": "forge",
+    "_about": "The way to Ignatius (user: 'ignatius is great'): ONE room that heats up. Every list has one value per step (floors 115 to 119; the boss floor = the last). heat = how far the heat has crept in from the sides; lava = its width; pool = the lava under the beast heads; stream = half width of the pour (0 = none); the same props stand on every floor, their metal gets hotter.",
+    "seed": 120,
+    "torches": false,
+    "heat": [0.1, 0.34, 0.58, 0.82, 1.12],
+    "lava": [-9, -3, 0.38, 0.75, 1],
+    "pool": [0, 0, 3, 15, 60],
+    "stream": [0, 0, 0, 2, 4],
+    "redden": [0, 10, 20, 28, 34],
+    "warmIron": [0, 0.1, 0.25, 0.4, 0.5],
+    "sparks": [0, 6, 14, 24, 34],
+    "hot": ["0x4a1a14", "0x702615", "0x9a3f1a", "0xbd6426", "0xd99a48"],
+    "stone": {
+      "wall": {
+        "cold": ["0x3a3735", "0x343130", "0x3f3c39", "0x2f2d2c"],
+        "burnt": ["0x2f2625", "0x292122", "0x352a29", "0x261f20"]
+      },
+      "floor": {
+        "cold": ["0x413e3b", "0x3b3836", "0x464340", "0x363332"],
+        "burnt": ["0x322a2b", "0x2c2527", "0x382f2f", "0x282224"]
+      }
+    },
+    "eyes": ["0x3a2a28", "0x702615", "0x9a3f1a", "0xe58a2c", "0xe58a2c"],
+    "eyeCores": ["0x3a2a28", "0x9a3f1a", "0xbd6426", "0xf3bd55", "0xf3bd55"],
+    "gullets": ["0x1f1a1c", "0x2c1a18", "0x4a1a14", "0x9a3f1a", "0x000000"],
+    "metal": {
+      "Y": ["0x6d6463", "0x7a4a34", "0xa5602f", "0xd08a40", "0xf3bd55"],
+      "y": ["0x5a5253", "0x653a2c", "0x8f4a24", "0xb8662a", "0xe58a2c"],
+      "o": ["0x423c3f", "0x4a2a24", "0x6e3218", "0x9a481c", "0xc4541b"]
+    },
+    "door": {
+      "stone": "0x4a4241",
+      "stoneLight": "0x655b59",
+      "stoneDark": "0x2c2727",
+      "mortar": "0x130e0e",
+      "wood": "0x413a39",
+      "woodDark": "0x292425",
+      "woodLight": "0x585050",
+      "iron": "0x4a4445",
+      "ironLight": "0x7a7270",
+      "rivet": "0x9a908c"
+    },
+    "doorWarm": "0xb9622c",
+    "palette": { "a": "0x1f1c20", "b": "0x2f2b2f", "c": "0x423c3f", "d": "0x5a5253", "e": "0x766b68", "r": "0x5a1d14", "R": "0x8f3015", "o": "0xc4541b", "y": "0xe58a2c", "Y": "0xf3bd55", "w": "0x3f281b", "W": "0x5b3a25" },
+    "sprites": {
+      "head": [
+        "..e............e..",
+        ".ed............de.",
+        ".edc..eeeeee..cdc.",
+        "..ddeeddddddeedc..",
+        "..cddddddddddddb..",
+        ".cdYYdddddddYYdcb.",
+        ".cdoyYdddddYyodcb.",
+        ".ccdooddccddoodcb.",
+        "..cddddcbbcdddcb..",
+        "..ccddcbaabcddcb..",
+        ".ccdeddddddddedcb.",
+        ".cdeYeYYYYYYeYedb.",
+        ".cdeyYyYYYYyYyedb.",
+        ".ccdyYyYYyYyYydcb.",
+        "..ccoyYyYYyYyocb..",
+        "...cboyyYyyyobb..."
+      ],
+      "anvil": [
+        ".........eee....",
+        "eeeeeeeeeeedd...",
+        ".dddddddddddcc..",
+        "..cccccccccbb...",
+        "....bdccbb......",
+        "....bdcbb.......",
+        "...bdccbbb......",
+        "..eddddccccb....",
+        "..dccccbbbbb...."
+      ],
+      "ingots": [
+        "...eYYo....",
+        "..eyyoob...",
+        ".eYYoeYYo..",
+        "eyyooyyoob.",
+        ".booob.oob."
+      ],
+      "hammer": [
+        ".....ee..",
+        "....eddc.",
+        "...eddccb",
+        "....dccb.",
+        "...W.cb..",
+        "..W......",
+        ".Ww......",
+        "Ww......."
+      ],
+      "crust": [".cdc..", "cbbbc.", "bbabbb", ".bbab."],
+      "hook": [
+        "..d..",
+        "..c..",
+        ".c...",
+        ".c..d",
+        ".bccb",
+        "..bb."
+      ]
+    },
+    "crusts": [
+      [1, 96],
+      [122, 109],
+      [2, 137],
+      [121, 152],
+      [0, 181],
+      [123, 196],
+      [3, 226]
+    ],
+    "chains": [
+      [15, 31],
+      [33, 24],
+      [97, 27],
+      [115, 35]
+    ],
+    "props": [
+      ["anvil", 18, 87],
+      ["anvil", 97, 101, true],
+      ["hammer", 103, 113],
+      ["anvil", 18, 205]
+    ],
+    "ingots": [
+      [18, 160],
+      [100, 178, true]
+    ]
+  }
+}

@@ -22,12 +22,12 @@ ev = stun(b); ok('"Resist" pops only once per window', !ev.some((e) => e.type ==
 step(BF.ms); stun(b); ok('after ' + BF.ms / 1000 + ' s it can be stunned again', has(b, 'stun'));
 stun(g); step(1100); stun(g); ok('normal enemies are not protected', has(g, 'stun'));
 const ev2 = []; s.applyStatus(b, { status: 'stun', durationMs: 500 }, b, 'grounded', ev2); ok("the boss's own stun on itself still works", has(b, 'stun'));
-// IGNATIUS: a longer window after a FREEZE (his `breakFreeMs.freeze`), the normal one after a stun.
+// A longer window after a FREEZE (`msAfter.freeze`), the normal one after a stun (on Ignatius, whose debuffs are also shorter).
 {
   const T = new BattleState({ heroDefs: noPerks(r('heroes.json')).slice(0, 3), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs: loadItems(frozenItems()), statusDefs: r('statuses.json'), skillDefs: r('skills.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng: () => 0.5 });
-  const [x] = T.spawnEnemies(['ignatius'], 120), hero = T.heroes[0], F = x.def.breakFreeMs.freeze, R = 1 - x.def.debuffResistPercent / 100;
+  const [x] = T.spawnEnemies(['ignatius'], 120), hero = T.heroes[0], F = BF.msAfter.freeze, R = 1 - x.def.debuffResistPercent / 100;
   T.floorMs = 0; T.applyStatus(x, { status: 'freeze', durationMs: 1000 }, hero, 'a', []);
-  ok('Ignatius: his window after a freeze is longer', F > BF.ms && x.breakFreeUntil === 1000 * x.def.statusDurationScale * R + F);
+  ok('a boss: the window after a freeze is longer', F > BF.ms && x.breakFreeUntil === 1000 * x.def.statusDurationScale * R + F);
   x.statuses = []; T.floorMs = x.breakFreeUntil + 1; const at = T.floorMs; T.applyStatus(x, { status: 'stun', durationMs: 1000 }, hero, 'b', []);
   ok('...after a stun it is the normal one', x.breakFreeUntil === at + 1000 * x.def.statusDurationScale * R + BF.ms);
   x.statuses = []; const left = (t) => x.statuses.find((z) => z.type === t).total;

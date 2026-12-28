@@ -68448,7 +68448,6 @@
     "boss": true,
     "statusDurationScale": 0.5,
     "swingMs": 400,
-    "breakFreeMs": { "freeze": 7000 },
     "debuffResistPercent": 50,
     "weak": [
       "ice"
@@ -70497,7 +70496,7 @@
       }
     },
     "damageType": "melee",
-    "hitLook": "thump",
+    "hitLook": "forgePunch",
     "xp": 300,
     "stats": {
       "health": 30000,
@@ -94141,6 +94140,7 @@
         "heatPerSec": 15,
         "glow": 2,
         "flame": "blue",
+        "hitLook": "forgePunchBlue",
         "erupt": true
       }
     ],

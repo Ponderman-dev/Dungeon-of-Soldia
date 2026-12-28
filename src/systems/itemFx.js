@@ -446,10 +446,10 @@ const ICE_DEEP = 0x3b8ee0;
 // The sketch's outline: x across the base (-0.5..0.5, the spikes stick out past it), y from the ground (0) to the tip (1).
 const ICICLE = [[-0.5, 0], [-0.47, 0.22], [-0.66, 0.52], [-0.3, 0.4], [-0.21, 0.5], [-0.16, 0.61], [-0.09, 0.71], [0.06, 0.87], [0.21, 1], [0.26, 0.92], [0.32, 0.78], [0.34, 0.62], [0.38, 0.37], [0.74, 0.5], [0.53, 0.22], [0.5, 0]];
 // `headTall`: the Frozen Demon Head's icicle, in body heights (user: 2.7 was too big); Frost Warden's keeps 2.7.
-export const ICE_SPIKE = { growMs: 260, shatterMs: 480, headTall: 1.35 };
+export const ICE_SPIKE = { growMs: 260, shatterMs: 480, headTall: 0.7 };
 export function iceSpikeFx(ms, u, t, shatterMs = null, bodies = 2.7) {
   const g = pen();
-  const tall = Math.max(bodies < 2 ? 20 : 30, (u.y - u.top) * bodies), wide = Math.max(u.hw * 2 + (bodies < 2 ? 4 : 10), tall * 0.42), base = u.y + 1;
+  const tall = Math.max(bodies < 2 ? 13 : 30, (u.y - u.top) * bodies), wide = bodies < 2 ? Math.max(10, u.hw * 1.5) : Math.max(u.hw * 2 + 10, tall * 0.42), base = u.y + 1;
   const grow = easeOut(clamp(ms / ICE_SPIKE.growMs));
   const sp = shatterMs === null ? 0 : clamp((ms - shatterMs) / ICE_SPIKE.shatterMs);
   const a = 1 - ph(sp, 0, 0.25);

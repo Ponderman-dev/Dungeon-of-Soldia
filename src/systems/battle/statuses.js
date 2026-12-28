@@ -92,7 +92,7 @@ export const statusesMethods = {
     }
     // BREAK-FREE (user, session 59: bosses got frozen / stunned again and again): a boss that was stunned or frozen
     // cannot be stunned or frozen again until combat.json bossBreakFree.ms after it ended (its own moves on itself
-    // still work). 'Resist!' pops once per window. A boss's own `breakFreeMs: { freeze }` = a longer window after THAT status (Ignatius).
+    // still work). 'Resist!' pops once per window. `bossBreakFree.msAfter: { freeze }` = a longer window after THAT status.
     // A boss's `debuffResistPercent` (Ignatius, user: 'he should resist debuff'): every debuff the heroes put on him lasts that
     // much shorter, on top of the boss rule for control; damage over time is not shortened.
     const resist = info.debuff && !info.dot && target.side === 'enemy' && source && source.side === 'hero' ? 1 - (target.def.debuffResistPercent || 0) / 100 : 1;
@@ -105,7 +105,7 @@ export const statusesMethods = {
         target.resistShown = true;
         return;
       }
-      target.breakFreeUntil = now + (spec.durationMs ?? info.durationMs ?? 0) * (target.def.statusDurationScale ?? 1) * resist + ((target.def.breakFreeMs || {})[spec.status] ?? BF.ms);
+      target.breakFreeUntil = now + (spec.durationMs ?? info.durationMs ?? 0) * (target.def.statusDurationScale ?? 1) * resist + ((BF.msAfter || {})[spec.status] ?? BF.ms);
       target.resistShown = false;
     }
     if (target.def.heat) this.heatFromStatus(target, spec.status, events);

@@ -49,7 +49,7 @@ ok('elemental melee looks different from the plain slash and from the shot impac
 ok('elemental melee is over when it ends', Object.keys(ELEMENT_SLASH).every((k) => impactFx(k, 1, u, 0, 1, null, true).draws.length === 0));
 // Session 54 (user picks): a melee look per hero weapon / enemy kind (`hitLook` in the data), shots per damage type.
 import { MELEE_LOOK_NAMES } from '../../src/systems/hitFx.js';
-const withLook = [...r('heroes.json'), ...Object.values(r('enemies.json'))].filter((d) => d.hitLook);
+const withLook = [...r('heroes.json'), ...Object.values(r('enemies.json')), ...Object.values(r('enemies.json')).flatMap((d) => (d.stages || []).map((g) => ({ ...g, id: d.name + ' stage', damageType: d.damageType })))].filter((d) => d.hitLook);
 ok('every hitLook in the data is a real melee look', withLook.length > 0 && withLook.every((d) => MELEE_LOOK_NAMES.includes(d.hitLook)), withLook.filter((d) => !MELEE_LOOK_NAMES.includes(d.hitLook)).map((d) => d.name).join());
 ok('only melee fighters have a melee look', withLook.every((d) => d.damageType === 'melee'));
 ok('each melee look lands on the middle of the body', MELEE_LOOK_NAMES.every((k) => centred(impactFx(k, 0.3, u, 0).draws)), MELEE_LOOK_NAMES.filter((k) => !centred(impactFx(k, 0.3, u, 0).draws)).join());

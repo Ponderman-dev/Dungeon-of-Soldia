@@ -10,11 +10,10 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - **KIV (user, session 30): MOVE ORDERS to dodge Ice Spikes.** Later, change the player commands so heroes can be sent to a spot: drag a hero to a point on the floor (walk there), or tap anywhere on the floor and the whole team walks there, so the squad can step out of the frost circles. BUILT session 38: see movement.md 'MOVE ORDERS'.
 - TIMED ENRAGE (session 51, user OK): a boss fight that drags on (healer squads vs Morthul / Sela sometimes ran past 5 minutes in bosscheck) ends sooner: after combat.json `bossEnrage.afterMs` (3 min) every boss gets an ENRAGED step (the existing 'ENRAGED!' pop), then one more every `everyMs` (15s), max `maxSteps` (10); each step = +25% attack, +10% attack speed of its base (`bosses.js tickTimeEnrage`, a `buff` status per step). Test `boss-enrage.test.mjs`.
 - **BREAK-FREE (session 59, user: 'Brood Mother keeps being frozen' in a Frozen Demon Head run):** after a stun or
-  freeze on a boss, it cannot be stunned or frozen again until `combat.json bossBreakFree.ms` (3000; 9000 was tried and dropped by the user, 2026-12-26) after that one
+  freeze on a boss, it cannot be stunned or frozen again until `combat.json bossBreakFree.ms` (3000, after a FREEZE `msAfter.freeze` 4500 = every boss, user 2026-12-28; 9000 was tried and dropped by the user, 2026-12-26) after that one
   ended (window = the halved duration + `ms`, counted from when it landed; `statuses.js applyStatus`, `breakFreeUntil`
   on the boss, measured on `floorMs`). A blocked try shows 'Resist' once per window (event `immuneStatus` + `resist`).
-  A boss's own statuses on itself (Vharox grounded) are never blocked. A boss can have its OWN longer window per
-  status: `breakFreeMs: { freeze: 7000 }` on Ignatius (2026-12-28, user: 'he got freeze like a lot'; ice squads held him frozen up to 48% of a fight). Test: `boss-breakfree.test.mjs`.
+  A boss's own statuses on itself (Vharox grounded) are never blocked. (Ignatius's own 7 s window was replaced by that 4.5 s for all.) Test: `boss-breakfree.test.mjs`.
   Bot (bosscheck 2 40): Brood Mother squad wins 53% -> 45% (at 3 s). 3 -> 9 s on the 25 saved squads (`scripts/dev/boss-squads.json`):
   time stunned 10-15% -> 6-8% (Vharox 34% -> 31%: mostly his own 3 s on the ground after the sky), fights about as long, wins 48 -> 46 of 50.
 - BOSS ANIMATION (session 66): bosses are being rebuilt as moving parts + pixel pictures with a clip per move (`windup_<id>` / `release_<id>`); Grukk is done as the trial. Details: docs/systems/art.md 'BOSSES: PARTS + PIXEL ANIMATION'.
@@ -119,6 +118,8 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   and its `punchBurn`, softer each stage) and `punchCapPercent` = the most of a hero's max health ONE punch can take (25 / 22 / 18 / 14). `punchAimPercent`
   60: punches ignore that share of dodge (blocks still stop them). Red-Hot Hammer / armour melting is GONE. The heat aura is weak (0.02): the punches do the work.
   `debuffResistPercent` 50 (user: 'he should resist debuff'): hero debuffs last half as long, on top of the boss halving of control; damage over time is not shortened.
+  HIT LOOK `forgePunch` (hitLooks.js; `forgePunchBlue` = the Blue Flame stage's own `hitLook`): a burning burst round the hero he strikes (user: 'so I can better
+  see who he is hitting'); a boss's blow also shows when a shield or a block stops it.
   WHEN A BLOW COUNTS (all bosses; user: heroes died with the fist still up): a melee boss has its own slower `swingMs` and its fist touches 40 ms before the
   hit counts; a move with `landMs` starts its release clip that long BEFORE the wind-up ends (event `bossSwing`), so damage (`bossAbility`) comes as it lands;
   thrown knives hit when they arrive (`throwKnife()`, combat.json attackTiming.knifeMs). New boss moves that strike need `landMs`.

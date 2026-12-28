@@ -114,7 +114,7 @@ export const eventsMethods = {
         return;
       }
       if (e.result.dodged) {
-        if (e.result.blocked) { this.popText(t, 'Blocked!', '#9fc4ff', true); this.addMoment('block', t, a); sfx.play('block'); }
+        if (e.result.blocked) { this.popText(t, 'Blocked!', '#9fc4ff', true); this.addMoment('block', t, a); if (a && e.basic && e.attacker.def.boss) this.addImpact(e, a, t); sfx.play('block'); }
         else { this.popText(t, 'Miss!', '#aaaaaa'); this.addMoment('dodge', t, a); sfx.play('miss'); }
         return;
       }
@@ -126,7 +126,7 @@ export const eventsMethods = {
         sfx.play('shieldSoak');
         this.popText(t, `Shield -${e.result.absorbed}`, '#6fd0ff');
         this.addMoment('soak', t, a);
-        if (e.result.fullyAbsorbed) return;
+        if (e.result.fullyAbsorbed) { if (a && e.basic && e.attacker.def.boss) this.addImpact(e, a, t); return; } // a boss's blow always shows on the hero it struck
         e.result = { ...e.result, amount: e.result.amount - e.result.absorbed };
       }
       const { amount, crit, mult } = e.result;

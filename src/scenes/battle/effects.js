@@ -419,7 +419,7 @@ export const effectsMethods = {
   // A giant icicle bursts up round a fighter (Frozen Demon Head, Frost Warden's Ice Spikes); it holds still inside while
   // it is frozen, then the icicle shatters (freeze over, or it died). itemFx.iceSpikeFx. A fighter already inside one
   // keeps that icicle (its freeze was refreshed, so it stands longer).
-  // `tall` = the icicle's height in body heights (the Demon Head's is lower: it covered the boss and half the room).
+  // `tall` = the icicle's height in body heights (the Demon Head's is low, about waist high: it covered the boss and half the room; user twice: smaller).
   encaseIcicle(v, tall) {
     if (v.icicle) return;
     let body = this.fxBody(v), shatterAt = null;
@@ -678,7 +678,7 @@ export const effectsMethods = {
   addImpact(e, a, t) {
     let type = IMPACT_MS[e.damageType] ? e.damageType : IMPACT_MS[e.attacker.damageType] ? e.attacker.damageType : 'melee';
     // (session 54) a plain melee basic hit plays the attacker's own look (heroes / enemies.json `hitLook`: steelArc, chop...)
-    const look = e.basic && !e.rider && type === 'melee' && e.attacker.def && e.attacker.def.hitLook;
+    const look = e.basic && !e.rider && type === 'melee' && e.attacker.def && (((e.attacker.def.stages || [])[e.attacker.stage] || {}).hitLook || e.attacker.def.hitLook); // (Ignatius: a stage's own look)
     if (look && IMPACT_MS[look]) type = look;
     const shotLook = e.basic && !e.rider && !e.attacker.hitType && type === e.attacker.damageType && e.attacker.def && e.attacker.def.shotLook; // the Bard's note
     if (shotLook && IMPACT_MS[shotLook]) type = shotLook;

@@ -407,6 +407,12 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   ig.hp = ig.maxHp * 0.74; let ev = run(s, 50);
   ok('...under 75%: stage 2, faster, the first iron plate falls but his defense stays', ig.stage === 1 && s.interval(ig) < ms1 && ig.armorLeft === D.armor.at.length - 1 && ig.stats.defense === def1 && ev.some((e) => e.type === 'armorFall'));
   ok('...he ERUPTS into it: helpless, nobody is hurt by it', s.changing(ig) && s.isStunned(ig) && ev.some((e) => e.type === 'bossAbility' && e.ability.id === 'eruption' && !e.targets.length));
+  { const { s: z, es: [x], h: hz } = mk(['ignatius']), ctl = ['stun', 'freeze', 'fear', 'knockback', 'taunt'], held = () => x.statuses.some((q) => ['stun', 'freeze', 'fear', 'taunt'].includes(q.type)) || !!x.knock;
+    z.applyStatus(x, { status: 'freeze', durationMs: 60000 }, hz[0], 'ice', []); const was = held(); x.hp = x.maxHp * 0.49; x.stage = 1; run(z, 50);
+    ok('...a change shakes off a freeze', was && z.changing(x) && !held());
+    const evR = []; for (const status of ctl) z.applyStatus(x, { status, durationMs: 2000 }, hz[0], 'c' + status, evR);
+    ok('...and nothing interrupts it: every control is resisted, one Resist', !held() && evR.filter((e) => e.type === 'immuneStatus' && e.resist).length === 1);
+    run(z, D.change.ms); z.applyStatus(x, { status: 'stun', durationMs: 2000 }, hz[0], 'after', []); x.breakFreeUntil = -1; z.applyStatus(x, { status: 'stun', durationMs: 2000 }, hz[0], 'after', []); ok('...after it he can be held again', held()); }
   const cut = 1 - D.change.damageCutPercent / 100, hpA = ig.hp; s.strike(h[0], ig, [], { fixedAmount: 1000 }); ok('...and takes that much less damage meanwhile', Math.abs(hpA - ig.hp - 1000 * cut) <= 1, hpA - ig.hp);
   ig.hp = ig.maxHp * 0.2; run(s, 50); ok('...a huge hit skips no stage: one change at a time', ig.stage === 1); ig.hp = ig.maxHp;
   run(s, D.change.ms + 50); const hpB = ig.hp; s.strike(h[0], ig, [], { fixedAmount: 1000 }); ok('...then he fights on, full damage again', !ig.crust && Math.abs(hpB - ig.hp - 1000) <= 1);

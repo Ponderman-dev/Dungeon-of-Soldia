@@ -1,7 +1,7 @@
 // IGNATIUS, THE FORGE HEART (floor 120): the rules of his fight (no Phaser). Mixed into BattleState next to bosses.js.
 // User: a FIGHTER with little area damage and no crowd on the floor, who gets more upgrades and stats the longer it goes on.
 // All numbers are data on `ignatius` in enemies.json:
-//   stages: [{ below, name, attackSpeedPercent, punchEveryMs, swingMs, punchPercent, punchCapPercent, burnPercent, heatPerSec, glow, flame, erupt }]   by his health %, only ever forward
+//   stages: [{ below, name, attackSpeedPercent, punchEveryMs, swingMs, punchPercent, punchCapPercent, burnPercent, heatPerSec, glow, flame, erupt, tint }]   by his health %, only ever forward
 //   upgrades: [{ name, attackPercent, attackSpeedPercent, defense, resist }]   each time his heat gauge fills he forges the next one
 //                                                 (in turn, for good, no limit); shares of his attack as the fight began
 //   heatAura: { everyMs, apply }                 his heat: every defender keeps burning a little, all fight long
@@ -10,7 +10,7 @@
 //   punchBurn: [status]                         every basic punch burns the hero it hits (no armour melting: user)
 //   onFire: { fromStage, chancePercent, everyMs, apply }   his hits may set a hero ON FIRE
 //   bombs: { id, count } on the ability          slag bombs: objects with a fuse (`fuse` on slag_bomb)
-//   change: { ms, damageCutPercent }              every new stage: he stands and ERUPTS into it (the eruption clip), helpless, and takes that much less damage meanwhile (user)
+//   change: { ms, damageCutPercent }              every new stage: he stands and ERUPTS into it (the eruption clip), helpless but UNINTERRUPTED (no control takes hold, what held him ends), and takes that much less damage meanwhile (user)
 //   heat.eruption + crust: { openMs, damageTakenPercent }   a stage with `erupt`: that change is also a blast on the squad, and after it he is cracked open
 export const ignatiusMethods = {
   initForge(u) {
@@ -131,6 +131,11 @@ export const ignatiusMethods = {
     u.crust = { phase: 'change', left: u.def.change.ms };
     u.bossCast = null;
     u.pending = null;
+    u.knock = null;
+    for (const st of u.statuses.filter((x) => (this.statusDefs[x.type] || {}).control)) { // he shakes off what holds him; nothing new takes hold until he is done (applyStatus)
+      u.statuses.splice(u.statuses.indexOf(st), 1);
+      events.push({ type: 'status', change: 'expire', unit: u, status: st });
+    }
     events.push({ type: 'forgeCrust', unit: u, phase: 'change' });
   },
 

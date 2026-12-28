@@ -283,6 +283,7 @@ export default class Character extends Phaser.GameObjects.Container {
 
   // Took a hit: a short flinch (only with a hurt clip).
   hurt() {
+    if (this.steady) return; // Ignatius changing stage: no hit breaks his clip
     if (this.anims.hurt && this.deathAt === null) this.hurtAt = this.now();
   }
 
@@ -678,6 +679,7 @@ export default class Character extends Phaser.GameObjects.Container {
 
   // Lights up all parts in one colour for a moment (white = a normal hit).
   flash(color = 0xffffff, ms = 80) {
+    if (this.steady) return;
     if (isWhiteFlash(color)) return; // no white flashes on a body (config.js)
     for (const part of Object.values(this.parts)) part.image.setTint(color).setTintMode(Phaser.TintModes.FILL);
     this.flashing = true;

@@ -112,6 +112,8 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   STAGE CHANGE (user: 'transition stages to stages, use the eruption animation, while he is transitioning he takes 90% less damage'): at 75 / 50 / 25% he stands
   still 1.9 s in the eruption clip, helpless, and takes 90% less from hits, burns and thorns (`change` in enemies.json, `changeCut()`). One change at a time: a huge
   hit skips none. 50% and 25% (`erupt`) are also a blast on the squad (2.2x fire) and leave him CRACKED OPEN for 4.5 s (+50% damage taken, helpless).
+  UNINTERRUPTED (user, 2026-12-28): the change ends any stun / freeze / fear on him and no new control or shove takes hold until it is over (`applyStatus`,
+  `startChange`), no flinch or flash breaks the clip (`Character.steady`), and the room glows RED (Wildfire) or BLUE (Blue Flame): stage `tint`, `screenGlow()`.
   75% hurts nobody. The old cold ROCK phase is gone (the change took its place).
   PUNCHES (2026-12-28, user: 'not seeing he's a fighter', 'last stage he punch twice per second', 'worried 1 punch can destroy a hero', 'let's not do
   armor melt'): per stage `punchEveryMs` = the fastest he may punch (1.3 / 1 / 0.75 / 0.5 s, whatever his upgrades), `swingMs`, `punchPercent` (the hit

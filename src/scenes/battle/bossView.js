@@ -73,6 +73,8 @@ export const bossViewMethods = {
       case 'forgeStage': // hotter for good: a hard shake (the banner with its name comes with the eruption)
         if (!v) return true;
         this.cameras.main.shake(320, 0.007);
+        if (v.icicle) v.ch.encase(false); // he bursts out of the ice
+        if (e.def.tint) this.screenGlow(Number('0x' + e.def.tint.slice(1)), e.unit.def.change.ms);
         return true;
       case 'forgeUpgrade':
         if (!v) return true;
@@ -91,6 +93,7 @@ export const bossViewMethods = {
       }
       case 'forgeCrust':
         if (!v) return true;
+        v.ch.steady = e.phase === 'change'; // no flinch, no flash while he changes
         if (e.phase === 'open') { this.popText(v, 'Cracked open!', UI.fightGold, true); this.puff(v.ch.x, v.ch.y, 0x8a7a6a, 9); this.cameras.main.shake(180, 0.005); }
         return true;
       case 'slagBoom': {
@@ -440,6 +443,21 @@ export const bossViewMethods = {
   },
 
   // A boss move's name, big and red, in the middle of the screen.
+  // The whole room glows in one colour while a boss changes (user: 'the screen go a bit red or blue, a clear sign he's changing'):
+  // a light wash with heavier edges that swells in, beats twice and fades. Under the HUD, over the fight.
+  screenGlow(color, ms) {
+    if (this.glowG) this.glowG.destroy();
+    const g = (this.glowG = this.add.graphics().setDepth(DEPTH.popup - 1).setAlpha(0)), W = GAME_WIDTH, H = GAME_HEIGHT;
+    g.fillStyle(color, 0.1).fillRect(0, 0, W, H);
+    const edge = (x, y, w, h, a, b, c, d) => g.fillGradientStyle(color, color, color, color, a, b, c, d).fillRect(x, y, w, h);
+    edge(0, 0, W, H * 0.3, 0.3, 0.3, 0, 0); edge(0, H * 0.7, W, H * 0.3, 0, 0, 0.3, 0.3);
+    edge(0, 0, W * 0.28, H, 0.26, 0, 0.26, 0); edge(W * 0.72, 0, W * 0.28, H, 0, 0.26, 0, 0.26);
+    this.tweens.chain({ targets: g, tweens: [
+      { alpha: 1, duration: 260, ease: 'Quad.easeOut' },
+      { alpha: 0.6, duration: (ms - 260) / 4, yoyo: true, repeat: 1, ease: 'Sine.easeInOut' },
+      { alpha: 0, duration: 500, ease: 'Quad.easeIn' }], onComplete: () => g.destroy() });
+  },
+
   bossBanner(text) {
     const b = this.add
       .text(GAME_WIDTH / 2, FX.bannerY - 40, text, { fontFamily: UI.font, fontSize: '16px', color: '#ff6a5a', stroke: '#000000', strokeThickness: 5 })

@@ -80,6 +80,12 @@ export const statusesMethods = {
       events.push({ type: 'immuneStatus', unit: target, status: spec.status }); // Frost Warden: no Chill / Freeze
       return;
     }
+    // Ignatius between two stages: nothing interrupts him (user): no stun, freeze, fear or shove takes hold ('Resist' pops once).
+    if (target.crust && info.control && source !== target && this.changing(target)) {
+      if (!target.crust.shown) events.push({ type: 'immuneStatus', unit: target, status: spec.status, resist: true });
+      target.crust.shown = true;
+      return;
+    }
     // FROSTFIRE CORE (session 74, user's design): a freeze the holder would put on an enemy becomes a heavy fire + ice
     // BURST instead (`frostfire`% of attack, half fire half ice, item damage) + Armor Break (combat.json frostfire).
     const ff = source && source.side === 'hero' && source.specials ? source.specials.frostfire || 0 : 0;

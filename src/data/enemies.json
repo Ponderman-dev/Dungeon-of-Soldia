@@ -94127,6 +94127,7 @@
         "heatPerSec": 12,
         "glow": 1,
         "flame": "wild",
+        "tint": "#ff2410",
         "erupt": true
       },
       {
@@ -94141,6 +94142,7 @@
         "heatPerSec": 15,
         "glow": 2,
         "flame": "blue",
+        "tint": "#2468ff",
         "hitLook": "forgePunchBlue",
         "erupt": true
       }

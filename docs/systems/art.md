@@ -186,7 +186,9 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 ## The Cleric and the Mage are GIRLS (user, 2026-12-28)
 - Cleric: 'Can we change the brown lines on the bottom of the priestess face? I keep thinking that it's her beard ... Also make her more girl.', then 'I don't think
   we need the mouth. It's too much, and also not the neck.' Mage: 'let's make mage girl too, like no beard and all skin look girl.'
-- So for both heroes and ALL their skins: no beard, no brown / dark line or white hair under the face, NO MOUTH, NO NECK (the dress starts right under the chin).
+- So for both heroes and ALL their skins: no beard, no brown / dark line or white hair under the face, NO MOUTH, NO NECK.
+  Cleric: a dark row (`3a2e4a`) between head and body, like the plain heroes (user: 'it look very different than others', 'the current have gap between the body and
+  head', 'focus only that part'): never run the face straight into the dress.
   Small face (user: 'long hair is okay but her face big'): the Cleric's is 6 wide, 4-5 rows, head 12 wide; compare a new head beside the other heroes.
   Girl = lashes (the top eye row one pixel wider outwards), pink cheeks, long hair at the sides, a dress with a waist. The skin Elder became Seer (same id).
 - `bodyWidth: 14` = their old width, so wider hair changes nothing in the fight. After a hero redraw: run `scripts/art/trophies/draw.mjs` (it has hero faces).

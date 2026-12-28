@@ -22,7 +22,7 @@ const WANT = [['idle', 'Stand'], ['walk', 'Walk'], ['attack', 'Attack'], ['skill
 const LOOK_OF = (id) => all.find((k) => k.id === id);
 const REDRAWN = only.length && !only.includes('new') ? [] : [
   { id: 'new_mage', name: 'The new Mage', hero: 'mage', idea: 'No more beard: a girl with long orange hair and lashes under the same purple hood, and a purple dress with an orange belt and hem.' },
-  { id: 'new_cleric', name: 'The new Cleric', hero: 'cleric', idea: 'The brown line under her face is gone, and she has no mouth and no neck. Lashes, pink cheeks, pink flowers in her crown, long hair, and a white dress with a waist.' },
+  { id: 'new_cleric', name: 'The new Cleric', hero: 'cleric', idea: 'The dark gap between her head and her body is back, like on the other heroes. The rest is the same: small face, no brown line, no mouth, no neck, long hair.' },
   ...[['free_mage_a', 'Bare face, lashes and long brown hair.'], ['free_mage_b', 'She was the bald old Elder. New name: Seer.'], ['mushroom_mage', 'No beard: a girl with long white hair.'], ['genesis_mage', 'No beard: a girl with silver hair.'],
     ['genesis_cleric', 'The band under her face is gone; lashes and pink cheeks.'], ['free_cleric_c', 'Lashes and pink cheeks.']].map(([id, idea]) => ({ id: 'girl_' + id, look: id, name: LOOK_OF(id).name, hero: LOOK_OF(id).hero, idea })),
 ];

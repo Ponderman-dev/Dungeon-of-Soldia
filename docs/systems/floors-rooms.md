@@ -26,11 +26,12 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   the PRIZE'S RARITY COLOUR (`wheelDef(bet)` + `relook`). A WIN / LOSE key under it while it spins (`wheelKey`); then
   `wheelResult`: win = flash, ring, coins; lose = the wheel goes dark. Always the same size (growing while it spins was
   tried: 'super big, ridiculous'; plain green / red was tried: 'you can use other colors').
-- **FLOOR THEMES (2026-12-28, SAMPLES ONLY, nothing in the game yet):** the user wants props that hint at the next boss, and a dungeon that changes
-  "drastically" after floor 100. First samples (19, 101, 119, 199): user 'good', but NOT 101 = a cave called the broken deep ('doesnt make sense').
-  BUILD-UP (user: 'start the transition like 5 floor before the boss', 'more and more like the before boss'): 5 floors, a bit more on each; 15-19 and 115-119 drawn.
-  One more prop per floor was refused ('u just turn on one prop at a time'). FOUR WAYS drawn for 15-19, waiting for the pick: A ground (earth + log wall),
-  B light (war fires, red light), C war paint (a face round the door), D all three + a different scene per floor (my pick).
-  AFTER 100, waiting for the OK: THE LOST KINGDOM = the First Hero's buried city (ruined on 101; his hall 181-200 is its last whole room; Ignatius = its smithy).
-  Drawn by `node docs/proposals/floor-themes/make.mjs <out>` (`lib.mjs` = the real floor, door, torches and characters in one picture).
-  Review page file `floors.js`, notes in db `floors1` (wayA..wayD / forge5 / kingdom). Props stay along the wall and at the far edges; no swords as props (they read as crosses).
+- **FLOOR THEMES (2026-12-28, SAMPLES ONLY, nothing in the game yet):** the user wants props that hint at the next boss, and a dungeon that changes "drastically" after 100.
+  BUILD-UP = the 5 floors before a boss, a bit more on each (user: 'more and more like the before boss').
+  GRUKK 15-19 PICKED: today's room, goblin props added floor by floor (user: 'this one is still better'). Changing its ground, light and wall paint too = 'a bit overkill'.
+  IGNATIUS 115-119: 'the concept is good, but it feels cut and paste' (whole tiles and half a wall were swapped). REDRAWN, waiting for the OK: ONE room that heats up; everything
+  reads one `heat(x, y)` map, the same stones crack out of their grid and melt from the sides, the same beast heads wake up. Rule: never swap blocks between two themes.
+  FLOOR 101, waiting for the pick: A catacombs, B old mine (leads to the forge), C roots, D sunken castle (`make-101.mjs`). REFUSED: the broken deep (a cave, 'doesnt make sense'),
+  the lost kingdom ('try different concept'). Keep them calm: today's room shape, light and muted colours. Floor 199 (the First Hero's hall): shown, first round 'good'.
+  Drawn by `node docs/proposals/floor-themes/make.mjs <out>` and `make-101.mjs <out>` (`lib.mjs` = the real floor, door, torches and characters in one picture).
+  Review page file `floors.js`, notes in db `floors1` (cata101 / mine101 / roots101 / castle101 / forgeV2). Props stay along the wall and at the far edges; no swords as props (they read as crosses).

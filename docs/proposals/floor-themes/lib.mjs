@@ -65,3 +65,27 @@ export function png(C, file, z = 3) {
   const hd = Buffer.alloc(13); hd.writeUInt32BE(w); hd.writeUInt32BE(h, 4); hd[8] = 8; hd[9] = 2;
   fs.writeFileSync(file, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', hd), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]));
 }
+export const edges = (C, k = 15) => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const e = Math.min(x, W - 1 - x) / (W * 0.18); if (e < 1) C.lit(x, y, -Math.round(k * (1 - e))); } };
+// a wobbling edge: smooth random numbers along y
+export const wobble = (C, step, lo, hi) => { const v = Array.from({ length: Math.ceil(H / step) + 3 }, () => lo + C.rnd() * (hi - lo)); return (y) => { const i = Math.floor(y / step), t = y / step - i, s = t * t * (3 - 2 * t); return v[i] * (1 - s) + v[i + 1] * s; }; };
+// broken slabs of any shape (nearest-point cells), lit and shaded by the same rules as today's flagstones. gapAt(x, y) = the colour between them.
+export function slabs(C, { y0, y1, size, stone, gap, light = 6, dark = 9, wide = 1.25, sunk = 0.15, gapW = 1.1 }) {
+  const pts = [];
+  for (let y = y0 - size; y < y1 + size; y += size) for (let x = -size; x < W + size; x += size * wide) pts.push({ x: x + C.rnd() * size * wide, y: y + C.rnd() * size, c: shade(C.pick(stone), C.rnd() < sunk ? -9 : 0) });
+  const id = new Int16Array(W * H).fill(-1);
+  for (let y = y0; y < y1; y++) for (let x = 0; x < W; x++) {
+    let a = 1e9, b = 1e9, k = 0;
+    pts.forEach((p, i) => { const d = Math.hypot((x - p.x) / wide, y - p.y); if (d < a) { b = a; a = d; k = i; } else if (d < b) b = d; });
+    id[y * W + x] = b - a < gapW ? -1 : k;
+  }
+  const at = (x, y) => (x < 0 || x >= W || y < y0 || y >= y1 ? -2 : id[y * W + x]);
+  for (let y = y0; y < y1; y++) for (let x = 0; x < W; x++) {
+    const k = at(x, y);
+    if (k < 0) { C.set(x, y, gap(x, y)); continue; }
+    const v = at(x, y - 1) === -1 ? light : at(x, y + 1) === -1 || at(x + 1, y) === -1 ? -dark : 0;
+    C.set(x, y, shade(pts[k].c, v + (C.rnd() < 0.04 ? (C.rnd() < 0.5 ? -5 : 5) : 0)));
+  }
+  return at;
+}
+export const crack = (C, x, y, n, d, down = 0.6) => { for (; n > 0; n--) { C.lit(x, y, d); C.lit(x + 1, y, Math.round(d / 3)); x += C.rnd() < 0.5 ? 1 : -1; if (C.rnd() < down) y++; } };
+export const chain = (C, x, y0, y1, a, b) => { for (let y = y0; y < y1; y++) { const k = (y - y0) % 4; if (k < 3) { if (k === 1) { C.set(x - 1, y, a); C.set(x + 1, y, b); } else C.set(x, y, k ? b : a); } else C.set(x, y, b); } };

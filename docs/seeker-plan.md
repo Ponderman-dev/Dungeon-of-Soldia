@@ -43,6 +43,9 @@ packages on 2026-12-24. The rest is our design or still to test.
     review page WAITING FOR A YES, not in the game. ANIMALS, one per hero (`animal: true` in draw.mjs): Shellguard (turtle Knight), Raccoon Bandit, Owl Sage,
     Shark Raider, Hare Ranger, White Tiger (Samurai), Blood Bat (Necromage), Elephant Keeper (Warden), Moon Moth (Cleric), Octo Brewer (Alchemist).
     Others: Stormhorn (Berserker), White Crane (Samurai), Dune Stalker (Archer) = meant as free second skins; Deep Diver (Warden) = meant for sale.
+    User on these animals: 'its too different than the lion and fox, those two looks like knights and assasins', and 'keep what u already done' = the 14 stay.
+    ANIMAL SET 2 (`animal: 2`), 10 more beside them, also waiting: the HERO first (own armour, weapon, face), the animal is worn as helmet / mask / hood:
+    Wolf Knight, Raven Assassin, Owl Magus, Bull Breaker, Lynx Hunter, Tiger Shogun, Swan Priestess, Bat Cultist (Necromage), Rhino Jailer, Honey Brewer (bee Alchemist).
     OPEN: are the animals free or for sale (my offer: for sale, like Lion and Fox)?
   Suggested, not agreed yet: launch with a smaller first batch and add the rest in updates.
 - The shop still sells LOOKS only, never power.

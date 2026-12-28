@@ -127,7 +127,7 @@ const count = () => { document.getElementById('count').textContent = DATA.looks.
 const seen = new IntersectionObserver((es) => { for (const e of es) e.target._s.seen = e.isIntersecting; }, { rootMargin: '150px' });
 let group = '';
 for (const l of DATA.looks) {
-  const g = l.animal ? 'Animals: one for each hero' : 'More ideas';
+  const g = ['More ideas', 'Animals, first set (kept as they were)', 'Animals, like the Lion and the Fox'][l.animal];
   if (g !== group && DATA.looks.some((k) => k.animal)) { document.getElementById('list').append(el('h2', 'group', g)); group = g; }
   const h = DATA.heroes[l.hero], card = el('section', 'card'), top = el('div', 'top'), cv = el('canvas'), body = el('div', 'in'), moves = el('div', 'moves'), ver = el('div', 'verdict'), ta = el('textarea'), st = el('div', 'st');
   top.append(el('h2', '', l.name), el('span', '', h.name));

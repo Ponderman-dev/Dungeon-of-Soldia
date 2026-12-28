@@ -71,7 +71,7 @@ export const effectsMethods = {
       let look;
       try { look = statusLook(kinds, v.box, now + (u.uid % 7) * 137, TUNE); } // each fighter a little out of step
       catch (err) { console.error(err); continue; } // a broken effect must never stop the fight
-      if (kinds.burn && u.side === 'hero' && forge && this.state.stageOf(forge).flame === 'blue') look = bossFx.blueFlames(look);
+      if ((kinds.burn || kinds.onFire) && u.side === 'hero' && forge && this.state.stageOf(forge).flame === 'blue') look = bossFx.blueFlames(look);
       if (v.hitTint && isWhiteFlash(v.hitTint[0])) v.hitTint = null; // no white flashes (config.js)
       // A Gravedigger's Spade shadow (`unit.ghost`) is always a one-colour ghostly purple silhouette (a dark one vanished on the dark floor): its tint wins over every status tint.
       v.ch.setStatusLook(u.ghost ? [0x7a5cf0, 0.9] : (!selfFrozen && v.hitTint) || look.tint, look.ice); // frozen: the ice wins over the green heal glow

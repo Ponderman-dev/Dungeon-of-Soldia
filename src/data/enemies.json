@@ -94189,6 +94189,17 @@
           "damageType": "fire"
         }
       ]
+    },
+    "onFire": {
+      "fromStage": 2,
+      "chancePercent": 25,
+      "everyMs": 7000,
+      "apply": {
+        "status": "onFire",
+        "durationMs": 2000,
+        "damageMultiplier": 0.3,
+        "damageType": "fire"
+      }
     }
   },
   "slag_bomb": {

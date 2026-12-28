@@ -107,7 +107,7 @@ export const statusesMethods = {
     }
     if (target.def.heat) this.heatFromStatus(target, spec.status, events);
     if (info.debuff && target.side === 'enemy' && source && source.side === 'hero') (target.debuffedBy = target.debuffedBy || new Set()).add(source.uid); // who has debuffed it (Dirty Fighting)
-    if (target.streak && ['stun', 'freeze', 'fear'].includes(spec.status)) target.streak = { uid: null, count: 0 }; // Brawler's Streak combo is lost
+    if (target.streak && ['stun', 'freeze', 'fear', 'onFire'].includes(spec.status)) target.streak = { uid: null, count: 0 }; // Brawler's Streak combo is lost
     const scale = info.control ? target.def.statusDurationScale ?? 1 : 1;
     if (scale < 1) {
       const was = target.alive;

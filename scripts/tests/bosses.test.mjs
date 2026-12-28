@@ -422,6 +422,19 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   ok('...hitting someone else starts the count over', !ev.some((e) => e.type === 'armorMelt'));
   for (let i = 1; i < H.stacks; i++) s.hotHit(ig, h[0], ev);
   ok('...enough in a row MELT it', ev.some((e) => e.type === 'armorMelt' && e.unit === h[0])); }
+{ const { s, es, h } = mk(['ignatius']); const ig = es[0], P = enemies.ignatius.onFire, ev = []; ig.hp = ig.maxHp = 1e6; h[0].hp = h[0].maxHp = 1e6; s.placeLines(); h[0].x = rules.movement.layout.marginX; /* at the wall */
+  for (const ab of ig.abilities) ab.timer = 1e9;
+  s.rng = () => 0; s.setOnFire(ig, h[0], ev);
+  ok('ON FIRE: never before half health', !s.has(h[0], 'onFire'));
+  ig.stage = P.fromStage; s.setOnFire(ig, h[0], ev); s.setOnFire(ig, h[1], ev);
+  ok('...from there a hit may set a hero alight, one at a time', s.has(h[0], 'onFire') && !s.has(h[1], 'onFire') && s.isStunned(h[0]) && !s.heldStill(h[0]));
+  s.rng = () => 0.99; const hp0 = h[0].hp, y0 = h[0].y, xs = []; const e3 = [];
+  for (let t = 0; t < P.apply.durationMs - 50; t += 50) { e3.push(...s.update(50)); xs.push(h[0].x); }
+  ok('...it burns and can neither attack nor cast', e3.some((e) => e.type === 'dot' && e.status === 'onFire' && e.unit === h[0]) && h[0].hp < hp0 && !e3.some((e) => e.type === 'attack' && e.attacker === h[0] && !e.item) && !s.castSkill(h[0].uid, 0).length);
+  const ML = rules.movement.layout;
+  ok('...it runs left AND right, inside the room', xs.every((x) => x >= ML.marginX && x <= ML.width - ML.marginX) && Math.abs(h[0].y - y0) < 40 && xs.some((x, i) => i && x > xs[i - 1] + 1) && xs.some((x, i) => i && x < xs[i - 1] - 1), Math.min(...xs) + ' ' + Math.max(...xs));
+  run(s, 200); ok('...then it is out and it fights on', !s.has(h[0], 'onFire') && !s.isStunned(h[0]) && !h[0].panic); }
+
 { const { s, es, h } = mk(['ignatius']); const ig = es[0], A2 = enemies.ignatius.abilities.find((a) => a.bombs), B = enemies[A2.bombs.id]; ig.hp = ig.maxHp = 1e6;
   for (const ab of ig.abilities) ab.timer = 1e9;
   run(s, enemies.ignatius.heatAura.everyMs + 100); ok('Ignatius: his heat keeps every hero burning', h.every((x) => x.statuses.some((q) => q.type === 'burn')));

@@ -204,9 +204,14 @@ export default class BattleState {
     return unit.statuses.some((s) => s.type === type);
   }
 
-  // Stunned or frozen: can't attack or cast.
-  isStunned(unit) {
+  // Held still by a stun, a freeze or a web (or burnt out).
+  heldStill(unit) {
     return unit.statuses.some((s) => s.type === 'stun' || s.type === 'freeze' || s.type === 'webbed') || !!unit.crust; // (crust: Ignatius burnt out)
+  }
+
+  // Can't attack or cast: held still, or ON FIRE (running around in a panic: move()).
+  isStunned(unit) {
+    return this.heldStill(unit) || this.has(unit, 'onFire');
   }
 
   spawnEnemies(ids, floor) {

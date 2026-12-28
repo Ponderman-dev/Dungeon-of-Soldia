@@ -7,6 +7,7 @@
 //   heatAura: { everyMs, apply }                 his heat: every defender keeps burning a little, all fight long
 //   armor: { at: [health %], defense, resist }    one iron plate falls off at each mark (only a LOOK: the fire behind it shows); the defense stays all fight (user)
 //   hotHammer: { stacks, burn, each, melt }           basic hits on the SAME hero heat its armour, then it melts
+//   onFire: { fromStage, chancePercent, everyMs, apply }   his hits may set a hero ON FIRE
 //   bombs: { id, count } on the ability          slag bombs: objects with a fuse (`fuse` on slag_bomb)
 //   heat.eruption + crust: { rockMs, defense, resist, openMs, damageTakenPercent }   only as a stage with `erupt` begins: a blast, then hard rock, then cracked open
 export const ignatiusMethods = {
@@ -62,7 +63,7 @@ export const ignatiusMethods = {
   // His burns bite harder each stage.
   burnBy(u, t, specs, id, events) {
     const k = u.def.stages ? this.stageOf(u).burnPercent / 100 : 1;
-    for (const spec of specs || []) if (t.alive) this.applyStatus(t, spec.status === 'burn' ? { ...spec, damageMultiplier: spec.damageMultiplier * k } : spec, u, id, events);
+    for (const spec of specs || []) if (t.alive) this.applyStatus(t, spec.status === 'burn' || spec.status === 'onFire' ? { ...spec, damageMultiplier: spec.damageMultiplier * k } : spec, u, id, events);
   },
 
   // RED-HOT HAMMER: each basic hit on the same hero heats its armour (flat Armor Break that adds up); at `stacks` it melts.
@@ -70,12 +71,23 @@ export const ignatiusMethods = {
   hotHit(u, t, events) {
     const H = u.def.hotHammer;
     this.burnBy(u, t, H.burn, 'forge_hit', events);
+    this.setOnFire(u, t, events);
     if (!t.alive) return;
     u.hot = u.hot && u.hot.uid === t.uid ? { uid: t.uid, n: u.hot.n + 1 } : { uid: t.uid, n: 1 };
     if (u.hot.n < H.stacks) { this.applyStatus(t, { ...H.each, stackEach: true }, u, 'hot_armor', events); return; }
     u.hot = null;
     this.applyStatus(t, H.melt, u, 'melted_armor', events);
     events.push({ type: 'armorMelt', unit: t, from: u });
+  },
+
+  // ON FIRE: from stage `fromStage` on, a basic hit has a chance to set the hero alight (burns, can't act, runs in a panic).
+  // One hero at a time, and at least `everyMs` between two.
+  setOnFire(u, t, events) {
+    const P = u.def.onFire, now = this.floorMs || 0;
+    if (!P || u.stage < P.fromStage || !t.alive || t.minion || now < (u.nextFire || 0)) return;
+    if (this.rng() * 100 >= P.chancePercent) return;
+    u.nextFire = now + P.everyMs;
+    this.burnBy(u, t, [P.apply], 'on_fire', events);
   },
 
   // ---- SLAG BOMBS: a lump lands beside a hero and stays: `hitsToKill` hits put it out, else it blows when its fuse ends.

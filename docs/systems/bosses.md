@@ -107,14 +107,15 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   slag bombs and burns 'are okay, his skill set'. Picked: the parts 'spread over the fight'.
   UPGRADES (main gimmick): full heat gauge (about every 7-11 s, faster each stage) = one for good, in turn: Hotter Fists +20% attack, Faster Pistons
   +12% attack speed, Harder Iron +8 defense and resist. Boss bar: UPGRADES n. Ice slows the gauge only a little (at -4 per hit he almost never upgraded).
-  STAGES by health (never back): 75% ARMOR BREAKING, 50% WILDFIRE, 25% BLUE FLAME = faster (+15 / 35 / 65%), burns x1.25 / 1.75 / 2.5.
-  IRON ARMOUR: 3 plates = +20 flat defense and resist each (real parts plateBody / plateL / plateR), one falls at 75 / 65 / 55%.
+  STAGES by health (never back): 75% HEATING UP, 50% WILDFIRE, 25% BLUE FLAME = faster (+15 / 35 / 65%), burns x1.25 / 1.75 / 2.5.
+  IRON ARMOUR: 3 plates (real parts plateBody / plateL / plateR) fall off at 75 / 65 / 55%, but ONLY AS A LOOK: his defense stays all fight (user; +60 flat defense and resist).
   ERUPTION only as 50% and 25% begin (2.2x fire on all), then 2.4 s ROCK (+60 defense), then 4.5 s CRACKED OPEN (+50% damage taken), helpless in both.
   RED-HOT HAMMER: basic hits on the same hero stack -6 defense, the 5th melts it (-100%, 6 s); another target starts over.
-  INTO THE FURNACE (from 75%, needs 2 living heroes): a hero is locked in for up to 6 s; 4% of his health in damage frees it, else it loses 30% and he heals 4%.
+  ON FIRE (user's debuff 'stun plus burn, running left and right like the fire is too hot', status `onFire`): from 50% health each basic hit has 25% to do it, at most
+  one every 7 s, 2 s long; see statuses.md. INTO THE FURNACE (hero locked in his belly) was built and thrown out (user: 'ditch that').
   SLAG BOMB: one every 12 s next to a hero, 3 hits put it out, 5 s fuse, 70 px. HEAT AURA: everyone burns a little. Slag Hammer stays, Molten Ground is gone.
-  LOOK: fire recoloured by stage (`setEliteLook`, `bossFx.forgeColor`), heroes' burns turn blue with him; clips stoke / furnace / slag_bombs in boss-anims.mjs.
-  BALANCE on squads from REAL smart runs (`scripts/dev/boss-real.mjs`): the old one lost 83 of 84 fights in ~5 s; now squads win 48% (81/168), 42 s a win, median
-  fight 34 s, one in ten over 157 s. More than half of those squads arrive with ONE living hero, so the furnace shows in only about 1 fight in 5.
+  LOOK: fire recoloured by stage (`setEliteLook`, `bossFx.forgeColor`), heroes' burns turn blue with him; clips stoke / slag_bombs in boss-anims.mjs.
+  FIRE from 50% on: `bossFx.forgeFire` (drawn by `drawForgeFire`, each fire rides on a body part). A big version (wall of fire, crown, feet) was 'too much fire': keep it low. WILDFIRE also turns his iron a bit red (user's note, `REDDEN` in bossFx.js).
+  BALANCE on squads from REAL smart runs (`scripts/dev/boss-real.mjs`): the old one lost 83 of 84 fights in ~5 s; now they win 33% (56 of 168), median fight 51 s, a win takes ~47 s, one in ten fights is over 175 s. More than half of them arrive with ONE living hero.
 - Sela, Vharox: no ideas shown yet (Vharox's parked SWOOP idea is above).
 - The full `bosscheck.mjs` (120 squads) takes minutes on floors 100+: use a scratchpad copy that takes a random sample of squads.

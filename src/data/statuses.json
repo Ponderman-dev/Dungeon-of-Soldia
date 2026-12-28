@@ -233,6 +233,17 @@
     "control": true,
     "debuff": true
   },
+  "onFire": {
+    "label": "ON FIRE",
+    "color": "#ff9a2a",
+    "textColor": "#000000",
+    "dot": true,
+    "tickMs": 500,
+    "damageType": "fire",
+    "control": true,
+    "debuff": true,
+    "run": { "speedShare": 1.7, "rangePx": 34 }
+  },
   "webbed": {
     "label": "WEBBED",
     "color": "#e9e0f0",

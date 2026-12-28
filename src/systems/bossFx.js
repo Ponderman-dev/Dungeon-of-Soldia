@@ -423,7 +423,10 @@ const FORGE = {
   wild: { 0x7a2030: 0xb02a24, 0xc8403a: 0xe8502a, 0xf07850: 0xff8a30, 0xf2b63c: 0xffd048, 0xffe880: 0xfff4b0 },
   blue: { 0x7a2030: 0x23479c, 0xc8403a: 0x3468d0, 0xf07850: 0x4a8cf0, 0xf2b63c: 0x7cc8ff, 0xffe880: 0xd4f6ff },
 };
-export const forgeColor = (flame, c) => (FORGE[flame] && FORGE[flame][c]) ?? c;
+// WILDFIRE: his iron looks a bit red too (user: 'just a bit red to highlight that he's burning'): `share` of the way to `to`.
+const REDDEN = { to: 0xd83a22, share: 0.24 };
+const mix = (a, b, k) => [16, 8, 0].reduce((n, sh) => n | (Math.round(((a >> sh) & 255) * (1 - k) + ((b >> sh) & 255) * k) << sh), 0);
+export const forgeColor = (flame, c) => (FORGE[flame] && FORGE[flame][c]) ?? (flame === 'wild' ? mix(c, REDDEN.to, REDDEN.share) : c);
 
 // A burning hero's look with the fire turned blue (statusFx draws it in its own fire colours).
 const TO_BLUE = { [C.fire]: 0x3f7cf0, [C.fire2]: 0x8fd4ff };
@@ -435,21 +438,18 @@ export function blueFlames(look) {
 // `on` = the part it rides on (it moves with that part), `front` = drawn over him instead of behind him. The pictures loop.
 // Each fire is a row of tongues that rise, narrow, sway and let go; [part, front, middle x, foot y, half width, height, tongues, thickness].
 export const FORGE_FIRE_FRAMES = 10, FORGE_FIRE_MS = 90;
+// (User: the first version was 'too much fire': low flames, so his body stays clear to see.)
 const FIRES = {
   wild: [
-    ['body', false, 0, -26, 25, 35, 11, 5], // a wall of fire behind his back
-    ['legL', false, 0, 0, 25, 12, 9, 3.4], // the floor burns round his feet
-    ['shoulderL', true, -19, -37, 6, 13, 3, 2.6], ['shoulderR', true, 19, -37, 6, 13, 3, 2.6],
-    ['armL', true, -18.5, -15, 6, 13, 4, 2.2], ['armR', true, 18.5, -15, 6, 13, 4, 2.2], // both fists
-    ['body', true, 0, -21, 6, 9, 4, 1.9], // out of the furnace window
+    ['body', false, 0, -31, 17, 17, 5, 3], // a low fire behind his back
+    ['shoulderL', true, -19, -39, 4, 7, 2, 1.8], ['shoulderR', true, 19, -39, 4, 7, 2, 1.8],
+    ['armL', true, -18.5, -15, 5, 7, 3, 1.7], ['armR', true, 18.5, -15, 5, 7, 3, 1.7], // both fists
   ],
   blue: [
-    ['body', false, 0, -24, 29, 50, 14, 6],
-    ['legL', false, 0, 1, 32, 18, 13, 3.8], ['legL', true, 0, 2, 30, 6, 11, 2],
-    ['shoulderL', true, -19, -37, 7, 20, 4, 3], ['shoulderR', true, 19, -37, 7, 20, 4, 3],
-    ['head', true, 0, -43, 8, 12, 4, 2.4], // a burning crown
-    ['armL', true, -18.5, -13, 7, 18, 5, 2.6], ['armR', true, 18.5, -13, 7, 18, 5, 2.6],
-    ['body', true, 0, -21, 7, 12, 4, 2.2],
+    ['body', false, 0, -31, 21, 29, 7, 3.8],
+    ['legL', false, 0, 0, 23, 7, 6, 2.4], // small flames round his feet
+    ['shoulderL', true, -19, -39, 5, 10, 3, 2], ['shoulderR', true, 19, -39, 5, 10, 3, 2],
+    ['armL', true, -18.5, -14, 6, 10, 3, 2], ['armR', true, 18.5, -14, 6, 10, 3, 2],
   ],
 };
 const fireCache = {};

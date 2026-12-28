@@ -183,6 +183,11 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - SHATTER DEATHS (War Drum, Phylactery; user): `scripts/art/shatter-deaths.mjs` cuts `body` into shard parts whose resting
   picture is empty (picture 1 = the shard) + a `body` picture without the broken bit; only the death clip shows them.
 
+## The Cleric is a WOMAN (user, 2026-12-28)
+'Can we change the brown lines on the bottom of the priestess face? I keep thinking that it's her beard ... Also make her more girl.' Redrawn in heroes.json: no line
+or dark band under the face, neck shown, lashes, pink lips + cheeks, shoulder-long hair, a dress with a waist. Never put a brown / dark line under her mouth again.
+`bodyWidth: 14` = her old width, so the wider hair changes nothing in the fight. After a hero redraw: run `scripts/art/trophies/draw.mjs` (it has hero faces).
+
 ## Hero skins (drawn, new shapes)
 - User rule: never only a recolour. `scripts/art/skins/draw.mjs` = each skin's parts as rows of letters; run it: the `picked` ones go
   into `shop.json` looks (`parts`; name and price are edited there). The review page shows the ones not picked yet (all when none).

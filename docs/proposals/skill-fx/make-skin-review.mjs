@@ -7,6 +7,7 @@
 // (2026-12-28: another chat's wallet screens hold index.html). Then publish only skins.js.
 // Usage: node docs/proposals/skill-fx/make-skin-review.mjs <out.html> [skin ids]
 import fs from 'node:fs';
+import { execSync } from 'node:child_process';
 import { CLIPS } from '../../../src/systems/animClips.js';
 import { skins as all } from '../../../scripts/art/skins/draw.mjs';
 
@@ -17,6 +18,9 @@ const read = (f) => JSON.parse(fs.readFileSync(root + 'src/data/' + f + '.json',
 const heroes = read('heroes'), skills = read('skills');
 const LOOPS = CLIPS.filter((c) => c.loop).map((c) => c.id);
 const WANT = [['idle', 'Stand'], ['walk', 'Walk'], ['attack', 'Attack'], ['skillAttack', 0], ['skillSupport', 1], ['victory', 'Victory']];
+// A normal hero that was redrawn: its own card on top, the old drawing (from git) beside the new one. Clear the list once the user is happy.
+const REDRAWN = only.length && !only.includes('new_cleric') ? [] : [{ id: 'new_cleric', name: 'The new Cleric', hero: 'cleric', commit: '57dbf54', animal: 3, idea: 'The brown line under her face is gone. New: pink lips and cheeks, eyelashes, pink flowers in her crown, long hair to the shoulders, and a white dress with a waist.' }];
+for (const r of REDRAWN) skins.unshift({ ...r, parts: heroes.find((h) => h.id === r.hero).parts, before: JSON.parse(execSync(`git show ${r.commit}:src/data/heroes.json`, { cwd: root, maxBuffer: 1e8 })).find((h) => h.id === r.hero).parts });
 const used = [...new Set(skins.map((l) => l.hero))].map((id) => heroes.find((h) => h.id === id));
 const data = {
   loops: LOOPS,
@@ -127,12 +131,12 @@ const count = () => { document.getElementById('count').textContent = DATA.looks.
 const seen = new IntersectionObserver((es) => { for (const e of es) e.target._s.seen = e.isIntersecting; }, { rootMargin: '150px' });
 let group = '';
 for (const l of DATA.looks) {
-  const g = ['More ideas', 'Animals, first set (kept as they were)', 'Animals, like the Lion and the Fox'][l.animal];
+  const g = ['More ideas', 'Animals, first set (kept as they were)', 'Animals, like the Lion and the Fox', 'The Cleric, redrawn'][l.animal];
   if (g !== group && DATA.looks.some((k) => k.animal)) { document.getElementById('list').append(el('h2', 'group', g)); group = g; }
   const h = DATA.heroes[l.hero], card = el('section', 'card'), top = el('div', 'top'), cv = el('canvas'), body = el('div', 'in'), moves = el('div', 'moves'), ver = el('div', 'verdict'), ta = el('textarea'), st = el('div', 'st');
   top.append(el('h2', '', l.name), el('span', '', h.name));
   cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', h.name + ', normal and in the ' + l.name + ' skin');
-  const s = { cv, h, l, clip: 'idle', start: performance.now(), a: prepare(h.parts), b: prepare(l.parts), seen: false };
+  const s = { cv, h, l, clip: 'idle', start: performance.now(), a: prepare(l.before || h.parts), b: prepare(l.parts), seen: false };
   for (const [id, label] of h.clips) { const b = el('button', id === 'idle' ? 'on' : '', label); b.onclick = () => { s.clip = id; s.start = performance.now(); for (const x of moves.children) x.classList.toggle('on', x === b); }; moves.append(b); }
   const set = (v) => { for (const b of ver.children) { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-pressed', String(b.dataset.v === v)); } };
   for (const [v, label] of [['keep', 'Keep'], ['change', 'Change'], ['drop', 'Drop']]) { const b = el('button', '', label); b.dataset.v = v; b.onclick = () => { const now = (notes[l.id] || {}).verdict === v ? '' : v; notes[l.id] = { ...(notes[l.id] || {}), verdict: now }; dirty.add(l.id); set(now); save(l.id, st); }; ver.append(b); }
@@ -153,7 +157,7 @@ function frame(now) {
     const clip = h.anims[s.clip], len = (clip && clip.length) || 1000, run = now - s.start, z = big ? 5 : 3, ground = H - 44;
     const t = DATA.loops.includes(s.clip) ? (still.matches ? 0 : run % len) : Math.min(run % (len + 900), len), ps = pose(clip, t);
     k.textAlign = 'center'; k.font = '600 14px system-ui';
-    [[s.a, W * 0.2, 'Normal', '#d5d0dc'], [s.b, W * 0.63, s.l.name, '#f0b84a']].forEach(([parts, x, label, col]) => {
+    [[s.a, W * 0.2, s.l.before ? 'Before' : 'Normal', '#d5d0dc'], [s.b, W * 0.63, s.l.name, '#f0b84a']].forEach(([parts, x, label, col]) => {
       k.fillStyle = 'rgba(0,0,0,.35)'; k.beginPath(); k.ellipse(Math.round(x), ground, z * 9, z * 1.6, 0, 0, Math.PI * 2); k.fill();
       drawChar(k, parts, z, Math.round(x), ground, ps);
       k.fillStyle = col; k.fillText(label, x, H - 14);

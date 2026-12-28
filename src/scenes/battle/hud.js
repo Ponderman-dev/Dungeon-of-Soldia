@@ -1,5 +1,6 @@
 // Part of BattleScene (mixed into its prototype at the bottom of ../BattleScene.js; `this` is the scene).
 // The fight HUD: hero slots and skill squares, health bars, status chips, cast bars, the pause / speed buttons, the boss bar (docs/systems/ui.md).
+import { shownHp } from '../../systems/hitLanding.js';
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, CHAR_SCALE, SKILL_COLORS, UI } from '../../config.js';
 import { drawWindow, uiText, uiStyle, drawOct, drawBox, drawOffCross, hexNum } from '../../entities/uiKit.js';
@@ -513,7 +514,8 @@ export const hudMethods = {
   },
 
   setBar(view) {
-    view.fill.width = BAR_WIDTH * (view.unit.hp / view.unit.maxHp);
+    view.shownHp = shownHp(view.unit, view.owed, view.shownHp); // hits still in the air are not taken off yet (events.js showEvents)
+    view.fill.width = BAR_WIDTH * (view.shownHp / view.unit.maxHp);
     view.shieldFill.width = Math.min(BAR_WIDTH, BAR_WIDTH * (this.state.shieldAmount(view.unit) / view.unit.maxHp));
   },
 
@@ -529,7 +531,7 @@ export const hudMethods = {
       const v = this.views.get(h.uid);
       if (!v) return;
       let strength = 0;
-      const ratio = h.hp / h.maxHp;
+      const ratio = shownHp(h, v.owed, v.shownHp) / h.maxHp;
       if (h.alive && this.mode === 'fighting' && ratio * 100 < D.lowHpPercent) {
         const deep = 1 - (ratio * 100) / D.lowHpPercent; // 0 at the line .. 1 at no health
         const pulse = 0.75 + 0.25 * Math.sin((now / D.pulseMs) * Math.PI * 2);
@@ -565,7 +567,8 @@ export const hudMethods = {
       t.setText(u.dust ? `${u.name} (dust)` : u.alive ? u.name : `${u.name} (down)`).setPosition(X, y - 3).setVisible(true);
       g.fillStyle(0x000000, 0.85).fillRect(X - 2, y - 2, W + 4, 12);
       g.fillStyle(0x3a1018, 1).fillRect(X, y, W, 8);
-      const p = u.alive && !u.dust ? Math.max(0, u.hp / u.maxHp) : 0;
+      const bv = this.views.get(u.uid) || {};
+      const p = (u.alive || bv.owed > 0) && !u.dust ? shownHp(u, bv.owed, bv.shownHp) / u.maxHp : 0;
       g.fillStyle(u.dust ? 0x8a8a9a : 0xe04b4b, 1).fillRect(X, y, W * p, 8);
       g.fillStyle(0xffffff, 0.25).fillRect(X, y, W * p, 2);
       if (u.def.plates) for (let k = 0; k < u.def.plates.count; k++) {

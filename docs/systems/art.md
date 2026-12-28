@@ -205,6 +205,9 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - SETS (user, 2026-12-28: "let's categories each skin into sets"): `scripts/art/skins/sets.mjs` puts every skin in exactly one set (the review page script stops if one is
   missing or double): Adventurers + Wanderers (free), Beast Hunters (animal worn) + Beastfolk (IS the animal) + Storybook (bought), Genesis (Seeker). PROPOSED: names, grouping
   and free/bought wait for the user's yes; not in the game (shop.json) yet. A new skin: add its id to a set.
+- BEAST HUNTERS = ARMOURED (user, 2026-12-28: 'beast hunters knight skin are the coolest, can we make all armored like knight's?'): full metal animal helmet (gold ridge, 18 wide, 15-17 tall),
+  wide shoulder plates (body 16 wide), breastplate over coloured cloth, plate boots, cape, big weapon; Mage and Cleric = open helmet + armoured dress, faces as decided above.
+  `fox_duelist` = the armoured Fox beside the shop's Fox Trickster (whether it replaces him is OPEN). The cloth versions are in git before this change. Refused: the smiling bee Alchemist ('bee is not cool yo') -> hornet: closed helmet, slanted eyes, jaws. Fierce, not cute.
 - SEEKER looks: same hero, whole outfit in the token's metal; `seeker: true`, never sold (docs/seeker-plan.md).
 - Review page: `EMBED=1 node docs/proposals/skill-fx/make-skin-review.mjs <dir>/skins.js`, publish only `skins.js` (its own box at the top of the shared page; index.html loads it with `<script src="skins.js"></script>`). Notes: db `skins2`.
 - Check: `scripts/art/skins/sheet.cjs` = every skin beside its plain hero in 3 moves, one picture. A bigger weapon must not cover the face.

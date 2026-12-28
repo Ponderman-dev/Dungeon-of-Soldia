@@ -189,7 +189,9 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - So for both heroes and ALL their skins: no beard, no brown / dark line or white hair under the face, NO MOUTH, NO NECK.
   Cleric: the user picked the version of commit 83c0808 ('NO! start from this version', 'the right': lashes, pink cheeks, leaf collar, wide head); the small face and the old drawing
   were refused. Only the joint changed ('focus only that part', then a drawing: chin strip circled, arrow to the original): one DARK GAP row (`3a2e4a`) between face and leaf collar.
-  Girl = lashes (the top eye row one pixel wider outwards), pink cheeks, long hair at the sides, a dress with a waist. The skin Elder became Seer (same id).
+  Mage: NOT the Cleric's face (user, 2026-12-28: 'lets make the cleric face and mage face different'): slim eyes 1 wide (dark over violet `9a5cf0`, like her orb),
+  an orange fringe between them, no lashes, no pink cheeks. Her skins still have the lash face (offered to the user).
+  On the skins, girl = lashes (the top eye row one pixel wider outwards), pink cheeks, long hair at the sides, a dress with a waist. The skin Elder became Seer (same id).
 - `bodyWidth: 14` = their old width, so wider hair changes nothing in the fight. After a hero redraw: run `scripts/art/trophies/draw.mjs` (it has hero faces).
 
 ## Hero skins (drawn, new shapes)

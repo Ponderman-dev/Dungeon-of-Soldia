@@ -435,21 +435,22 @@ export function blueFlames(look) {
 }
 
 // HIS FIRE from half health on: `forgeFire(flame, frame)` = one picture of it, as [{ on, front, x, y, draws }] in his own pixels (x, y = its foot).
-// `on` = the part it rides on (it moves with that part), `front` = drawn over him instead of behind him. The pictures loop.
-// Each fire is a row of tongues that rise, narrow, sway and let go; [part, front, middle x, foot y, half width, height, tongues, thickness].
+// `on` = the part it rides on (it moves with that part; null = the floor under him: it stays down), `front` = drawn over him instead of behind him. The pictures loop.
+// Each fire is a row of tongues that rise, narrow, sway and let go; [part, front, middle x, foot y, half width, height, tongues, thickness,
+// bend = how many pixels lower the foot is at its two ends, so it sits on a round shoulder (minus = higher)].
 export const FORGE_FIRE_FRAMES = 10, FORGE_FIRE_MS = 90;
 // (User: the first version was 'too much fire': low flames, so his body stays clear to see.)
 const FIRES = {
   wild: [
     ['body', false, 0, -31, 17, 17, 5, 3], // a low fire behind his back
-    ['shoulderL', true, -19, -39, 4, 7, 2, 1.8], ['shoulderR', true, 19, -39, 4, 7, 2, 1.8],
-    ['armL', true, -18.5, -15, 5, 7, 3, 1.7], ['armR', true, 18.5, -15, 5, 7, 3, 1.7], // both fists
+    ['shoulderL', true, -18.5, -36, 5, 10, 3, 2.3, 4], ['shoulderR', true, 18.5, -36, 5, 10, 3, 2.3, 4],
+    ['armL', false, -18.5, -13, 7.5, 13, 5, 2.6, -3], ['armR', false, 18.5, -13, 7.5, 13, 5, 2.6, -3], // round both fists, from behind them
   ],
   blue: [
     ['body', false, 0, -31, 21, 29, 7, 3.8],
-    ['legL', false, 0, 0, 23, 7, 6, 2.4], // small flames round his feet
-    ['shoulderL', true, -19, -39, 5, 10, 3, 2], ['shoulderR', true, 19, -39, 5, 10, 3, 2],
-    ['armL', true, -18.5, -14, 6, 10, 3, 2], ['armR', true, 18.5, -14, 6, 10, 3, 2],
+    [null, false, 0, 0, 23, 7, 6, 2.4], // small flames on the FLOOR round his feet (user: they must not lift with his legs)
+    ['shoulderL', true, -18.5, -36, 5.5, 14, 3, 2.6, 4], ['shoulderR', true, 18.5, -36, 5.5, 14, 3, 2.6, 4],
+    ['armL', false, -18.5, -13, 8.5, 17, 5, 3, -3], ['armR', false, 18.5, -13, 8.5, 17, 5, 3, -3],
   ],
 };
 const fireCache = {};
@@ -457,24 +458,27 @@ export function forgeFire(flame, frame) {
   const n = ((frame % FORGE_FIRE_FRAMES) + FORGE_FIRE_FRAMES) % FORGE_FIRE_FRAMES, key = flame + n;
   return (fireCache[key] ??= FIRES[flame].map((spec, i) => ({ on: spec[0], front: spec[1], x: spec[2], y: spec[3], draws: fireRow(FORGE[flame], spec, n / FORGE_FIRE_FRAMES, i * 40) })));
 }
-function fireRow(F, [, , cx, y0, half, high, count, thick], time, seed) {
+function fireRow(F, [, , cx, y0, half, high, count, thick, bend = 0], time, seed) {
   const g = pen(), TAU = Math.PI * 2;
   const cols = [F[0x7a2030], F[0xc8403a], F[0xf07850], F[0xf2b63c], F[0xffe880]], from = [0.05, 0.2, 0.4, 0.6, 0.78];
   const tongues = [...Array(count)].map((_, i) => {
     const at = count > 1 ? (i / (count - 1)) * 2 - 1 : 0, beat = 0.5 + 0.5 * Math.sin((time + rnd(seed + i * 7)) * TAU);
     return { x: cx + at * (half - thick) + (rnd(seed + i * 3) - 0.5) * 2, h: high * (1 - 0.45 * at * at) * (0.5 + 0.22 * rnd(seed + i * 5) + 0.28 * beat), ph: rnd(seed + i * 11) * TAU };
   });
-  for (let y = 0; y < high; y++) for (let x = Math.floor(cx - half - 3); x <= cx + half + 3; x++) {
-    let hot = 0;
+  const small = half < 10; // a fire ON him: one closed foot that sits on the metal, and nothing that floats loose beside it (user: 'a bit detached')
+  for (let x = Math.floor(cx - half - 3); x <= cx + half + 3; x++) for (let y = 0; y < high; y++) {
+    const off = (x + 0.5 - cx) / half, foot = y0 + Math.round(bend * Math.min(1, off * off));
+    if (small && Math.abs(off) > 1.1) continue;
+    let hot = small && y < 2 && Math.abs(off) <= 1 ? 0.45 : 0;
     for (const t of tongues) {
       const p = y / t.h;
       if (p >= 1) continue;
       const mid = t.x + Math.sin(time * TAU - p * 4.2 + t.ph) * p * thick * 0.85, wide = thick * (p < 0.2 ? 0.75 + p * 1.25 : 1.15 * (1 - p) ** 0.75);
       hot = Math.max(hot, (1 - Math.abs(x + 0.5 - mid) / wide) * (1.15 - 0.75 * p));
     }
-    for (let k = 4; k >= 0; k--) if (hot > from[k]) { g.px(x, y0 - y, cols[k]); break; }
+    for (let k = 4; k >= 0; k--) if (hot > from[k]) { g.px(x, foot - y, cols[k]); break; }
   }
-  for (let i = 0; i < Math.ceil(count / 2); i++) { // licks that let go of the top, and sparks
+  if (!small) for (let i = 0; i < Math.ceil(count / 2); i++) { // licks that let go of the top, and sparks
     const q = (time + rnd(seed + i * 13)) % 1, x = cx + (rnd(seed + i * 17) - 0.5) * half * 1.7, y = y0 - high * (0.55 + 0.55 * q);
     if (q < 0.6) { g.rect(x, y, 1, 2, cols[2]); g.px(x + 1, y + 1, cols[1]); } else g.px(x, y, cols[3]);
   }

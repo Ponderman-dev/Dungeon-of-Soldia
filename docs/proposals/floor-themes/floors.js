@@ -1,8 +1,9 @@
 // FLOOR THEMES review (2026-12-28): its own file on the shared review page, above the other cards. Pictures: make.mjs (floor-<n>.png, 390 x 846).
-// Notes: db collection `floors1`, docs brood / frost / bandits / morthul { verdict, text }.
+// Notes: db collection `floors1`, docs rooms / brood / frost / bandits / morthul { verdict, text }.
 {
 const COL = 'floors1', KEY = 'soldia-floors1';
 const ROWS = [
+  ['rooms', 'NEW: the boss rooms', 'The back wall is built around each boss, and the door is part of it. Only flat things lie where you fight.', [[20, 'Grukk'], [40, 'Brood Mother'], [60, 'Frost Warden'], [80, 'Rask and Vesh'], [100, 'Morthul']]],
   ['brood', 'Floors 35 to 39: the Brood Mother', 'Webs in the corners, wrapped victims hanging from the ceiling, and more spider eggs on every floor.', [35, 36, 37, 38, 39]],
   ['frost', 'Floors 55 to 59: the Frost Warden', 'Icicles and snow first, then ice crystals, and at the end people frozen inside the ice.', [55, 56, 57, 58, 59]],
   ['bandits', 'Floors 75 to 79: Rask and Vesh', 'A bandit hideout: wanted posters, powder kegs, stolen gold, a campfire, then a red flag for Rask and a purple one for Vesh.', [75, 76, 77, 78, 79]],
@@ -16,7 +17,7 @@ const css = el('style'); css.textContent = `.fl{margin:0 0 40px;color:#f2ead8;fo
 .fl button{font:inherit;min-height:44px;padding:8px 12px;color:#f2ead8;background:#2b3558;border:0;cursor:pointer}.fl button.on{background:#f0b84a;color:#1a1408;font-weight:700}.fl button:focus-visible,.fl textarea:focus-visible{outline:3px solid #fff;outline-offset:1px}
 .fl textarea{display:block;width:100%;min-height:72px;font:inherit;color:#f2ead8;background:#0f1220;border:1px solid #46527e;padding:10px;resize:vertical}.fl .st{min-height:20px;font-size:13px;color:#c9c6d2}.fl .verdict,.fl textarea{max-width:760px}`;
 const root = el('section', 'fl'), row = el('div', 'row');
-root.append(css, el('h2', '', 'Dungeon floors: the bosses below 100'), el('p', '', 'Pictures only, not in the game yet. The same simple build-up you picked for Grukk, for the other four bosses. Swipe a row sideways to walk down.'), row);
+root.append(css, el('h2', '', 'Boss rooms and the floors before them'), el('p', '', 'Boss rooms first, then the four build-ups with about 20% more detail. Swipe a row sideways.'), row);
 function send(id) {
   const v = views[id]; if (!db) { v.st.textContent = 'Saved on this device only'; return; }
   const n = notes[id] || {}, sent = JSON.stringify(n); v.st.textContent = 'Saving...';
@@ -37,7 +38,7 @@ function paint() { for (const [id, v] of Object.entries(views)) { const n = note
 for (const [id, name, words, list] of ROWS) {
   const card = el('div', 'card'), top = el('div', 'in'), strip = el('div', 'strip'), box = el('div', 'in');
   top.append(el('h3', '', name), el('p', '', words)); strip.tabIndex = 0; strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', name);
-  for (const file of list) { const n = String(file).slice(0, 3); const f = el('figure'), img = el('img'); img.src = `floor-${file}.png`; img.alt = `Floor ${n}`; img.width = 390; img.height = 846; f.append(el('figcaption', '', `Floor ${n}`), img); strip.append(f); }
+  for (const one of list) { const [file, who] = [].concat(one), n = who ? `${file}, ${who}` : file; const f = el('figure'), img = el('img'); img.src = `floor-${file}.png`; img.alt = `Floor ${n}`; img.width = 390; img.height = 846; f.append(el('figcaption', '', `Floor ${n}`), img); strip.append(f); }
   form(id, box, 'What should change?'); card.append(top, strip, box); if (list.length === 1) card.className = 'card one'; row.append(card);
 }
 (document.querySelector('main') || document.body).prepend(root); paint();

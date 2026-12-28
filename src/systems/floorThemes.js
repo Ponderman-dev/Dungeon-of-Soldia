@@ -59,12 +59,17 @@ const plainFloor = (floorArt, over, size, tint, seed) => floorArtPixels({
 }, { ...size, tint, seed });
 
 // THE WAY TO A BOSS (kind 'props'): today's room, and more of the boss's things on every floor (Grukk's goblin camp).
-export function buildUp(D, { step, layout }, floorArt, size) {
-  const pic = plainFloor(floorArt, {}, size, D.tint, D.seeds[layout]), C = painter(pic, 1), P = paletteOf(D.palette);
-  for (const [from, name, x, y, flip] of D.wall) if (step >= from) C.stamp(D.sprites[name], x, y, P, { shadow: 0, flip });
-  for (const [from, x, y] of D.hands || []) if (step >= from) C.stamp(D.sprites.hand, x, y, P, { shadow: 0, alpha: D.handAlpha });
-  for (const [from, x, y, r, c, a] of D.glows) if (step >= from) C.glow(x, y, r, num(c), a);
-  for (const [from, name, x, y, flip] of D.props) if (step >= from) C.stamp(D.sprites[name], x, y, P, { flip });
+// The boss floor itself (look.boss, D.boss): a room of its own = other stones (`art`), the build-up's things less the `skip` ones, plus its own lists;
+// `under` = flat things on the floor (rugs, a web: [first step, sprite, x, y, flip, strength]), the only ones allowed in the fight area.
+export function buildUp(D, { step, layout, boss = false }, floorArt, size) {
+  const B = (boss && D.boss) || {}, skip = B.skip || [], sprites = { ...D.sprites, ...B.sprites }, P = paletteOf({ ...D.palette, ...B.palette });
+  const pic = plainFloor(floorArt, B.art || {}, size, B.tint || D.tint, B.seed || D.seeds[layout]), C = painter(pic, 1);
+  const all = (k) => [...(D[k] || []).filter((e) => step >= e[0] && !skip.includes(e[1])), ...(B[k] || [])];
+  for (const [, name, x, y, flip, alpha] of all('under')) C.stamp(sprites[name], x, y, P, { shadow: 0, flip, alpha });
+  for (const [, name, x, y, flip] of all('wall')) C.stamp(sprites[name], x, y, P, { shadow: 0, flip });
+  for (const [, x, y] of all('hands')) C.stamp(sprites.hand, x, y, P, { shadow: 0, alpha: D.handAlpha });
+  for (const [, x, y, r, c, a] of all('glows')) C.glow(x, y, r, num(c), a);
+  for (const [, name, x, y, flip] of all('props')) C.stamp(sprites[name], x, y, P, { flip });
   return pic;
 }
 

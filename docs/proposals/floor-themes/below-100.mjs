@@ -38,11 +38,14 @@ function ice(w, h, seed) {
   return g.rows();
 }
 const snowSmall = snow(15, 7, 5);
+// a rope sagging between two nails, with something hanging from it every few pixels
+function rope(w, sag, every, thing) { const g = grid(w, sag + thing.length + 2), y = (x) => sag * (1 - ((x / (w - 1)) * 2 - 1) ** 2); for (let x = 0; x < w; x++) g.set(x, y(x), x % 3 ? 'n' : 'b'); for (let x = every; x < w - 3; x += every) thing.forEach((r, j) => [...r].forEach((c, i) => c !== '.' && g.set(x + i - 2, y(x) + 1 + j, c))); return g.rows(); }
 
-const THEMES = {
+export { hex, grid, seeded, web, round, snow };
+export const THEMES = {
   brood: {
     from: 35, name: 'brood', tint: '0x1d1730', seeds: [51, 72, 95, 133, 164, 188],
-    palette: hex({ W: 0x8d8a92, w: 0x6b6872, v: 0x55525d, c: 0x928d8b, C: 0xa8a39d, d: 0x716c6e, D: 0x625d62, e: 0xa196a5, E: 0xb9afb6, f: 0x7f7287, g: 0x61556c, r: 0x8e3a5c, R: 0xa9506a, p: 0x4b3568, P: 0x64498a, q: 0x382850, y: 0xc9b45c, b: 0xb3a688, B: 0x91856a, n: 0x6a5f4c, i: 0x55585c, I: 0x74777b }),
+    palette: hex({ W: 0x8d8a92, w: 0x6b6872, v: 0x55525d, c: 0x928d8b, C: 0xa8a39d, d: 0x716c6e, D: 0x625d62, e: 0xa196a5, E: 0xb9afb6, f: 0x7f7287, g: 0x61556c, r: 0x8e3a5c, R: 0xa9506a, p: 0x4b3568, P: 0x64498a, q: 0x382850, y: 0xc9b45c, b: 0xb3a688, B: 0x91856a, n: 0x6a5f4c, i: 0x55585c, I: 0x74777b, k: 0x2b2830 }),
     sprites: {
       webBig: web(30, 32, [3, 24, 45, 66, 87], [0.24, 0.42, 0.62, 0.84], 3), webSmall: web(20, 20, [5, 32, 58, 85], [0.32, 0.58, 0.86], 9), floorWeb: round(27, 19, 9, [0.3, 0.58, 0.86], 4), floorWebS: round(20, 14, 8, [0.38, 0.76], 12),
       cocoon: ['....w....', '....W....', '....w....', '....w....', '....W....', '....w....', '...CcC...', '..CcddC..', '.CccDccd.', '.cCdccDd.', 'CcccCcddD', 'cDcCccdcD', 'cccDcddcD', 'CccccDccD', '.ccDcccdD', '.cCccddD.', '.cdccDcD.', '..ccdcdD.', '..dcDcD..', '...cddD..', '...dcD...', '....D....'],
@@ -52,9 +55,15 @@ const THEMES = {
       spiderling: ['.q..q..q..q', 'q.q.pPp.q.q', 'q..pPPpp..q', '.qqpryrpqq.', '.q.qpppq.q.', 'q..q.q.q..q', 'q..q...q..q'],
       bones: ['.bbb.......', 'bBBBb...bb.', 'bqBqB..b.B.', '.BbB.vbBn..', '.b.Bv.bBvv.', 'vv.vbbB..v.', '.vbBn.v....'],
     },
-    wall: [[1, 'webSmall', 0, 7], [3, 'webBig', 0, 5], [2, 'webBig', 100, 5, true], [2, 'cocoon', 37, 6], [4, 'cocoon', 78, 6], [3, 'cocoonArm', 90, 10], [5, 'cocoonArm', 47, 16]],
+    // (+20% detail, user)
+    more: {
+      thread: ['w', 'w', 'v', 'w', 'w', 'v', 'w', 'w', 'v', 'w'], hangSpider: ['.....w.....', '.....w.....', '.....v.....', '.....w.....', '.....w.....', '.q..q.q..q.', 'q.q.pPp.q.q', 'q..pPrPp..q', '.q.pPPpp.q.', 'q.qqpyyqq.q', 'q..q.p.q..q', '.q.q...q.q.'],
+      shell: ['.e..e...', 'eE.eEf..', 'fEeEEfg.', 'gfqqqfg.', '.gfffg.E', '..ggg.ef'], helmet: ['..iIIi...', '.iIwIIi..', '.IIIwIiv.', '.ikkkkiw.', 'viIkkIiv.', '.wiiwii.v', 'v.vv.vv..'],
+      strands: ['w..........v.....', '.w..v....vv...w..', '..wwwvvvw...ww...', 'v....ww..www.....', '.vvww..v....vw...', '.....v...........'], pillarWeb: ['w..........w', '.w.v.....vw.', '..wwvvvvww..', '.v.w....w.v.', 'w..vwvvw...w', '.w...ww..vw.', '..wvvwwvvw..', '...w....w...'],
+    },
+    wall: [[1, 'webSmall', 0, 7], [2, 'hangSpider', 60, 16], [1, 'thread', 46, 6], [3, 'thread', 56, 6], [4, 'thread', 73, 6], [3, 'pillarWeb', 18, 44], [4, 'pillarWeb', 100, 46], [3, 'webBig', 0, 5], [2, 'webBig', 100, 5, true], [2, 'cocoon', 37, 6], [4, 'cocoon', 78, 6], [3, 'cocoonArm', 90, 10], [5, 'cocoonArm', 47, 16]],
     glows: [[4, 8, 150, 13, '0x8e3a5c', 0.1], [5, 121, 176, 13, '0x8e3a5c', 0.1]],
-    props: [[1, 'floorWebS', -5, 150], [3, 'floorWeb', -8, 142], [2, 'floorWebS', 113, 170], [4, 'floorWeb', 110, 168], [5, 'floorWeb', -10, 208], [3, 'eggs', 27, 61], [5, 'eggs', 97, 60, true], [1, 'spiderling', 83, 70], [2, 'egg', 15, 68], [3, 'egg', 108, 69], [4, 'eggs', 0, 144], [5, 'eggs', 114, 169, true], [2, 'bones', 1, 107], [4, 'bones', 118, 116, true], [3, 'spiderling', 118, 143], [5, 'spiderling', 2, 178], [5, 'egg', 2, 212]],
+    props: [[1, 'floorWebS', -5, 150], [3, 'floorWeb', -8, 142], [2, 'floorWebS', 113, 170], [4, 'floorWeb', 110, 168], [5, 'floorWeb', -10, 208], [3, 'eggs', 27, 61], [5, 'eggs', 97, 60, true], [1, 'spiderling', 83, 70], [2, 'egg', 15, 68], [3, 'egg', 108, 69], [4, 'eggs', 0, 144], [5, 'eggs', 114, 169, true], [2, 'bones', 1, 107], [4, 'bones', 118, 116, true], [3, 'spiderling', 118, 143], [5, 'spiderling', 2, 178], [5, 'egg', 2, 212], [1, 'strands', 32, 68], [2, 'strands', 96, 69, true], [3, 'shell', 22, 75], [4, 'shell', 119, 192], [5, 'shell', 89, 74], [3, 'helmet', 118, 217], [4, 'helmet', 1, 127], [5, 'strands', 0, 196]],
   },
   frost: {
     from: 55, name: 'frost', tint: '0x172338', seeds: [59, 78, 97, 131, 166, 189],
@@ -68,9 +77,14 @@ const THEMES = {
       crystalSmall: ['...I...', '..IIi..', '..Iij.I', 'I.IijIi', 'IiIijij', 'IijiJij', '.IijijJ', 'sSsjssq', '.qssqq.'],
       frozen: ['.....IIIIi......', '...IIIiiiiji....', '..IIiiaAaiijj...', '..IiiaAAAaiij...', '.IIiicAcAciijj..', '.IiiiaAAaaiiij..', '.IiiaaacaaaiijJ.', 'IIiAAraaarAaiij.', 'IiiAaraaarcaiijJ', 'IiiaaarrraacIijJ', 'IiiacaaaaacaiijJ', 'IiIiaacccaaiiijJ', '.IiiiaaAaaiiIijJ', '.IiiiaacaaiiiijJ', '.IiiiaA.aAiiijJ.', 'sIiiiaa.aaiiijJs', 'sSsijccjccijjssq', '.sSSssSsssSssqq.', '..qqsssqqssqq...'].map((r) => r.replace(/(?<=[a-zA-Z])\.(?=[a-zA-Z])/g, 'j')),
     },
-    wall: [[1, 'icicles', 30, 58 - 45], [2, 'icicles', 78, 13, true], [3, 'iciclesLong', 30, 13], [4, 'iciclesLong', 76, 13, true], [4, 'icicles', 0, 5], [5, 'icicles', 107, 5, true]],
+    more: {
+      ledge: ['.SsSSs..SsS.', 'SsssssSssssS', 'i.q.iq.i.q.i', 'j...i..j...j'],
+      shield: ['..AAAa...', '.AaIaaA..', 'AaIIiaaA.', 'AaiJiaaAS', '.aaiaaaSs', 'S.aaaaSss', 'sSsaaSssq', '.qsssqqq.'], steps: ['.q.......', 'qq....q..', '.....qq..', '.q.......', 'qq....q..', '.....qq..', '.q.......', 'qq....q..', '.....qq..'],
+      shards: ['....I....', 'I..Ii..i.', 'ij.ij.Iij', '.....j..j'], doorIce: ['....SssSSsS....', '..SsiIijIiisS..', '.Ssi.I...i.isS.', 'Ssi..j...j..isS', 'si..........jis', 'i.............i', 'j.............j'],
+    },
+    wall: [[2, 'ledge', 18, 55], [3, 'ledge', 100, 55], [4, 'ledge', 0, 54], [5, 'ledge', 118, 54], [3, 'doorIce', 58, 36], [1, 'icicles', 30, 58 - 45], [2, 'icicles', 78, 13, true], [3, 'iciclesLong', 30, 13], [4, 'iciclesLong', 76, 13, true], [4, 'icicles', 0, 5], [5, 'icicles', 107, 5, true]],
     glows: [[4, 8, 154, 12, '0x7fa6b8', 0.1], [5, 122, 178, 12, '0x7fa6b8', 0.1]],
-    props: [[2, 'ice', -8, 118], [4, 'ice', 113, 140], [3, 'iceSmall', 119, 206], [5, 'ice', -9, 196], [1, 'driftSmall', 13, 65], [2, 'drift', 24, 62], [3, 'driftLow', 84, 64], [4, 'driftBig', 0, 60], [5, 'driftBig', 97, 60], [3, 'frozen', 31, 54], [5, 'frozen', 85, 55, true], [2, 'crystalSmall', 111, 64], [4, 'crystal', 110, 58], [5, 'crystal', 14, 60, true], [1, 'driftSmall', 0, 163], [3, 'driftLow', -3, 162], [2, 'driftSmall', 115, 184], [4, 'driftLow', 115, 182], [3, 'crystalSmall', 0, 152], [4, 'crystal', 0, 147], [5, 'crystal', 118, 171, true], [5, 'driftLow', -4, 226]],
+    props: [[2, 'ice', -8, 118], [4, 'ice', 113, 140], [3, 'iceSmall', 119, 206], [5, 'ice', -9, 196], [1, 'driftSmall', 13, 65], [2, 'drift', 24, 62], [3, 'driftLow', 84, 64], [4, 'driftBig', 0, 60], [5, 'driftBig', 97, 60], [3, 'frozen', 31, 54], [5, 'frozen', 85, 55, true], [2, 'crystalSmall', 111, 64], [4, 'crystal', 110, 58], [5, 'crystal', 14, 60, true], [1, 'driftSmall', 0, 163], [3, 'driftLow', -3, 162], [2, 'driftSmall', 115, 184], [4, 'driftLow', 115, 182], [3, 'crystalSmall', 0, 152], [4, 'crystal', 0, 147], [5, 'crystal', 118, 171, true], [5, 'driftLow', -4, 226], [1, 'shards', 118, 118], [2, 'steps', 26, 78], [3, 'steps', 96, 79, true], [3, 'shield', 1, 208], [4, 'shards', 44, 73], [5, 'shield', 120, 126], [4, 'shards', 2, 180]],
   },
   bandits: {
     from: 75, name: 'bandits', tint: '0x2a1a30', seeds: [57, 74, 99, 137, 161, 185],
@@ -88,9 +102,14 @@ const THEMES = {
       bedroll: ['.pPPPp..........', 'pPqpPPpPPpPPpPp.', 'PqPqPPPPPPPPPPPp', 'PqqPpPPpPPPpPPPq', 'pPPppRRppPPpRRpq', 'qpppqrrqpppqrrqq', '.qqq.ss.qqq.ss..'],
       bottle: ['..i....', '..i....', '.iJi...', '.IJi.i.', '.IJi.i.', '.IIiiJi', '.iiiIJi'],
     },
-    wall: [[1, 'poster', 36, 37], [2, 'posterOld', 83, 36], [4, 'flag', 35, 13], [5, 'flagP', 80, 13], [3, 'poster', 90, 43], [3, 'posterOld', 30, 48]],
+    more: {
+      lanterns: rope(42, 5, 9, ['..i..', '.iJi.', '.oyo.', '.yYy.', '.oyo.', '..i..']), map: ['TTTTtTTTTTTt.', 'TuTTTTuuTTTTt', 'TTuuTuTTuTgTt', 'TTTTuTTTTgrgt', 'TuTTTTuTTTgTt', 'TTuuuuTTTTTTt', '.tTTTTtTTTtt.'],
+      crate: ['.LHHLLHHHLLHL.', 'WLHLLLHLLLHLLw', 'HwWwwWwwWwwWwn', 'LHWLLWWLLWLLWw', 'HLwWLLWLHWLWwW', 'LHWwWLLWLLwWWw', 'HLWLwWWLLwWLWw', 'LHWLLwwwwLLLWw', 'HwWwwWwwWwwWwn', '.wWWwWWWwWWww.'], mugs: ['.yYy.....', 'LHLLn....', 'LHLW.n.LL', 'WHLWn.LHW', 'WLWw..LLW', '.ww...ww.'],
+      cards: ['TTt..tTT.', 'TrT.tTkTt', 'tTTtTTTTt', '..tTkTtt.', 'J...tt.JJ', 'iJ.....iJ'], scatter: ['..Y....g...', 'g....G....Y', '....g..Y...', '.Y.......g.'], boots: ['.bB..bB..', '.bB..bB..', '.bb..bBn.', '.bBBnbbBn', 'nbbbnnnnn'],
+    },
+    wall: [[2, 'lanterns', 31, 7], [4, 'lanterns', 58, 7], [3, 'map', 59, 27], [1, 'poster', 36, 37], [2, 'posterOld', 83, 36], [4, 'flag', 35, 13], [5, 'flagP', 80, 13], [3, 'poster', 90, 43], [3, 'posterOld', 30, 48]],
     glows: [[3, 7, 155, 15, '0xc9682c', 0.16]],
-    props: [[1, 'keg', 98, 59], [2, 'keg', 109, 62], [4, 'keg', 86, 62], [2, 'sack', 28, 61], [3, 'chest', 12, 60], [4, 'sack', 38, 63], [3, 'coins', 26, 70], [1, 'bottle', 2, 116], [3, 'fire', 1, 147], [2, 'bedroll', -1, 170], [5, 'bedroll', -2, 128], [3, 'sack', 120, 132], [4, 'coins', 118, 143], [1, 'coins', 120, 172], [4, 'chest', 115, 164, true], [5, 'keg', 119, 196], [5, 'coins', 1, 205], [5, 'coins', 40, 73]],
+    props: [[1, 'keg', 98, 59], [2, 'keg', 109, 62], [4, 'keg', 86, 62], [2, 'sack', 28, 61], [3, 'chest', 12, 60], [4, 'sack', 38, 63], [3, 'coins', 26, 70], [1, 'bottle', 2, 116], [3, 'fire', 1, 147], [2, 'bedroll', -1, 170], [5, 'bedroll', -2, 128], [3, 'sack', 120, 132], [4, 'coins', 118, 143], [1, 'coins', 120, 172], [4, 'chest', 115, 164, true], [5, 'keg', 119, 196], [5, 'coins', 1, 205], [5, 'coins', 40, 73], [2, 'crate', 0, 62], [4, 'crate', 117, 62, true], [1, 'scatter', 112, 178], [2, 'mugs', 119, 120], [3, 'cards', 16, 161], [4, 'boots', 14, 176], [3, 'scatter', 30, 78], [4, 'mugs', 1, 221], [5, 'scatter', 110, 182], [5, 'cards', 107, 78]],
   },
   morthul: {
     from: 95, name: 'morthul', tint: '0x1d1730', seeds: [53, 76, 91, 139, 163, 187],
@@ -106,9 +125,14 @@ const THEMES = {
       banner: ['IIIIIIIIIIIIIIII', 'i.YPPPPPPPPPPY.i', '..YPPPPPPPPPPy..', '..YPPPbBBbPPPY..', '..YPPbBBBBbPPy..', '..YPPBkBBkBpPY..', '..YPPbkbbkbpPy..', '..yPPPbkkbPpqY..', '..YpPPbdbdPppy..', '..yPPPPPPPPpqy..', '..YpPgPPPPgppY..', '..yPPPggggPpqy..', '..YpPPPPPPpppy..', '..yqPPpqPPPpq...', '...qPpq.qPPq....', '....qq...pq.....', '..........q.....'],
       candles: ['.....l......', '....lG......', '.l..gG...l..', 'lG..BB..lG..', 'gG..Bb..gG..', 'BB..Bb..BB..', 'Bb.BBbb.Bb..', 'BbBBbbbbBbb.', 'bbbbdbbdbbbd', '.ddnddddnddn'],
     },
-    wall: [[3, 'banner', 35, 13], [4, 'banner', 80, 13]],
+    more: {
+      niche: ['...jjjjj...', '..jkkkkkj..', '.jkbBBbkkj.', '.jbBBBBbkj.', '.jBkBkBdkj.', '.jbkbkbdkj.', '.jkbdbdkkj.', '.jkdkdkkkj.', 'IIIIIIIIIIi', '.iijiijiij.'], rune: ['..g.g..', '.g.h.g.', 'g..G..g', '.h.G.h.', '..gGg..', 'h..h..h', '.g...g.'],
+      wallCandles: ['..l.....l..', '.lG..l..Gl.', '..b.lG..b..', '..B..b..B..', '.bBb.B.bBb.', 'IIIIIIIIIIi', '.ijjbjjbij.', '....b..d...', '....d......'], litter: ['..b......B..', '.bBb..n.bd..', '...bBn.bd...', 'd.....b....B', '.dbB....bBd.'],
+      grave: ['.....IIii....', '...IIIiiij...', '..IIijiiiij..', '..IiiijjiIj..', '..Iijiiijij..', '..IiiIiiiij..', '..iijiijiij..', '.kIiiiijiijk.', 'kjkkjkkkjkkjk', '.kkjkkjkkkjk.'], chain: ['I', 'i', 'j', 'I', 'i', 'j', 'I', 'i', 'j', 'I', 'i', 'j', 'I', 'i', 'b', 'B', 'd'],
+    },
+    wall: [[1, 'niche', 35, 40], [2, 'niche', 84, 40], [2, 'rune', 40, 29], [3, 'rune', 85, 30], [3, 'chain', 32, 6], [4, 'chain', 98, 6], [5, 'chain', 54, 6], [4, 'wallCandles', 60, 27], [3, 'banner', 35, 13], [4, 'banner', 80, 13]],
     glows: [[2, 34, 60, 13, '0x4f8a45', 0.12], [3, 95, 60, 13, '0x4f8a45', 0.12], [4, 7, 152, 14, '0x4f8a45', 0.14], [5, 122, 173, 14, '0x4f8a45', 0.14], [1, 7, 113, 8, '0x4f8a45', 0.07]],
-    props: [[2, 'brazier', 29, 57], [3, 'brazier', 90, 57], [1, 'pileSmall', 12, 65], [3, 'pile', 7, 62], [2, 'pileSmall', 108, 65], [4, 'pile', 103, 62, true], [5, 'pileSmall', 39, 68], [5, 'skull', 83, 67], [1, 'candles', 1, 108], [2, 'hand', 120, 132], [3, 'hand', 1, 178], [4, 'crystal', 1, 145], [3, 'ribs', 116, 100, true], [5, 'ribs', -2, 122], [5, 'crystal', 117, 166], [1, 'skull', 120, 187], [4, 'pileSmall', 117, 208], [5, 'hand', 2, 206], [4, 'candles', 117, 147]],
+    props: [[2, 'brazier', 29, 57], [3, 'brazier', 90, 57], [1, 'pileSmall', 12, 65], [3, 'pile', 7, 62], [2, 'pileSmall', 108, 65], [4, 'pile', 103, 62, true], [5, 'pileSmall', 39, 68], [5, 'skull', 83, 67], [1, 'candles', 1, 108], [2, 'hand', 120, 132], [3, 'hand', 1, 178], [4, 'crystal', 1, 145], [3, 'ribs', 116, 100, true], [5, 'ribs', -2, 122], [5, 'crystal', 117, 166], [1, 'skull', 120, 187], [4, 'pileSmall', 117, 208], [5, 'hand', 2, 206], [4, 'candles', 117, 147], [1, 'litter', 22, 74], [2, 'litter', 94, 76, true], [3, 'grave', 0, 214], [4, 'litter', 2, 166], [2, 'grave', 117, 220], [5, 'litter', 111, 184]],
   },
 };
 const FOES = {
@@ -117,8 +141,9 @@ const FOES = {
   75: [['bandit', 46, 118], ['voidEye', 86, 120]], 76: [['bandit', 44, 116], ['hound', 88, 122]], 77: [['bandit', 42, 118], ['bandit', 90, 120]], 78: [['bandit', 42, 120], ['powder_bandit', 66, 112], ['bandit', 92, 122]], 79: [['powder_bandit', 42, 118], ['bandit', 66, 112], ['powder_bandit', 92, 120]],
   95: [['skeletonArcher', 46, 118], ['soulLeech', 88, 120]], 96: [['acolyte', 44, 116], ['boneRat', 88, 122]], 97: [['risen_skeleton', 42, 118], ['acolyte', 88, 120]], 98: [['risen_skeleton', 42, 120], ['skeletonArcher', 66, 112], ['risen_skeleton', 92, 122]], 99: [['risen_skeleton', 40, 122], ['bone_abomination', 66, 114], ['risen_skeleton', 94, 122]],
 };
-if (process.argv[3] === '--json') fs.writeFileSync(process.argv[4], JSON.stringify(THEMES));
-for (const T of Object.values(THEMES)) {
+for (const T of Object.values(THEMES)) { Object.assign(T.sprites, T.more); delete T.more; }
+if (process.argv[1].endsWith('below-100.mjs') && process.argv[3] === '--json') fs.writeFileSync(process.argv[4], JSON.stringify(THEMES));
+if (process.argv[1].endsWith('below-100.mjs')) for (const T of Object.values(THEMES)) {
   for (const l of [T.wall, T.props]) for (const p of l) for (const ch of (T.sprites[p[1]] || (() => { throw new Error(p[1]); })()).join('')) if (ch !== '.' && !T.palette[ch]) throw new Error(`${T.name} ${p[1]}: no colour ${ch}`);
   for (let step = 1; step <= 5; step++) {
     const C = L.canvas(buildUp(T, { step, layout: step - 1 }, L.art, { width: L.W, height: L.H, wallH: L.WALL }).pixels); L.door(C); L.torches(C); L.squad(C, FOES[T.from + step - 1]); L.png(C, `${out}/floor-${T.from + step - 1}.png`);

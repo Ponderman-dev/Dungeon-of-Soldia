@@ -115,7 +115,7 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   one every 7 s, 2 s long; see statuses.md. INTO THE FURNACE (hero locked in his belly) was built and thrown out (user: 'ditch that').
   SLAG BOMB: one every 12 s next to a hero, 3 hits put it out, 5 s fuse, 70 px. HEAT AURA: everyone burns a little. Slag Hammer stays, Molten Ground is gone.
   LOOK: fire recoloured by stage (`setEliteLook`, `bossFx.forgeColor`), heroes' burns turn blue with him; clips stoke / slag_bombs in boss-anims.mjs.
-  FIRE from 50% on: `bossFx.forgeFire` (drawn by `drawForgeFire`, each fire rides on a body part). A big version (wall of fire, crown, feet) was 'too much fire': keep it low. WILDFIRE also turns his iron a bit red (user's note, `REDDEN` in bossFx.js).
+  FIRE from 50% on: `bossFx.forgeFire` (drawn by `drawForgeFire`, each fire rides on a body part). A big version (wall of fire, crown, feet) was 'too much fire': keep it low. No fire on the floor and no trail (user). WILDFIRE also turns his iron a bit red (user's note, `REDDEN` in bossFx.js).
   BALANCE on squads from REAL smart runs (`scripts/dev/boss-real.mjs`): the old one lost 83 of 84 fights in ~5 s; now they win 33% (56 of 168), median fight 51 s, a win takes ~47 s, one in ten fights is over 175 s. More than half of them arrive with ONE living hero.
 - Sela, Vharox: no ideas shown yet (Vharox's parked SWOOP idea is above).
 - The full `bosscheck.mjs` (120 squads) takes minutes on floors 100+: use a scratchpad copy that takes a random sample of squads.

@@ -134,11 +134,6 @@ export const effectsMethods = {
     const sx = ch.scaleX, w = Math.abs(sx), sy = Math.abs(ch.scaleY);
     for (const fire of bossFx.forgeFire(flame, Math.floor(now / bossFx.FORGE_FIRE_MS))) {
       const part = ch.parts[fire.on], img = part && part.image, G = fire.front ? this.forgeTopG : this.forgeBackG;
-      if (!fire.on) { // on the floor: no part moves it, and his walking hop does not lift it
-        const floorY = ch.y + ch.hopOffset + ch.castLift + (v.leapLift || 0);
-        for (const [x, y, pw, ph, c] of fire.draws) G.fillStyle(c, ch.alpha).fillRect(sx > 0 ? ch.x + x * sx : ch.x + (x + pw) * sx, floorY + y * sy, pw * w, ph * sy);
-        continue;
-      }
       if (!img) continue;
       const turn = Phaser.Math.DegToRad(img.angle), cos = Math.cos(turn), sin = Math.sin(turn);
       // (the fire is carried round by the part's turn but keeps burning upwards)

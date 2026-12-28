@@ -435,7 +435,7 @@ export function blueFlames(look) {
 }
 
 // HIS FIRE from half health on: `forgeFire(flame, frame)` = one picture of it, as [{ on, front, x, y, draws }] in his own pixels (x, y = its foot).
-// `on` = the part it rides on (it moves with that part; null = the floor under him: it stays down), `front` = drawn over him instead of behind him. The pictures loop.
+// `on` = the part it rides on (it moves with that part), `front` = drawn over him instead of behind him. The pictures loop.
 // Each fire is a row of tongues that rise, narrow, sway and let go; [part, front, middle x, foot y, half width, height, tongues, thickness,
 // bend = how many pixels lower the foot is at its two ends, so it sits on a round shoulder (minus = higher)].
 export const FORGE_FIRE_FRAMES = 10, FORGE_FIRE_MS = 90;
@@ -448,7 +448,6 @@ const FIRES = {
   ],
   blue: [
     ['body', false, 0, -31, 21, 29, 7, 3.8],
-    [null, false, 0, 0, 23, 7, 6, 2.4], // small flames on the FLOOR round his feet (user: they must not lift with his legs)
     ['shoulderL', true, -18.5, -36, 5.5, 14, 3, 2.6, 4], ['shoulderR', true, 18.5, -36, 5.5, 14, 3, 2.6, 4],
     ['armL', false, -18.5, -13, 8.5, 17, 5, 3, -3], ['armR', false, 18.5, -13, 8.5, 17, 5, 3, -3],
   ],

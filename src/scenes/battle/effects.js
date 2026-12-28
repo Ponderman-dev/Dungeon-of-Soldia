@@ -40,6 +40,7 @@ export const effectsMethods = {
     for (const v of this.views.values()) {
       const u = v.unit;
       if (!u.alive || !v.ch.active) { if (v.ch.active) v.ch.setStatusLook(null, 0); continue; }
+      const forge = this.state.enemies.find((e) => e.def.stages); // Ignatius: his burns turn blue with him
       const kinds = {};
       for (const st of u.statuses) {
         const age = isFinite(st.total) && isFinite(st.remaining) ? st.total - st.remaining : 1e9;
@@ -69,6 +70,7 @@ export const effectsMethods = {
       let look;
       try { look = statusLook(kinds, v.box, now + (u.uid % 7) * 137, TUNE); } // each fighter a little out of step
       catch (err) { console.error(err); continue; } // a broken effect must never stop the fight
+      if (kinds.burn && u.side === 'hero' && forge && this.state.stageOf(forge).flame === 'blue') look = bossFx.blueFlames(look);
       if (v.hitTint && isWhiteFlash(v.hitTint[0])) v.hitTint = null; // no white flashes (config.js)
       // A Gravedigger's Spade shadow (`unit.ghost`) is always a one-colour ghostly purple silhouette (a dark one vanished on the dark floor): its tint wins over every status tint.
       v.ch.setStatusLook(u.ghost ? [0x7a5cf0, 0.9] : (!selfFrozen && v.hitTint) || look.tint, look.ice); // frozen: the ice wins over the green heal glow
@@ -80,7 +82,12 @@ export const effectsMethods = {
       if (u.def.reformFor) this.drawCrystal(g, v, now);
       // Frost Warden's plates as PART PICTURES (`plates.parts`, in break order; picture 1 = that part without its plate).
       // Ignatius: his seams glow as his heat gauge fills (`heat.glow` = those parts; picture 1 from half full, 2 near bursting).
-      if (u.def.heat && u.def.heat.glow) { const q = u.heat / u.def.heat.max; for (const name of u.def.heat.glow) v.ch.setPicture(name, q >= 0.8 ? 2 : q >= 0.5 ? 1 : 0); }
+      if (u.def.heat && u.def.heat.glow) {
+        const q = u.heat / u.def.heat.max, least = u.def.stages ? this.state.stageOf(u).glow : 0;
+        const pic = u.crust ? (u.crust.phase === 'rock' ? 3 : 2) : Math.max(least, q >= 0.8 ? 2 : q >= 0.5 ? 1 : 0); // after an eruption: cold rock, then cracks full of fire
+        for (const name of u.def.heat.glow) v.ch.setPicture(name, pic);
+      }
+      if (u.def.stages) this.drawForge(g, v, now);
       // Sela: below half health her mirror face stays cracked (`wornPictures`).
       if (u.def.wornPictures) for (const [name, n] of Object.entries(u.def.wornPictures.parts)) v.ch.setPicture(name, (u.hp / u.maxHp) * 100 < u.def.wornPictures.below ? n : 0);
       if (u.def.plates && u.def.plates.parts) u.def.plates.parts.forEach((name, k) => v.ch.setPicture(name, k < u.plates ? 0 : 1));
@@ -106,6 +113,16 @@ export const effectsMethods = {
     // Ice breaking off a fighter whose Freeze just ended.
     this.iceBreaks = (this.iceBreaks || []).filter((b) => now - b.start < 400 && b.view.ch.active);
     for (const b of this.iceBreaks) this.paintFx(g, b.view, iceBreak(b.view.box || bodyBox(b.view.unit.def.parts, b.view.unit.def.height), (now - b.start) / 400));
+  },
+
+  // Ignatius: his fire's colours by stage, tongues of fire on his shoulders, his armour, and how far the hero inside is from free.
+  drawForge(g, v, now) {
+    const u = v.unit, flame = this.state.stageOf(u).flame;
+    if (v.forgeFlame !== flame) { v.forgeFlame = flame; v.ch.setEliteLook(flame ? { key: `forge:${flame}`, color: (c) => bossFx.forgeColor(flame, c) } : null); }
+    (u.def.armor.parts || []).forEach((name, k) => { const part = v.ch.parts[name]; if (part) part.image.setVisible(k >= u.def.armor.at.length - u.armorLeft); });
+    if (flame && !u.crust) this.paintFx(g, v, bossFx.forgeFlamesFx(v.box, now, flame));
+    if (u.crust && u.crust.phase === 'rock') this.paintFx(g, v, bossFx.rockFx(v.box, 1 - u.crust.left / u.def.crust.rockMs));
+    if (u.furnace) this.paintFx(g, v, bossFx.furnaceFx(v.box, now, u.furnace.left / u.furnace.F.ms, Math.min(1, (u.furnace.hp0 - u.hp) / u.furnace.need), flame));
   },
 
   // Morthul's crystal: a shine over it; while his dragon lives, the DRAGON BARRIER and the thread that feeds it.
@@ -177,6 +194,11 @@ export const effectsMethods = {
     g.clear();
     top.clear();
     const P = CHAR_SCALE;
+    for (const b of this.state.enemies) if (b.alive && b.def.fuse && b.x !== undefined) { // Ignatius's slag bomb: the same ring, filling up as its fuse burns
+      const S = b.def.fuse, p = 1 - Math.max(0, b.fuse) / S.ms;
+      g.lineStyle(2, 0xff7a2a, 0.35 + 0.4 * p).strokeEllipse(b.x, b.y, S.radius * 2, S.radius * 1.4);
+      g.fillStyle(0xff7a2a, 0.08 + 0.18 * p).fillEllipse(b.x, b.y, S.radius * 2 * p, S.radius * 1.4 * p);
+    }
     for (const b of this.state.bombs || []) {
       const p = 1 - b.remaining / b.total; // 0 when dropped, 1 when it goes off
       g.lineStyle(2, 0xff4a3a, 0.35 + 0.4 * p).strokeEllipse(b.x, b.y, b.radius * 2, b.radius * 1.4);

@@ -416,3 +416,73 @@ export function barrierBreakFx(h, q) {
     g.px(x, y, c, a); g.px(x + 1, y, c, a); g.px(x - 1, y - 1, BAR.mid, a); g.px(x + 2, y - 1, BAR.mid, a); g.px(x, y + 1, c, a * 0.8); }
   return g.out;
 }
+
+// ---- IGNATIUS (floor 120, ignatius.js) ---------------------------------------------------------------------------------
+// His fire's colours (the art's palette) by stage: `wild` = hotter orange, `blue` = the hottest. The iron keeps its colours.
+const FORGE = {
+  wild: { 0x7a2030: 0xb02a24, 0xc8403a: 0xe8502a, 0xf07850: 0xff8a30, 0xf2b63c: 0xffd048, 0xffe880: 0xfff4b0 },
+  blue: { 0x7a2030: 0x23479c, 0xc8403a: 0x3468d0, 0xf07850: 0x4a8cf0, 0xf2b63c: 0x7cc8ff, 0xffe880: 0xd4f6ff },
+};
+export const forgeColor = (flame, c) => (FORGE[flame] && FORGE[flame][c]) ?? c;
+
+// A burning hero's look with the fire turned blue (statusFx draws it in its own fire colours).
+const TO_BLUE = { [C.fire]: 0x3f7cf0, [C.fire2]: 0x8fd4ff };
+export function blueFlames(look) {
+  return { ...look, tint: look.tint && [TO_BLUE[look.tint[0]] ?? look.tint[0], look.tint[1]], draws: look.draws.map(([x, y, w, h, c, a]) => [x, y, w, h, TO_BLUE[c] ?? c, a]) };
+}
+
+// Tongues of fire that keep licking up from his shoulders and back: more and taller when he burns blue. u = body box.
+export function forgeFlamesFx(u, t, flame) {
+  const g = pen(), F = FORGE[flame], cols = [F[0xc8403a], F[0xf07850], F[0xf2b63c], F[0xffe880]];
+  const n = flame === 'blue' ? 9 : 6, H = u.bot - u.top;
+  for (let i = 0; i < n; i++) {
+    const at = (i + 0.5) / n, x = (at - 0.5) * u.hw * 2.1, q = (t / 520 + rnd(i * 3 + 1)) % 1;
+    const y0 = u.top + H * (0.25 + Math.abs(at - 0.5) * 0.2), tall = (flame === 'blue' ? 11 : 8) * (0.6 + 0.4 * rnd(i + 7)) * Math.sin(q * Math.PI);
+    for (let j = 0; j < tall; j++) {
+      const p = j / tall, w = p < 0.25 ? 1 : p < 0.7 ? 1 : 0, sway = Math.round(Math.sin(t / 95 + i * 2 + j * 0.6) * p * 1.6);
+      for (let k = -w; k <= w; k++) g.px(x + k + sway, y0 - j, cols[k === 0 ? (p < 0.5 ? 3 : 2) : p < 0.4 ? 1 : 0], 0.9 - p * 0.3);
+    }
+    const s = (t / 900 + rnd(i * 5 + 2)) % 1; // a spark that lets go
+    g.px(x + Math.sin(t / 160 + i) * 3, y0 - 6 - s * 20, cols[2], 1 - s);
+  }
+  return g.out;
+}
+
+// Burnt out: smoke curls off the cold rock, and at the end bright cracks run over it (q = 0..1).
+export function rockFx(u, q) {
+  const g = pen(), H = u.bot - u.top;
+  for (let i = 0; i < 7; i++) {
+    const p = (q * 2.4 + i / 7) % 1, x = (rnd(i * 4 + 1) - 0.5) * u.hw * 1.6 + Math.sin(p * 6 + i) * 2;
+    g.disc(x, u.top - p * 16, 1 + p * 1.6, i % 2 ? 0x9a8c94 : 0x7a6c76, 0.55 * (1 - p));
+  }
+  const crack = clamp((q - 0.6) / 0.4);
+  if (crack > 0) for (let i = 0; i < 4; i++) {
+    let x = (i - 1.5) * u.hw * 0.42, y = u.top + H * (0.3 + 0.12 * (i % 2));
+    for (let k = 0; k < 9 * crack; k++) { const nx = x + (rnd(i * 11 + k) - 0.5) * 4, ny = y + 2; g.line(x, y, nx, ny, k < 3 ? 0xffe880 : 0xf07850, 1); x = nx; y = ny; }
+  }
+  return g.out;
+}
+
+// A hero is inside him: a bar over his head fills as the squad beats him free; the thin line under it is the time left.
+export function furnaceFx(u, t, left, freed, flame) {
+  const g = pen(), W = 30, x = -W / 2, y = u.top - 22, F = FORGE[flame] || FORGE.wild;
+  g.rect(x - 1, y - 1, W + 2, 6, 0x2a1c20, 0.9);
+  g.rect(x, y, W, 2, 0x5a4650, 1); g.rect(x, y, Math.round(W * freed), 2, 0x8fe07a, 1);
+  g.rect(x, y + 3, Math.round(W * left), 1, Math.sin(t / 90) > 0 && left < 0.35 ? 0xffffff : F[0xf07850], 1);
+  for (let i = 0; i < 6; i++) { const p = (t / 620 + i / 6) % 1; g.px((rnd(i * 3) - 0.5) * 16, u.mid - p * 14, i % 2 ? F[0xf2b63c] : F[0xffe880], 1 - p); } // sparks spit out of the belly
+  return g.out;
+}
+
+// A slag bomb bursts: a flash, a ring of fire on the floor and lumps that fly out (x, y, r in char px, q = 0..1).
+export const SLAG_BOOM_MS = 620;
+export function slagBoomFx(q, x, y, r) {
+  const g = pen(), a = 1 - q, cols = [0xffe880, 0xf2b63c, 0xf07850, 0xc8403a];
+  if (q < 0.25) g.disc(x, y - 4, 3 + q * 34, q < 0.12 ? 0xfff4d0 : 0xffd048, 1 - q * 2);
+  const d = r * Math.min(1, q * 2.2);
+  for (let k = 0; k < 3; k++) g.ring(x, y, Math.max(1, d - k), cols[k], a, Math.max(1, d - k) * 0.65);
+  for (let i = 0; i < 18; i++) {
+    const an = (i / 18) * Math.PI * 2, far = r * (0.4 + 0.6 * rnd(i * 5 + 1)) * Math.sqrt(q);
+    g.rect(x + Math.cos(an) * far, y + Math.sin(an) * far * 0.6 - Math.sin(q * Math.PI) * (5 + rnd(i) * 10), 2, 2, i % 3 ? cols[i % 4] : 0x826c74, a);
+  }
+  return g.out;
+}

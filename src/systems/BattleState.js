@@ -1,4 +1,5 @@
 import { bossMethods } from './bosses.js';
+import { ignatiusMethods } from './ignatius.js';
 import { eliteMethods } from './elites.js';
 import { computeDamage } from './combat.js';
 import { movementMethods } from './battle/movement.js';
@@ -181,6 +182,7 @@ export default class BattleState {
     // Opening Horn: faster for the first `openingHornMs` (4s) of every floor.
     if (unit.side === 'hero' && unit.specials && unit.specials.openingHorn && (this.floorMs || 0) < (unit.specials.openingHornMs || 0)) change += unit.specials.openingHorn;
     if (unit.side === 'enemy') change += this.auraSpeed(unit) - this.ghastlySlow(unit) + this.bloodScentSpeed(unit); // War Drum; Ghastly Fire burns slow; Reef Shark
+    if (unit.def.stages) change += this.stageOf(unit).attackSpeedPercent + unit.forgeSpeed; // Ignatius: faster every stage and with his upgrades
     const speed = (unit.stats.attackEfficiency / 100) * Math.max(0.2, 1 + change / 100);
     return this.rules.baseAttackIntervalMs / speed;
   }
@@ -204,7 +206,7 @@ export default class BattleState {
 
   // Stunned or frozen: can't attack or cast.
   isStunned(unit) {
-    return unit.statuses.some((s) => s.type === 'stun' || s.type === 'freeze' || s.type === 'webbed');
+    return unit.statuses.some((s) => s.type === 'stun' || s.type === 'freeze' || s.type === 'webbed') || !!unit.crust || !!unit.swallowed; // Ignatius burnt out / a hero in his furnace
   }
 
   spawnEnemies(ids, floor) {
@@ -229,6 +231,7 @@ export default class BattleState {
       h.order = null; // drag orders end with the floor
       h.walkTo = null; // ...and so do move orders
       h.casting = null;
+      h.swallowed = null;
       if (h.statuses.some((st) => st.fightOnly)) { h.statuses = h.statuses.filter((st) => !st.fightOnly); fightOnly = true; } // 'this fight' statuses end (Glass Cannon)
     }
     if (fightOnly) this.refreshStats();
@@ -320,7 +323,7 @@ export default class BattleState {
 
   // The hero side's fighters (squad heroes + minions) and who enemies can attack.
   defenders() {
-    return [...this.heroes, ...this.minions].filter((u) => u.alive);
+    return [...this.heroes, ...this.minions].filter((u) => u.alive && !u.swallowed); // (swallowed: inside Ignatius's furnace)
   }
 
   // RANGED minions (Wisp, Imp, Phoenix) stay at the back and shoot. User: enemies went for them instead of the heroes
@@ -379,6 +382,7 @@ export default class BattleState {
     }
     if (target.side === 'enemy') {
       if (target.def.reformFor) this.phylacteryBroken(target, events); // Morthul's crystal broke: he dies for good
+      if (target.def.stages) this.forgeDeath(target, events); // Ignatius: lets go of the hero inside
       if (target.def.link) this.linkDeath(target, events); // Rask & Vesh: the other one enrages
       if (!target.xpless) this.awardXp(target, events);
       if (!target.def.object) this.soulLanternKill(events);
@@ -626,6 +630,7 @@ export default class BattleState {
         if (this.rng() * 100 < (spec.chance ?? 100)) this.applyStatus(target, spec, unit, `enemy_${unit.name}`, events);
       }
     }
+    if (unit.side === 'enemy' && unit.def.hotHammer && target.alive && !hit.dodged) this.hotHit(unit, target, events); // Ignatius
     if (unit.side === 'enemy' && unit.def.leech && !hit.dodged) this.leechHeal(unit, hit, events); // Soul Leech heals a hurt friend
     // An empowered beat (Mage Spellweaver, Bard Rhythm): a free extra hit and debuffs on the target.
     for (const f of empower) {
@@ -1005,4 +1010,4 @@ export default class BattleState {
 }
 
 // The other rule files (see the note above the class). Bosses and elites go last.
-Object.assign(BattleState.prototype, movementMethods, minionsMethods, itemAttacksMethods, itemReactionsMethods, heroesMethods, statusesMethods, skillsMethods, skillBooksMethods, statsMethods, bossMethods, eliteMethods, enemyTraitsMethods);
+Object.assign(BattleState.prototype, movementMethods, minionsMethods, itemAttacksMethods, itemReactionsMethods, heroesMethods, statusesMethods, skillsMethods, skillBooksMethods, statsMethods, bossMethods, ignatiusMethods, eliteMethods, enemyTraitsMethods);

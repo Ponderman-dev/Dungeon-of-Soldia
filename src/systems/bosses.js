@@ -54,6 +54,7 @@
 //   boneGuard: { defense, resist, maxCount } Morthul: + that many points per living enemy beside him (tickBoneGuard())
 //   phylactery: { id, hpPercent, reformMs, reformPercent, toughen, maxReforms, summon, boneGuard (true: the crystal gets his boneGuard too) }   a second life (Morthul; back at most maxReforms times)
 //   heat: { max, perSec, perFireHit, perIceHit, freezeDrop, chillDrop, eruption: { damageMultiplier, damageType, apply } }
+//   stages / upgrades / armor / hotHammer / crust, heatAura, fuse, abilities with furnace / bombs / stage   Ignatius: see ignatius.js
 //   mirror: { atStart, atHp: [..], statPercent }                       glass clones of the heroes (Sela)
 //   sky: { atHp: [..], durationMs, strikeEveryMs, strike, summon, groundedMs, vulnerable }   flies out of reach (Vharox)
 
@@ -71,6 +72,7 @@ export const bossMethods = {
     u.bossCast = null;
     if (d.plates) { u.plates = d.plates.count; u.plateHp = (u.maxHp * d.plates.plateHpPercent) / 100; }
     if (d.heat) u.heat = 0;
+    if (d.stages) this.initForge(u); // Ignatius (ignatius.js)
     if (d.hatch) u.hatchTimer = d.hatch.afterMs;
     if (d.sky) u.skyDone = [];
     if (d.mirror) u.mirrorDone = [];
@@ -140,6 +142,7 @@ export const bossMethods = {
           continue;
         }
       }
+      if (d.fuse) { this.tickFuse(u, dt, events); continue; } // Ignatius's slag bombs (ignatius.js)
       if (d.bomber) { this.tickBomber(u, events); continue; }
       if (u.spikes && u.spikes.length) this.tickSpikes(u, dt, events);
       if (u.fans && u.fans.length) this.tickFans(u, dt, events);
@@ -148,6 +151,8 @@ export const bossMethods = {
       if (u.sweeps && u.sweeps.length) this.tickSweeps(u, dt, events);
       if (d.reformFor) { this.tickBarrier(u, events); this.tickPhylactery(u, dt, events); }
       if (d.heat) this.tickHeat(u, dt, events);
+      if (d.stages) this.tickForge(u, dt, events); // Ignatius: stages, armour, furnace, rock (ignatius.js)
+      if (!u.alive) continue;
       if (d.opening && !u.opened) { u.opened = true; this.summonFor(u, d.opening, events); } // Morthul: skeletons stand with him from the start
       if (d.hpCalls && !u.dust) this.tickHpCalls(u, events);
       if (d.boneGuard) this.tickBoneGuard(u);
@@ -279,6 +284,8 @@ export const bossMethods = {
       if (a.needsHurt && !this.enemies.some((e) => e.alive && !e.def.object && e.hp < e.maxHp)) { if (ab.timer > 0) ab.timer -= dt; continue; }
       if (a.needsSquad && this.heroes.filter((h) => h.alive).length < 2) { if (ab.timer > 0) ab.timer -= dt; continue; } // Siren: nobody left to turn on
       let ready = false;
+      if (a.stage !== undefined && (u.stage || 0) < a.stage) continue; // Ignatius: a move of a later stage (its clock starts there)
+      if (a.furnace && u.furnace) continue;
       if (a.hpBelow !== undefined) ready = !ab.done && (u.hp / u.maxHp) * 100 < a.hpBelow;
       else {
         ab.timer -= dt;
@@ -407,6 +414,8 @@ export const bossMethods = {
     if (a.harpoon) return this.throwHarpoon(u, targets[0], a, events); // Drowned Harpooner
     if (a.shell) this.shellUp(u, a, events); // Coral Titan
     if (a.hunt) this.startHunt(u, a, events); // Deep Angler
+    if (a.furnace) return this.startFurnace(u, targets[0], a.furnace, events); // Ignatius
+    if (a.bombs) return this.throwBombs(u, a.bombs, events); // Ignatius
     for (const t of targets) {
       if (!t.alive) continue;
       if (a.percentMaxHp) this.percentHit(u, t, a.percentMaxHp, events, 'percentHit', a.minionPercent);
@@ -631,21 +640,29 @@ export const bossMethods = {
   // ---- Ignatius: heat ----------------------------------------------------------------------------
   tickHeat(u, dt, events) {
     if (u.dust) return;
-    this.addHeat(u, (u.def.heat.perSec * dt) / 1000, events);
+    if (u.crust) return; // burnt out: rock, then cracked open
+    this.addHeat(u, ((u.def.stages ? this.stageOf(u).heatPerSec : u.def.heat.perSec) * dt) / 1000, events);
   },
 
   addHeat(u, n, events) {
     const h = u.def.heat;
+    if (u.crust) return;
     u.heat = Math.max(0, u.heat + n);
     if (u.heat < h.max) return;
     u.heat = 0;
-    const targets = this.defenders();
-    events.push({ type: 'bossAbility', unit: u, ability: { id: 'eruption', name: 'ERUPTION' }, targets });
+    if (u.def.upgrades) this.forgeUpgrade(u, events); // Ignatius forges himself an upgrade
+    else this.forgeErupt(u, events);
+  },
+
+  forgeErupt(u, events) {
+    const h = u.def.heat, targets = this.defenders();
+    events.push({ type: 'bossAbility', unit: u, ability: { id: 'eruption', name: u.def.stages ? `${this.stageOf(u).name}!` : 'ERUPTION' }, targets });
     for (const t of targets) {
       if (!t.alive) continue;
       this.strike(u, t, events, { multiplier: h.eruption.damageMultiplier, damageType: h.eruption.damageType, ability: true });
-      if (t.alive) for (const spec of h.eruption.apply || []) this.applyStatus(t, spec, u, 'eruption', events);
+      if (t.alive) this.burnBy(u, t, h.eruption.apply, 'eruption', events);
     }
+    this.startCrust(u, events);
   },
 
   // A hit or status on a hot boss changes its heat (fire up, ice down).

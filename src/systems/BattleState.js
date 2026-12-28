@@ -354,7 +354,8 @@ export default class BattleState {
   }
 
   // Marks a unit dead. Enemies give XP; a dead hero's items stop working.
-  killUnit(target, events, killer = null) {
+  // `cause` = { word, by }: what did it, for the '<NAME> FELL' text and the defeat screen (statuses.json `fell`, a boss move's name).
+  killUnit(target, events, killer = null, cause = null) {
     if (target.def.phylactery && !target.finalDeath) return this.turnToDust(target, events); // Morthul: his crystal appears
     // Phoenix (minions.json `reviveOncePerFloor`): rises again once per floor at that % of max health.
     if (target.minion && target.def.reviveOncePerFloor && !target.floorRevived) {
@@ -379,7 +380,7 @@ export default class BattleState {
     }
     this.retargetAttacksOn(target, events);
     if (this.focusUid === target.uid) this.focusUid = null;
-    events.push({ type: 'death', unit: target, killer });
+    events.push({ type: 'death', unit: target, killer, cause });
     if (target.minion) {
       this.minionDied(target, events); // no XP, no morale
       return;
@@ -788,7 +789,7 @@ export default class BattleState {
       const near = this.enemies.filter((e) => e.alive && e !== target && (!this.hasPositions(e) || !this.hasPositions(target) || this.distance(e, target) <= react.overload.radius));
       for (const e of near) this.strike(attacker, e, events, { multiplier: react.overload.damageMultiplier, damageType: 'fire', item: true, burst: true });
     }
-    if (target.hp <= 0 && target.alive) this.killUnit(target, events, attacker);
+    if (target.hp <= 0 && target.alive) this.killUnit(target, events, attacker, { word: opts.moveName || null, by: attacker });
     // Iaido: a parried / blocked / dodged hit on the Samurai is answered (not a blind miss, not his own counter).
     if (ia && result.dodged && !result.missed && !opts.counter) this.counterCut(target, attacker, events);
     // Riposte Cloak: a hit the holder DODGED (evasion only: not a block, a blind miss or invulnerability) is answered.

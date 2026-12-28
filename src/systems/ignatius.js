@@ -117,7 +117,7 @@ export const ignatiusMethods = {
     const hit = this.defenders().filter((h) => !this.hasPositions(b) || !this.hasPositions(h) || Math.hypot(h.x - b.x, h.y - b.y) <= S.radius);
     events.push({ type: 'slagBoom', unit: b, radius: S.radius, targets: hit });
     for (const h of hit) {
-      this.strike(u, h, events, { multiplier: S.damageMultiplier, damageType: 'fire', ability: true, burst: true });
+      this.strike(u, h, events, { multiplier: S.damageMultiplier, damageType: 'fire', ability: true, burst: true, moveName: b.def.name });
       if (h.alive) this.burnBy(u, h, S.apply, 'slag_bomb', events);
     }
     if (b.alive) this.killUnit(b, events);

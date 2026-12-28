@@ -325,7 +325,7 @@ export const eventsMethods = {
       // One icicle per enemy (bug: two holders, or a second burst while still frozen, stacked two icicles on it): a
       // burst on an enemy already inside one keeps that icicle (its freeze was refreshed, so it stands longer).
       const v = this.views.get(e.target.uid);
-      if (v) this.encaseIcicle(v);
+      if (v) this.encaseIcicle(v, itemFx.ICE_SPIKE.headTall);
       this.cameras.main.shake(140, 0.005);
     } else if (e.type === 'sweep') { // Sweeping Strap: one Sven-style cleave crescent bursts out of the target on every strap hit
       const hv = this.views.get(e.unit.uid), tv = this.views.get(e.target.uid);
@@ -431,7 +431,7 @@ export const eventsMethods = {
       const v = this.views.get(e.unit.uid);
       this.setBar(v);
       sfx.play(e.unit.side === 'enemy' || e.unit.minion ? 'enemyDeath' : 'heroFall');
-      if (e.unit.side === 'hero' && !e.unit.minion) this.lastKiller = e.killer && e.killer.side === 'enemy' ? e.killer.def.name : null; // named on the defeat screen
+      if (e.unit.side === 'hero' && !e.unit.minion) { const by = e.killer || (e.cause && e.cause.by); this.lastKiller = by && by.side === 'enemy' ? by.def.name : null; v.fellTo = e.cause; } // named on the defeat screen
       if (e.unit.side === 'enemy' || e.unit.minion) {
         v.ch.stopMove(); // it fades out where it fell
         v.ch.castCancel();

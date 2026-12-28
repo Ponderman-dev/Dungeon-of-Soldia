@@ -68443,6 +68443,7 @@
     "name": "Ignatius the Forge Heart",
     "boss": true,
     "statusDurationScale": 0.5,
+    "breakFreeMs": { "freeze": 7000 },
     "weak": [
       "ice"
     ],

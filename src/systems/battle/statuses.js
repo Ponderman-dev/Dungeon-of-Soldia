@@ -92,7 +92,7 @@ export const statusesMethods = {
     }
     // BREAK-FREE (user, session 59: bosses got frozen / stunned again and again): a boss that was stunned or frozen
     // cannot be stunned or frozen again until combat.json bossBreakFree.ms after it ended (its own moves on itself
-    // still work). 'Resist!' pops once per window.
+    // still work). 'Resist!' pops once per window. A boss's own `breakFreeMs: { freeze }` = a longer window after THAT status (Ignatius).
     const BF = this.rules.bossBreakFree;
     if (BF && target.def.boss && source !== target && BF.statuses.includes(spec.status)) {
       const now = this.floorMs || 0;
@@ -102,7 +102,7 @@ export const statusesMethods = {
         target.resistShown = true;
         return;
       }
-      target.breakFreeUntil = now + (spec.durationMs ?? info.durationMs ?? 0) * (target.def.statusDurationScale ?? 1) + BF.ms;
+      target.breakFreeUntil = now + (spec.durationMs ?? info.durationMs ?? 0) * (target.def.statusDurationScale ?? 1) + ((target.def.breakFreeMs || {})[spec.status] ?? BF.ms);
       target.resistShown = false;
     }
     if (target.def.heat) this.heatFromStatus(target, spec.status, events);
@@ -336,7 +336,10 @@ export const statusesMethods = {
         if (damageType === 'dark' && type !== 'doom' && !d.immune) for (const h of this.heroes) { const mine = stacks.filter((x) => x.sourceUid === h.uid).reduce((n, x) => n + x.damage, 0); if (mine) this.storeDark(h, ((amount - d.absorbed) * mine) / total, events); }
         if (type === 'burn' && unit.alive && unit.hp > 0) this.ghastlyBurn(unit, stacks, events); // Ghastly Fire: burns also deal dark damage
         this.breakEffects(unit, d.broken, events);
-        if (unit.hp <= 0 && unit.alive) this.killUnit(unit, events);
+        if (unit.hp <= 0 && unit.alive) {
+          const top = stacks.reduce((a, s) => (s.damage > a.damage ? s : a)); // the biggest stack names who did it
+          this.killUnit(unit, events, null, { word: (this.statusDefs[type] || {}).fell, by: this.allUnits().find((x) => x.uid === top.sourceUid) || null });
+        }
       }
     }
   },

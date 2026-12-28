@@ -43,7 +43,7 @@ if (!isMainThread) {
     s.spawnEnemies(enemiesForFloor(DATA.dungeon, sq.floor), sq.floor);
     const count = {}, up = s.update.bind(s), marks = {}; let t = 0;
     const b = s.enemies.find((e) => e.def.boss);
-    s.update = (dt) => { const ev = up(dt); t += dt; for (const e of ev) { const k = e.type === 'bossAbility' ? e.ability.id : ['slagBoom', 'armorMelt', 'swallow'].includes(e.type) ? e.type : e.type === 'spitOut' ? 'out:' + e.how : null; if (k) count[k] = (count[k] || 0) + 1; } if (b.stage && !marks[b.stage]) marks[b.stage] = t / 1000; return ev; };
+    s.update = (dt) => { const ev = up(dt); t += dt; for (const e of ev) { const k = e.type === 'bossAbility' ? e.ability.id : ['slagBoom', 'armorMelt'].includes(e.type) ? e.type : e.type === 'spitOut' ? 'out:' + e.how : null; if (k) count[k] = (count[k] || 0) + 1; } if (b.stage && !marks[b.stage]) marks[b.stage] = t / 1000; return ev; };
     const res = fight(s, null, sq.floor);
     return { v, won: res.won, secs: res.ms / 1000, left: b.hp / b.maxHp, count, marks, alive: s.heroes.filter((h) => h.alive).length };
   }));

@@ -206,7 +206,7 @@ export default class BattleState {
 
   // Stunned or frozen: can't attack or cast.
   isStunned(unit) {
-    return unit.statuses.some((s) => s.type === 'stun' || s.type === 'freeze' || s.type === 'webbed') || !!unit.crust || !!unit.swallowed; // Ignatius burnt out / a hero in his furnace
+    return unit.statuses.some((s) => s.type === 'stun' || s.type === 'freeze' || s.type === 'webbed') || !!unit.crust; // (crust: Ignatius burnt out)
   }
 
   spawnEnemies(ids, floor) {
@@ -231,7 +231,6 @@ export default class BattleState {
       h.order = null; // drag orders end with the floor
       h.walkTo = null; // ...and so do move orders
       h.casting = null;
-      h.swallowed = null;
       if (h.statuses.some((st) => st.fightOnly)) { h.statuses = h.statuses.filter((st) => !st.fightOnly); fightOnly = true; } // 'this fight' statuses end (Glass Cannon)
     }
     if (fightOnly) this.refreshStats();
@@ -323,7 +322,7 @@ export default class BattleState {
 
   // The hero side's fighters (squad heroes + minions) and who enemies can attack.
   defenders() {
-    return [...this.heroes, ...this.minions].filter((u) => u.alive && !u.swallowed); // (swallowed: inside Ignatius's furnace)
+    return [...this.heroes, ...this.minions].filter((u) => u.alive);
   }
 
   // RANGED minions (Wisp, Imp, Phoenix) stay at the back and shoot. User: enemies went for them instead of the heroes
@@ -382,7 +381,7 @@ export default class BattleState {
     }
     if (target.side === 'enemy') {
       if (target.def.reformFor) this.phylacteryBroken(target, events); // Morthul's crystal broke: he dies for good
-      if (target.def.stages) this.forgeDeath(target, events); // Ignatius: lets go of the hero inside
+      if (target.def.stages) this.forgeDeath(target, events); // Ignatius: his bombs go cold
       if (target.def.link) this.linkDeath(target, events); // Rask & Vesh: the other one enrages
       if (!target.xpless) this.awardXp(target, events);
       if (!target.def.object) this.soulLanternKill(events);

@@ -5,9 +5,8 @@
 //   upgrades: [{ name, attackPercent, attackSpeedPercent, defense, resist }]   each time his heat gauge fills he forges the next one
 //                                                 (in turn, for good, no limit); shares of his attack as the fight began
 //   heatAura: { everyMs, apply }                 his heat: every defender keeps burning a little, all fight long
-//   armor: { at: [health %], defense, resist }    one iron plate falls at each mark; each is worth that many flat points
+//   armor: { at: [health %], defense, resist }    one iron plate falls off at each mark (only a LOOK: the fire behind it shows); the defense stays all fight (user)
 //   hotHammer: { stacks, burn, each, melt }           basic hits on the SAME hero heat its armour, then it melts
-//   furnace: { ... } on the ability               he locks a hero in his belly (`hero.swallowed`)
 //   bombs: { id, count } on the ability          slag bombs: objects with a fuse (`fuse` on slag_bomb)
 //   heat.eruption + crust: { rockMs, defense, resist, openMs, damageTakenPercent }   only as a stage with `erupt` begins: a blast, then hard rock, then cracked open
 export const ignatiusMethods = {
@@ -17,7 +16,7 @@ export const ignatiusMethods = {
     u.forged = 0; // upgrades so far
     u.forgeSpeed = 0;
     u.forgeAttack = u.stats.attack;
-    if (u.def.armor) { u.armorLeft = u.def.armor.at.length; this.addGuard(u, u.def.armor, u.armorLeft); }
+    if (u.def.armor) { u.armorLeft = u.def.armor.at.length; this.addGuard(u, u.def.armor, 1); }
   },
 
   // Flat points on top of his real stats (Armor Break, Curse and piercing work on them). `n` < 0 takes them off again.
@@ -39,7 +38,6 @@ export const ignatiusMethods = {
     }
     while (u.armorLeft > 0 && pct <= d.armor.at[d.armor.at.length - u.armorLeft]) {
       u.armorLeft--;
-      this.addGuard(u, d.armor, -1);
       events.push({ type: 'armorFall', unit: u, left: u.armorLeft });
     }
     u.auraClock -= dt;
@@ -48,7 +46,6 @@ export const ignatiusMethods = {
       if (!u.crust) for (const t of this.defenders()) this.burnBy(u, t, d.heatAura.apply, 'forge_aura', events); // (burnt out: no heat)
     }
     if (u.crust) this.tickCrust(u, dt, events);
-    this.tickFurnace(u, dt, events);
   },
 
   // His heat gauge is full: the next UPGRADE, for the rest of the fight.
@@ -79,41 +76,6 @@ export const ignatiusMethods = {
     u.hot = null;
     this.applyStatus(t, H.melt, u, 'melted_armor', events);
     events.push({ type: 'armorMelt', unit: t, from: u });
-  },
-
-  // ---- INTO THE FURNACE: a hero is locked in his belly: it can do nothing and nothing else can hit it. `breakPercent` of his
-  // health taken off in time = he spits it out; too late = `burnPercent` of the hero's health is gone and he heals.
-  startFurnace(u, t, F, events) {
-    if (!t || !t.alive) return;
-    t.swallowed = u.uid;
-    t.pending = null; t.casting = null; t.walkTo = null; t.moving = false;
-    if (t.knock) t.knock = null;
-    u.furnace = { uid: t.uid, F, left: F.ms, clock: 0, need: (u.maxHp * F.breakPercent) / 100, hp0: u.hp };
-    if (u.foe === t.uid) u.foe = null;
-    events.push({ type: 'swallow', unit: t, from: u });
-  },
-
-  tickFurnace(u, dt, events) {
-    const f = u.furnace;
-    if (!f) return;
-    const t = this.heroes.find((h) => h.uid === f.uid);
-    if (!t || !t.alive) { this.openFurnace(u, events, 'dead'); return; }
-    if (f.hp0 - u.hp >= f.need) { this.openFurnace(u, events, 'freed'); return; }
-    f.left -= dt;
-    f.clock += dt;
-    if (f.clock >= 1000) { f.clock -= 1000; this.percentHit(u, t, f.F.percentPerSec, events, 'furnaceBurn'); }
-    if (f.left > 0 || !t.alive) return;
-    this.openFurnace(u, events, 'burnt');
-    this.percentHit(u, t, f.F.burnPercent, events, 'furnaceBurn');
-    this.healUnit(u, (u.maxHp * f.F.healPercent) / 100, events, { aura: false });
-  },
-
-  openFurnace(u, events, how) {
-    const f = u.furnace, t = f && this.heroes.find((h) => h.uid === f.uid);
-    u.furnace = null;
-    if (!t) return;
-    t.swallowed = null;
-    events.push({ type: 'spitOut', unit: t, from: u, how });
   },
 
   // ---- SLAG BOMBS: a lump lands beside a hero and stays: `hitsToKill` hits put it out, else it blows when its fuse ends.
@@ -152,7 +114,6 @@ export const ignatiusMethods = {
   startCrust(u, events) {
     const C = u.def.crust;
     if (!C || !u.alive) return;
-    if (u.furnace) this.openFurnace(u, events, 'freed');
     u.crust = { phase: 'rock', left: C.rockMs };
     u.bossCast = null;
     u.pending = null;
@@ -175,9 +136,8 @@ export const ignatiusMethods = {
     }
   },
 
-  // He falls: the hero inside gets out and his bombs go cold with him.
+  // He falls: his bombs go cold with him.
   forgeDeath(u, events) {
-    if (u.furnace) this.openFurnace(u, events, 'freed');
     for (const b of [...this.enemies]) if (b.alive && b.thrower === u.uid) this.killUnit(b, events);
   },
 };

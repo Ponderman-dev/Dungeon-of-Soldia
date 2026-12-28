@@ -87,7 +87,6 @@ export const bossViewMethods = {
         this.tweens.add({ targets: drop, x: drop.x + side * Math.sign(k) * 46, duration: 520, ease: 'Linear' });
         this.tweens.add({ targets: drop, y: v.ch.y + 8, angle: side * 70, duration: 520, ease: 'Quad.easeIn', onComplete: () => { this.puff(drop.x, drop.y, 0x8a7680, 6); this.cameras.main.shake(140, 0.004); } });
         this.tweens.add({ targets: drop, alpha: 0, delay: 1300, duration: 400, onComplete: () => drop.destroy() });
-        this.popText(v, e.left ? 'Armor off!' : 'Armor gone!', '#d8c8ce', true);
         sfx.play('shieldBreak');
         return true;
       }
@@ -99,42 +98,6 @@ export const bossViewMethods = {
       case 'armorMelt':
         if (v) { this.popText(v, 'Armor melted!', '#ff8a30', true); v.ch.flash(0xff8a30, 200); this.drawChips(v); }
         return true;
-      case 'swallow': { // the hero is pulled into his belly
-        const bv = this.views.get(e.from.uid);
-        if (!v || !bv) return true;
-        if (v.furnaceTween) v.furnaceTween.stop();
-        const k = { p: 0 }, s = Math.abs(v.ch.scaleY), sx = Math.sign(v.ch.scaleX) || 1;
-        v.fullScale = v.fullScale || s;
-        v.furnaceTween = this.tweens.add({ targets: k, p: 1, duration: 340, ease: 'Quad.easeIn', onUpdate: () => {
-          if (!v.ch.active || !bv.ch.active) return;
-          v.leapX = (bv.ch.x - e.unit.x) * k.p; v.leapY = (bv.ch.y - 60 - e.unit.y) * k.p;
-          v.ch.setScale(sx * v.fullScale * (1 - 0.7 * k.p), v.fullScale * (1 - 0.7 * k.p));
-          v.ch.setAlpha(k.p < 0.85 ? 1 : 0);
-        } });
-        this.popText(bv, 'Beat it free!', '#ffc84a', true);
-        return true;
-      }
-      case 'spitOut': { // ...and flies out again, smoking
-        if (!v || v.fullScale === undefined) return true;
-        const bv = this.views.get(e.from.uid), k = { p: 0 }, sx = Math.sign(v.ch.scaleX) || 1;
-        if (v.furnaceTween) v.furnaceTween.stop();
-        const dx = bv ? bv.ch.x - e.unit.x : 0, dy = bv ? bv.ch.y - 60 - e.unit.y : 0;
-        v.ch.setAlpha(e.unit.alive ? e.unit.def.alpha ?? 1 : 0);
-        v.furnaceTween = this.tweens.add({ targets: k, p: 1, duration: 380, ease: 'Quad.easeOut', onUpdate: () => {
-          if (!v.ch.active) return;
-          v.leapX = dx * (1 - k.p); v.leapY = dy * (1 - k.p); v.leapLift = Math.sin(k.p * Math.PI) * 50;
-          v.ch.setScale(sx * v.fullScale * (0.3 + 0.7 * k.p), v.fullScale * (0.3 + 0.7 * k.p));
-        }, onComplete: () => { v.leapX = v.leapY = v.leapLift = 0; if (v.ch.active) this.puff(v.ch.x, v.ch.y, 0x5a4a52, 8); } });
-        this.popText(v, e.how === 'freed' ? 'Free!' : e.how === 'burnt' ? 'Burnt!' : 'Out!', e.how === 'freed' ? '#8fe07a' : '#ff8a30', true);
-        return true;
-      }
-      case 'furnaceBurn': { // the number floats over HIM (the hero is inside)
-        const bv = this.views.get(e.from.uid);
-        if (v) this.setBar(v);
-        const at = e.unit.swallowed ? bv : v;
-        if (at && e.amount > 0) this.popText(at, `-${e.amount}`, '#ff8a30');
-        return true;
-      }
       case 'slagBoom': {
         const S = CHAR_SCALE, b = e.unit;
         this.addFx(bossFx.SLAG_BOOM_MS, (q) => bossFx.slagBoomFx(q, b.x / S, b.y / S, e.radius / S), ['boss', 'slagBoom']);

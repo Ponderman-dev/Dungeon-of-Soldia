@@ -405,7 +405,7 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   // stages and armour
   const def1 = ig.stats.defense, ms1 = s.interval(ig);
   ig.hp = ig.maxHp * 0.74; let ev = run(s, 50);
-  ok('...under 75%: stage 2, faster, the first iron plate falls (flat defense)', ig.stage === 1 && s.interval(ig) < ms1 && ig.armorLeft === D.armor.at.length - 1 && ig.stats.defense === def1 - D.armor.defense && ev.some((e) => e.type === 'armorFall'));
+  ok('...under 75%: stage 2, faster, the first iron plate falls but his defense stays', ig.stage === 1 && s.interval(ig) < ms1 && ig.armorLeft === D.armor.at.length - 1 && ig.stats.defense === def1 && ev.some((e) => e.type === 'armorFall'));
   ig.hp = ig.maxHp; run(s, 50); ok('...healing never takes a stage back', ig.stage === 1);
   ig.hp = ig.maxHp * 0.49; ev = run(s, 50);
   ok('...under 50%: WILDFIRE, he ERUPTS on the whole squad once', ig.stage === 2 && ig.armorLeft === 0 && ev.filter((e) => e.type === 'bossAbility' && e.ability.id === 'eruption').length === 1);
@@ -422,16 +422,6 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   ok('...hitting someone else starts the count over', !ev.some((e) => e.type === 'armorMelt'));
   for (let i = 1; i < H.stacks; i++) s.hotHit(ig, h[0], ev);
   ok('...enough in a row MELT it', ev.some((e) => e.type === 'armorMelt' && e.unit === h[0])); }
-{ const F = enemies.ignatius.abilities.find((a) => a.furnace).furnace;
-  const grab = () => { const m = mk(['ignatius']), ig = m.es[0]; for (const ab of ig.abilities) ab.timer = 1e9; ig.heat = -1e9; ig.hp = 9e5; ig.maxHp = 1e6; const ev = []; m.s.startFurnace(ig, m.h[1], F, ev); return { ...m, ig, ev }; };
-  { const { s, h, ig, ev } = grab();
-    ok('Into the Furnace: the hero is locked in, helpless, nobody can hit it', ig.furnace && s.isStunned(h[1]) && !s.defenders().includes(h[1]) && ev.some((e) => e.type === 'swallow'));
-    ig.hp -= ig.furnace.need + 1; const e2 = run(s, 50);
-    ok('...enough damage and he spits it out', !ig.furnace && !s.isStunned(h[1]) && s.defenders().includes(h[1]) && e2.some((e) => e.type === 'spitOut' && e.how === 'freed')); }
-  { const { s, h, ig } = grab(); const hp = ig.hp; run(s, F.ms + 100);
-    ok('...too late: the hero is badly burnt and he heals', !ig.furnace && h[1].hp < h[1].maxHp * (1 - F.burnPercent / 100) + 1 && ig.hp > hp); }
-  { const { s, h, ig } = grab(); s.killUnit(ig, []); ok('...he dies: the hero gets out', !h[1].swallowed && !s.isStunned(h[1])); } }
-
 { const { s, es, h } = mk(['ignatius']); const ig = es[0], A2 = enemies.ignatius.abilities.find((a) => a.bombs), B = enemies[A2.bombs.id]; ig.hp = ig.maxHp = 1e6;
   for (const ab of ig.abilities) ab.timer = 1e9;
   run(s, enemies.ignatius.heatAura.everyMs + 100); ok('Ignatius: his heat keeps every hero burning', h.every((x) => x.statuses.some((q) => q.type === 'burn')));

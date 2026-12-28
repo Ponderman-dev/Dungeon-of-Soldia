@@ -36,6 +36,7 @@ export const effectsMethods = {
     if (!this.statusG) this.statusG = this.add.graphics().setDepth(DEPTH.heroBar - 0.05);
     const g = this.statusG;
     g.clear();
+    if (this.forgeBackG) { this.forgeBackG.clear(); this.forgeTopG.clear(); }
     const now = this.time.now;
     for (const v of this.views.values()) {
       const u = v.unit;
@@ -115,14 +116,30 @@ export const effectsMethods = {
     for (const b of this.iceBreaks) this.paintFx(g, b.view, iceBreak(b.view.box || bodyBox(b.view.unit.def.parts, b.view.unit.def.height), (now - b.start) / 400));
   },
 
-  // Ignatius: his fire's colours by stage, tongues of fire on his shoulders, his armour, and how far the hero inside is from free.
+  // Ignatius: his fire's colours by stage, the fire on him, his armour, and the rock after an eruption.
   drawForge(g, v, now) {
     const u = v.unit, flame = this.state.stageOf(u).flame;
     if (v.forgeFlame !== flame) { v.forgeFlame = flame; v.ch.setEliteLook(flame ? { key: `forge:${flame}`, color: (c) => bossFx.forgeColor(flame, c) } : null); }
     (u.def.armor.parts || []).forEach((name, k) => { const part = v.ch.parts[name]; if (part) part.image.setVisible(k >= u.def.armor.at.length - u.armorLeft); });
-    if (flame && !u.crust) this.paintFx(g, v, bossFx.forgeFlamesFx(v.box, now, flame));
+    if (flame && !u.crust) this.drawForgeFire(v, now, flame);
     if (u.crust && u.crust.phase === 'rock') this.paintFx(g, v, bossFx.rockFx(v.box, 1 - u.crust.left / u.def.crust.rockMs));
-    if (u.furnace) this.paintFx(g, v, bossFx.furnaceFx(v.box, now, u.furnace.left / u.furnace.F.ms, Math.min(1, (u.furnace.hp0 - u.hp) / u.furnace.need), flame));
+  },
+
+  // His fire (bossFx.forgeFire): a layer behind him and one over him; each fire goes where the part it burns on goes.
+  drawForgeFire(v, now, flame) {
+    const ch = v.ch;
+    if (!ch.visible || ch.alpha <= 0) return;
+    if (!this.forgeBackG) { this.forgeBackG = this.add.graphics(); this.forgeTopG = this.add.graphics(); }
+    this.forgeBackG.setDepth(ch.depth - 0.0005); this.forgeTopG.setDepth(ch.depth + 0.0005);
+    const sx = ch.scaleX, w = Math.abs(sx), sy = Math.abs(ch.scaleY);
+    for (const fire of bossFx.forgeFire(flame, Math.floor(now / bossFx.FORGE_FIRE_MS))) {
+      const part = ch.parts[fire.on], img = part && part.image, G = fire.front ? this.forgeTopG : this.forgeBackG;
+      if (!img) continue;
+      const turn = Phaser.Math.DegToRad(img.angle), cos = Math.cos(turn), sin = Math.sin(turn);
+      // (the fire is carried round by the part's turn but keeps burning upwards)
+      const cx = fire.x - part.restX, cy = fire.y - part.restY, dx = img.x + cx * cos - cy * sin - fire.x, dy = img.y + cx * sin + cy * cos - fire.y;
+      for (const [x, y, pw, ph, c] of fire.draws) G.fillStyle(c, ch.alpha).fillRect(sx > 0 ? ch.x + (x + dx) * sx : ch.x + (x + pw + dx) * sx, ch.y + (y + dy) * sy, pw * w, ph * sy);
+    }
   },
 
   // Morthul's crystal: a shine over it; while his dragon lives, the DRAGON BARRIER and the thread that feeds it.

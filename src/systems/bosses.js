@@ -54,7 +54,7 @@
 //   boneGuard: { defense, resist, maxCount } Morthul: + that many points per living enemy beside him (tickBoneGuard())
 //   phylactery: { id, hpPercent, reformMs, reformPercent, toughen, maxReforms, summon, boneGuard (true: the crystal gets his boneGuard too) }   a second life (Morthul; back at most maxReforms times)
 //   heat: { max, perSec, perFireHit, perIceHit, freezeDrop, chillDrop, eruption: { damageMultiplier, damageType, apply } }
-//   stages / upgrades / armor / hotHammer / crust, heatAura, fuse, abilities with furnace / bombs / stage   Ignatius: see ignatius.js
+//   stages / upgrades / armor / hotHammer / crust, heatAura, fuse, abilities with bombs   Ignatius: see ignatius.js
 //   mirror: { atStart, atHp: [..], statPercent }                       glass clones of the heroes (Sela)
 //   sky: { atHp: [..], durationMs, strikeEveryMs, strike, summon, groundedMs, vulnerable }   flies out of reach (Vharox)
 
@@ -151,7 +151,7 @@ export const bossMethods = {
       if (u.sweeps && u.sweeps.length) this.tickSweeps(u, dt, events);
       if (d.reformFor) { this.tickBarrier(u, events); this.tickPhylactery(u, dt, events); }
       if (d.heat) this.tickHeat(u, dt, events);
-      if (d.stages) this.tickForge(u, dt, events); // Ignatius: stages, armour, furnace, rock (ignatius.js)
+      if (d.stages) this.tickForge(u, dt, events); // Ignatius: stages, armour, rock (ignatius.js)
       if (!u.alive) continue;
       if (d.opening && !u.opened) { u.opened = true; this.summonFor(u, d.opening, events); } // Morthul: skeletons stand with him from the start
       if (d.hpCalls && !u.dust) this.tickHpCalls(u, events);
@@ -284,8 +284,6 @@ export const bossMethods = {
       if (a.needsHurt && !this.enemies.some((e) => e.alive && !e.def.object && e.hp < e.maxHp)) { if (ab.timer > 0) ab.timer -= dt; continue; }
       if (a.needsSquad && this.heroes.filter((h) => h.alive).length < 2) { if (ab.timer > 0) ab.timer -= dt; continue; } // Siren: nobody left to turn on
       let ready = false;
-      if (a.stage !== undefined && (u.stage || 0) < a.stage) continue; // Ignatius: a move of a later stage (its clock starts there)
-      if (a.furnace && u.furnace) continue;
       if (a.hpBelow !== undefined) ready = !ab.done && (u.hp / u.maxHp) * 100 < a.hpBelow;
       else {
         ab.timer -= dt;
@@ -414,7 +412,6 @@ export const bossMethods = {
     if (a.harpoon) return this.throwHarpoon(u, targets[0], a, events); // Drowned Harpooner
     if (a.shell) this.shellUp(u, a, events); // Coral Titan
     if (a.hunt) this.startHunt(u, a, events); // Deep Angler
-    if (a.furnace) return this.startFurnace(u, targets[0], a.furnace, events); // Ignatius
     if (a.bombs) return this.throwBombs(u, a.bombs, events); // Ignatius
     for (const t of targets) {
       if (!t.alive) continue;

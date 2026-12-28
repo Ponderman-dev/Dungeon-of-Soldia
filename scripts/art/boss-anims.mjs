@@ -1198,7 +1198,6 @@ function ignatius(art) {
   const loaded = sit(4, { ...face(0, 0, 2.5, BLAZE), ...glow(ROAR), ...arms([0, -7, HOT], [-1.5, 0]) }, -1); // ...2: the left piston pulled in
   const burst = sit(-2, { ...face(0, 0, -2.5, BLAZE), ...glow(ROAR), ...arms([-9, -4, HOT], [-9, -4, HOT], ROAR) }); // ERUPTION: flung open
   const geyser = sit(4, { ...face(0, 0, 3, BLAZE), ...glow(ROAR), ...arms([-3, 2.5, HOT], [-3, 2.5, HOT], ROAR) }); // ...2: braced on both fists, the chimneys blow
-  const grab = sit(0, { ...face(0, 0, -2, BLAZE), ...glow(ROAR), ...arms([-9, -3], [-9, -3]) }); // INTO THE FURNACE: arms wide, the belly roaring
   const spent = sit(3, { ...face(3, 0, 2, DIM), ...glow(LOW), ...arms([0, 0.5], [0, 0.5], NOFIRE) }); // ...after it: smoke
   const dead = { legL: [0, 0, 0, IRON], legR: [0, 0, 0, IRON] };
   // death: the pieces on the floor. bodyAt: body + window sunk n and turned a; drop(): an arm / a plate by its offset.
@@ -1321,21 +1320,6 @@ function ignatius(art) {
       ...tremble(200, 700, sit(5, { ...face(0, 0, -2, BLAZE), ...glow(ROAR), ...arms([-7, -0.5, HOT]) }), 'body', 1, 8),
       [860, 'ease', sit(2, { ...face(0, 0, 0.5), ...glow(LOW), ...arms([-2, 0], [-2, 0], LOW) })],
       [1150, 'ease', REST],
-    ] },
-    // INTO THE FURNACE (0.9 s warning): the furnace roars wide open, both arms spread and shaking, reaching for a hero...
-    windup_furnace: { length: 900, keys: [
-      [0, 'ease', REST],
-      [260, 'ease', sit(1, { ...face(0, 0, -1, BLAZE), ...glow(ROAR), ...arms([-6, -2], [-6, -2]) })],
-      ...tremble(420, 900, grab, 'body', 1, 8),
-    ] },
-    // ...both fists clap shut in front of the belly: got him. He gulps, and the belly heaves round what is inside.
-    release_furnace: { length: 1200, keys: [
-      [0, 'linear', grab],
-      [110, 'ease', sit(4, { ...face(0, 0, 3, BLAZE), ...glow(ROAR), ...arms([6, -1, HOT], [6, -1, HOT]) })],
-      [420, 'ease', sit(3, { ...face(0, 0, 2.4, BLAZE), ...glow(ROAR), ...arms([5.5, -1.5], [5.5, -1.5]) })],
-      [600, 'ease', sit(-1.5, { ...face(0, 0, -1.5), ...glow(ROAR), ...arms([1, 0]) })],
-      [780, 'ease', sit(2, { ...face(0, 0, 1, BLAZE), ...glow(ROAR), ...arms([0.5, 0.5]) })],
-      [1200, 'ease', REST],
     ] },
     // SLAG BOMBS: he hunches and coughs a white-hot lump out of his chimneys.
     release_slag_bombs: { length: 800, keys: [

@@ -431,19 +431,52 @@ export function blueFlames(look) {
   return { ...look, tint: look.tint && [TO_BLUE[look.tint[0]] ?? look.tint[0], look.tint[1]], draws: look.draws.map(([x, y, w, h, c, a]) => [x, y, w, h, TO_BLUE[c] ?? c, a]) };
 }
 
-// Tongues of fire that keep licking up from his shoulders and back: more and taller when he burns blue. u = body box.
-export function forgeFlamesFx(u, t, flame) {
-  const g = pen(), F = FORGE[flame], cols = [F[0xc8403a], F[0xf07850], F[0xf2b63c], F[0xffe880]];
-  const n = flame === 'blue' ? 9 : 6, H = u.bot - u.top;
-  for (let i = 0; i < n; i++) {
-    const at = (i + 0.5) / n, x = (at - 0.5) * u.hw * 2.1, q = (t / 520 + rnd(i * 3 + 1)) % 1;
-    const y0 = u.top + H * (0.25 + Math.abs(at - 0.5) * 0.2), tall = (flame === 'blue' ? 11 : 8) * (0.6 + 0.4 * rnd(i + 7)) * Math.sin(q * Math.PI);
-    for (let j = 0; j < tall; j++) {
-      const p = j / tall, w = p < 0.25 ? 1 : p < 0.7 ? 1 : 0, sway = Math.round(Math.sin(t / 95 + i * 2 + j * 0.6) * p * 1.6);
-      for (let k = -w; k <= w; k++) g.px(x + k + sway, y0 - j, cols[k === 0 ? (p < 0.5 ? 3 : 2) : p < 0.4 ? 1 : 0], 0.9 - p * 0.3);
+// HIS FIRE from half health on: `forgeFire(flame, frame)` = one picture of it, as [{ on, front, x, y, draws }] in his own pixels (x, y = its foot).
+// `on` = the part it rides on (it moves with that part), `front` = drawn over him instead of behind him. The pictures loop.
+// Each fire is a row of tongues that rise, narrow, sway and let go; [part, front, middle x, foot y, half width, height, tongues, thickness].
+export const FORGE_FIRE_FRAMES = 10, FORGE_FIRE_MS = 90;
+const FIRES = {
+  wild: [
+    ['body', false, 0, -26, 25, 35, 11, 5], // a wall of fire behind his back
+    ['legL', false, 0, 0, 25, 12, 9, 3.4], // the floor burns round his feet
+    ['shoulderL', true, -19, -37, 6, 13, 3, 2.6], ['shoulderR', true, 19, -37, 6, 13, 3, 2.6],
+    ['armL', true, -18.5, -15, 6, 13, 4, 2.2], ['armR', true, 18.5, -15, 6, 13, 4, 2.2], // both fists
+    ['body', true, 0, -21, 6, 9, 4, 1.9], // out of the furnace window
+  ],
+  blue: [
+    ['body', false, 0, -24, 29, 50, 14, 6],
+    ['legL', false, 0, 1, 32, 18, 13, 3.8], ['legL', true, 0, 2, 30, 6, 11, 2],
+    ['shoulderL', true, -19, -37, 7, 20, 4, 3], ['shoulderR', true, 19, -37, 7, 20, 4, 3],
+    ['head', true, 0, -43, 8, 12, 4, 2.4], // a burning crown
+    ['armL', true, -18.5, -13, 7, 18, 5, 2.6], ['armR', true, 18.5, -13, 7, 18, 5, 2.6],
+    ['body', true, 0, -21, 7, 12, 4, 2.2],
+  ],
+};
+const fireCache = {};
+export function forgeFire(flame, frame) {
+  const n = ((frame % FORGE_FIRE_FRAMES) + FORGE_FIRE_FRAMES) % FORGE_FIRE_FRAMES, key = flame + n;
+  return (fireCache[key] ??= FIRES[flame].map((spec, i) => ({ on: spec[0], front: spec[1], x: spec[2], y: spec[3], draws: fireRow(FORGE[flame], spec, n / FORGE_FIRE_FRAMES, i * 40) })));
+}
+function fireRow(F, [, , cx, y0, half, high, count, thick], time, seed) {
+  const g = pen(), TAU = Math.PI * 2;
+  const cols = [F[0x7a2030], F[0xc8403a], F[0xf07850], F[0xf2b63c], F[0xffe880]], from = [0.05, 0.2, 0.4, 0.6, 0.78];
+  const tongues = [...Array(count)].map((_, i) => {
+    const at = count > 1 ? (i / (count - 1)) * 2 - 1 : 0, beat = 0.5 + 0.5 * Math.sin((time + rnd(seed + i * 7)) * TAU);
+    return { x: cx + at * (half - thick) + (rnd(seed + i * 3) - 0.5) * 2, h: high * (1 - 0.45 * at * at) * (0.5 + 0.22 * rnd(seed + i * 5) + 0.28 * beat), ph: rnd(seed + i * 11) * TAU };
+  });
+  for (let y = 0; y < high; y++) for (let x = Math.floor(cx - half - 3); x <= cx + half + 3; x++) {
+    let hot = 0;
+    for (const t of tongues) {
+      const p = y / t.h;
+      if (p >= 1) continue;
+      const mid = t.x + Math.sin(time * TAU - p * 4.2 + t.ph) * p * thick * 0.85, wide = thick * (p < 0.2 ? 0.75 + p * 1.25 : 1.15 * (1 - p) ** 0.75);
+      hot = Math.max(hot, (1 - Math.abs(x + 0.5 - mid) / wide) * (1.15 - 0.75 * p));
     }
-    const s = (t / 900 + rnd(i * 5 + 2)) % 1; // a spark that lets go
-    g.px(x + Math.sin(t / 160 + i) * 3, y0 - 6 - s * 20, cols[2], 1 - s);
+    for (let k = 4; k >= 0; k--) if (hot > from[k]) { g.px(x, y0 - y, cols[k]); break; }
+  }
+  for (let i = 0; i < Math.ceil(count / 2); i++) { // licks that let go of the top, and sparks
+    const q = (time + rnd(seed + i * 13)) % 1, x = cx + (rnd(seed + i * 17) - 0.5) * half * 1.7, y = y0 - high * (0.55 + 0.55 * q);
+    if (q < 0.6) { g.rect(x, y, 1, 2, cols[2]); g.px(x + 1, y + 1, cols[1]); } else g.px(x, y, cols[3]);
   }
   return g.out;
 }
@@ -460,16 +493,6 @@ export function rockFx(u, q) {
     let x = (i - 1.5) * u.hw * 0.42, y = u.top + H * (0.3 + 0.12 * (i % 2));
     for (let k = 0; k < 9 * crack; k++) { const nx = x + (rnd(i * 11 + k) - 0.5) * 4, ny = y + 2; g.line(x, y, nx, ny, k < 3 ? 0xffe880 : 0xf07850, 1); x = nx; y = ny; }
   }
-  return g.out;
-}
-
-// A hero is inside him: a bar over his head fills as the squad beats him free; the thin line under it is the time left.
-export function furnaceFx(u, t, left, freed, flame) {
-  const g = pen(), W = 30, x = -W / 2, y = u.top - 22, F = FORGE[flame] || FORGE.wild;
-  g.rect(x - 1, y - 1, W + 2, 6, 0x2a1c20, 0.9);
-  g.rect(x, y, W, 2, 0x5a4650, 1); g.rect(x, y, Math.round(W * freed), 2, 0x8fe07a, 1);
-  g.rect(x, y + 3, Math.round(W * left), 1, Math.sin(t / 90) > 0 && left < 0.35 ? 0xffffff : F[0xf07850], 1);
-  for (let i = 0; i < 6; i++) { const p = (t / 620 + i / 6) % 1; g.px((rnd(i * 3) - 0.5) * 16, u.mid - p * 14, i % 2 ? F[0xf2b63c] : F[0xffe880], 1 - p); } // sparks spit out of the belly
   return g.out;
 }
 

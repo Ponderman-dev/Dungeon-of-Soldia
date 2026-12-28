@@ -1,7 +1,7 @@
 // FLOOR THEMES (no Phaser): the floors that do not look like the plain dungeon. Goblin props on the way to Grukk, the catacombs after
 // floor 100, and the forge that heats up on the way to Ignatius. Look numbers and sprites: data/floorThemes.json; which floors:
 // dungeons.json `floorThemes`. The door and the torches are the scene's own objects, drawn over the picture.
-//   themeFor(dungeon, n, room) -> null (a plain floor) or { id, step, layout, room, key, torches, door }
+//   themeFor(dungeon, n, room) -> null (a plain floor) or { id, step, layout, room, boss, key, torches, door }
 //   themePixels(look, floorArt, { width, height, wallH }) -> { width, height, pixels } like floorArtPixels
 import themes from '../data/floorThemes.json' with { type: 'json' };
 import { floorArtPixels, mix, shade } from './floorArt.js';
@@ -17,10 +17,11 @@ export function themeFor(dungeon, n, room = false) {
   if (!T || (room && themes[T.theme].kind === 'props')) return null; // (a theme of props only: a room there is a plain one)
   const D = themes[T.theme], at = n - T.from;
   const step = room ? 1 : T.steps ? Math.min(T.steps, at + 1) : 1; // a room in the forge has not caught fire
+  const boss = !room && !!D.boss && n === T.to; // the boss floor: a room of its own
   const layout = D.layouts ? at % D.layouts.length : D.seeds ? Math.min(at, D.seeds.length - 1) : step - 1;
   const warm = D.doorWarm ? D.warmIron[step - 1] : 0;
   const door = D.door && Object.fromEntries(Object.entries(D.door).map(([k, c]) => [k, warm && ['iron', 'ironLight', 'rivet'].includes(k) ? mix(num(c), num(D.doorWarm), warm) : num(c)]));
-  return { id: T.theme, step, layout, room, key: `${T.theme}-${layout}${room ? '-np' : ''}`, torches: D.torches !== false, door: door ? { key: `${T.theme}${warm ? step : ''}`, colors: door } : null };
+  return { id: T.theme, step, layout, room, boss, key: `${T.theme}-${boss ? 'boss' : layout}${room ? '-np' : ''}`, torches: D.torches !== false, door: door ? { key: `${T.theme}${warm ? step : ''}`, colors: door } : null };
 }
 
 // A picture to paint on, with its own small seeded random.

@@ -14,6 +14,11 @@ for (const t of list.filter((x) => x.steps)) {
   ok(`${t.theme}: one step more on every floor, the boss floor keeps the last one`, steps.every((s, i) => s === Math.min(t.steps, i + 1)), steps.join());
   ok(`${t.theme}: it ends on a boss floor`, !!dungeon.bosses[t.to]);
 }
+for (const t of list.filter((x) => themes[x.theme].boss)) {
+  const l = themeFor(dungeon, t.to), B = themes[t.theme].boss, all = { ...themes[t.theme].sprites, ...B.sprites }, pal = { ...themes[t.theme].palette, ...B.palette };
+  ok(`${t.theme}: only the boss floor is the boss room`, l.boss && !themeFor(dungeon, t.to - 1).boss && l.key !== themeFor(dungeon, t.to - 1).key);
+  ok(`${t.theme}: every thing in the boss room has its sprite and colours`, [...B.under, ...B.wall, ...B.props].every(([, name]) => all[name] && [...all[name].join('')].every((c) => c === '.' || pal[c])));
+}
 const open = list.find((t) => t.to === undefined);
 ok('the last theme goes on all the way down', [open.from, open.from + 50, 199, 500].every((n) => { const l = themeFor(dungeon, n); return l && (l.id === open.theme || list.some((t) => t.theme === l.id && n >= t.from && n <= t.to)); }));
 

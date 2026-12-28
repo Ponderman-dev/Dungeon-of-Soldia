@@ -29,15 +29,15 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   tried: 'super big, ridiculous'; plain green / red was tried: 'you can use other colors').
 - **FLOOR THEMES (2026-12-28):** the user wants props that hint at the next boss (5 floors before it, 'more and more like the before boss') and a different dungeon after 100.
   IN THE GAME: `systems/floorThemes.js` (no Phaser) draws them, `floorThemes.json` = looks and sprites, `dungeons.json floorThemes` = which floors. `themeFor(dungeon, n, room)` -> look or null,
-  `themePixels()` -> the picture, `floorTexture.js themeTextureKey()` = its texture, `Door` option `look` = door colours. The boss floor keeps the last step. Special rooms get only the stones. Test `floor-themes.test.mjs`.
+  `themePixels()` -> the picture, `floorTexture.js themeTextureKey()` = its texture, `Door` option `look` = door colours. Special rooms get only the stones. Test `floor-themes.test.mjs`.
   - GRUKK 15-20 (kind `props` = `buildUp()`: today's room + props; `[first step, sprite, x, y, flip]`). Picked: 'this one is still better'. Changing ground, light and wall paint too = 'a bit overkill'.
   - CATACOMBS from 101 (user: 'Use the catacombs'), 6 layouts in turn. REFUSED for 101: a cave ('doesnt make sense'), the lost kingdom; not picked: mine, roots, sunken castle (`make-101.mjs`).
   - FORGE 115-120, Ignatius ('ignatius is great'): ONE room that heats up; everything reads one `heat(x, y)` map. Never swap whole blocks between two looks ('feels cut and paste').
   - 35-40 Brood Mother, 55-60 Frost Warden, 75-80 Rask & Vesh, 95-100 Morthul (kind `props`; user: 'Good', then 'make it 20% more detail', done). Drawn by `docs/proposals/floor-themes/below-100.mjs`.
-  BOSS ROOMS 20, 40, 60, 80, 100: WAITING FOR THE OK (pictures only, `boss-rooms.mjs`). The back wall is built around the boss and frames the door: log gate with a horned skull, webs and silk over the door,
+  BOSS ROOMS 20, 40, 60, 80, 100: IN THE GAME (user: 'Add the boss rooms'; drawn by `docs/proposals/floor-themes/boss-rooms.mjs`, `--apply` writes them into the data). The back wall is built around the boss and frames the door: log gate with a horned skull, webs and silk over the door,
   tall ice, two thrones and gold, a wall of skulls under a crowned one. Only flat things in the fight area (hide, web, ice, carpet, rune ring).
   STYLE: the first set (one giant carved tusk gate / skull / silk tunnel, shaded by a formula) was REFUSED: 'looks too much renders and different artstyle'. Only small hand-typed sprites,
-  three flat shades, the same floor stones as the build-up; anything big = a stack of small ones. `buildUp()` already draws them from `D.boss` ({ seed, art, palette, skip, sprites, under, wall, glows, props, torches });
-  after a yes: copy `boss` into floorThemes.json, and let `themeFor()` set `look.boss` (own key, `torches`) on the boss floor. Until then the boss floor keeps the last build-up step.
+  three flat shades, the same floor stones as the build-up; anything big = a stack of small ones. `buildUp()` already draws them from `D.boss` ({ seed, art, palette, skip, sprites, under, wall, glows, props });
+  `themeFor()` sets `look.boss` (key `<theme>-boss`) on the theme's last floor when it has a `boss`; Ignatius (120) has none and keeps the last forge step.
   Later: 120 Ignatius' own room, 135-139 Sela, 155-159 Vharox, a last look near 200 (sample 199, first round 'good').
   Review page file `floors.js`, notes in db `floors1` (rooms / brood / frost / bandits / morthul). Props stay along the wall and at the far edges; no swords as props (they read as crosses).

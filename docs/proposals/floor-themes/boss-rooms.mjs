@@ -1,7 +1,7 @@
-// THE BOSS ROOMS (samples): floors 20, 40, 60, 80, 100. The fullest build-up, but the back wall is built around the boss and the door is part of it; the fight area only gets flat things.
+// THE BOSS ROOMS (IN THE GAME): floors 20, 40, 60, 80, 100. The fullest build-up, but the back wall is built around the boss and the door is part of it; the fight area only gets flat things.
 // STYLE (user, 2026-12-28: the first set "looks too much renders and different artstyle"): no shapes shaded by a formula. Only small sprites typed by hand, three flat shades each,
 // like the build-up's own props; anything big is a STACK of small ones; the floor stones are the ones of the floors before it.
-// Data = `boss` of a theme (see buildUp in src/systems/floorThemes.js). Run: node docs/proposals/floor-themes/boss-rooms.mjs <out folder>   -> floor-20 / 40 / 60 / 80 / 100 .png
+// Data = `boss` of a theme (see buildUp in src/systems/floorThemes.js). Run: node docs/proposals/floor-themes/boss-rooms.mjs <out folder>   -> floor-20 / 40 / 60 / 80 / 100 .png; add --apply to write them into src/data/floorThemes.json
 import fs from 'node:fs';
 import * as L from './lib.mjs';
 import { buildUp } from '../../../src/systems/floorThemes.js';
@@ -52,7 +52,7 @@ export const ROOMS = {
     sprites: { wallWeb: round(66, 46, 12, [0.24, 0.44, 0.66, 0.9], 8), doorSilk, floorNest: round(76, 54, 12, [0.24, 0.46, 0.7, 0.93], 6) },
     under: [[6, 'floorNest', 27, 116, false, 0.32]], wall: [[6, 'wallWeb', 32, 5], [6, 'cocoon', 33, 6], [6, 'cocoon', 88, 6], [6, 'cocoonArm', 44, 12], [6, 'cocoonArm', 79, 11], [6, 'doorSilk', 54, 39]],
     glows: [[6, 13, 88, 18, '0x8e3a5c', 0.13], [6, 116, 88, 18, '0x8e3a5c', 0.13]],
-    props: [[6, 'eggs', 41, 60], [6, 'eggs', 77, 60, true], [6, 'eggs', -3, 72], [6, 'eggs', 8, 77, true], [6, 'eggs', -4, 84, true], [6, 'egg', 17, 88], [6, 'eggs', 116, 72, true], [6, 'eggs', 106, 77], [6, 'eggs', 118, 84], [6, 'egg', 107, 89], [6, 'eggs', -4, 226], [6, 'egg', 10, 235], [6, 'eggs', 117, 216, true], [6, 'eggs', 119, 226]] }, [['brood_mother', 65, 124]]],
+    props: [[6, 'eggs', 41, 60], [6, 'eggs', 77, 60, true], [6, 'eggs', -3, 72], [6, 'eggs', 8, 77, true], [6, 'eggs', -4, 84, true], [6, 'egg', 17, 88], [6, 'eggs', 116, 72, true], [6, 'eggs', 106, 77], [6, 'eggs', 118, 84], [6, 'egg', 107, 89], [6, 'eggs', -6, 200], [6, 'eggs', 120, 200, true]] }, [['brood_mother', 65, 124]]],
   60: [THEMES.frost, { seed: 47, art: { floor: { dirtPatches: 0 }, wall: { vines: 0 }, decor: { ...calm, bones: 1, skulls: 0 } }, skip: ['frozen', 'steps', 'driftLow', 'crystalSmall'],
     sprites: { iceTall, iceMid },
     under: [[6, 'ice', 36, 122, false, 0.8], [6, 'iceSmall', 72, 146, false, 0.7], [6, 'ice', 58, 190, true, 0.6]], wall: [],
@@ -62,7 +62,7 @@ export const ROOMS = {
     sprites: { throneR, throneP, heap, heapBig, runner: runner(85) },
     under: [[6, 'runner', 52, 68, false, 0.75]], wall: [[6, 'flag', 35, 14], [6, 'flagP', 80, 14], [6, 'lanterns', 26, 5], [6, 'lanterns', 63, 5], [6, 'posterOld', 11, 30], [6, 'poster', 110, 28]],
     glows: [[6, 45, 14, 13, '0xe6a840', 0.1], [6, 84, 14, 13, '0xe6a840', 0.1]],
-    props: [[6, 'heapBig', -6, 57], [6, 'heapBig', 110, 57, true], [6, 'chest', 15, 59], [6, 'chest', 99, 59, true], [6, 'throneR', 35, 50], [6, 'throneP', 80, 50], [6, 'heap', -5, 70], [6, 'heap', 113, 70, true], [6, 'coins', 18, 74], [6, 'coins', 100, 75, true], [6, 'sack', 0, 82], [6, 'sack', 120, 82, true], [6, 'keg', 118, 100], [6, 'keg', 121, 111], [6, 'heap', -8, 216], [6, 'chest', 115, 158, true], [6, 'heap', 116, 210, true], [6, 'cards', 14, 163]] }, [['rask', 42, 116], ['vesh', 90, 116]]],
+    props: [[6, 'heapBig', -6, 57], [6, 'heapBig', 110, 57, true], [6, 'chest', 15, 59], [6, 'chest', 99, 59, true], [6, 'throneR', 35, 50], [6, 'throneP', 80, 50], [6, 'heap', -5, 70], [6, 'heap', 113, 70, true], [6, 'coins', 18, 74], [6, 'coins', 100, 75, true], [6, 'sack', 0, 82], [6, 'sack', 120, 82, true], [6, 'keg', 118, 100], [6, 'keg', 121, 111], [6, 'heap', -8, 198], [6, 'chest', 115, 158, true], [6, 'heap', 117, 196, true], [6, 'cards', 14, 163]] }, [['rask', 42, 116], ['vesh', 90, 116]]],
   100: [THEMES.morthul, { seed: 61, art: { floor: { dirtPatches: 0 }, wall: { vines: 3 }, decor: { ...calm, bones: 6, skulls: 2 } }, skip: ['brazier', 'pile', 'pileSmall', 'niche', 'rune', 'wallCandles', 'chain', 'banner', 'skull'],
     sprites: { king, bones, dots: dots.rows() },
     under: [[6, 'dots', 27, 112, false, 0.7], ...runes], wall: [[6, 'banner', 32, 13], [6, 'banner', 82, 13], ...skulls.map(([x, y], k) => [6, 'skull', x, y, k % 3 === 1]), [6, 'king', 55, 12]],
@@ -73,5 +73,14 @@ for (const [floor, [T, boss, foes]] of Object.entries(ROOMS)) {
   const D = { ...T, boss }, all = { ...D.sprites, ...boss.sprites }, pal = { ...D.palette, ...boss.palette };
   for (const [n, s] of Object.entries(boss.sprites)) if (s.some((r) => r.length !== s[0].length)) console.log(floor, n, 'uneven rows', s.map((r) => r.length).join());
   for (const l of [boss.under, boss.wall, boss.props]) for (const p of l) { if (!all[p[1]]) throw new Error(`${floor}: ${p[1]}`); for (const ch of all[p[1]].join('')) if (ch !== '.' && !pal[ch]) throw new Error(`${floor} ${p[1]}: no colour ${ch}`); }
-  const C = L.canvas(buildUp(D, { step: 6, layout: 0, boss: true }, L.art, { width: L.W, height: L.H, wallH: L.WALL }).pixels); L.door(C); if (boss.torches !== false) L.torches(C); L.squad(C, foes); L.png(C, `${out}/floor-${floor}.png`);
+  const C = L.canvas(buildUp(D, { step: 6, layout: 0, boss: true }, L.art, { width: L.W, height: L.H, wallH: L.WALL }).pixels); L.door(C); L.torches(C); L.squad(C, foes); L.png(C, `${out}/floor-${floor}.png`);
+}
+if (process.argv.includes('--apply')) {
+  const file = new URL('../../../src/data/floorThemes.json', import.meta.url); let s = fs.readFileSync(file, 'utf8').replace(/,\n    "boss": \{\n[\s\S]*?\n    \}(?=\n  \})/g, '');
+  for (const [floor, id] of [[20, 'grukk'], [40, 'brood'], [60, 'frost'], [80, 'bandits'], [100, 'morthul']]) {
+    const text = Object.entries(ROOMS[floor][1]).map(([k, v]) => `      "${k}": ` + (k === 'sprites' ? `{\n${Object.entries(v).map(([n, r]) => `        "${n}": ${JSON.stringify(r)}`).join(',\n')}\n      }` : JSON.stringify(v))).join(',\n');
+    const at = s.indexOf(`\n  "${id}": {`), end = s.indexOf('\n  }', at); if (at < 0) throw new Error(id);
+    s = `${s.slice(0, end)},\n    "boss": {\n${text}\n    }${s.slice(end)}`;
+  }
+  JSON.parse(s); fs.writeFileSync(file, s);
 }

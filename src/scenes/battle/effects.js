@@ -867,20 +867,13 @@ export const effectsMethods = {
         v.grave = this.makeGrave(bodyX, v.ch.homeY);
       });
     });
-    // '<NAME> FELL' over the hero, and under it what did it: BURNED / a boss move's name / else who hit it.
+    // '<NAME> FELL' over the hero (what did it was tried as a third line; the user took it back out).
     const y = v.ch.homeY - headHeight(v.unit.def) * charScale(v.unit.def) - 34;
-    const t = this.add.text(v.ch.homeX, y, `${v.unit.name.toUpperCase()}\nFELL${this.fellWhy(v)}`, { fontFamily: UI.font, fontSize: `${D.textSizePx}px`, color: D.textColor, stroke: '#000000', strokeThickness: 4, align: 'center' })
+    const t = this.add.text(v.ch.homeX, y, `${v.unit.name.toUpperCase()}\nFELL`, { fontFamily: UI.font, fontSize: `${D.textSizePx}px`, color: D.textColor, stroke: '#000000', strokeThickness: 4, align: 'center' })
       .setOrigin(0.5).setDepth(DEPTH.popup).setScale(1.6).setAlpha(0);
     t.x = Phaser.Math.Clamp(t.x, t.width / 2 + 4, GAME_WIDTH - t.width / 2 - 4);
     this.tweens.add({ targets: t, scale: 1, alpha: 1, duration: 200, ease: 'Back.easeOut' });
     this.tweens.add({ targets: t, alpha: 0, y: y - 16, delay: 200 + D.textHoldMs, duration: D.textOutMs, onComplete: () => t.destroy() });
-  },
-
-  // The third line of '<NAME> FELL'. (An attacker's name without its title: 'Ignatius the Forge Heart' = IGNATIUS.)
-  fellWhy(v) {
-    const c = v.fellTo, by = c && c.by && c.by.side === 'enemy' ? c.by.def.name.split(/ the |, /)[0] : '';
-    const why = c && (c.word || (by && `by ${by}`));
-    return why ? `\n${why.toUpperCase()}` : '';
   },
 
   popText(view, text, color, big = false, sizePx = null) {

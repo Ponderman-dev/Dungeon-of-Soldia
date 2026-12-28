@@ -354,7 +354,7 @@ export default class BattleState {
   }
 
   // Marks a unit dead. Enemies give XP; a dead hero's items stop working.
-  // `cause` = { word, by }: what did it, for the '<NAME> FELL' text and the defeat screen (statuses.json `fell`, a boss move's name).
+  // `cause` = { word, by }: what did it, for the defeat screen (it uses `by`) (statuses.json `fell`, a boss move's name).
   killUnit(target, events, killer = null, cause = null) {
     if (target.def.phylactery && !target.finalDeath) return this.turnToDust(target, events); // Morthul: his crystal appears
     // Phoenix (minions.json `reviveOncePerFloor`): rises again once per floor at that % of max health.

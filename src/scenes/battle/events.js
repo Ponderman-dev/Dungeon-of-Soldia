@@ -433,7 +433,7 @@ export const eventsMethods = {
       const v = this.views.get(e.unit.uid);
       this.setBar(v);
       sfx.play(e.unit.side === 'enemy' || e.unit.minion ? 'enemyDeath' : 'heroFall');
-      if (e.unit.side === 'hero' && !e.unit.minion) { const by = e.killer || (e.cause && e.cause.by); this.lastKiller = by && by.side === 'enemy' ? by.def.name : null; v.fellTo = e.cause; } // named on the defeat screen
+      if (e.unit.side === 'hero' && !e.unit.minion) { const by = e.killer || (e.cause && e.cause.by); this.lastKiller = by && by.side === 'enemy' ? by.def.name : null; } // named on the defeat screen
       if (e.unit.side === 'enemy' || e.unit.minion) {
         v.ch.stopMove(); // it fades out where it fell
         v.ch.castCancel();

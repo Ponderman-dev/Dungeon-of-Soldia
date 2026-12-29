@@ -1,0 +1,737 @@
+{
+  "_about": "FLOOR THEMES (systems/floorThemes.js draws them, no Phaser; which floors: dungeons.json floorThemes). Letters in sprites = colours of that theme's palette, '.' = nothing. Positions are art pixels (130 x 282, 1 art px = 3 screen px; the wall ends at y 67). Props only along the wall and at the far edges, never in the fight path; no crosses, so no swords (user).",
+  "grukk": {
+    "kind": "props",
+    "_about": "Today's room + goblin props, a few more on each floor (user's pick). seeds = the floor layout per step; props: [first step it shows, sprite, x, y, flip]; wall = hangs on the wall (no shadow); hands = paint hand prints; glows: [step, x, y, radius, colour, strength].",
+    "tint": "0x2a1a30",
+    "seeds": [31, 12, 23, 44, 5, 8],
+    "palette": { "b": "0xb3a688", "B": "0x91856a", "d": "0x6a5f4c", "r": "0x7c2f28", "R": "0x953d30", "s": "0x5a2422", "w": "0x3f2a1c", "W": "0x573a26", "L": "0x6e4c30", "h": "0x8a6f4c", "H": "0xa1865c", "n": "0x6e5539", "g": "0x3f5230", "G": "0x50663a", "i": "0x4a4844", "I": "0x69665f", "J": "0x8b877c", "o": "0xc9682c", "y": "0xe6a840", "e": "0x2b1a18", "c": "0x34302d", "C": "0x46413c" },
+    "handColor": "r",
+    "handAlpha": 0.7,
+    "sprites": {
+      "drum": [
+        "...HHHHHHH...",
+        ".HHbbbbbbHHH.",
+        "HbbbBbbbbbbHn",
+        "nHbbbbbbbbHnn",
+        "nnHHHHHHHHnnn",
+        "rRnRRnRRnRRns",
+        "rRRrRRrRRrRrs",
+        ".WLLWLLWLLWw.",
+        ".WLLWLLWLLWw.",
+        "..WLLWLLWWw..",
+        "..nHnnHnnHn..",
+        "..WLLWLLWWw..",
+        ".wWLLWLLWWww.",
+        ".wwWWwWWwwww."
+      ],
+      "smallDrum": [
+        "..HHHHH..",
+        ".HbbbbbH.",
+        "nHbbbbHnn",
+        "rRnRRnRns",
+        ".WLLWLWw.",
+        "..WLWWw..",
+        "..nHnHn..",
+        ".wWLWLww.",
+        ".wwWwwww."
+      ],
+      "banner": [
+        "w..............w",
+        "WLLLLLLLLLLLLLLW",
+        "w.rRRRRRRRRRRr.w",
+        "..rRRRRRRRRRRs..",
+        "..rRbRRRRRRbRs..",
+        "..rbbRRRRRRbbr..",
+        "..rbBRbbbbRBbr..",
+        "..rRbbbbbbbbRs..",
+        "..rRRbebbebRRr..",
+        "..rRRbebbebRrs..",
+        "..rRRBbbbbBRRs..",
+        "..rrRRbBBbRRRr..",
+        "..rRRgbebebgrs..",
+        "..rRRgGRRGgRrs..",
+        "..srRRgGGgRRrs..",
+        "..rRRRRRRRRRr...",
+        "..rRrRRRRrRRs...",
+        "..srR.RRRrRr....",
+        "...rr.rRR.Rs....",
+        "...s...Rr.r.....",
+        ".......r........"
+      ],
+      "spears": [
+        "......J.........",
+        ".....IJ.......J.",
+        ".J...IJi.....JI.",
+        ".JI..Iii....JIi.",
+        ".IJI..W.....IIi.",
+        ".iJI..L....RiW..",
+        "..iiR.L....RL...",
+        "...WR.L....sL...",
+        "....L.W...LW....",
+        "....LRW..LW.....",
+        "....WLsW.LW.....",
+        ".....WRHHHh.....",
+        ".....WLHhHH.....",
+        "......LWhhL.....",
+        "......WLLWL.....",
+        ".....LWWLWWL....",
+        ".....W.WL.WL....",
+        "....LW.LW..W....",
+        "....W..LW..WL..."
+      ],
+      "skullPole": [
+        "b.........b",
+        "bb.......bb",
+        "Bb..bbb..bB",
+        ".BbbbbbbbB.",
+        "..bbbbbbb..",
+        "..beebeeb..",
+        "..beebeeb..",
+        "..BbbebbB..",
+        "...bebeb...",
+        "...BdBdB...",
+        "..RhHhHhR..",
+        ".rR.WLw.Rr.",
+        ".r..WLw..r.",
+        "....WLw..s.",
+        "....WHn....",
+        "....WLw....",
+        "....WLw....",
+        "...wWLww...",
+        "..CcWLwCc..",
+        "..ccCccCc.."
+      ],
+      "pot": [
+        "..I......I...",
+        ".iIIIIIIIIi..",
+        ".IGGgGGGgGIi.",
+        ".iIGGgGGgIii.",
+        "iCIIIIIIIiic.",
+        ".ccCiiiiicc..",
+        ".cCiiiiiicc..",
+        "..ccCiiccc...",
+        "...oyocoy....",
+        "..oyyoyyoo...",
+        ".WLwoyyoWLw..",
+        "wWwWLwLWwwWw."
+      ],
+      "shield": [
+        "...WLLLW...",
+        ".WLLnLLnLW.",
+        ".LLRRnRRLLw",
+        "WLRRyRyRRLw",
+        "WLRRRRRRRLw",
+        "LnnRJIJRnnw",
+        "WLRbRRRbRLw",
+        ".LLRbbbRLw.",
+        ".WLLRRRLww.",
+        "...wWWww..."
+      ],
+      "meat": [
+        "......bb.",
+        ".....bBb.",
+        ".rRR.b...",
+        "rRHRRb...",
+        "rRRRRr...",
+        "srRRrs...",
+        ".srss...."
+      ],
+      "bone": ["bb....bb", "bBBBBBBb", ".b....b."],
+      "hand": [
+        "..r....",
+        "r.r.r..",
+        "r...r..",
+        ".rrr...",
+        ".rrr..r",
+        "..r..r.",
+        "...r..."
+      ]
+    },
+    "hands": [
+      [1, 77, 43],
+      [3, 49, 46]
+    ],
+    "wall": [
+      [3, "banner", 36, 13],
+      [
+        4,
+        "banner",
+        80,
+        13,
+        true
+      ]
+    ],
+    "glows": [
+      [4, 8, 157, 13, "0xc9682c", 0.16]
+    ],
+    "props": [
+      [4, "drum", 28, 62],
+      [5, "smallDrum", 42, 69],
+      [1, "spears", 2, 56],
+      [
+        3,
+        "spears",
+        108,
+        55,
+        true
+      ],
+      [2, "shield", 98, 65],
+      [2, "smallDrum", 87, 68],
+      [3, "skullPole", 1, 99],
+      [
+        5,
+        "skullPole",
+        118,
+        104,
+        true
+      ],
+      [4, "pot", 1, 147],
+      [2, "meat", 13, 163],
+      [1, "bone", 118, 160],
+      [5, "smallDrum", 119, 171],
+      [4, "shield", 1, 205],
+      [3, "meat", 117, 214, true]
+    ],
+    "boss": {
+      "seed": 14,
+      "art": {"floor":{"dirtPatches":1},"decor":{"puddles":0,"mossPatches":0,"bones":6,"skulls":2}},
+      "skip": ["skullPole","drum","smallDrum","banner"],
+      "sprites": {
+        "post": ["...HL...","..HHLw..","..HLLw..",".HLLWWw.",".HLWLWw.",".HLWLWw.",".HLLLWw.",".rRRRrs.","rRrRRrss",".srrRss.",".HLRLWw.",".HLrWWw.",".HLWLWw.",".HLWLWw.",".HLLLWw.",".HLLWWw.",".HWLLWw.",".HLLLWw.",".HLWLWw.",".HLWLWw.",".rRRRrs.","rRRrRrss",".srrrss.",".HLLRWw.",".HLWLWw.",".HLWLWw.",".HLLWWw.",".HLLLWw.",".HWLLWw.","nHLLLWwn","cnHLWwnc",".ccCccc."],
+        "beam": [".HHLHHHHLHHHLHHHHHLHHHLHHHHLHHHLHHHHH.","HLLLWLLLLLLWWLLLLLLLLWLLLLLLLWWLLLLLLw","HWLLLLLWWLLLLLLLWWLLLLLLLWLLLLLLWWLLWw","wWWWLLLLLWWWLLLLLLLWWWLLLLLLWWWLLLLWWw",".wwwwWWwwwwwwwWWwwwwwwwWWWwwwwwwWWwww."],
+        "horned": ["b..........................b","bb........................bb","Bbb......bbbbbbbbbb......bbB","dBbb...bbbbbbbbbbbbbb...bbBd",".dBbbbbbbbbbbRRbbbbbbbbbbBd.","..dBBbbbbbbbbRRbbbbbbbbBBd..","....ddbbbbbbbrrbbbbbbbdd....",".....BbeeebbbbbbbbeeebB.....",".....BbeeeebbbbbbeeeebB.....",".....dBbeeebbbbbbeeebBd.....","......BBbbbbbbbbbbbbBB......","......ddBbbbbeebbbbBdd......","........BbbbeeeebbbB........","........BbbbbbbbbbbB........","........dBeBeBBeBeBd........",".........d.d.dd.d.d........."],
+        "hide": [".............WWWWWWWW.............","....WW......WWLLLLLLWW......WW....","..WWLWW....WWLLLLLLLLWW....WWLWW..",".WWLLLWWWWWWLLLLLLLLLLWWWWWWLLLWW.",".wWWLLLLWLLLLLLLWWLLLLLLLWLLLLWWw.","..wwWWLLLLLLWLLLWWLLLWLLLLLLWWww..","....wwWLLLWLLLLLWWLLLLLWLLLWww....","......WWLLLLLLLLLLLLLLLLLLWW......","......wWLWLLLLLLWWLLLLLLWLWw......","......WWLLLLLWLLWWLLWLLLLLWW......",".....wWLLLLLLLLLWWLLLLLLLLLWw.....","......WLLWLLLLLLLLLLLLLLWLLW......","......WWLLLLLWLLWWLLWLLLLLWW......","......wWWLLLLLLLWWLLLLLLLWWw......","......WLLLLWLLLLWWLLLLWLLLLW......","....WWWLLLLLLLLLLLLLLLLLLLLWWW....","..WWWLLLLLWLLLLLWWLLLLLWLLLLLWWW..",".WWLLLLWWWWWLLLLWWLLLLWWWWWLLLLWW.",".wWLWWWw...wWWLLLLLLWWw...wWWWLWw.","..wwww.......wWWLLWWw.......wwww..","...............wWWw..............."],
+        "fence": ["..b......b.....",".bB..b..bB...b.",".WL.bB..WL..bB.",".WL.WL.bWL..WL.",".WLwWL.BWLw.WL.","wWLnWLnWWLn.WLn",".WLwWL.WWL.wWL.",".WL.WLwWWLw.WL.","nWLnWLnnWLnnWLn",".WLwWL.WWLw.WL.",".WL.WL.wWL.wWL.",".wWwwWw.wWwwWw."],
+        "firepit": ["......y......","...y.oy..o...","..o..yyo.y...","..oo.yyyoo...","...oyyyyyo...","..ooyyyyyoo..","..oyyyyyyyo..",".JooyyyyyooJ.","iIJWooyooWJIi","IIiLWLwLWLiII","iIIiWLWLWiIIi",".iiIIiIiIIii.","..ciiciiciic."]
+      },
+      "under": [[6,"hide",48,124,false,0.9]],
+      "wall": [[6,"banner",30,14],[6,"banner",84,14,true],[6,"beam",46,35],[6,"horned",51,22]],
+      "glows": [[6,8,107,17,"0xc9682c",0.2],[6,121,107,17,"0xc9682c",0.2]],
+      "props": [[6,"post",44,35],[6,"post",78,35,true],[6,"fence",13,59],[6,"fence",101,59,true],[6,"drum",29,63],[6,"drum",88,63,true],[6,"firepit",1,97],[6,"firepit",115,97,true],[6,"skullPole",1,121],[6,"skullPole",118,121,true],[6,"smallDrum",0,182],[6,"skullPole",118,188,true]]
+    }
+  },
+  "catacombs": {
+    "kind": "catacombs",
+    "_about": "The dungeon after floor 100 (user's pick of 4): burial shelves in the wall, dust, tombs, urns, candles. art = what differs from floorArt.json; shelves = spots [middle x, top y]; layouts take turns floor by floor: seed = the stones, fills = what lies on each shelf, props [sprite, x, y, flip]. Candles glow. The first layout is the picture the user picked (floor 101).",
+    "tint": "0x2e2a26",
+    "art": {
+      "wall": {
+        "stone": ["0x46413a", "0x3f3a34", "0x4b463e", "0x39352f"],
+        "mortar": "0x1d1915",
+        "vines": 4,
+        "mossBase": 8
+      },
+      "pillars": {
+        "light": "0x7a7365",
+        "mid": "0x5b5549",
+        "dark": "0x36322b"
+      },
+      "floor": {
+        "stone": ["0x45403a", "0x3f3b35", "0x4a453e", "0x3a3630"],
+        "gap": "0x241f1a",
+        "dirt": ["0x574c3c", "0x4e4435", "0x5e5241"],
+        "dirtPatches": 5,
+        "dirtRadius": [6, 11],
+        "grassTufts": 4,
+        "seamTufts": 3,
+        "mossSpecks": 8
+      },
+      "decor": {
+        "puddles": 0,
+        "mossPatches": 0,
+        "bones": 4,
+        "skulls": 1
+      }
+    },
+    "door": {
+      "stone": "0x575145",
+      "stoneLight": "0x726a5a",
+      "stoneDark": "0x38332b"
+    },
+    "shelf": {
+      "edge": "0x2a2620",
+      "ledge": "0x6b6455",
+      "dark": "0x15120f",
+      "back": "0x1c1814"
+    },
+    "shelves": [
+      [44, 18],
+      [44, 32],
+      [44, 46],
+      [86, 18],
+      [86, 32],
+      [86, 46]
+    ],
+    "bonePalette": {
+      "b": "0xa39a84",
+      "B": "0x877e6b",
+      "d": "0x635b4d",
+      "k": "0x1b1713",
+      "c": "0x6a5f4a",
+      "C": "0x837659",
+      "l": "0x4d4537"
+    },
+    "fills": [
+      [
+        "..bbb....bbb...",
+        ".bbbbb..bbbbb..",
+        ".bkbkb..bkbkb..",
+        ".dbbbd..dbbbd..",
+        "..bBb....bBb..."
+      ],
+      [
+        "...............",
+        ".bb..........b.",
+        "bbbb.CCCcCCc.bb",
+        "bkbbCCcCCcCCcBb",
+        ".ddccccccccccd."
+      ],
+      [
+        "...............",
+        "..b..bb...b....",
+        ".bBbbBBbbbBbb..",
+        "bBddBBddBBddBb.",
+        "dBBdBBBddBBBdBd"
+      ]
+    ],
+    "candle": {
+      "sprites": ["candles"],
+      "dx": 4,
+      "dy": 2,
+      "radius": 12,
+      "color": "0xd99a50",
+      "strength": 0.15
+    },
+    "sprites": {
+      "urn": {
+        "palette": { "e": "0x8a7a62", "d": "0x74654f", "c": "0x5c4f3e", "b": "0x44392d", "y": "0x9a7a48" },
+        "rows": [
+          "..eee..",
+          ".edddc.",
+          "..dcb..",
+          ".edccb.",
+          "edddccb",
+          "edyydcb",
+          "eddddcb",
+          ".ddccb.",
+          "..ccb..",
+          ".dcccb."
+        ]
+      },
+      "candles": {
+        "palette": { "x": "0xa89f8c", "X": "0xd2c8ae", "O": "0xf0b860" },
+        "rows": [
+          "...O.....",
+          "...O...O.",
+          ".O.X...O.",
+          ".O.xX..X.",
+          ".X.xX..xX",
+          ".xXxXX.xX",
+          "xxXxxXxxx"
+        ]
+      },
+      "tomb": {
+        "palette": { "e": "0x7c7566", "d": "0x686254", "c": "0x545045", "b": "0x3c3830" },
+        "rows": [
+          "..eeeeeeeeeeee..",
+          ".eddddddddddddc.",
+          "edccccccccccccdb",
+          "edceddddddddcccb",
+          "edcddcccccddcccb",
+          "edddddddddddddcb",
+          ".ccccccccccccbb.",
+          ".dcbdccbdccbdcb.",
+          ".dcbdccbdccbdcb.",
+          ".dcbdccbdccbdcb.",
+          ".cbbcbbbcbbbcbb.",
+          "dcccccccccccccbb"
+        ]
+      }
+    },
+    "layouts": [
+      {
+        "seed": 21,
+        "fills": [0, 1, 2, 2, 0, 1],
+        "props": [
+          ["urn", 14, 68],
+          ["urn", 21, 70],
+          ["urn", 107, 69, true],
+          ["tomb", 0, 104],
+          ["tomb", 114, 150, true],
+          ["candles", 3, 97],
+          ["candles", 117, 143],
+          ["candles", 35, 72],
+          ["candles", 2, 205]
+        ]
+      },
+      {
+        "seed": 64,
+        "fills": [2, 0, 1, 1, 2, 0],
+        "props": [
+          ["urn", 110, 68],
+          ["urn", 117, 70],
+          ["tomb", 114, 98, true],
+          ["tomb", 0, 186],
+          ["candles", 117, 91],
+          ["candles", 88, 72],
+          ["candles", 2, 140],
+          ["candles", 3, 179]
+        ]
+      },
+      {
+        "seed": 85,
+        "fills": [1, 2, 0, 0, 1, 2],
+        "props": [
+          ["tomb", 2, 74],
+          ["tomb", 112, 74, true],
+          ["candles", 5, 67],
+          ["candles", 115, 67],
+          ["urn", 1, 150],
+          ["urn", 7, 153],
+          ["candles", 119, 186]
+        ]
+      },
+      {
+        "seed": 103,
+        "fills": [1, 1, 0, 2, 2, 0],
+        "props": [
+          ["urn", 30, 69],
+          ["candles", 90, 72],
+          ["urn", 119, 122],
+          ["urn", 113, 125],
+          ["urn", 120, 133],
+          ["tomb", 0, 128],
+          ["candles", 3, 121],
+          ["tomb", 114, 200, true],
+          ["candles", 117, 193]
+        ]
+      },
+      {
+        "seed": 142,
+        "fills": [0, 2, 1, 1, 0, 2],
+        "props": [
+          ["candles", 12, 72],
+          ["candles", 109, 72],
+          ["tomb", 0, 96],
+          ["candles", 3, 89],
+          ["tomb", 0, 166],
+          ["urn", 120, 150],
+          ["candles", 118, 206]
+        ]
+      },
+      {
+        "seed": 167,
+        "fills": [2, 1, 2, 0, 1, 0],
+        "props": [
+          ["urn", 16, 68],
+          ["urn", 36, 70],
+          ["urn", 88, 69, true],
+          ["tomb", 114, 120, true],
+          ["candles", 117, 113],
+          ["candles", 2, 152],
+          ["urn", 2, 208],
+          ["urn", 9, 211]
+        ]
+      }
+    ]
+  },
+  "forge": {
+    "kind": "forge",
+    "_about": "The way to Ignatius (user: 'ignatius is great'): ONE room that heats up. Every list has one value per step (floors 115 to 119; the boss floor = the last). heat = how far the heat has crept in from the sides; lava = its width; pool = the lava under the beast heads; stream = half width of the pour (0 = none); the same props stand on every floor, their metal gets hotter.",
+    "seed": 120,
+    "torches": false,
+    "heat": [0.1, 0.34, 0.58, 0.82, 1.12],
+    "lava": [-9, -3, 0.38, 0.75, 1],
+    "pool": [0, 0, 3, 15, 60],
+    "stream": [0, 0, 0, 2, 4],
+    "redden": [0, 10, 20, 28, 34],
+    "warmIron": [0, 0.1, 0.25, 0.4, 0.5],
+    "sparks": [0, 6, 14, 24, 34],
+    "hot": ["0x4a1a14", "0x702615", "0x9a3f1a", "0xbd6426", "0xd99a48"],
+    "stone": {
+      "wall": {
+        "cold": ["0x3a3735", "0x343130", "0x3f3c39", "0x2f2d2c"],
+        "burnt": ["0x2f2625", "0x292122", "0x352a29", "0x261f20"]
+      },
+      "floor": {
+        "cold": ["0x413e3b", "0x3b3836", "0x464340", "0x363332"],
+        "burnt": ["0x322a2b", "0x2c2527", "0x382f2f", "0x282224"]
+      }
+    },
+    "eyes": ["0x3a2a28", "0x702615", "0x9a3f1a", "0xe58a2c", "0xe58a2c"],
+    "eyeCores": ["0x3a2a28", "0x9a3f1a", "0xbd6426", "0xf3bd55", "0xf3bd55"],
+    "gullets": ["0x1f1a1c", "0x2c1a18", "0x4a1a14", "0x9a3f1a", "0x000000"],
+    "metal": {
+      "Y": ["0x6d6463", "0x7a4a34", "0xa5602f", "0xd08a40", "0xf3bd55"],
+      "y": ["0x5a5253", "0x653a2c", "0x8f4a24", "0xb8662a", "0xe58a2c"],
+      "o": ["0x423c3f", "0x4a2a24", "0x6e3218", "0x9a481c", "0xc4541b"]
+    },
+    "door": {
+      "stone": "0x4a4241",
+      "stoneLight": "0x655b59",
+      "stoneDark": "0x2c2727",
+      "mortar": "0x130e0e",
+      "wood": "0x413a39",
+      "woodDark": "0x292425",
+      "woodLight": "0x585050",
+      "iron": "0x4a4445",
+      "ironLight": "0x7a7270",
+      "rivet": "0x9a908c"
+    },
+    "doorWarm": "0xb9622c",
+    "palette": { "a": "0x1f1c20", "b": "0x2f2b2f", "c": "0x423c3f", "d": "0x5a5253", "e": "0x766b68", "r": "0x5a1d14", "R": "0x8f3015", "o": "0xc4541b", "y": "0xe58a2c", "Y": "0xf3bd55", "w": "0x3f281b", "W": "0x5b3a25" },
+    "sprites": {
+      "head": [
+        "..e............e..",
+        ".ed............de.",
+        ".edc..eeeeee..cdc.",
+        "..ddeeddddddeedc..",
+        "..cddddddddddddb..",
+        ".cdYYdddddddYYdcb.",
+        ".cdoyYdddddYyodcb.",
+        ".ccdooddccddoodcb.",
+        "..cddddcbbcdddcb..",
+        "..ccddcbaabcddcb..",
+        ".ccdeddddddddedcb.",
+        ".cdeYeYYYYYYeYedb.",
+        ".cdeyYyYYYYyYyedb.",
+        ".ccdyYyYYyYyYydcb.",
+        "..ccoyYyYYyYyocb..",
+        "...cboyyYyyyobb..."
+      ],
+      "anvil": [
+        ".........eee....",
+        "eeeeeeeeeeedd...",
+        ".dddddddddddcc..",
+        "..cccccccccbb...",
+        "....bdccbb......",
+        "....bdcbb.......",
+        "...bdccbbb......",
+        "..eddddccccb....",
+        "..dccccbbbbb...."
+      ],
+      "ingots": [
+        "...eYYo....",
+        "..eyyoob...",
+        ".eYYoeYYo..",
+        "eyyooyyoob.",
+        ".booob.oob."
+      ],
+      "hammer": [
+        ".....ee..",
+        "....eddc.",
+        "...eddccb",
+        "....dccb.",
+        "...W.cb..",
+        "..W......",
+        ".Ww......",
+        "Ww......."
+      ],
+      "crust": [".cdc..", "cbbbc.", "bbabbb", ".bbab."],
+      "hook": [
+        "..d..",
+        "..c..",
+        ".c...",
+        ".c..d",
+        ".bccb",
+        "..bb."
+      ]
+    },
+    "crusts": [
+      [1, 96],
+      [122, 109],
+      [2, 137],
+      [121, 152],
+      [0, 181],
+      [123, 196],
+      [3, 226]
+    ],
+    "chains": [
+      [15, 31],
+      [33, 24],
+      [97, 27],
+      [115, 35]
+    ],
+    "props": [
+      ["anvil", 18, 87],
+      ["anvil", 97, 101, true],
+      ["hammer", 103, 113],
+      ["anvil", 18, 205]
+    ],
+    "ingots": [
+      [18, 160],
+      [100, 178, true]
+    ]
+  },
+  "brood": {
+    "kind": "props",
+    "_about": "The way to the Brood Mother: webs, wrapped victims, more and more eggs. Same shape as grukk.",
+    "tint": "0x1d1730",
+    "seeds": [51,72,95,133,164,188],
+    "palette": {"W":"0x8d8a92","w":"0x6b6872","v":"0x55525d","c":"0x928d8b","C":"0xa8a39d","d":"0x716c6e","D":"0x625d62","e":"0xa196a5","E":"0xb9afb6","f":"0x7f7287","g":"0x61556c","r":"0x8e3a5c","R":"0xa9506a","p":"0x4b3568","P":"0x64498a","q":"0x382850","y":"0xc9b45c","b":"0xb3a688","B":"0x91856a","n":"0x6a5f4c","i":"0x55585c","I":"0x74777b","k":"0x2b2830"},
+    "sprites": {
+      "webBig": ["WWWWWWWWWW....................","WWWW.vvv..WWWWWwwwwwwwwwwwwww.","WWW.WWv...v....vvv....vvv....w","WW.W.vWWW.v...vv....vvv.......","W.W.Wvv.WWWv..v....vv.........","W.W..Wv...vWW.vv...v..........","WvvWvvWv.vv..wwvv..vv.........","Wv.W..vW.vv....ww...v.........","W..WW...W.v....vvwwwvv........","W...W....Wv...v....wwwv.......",".WvvW.vvvvWv..v......www......",".WvvvWv..vvW..v.....vv..www...",".W...Wv.....W.vv...vv.....w...",".W....W......W.v...v..........",".W....W.......wvv..v..........",".w.vv..w.vvvvv.wv..v..........",".w.vvvvw.v....vvwv.vv.........",".wv...vvwv......vw..v.........",".wv....vw.........w.vv........",".w......ww.........w.v........",".w.......w...vvvvv..wv........",".w..vvvv.ww.vv....vv.wv.......",".w.vv..vv.w.v.......vvwv......",".w.v....vvw.v.........vw......",".wvv......vw............w.....",".wv........w.............w....",".w.........ww.............w...",".w..........w..............w..",".w..........ww................","..w..........w................","..w...........................",".............................."],
+      "webSmall": ["WWWWWW..............","WWW..vWWWwwwwwwwww..","WW.WWv........vv.ww.","W.W.WWW.......v.....","W.WWvvWW.....vv.....","WvvWv..WW....v......",".W.WW....Ww..vv.....",".W..WW.vvvvww.v.....",".W...W.v....wwwv....",".Wvvvvwv......wwv...",".wv..vw....vvvvwww..",".w.....w..vv.....ww.",".w.....ww.v........w",".w..vvv.w.v.........",".w.vv..vwwv.........",".wvv....vww.........",".wv.......w.........",".ww.......ww........","..w.................","..w................."],
+      "floorWeb": ["...........................","........w........w.........","........ww.....vvw.........",".........wwvvvvvwvv........",".........vw....vw.v........",".....wwvvvwwvvvww.vv.......","......vww.vw...Wvv.vvv.....","......v.www.WvWW.vvv.wwww..","......v..vWWWWWvv.wwwwv....",".....vv.v..vWWWWWW.vvvvvvv.","....vvwwwWWWWWWWWWWWwwwwwww","..wwww.vv..WWWvWW..vv.vv...",".....vv.vwW..Wv.WWwv.vv....","......v.wwvvvw.vvvww.v.....","......wwvv..vwv....wwv.....",".....wwv.vvvvw.vvvvvvww....","............vwvv......w....",".............w.............","..........................."],
+      "floorWebS": ["....................",".............w......","............ww......",".....ww...vvwv....w.","......wwvvvwwvvvwww.",".....vvwwvvWv.www...","..wwwwwvWWWWWW..v...","....vvwWWWWWWWWwwwww",".....v.vWWWWWv..vv..",".....vwwvWWvWW.vv...","....wwwv.w...wwv....","...ww..vvwvvvvww....","........vwv....ww...","........ww.........."],
+      "cocoon": ["....w....","....W....","....w....","....w....","....W....","....w....","...CcC...","..CcddC..",".CccDccd.",".cCdccDd.","CcccCcddD","cDcCccdcD","cccDcddcD","CccccDccD",".ccDcccdD",".cCccddD.",".cdccDcD.","..ccdcdD.","..dcDcD..","...cddD..","...dcD...","....D...."],
+      "cocoonArm": ["...w...","...W...","...w...","..CcC..",".CcddD.","CcDccdD","cccCdcD","cDccddD","CccDcdD","cccccD.",".cDcdD.",".ccddb.","..cD.bB","...D.bn"],
+      "eggs": ["......eEe.......",".....eEEEf......","....eErEefg.....",".eEeeEeRreg.....","eEEEefeerfgeEe..","ErEeefeefgeEEEf.","EeRrefgggfErEefg","eEerefgeEeEeRrfg","feeefgeEEEfeerfg",".ffggeErEeefffg.","v.gg.eEeRrefgg.v","..v.vfeeerfg.v..","....v.fffgg.v..."],
+      "egg": ["..eEe..",".eEEEf.",".ErEefg","eEeRreg","eEeerfg","feeeffg",".fffgg.","v.v.v.v"],
+      "spiderling": [".q..q..q..q","q.q.pPp.q.q","q..pPPpp..q",".qqpryrpqq.",".q.qpppq.q.","q..q.q.q..q","q..q...q..q"],
+      "bones": [".bbb.......","bBBBb...bb.","bqBqB..b.B.",".BbB.vbBn..",".b.Bv.bBvv.","vv.vbbB..v.",".vbBn.v...."],
+      "thread": ["w","w","v","w","w","v","w","w","v","w"],
+      "hangSpider": [".....w.....",".....w.....",".....v.....",".....w.....",".....w.....",".q..q.q..q.","q.q.pPp.q.q","q..pPrPp..q",".q.pPPpp.q.","q.qqpyyqq.q","q..q.p.q..q",".q.q...q.q."],
+      "shell": [".e..e...","eE.eEf..","fEeEEfg.","gfqqqfg.",".gfffg.E","..ggg.ef"],
+      "helmet": ["..iIIi...",".iIwIIi..",".IIIwIiv.",".ikkkkiw.","viIkkIiv.",".wiiwii.v","v.vv.vv.."],
+      "strands": ["w..........v.....",".w..v....vv...w..","..wwwvvvw...ww...","v....ww..www.....",".vvww..v....vw...",".....v..........."],
+      "pillarWeb": ["w..........w",".w.v.....vw.","..wwvvvvww..",".v.w....w.v.","w..vwvvw...w",".w...ww..vw.","..wvvwwvvw..","...w....w..."]
+    },
+    "wall": [[1,"webSmall",0,7],[2,"hangSpider",60,16],[1,"thread",46,6],[3,"thread",56,6],[4,"thread",73,6],[3,"pillarWeb",18,44],[4,"pillarWeb",100,46],[3,"webBig",0,5],[2,"webBig",100,5,true],[2,"cocoon",37,6],[4,"cocoon",78,6],[3,"cocoonArm",90,10],[5,"cocoonArm",47,16]],
+    "glows": [[4,8,150,13,"0x8e3a5c",0.1],[5,121,176,13,"0x8e3a5c",0.1]],
+    "props": [[1,"floorWebS",-5,150],[3,"floorWeb",-8,142],[2,"floorWebS",113,170],[4,"floorWeb",110,168],[5,"floorWeb",-10,208],[3,"eggs",27,61],[5,"eggs",97,60,true],[1,"spiderling",83,70],[2,"egg",15,68],[3,"egg",108,69],[4,"eggs",0,144],[5,"eggs",114,169,true],[2,"bones",1,107],[4,"bones",118,116,true],[3,"spiderling",118,143],[5,"spiderling",2,178],[5,"egg",2,212],[1,"strands",32,68],[2,"strands",96,69,true],[3,"shell",22,75],[4,"shell",119,192],[5,"shell",89,74],[3,"helmet",118,217],[4,"helmet",1,127],[5,"strands",0,196]],
+    "boss": {
+      "seed": 23,
+      "art": {"floor":{"dirtPatches":0},"decor":{"puddles":0,"mossPatches":0,"bones":3,"skulls":1}},
+      "skip": ["hangSpider","thread","cocoon","cocoonArm"],
+      "sprites": {
+        "wallWeb": ["..................................................................","..................................................................","..................................................................","..................................................................","...................w..................w...........................","....................w.................w..........w................","....................wwv.............vww.........ww................","....................vwwvvv........vv.wvv......vww.................","...................vv.w...vvvvvvvv...w.vvvvvvvwwv.................","........w..........v..ww.............w...vv...w.vv................",".........wwvvvv.vvv....ww...........ww.......w...v................","..........vww..vv......vwvvv......vvwvv....vw....v................","..........vvwww........v.w.vvvvvvv..w.vvvvvwv....vv...............","...........v..ww......vv.ww.........w.....w.v.....vv..............","...........vv...wwvvvvv...ww.......w.....ww..v.....vv.............","............v...vvww.......Wvvv..vvWv..vWw...v.......vvv..........","............v....v..ww....v.W.vvvv.WvvvWWv...vv........vvvwww.....","...........v.....v....WWvvv.WW.....W..WW.v.....vvv....wwwww.......",".........vv......v....vWWW...WW...W..WW..vv......vvwwww..v........","....ww.vvv......vv....vv.WW..vWvvvWvWW....vvv..wwwwv....vv........",".....wwwwwwww.vv......vv...WWvWW..WWWvv....WWWw...v.....v.........","........v....wwwwwwwwWv....v.WWWWWWW..vWWWW.vv....v.....vvv.......",".........vv....vv...vWWWWWWWWWWWWWWWWWWWv...vv.....vv.....vvv.....","..........v.....vv...vv...vv.WWWWWWWWWWWWWWWWWWWwwwwwwwwwwwwwwwwww","...........v.....v....vv...v.WWWWWWWW..vv....vv.....vvv.....vvv...","...........vv....v....vv..WWWW.W.WWW.WWv....vv.....vv.....vvv.....","............v....v....v.WWW.vWW.W..W.vvWWW..v.....v......vv.......","...........vv....v...wWWv...WWvvWvvWWv...WWWv.....v.....v.........","...........v....v.www...vv.WW...Wv.vW.....vvWw....v.....v.........","..........vv...www.......vWW....W....W..vvv...www.v.....v.........","..........v..www..vvvv...WWvvvv.W....WWvv.......www.....v.........",".........wwww........v..ww....vvWvvvvvWv......vvvvvww...v.........",".......wwwvvvvvv.....v.ww......Wv....vWw....vv.......wwwvv........","...............vv....vww.......w.......w...v...........www........","................vv...wwvvvvvv..w........w.vv......vvvvvv.www......",".................v..ww.......v.w.vvvvvvvwwv.....vvv...............",".................v.w..........vwvv.....vvwv....vv.................",".................vw..vvvv......w..........w...vv..................",".................wvvvv...vv...w...........w...v...................","................w..........v..w...vvvvvv...w.vv...................","............................v.w.vvv.....vvvwwv....................",".............................vwvv.........vvwv....................","..............................w..............w....................",".............................ww..............w....................","..................................................................",".................................................................."],
+        "doorSilk": ["........WWWWWW........",".....WWWwWWWWwWWW.....","...WWwwWwwWWwwWwwWW...","..WwvwWwv.wW.vwWwvwW..",".WwvwWv..vwW...vWwvwW.",".WvwW....wW.....vWwvW.","WwvW.....vW......vWvwW","WvwW......w.......WwvW","WvW.......v........WvW","wvW................Wvw","Wvw................wvW","wW.................vWw","Wv..................wW","wW..................Ww","vw..................wv",".w..................v.",".v..................w."],
+        "floorNest": ["............................................................................","............................................................................","............................................................................","............................................................................","............................................................................","............................................................................","............................w..........w....................................","............................w.........vwv..............w....................","............................wwv......vvw.v............w.....................","............w..............v.w.vv...vv.w..vv.......vvww.....................",".............wwvv........vv..ww..vvvv..w...vvvvvvvv.ww.v....................",".............vwwvvvvvvvvvv....w........w...........ww..v....................",".............v.ww..............w......vwv..........w....v...................","..............v..ww...........vwvv...vvwvv......vvw.....v...................","..............v....ww.......vv.wwvvvvv.w.vvvvvvvvwvv.....v..................","..............v....vwwvvvvvvv...w......w........ww.v.....vv.................","..............v.....vww.........ww.....w.......ww..vv......vv...............","..............v.....v..ww........w....vw......ww....v.......vvvv............","..............v.....v....w......vWWvvvWWvv..vvw......vv.........vvv.........",".............vv.....v.....wWvvvvv.W.v.W..vvv.Wvv......vvv..........vvvwww...","............vv......v.....vWW.....WW..W.....W..v........vvvv......wwwwv.....","...........vv......vv.....v..WW....W..W....W...vv..........vvwwwww..vv......","..........vv......vv......v...WW...WWvWv.vW.....vvvv.....wwwwwv....vv.......",".........v.......vv.......v.....WWvvWvWvvWWv.......vvWwwww..vv....v.........",".....wwww......vv.......vv......vWW.WWW.WW.vv....WWWWv.....v.....vv.........",".......vwwwwwwwwwwwww..vv......vv..W.WWWW...vWWWW...v.....vv.....v..........","........vv.....vv....wwwWWWWWWWWW...WWWW.WWWWvv....vv.....v......v..........","..........v......v......vv....vv.WWWWWWWWWWW.vv....vv......v.....vv.........","...........v.....vv......v.....v.WWWWWWWW..WWWWWWWWWWW.....vv.....vv........","...........vv.....v......v....WWW..WWW.WWW..v......vvwwwwwwwwww....vv.......","............v.....v.....vvWWWW.vvWW..W..W.WWv.....vv.......vvv.wwwwwwww.....","...........vv....vv....wWWW.....WWvv.W...WvWW....v.......vv.......vv........","...........v....vv.wwww.vvvv...WW..vvWvvvvW.WWW..v.....vv.......vv..........","..........v.....wwww.......v.WW.....Wv....WW..WW.v.....v......vv............",".........vv.wwwwvvvv.......vWW......W......W.vvvWw....v......vv.............","........vwwww......vvv....vWWvvv....W.......Wv...ww...v.....v...............","......wwwvvv.........v...wwvvv.vvv..W.vvvvvvWw....ww..v.....v...............","............vvv......v..ww.......vvW.vv......ww.....wwv....vv...............","..............vv.....v.ww.........vwv.........ww.vvvvww....v................","...............v.....ww............w...........w.v.....ww..v................","...............v....wwvvvvvvvv....ww......vv...wwv......ww.v................","...............v...ww........vv...w...vvvv..vvvvww....vvvwwv................","...............v.ww............v..w..vv..........ww..v...vvww...............","...............vww..............v.wvv.............w.vv......ww..............","...............wwvvvvvvvvv.......wwv...............wv.......................","..............wv.........vvv.....w......vvvvvvvvvvvww.......................",".............w..............v....w....vvv.........vvww......................",".............................v...w..vv...............w......................","..............................v.w..v........................................","..............................vvwvv.........................................","...............................vwv..........................................","................................w...........................................","............................................................................","............................................................................"]
+      },
+      "under": [[6,"floorNest",27,116,false,0.32]],
+      "wall": [[6,"wallWeb",32,5],[6,"cocoon",33,6],[6,"cocoon",88,6],[6,"cocoonArm",44,12],[6,"cocoonArm",79,11],[6,"doorSilk",54,39]],
+      "glows": [[6,13,88,18,"0x8e3a5c",0.13],[6,116,88,18,"0x8e3a5c",0.13]],
+      "props": [[6,"eggs",41,60],[6,"eggs",77,60,true],[6,"eggs",-3,72],[6,"eggs",8,77,true],[6,"eggs",-4,84,true],[6,"egg",17,88],[6,"eggs",116,72,true],[6,"eggs",106,77],[6,"eggs",118,84],[6,"egg",107,89],[6,"eggs",-6,200],[6,"eggs",120,200,true]]
+    }
+  },
+  "frost": {
+    "kind": "props",
+    "_about": "The way to the Frost Warden: icicles, snow, ice crystals, people frozen in the ice. Same shape as grukk.",
+    "tint": "0x172338",
+    "seeds": [59,78,97,131,166,189],
+    "palette": {"S":"0xb4c2cb","s":"0x92a4b1","q":"0x70838f","i":"0x7fa6b8","I":"0xa9cad4","j":"0x5a8199","J":"0x436479","k":"0x4d6675","m":"0x3e5564","l":"0x6e8d9b","f":"0x8a7a68","F":"0x6e5f52","a":"0x596a78","A":"0x7b8d99","c":"0x3f4f5e","r":"0x6b4650","w":"0x4d4038","W":"0x64544a"},
+    "sprites": {
+      "icicles": ["SsSSsSsSSsSSsSsSSsSSsSs","iIiIjiIiiIjiIiIiijIiIji",".I.ij.IjiI.iI.j.Iij.I..",".i.i..iji..jI...iI..i..",".i....Ij...iI...ij..j..",".j....i....ij...I......","......i.....i...i......","......j.....i...j......","............j.........."],
+      "iciclesLong": ["SsSsSSsSSsSsSSsSsSsSSsSSsSs","iIijiIiIijIiIiIjiIiiIjIiIij",".Ii.iIj.I.ijI.iIj.iI.Ij.iI.",".ij.iI..i..iI.iIj.ij.i..ij.","..i.ij..i..ij..Ij.i..j...i.","..j.iI..j..iI..ij.i......j.","....ij......i..I...........",".....i......i..i...........",".....i......j..i...........",".....j.........j..........."],
+      "drift": ["...........................",".......SSSS................","......SSsssSSSSS...........",".....SSsssssssSSSSSSSSS....","....SSssssssssssSSSssssS...","..SSSssssssqqqssssssqqqsS..",".SqqsssssqqqqsssssqqqqsssS.","SqqqqsssqqqssqqqqqqqsssqqSS",".....qqqqqqqq....qqqqqq...."],
+      "driftBig": [".................S................","................SsSS..............","...............SssssSSS...........","...............ssssssSSS..........","........SSSS.SSssssssssSS.........",".....SSSsssSSSSsssssssssSS........","....SsssssssSssssssssssssSS.......","...SSssssssssssssssssssssssSSSS...","..SSsssssqqqssssssqqqssssssqqqsS..","..Sssssqqqqsssssqqqqsssssqqqqsss..",".SssssqqqssssssqqqssssssqqqsssssS.","SSqqqqqqsssssqqqqqqqssqqqqssqqqqSS","........qqqqqqqq....qqqqqqqq......"],
+      "driftSmall": ["...............","....SS.........","...SssSSSSSSS..","..SsssssSSSSS..",".SSsssssqqqssS.","SSssssqqqqqssqS","..qqqq.....qq.."],
+      "driftLow": [".......SS...........","......SSsSS.........",".....SSssssSSSS.....","...SSSssssssssSS....","..SSSssssssssssSSS..",".SqqqsssssqqqqssSSS.","SqqqsssssqqqqqqqsqqS","....qqqqqqqq....q..."],
+      "ice": [".........................",".....kkkkkkkkk...kkk.....","....kmmmmmmmmmmmmmmmkk...","...kmmmllmmmmmmmmmmmmk...","..kkmmlmmmmmmmmmmmllmkk..","..kkmmmmmmmmmmmmllmmmmk..","..kmmmmmmmmmmmllmmmmmmk..","..kmmmmmmmmmllmmmmmmmmk..","..kkmmmmmmllmmmmmmmmmkk..","....kkmmmmmmmmmmmmmkk....",".......kkkmmmmmmk........",".........kmmmmmk.........","..........kk............."],
+      "iceSmall": [".................","...kmmmkmmkkmkk..","..kmmmmmmllmmmk..",".kmmmmmllmmmmmmk.",".kmmmllmmmmmmmmk.",".kmmlmmmmmmmmmkk.","..kkmmmmmmmmmkk..","......kmmmmk.....",".......kkkk......"],
+      "crystal": [".....I......","....IIi.....","....Iij.....","...IIij..I..","...Iiij.IIi.","I..IiijJIij.","Ii.IiijJIij.","IijIiiJIIij.","IiiIiijIiijJ",".IijIijIiijJ",".IiiIijIijJ.",".sIijiJIijJs","sSsjJjjJjssq",".qsSssSssqq."],
+      "crystalSmall": ["...I...","..IIi..","..Iij.I","I.IijIi","IiIijij","IijiJij",".IijijJ","sSsjssq",".qssqq."],
+      "frozen": [".....IIIIi......","...IIIiiiiji....","..IIiiaAaiijj...","..IiiaAAAaiij...",".IIiicAcAciijj..",".IiiiaAAaaiiij..",".IiiaaacaaaiijJ.","IIiAAraaarAaiij.","IiiAaraaarcaiijJ","IiiaaarrraacIijJ","IiiacaaaaacaiijJ","IiIiaacccaaiiijJ",".IiiiaaAaaiiIijJ",".IiiiaacaaiiiijJ",".IiiiaAjaAiiijJ.","sIiiiaajaaiiijJs","sSsijccjccijjssq",".sSSssSsssSssqq.","..qqsssqqssqq..."],
+      "ledge": [".SsSSs..SsS.","SsssssSssssS","i.q.iq.i.q.i","j...i..j...j"],
+      "shield": ["..AAAa...",".AaIaaA..","AaIIiaaA.","AaiJiaaAS",".aaiaaaSs","S.aaaaSss","sSsaaSssq",".qsssqqq."],
+      "steps": [".q.......","qq....q..",".....qq..",".q.......","qq....q..",".....qq..",".q.......","qq....q..",".....qq.."],
+      "shards": ["....I....","I..Ii..i.","ij.ij.Iij",".....j..j"],
+      "doorIce": ["....SssSSsS....","..SsiIijIiisS..",".Ssi.I...i.isS.","Ssi..j...j..isS","si..........jis","i.............i","j.............j"]
+    },
+    "wall": [[2,"ledge",18,55],[3,"ledge",100,55],[4,"ledge",0,54],[5,"ledge",118,54],[3,"doorIce",58,36],[1,"icicles",30,13],[2,"icicles",78,13,true],[3,"iciclesLong",30,13],[4,"iciclesLong",76,13,true],[4,"icicles",0,5],[5,"icicles",107,5,true]],
+    "glows": [[4,8,154,12,"0x7fa6b8",0.1],[5,122,178,12,"0x7fa6b8",0.1]],
+    "props": [[2,"ice",-8,118],[4,"ice",113,140],[3,"iceSmall",119,206],[5,"ice",-9,196],[1,"driftSmall",13,65],[2,"drift",24,62],[3,"driftLow",84,64],[4,"driftBig",0,60],[5,"driftBig",97,60],[3,"frozen",31,54],[5,"frozen",85,55,true],[2,"crystalSmall",111,64],[4,"crystal",110,58],[5,"crystal",14,60,true],[1,"driftSmall",0,163],[3,"driftLow",-3,162],[2,"driftSmall",115,184],[4,"driftLow",115,182],[3,"crystalSmall",0,152],[4,"crystal",0,147],[5,"crystal",118,171,true],[5,"driftLow",-4,226],[1,"shards",118,118],[2,"steps",26,78],[3,"steps",96,79,true],[3,"shield",1,208],[4,"shards",44,73],[5,"shield",120,126],[4,"shards",2,180]],
+    "boss": {
+      "seed": 47,
+      "art": {"floor":{"dirtPatches":0},"wall":{"vines":0},"decor":{"puddles":0,"mossPatches":0,"bones":1,"skulls":0}},
+      "skip": ["frozen","steps","driftLow","crystalSmall"],
+      "sprites": {
+        "iceTall": [".....I.......","....II.......","....Iij......","...IIij......","...Iiij......","...Iiij...I..","...Iijj..Ii..","..IIijj..Iij.","..Iiiij.IIij.","..Iiiij.Iiij.","..Iijij.Iiij.","..Iiiij.Iijj.","..IiiijJIiij.",".IIiijjJIiij.",".IiiiijJIjij.",".IiijijJIiij.",".IiiiijJIiij.",".IiiiijJIijj.",".IijiijJIiijJ",".IiiiijJIiijJ",".IiiiijJIjijJ",".IiijijJIiijJ",".IiiiijJIiijJ",".sIiijjJIiijs","sSsjJjjJjjJss",".qsSssSSssqq."],
+        "iceMid": ["...I......","..II......","..Iij.....","..Iij..I..",".IIij.Ii..",".Iiij.Iij.",".Iijj.Iij.",".IiijJIij.",".IiijJIjj.","IIiijJIij.","IijijJIijJ","IiiijJIijJ","IiiijJjijJ","IijijJIijJ","sIiijJIijs","SssjJjjJss",".qsSssSsq."]
+      },
+      "under": [[6,"ice",36,122,false,0.8],[6,"iceSmall",72,146,false,0.7],[6,"ice",58,190,true,0.6]],
+      "wall": [],
+      "glows": [[6,65,44,30,"0x7fb4c8",0.1]],
+      "props": [[6,"iceTall",43,42],[6,"iceTall",74,42,true],[6,"iceMid",35,52],[6,"iceMid",85,52,true],[6,"driftSmall",43,65],[6,"driftSmall",73,65],[6,"frozen",20,57],[6,"frozen",94,57,true],[6,"frozen",-2,90],[6,"frozen",116,90,true],[6,"frozen",116,112,true],[6,"crystalSmall",119,200],[6,"driftLow",115,226]]
+    }
+  },
+  "bandits": {
+    "kind": "props",
+    "_about": "The way to Rask & Vesh: posters, powder kegs, stolen gold, a campfire, a red and a purple flag. Same shape as grukk.",
+    "tint": "0x2a1a30",
+    "seeds": [57,74,99,137,161,185],
+    "palette": {"w":"0x3f2a1c","W":"0x573a26","L":"0x6e4c30","H":"0x86623f","i":"0x4a4844","I":"0x69665f","J":"0x8b877c","g":"0x7f602b","G":"0xa27d38","Y":"0xc09d52","r":"0x6d2a28","R":"0x86393a","s":"0x521f22","p":"0x4a3566","P":"0x5f477f","q":"0x372849","t":"0x8f7f60","T":"0xa69672","u":"0x776a4f","k":"0x35302e","K":"0x4c4643","b":"0x7b6347","B":"0x937857","n":"0x5b4835","o":"0xc9682c","y":"0xe6a840","c":"0x8c6a55"},
+    "sprites": {
+      "poster": ["tTTtTTTTTt","TuuTuuTuuT","TTTTTTTTTt","TTkkkkkkTt","TkkkkkkkkT","TkcKcckckT","TkkkkkkkkT","TTkkkkkkTt","TTKkkkkKTt","TTTTTTTTTt","TuGGuGuGuT","tTTTTTTT.t",".tTtTTtt.."],
+      "posterOld": ["TTtTTTTt.","TuuTuuTTt","TTTTTTTTt","TTKKKKTTt","TKkcckKTt","TKKkkKKTt","TTKKKKTT.","TTTTTTt..","TuGuGTt..",".tTTt...."],
+      "flag": ["LLLLLLLLLLLLLLLL","w.rRRRRRRRRRRr.w","..rRRRRRRRRRRs..","..rRRRRRRRRRRs..","..rRTTRRRRTTRs..","..rTTTTTTTTTTr..","..rTTkkTTkkTTr..","..rTTTkTTkTTTs..","..rRTTTTTTTTRs..","..rRRTTRRTTRRs..","..rRRRRRRRRRRr..","..srRRRRRRRRrr..","..rrRRRsRRRRRs..","..s.rRRs.rRRrs..","....rrs...rrs...",".....s.....s...."],
+      "flagP": ["LLLLLLLLLLLLLLLL","w.pPPPPPPPPPPp.w","..pPPPPPPPPPPq..","..pPPPPPPPPPPq..","..pPTTPPPPTTPq..","..pTTTTTTTTTTp..","..pTTkkTTkkTTp..","..pTTTkTTkTTTq..","..pPTTTTTTTTPq..","..pPPTTPPTTPPq..","..pPPPPPPPPPPp..","..qpPPPPPPPPpp..","..ppPPPqPPPPPq..","..q.pPPq.pPPpq..","....ppq...ppq...",".....q.....q...."],
+      "chest": ["...wLLLLLLLLLw..","..LHHgHHHHgHHLw.","..LHLgLHLLgLHLw.",".wLLWGWWWWGWWLWw",".wwwwgwwwwgwwwww",".wYGYYGYGYYGYGGw","wGYYGYYYGYYGYYgW","WLLLgLLGGLLgLLWw","WHLLGHLGkLHGLLWw","WLLHgLLggLLgHLWw","WLLLGLLLLHLGLLWw","wWWWgWWWWWWgWWww",".wwwwwwwwwwwwww."],
+      "sack": ["...nBn...","...bBb...","..rRRrs..","..bBBbn..",".bBBbbbn.","bBBBbbbbn","bBBGGGbbn","bBbGbbbbn","bBbGGGbnn","bbbbbGbnn","nbbGGGbn.",".nbbbnnn."],
+      "coins": [".....Yg.....","...gYGYg....","..YGgYGGg...",".gYYGYgYGg.g","YGgGYYGGgYg.",".gggGgggGgg."],
+      "keg": ["...iIJJIi...","..LLHLHLLw..",".LHLHHLLLWw.",".iIJJJIIIii.",".LHLHHLWLWw.","WLHLkkkLLWww","WLHkkkkkLWww","WLHLkykLLWww","WLHLHkLLLWww",".LHLHHLWLWw.",".iIJJJIIIii.",".WLLHLLLWWw.","..wWWWWWww.."],
+      "fire": [".....y.....","....oy.o...","..o.yyo....","..ooyyyo...","...oyYyoo..","..oyYYyoo..","..ooyyyo...",".WLooyoWLw.","wWwLLwLWwWw",".KkwWWwwkK.","..kKkkKkk.."],
+      "bedroll": [".pPPPp..........","pPqpPPpPPpPPpPp.","PqPqPPPPPPPPPPPp","PqqPpPPpPPPpPPPq","pPPppRRppPPpRRpq","qpppqrrqpppqrrqq",".qqq.ss.qqq.ss.."],
+      "bottle": ["..i....","..i....",".iJi...",".IJi.i.",".IJi.i.",".IIiiJi",".iiiIJi"],
+      "lanterns": ["bn......................................nn","..nb..................................nb..","....nnb............................nbn....",".......nnb......................nbn.i.....",".........innbnn............bnnbn...iJi....","........iJi....bnnbnnbnnbnni.......oyo....","........oyo.......i.......iJi......yYy....","........yYy......iJi......oyo......oyo....","........oyo......oyo......yYy.......i.....",".........i.......yYy......oyo.............",".................oyo.......i..............","..................i.......................",".........................................."],
+      "map": ["TTTTtTTTTTTt.","TuTTTTuuTTTTt","TTuuTuTTuTgTt","TTTTuTTTTgrgt","TuTTTTuTTTgTt","TTuuuuTTTTTTt",".tTTTTtTTTtt."],
+      "crate": [".LHHLLHHHLLHL.","WLHLLLHLLLHLLw","HwWwwWwwWwwWwn","LHWLLWWLLWLLWw","HLwWLLWLHWLWwW","LHWwWLLWLLwWWw","HLWLwWWLLwWLWw","LHWLLwwwwLLLWw","HwWwwWwwWwwWwn",".wWWwWWWwWWww."],
+      "mugs": [".yYy.....","LHLLn....","LHLW.n.LL","WHLWn.LHW","WLWw..LLW",".ww...ww."],
+      "cards": ["TTt..tTT.","TrT.tTkTt","tTTtTTTTt","..tTkTtt.","J...tt.JJ","iJ.....iJ"],
+      "scatter": ["..Y....g...","g....G....Y","....g..Y...",".Y.......g."],
+      "boots": [".bB..bB..",".bB..bB..",".bb..bBn.",".bBBnbbBn","nbbbnnnnn"]
+    },
+    "wall": [[2,"lanterns",31,7],[4,"lanterns",58,7],[3,"map",59,27],[1,"poster",36,37],[2,"posterOld",83,36],[4,"flag",35,13],[5,"flagP",80,13],[3,"poster",90,43],[3,"posterOld",30,48]],
+    "glows": [[3,7,155,15,"0xc9682c",0.16]],
+    "props": [[1,"keg",98,59],[2,"keg",109,62],[4,"keg",86,62],[2,"sack",28,61],[3,"chest",12,60],[4,"sack",38,63],[3,"coins",26,70],[1,"bottle",2,116],[3,"fire",1,147],[2,"bedroll",-1,170],[5,"bedroll",-2,128],[3,"sack",120,132],[4,"coins",118,143],[1,"coins",120,172],[4,"chest",115,164,true],[5,"keg",119,196],[5,"coins",1,205],[5,"coins",40,73],[2,"crate",0,62],[4,"crate",117,62,true],[1,"scatter",112,178],[2,"mugs",119,120],[3,"cards",16,161],[4,"boots",14,176],[3,"scatter",30,78],[4,"mugs",1,221],[5,"scatter",110,182],[5,"cards",107,78]],
+    "boss": {
+      "seed": 33,
+      "art": {"floor":{"dirtPatches":0},"decor":{"puddles":0,"mossPatches":0,"bones":3,"skulls":1}},
+      "skip": ["poster","posterOld","map","keg","flag","flagP","chest","sack","lanterns","crate","coins","cards"],
+      "sprites": {
+        "throneR": [".Y..........Y..","YGY..YYYY..YGY.",".L.HLGGGGLH.L..",".LHLRRRRRRLHL..",".LLRRRRRRRRLL..",".WLRRRRRRRRLw..",".LLRRRyyRRRLL..",".WLRRRyyRRRLw..",".LLRRRRRRRRLL..",".WLrRRRRRRrLw..",".LLrrRRRRrrLL..","HLLrrrrrrrrLLHn","LWLssssssssLWLw","YLLRRRRRRRRLLYn","WLRRRRRRRRRRLWw","LWrRRRRRRRRrWLw","WLsrrrrrrrrsLWw","LWLLLHLLLHLLWLw","WLWWLWWLWWLWLWw","LWw.WLwwLWw.WLw","Ww...w..w...wWw"],
+        "throneP": [".Y..........Y..","YGY..YYYY..YGY.",".L.HLGGGGLH.L..",".LHLPPPPPPLHL..",".LLPPPPPPPPLL..",".WLPPPPPPPPLw..",".LLPPPJJPPPLL..",".WLPPPJJPPPLw..",".LLPPPPPPPPLL..",".WLpPPPPPPpLw..",".LLppPPPPppLL..","HLLppppppppLLHn","LWLqqqqqqqqLWLw","YLLPPPPPPPPLLYn","WLPPPPPPPPPPLWw","LWpPPPPPPPPpWLw","WLqppppppppqLWw","LWLLLHLLLHLLWLw","WLWWLWWLWWLWLWw","LWw.WLwwLWw.WLw","Ww...w..w...wWw"],
+        "heap": [".........Yg...........",".......gYYGg..........","......YGGgYGg.........",".....gGYYGGgGY........","...gYGGgGRRYGGg..Yg...","..YGgYYGGRrGGYYGgGYg..",".gGGGGgYGGgYGGgGYGGGg.","YGYYGGGGgGYYGGYGGgYYGg","gGGgGYYGGGGgGGGGYGGgGg",".gggGggggGgggGgggGggg."],
+        "heapBig": ["...........gY.............",".........YGYGg............","........gGGgYYg...........",".......YYGgGGGYg..........",".....gYGGgYYGgGGY.........","....YGgGPPGGGgYYGg........","...gGGYGPpgYYGGgGGYg......","..YYGGgGGYGGGgGYYGGgY.....",".gGgYYGGgGGYYGGgGGYGGg.Yg.","YGGGgGYGGRRGgGYGGgGYYGgGYg","gYYGGGGGgRrGYYGGGYGGgGGYGg","GGgGYYGGGgGGGgGYYGGGYYGgGg",".gggGgggGggggGgggGgggGggg."],
+        "runner": ["rgR.RRRRR.RRRPPP.PPPPP.Pgp","r.RRrrRRRRRRRPPPPPPPPPPPgp","rgRRRRRRrrRRRPPPPPPPPPPPgp","rgRRRRRRRRRRrpPPPPPPPPPPgp","rgRRRRRRRRRRRPPPppPPPPPPgp","rgRRRRRRRRRRRPPPPPPPppPPgp","rgRRRRRgRRRRRPPPPPgPPPPPgp","rgRRRRgRgRRRRPPPPgPgPPPPgp","rgRRRgRRRgRRRPPPgPPPgPPPgp","rgRRRRgRgRRRRPPPPgPgPPPPgp","rgRRRRRgRRRRRPPPPPgPPPPPgp","rgRrrRRRRRRRRPPPPPPPPPPPgp","rgRRRRRrrRRRRPPPPPPPPPPPgp","rgRRRRRRRRRrrPPPPPPPPPPPgp","rgRRRRRRRRRRRPPppPPPPPPPgp","rgRRRRRRRRRRRPPPPPPppPPPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rgRrRRRRRRRRRPPPPPPPPPPPgp","rgRRRRrrRRRRRPPPPPgPPPPPgp","rgRRRRgRgRrrRPPPPgPgPPPPgp","rgRRRgRRRgRRRPppgPPPgPPPgp","rgRRRRgRgRRRRPPPPgppPPPPgp","rgRRRRRgRRRRRPPPPPgPPPpPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rgRRRrrRRRRRRPPPPPPPPPPPgp","rgRRRRRRRrrRRPPPPPPPPPPPgp","rgRR...RRRRRRppPPPPPPPPPgp","rgR.....RRRRRPPPPppPPPPPgp","rgRR....RRRRRPPPPPPPPppPgp","rgRRR..RRRRRRPPPPPPPPPPPgp","rgRRRRRgRRRRRPPPPPgPPPPPgp","rgRRRRgRgRRRRPPPPgPgPPPPgp","rgRRRgRRRgRRRPPPgPPPgPPPgp","rgRRRRgRgRRRRPPPPgPgPPPPgp","rgRRrrRgRRRRRPPPPPgPPPPPgp","rgRRRRRRrrRRRPPPPPPPPPPPgp","rgRRRRRRRRRRrpPPPPPPPPPPgp","rgRRRRRRRRRRRPPPppPPPPPPgp","rgRRRRRRRRRRRPPPPPPPppPPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rgRrrRRRRRRRRPPPPPPPPPPPgp","rgRRRRRrrRRRRPPPPPPPPPPPgp","rgRRRRRgRRRrrPPPPPgPPPPPgp","rgRRRRgRgRRRRPPppgPgPPPPgp","rgRRRgRRRgRRRPPPgPPppPPPgp","rgRRRRgRgRRRRPPPPgPgPPPPgp","rgRRRRRgRRRRRPPPPPgPPPPPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rgRRRRRRRRRRRPPPPP...PPPgp","rgRRRRRRRRRRRPPPP.....PPgp","rgRrRRRRRRRRRPPPP......Pgp","rgRRRRrrRRRRRPPPPPP...PPgp","rgRRRRRRRRrrRPPPPPPPPPPPgp","rgRRRRRRRRRRRPppPPPPPPPPgp","rgRRRRRRRRRRRPPPPPppPPPPgp","rgRRRRRRRRRRRPPPPPPPPPpPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rgRRRRRgRRRRRPPPPPgPPPPPgp","rgRRRRgRgRRRRPPPPgPgPPPPgp","rgRRRgRRRgRRRPPPgPPPgPPPgp","rgRRRrrRgRRRRPPPPgPgPPPPgp","rgRRRRRgRrrRRPPPPPgPPPPPgp","rgRRRRRRRRRRRppPPPPPPPPPgp","rgRRRRRRRRRRRPPPPppPPPPPgp","rgRRRRRRRRRRRPPPPPPPPppPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rgRRRRRRRRRRRPPPPPPPPPPPgp","rg.RrrRRRRRR.PPPPPPPPPPP.p","rgRRR..RrrRR.PPPP..PPPP.gp"]
+      },
+      "under": [[6,"runner",52,68,false,0.75]],
+      "wall": [[6,"flag",35,14],[6,"flagP",80,14],[6,"lanterns",26,5],[6,"lanterns",63,5],[6,"posterOld",11,30],[6,"poster",110,28]],
+      "glows": [[6,45,14,13,"0xe6a840",0.1],[6,84,14,13,"0xe6a840",0.1]],
+      "props": [[6,"heapBig",-6,57],[6,"heapBig",110,57,true],[6,"chest",15,59],[6,"chest",99,59,true],[6,"throneR",35,50],[6,"throneP",80,50],[6,"heap",-5,70],[6,"heap",113,70,true],[6,"coins",18,74],[6,"coins",100,75,true],[6,"sack",0,82],[6,"sack",120,82,true],[6,"keg",118,100],[6,"keg",121,111],[6,"heap",-8,198],[6,"chest",115,158,true],[6,"heap",117,196,true],[6,"cards",14,163]]
+    }
+  },
+  "morthul": {
+    "kind": "props",
+    "_about": "The way to Morthul: bones, hands out of the floor, green fire and crystals. Same shape as grukk.",
+    "tint": "0x1d1730",
+    "seeds": [53,76,91,139,163,187],
+    "palette": {"b":"0xb3a688","B":"0xc6ba9b","d":"0x8d8167","n":"0x6a5f4c","k":"0x2c2723","g":"0x4f8a45","G":"0x74b35a","l":"0xa6d480","h":"0x356338","p":"0x44305f","P":"0x5a4179","q":"0x31233f","Y":"0xa98842","y":"0x80642f","r":"0x5a2230","i":"0x4a4844","I":"0x69665f","j":"0x35332f"},
+    "sprites": {
+      "skull": ["..bBBb..",".bBBBBb.","bBBBBBbd","bkkBkkbd","bkkbkkdd",".bbkbdd.",".dbbbdn.","..kdkd.."],
+      "pile": [".......bBBb.........","......bBBBBb........","......BkBkBd........","...bBb.bkbd.bBBb....","..bBBBbdbdnbBBBBb...","..BkBkBdbbdBkBkBd.b.","b..bkbdnBbdnbkbdnbB.","Bb.dbdnbBBbndbdndbd.",".dbBbnbbndbBbddnBbn.","bBdndbBdbbdnnbBbdndb",".nndnnddnnddnndnndn."],
+      "pileSmall": ["....bBBb....","...bBBBBb...","...BkBkBd...",".b..bkbd.bB.","bBbbdbdnbBd.",".dbBbdnbBdnb","..nndnndnnn."],
+      "ribs": ["............bBb.",".........bBBddn.",".......bBBdn....",".....bBBdn...bB.","....bBBdn..bBBdn","...bBBd..bBBdn..","..bBBd..bBBd....","..bBdn.bBBd...bB",".bBBd..bBdn.bBBd",".bBd..bBBd.bBBdn",".bBd..bBdn.bBdn.",".BBdnbBBdnbBBd..","bBBBbdBBbdnBBdnb","dbBdbbdbBbdbdbdn",".ndnnnndnnnnnnn."],
+      "hand": ["b..b.....","B..B.b...","d.bd.B..b","b.Bb.d.bB","Bbdbbb.Bd","dBBbBdbd.",".dBBBbd..","..dbdn...","..bBd....","..bBn....",".kbdnk...","kjkkkjk.."],
+      "crystal": ["......l.....",".....lG.....",".....lGg....","....lGGg....","....lGGgh...",".l..lGGgh...",".lG.lGGgh.l.",".lGglGGghlGh","..GglGgghGgh","b.lGgGghhGhb","Bb.GggghGhbd",".BbbGghhbbd.","..ndbbbbdn.."],
+      "brazier": ["....l......","...lG..g...","..g.Gl.....","..gGlllg...","...GllGg...","..gGlGGg...","iIIgGGgIIij",".iIIIIIIij.","..iiIIiij..","....iij....","....iIj....","....iIj....","...iIIij...","..iIiiiij.."],
+      "banner": ["IIIIIIIIIIIIIIII","i.YPPPPPPPPPPY.i","..YPPPPPPPPPPy..","..YPPPbBBbPPPY..","..YPPbBBBBbPPy..","..YPPBkBBkBpPY..","..YPPbkbbkbpPy..","..yPPPbkkbPpqY..","..YpPPbdbdPppy..","..yPPPPPPPPpqy..","..YpPgPPPPgppY..","..yPPPggggPpqy..","..YpPPPPPPpppy..","..yqPPpqPPPpq...","...qPpq.qPPq....","....qq...pq.....","..........q....."],
+      "candles": [".....l......","....lG......",".l..gG...l..","lG..BB..lG..","gG..Bb..gG..","BB..Bb..BB..","Bb.BBbb.Bb..","BbBBbbbbBbb.","bbbbdbbdbbbd",".ddnddddnddn"],
+      "niche": ["...jjjjj...","..jkkkkkj..",".jkbBBbkkj.",".jbBBBBbkj.",".jBkBkBdkj.",".jbkbkbdkj.",".jkbdbdkkj.",".jkdkdkkkj.","IIIIIIIIIIi",".iijiijiij."],
+      "rune": ["..g.g..",".g.h.g.","g..G..g",".h.G.h.","..gGg..","h..h..h",".g...g."],
+      "wallCandles": ["..l.....l..",".lG..l..Gl.","..b.lG..b..","..B..b..B..",".bBb.B.bBb.","IIIIIIIIIIi",".ijjbjjbij.","....b..d...","....d......"],
+      "litter": ["..b......B..",".bBb..n.bd..","...bBn.bd...","d.....b....B",".dbB....bBd."],
+      "grave": [".....IIii....","...IIIiiij...","..IIijiiiij..","..IiiijjiIj..","..Iijiiijij..","..IiiIiiiij..","..iijiijiij..",".kIiiiijiijk.","kjkkjkkkjkkjk",".kkjkkjkkkjk."],
+      "chain": ["I","i","j","I","i","j","I","i","j","I","i","j","I","i","b","B","d"]
+    },
+    "wall": [[1,"niche",35,40],[2,"niche",84,40],[2,"rune",40,29],[3,"rune",85,30],[3,"chain",32,6],[4,"chain",98,6],[5,"chain",54,6],[4,"wallCandles",60,27],[3,"banner",35,13],[4,"banner",80,13]],
+    "glows": [[2,34,60,13,"0x4f8a45",0.12],[3,95,60,13,"0x4f8a45",0.12],[4,7,152,14,"0x4f8a45",0.14],[5,122,173,14,"0x4f8a45",0.14],[1,7,113,8,"0x4f8a45",0.07]],
+    "props": [[2,"brazier",29,57],[3,"brazier",90,57],[1,"pileSmall",12,65],[3,"pile",7,62],[2,"pileSmall",108,65],[4,"pile",103,62,true],[5,"pileSmall",39,68],[5,"skull",83,67],[1,"candles",1,108],[2,"hand",120,132],[3,"hand",1,178],[4,"crystal",1,145],[3,"ribs",116,100,true],[5,"ribs",-2,122],[5,"crystal",117,166],[1,"skull",120,187],[4,"pileSmall",117,208],[5,"hand",2,206],[4,"candles",117,147],[1,"litter",22,74],[2,"litter",94,76,true],[3,"grave",0,214],[4,"litter",2,166],[2,"grave",117,220],[5,"litter",111,184]],
+    "boss": {
+      "seed": 61,
+      "art": {"floor":{"dirtPatches":0},"wall":{"vines":3},"decor":{"puddles":0,"mossPatches":0,"bones":6,"skulls":2}},
+      "skip": ["brazier","pile","pileSmall","niche","rune","wallCandles","chain","banner","skull"],
+      "sprites": {
+        "king": [".Y....Y......Y....Y.",".YY..YYY....YYY..YY.",".YyY.YyY.YY.YyY.YyY.",".yYYYyYYYYYYYYyYYYy.",".yyyyyyyyGGyyyyyyyy.","..bBBBBBBBBBBBBBBb..",".bBBBBBBBBBBBBBBBBb.","bBBBBBBBBBBBBBBBBBBb","bBBBBBBBBBBBBBBBBBBb","bBkkkkBBBBBBBBkkkkBb","bBkhhkkBBBBBBkkhhkBb","bBkhGhkBBBBBBkhGhkBb","dbbkkkkBBkkBBkkkkbbd",".dbbbbBBkkkkBBbbbbd.","..ddbBBBBBBBBBBbdd..","....bkBkBkkBkBkb....","....bbBbBbbBbBbb....","....dbdbdbbdbdbd....",".....d.d.dd.d.d....."],
+        "bones": [".bb.............bb..","bBBbbbBBBBbbbbbBBBb.","bBBddddbbbbdddddbBBd",".dd.............bbd."],
+        "dots": ["............................................................................","............................................................................","............................................................................","...............................g.............g..............................","............................g...................g...........................",".........................g.........................g........................","......................g...............................g.....................","...................g.....................................g..................","............................................................................","............................................................................","............................................................................","............................................................................","............................................................................","............................................................................","..........g.......................................................g.........","............................................................................","........g...........................................................g.......","............................................................................",".......g.............................................................g......","............................................................................","............................................................................",".....g.................................................................g....","............................................................................",".....g.................................................................g....","............................................................................","............................................................................","............................................................................","............................................................................","............................................................................","............................................................................","............................................................................","............................................................................","............................................................................",".....g.................................................................g....","............................................................................",".....g.................................................................g....","............................................................................","............................................................................",".......g.............................................................g......","............................................................................","........g...........................................................g.......","............................................................................","..........g.......................................................g.........","............................................................................","............................................................................","............................................................................","............................................................................","............................................................................","............................................................................","...................g.....................................g..................","......................g...............................g.....................",".........................g.........................g........................","............................g...................g...........................","...............................g.............g..............................","............................................................................","............................................................................"]
+      },
+      "under": [[6,"dots",27,112,false,0.7],[6,"rune",96,138,false,0.8],[6,"rune",85,156,true,0.8],[6,"rune",60,162,false,0.8],[6,"rune",37,154,true,0.8],[6,"rune",28,136,false,0.8],[6,"rune",39,118,true,0.8],[6,"rune",64,112,false,0.8],[6,"rune",87,120,true,0.8]],
+      "wall": [[6,"banner",32,13],[6,"banner",82,13],[6,"skull",46,59,false],[6,"skull",46,51,true],[6,"skull",47,43,false],[6,"skull",50,35,false],[6,"skull",57,30,true],[6,"skull",65,30,false],[6,"skull",72,35,false],[6,"skull",75,43,true],[6,"skull",76,51,false],[6,"skull",76,59,false],[6,"skull",38,59,true],[6,"skull",38,51,false],[6,"skull",40,43,false],[6,"skull",84,59,true],[6,"skull",84,51,false],[6,"skull",82,43,false],[6,"skull",30,59,true],[6,"skull",92,59,false],[6,"skull",42,35,false],[6,"skull",80,35,true],[6,"skull",50,28,false],[6,"skull",72,28,false],[6,"king",55,12]],
+      "glows": [[6,65,24,13,"0x4f8a45",0.12],[6,27,70,13,"0x4f8a45",0.12],[6,102,70,13,"0x4f8a45",0.12]],
+      "props": [[6,"bones",34,66],[6,"bones",76,66,true],[6,"pile",3,60],[6,"pile",107,60,true],[6,"brazier",21,63],[6,"brazier",98,63],[6,"pileSmall",-2,72],[6,"pileSmall",120,72],[6,"ribs",-2,90],[6,"ribs",116,188,true],[6,"pileSmall",117,210]]
+    }
+  }
+}

@@ -16,7 +16,8 @@ import leveling from '../data/leveling.json';
 import statusInfo from '../data/statuses.json';
 import Character from '../entities/Character.js';
 import Door from '../entities/Door.js';
-import { floorTextureKey, FLOOR_PIXEL } from '../entities/floorTexture.js';
+import { floorTextureKey, FLOOR_PIXEL, themeTextureKey } from '../entities/floorTexture.js';
+import { themeFor } from '../systems/floorThemes.js';
 import { drawWallTorches } from '../entities/wallTorches.js';
 import floorArt from '../data/floorArt.json';
 import * as sfx from '../audio/sfx.js';
@@ -393,6 +394,8 @@ export default class BattleScene extends Phaser.Scene {
   // so openRewardSheet makes the NEXT floor's while the reward screen stands still (stutter fix, session 51).
   // room = a special room's floor: drawn without the random floor props (session 77).
   floorKey(n, room = false) {
+    const look = themeFor(this.dungeon, n, room); // the way to a boss, the catacombs after 100 (systems/floorThemes.js)
+    if (look) return themeTextureKey(this, look, WALL_H);
     const colors = this.dungeon.tileColors;
     const tint = colors[(n - 1) % colors.length];
     const variant = Math.floor((n - 1) / colors.length) % floorArt.variants;
@@ -409,10 +412,12 @@ export default class BattleScene extends Phaser.Scene {
     const kind = this.roomKindFor(n);
     // The floor's pixel art (old flagstones, dirt, grass; a brick wall with pillars): entities/floorTexture.js.
     container.add(this.add.image(0, 0, this.floorKey(n, !!kind)).setOrigin(0).setScale(FLOOR_PIXEL));
-    if (floorArt.torches) drawWallTorches(this, WALL_H, (o) => { container.add(o); return o; }); // torches on the pillars (entities/wallTorches.js)
+    const look = themeFor(this.dungeon, n, !!kind);
+    const wallFoot = Math.round(WALL_H / FLOOR_PIXEL) * FLOOR_PIXEL; // where the drawn wall ends (whole art pixels), so nothing shows under the door
+    if (floorArt.torches && (!look || look.torches)) drawWallTorches(this, wallFoot, (o) => { container.add(o); return o; }); // torches on the pillars (entities/wallTorches.js)
 
     // The door in the back wall: closed wooden doors that swing open when the floor is cleared.
-    const door = new Door(this, container, DOOR_X, WALL_H);
+    const door = new Door(this, container, DOOR_X, wallFoot, { look: look && look.door });
 
     // A special room has props instead of enemies.
     const room = kind ? this.buildRoom(kind, container) : null;

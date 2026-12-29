@@ -18,11 +18,12 @@ const C = Object.fromEntries(['stone', 'stoneLight', 'mortar', 'hole', 'wood', '
 const A = D.anim;
 
 export default class Door {
-  constructor(scene, container, x, baseY, { big = false, pixel = P0 } = {}) {
+  constructor(scene, container, x, baseY, { big = false, pixel = P0, look = null } = {}) {
     const P = pixel;
     // The art is pixel art at the floor's pixel size (systems/doorArt.js); sizes here are screen pixels for the
     // animation (dust, rattle) = art pixels x P.
-    const L = doorArtLayers(D, big);
+    // look = { key, colors }: other stone / wood / iron colours on a themed floor (systems/floorThemes.js).
+    const L = doorArtLayers(look ? { ...D, art: { ...D.art, colors: { ...D.art.colors, ...look.colors } } } : D, big);
     const S = (this.size = { ...(big ? D.big : D.small), halfW: L.size.halfW * P, openH: L.size.openH * P, archH: L.size.archH * P, frameW: L.size.frameW * P });
     this.big = big;
     this.scene = scene;
@@ -31,7 +32,7 @@ export default class Door {
     this.baseY = baseY;
     this.isOpen = false;
     this.fx = []; // dust bits still flying (gone on close)
-    const kind = big ? 'big' : 'small';
+    const kind = (big ? 'big' : 'small') + (look ? `-${look.key}` : '');
     const image = (lay, name) => scene.add.image(x, baseY, layerTexture(scene, `door-${kind}-${name}`, lay)).setOrigin(lay.ax / lay.w, lay.ay / lay.h).setScale(P);
     const frame = image(L.frame, 'frame');
     const hole = image(L.hole, 'hole');

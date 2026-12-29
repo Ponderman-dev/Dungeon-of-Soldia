@@ -16,6 +16,7 @@ for (const big of [false, true]) {
   let filled = 0;
   for (let x = 0; x < S.halfW; x++) if (L.leaf.pixels[(L.leaf.ay + mid) * L.leaf.w + x] >= 0) filled++;
   ok(`${name}: a half covers its side of the doorway`, filled === S.halfW, `${filled}/${S.halfW}`);
+  if (!big) ok(`${name}: a doorstep covers the seam under the whole door`, Array.from({ length: (S.halfW + S.frameW) * 2 }, (_, i) => at(L.frame, i - S.halfW - S.frameW, 0)).every((c) => c >= 0));
   ok(`${name}: extras only on the entrance`, big ? !!L.extras : L.extras === null);
 }
 const T = torchLayers(art.torch);

@@ -107,7 +107,7 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   slag bombs and burns 'are okay, his skill set'. Picked: the parts 'spread over the fight'.
   UPGRADES (main gimmick): full heat gauge (about every 7-11 s, faster each stage) = one for good, in turn: Hotter Fists +20% attack, Faster Pistons
   +12% attack speed, Harder Iron +8 defense and resist. Boss bar: UPGRADES n. Ice slows the gauge only a little (at -4 per hit he almost never upgraded).
-  STAGES by health (never back): 75% HEATING UP, 50% WILDFIRE, 25% BLUE FLAME = faster (+15 / 35 / 65%), burns x1.25 / 1.75 / 2.5.
+  STAGES by health (never back): 75% HEATING UP, 50% WILDFIRE, 25% BLUE FLAME = faster (+15 / 35 / 65%), burns x0.8 at the start, then 1 / 1.4 / 2.
   IRON ARMOUR: 3 plates (real parts plateBody / plateL / plateR) fall off at 75 / 65 / 55%, but ONLY AS A LOOK: his defense stays all fight (user; +60 flat defense and resist).
   STAGE CHANGE (user: 'transition stages to stages, use the eruption animation, while he is transitioning he takes 90% less damage'): at 75 / 50 / 25% he stands
   still 1.9 s in the eruption clip, helpless, and takes 90% less from hits, burns and thorns (`change` in enemies.json, `changeCut()`). One change at a time: a huge
@@ -123,6 +123,9 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   HIT LOOK `forgePunch` (hitLooks.js; `forgePunchBlue` = the Blue Flame stage's own `hitLook`): a burning burst round the hero he strikes (user: 'so I can better
   see who he is hitting'); a boss's blow also shows when a shield or a block stops it. SLAG HAMMER has its own, heavier one: `look: 'slagHammer'` =
   `bossFx.slagHammerFx` (a white-hot streak comes down, jagged flash, molten gobs thrown out that cool; blue in Blue Flame) + a stronger shake, no ring.
+  EASED (2026-12-29, user picked '10% less health and 20% weaker burns'): health 30000 -> 27000, `burnPercent` 100 / 125 / 175 / 250 -> 80 / 100 / 140 / 200. The Frostfire
+  Core + Frozen Demon Head loop fix had dropped the test squads from 32% to 22% wins; this gives 29% (168 fights). Also tried: -15% health alone 22% (no help),
+  slower upgrades 27%, -30% burns 31%. Burns cause ~70% of hero deaths.
   WHEN A BLOW COUNTS (all bosses; user: heroes died with the fist still up): a melee boss has its own slower `swingMs` and its fist touches 40 ms before the
   hit counts; a move with `landMs` starts its release clip that long BEFORE the wind-up ends (event `bossSwing`), so damage (`bossAbility`) comes as it lands;
   thrown knives hit when they arrive (`throwKnife()`, combat.json attackTiming.knifeMs). New boss moves that strike need `landMs`.

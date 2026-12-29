@@ -416,3 +416,117 @@ export function barrierBreakFx(h, q) {
     g.px(x, y, c, a); g.px(x + 1, y, c, a); g.px(x - 1, y - 1, BAR.mid, a); g.px(x + 2, y - 1, BAR.mid, a); g.px(x, y + 1, c, a * 0.8); }
   return g.out;
 }
+
+// ---- IGNATIUS (floor 120, ignatius.js) ---------------------------------------------------------------------------------
+// His fire's colours (the art's palette) by stage: `wild` = hotter orange, `blue` = the hottest. The iron keeps its colours.
+const FORGE = {
+  wild: { 0x7a2030: 0xb02a24, 0xc8403a: 0xe8502a, 0xf07850: 0xff8a30, 0xf2b63c: 0xffd048, 0xffe880: 0xfff4b0 },
+  blue: { 0x7a2030: 0x23479c, 0xc8403a: 0x3468d0, 0xf07850: 0x4a8cf0, 0xf2b63c: 0x7cc8ff, 0xffe880: 0xd4f6ff },
+};
+// WILDFIRE: his iron looks a bit red too (user: 'just a bit red to highlight that he's burning'): `share` of the way to `to`.
+const REDDEN = { to: 0xd83a22, share: 0.24 };
+const mix = (a, b, k) => [16, 8, 0].reduce((n, sh) => n | (Math.round(((a >> sh) & 255) * (1 - k) + ((b >> sh) & 255) * k) << sh), 0);
+export const forgeColor = (flame, c) => (FORGE[flame] && FORGE[flame][c]) ?? (flame === 'wild' ? mix(c, REDDEN.to, REDDEN.share) : c);
+
+// A burning hero's look with the fire turned blue (statusFx draws it in its own fire colours).
+const TO_BLUE = { [C.fire]: 0x3f7cf0, [C.fire2]: 0x8fd4ff };
+export function blueFlames(look) {
+  return { ...look, tint: look.tint && [TO_BLUE[look.tint[0]] ?? look.tint[0], look.tint[1]], draws: look.draws.map(([x, y, w, h, c, a]) => [x, y, w, h, TO_BLUE[c] ?? c, a]) };
+}
+
+// HIS FIRE from half health on: `forgeFire(flame, frame)` = one picture of it, as [{ on, front, x, y, draws }] in his own pixels (x, y = its foot).
+// `on` = the part it rides on (it moves with that part), `front` = drawn over him instead of behind him. The pictures loop.
+// Each fire is a row of tongues that rise, narrow, sway and let go; [part, front, middle x, foot y, half width, height, tongues, thickness,
+// bend = how many pixels lower the foot is at its two ends, so it sits on a round shoulder (minus = higher)].
+export const FORGE_FIRE_FRAMES = 10, FORGE_FIRE_MS = 90;
+// (User: the first version was 'too much fire': low flames, so his body stays clear to see.)
+const FIRES = {
+  wild: [
+    ['body', false, 0, -31, 17, 17, 5, 3], // a low fire behind his back
+    ['shoulderL', true, -18.5, -36, 5, 10, 3, 2.3, 4], ['shoulderR', true, 18.5, -36, 5, 10, 3, 2.3, 4],
+    ['armL', false, -18.5, -13, 7.5, 13, 5, 2.6, -3], ['armR', false, 18.5, -13, 7.5, 13, 5, 2.6, -3], // round both fists, from behind them
+  ],
+  blue: [
+    ['body', false, 0, -31, 21, 29, 7, 3.8],
+    ['shoulderL', true, -18.5, -36, 5.5, 14, 3, 2.6, 4], ['shoulderR', true, 18.5, -36, 5.5, 14, 3, 2.6, 4],
+    ['armL', false, -18.5, -13, 8.5, 17, 5, 3, -3], ['armR', false, 18.5, -13, 8.5, 17, 5, 3, -3],
+  ],
+};
+const fireCache = {};
+export function forgeFire(flame, frame) {
+  const n = ((frame % FORGE_FIRE_FRAMES) + FORGE_FIRE_FRAMES) % FORGE_FIRE_FRAMES, key = flame + n;
+  return (fireCache[key] ??= FIRES[flame].map((spec, i) => ({ on: spec[0], front: spec[1], x: spec[2], y: spec[3], draws: fireRow(FORGE[flame], spec, n / FORGE_FIRE_FRAMES, i * 40) })));
+}
+function fireRow(F, [, , cx, y0, half, high, count, thick, bend = 0], time, seed) {
+  const g = pen(), TAU = Math.PI * 2;
+  const cols = [F[0x7a2030], F[0xc8403a], F[0xf07850], F[0xf2b63c], F[0xffe880]], from = [0.05, 0.2, 0.4, 0.6, 0.78];
+  const tongues = [...Array(count)].map((_, i) => {
+    const at = count > 1 ? (i / (count - 1)) * 2 - 1 : 0, beat = 0.5 + 0.5 * Math.sin((time + rnd(seed + i * 7)) * TAU);
+    return { x: cx + at * (half - thick) + (rnd(seed + i * 3) - 0.5) * 2, h: high * (1 - 0.45 * at * at) * (0.5 + 0.22 * rnd(seed + i * 5) + 0.28 * beat), ph: rnd(seed + i * 11) * TAU };
+  });
+  const small = half < 10; // a fire ON him: one closed foot that sits on the metal, and nothing that floats loose beside it (user: 'a bit detached')
+  for (let x = Math.floor(cx - half - 3); x <= cx + half + 3; x++) for (let y = 0; y < high; y++) {
+    const off = (x + 0.5 - cx) / half, foot = y0 + Math.round(bend * Math.min(1, off * off));
+    if (small && Math.abs(off) > 1.1) continue;
+    let hot = small && y < 2 && Math.abs(off) <= 1 ? 0.45 : 0;
+    for (const t of tongues) {
+      const p = y / t.h;
+      if (p >= 1) continue;
+      const mid = t.x + Math.sin(time * TAU - p * 4.2 + t.ph) * p * thick * 0.85, wide = thick * (p < 0.2 ? 0.75 + p * 1.25 : 1.15 * (1 - p) ** 0.75);
+      hot = Math.max(hot, (1 - Math.abs(x + 0.5 - mid) / wide) * (1.15 - 0.75 * p));
+    }
+    for (let k = 4; k >= 0; k--) if (hot > from[k]) { g.px(x, foot - y, cols[k]); break; }
+  }
+  if (!small) for (let i = 0; i < Math.ceil(count / 2); i++) { // licks that let go of the top, and sparks
+    const q = (time + rnd(seed + i * 13)) % 1, x = cx + (rnd(seed + i * 17) - 0.5) * half * 1.7, y = y0 - high * (0.55 + 0.55 * q);
+    if (q < 0.6) { g.rect(x, y, 1, 2, cols[2]); g.px(x + 1, y + 1, cols[1]); } else g.px(x, y, cols[3]);
+  }
+  return g.out;
+}
+
+// A slag bomb bursts: a flash, a ring of fire on the floor and lumps that fly out (x, y, r in char px, q = 0..1).
+export const SLAG_BOOM_MS = 620;
+export function slagBoomFx(q, x, y, r) {
+  const g = pen(), a = 1 - q, cols = [0xffe880, 0xf2b63c, 0xf07850, 0xc8403a];
+  if (q < 0.25) g.disc(x, y - 4, 3 + q * 34, q < 0.12 ? 0xfff4d0 : 0xffd048, 1 - q * 2);
+  const d = r * Math.min(1, q * 2.2);
+  for (let k = 0; k < 3; k++) g.ring(x, y, Math.max(1, d - k), cols[k], a, Math.max(1, d - k) * 0.65);
+  for (let i = 0; i < 18; i++) {
+    const an = (i / 18) * Math.PI * 2, far = r * (0.4 + 0.6 * rnd(i * 5 + 1)) * Math.sqrt(q);
+    g.rect(x + Math.cos(an) * far, y + Math.sin(an) * far * 0.6 - Math.sin(q * Math.PI) * (5 + rnd(i) * 10), 2, 2, i % 3 ? cols[i % 4] : 0x826c74, a);
+  }
+  return g.out;
+}
+
+// SLAG HAMMER (user: 'slag hammer needs like effects too'): the big blow, heavier than his burning punches. A curved white-hot
+// swing comes down on the hero, a jagged flash, then a crown of molten slag is thrown up in thick crooked gobs that arc out, drip and
+// cool to dark slag. u = the hero's body { x, y (feet), top, mid, hw }, blue = the Blue Flame colours.
+export const SLAG_HAMMER_MS = 760;
+const SLAG_HOT = [0xfff8dc, 0xffd848, 0xff8a26, 0xd8401c, 0x5e4c56], SLAG_BLUE = [0xf4ffff, 0x9fe8ff, 0x3f9cff, 0x2a50d8, 0x43506e];
+export function slagHammerFx(q, u, blue = false) {
+  const g = pen(), [core, hot, flame, deep, cold] = blue ? SLAG_BLUE : SLAG_HOT, mid = u.mid;
+  const seg = (a, b) => Math.max(0, Math.min(1, (q - a) / (b - a)));
+  const down = seg(0, 0.16), fade = 1 - seg(0.1, 0.3);
+  if (fade > 0) for (let i = 0; i < 26; i++) { // the streak: a curved swing (never a straight beam: that reads as holy), wide where it lands, ragged at the top
+    const k = i / 25, y = mid - (1 - (1 - k) * 0.35) * (1 - k) * 27, bend = (1 - k) * (1 - k) * 15; if (k < down - 0.7 || k > down + 0.4) continue;
+    const w = 0.6 + k * 3.6 * (0.7 + rnd(i * 3) * 0.5), sway = (rnd(i * 7) - 0.5) * 2 * (1 - k);
+    for (let x = -Math.round(w); x <= Math.round(w); x++) g.px(u.x + bend + x + sway, y, Math.abs(x) < w * 0.45 ? core : Math.abs(x) < w * 0.8 ? hot : flame, fade);
+  }
+  const s = seg(0.08, 0.42); // the flash: long uneven spikes
+  if (s > 0 && s < 1) for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2 + rnd(i) * 0.5, r1 = (9 + rnd(i * 11) * 9) * Math.min(1, s * 3), r0 = r1 * s;
+    g.line(u.x + Math.cos(a) * r0, mid + Math.sin(a) * r0 * 0.8, u.x + Math.cos(a) * r1, mid + Math.sin(a) * r1 * 0.8, i % 3 ? hot : core, 1 - s * 0.6);
+    g.line(u.x + 1 + Math.cos(a) * r0, mid + Math.sin(a) * r0 * 0.8, u.x + 1 + Math.cos(a) * r1 * 0.7, mid + Math.sin(a) * r1 * 0.56, flame, 1 - s * 0.6);
+  }
+  const p = seg(0.1, 1); // the gobs, each with a tail that cools behind it
+  if (p > 0) for (let i = 0; i < 14; i++) {
+    const side = i % 2 ? 1 : -1, far = (7 + rnd(i * 5 + 1) * 17) * side, high = 9 + rnd(i * 3 + 2) * 15, big = i % 3 === 0;
+    for (let k = 0; k < 5; k++) {
+      const c = Math.min(1, p * (1.05 + rnd(i) * 0.5)) - k * 0.045; if (c <= 0) continue;
+      const x = u.x + far * c, y = Math.min(u.y + 1, mid + 2 - Math.sin(c * Math.PI * 0.95) * high + c * c * (u.y - mid)), age = c + k * 0.12;
+      const col = age < 0.3 ? core : age < 0.55 ? hot : age < 0.78 ? flame : age < 0.95 ? deep : cold, a = (1 - seg(0.72, 1)) * (1 - k * 0.17);
+      g.px(x, y, col, a); if (k < 2) g.px(x + side, y, k ? flame : col, a); if (big && k < 3) { g.px(x, y - 1, col, a); g.px(x - side, y - 1, k ? deep : flame, a); g.px(x + side, y - 1, col, a * 0.9); }
+    }
+  }
+  return g.out;
+}

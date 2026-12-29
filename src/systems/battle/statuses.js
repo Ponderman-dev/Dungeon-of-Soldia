@@ -80,11 +80,20 @@ export const statusesMethods = {
       events.push({ type: 'immuneStatus', unit: target, status: spec.status }); // Frost Warden: no Chill / Freeze
       return;
     }
+    // Ignatius between two stages: nothing interrupts him (user): no stun, freeze, fear or shove takes hold ('Resist' pops once).
+    if (target.crust && info.control && source !== target && this.changing(target)) {
+      if (!target.crust.shown) events.push({ type: 'immuneStatus', unit: target, status: spec.status, resist: true });
+      target.crust.shown = true;
+      return;
+    }
     // FROSTFIRE CORE (session 74, user's design): a freeze the holder would put on an enemy becomes a heavy fire + ice
     // BURST instead (`frostfire`% of attack, half fire half ice, item damage) + Armor Break (combat.json frostfire).
     const ff = source && source.side === 'hero' && source.specials ? source.specials.frostfire || 0 : 0;
     if (ff && spec.status === 'freeze' && target.side === 'enemy' && target.alive) {
-      const F = this.rules.frostfire || {};
+      const F = this.rules.frostfire || {}, now = this.floorMs || 0;
+      // One burst per enemy every `waitMs` (user): its ice fills Frozen Demon Head, whose spikes freeze = the next burst, an endless loop (a boss died in 0.6 s).
+      if (now < (target.nextFrostfire ?? -Infinity)) return;
+      target.nextFrostfire = now + (F.waitMs || 0);
       events.push({ type: 'proc', unit: source, label: 'Frostfire!', itemId: 'frostfire_core', target });
       for (const type of ['fire', 'ice']) if (target.alive) this.strike(source, target, events, { multiplier: ff / 200, damageType: type, item: true, burst: true });
       if (target.alive) this.applyStatus(target, F.armorBreak || { status: 'armorBreak', durationMs: 5000 }, source, `frostfire_${source.uid}`, events);
@@ -92,7 +101,10 @@ export const statusesMethods = {
     }
     // BREAK-FREE (user, session 59: bosses got frozen / stunned again and again): a boss that was stunned or frozen
     // cannot be stunned or frozen again until combat.json bossBreakFree.ms after it ended (its own moves on itself
-    // still work). 'Resist!' pops once per window.
+    // still work). 'Resist!' pops once per window. `bossBreakFree.msAfter: { freeze }` = a longer window after THAT status.
+    // A boss's `debuffResistPercent` (Ignatius, user: 'he should resist debuff'): every debuff the heroes put on him lasts that
+    // much shorter, on top of the boss rule for control; damage over time is not shortened.
+    const resist = info.debuff && !info.dot && target.side === 'enemy' && source && source.side === 'hero' ? 1 - (target.def.debuffResistPercent || 0) / 100 : 1;
     const BF = this.rules.bossBreakFree;
     if (BF && target.def.boss && source !== target && BF.statuses.includes(spec.status)) {
       const now = this.floorMs || 0;
@@ -102,13 +114,13 @@ export const statusesMethods = {
         target.resistShown = true;
         return;
       }
-      target.breakFreeUntil = now + (spec.durationMs ?? info.durationMs ?? 0) * (target.def.statusDurationScale ?? 1) + BF.ms;
+      target.breakFreeUntil = now + (spec.durationMs ?? info.durationMs ?? 0) * (target.def.statusDurationScale ?? 1) * resist + ((BF.msAfter || {})[spec.status] ?? BF.ms);
       target.resistShown = false;
     }
     if (target.def.heat) this.heatFromStatus(target, spec.status, events);
     if (info.debuff && target.side === 'enemy' && source && source.side === 'hero') (target.debuffedBy = target.debuffedBy || new Set()).add(source.uid); // who has debuffed it (Dirty Fighting)
-    if (target.streak && ['stun', 'freeze', 'fear'].includes(spec.status)) target.streak = { uid: null, count: 0 }; // Brawler's Streak combo is lost
-    const scale = info.control ? target.def.statusDurationScale ?? 1 : 1;
+    if (target.streak && ['stun', 'freeze', 'fear', 'onFire'].includes(spec.status)) target.streak = { uid: null, count: 0 }; // Brawler's Streak combo is lost
+    const scale = (info.control ? target.def.statusDurationScale ?? 1 : 1) * resist;
     if (scale < 1) {
       const was = target.alive;
       this.jailerLost(source, target, spec, (spec.durationMs || 0) * (1 - scale), events); // Warden: the part a boss cuts off becomes damage
@@ -328,7 +340,7 @@ export const statusesMethods = {
           carry[type] -= amount;
           if (amount < 1) continue; // too small to show yet: it is added to the next tick
         } else amount = computeDotDamage(unit, total, damageType, this.rules, this.damageTypes, { ignoresArmor });
-        amount = this.shellCut(unit, this.barrierCut(unit, amount));
+        amount = this.changeCut(unit, this.shellCut(unit, this.barrierCut(unit, amount)));
         const d = this.dealDamage(unit, amount, events);
         const shares = {}; // who put the stacks on, as parts of the tick (run stats)
         for (const st of stacks) if (st.sourceUid != null && total > 0) shares[st.sourceUid] = (shares[st.sourceUid] || 0) + (st.damage * mult(st)) / total;
@@ -336,7 +348,10 @@ export const statusesMethods = {
         if (damageType === 'dark' && type !== 'doom' && !d.immune) for (const h of this.heroes) { const mine = stacks.filter((x) => x.sourceUid === h.uid).reduce((n, x) => n + x.damage, 0); if (mine) this.storeDark(h, ((amount - d.absorbed) * mine) / total, events); }
         if (type === 'burn' && unit.alive && unit.hp > 0) this.ghastlyBurn(unit, stacks, events); // Ghastly Fire: burns also deal dark damage
         this.breakEffects(unit, d.broken, events);
-        if (unit.hp <= 0 && unit.alive) this.killUnit(unit, events);
+        if (unit.hp <= 0 && unit.alive) {
+          const top = stacks.reduce((a, s) => (s.damage > a.damage ? s : a)); // the biggest stack names who did it
+          this.killUnit(unit, events, null, { word: (this.statusDefs[type] || {}).fell, by: this.allUnits().find((x) => x.uid === top.sourceUid) || null });
+        }
       }
     }
   },

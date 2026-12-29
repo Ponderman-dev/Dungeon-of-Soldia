@@ -8,7 +8,7 @@ export const itemReactionsMethods = {
   aegisSpikes(attacker, target, result, events) {
     const pct = target.side === 'hero' && target.specials ? target.specials.shieldThorns || 0 : 0;
     if (!pct || attacker.damageType !== 'melee' || !attacker.alive || !(result.absorbed > 0 || this.shieldAmount(target) > 0)) return;
-    const back = Math.max(1, Math.round((result.amount * pct) / 100));
+    const back = this.changeCut(attacker, Math.max(1, Math.round((result.amount * pct) / 100)));
     const d = this.dealDamage(attacker, back, events);
     if (!d.immune) events.push({ type: 'thorns', unit: attacker, amount: back - d.absorbed, holder: target });
     this.addGrudge(target, events);
@@ -95,7 +95,7 @@ export const itemReactionsMethods = {
     if (!sp || !sp.mirrorBuckler || type === 'melee') return false;
     const copies = sp.mirrorBuckler / 12;
     if (this.rng() * 100 >= Math.min(60, sp.mirrorBuckler)) return false;
-    const back = Math.max(1, Math.round(result.amount * (1 + 0.25 * Math.max(0, copies - 5))));
+    const back = this.changeCut(attacker, Math.max(1, Math.round(result.amount * (1 + 0.25 * Math.max(0, copies - 5)))));
     result.dodged = true; result.blocked = true; result.reflected = true; result.amount = 0;
     events.push({ type: 'proc', unit: target, label: 'Mirror!', itemId: 'mirror_buckler', target: attacker });
     events.push({ type: 'attack', attacker, target, result, damageType: type });

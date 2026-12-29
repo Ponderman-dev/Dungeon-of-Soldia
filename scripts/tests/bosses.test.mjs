@@ -390,15 +390,70 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   }
   ok(`Morthul comes back ${max} times, then his crystal running out ends him for good`, reforms === max && !m.alive, `${reforms} reforms, alive ${m.alive}`); }
 
-// ---- Ignatius
-{ const { s, es, h } = mk(['ignatius']); const ig = es[0]; ig.hp = ig.maxHp = 1e6;
+// ---- Ignatius (ignatius.js): a fighter who forges himself upgrades
+{ const { s, es, h } = mk(['ignatius']); const ig = es[0], D = enemies.ignatius; ig.hp = ig.maxHp = 1e6;
+  for (const ab of ig.abilities) ab.timer = 1e9; // only the rules below
   run(s, 1000);
   ok('Ignatius heats up over time', ig.heat > 3, ig.heat);
   const h0 = ig.heat; s.heatFromHit(ig, 'fire', []); const hot = ig.heat - h0;
   const h1 = ig.heat; s.heatFromHit(ig, 'ice', []); const cold = ig.heat - h1;
   ok('...fire hits heat him, ice cools him', hot > 0 && cold < 0);
-  ig.heat = 99.9; const ev = []; s.addHeat(ig, 1, ev);
-  ok('...full heat = ERUPTION on the whole squad', ev.some((e) => e.type === 'bossAbility' && e.ability.id === 'eruption') && ig.heat === 0); }
+  const at0 = { atk: ig.stats.attack, def: ig.stats.defense }, evU = [];
+  for (let i = 0; i < D.upgrades.length; i++) { ig.heat = D.heat.max - 0.1; s.addHeat(ig, 1, evU); }
+  ok('...full heat = an UPGRADE for good: attack, speed and defense in turn', ig.forged === D.upgrades.length && ig.stats.attack > at0.atk && ig.stats.defense > at0.def && ig.forgeSpeed > 0 && evU.filter((e) => e.type === 'forgeUpgrade').length === D.upgrades.length);
+  ok('...and it hurts nobody', !evU.some((e) => e.type === 'attack'));
+  // stages and armour
+  const def1 = ig.stats.defense, ms1 = s.interval(ig);
+  ig.hp = ig.maxHp * 0.74; let ev = run(s, 50);
+  ok('...under 75%: stage 2, faster, the first iron plate falls but his defense stays', ig.stage === 1 && s.interval(ig) < ms1 && ig.armorLeft === D.armor.at.length - 1 && ig.stats.defense === def1 && ev.some((e) => e.type === 'armorFall'));
+  ok('...he ERUPTS into it: helpless, nobody is hurt by it', s.changing(ig) && s.isStunned(ig) && ev.some((e) => e.type === 'bossAbility' && e.ability.id === 'eruption' && !e.targets.length));
+  { const { s: z, es: [x], h: hz } = mk(['ignatius']), ctl = ['stun', 'freeze', 'fear', 'knockback', 'taunt'], held = () => x.statuses.some((q) => ['stun', 'freeze', 'fear', 'taunt'].includes(q.type)) || !!x.knock;
+    z.applyStatus(x, { status: 'freeze', durationMs: 60000 }, hz[0], 'ice', []); const was = held(); x.hp = x.maxHp * 0.49; x.stage = 1; run(z, 50);
+    ok('...a change shakes off a freeze', was && z.changing(x) && !held());
+    const evR = []; for (const status of ctl) z.applyStatus(x, { status, durationMs: 2000 }, hz[0], 'c' + status, evR);
+    ok('...and nothing interrupts it: every control is resisted, one Resist', !held() && evR.filter((e) => e.type === 'immuneStatus' && e.resist).length === 1);
+    run(z, D.change.ms); z.applyStatus(x, { status: 'stun', durationMs: 2000 }, hz[0], 'after', []); x.breakFreeUntil = -1; z.applyStatus(x, { status: 'stun', durationMs: 2000 }, hz[0], 'after', []); ok('...after it he can be held again', held()); }
+  const cut = 1 - D.change.damageCutPercent / 100, hpA = ig.hp; s.strike(h[0], ig, [], { fixedAmount: 1000 }); ok('...and takes that much less damage meanwhile', Math.abs(hpA - ig.hp - 1000 * cut) <= 1, hpA - ig.hp);
+  ig.hp = ig.maxHp * 0.2; run(s, 50); ok('...a huge hit skips no stage: one change at a time', ig.stage === 1); ig.hp = ig.maxHp;
+  run(s, D.change.ms + 50); const hpB = ig.hp; s.strike(h[0], ig, [], { fixedAmount: 1000 }); ok('...then he fights on, full damage again', !ig.crust && Math.abs(hpB - ig.hp - 1000) <= 1);
+  ig.hp = ig.maxHp; run(s, 50); ok('...healing never takes a stage back', ig.stage === 1);
+  ig.hp = ig.maxHp * 0.49; ev = run(s, 50);
+  ok('...under 50%: WILDFIRE, he ERUPTS on the whole squad once', ig.stage === 2 && ig.armorLeft === 0 && ev.filter((e) => e.type === 'bossAbility' && e.ability.id === 'eruption').length === 1);
+  ok('...he is changing again', s.changing(ig));
+  ev = run(s, D.change.ms + 50);
+  ok('...then CRACKED OPEN: takes more damage, still helpless', ig.crust && ig.crust.phase === 'open' && ig.statuses.some((x) => x.type === 'mark'));
+  run(s, D.crust.openMs + 50); ok('...then he fights on', !ig.crust && !s.isStunned(ig));
+  ig.hp = ig.maxHp * 0.2; ev = run(s, 50);
+  ok('...under 25%: BLUE FLAME', ig.stage === 3 && ev.some((e) => e.type === 'forgeStage' && e.def.flame === 'blue')); }
+{ const { s, es, h } = mk(['ignatius']); const ig = es[0], S = enemies.ignatius.stages, ev = [];
+  for (let i = 0; i < 12; i++) s.hotHit(ig, h[0], ev);
+  ok('Ignatius: punches burn, but never touch the armor', h[0].statuses.some((x) => x.type === 'burn') && !h[0].statuses.some((x) => x.type === 'armorBreak'));
+  ig.stats.attack = 1e6; ig.timer = 0; let worst = 0; const strike = s.strike.bind(s); // one punch never takes more than the stage's share
+  for (let g = 0; g < S.length; g++) { ig.stage = g; h[0].hp = h[0].maxHp; const r = strike(ig, h[0], [], { basic: true, multiplier: 1 }); if (!r.dodged) worst = Math.max(worst, r.amount / h[0].maxHp - S[g].punchCapPercent / 100); }
+  ok('...one punch never takes more than the limit of his stage', worst <= 0.001, worst);
+  ig.stage = S.length - 1; ig.forgeSpeed = 900; ok('...in Blue Flame exactly 2 punches a second at most', s.interval(ig) === 500);
+  ok('...a punch lands sooner than the next one starts', S.every((x) => x.swingMs < x.punchEveryMs)); }
+{ const { s, es, h } = mk(['ignatius']); const ig = es[0], P = enemies.ignatius.onFire, ev = []; ig.hp = ig.maxHp = 1e6; h[0].hp = h[0].maxHp = 1e6; s.placeLines(); h[0].x = rules.movement.layout.marginX; /* at the wall */
+  for (const ab of ig.abilities) ab.timer = 1e9;
+  s.rng = () => 0; s.setOnFire(ig, h[0], ev);
+  ok('ON FIRE: never before half health', !s.has(h[0], 'onFire'));
+  ig.stage = P.fromStage; s.setOnFire(ig, h[0], ev); s.setOnFire(ig, h[1], ev);
+  ok('...from there a hit may set a hero alight, one at a time', s.has(h[0], 'onFire') && !s.has(h[1], 'onFire') && s.isStunned(h[0]) && !s.heldStill(h[0]));
+  s.rng = () => 0.99; const hp0 = h[0].hp, y0 = h[0].y, xs = []; const e3 = [];
+  for (let t = 0; t < P.apply.durationMs - 50; t += 50) { e3.push(...s.update(50)); xs.push(h[0].x); }
+  ok('...it burns and can neither attack nor cast', e3.some((e) => e.type === 'dot' && e.status === 'onFire' && e.unit === h[0]) && h[0].hp < hp0 && !e3.some((e) => e.type === 'attack' && e.attacker === h[0] && !e.item) && !s.castSkill(h[0].uid, 0).length);
+  const ML = rules.movement.layout;
+  ok('...it runs left AND right, inside the room', xs.every((x) => x >= ML.marginX && x <= ML.width - ML.marginX) && Math.abs(h[0].y - y0) < 40 && xs.some((x, i) => i && x > xs[i - 1] + 1) && xs.some((x, i) => i && x < xs[i - 1] - 1), Math.min(...xs) + ' ' + Math.max(...xs));
+  run(s, 200); ok('...then it is out and it fights on', !s.has(h[0], 'onFire') && !s.isStunned(h[0]) && !h[0].panic); }
+
+{ const { s, es, h } = mk(['ignatius']); const ig = es[0], A2 = enemies.ignatius.abilities.find((a) => a.bombs), B = enemies[A2.bombs.id]; ig.hp = ig.maxHp = 1e6;
+  for (const ab of ig.abilities) ab.timer = 1e9;
+  run(s, enemies.ignatius.heatAura.everyMs + 100); ok('Ignatius: his heat keeps every hero burning', h.every((x) => x.statuses.some((q) => q.type === 'burn')));
+  const boom = (hits) => { const ev = []; for (const x of h) x.timer = -1e9; /* (nobody hits it by chance) */ s.throwBombs(ig, A2.bombs, ev); const b = ev.find((e) => e.type === 'enemySpawn').unit; for (let i = 0; i < hits; i++) s.strike(h[2], b, ev, {}); ev.push(...run(s, B.fuse.ms + 100)); return { b, ev }; };
+  const lit = boom(0), out = boom(B.hitsToKill);
+  ok('...a slag bomb left alone blows up', !lit.b.alive && lit.ev.some((e) => e.type === 'slagBoom'));
+  ok('...enough hits put it out in time', !out.b.alive && !out.ev.some((e) => e.type === 'slagBoom'));
+  s.throwBombs(ig, A2.bombs, []); s.killUnit(ig, []); ok('...his bombs go cold with him', s.allEnemiesDead()); }
 
 // ---- Sela
 { const { s, es, h } = mk(['sela']); const se = es[0]; se.hp = se.maxHp = 1e6;

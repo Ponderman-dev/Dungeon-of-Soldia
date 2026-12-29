@@ -32,6 +32,9 @@ const eff = itemDefs.frostfire_core.effects;
   const hp = e.hp, ev = []; s.applyStatus(e, { status: 'freeze', durationMs: 1500 }, k, 't', ev);
   const types = new Set(ev.filter((x) => x.type === 'attack').map((x) => x.damageType));
   ok('...a freeze it causes becomes a burst instead: no freeze, fire + ice damage, Armor Break', !has(e, 'freeze') && e.hp < hp && types.has('fire') && types.has('ice') && has(e, 'armorBreak') && ev.some((x) => x.itemId === 'frostfire_core'));
+  const hp2 = e.hp, ev2 = []; s.applyStatus(e, { status: 'freeze', durationMs: 1500 }, k, 't', ev2);
+  ok('...a second freeze right away does nothing (one burst per wait)', e.hp === hp2 && !has(e, 'freeze') && !ev2.length);
+  s.floorMs += rules.frostfire.waitMs;
   e.statuses = [];
   for (let i = 0; i < statusDefs.chill.freezeAt; i++) s.applyStatus(e, { status: 'chill', durationMs: 3000 }, k, 'c', []);
   ok('...enough Chill stacks set off the burst too (not a freeze)', !has(e, 'freeze') && has(e, 'armorBreak')); }

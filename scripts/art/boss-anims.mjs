@@ -1131,6 +1131,49 @@ function ignatius(art) {
     shoulderL: part(shoulderG, pal, ox, oy, at(JL)),
     shoulderR: part(shoulderRG, pal, ox, oy, at(JR)),
   };
+  // IRON ARMOUR (`armor.parts`, in the order the pieces fall off): the furnace DOOR on his belly and two heavy shoulder
+  // guards, in lighter steel than his body with brass rivets. Each rides on the part under it (finish() copies its moves).
+  const steel = ['0x5e4c56', '0x8a7680', '0xa8949c', '0xc6b6bc', '0xb86a1e', '0xf07850', '0xf2b63c', '0x6c5862'];
+  const DOOR = [
+    '...0000000000000000...',
+    '.00322222222222222300.',
+    '0321111111111111111230',
+    '0214111111111111114120',
+    '0211755577555775551120',
+    '0211566656656566651120',
+    '0211777177717777171120',
+    '0211555575557555771120',
+    '0211665656665665651120',
+    '0211777717777177771120',
+    '0214111111111111114120',
+    '0211111111111111111120',
+    '.07111111111111111170.',
+    '..000777777777777000..',
+    '.....0000000000000....',
+  ];
+  const GUARD = [
+    '....0..........',
+    '...030...00....',
+    '...0320.0320...',
+    '..003220032200.',
+    '.0322222222220.',
+    '032221111112210',
+    '032111111111120',
+    '021141111114110',
+    '021111111111170',
+    '071111000111170',
+    '.0777700007770.',
+    '..0000....000..',
+  ];
+  const plate = (rows, x, y, pivot) => ({ x, y, w: rows[0].length, h: rows.length, art: { palette: steel, rows }, anchor: [pivot[0] - (x - rows[0].length / 2), pivot[1] - (y - rows.length / 2)] });
+  parts.plateBody = plate(DOOR, 0, -23.5, at([23.5, 31]));
+  parts.plateL = plate(GUARD, -19, -39, at(JL));
+  parts.plateR = plate(GUARD.map((r) => [...r].reverse().join('')), 19, -39, at(JR));
+  const RIDES = { plateBody: 'body', plateL: 'shoulderL', plateR: 'shoulderR' };
+  const wear = (clip) => {
+    for (const [name, on] of Object.entries(RIDES)) if (clip.tracks[on]) { const { frame, ...moves } = clip.tracks[on]; if (Object.keys(moves).length) clip.tracks[name] = structuredClone(moves); }
+    return clip;
+  };
   // ---- poses. A FIST goes to (dx, dy) from where it hangs (dx + = IN towards his belly, on both sides; dy + = pushed out
   // on the piston); the arm is laid from the shoulder to it and the plate follows a little.
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -1261,8 +1304,8 @@ function ignatius(art) {
       [650, 'ease', sit(2.5, { ...face(0, 0, 1), ...arms([2.5, 4.5], [-1, -1]) }, 1)],
       [1050, 'ease', REST],
     ] },
-    // MOLTEN GROUND (no warning): a foot comes up and STAMPS; the ground burns under everyone near him.
-    release_molten_ground: { length: 900, keys: [
+    // STOKE (an UPGRADE: his heat gauge is full): a foot comes up and STAMPS, the fire roars up through him.
+    release_stoke: { length: 900, keys: [
       [0, 'ease', REST],
       [130, 'linear', sit(-2, { ...foot(8, 0), ...face(3, 0, -1, BLAZE), ...arms([-3, -3], [-2, -1]) }, 2)],
       [210, 'ease', sit(4, { ...foot(0, 0), ...face(0, 0, 2, BLAZE), ...glow(ROAR), ...arms([-1, 2, HOT], [-1, 2, HOT], ROAR) })],
@@ -1270,15 +1313,23 @@ function ignatius(art) {
       [430, 'ease', sit(3.5, { ...face(0, 0, 1.6), ...glow(ROAR), ...arms([-1, 1.5], [-1, 1.5]) })],
       [900, 'ease', REST],
     ] },
-    // MOLTEN GROUND, second version: he squats and POURS it out: the furnace blazes, both fists held out wide over the floor.
-    release_molten_ground_2: { length: 1150, keys: [
+    // STOKE, second version: he squats and heats himself through: the furnace blazes, both fists held out wide over the floor.
+    release_stoke_2: { length: 1150, keys: [
       [0, 'ease', REST],
       [140, 'ease', sit(5, { ...face(0, 0, -1.5, BLAZE), ...glow(ROAR), ...arms([-6, 0, HOT]) })],
       ...tremble(200, 700, sit(5, { ...face(0, 0, -2, BLAZE), ...glow(ROAR), ...arms([-7, -0.5, HOT]) }), 'body', 1, 8),
       [860, 'ease', sit(2, { ...face(0, 0, 0.5), ...glow(LOW), ...arms([-2, 0], [-2, 0], LOW) })],
       [1150, 'ease', REST],
     ] },
-    // ERUPTION (his heat gauge is full; it goes off at once): he bursts open, arms flung wide, columns of fire out of both
+    // SLAG BOMBS: he hunches and coughs a white-hot lump out of his chimneys.
+    release_slag_bombs: { length: 800, keys: [
+      [0, 'ease', REST],
+      [180, 'ease', sit(4, { ...face(0, 0, 2.5, DIM), ...glow(LOW), ...arms([2, 0], [2, 0], LOW) })],
+      [280, 'ease', sit(-2, { ...face(0, 0, -2, BLAZE), ...glow(ROAR), ...arms([-3, -1], [-3, -1], ROAR) })],
+      [460, 'ease', sit(-1, { ...face(0, 0, -1, BLAZE), ...glow(ROAR), ...arms([-2, -0.5], [-2, -0.5], ROAR) })],
+      [800, 'ease', REST],
+    ] },
+    // ERUPTION (he turns fiery, then blue; it goes off at once): he bursts open, arms flung wide, columns of fire out of both
     // chimneys; it shakes him, then he sags, burnt out and smoking.
     release_eruption: { length: 1900, keys: [
       [0, 'linear', sit(3, { ...face(0, 0, 2, BLAZE), ...glow(ROAR), ...arms([3, -1, HOT], [3, -1, HOT], ROAR) })],
@@ -1332,7 +1383,7 @@ function ignatius(art) {
     }
     return clip;
   };
-  return { parts, anims, finish: (clip, id) => reach(burn(clip, id), id), height: 46 };
+  return { parts, anims, finish: (clip, id) => wear(reach(burn(clip, id), id)), height: 46 };
 }
 
 // ---- SELA, the Mirror Witch ------------------------------------------------------------------------------------------
@@ -1698,7 +1749,7 @@ const BOSSES = {
   // (38 = the width of his old one-piece picture, so his fight does not change)
   morthul: ['MORTHUL', morthul, (def) => { def.bodyWidth = 38; }],
   // `heat.glow`: the parts whose seams light up with his heat gauge (scene: effects.js)
-  ignatius: ['IGNATIUS', ignatius, (def) => { def.bodyWidth = 46; def.heat.glow = ['body', 'legL', 'legR']; }],
+  ignatius: ['IGNATIUS', ignatius, (def) => { def.bodyWidth = 46; def.heat.glow = ['body', 'legL', 'legR']; def.armor.parts = ['plateBody', 'plateL', 'plateR']; }],
   // `wornPictures`: below half health her cracked mirror is her normal face (scene: effects.js)
   sela: ['SELA', sela, (def) => { def.bodyWidth = 33; def.wornPictures = { below: 50, parts: { head: 5 } }; }],
   // (drawn by its own scripts, boss-draw/vharox-*.mjs; 58 = the width of his old picture)

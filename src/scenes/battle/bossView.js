@@ -58,7 +58,51 @@ export const bossViewMethods = {
   showBossEvent(e) {
     const v = e.unit && this.views.get(e.unit.uid);
     switch (e.type) {
-      case 'enemySpawn': this.showEnemySpawn(e.unit); return true;
+      case 'enemySpawn': {
+        this.showEnemySpawn(e.unit);
+        const bv = this.views.get(e.unit.uid), from = e.thrownBy && this.views.get(e.thrownBy.uid);
+        if (!bv || !from) return true;
+        // Slag bomb: it flies in an arc out of his chimney to its spot
+        const dx = from.ch.x - e.unit.x, dy = from.ch.y - e.unit.y, fly = { p: 0 };
+        const at = (p) => { bv.leapX = dx * (1 - p); bv.leapY = dy * (1 - p); bv.leapLift = 110 * (1 - p) + Math.sin(p * Math.PI) * 60; };
+        at(0);
+        this.tweens.add({ targets: fly, p: 1, duration: 420, ease: 'Sine.easeIn', onUpdate: () => at(fly.p), onComplete: () => { at(1); if (bv.ch.active) this.puff(bv.ch.x, bv.ch.y, 0xf07850, 6); } });
+        return true;
+      }
+      // ---- Ignatius (ignatius.js) ----
+      case 'forgeStage': // hotter for good: a hard shake (the banner with its name comes with the eruption)
+        if (!v) return true;
+        this.cameras.main.shake(320, 0.007);
+        if (v.icicle) v.ch.encase(false); // he bursts out of the ice
+        if (e.def.tint) this.screenGlow(Number('0x' + e.def.tint.slice(1)), e.unit.def.change.ms);
+        return true;
+      case 'forgeUpgrade':
+        if (!v) return true;
+        this.popText(v, 'Upgrade!', this.state.stageOf(e.unit).flame === 'blue' ? '#8fd4ff' : '#ffc84a', true);
+        return true;
+      case 'armorFall': { // that piece of iron drops off him and tumbles to the floor
+        const name = v && e.unit.def.armor.parts[e.unit.def.armor.at.length - e.left - 1], part = name && v.ch.parts[name];
+        if (!part) return true;
+        const img = part.image, k = v.ch.scaleX, s = Math.abs(v.ch.scaleY), side = name === 'plateL' ? -1 : name === 'plateR' ? 1 : 0.4;
+        const drop = this.add.image(v.ch.x + img.x * k, v.ch.y + img.y * s, img.texture.key).setOrigin(img.originX, img.originY).setScale(k, s).setDepth(v.ch.depth + 0.002);
+        this.tweens.add({ targets: drop, x: drop.x + side * Math.sign(k) * 46, duration: 520, ease: 'Linear' });
+        this.tweens.add({ targets: drop, y: v.ch.y + 8, angle: side * 70, duration: 520, ease: 'Quad.easeIn', onComplete: () => { this.puff(drop.x, drop.y, 0x8a7680, 6); this.cameras.main.shake(140, 0.004); } });
+        this.tweens.add({ targets: drop, alpha: 0, delay: 1300, duration: 400, onComplete: () => drop.destroy() });
+        sfx.play('shieldBreak');
+        return true;
+      }
+      case 'forgeCrust':
+        if (!v) return true;
+        v.ch.steady = e.phase === 'change'; // no flinch, no flash while he changes
+        if (e.phase === 'open') { this.popText(v, 'Cracked open!', UI.fightGold, true); this.puff(v.ch.x, v.ch.y, 0x8a7a6a, 9); this.cameras.main.shake(180, 0.005); }
+        return true;
+      case 'slagBoom': {
+        const S = CHAR_SCALE, b = e.unit;
+        this.addFx(bossFx.SLAG_BOOM_MS, (q) => bossFx.slagBoomFx(q, b.x / S, b.y / S, e.radius / S), ['boss', 'slagBoom']);
+        if (v) this.popText(v, 'Boom!', '#ffb040', true);
+        this.cameras.main.shake(180, 0.006);
+        return true;
+      }
       // ---- the new enemies, batch 2 ----
       case 'burrow': // Cave Worm digs in: a dirt puff, it sinks into the floor (its bars fade with it)
         if (!v) return true;
@@ -140,6 +184,11 @@ export const bossViewMethods = {
         this.popText(v, 'Revived!', '#c070ff', true);
         this.cameras.main.shake(160, 0.004);
         return true;
+      case 'bossSwing': // the blow of a boss move starts: it lands (`bossAbility`, the damage) `landMs` later
+        if (!v) return true;
+        v.ch.moveRelease(e.ability.id);
+        if (e.ability.slam) v.dropTween = this.tweens.add({ targets: v, leapLift: 0, duration: Math.max(1, e.landMs), ease: 'Quad.easeIn' });
+        return true;
       case 'bossAbility': {
         if (e.minor) {
           // A normal enemy's small move (Shaman's Mend, Shieldbearer's Guard, Golem's Enrage, Hound's Howl): its name pops
@@ -165,11 +214,11 @@ export const bossViewMethods = {
           return true;
         }
         if (v && !(v.ch.def.anims && v.ch.def.anims[`release_${e.ability.id}`])) v.ch.flash(0xff4a3a, 160); // (a move with its own clip is not flashed)
-        if (v) v.ch.moveRelease(e.ability.id); // its release clip (if it has one)
+        if (v && !e.swung) v.ch.moveRelease(e.ability.id); // its release clip (if it has one; `swung` = already on its way, 'bossSwing')
         const slam = e.ability.slam;
         if (v && slam) {
           // Quake Jump: it crashes down from the air, the ground shakes hard and dust bursts out round its feet.
-          this.tweens.add({ targets: v, leapLift: 0, duration: slam.dropMs, ease: 'Quad.easeIn', onComplete: () => {
+          const crash = () => {
             this.cameras.main.shake(slam.shakeMs, slam.shakeIntensity);
             if (e.ability.look === 'iceSlam') { // Ice Slam: a frost crack runs to each target and ice shards burst up round it
               for (const t of e.targets) {
@@ -179,13 +228,19 @@ export const bossViewMethods = {
                 this.addFx(bossFx.ICE_SLAM_MS, (q) => bossFx.iceSlamFx(q, from, to), ['boss', 'iceSlam']);
               }
             } else this.puff(v.ch.x, v.ch.y, 0x8a7a6a, 14);
-          } });
+          };
+          if (e.swung) { if (v.dropTween) v.dropTween.stop(); v.leapLift = 0; crash(); }
+          else this.tweens.add({ targets: v, leapLift: 0, duration: slam.dropMs, ease: 'Quad.easeIn', onComplete: crash });
         }
         sfx.play('bossMove');
         this.bossBanner(e.ability.name);
-        for (const t of e.targets) this.ring(this.views.get(t.uid), 0xff4a3a);
+        if (v && e.ability.look === 'slagHammer') { // Ignatius: a molten smash on each hero it lands on (blue in Blue Flame), instead of the ring
+          const blue = ((v.unit.def.stages || [])[v.unit.stage] || {}).flame === 'blue';
+          for (const t of e.targets) { const tv = this.views.get(t.uid); if (!tv) continue; const at = this.fxBody(tv); tv.ch.flash(blue ? 0x9fe8ff : 0xffb040, 120); this.addFx(bossFx.SLAG_HAMMER_MS, (q) => bossFx.slagHammerFx(q, at, blue), ['boss', 'slagHammer']); }
+        } else for (const t of e.targets) this.ring(this.views.get(t.uid), 0xff4a3a);
         const sp = e.ability.spikes; // Ice Spikes: the ground shakes for the whole barrage
         if (sp) this.cameras.main.shake(sp.warnMs + sp.count * (sp.gapMs || 0), 0.003);
+        else if (e.ability.look === 'slagHammer') this.cameras.main.shake(180, 0.006);
         else if (!slam) this.cameras.main.shake(120, 0.003);
         return true;
       }
@@ -388,6 +443,21 @@ export const bossViewMethods = {
   },
 
   // A boss move's name, big and red, in the middle of the screen.
+  // The whole room glows in one colour while a boss changes (user: 'the screen go a bit red or blue, a clear sign he's changing'):
+  // a light wash with heavier edges that swells in, beats twice and fades. Under the HUD, over the fight.
+  screenGlow(color, ms) {
+    if (this.glowG) this.glowG.destroy();
+    const g = (this.glowG = this.add.graphics().setDepth(DEPTH.popup - 1).setAlpha(0)), W = GAME_WIDTH, H = GAME_HEIGHT;
+    g.fillStyle(color, 0.1).fillRect(0, 0, W, H);
+    const edge = (x, y, w, h, a, b, c, d) => g.fillGradientStyle(color, color, color, color, a, b, c, d).fillRect(x, y, w, h);
+    edge(0, 0, W, H * 0.3, 0.3, 0.3, 0, 0); edge(0, H * 0.7, W, H * 0.3, 0, 0, 0.3, 0.3);
+    edge(0, 0, W * 0.28, H, 0.26, 0, 0.26, 0); edge(W * 0.72, 0, W * 0.28, H, 0, 0.26, 0, 0.26);
+    this.tweens.chain({ targets: g, tweens: [
+      { alpha: 1, duration: 260, ease: 'Quad.easeOut' },
+      { alpha: 0.6, duration: (ms - 260) / 4, yoyo: true, repeat: 1, ease: 'Sine.easeInOut' },
+      { alpha: 0, duration: 500, ease: 'Quad.easeIn' }], onComplete: () => g.destroy() });
+  },
+
   bossBanner(text) {
     const b = this.add
       .text(GAME_WIDTH / 2, FX.bannerY - 40, text, { fontFamily: UI.font, fontSize: '16px', color: '#ff6a5a', stroke: '#000000', strokeThickness: 5 })

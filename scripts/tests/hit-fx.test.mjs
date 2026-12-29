@@ -49,9 +49,11 @@ ok('elemental melee looks different from the plain slash and from the shot impac
 ok('elemental melee is over when it ends', Object.keys(ELEMENT_SLASH).every((k) => impactFx(k, 1, u, 0, 1, null, true).draws.length === 0));
 // Session 54 (user picks): a melee look per hero weapon / enemy kind (`hitLook` in the data), shots per damage type.
 import { MELEE_LOOK_NAMES } from '../../src/systems/hitFx.js';
-const withLook = [...r('heroes.json'), ...Object.values(r('enemies.json'))].filter((d) => d.hitLook);
+const withLook = [...r('heroes.json'), ...Object.values(r('enemies.json')), ...Object.values(r('enemies.json')).flatMap((d) => (d.stages || []).map((g) => ({ ...g, id: d.name + ' stage', damageType: d.damageType })))].filter((d) => d.hitLook);
 ok('every hitLook in the data is a real melee look', withLook.length > 0 && withLook.every((d) => MELEE_LOOK_NAMES.includes(d.hitLook)), withLook.filter((d) => !MELEE_LOOK_NAMES.includes(d.hitLook)).map((d) => d.name).join());
 ok('only melee fighters have a melee look', withLook.every((d) => d.damageType === 'melee'));
 ok('each melee look lands on the middle of the body', MELEE_LOOK_NAMES.every((k) => centred(impactFx(k, 0.3, u, 0).draws)), MELEE_LOOK_NAMES.filter((k) => !centred(impactFx(k, 0.3, u, 0).draws)).join());
+const { slagHammerFx } = await import('../../src/systems/bossFx.js');
+ok('Slag Hammer smash: draws all the way, blue differs, gone at the end', [0.05, 0.3, 0.6].every((q) => slagHammerFx(q, u).length > 10 && slagHammerFx(q, u).every((d) => d.every(Number.isFinite))) && JSON.stringify(slagHammerFx(0.3, u)) !== JSON.stringify(slagHammerFx(0.3, u, true)) && !slagHammerFx(1, u).length);
 ok('the melee looks all look different', new Set(MELEE_LOOK_NAMES.map((k) => JSON.stringify(impactFx(k, 0.3, u, 0).draws))).size === MELEE_LOOK_NAMES.length);
 ok('a shot hit works without knowing the attacker', ['ranged', 'fire', 'ice', 'electric', 'dark', 'holy'].every((k) => clean(impactFx(k, 0.3, u, 0, 1, null).draws)));

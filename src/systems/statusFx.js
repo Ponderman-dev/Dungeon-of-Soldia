@@ -230,6 +230,13 @@ LOOPS.sirenSong = (g, u, t, s) => {
     g.px(x - 1, y, PINK, al); g.px(x + 1, y, PINK, al); g.rect(x - 1, y + 1, 3, 1, PINK, al); g.px(x, y + 2, PINK, al);
   }
 };
+// ON FIRE (Ignatius): flames all over the body and a tall one on the head, sparks flying off as it runs.
+LOOPS.onFire = (g, u, t) => {
+  const H = u.bot - u.top;
+  [[-5, 0.75], [5, 0.7], [-2, 0.95], [3, 0.5], [-4, 0.4]].forEach(([dx, f], i) => flame(g, dx, Math.round(u.top + f * H), 5 + Math.round((Math.sin(t / 60 + i * 2) + 1) * 2), t * 1.4, i));
+  [[-3, 5], [0, 8], [3, 6]].forEach(([dx, h], i) => flame(g, dx, u.top + 2, h + Math.round(Math.sin(t / 55 + i * 2.1) * 2), t * 1.4, i + 7));
+  for (let i = 0; i < 7; i++) { const q = (t / 600 + i / 7) % 1; g.px((rnd(i) - 0.5) * 18 + Math.sin(t / 110 + i) * 3, u.mid - q * 20, i % 2 ? C.fire2 : C.fire, 1 - q); }
+};
 LOOPS.doom = LOOPS.curse; // Eclipse Idol's Doom: the same dark swirl as Curse (no new art yet)
 export const LOOPING = Object.keys(LOOPS);
 
@@ -241,6 +248,7 @@ const TINTS = [
   ['invulnerable', (t) => [C.holy, 0.3 + 0.2 * Math.sin(t / 150)]],
   ['graveMark', (t) => [C.dark, 0.25 + 0.1 * Math.sin(t / 250)]],
   ['poison', (t) => [C.poison, t % 1000 < 160 ? 0.45 : 0.15]],
+  ['onFire', (t) => [C.fire, 0.2 + 0.1 * Math.sin(t / 70)]],
   ['burn', () => [C.fire, 0.2]],
   ['weaken', () => [0x6f6890, 0.45]],
   ['curse', () => [C.dark2, 0.2]],

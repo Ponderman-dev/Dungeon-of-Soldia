@@ -579,12 +579,14 @@ export const hudMethods = {
       const kept = u.dust ? this.state.enemies.find((e) => e.alive && e.def.reformFor === u.uid) : u; // he is dust: his crystal has it now
       const guard = u.def.boneGuard && u.alive && kept && kept.def.boneGuard ? kept.guardCount || 0 : 0;
       if (guard && u.dust) t.setText(kept.name);
-      q.setText(guard ? `DEFENSE +${guard * u.def.boneGuard.defense}` : '').setPosition(X + W, y - 3).setVisible(guard > 0);
+      if (!u.forged) q.setText(guard ? `DEFENSE +${guard * u.def.boneGuard.defense}` : '').setPosition(X + W, y - 3).setVisible(guard > 0);
+      if (u.forged) q.setText(`UPGRADES ${u.forged}`).setPosition(X + W, y - 3).setVisible(true); // Ignatius: what he has forged so far
       if (guard) { g.fillStyle(0xefe6cf, 0.9).fillRect(X, y + 9, (W * guard) / u.def.boneGuard.maxCount, 2); }
       if (u.def.heat) {
         const hp = Math.min(1, u.heat / u.def.heat.max);
         g.fillStyle(0x000000, 0.85).fillRect(X - 2, y + 11, W + 4, 6);
-        g.fillStyle(hp > 0.8 ? 0xffe060 : 0xff8a2a, 1).fillRect(X, y + 12, W * hp, 4);
+        const blue = u.def.stages && this.state.stageOf(u).flame === 'blue';
+        g.fillStyle(blue ? (hp > 0.8 ? 0xd4f6ff : 0x4a8cf0) : hp > 0.8 ? 0xffe060 : 0xff8a2a, 1).fillRect(X, y + 12, W * hp, 4);
       }
     });
     for (let i = bosses.length; i < this.bossNames.length; i++) { this.bossNames[i].setVisible(false); this.bossGuards[i].setVisible(false); }

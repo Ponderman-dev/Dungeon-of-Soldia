@@ -20,3 +20,5 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - **GRAVE MARK (`graveMark`, 2026-12-23):** Gravedigger's Spade's debuff; does nothing by itself, a marked enemy rises as a shadow when it dies (minions.md). Tombstone icon, purple wisps + a small cross over the head (statusFx.js).
 - **Charm on a HERO (Siren, 2026-12-26):** the hero attacks the nearest other hero, no skills and no move orders; each hit is a share of the friend's health
   (combat.json `charmedHero`), never the last blow. Pink / sea-green notes circle its head (`sirenSong` in statusFx.js). Charm on an enemy (Discord) is unchanged.
+- **ON FIRE (`onFire`, 2026-12-28, user's design):** burn + stun: fire damage every 0.5 s, no attacks and no skills, and the fighter RUNS left and right round the spot where it caught fire
+  (`run` in statuses.json: speed and range; `move()`, `unit.panic`). `isStunned()` counts it; `heldStill()` = only the ones that hold a fighter in place (no dizzy clip while it runs). Only Ignatius causes it so far.

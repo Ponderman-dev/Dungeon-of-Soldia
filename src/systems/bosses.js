@@ -54,6 +54,7 @@
 //   boneGuard: { defense, resist, maxCount } Morthul: + that many points per living enemy beside him (tickBoneGuard())
 //   phylactery: { id, hpPercent, reformMs, reformPercent, toughen, maxReforms, summon, boneGuard (true: the crystal gets his boneGuard too) }   a second life (Morthul; back at most maxReforms times)
 //   heat: { max, perSec, perFireHit, perIceHit, freezeDrop, chillDrop, eruption: { damageMultiplier, damageType, apply } }
+//   stages / upgrades / armor / punchBurn / crust, heatAura, fuse, abilities with bombs   Ignatius: see ignatius.js
 //   mirror: { atStart, atHp: [..], statPercent }                       glass clones of the heroes (Sela)
 //   sky: { atHp: [..], durationMs, strikeEveryMs, strike, summon, groundedMs, vulnerable }   flies out of reach (Vharox)
 
@@ -71,6 +72,7 @@ export const bossMethods = {
     u.bossCast = null;
     if (d.plates) { u.plates = d.plates.count; u.plateHp = (u.maxHp * d.plates.plateHpPercent) / 100; }
     if (d.heat) u.heat = 0;
+    if (d.stages) this.initForge(u); // Ignatius (ignatius.js)
     if (d.hatch) u.hatchTimer = d.hatch.afterMs;
     if (d.sky) u.skyDone = [];
     if (d.mirror) u.mirrorDone = [];
@@ -140,6 +142,7 @@ export const bossMethods = {
           continue;
         }
       }
+      if (d.fuse) { this.tickFuse(u, dt, events); continue; } // Ignatius's slag bombs (ignatius.js)
       if (d.bomber) { this.tickBomber(u, events); continue; }
       if (u.spikes && u.spikes.length) this.tickSpikes(u, dt, events);
       if (u.fans && u.fans.length) this.tickFans(u, dt, events);
@@ -148,6 +151,8 @@ export const bossMethods = {
       if (u.sweeps && u.sweeps.length) this.tickSweeps(u, dt, events);
       if (d.reformFor) { this.tickBarrier(u, events); this.tickPhylactery(u, dt, events); }
       if (d.heat) this.tickHeat(u, dt, events);
+      if (d.stages) this.tickForge(u, dt, events); // Ignatius: stages, armour, rock (ignatius.js)
+      if (!u.alive) continue;
       if (d.opening && !u.opened) { u.opened = true; this.summonFor(u, d.opening, events); } // Morthul: skeletons stand with him from the start
       if (d.hpCalls && !u.dust) this.tickHpCalls(u, events);
       if (d.boneGuard) this.tickBoneGuard(u);
@@ -257,6 +262,11 @@ export const bossMethods = {
         return;
       }
       c.remaining -= dt;
+      // The blow starts `landMs` before the wind-up is over, so the hit counts as it LANDS (user: heroes fell with the fist still up).
+      if (!c.channel && !c.swung && c.def.landMs && c.remaining <= c.def.landMs) {
+        c.swung = true;
+        events.push({ type: 'bossSwing', unit: u, ability: c.def, landMs: Math.max(0, c.remaining) });
+      }
       if (c.channel) {
         c.channel.timer -= dt;
         while (c.channel.timer <= 0 && c.channel.tick < c.channel.spec.ticks) {
@@ -400,18 +410,19 @@ export const bossMethods = {
       u.foe = t.uid;
       events.push({ type: 'blink', unit: u, from, target: t });
     }
-    events.push({ type: 'bossAbility', unit: u, ability: a, targets: a.sweep ? [] : targets, minor: !!a.minor }); // a sweep marks each hero when it gets there
+    events.push({ type: 'bossAbility', unit: u, ability: a, targets: a.sweep ? [] : targets, minor: !!a.minor, swung: !!(cast && cast.swung) }); // a sweep marks each hero when it gets there
     if (a.spikes) this.startSpikes(u, a.spikes, events);
     if (a.chain && targets[0]) return this.enemyChain(u, targets[0], a.chain, events); // Storm Caller (enemyTraits.js)
     if (a.sweep) return this.startSweep(u, a, targets, events);
     if (a.harpoon) return this.throwHarpoon(u, targets[0], a, events); // Drowned Harpooner
     if (a.shell) this.shellUp(u, a, events); // Coral Titan
     if (a.hunt) this.startHunt(u, a, events); // Deep Angler
+    if (a.bombs) return this.throwBombs(u, a.bombs, events); // Ignatius
     for (const t of targets) {
       if (!t.alive) continue;
       if (a.percentMaxHp) this.percentHit(u, t, a.percentMaxHp, events, 'percentHit', a.minionPercent);
       if (!t.alive) continue;
-      if (a.damageMultiplier) this.strike(u, t, events, { multiplier: a.damageMultiplier, damageType: a.damageType, ability: true });
+      if (a.damageMultiplier) this.strike(u, t, events, { multiplier: a.damageMultiplier, damageType: a.damageType, ability: true, moveName: a.name, noImpact: a.look === 'slagHammer' });
       if (!t.alive) continue;
       for (const spec of a.apply || []) if (spec.chance == null || this.rng() * 100 < spec.chance) this.applyStatus(t, spec, u, `boss_${a.id}`, events); // `chance` %: Tail Sweep's stun
       if (a.healAllies) this.healUnit(t, (t.maxHp * a.healAllies) / 100, events, { aura: false });
@@ -435,12 +446,21 @@ export const bossMethods = {
       for (let i = 0; i < a.daggers.count && pool.length; i++) {
         const t = this.pickWeighted(pool);
         if (!t.alive) continue;
-        this.strike(u, t, events, { multiplier: a.daggers.damageMultiplier, projectile: 'knife', ability: true });
-        if (t.alive) for (const spec of a.daggers.apply || []) this.applyStatus(t, spec, u, `boss_${a.id}_dagger`, events);
+        this.throwKnife(u, u, t, events, (ev) => {
+          this.strike(u, t, ev, { multiplier: a.daggers.damageMultiplier, ability: true, moveName: a.name });
+          if (t.alive) for (const spec of a.daggers.apply || []) this.applyStatus(t, spec, u, `boss_${a.id}_dagger`, ev);
+        });
       }
     }
     if (a.clones) this.spawnClones(u, a.clones.statPercent, events);
     if (a.shatterClones) this.shatterClones(u, a.shatterClones.multiplier, events);
+  },
+
+  // A knife flies from `from` to t; `land(events)` = its hit, when it gets there (combat.json attackTiming.knifeMs; lost if boss u dies first).
+  throwKnife(u, from, t, events, land) {
+    events.push({ type: 'projectile', from, to: t, kind: 'knife' });
+    (u.chargeHits ||= []).push({ t, remaining: this.rules.attackTiming.knifeMs || 0, fn: (_, ev) => land(ev) });
+    if (!this.rules.attackTiming.knifeMs) this.tickChargeHits(u, 0, events);
   },
 
   // A move's `summon`: one spec, or a list (War Drum: goblin + archer).
@@ -631,20 +651,28 @@ export const bossMethods = {
   // ---- Ignatius: heat ----------------------------------------------------------------------------
   tickHeat(u, dt, events) {
     if (u.dust) return;
-    this.addHeat(u, (u.def.heat.perSec * dt) / 1000, events);
+    if (u.crust) return; // changing stage, or cracked open after it
+    this.addHeat(u, ((u.def.stages ? this.stageOf(u).heatPerSec : u.def.heat.perSec) * dt) / 1000, events);
   },
 
   addHeat(u, n, events) {
     const h = u.def.heat;
+    if (u.crust) return;
     u.heat = Math.max(0, u.heat + n);
     if (u.heat < h.max) return;
     u.heat = 0;
-    const targets = this.defenders();
-    events.push({ type: 'bossAbility', unit: u, ability: { id: 'eruption', name: 'ERUPTION' }, targets });
+    if (u.def.upgrades) this.forgeUpgrade(u, events); // Ignatius forges himself an upgrade
+    else this.forgeErupt(u, events);
+  },
+
+  forgeErupt(u, events) {
+    const h = u.def.heat, targets = !u.def.stages || this.stageOf(u).erupt ? this.defenders() : []; // (a stage without `erupt`: only the look)
+    if (u.def.change) this.startChange(u, events);
+    events.push({ type: 'bossAbility', unit: u, ability: { id: 'eruption', name: u.def.stages ? `${this.stageOf(u).name}!` : 'ERUPTION' }, targets });
     for (const t of targets) {
       if (!t.alive) continue;
-      this.strike(u, t, events, { multiplier: h.eruption.damageMultiplier, damageType: h.eruption.damageType, ability: true });
-      if (t.alive) for (const spec of h.eruption.apply || []) this.applyStatus(t, spec, u, 'eruption', events);
+      this.strike(u, t, events, { multiplier: h.eruption.damageMultiplier, damageType: h.eruption.damageType, ability: true, moveName: 'Eruption' });
+      if (t.alive) this.burnBy(u, t, h.eruption.apply, 'eruption', events);
     }
   },
 
@@ -743,7 +771,7 @@ export const bossMethods = {
     const f = lane.x1 === undefined ? null : laneProgress(lane);
     const hitOne = (t, ev) => {
       ev.push({ type: 'chargeHit', unit: t, from: u }); // the scene shakes the hero hard
-      if (a.damageMultiplier) this.strike(u, t, ev, { multiplier: a.damageMultiplier, damageType: a.damageType, ability: true });
+      if (a.damageMultiplier) this.strike(u, t, ev, { multiplier: a.damageMultiplier, damageType: a.damageType, ability: true, moveName: a.name, noImpact: a.look === 'slagHammer' });
       if (t.alive) for (const spec of a.apply || []) this.applyStatus(t, spec, u, `boss_${a.id}`, ev);
     };
     u.chargeHits = [...(u.chargeHits || []), ...hit.map((t) => ({ t, remaining: f ? ms * f(t) : 0, fn: hitOne }))];
@@ -805,7 +833,7 @@ export const bossMethods = {
       const f = fan.a.fan;
       const hitOne = (t, ev) => {
         ev.push({ type: 'kunaiHit', unit: t, from: u });
-        if (f.damageMultiplier) this.strike(u, t, ev, { multiplier: f.damageMultiplier, ability: true });
+        if (f.damageMultiplier) this.strike(u, t, ev, { multiplier: f.damageMultiplier, ability: true, moveName: fan.a.name });
         for (let i = 0; i < (f.stacks || 1) && t.alive; i++) for (const spec of f.apply || []) this.applyStatus(t, spec, u, `boss_${fan.a.id}`, ev);
       };
       const hits = [];
@@ -929,7 +957,7 @@ export const bossMethods = {
   shatterClones(u, multiplier, events) {
     for (const c of this.enemies.filter((e) => e.alive && e.def.glass)) {
       const t = this.nearest(c, this.frontDefenders());
-      if (t) this.strike(c, t, events, { multiplier, damageType: 'ice', ability: true, projectile: 'knife' });
+      if (t) this.throwKnife(u, c, t, events, (ev) => this.strike(c, t, ev, { multiplier, damageType: 'ice', ability: true, moveName: 'Shatter' }));
       c.xpless = true;
       this.killUnit(c, events);
     }

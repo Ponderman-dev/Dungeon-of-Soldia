@@ -56,7 +56,8 @@ function doomResistCut(unit) {
 //   opts.multiplier: skill damage (x the attacker's attack). opts.damageType: overrides the attacker's type.
 export function computeDamage(attacker, defender, rules, damageTypes, rng, opts = {}) {
   const type = opts.damageType || attacker.damageType;
-  const evasion = Math.min(defender.stats.evasion, rules.caps.evasion);
+  const aim = opts.basic && attacker.def ? attacker.def.punchAimPercent || 0 : 0; // Ignatius: his punches see through that share of the dodging
+  const evasion = Math.min(defender.stats.evasion, rules.caps.evasion) * (1 - aim / 100);
   if (!opts.sure && rng() * 100 < evasion) return { dodged: true, crit: false, amount: 0, mult: 1 }; // opts.sure: can't be dodged (Thunderstruck)
 
   // Parry (Samurai's Focus Stance): every hit is stopped completely.

@@ -254,6 +254,19 @@ export const movementMethods = {
         if (u.knock.remaining <= 0) u.knock = null;
         continue;
       }
+      // ON FIRE (statuses.json onFire.run): it runs left and right round the spot where it caught fire.
+      if (!this.has(u, 'onFire')) u.panic = null;
+      else if (!this.heldStill(u) && !this.has(u, 'rooted') && !u.def.object && M.layout) {
+        const R = this.statusDefs.onFire.run, p = (u.panic ||= { x: Math.min(M.layout.width - M.layout.marginX - R.rangePx, Math.max(M.layout.marginX + R.rangePx, u.x)), dir: u.x > M.layout.width / 2 ? -1 : 1 });
+        const d = step * R.speedShare;
+        u.x += p.dir * d;
+        if ((u.x - p.x) * p.dir >= R.rangePx) p.dir = -p.dir; // far enough: back the other way
+        u.speed = dt > 0 ? (d * 1000) / dt : 0;
+        knocked.add(u); // (nobody holds it in its reach)
+        walking.add(u);
+        heading.set(u, { x: p.dir, y: 0, d, slide: 0 });
+        continue;
+      }
       if (this.isStunned(u) || u.pending || u.casting || u.bossCast || u.shelled || u.def.object || u.dust || u.burrowed || u.chargeAway > 0) continue; // frozen in place, busy, an object, underground
       if (this.has(u, 'rooted')) continue; // Warden's Shackles: chained to the spot (it can still attack what is in reach)
       let goal = null;
@@ -475,7 +488,7 @@ export const movementMethods = {
       // A walker sliding round a body got its own step PLUS the push out PLUS the sidestep: up to 2x walking pace for
       // a moment (it looked like a dart). One update never moves a walker more than walkMaxStep x its normal step.
       const cap = step * (M.walkMaxStep || Infinity);
-      if (walking.has(u) && !u.knock && moved > cap) {
+      if (walking.has(u) && !u.knock && !u.panic && moved > cap) {
         u.x = b.x + ((u.x - b.x) * cap) / moved;
         u.y = b.y + ((u.y - b.y) * cap) / moved;
         moved = cap;

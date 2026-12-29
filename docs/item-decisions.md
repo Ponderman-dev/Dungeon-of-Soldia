@@ -683,6 +683,9 @@ charms, heroes and items still make it much stronger. Numbers are first guesses,
 - Same day, user: 'ice spikes needs 600% dmg': Ice Spikes 450 -> 600% (per extra copy stays +100%). Bench: one copy +21% faster fights, three copies +51%
   (Euclid of Elements on the same fights: +15% / +53%).
 
+- 2026-12-28, user: Frostfire Core bursts an enemy at most once per second (combat.json `frostfire.waitMs`): with Frozen Demon Head they set each other off without end.
+- 2026-12-28, user: FREEZE 5s -> 3s, icicle much smaller (`ICE_SPIKE.headTall` 0.7). Bosses can be frozen again 4.5s after a freeze ends.
+
 ## Text fixes from the review (2026-12-21)
 - Hourglass per copy: '7% of what is left' (the text said 5%; the item always gave 7%).
 - Cinder Cloak per copy: '+15 resist, +4% burn damage' (the text said +20%; extra copies always gave +4%).

@@ -67,7 +67,7 @@ export function countEvents(rs, events, { floor = 0, floorMs = 0 } = {}) {
       } else if (isHero(e.unit)) {
         const h = rs.heroes[e.unit.uid];
         h.fellFloor = floor;
-        h.killer = isEnemy(e.killer) ? who(e.killer) : h.lastHitBy;
+        h.killer = isEnemy(e.killer) ? who(e.killer) : e.cause && isEnemy(e.cause.by) ? who(e.cause.by) : h.lastHitBy; // (a burn or poison names who lit it)
       }
     }
   }

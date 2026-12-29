@@ -39,6 +39,7 @@
     "taunt": { "tab": "control", "text": "Must attack the one who taunted it." },
     "silence": { "tab": "control", "text": "Cannot cast skills." },
     "charm": { "tab": "control", "text": "Fights for the other side for a while." },
+    "onFire": { "tab": "control", "text": "Burns and runs around in a panic: no attacks, no skills." },
     "webbed": { "tab": "control", "text": "Stuck in a web." },
     "shield": { "tab": "good", "text": "Soaks damage before health." },
     "invulnerable": { "tab": "good", "text": "Takes no damage at all." },

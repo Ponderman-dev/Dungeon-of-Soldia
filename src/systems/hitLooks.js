@@ -40,6 +40,27 @@ const front = (u) => ({ x: u.x + u.side * u.hw, y: u.mid, f: -u.side }); // f = 
 // (user, session 54: 'the hits are not centered to the enemies') melee looks land on the MIDDLE of the body.
 const centre = (u) => ({ x: u.x, y: u.mid, f: -u.side });
 
+// Ignatius's burning fist (user: 'hit effects so I can better see who he is hitting'): a white-hot flash with jagged spikes where
+// the fist lands, tongues of flame that shoot up on both sides of the body, embers thrown on in the punch's direction. col = [core, hot, flame, deep].
+function forgePunch(q, u, col) {
+  const g = pen(), { x, y, f } = centre(u), [core, hot, flame, deep] = col;
+  const wide = u.hw + 3;
+  for (let i = 0; i < 7; i++) { // the tongues: crooked, wide at the foot, thin at the tip, each its own height and moment;
+    // low in the middle, so the hero's face stays in sight when he punches twice a second
+    const p = ph(q, 0.04 + rnd(i * 5) * 0.12, 0.75 + rnd(i * 7) * 0.25); if (p <= 0 || p >= 1) continue;
+    const bx = x + ((i / 6) * 2 - 1) * wide, tall = (u.y - u.top) * (0.22 + Math.abs(i - 3) * 0.13 + rnd(i * 3 + 1) * 0.2) * Math.sin(Math.PI * Math.min(1, p * 1.15)), foot = u.y - 1 - p * 5;
+    for (let k = 0; k <= tall; k++) {
+      const h = k / Math.max(1, tall), sway = Math.sin(k * 0.7 + i * 2 + q * 14) * (0.4 + h * 1.3), w = h < 0.35 ? 1 : h < 0.7 ? 0.5 : 0;
+      for (let d = -Math.ceil(w); d <= Math.ceil(w); d++) if (Math.abs(d) <= w + 0.5) g.px(bx + sway + d, foot - k, d === 0 && h < 0.45 ? hot : h < 0.75 ? flame : deep, (1 - ph(p, 0.6, 1)) * 0.95);
+    }
+  }
+  const s = ph(q, 0, 0.42); // the blow itself
+  if (s < 1) for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2 + 0.3 + rnd(i) * 0.4, r1 = (5 + rnd(i * 11) * 6) * easeOut(Math.min(1, s * 2 + 0.3)), r0 = r1 * s; g.line(x + Math.cos(a) * r0, y + Math.sin(a) * r0, x + Math.cos(a) * r1, y + Math.sin(a) * r1, i % 3 ? hot : core, 1 - s * 0.7); }
+  if (q < 0.2) g.disc(x, y, 3.4 * (1 - q * 3), core, 1);
+  sparks(g, x, y, 9, [hot, flame, core], ph(q, 0.05, 1), 15, 21, 1.4, f);
+  return { draws: g.out, tint: q < 0.5 ? [q < 0.12 ? core : flame, 0.6 * (1 - q * 2) + 0.05] : null, dx: q < 0.45 ? Math.round(3 * f * (1 - q / 0.45)) : 0 };
+}
+
 // ---- melee looks: (q 0..1, u body, t) -> { draws, tint, dx } ----
 export const MELEE_LOOKS = {
   steelArc(q, u) { // (user, session 54: 'make the knight slash a bit different, it doesn't look centered') one curved sword
@@ -83,6 +104,8 @@ export const MELEE_LOOKS = {
     if (q < 0.2) g.disc(x, y, 3 * (1 - q / 0.2) + 0.5, C.white, 1);
     const d = ph(q, 0.1, 1); if (d > 0 && d < 1) for (let i = 0; i < 4; i++) g.px(u.x + (i < 2 ? -1 : 1) * (u.hw + 1 + d * (3 + (i % 2) * 3)), u.y - 1 - Math.sin(d * Math.PI) * 2, K.dust, 1 - d);
     return { draws: g.out, tint: q < 0.3 ? [C.white, 0.4] : null, dx: q < 0.4 ? Math.round(3 * f * (1 - q / 0.4)) : 0 }; },
+  forgePunch: (q, u) => forgePunch(q, u, [0xfffbe0, 0xffd95a, 0xff8a26, 0xd8401c]),
+  forgePunchBlue: (q, u) => forgePunch(q, u, [0xf4ffff, 0x9fe8ff, 0x3f9cff, 0x2a50d8]),
   bite(q, u) { const g = pen(), { x, y, f } = centre(u); const c = easeOut(ph(q, 0, 0.3)), a = fade(q, 0.5);
     if (a > 0) { const gap = 4 * (1 - c); for (let i = 0; i < 4; i++) { const tx = x - 3 * f + i * 2 * f; g.px(tx, y - 1 - gap, C.white, a); g.px(tx, y - 2 - gap, C.white, a); g.px(tx + f, y - 2 - gap, C.white, a * 0.6);
       g.px(tx + f, y + 1 + gap, C.white, a); g.px(tx + f, y + 2 + gap, C.white, a); g.px(tx, y + 2 + gap, C.white, a * 0.6); } }

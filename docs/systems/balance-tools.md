@@ -32,3 +32,5 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   number change is judged fairly; also counts his moves per fight. Data files are not changed. About a minute (4 processes).
 - DEEP ENEMIES (`node scripts/dev/deep-enemies.mjs [reps] [kinds|floors|both] ["id.stats.attack=8,..."]`): floors 120+ are too deep for `curve.mjs`, so the
   saved ready squads fight there: each enemy kind alone (same threat budget) and real floors with / without the ocean enemies. About a minute.
+- `scripts/dev/boss-real.mjs` (2026-12-28): a boss against squads from REAL smart runs. `collect <floor> <runs> <file>` once (800 runs = 84 squads at floor 120, some minutes), then
+  `fight <file> <times> now "ignatius.stats.health=9000"`: the same squads and dice for every version. Trust it over `boss-versions.mjs` (random items, far too weak).

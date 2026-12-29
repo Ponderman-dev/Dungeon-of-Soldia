@@ -36,10 +36,12 @@ export const effectsMethods = {
     if (!this.statusG) this.statusG = this.add.graphics().setDepth(DEPTH.heroBar - 0.05);
     const g = this.statusG;
     g.clear();
+    if (this.forgeBackG) { this.forgeBackG.clear(); this.forgeTopG.clear(); }
     const now = this.time.now;
     for (const v of this.views.values()) {
       const u = v.unit;
       if (!u.alive || !v.ch.active) { if (v.ch.active) v.ch.setStatusLook(null, 0); continue; }
+      const forge = this.state.enemies.find((e) => e.def.stages); // Ignatius: his burns turn blue with him
       const kinds = {};
       for (const st of u.statuses) {
         const age = isFinite(st.total) && isFinite(st.remaining) ? st.total - st.remaining : 1e9;
@@ -69,6 +71,7 @@ export const effectsMethods = {
       let look;
       try { look = statusLook(kinds, v.box, now + (u.uid % 7) * 137, TUNE); } // each fighter a little out of step
       catch (err) { console.error(err); continue; } // a broken effect must never stop the fight
+      if ((kinds.burn || kinds.onFire) && u.side === 'hero' && forge && this.state.stageOf(forge).flame === 'blue') look = bossFx.blueFlames(look);
       if (v.hitTint && isWhiteFlash(v.hitTint[0])) v.hitTint = null; // no white flashes (config.js)
       // A Gravedigger's Spade shadow (`unit.ghost`) is always a one-colour ghostly purple silhouette (a dark one vanished on the dark floor): its tint wins over every status tint.
       v.ch.setStatusLook(u.ghost ? [0x7a5cf0, 0.9] : (!selfFrozen && v.hitTint) || look.tint, look.ice); // frozen: the ice wins over the green heal glow
@@ -80,7 +83,12 @@ export const effectsMethods = {
       if (u.def.reformFor) this.drawCrystal(g, v, now);
       // Frost Warden's plates as PART PICTURES (`plates.parts`, in break order; picture 1 = that part without its plate).
       // Ignatius: his seams glow as his heat gauge fills (`heat.glow` = those parts; picture 1 from half full, 2 near bursting).
-      if (u.def.heat && u.def.heat.glow) { const q = u.heat / u.def.heat.max; for (const name of u.def.heat.glow) v.ch.setPicture(name, q >= 0.8 ? 2 : q >= 0.5 ? 1 : 0); }
+      if (u.def.heat && u.def.heat.glow) {
+        const q = u.heat / u.def.heat.max, least = u.def.stages ? this.state.stageOf(u).glow : 0;
+        const pic = u.crust ? 2 : Math.max(least, q >= 0.8 ? 2 : q >= 0.5 ? 1 : 0); // changing stage / cracked open: cracks full of fire
+        for (const name of u.def.heat.glow) v.ch.setPicture(name, pic);
+      }
+      if (u.def.stages) this.drawForge(g, v, now);
       // Sela: below half health her mirror face stays cracked (`wornPictures`).
       if (u.def.wornPictures) for (const [name, n] of Object.entries(u.def.wornPictures.parts)) v.ch.setPicture(name, (u.hp / u.maxHp) * 100 < u.def.wornPictures.below ? n : 0);
       if (u.def.plates && u.def.plates.parts) u.def.plates.parts.forEach((name, k) => v.ch.setPicture(name, k < u.plates ? 0 : 1));
@@ -106,6 +114,31 @@ export const effectsMethods = {
     // Ice breaking off a fighter whose Freeze just ended.
     this.iceBreaks = (this.iceBreaks || []).filter((b) => now - b.start < 400 && b.view.ch.active);
     for (const b of this.iceBreaks) this.paintFx(g, b.view, iceBreak(b.view.box || bodyBox(b.view.unit.def.parts, b.view.unit.def.height), (now - b.start) / 400));
+  },
+
+  // Ignatius: his fire's colours by stage, the fire on him, and his armour.
+  drawForge(g, v, now) {
+    const u = v.unit, flame = this.state.stageOf(u).flame;
+    if (v.forgeFlame !== flame) { v.forgeFlame = flame; v.ch.setEliteLook(flame ? { key: `forge:${flame}`, color: (c) => bossFx.forgeColor(flame, c) } : null); }
+    (u.def.armor.parts || []).forEach((name, k) => { const part = v.ch.parts[name]; if (part) part.image.setVisible(k >= u.def.armor.at.length - u.armorLeft); });
+    if (flame && (!u.crust || this.state.changing(u))) this.drawForgeFire(v, now, flame);
+  },
+
+  // His fire (bossFx.forgeFire): a layer behind him and one over him; each fire goes where the part it burns on goes.
+  drawForgeFire(v, now, flame) {
+    const ch = v.ch;
+    if (!ch.visible || ch.alpha <= 0) return;
+    if (!this.forgeBackG) { this.forgeBackG = this.add.graphics(); this.forgeTopG = this.add.graphics(); }
+    this.forgeBackG.setDepth(ch.depth - 0.0005); this.forgeTopG.setDepth(ch.depth + 0.0005);
+    const sx = ch.scaleX, w = Math.abs(sx), sy = Math.abs(ch.scaleY);
+    for (const fire of bossFx.forgeFire(flame, Math.floor(now / bossFx.FORGE_FIRE_MS))) {
+      const part = ch.parts[fire.on], img = part && part.image, G = fire.front ? this.forgeTopG : this.forgeBackG;
+      if (!img) continue;
+      const turn = Phaser.Math.DegToRad(img.angle), cos = Math.cos(turn), sin = Math.sin(turn);
+      // (the fire is carried round by the part's turn but keeps burning upwards)
+      const cx = fire.x - part.restX, cy = fire.y - part.restY, dx = img.x + cx * cos - cy * sin - fire.x, dy = img.y + cx * sin + cy * cos - fire.y;
+      for (const [x, y, pw, ph, c] of fire.draws) G.fillStyle(c, ch.alpha).fillRect(sx > 0 ? ch.x + (x + dx) * sx : ch.x + (x + pw + dx) * sx, ch.y + (y + dy) * sy, pw * w, ph * sy);
+    }
   },
 
   // Morthul's crystal: a shine over it; while his dragon lives, the DRAGON BARRIER and the thread that feeds it.
@@ -177,6 +210,11 @@ export const effectsMethods = {
     g.clear();
     top.clear();
     const P = CHAR_SCALE;
+    for (const b of this.state.enemies) if (b.alive && b.def.fuse && b.x !== undefined) { // Ignatius's slag bomb: the same ring, filling up as its fuse burns
+      const S = b.def.fuse, p = 1 - Math.max(0, b.fuse) / S.ms;
+      g.lineStyle(2, 0xff7a2a, 0.35 + 0.4 * p).strokeEllipse(b.x, b.y, S.radius * 2, S.radius * 1.4);
+      g.fillStyle(0xff7a2a, 0.08 + 0.18 * p).fillEllipse(b.x, b.y, S.radius * 2 * p, S.radius * 1.4 * p);
+    }
     for (const b of this.state.bombs || []) {
       const p = 1 - b.remaining / b.total; // 0 when dropped, 1 when it goes off
       g.lineStyle(2, 0xff4a3a, 0.35 + 0.4 * p).strokeEllipse(b.x, b.y, b.radius * 2, b.radius * 1.4);
@@ -381,7 +419,8 @@ export const effectsMethods = {
   // A giant icicle bursts up round a fighter (Frozen Demon Head, Frost Warden's Ice Spikes); it holds still inside while
   // it is frozen, then the icicle shatters (freeze over, or it died). itemFx.iceSpikeFx. A fighter already inside one
   // keeps that icicle (its freeze was refreshed, so it stands longer).
-  encaseIcicle(v) {
+  // `tall` = the icicle's height in body heights (the Demon Head's is low, about waist high: it covered the boss and half the room; user twice: smaller).
+  encaseIcicle(v, tall) {
     if (v.icicle) return;
     let body = this.fxBody(v), shatterAt = null;
     const start = this.time.now;
@@ -397,7 +436,7 @@ export const effectsMethods = {
         this.cameras.main.shake(110, 0.003);
       }
       if (v.ch.active && shatterAt === null) body = this.fxBody(v);
-      return shatterAt !== null && ms - shatterAt > itemFx.ICE_SPIKE.shatterMs ? [] : itemFx.iceSpikeFx(ms, body, now, shatterAt);
+      return shatterAt !== null && ms - shatterAt > itemFx.ICE_SPIKE.shatterMs ? [] : itemFx.iceSpikeFx(ms, body, now, shatterAt, tall);
     }, ['item', 'iceSpike']);
   },
 
@@ -639,7 +678,7 @@ export const effectsMethods = {
   addImpact(e, a, t) {
     let type = IMPACT_MS[e.damageType] ? e.damageType : IMPACT_MS[e.attacker.damageType] ? e.attacker.damageType : 'melee';
     // (session 54) a plain melee basic hit plays the attacker's own look (heroes / enemies.json `hitLook`: steelArc, chop...)
-    const look = e.basic && !e.rider && type === 'melee' && e.attacker.def && e.attacker.def.hitLook;
+    const look = e.basic && !e.rider && type === 'melee' && e.attacker.def && (((e.attacker.def.stages || [])[e.attacker.stage] || {}).hitLook || e.attacker.def.hitLook); // (Ignatius: a stage's own look)
     if (look && IMPACT_MS[look]) type = look;
     const shotLook = e.basic && !e.rider && !e.attacker.hitType && type === e.attacker.damageType && e.attacker.def && e.attacker.def.shotLook; // the Bard's note
     if (shotLook && IMPACT_MS[shotLook]) type = shotLook;
@@ -828,7 +867,7 @@ export const effectsMethods = {
         v.grave = this.makeGrave(bodyX, v.ch.homeY);
       });
     });
-    // '<NAME> FELL' over the hero.
+    // '<NAME> FELL' over the hero (what did it was tried as a third line; the user took it back out).
     const y = v.ch.homeY - headHeight(v.unit.def) * charScale(v.unit.def) - 34;
     const t = this.add.text(v.ch.homeX, y, `${v.unit.name.toUpperCase()}\nFELL`, { fontFamily: UI.font, fontSize: `${D.textSizePx}px`, color: D.textColor, stroke: '#000000', strokeThickness: 4, align: 'center' })
       .setOrigin(0.5).setDepth(DEPTH.popup).setScale(1.6).setAlpha(0);

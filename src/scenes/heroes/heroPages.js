@@ -55,7 +55,7 @@ export function section(s, page, x, y, w, h, title) {
 }
 
 // The 7 hero stats as label + value cells, `cols` per row (no window). Returns the y under them.
-function statCells(s, page, def, x, y, w, cols = 4, rh = 24) {
+export function statCells(s, page, def, x, y, w, cols = 4, rh = 24) {
   STATS.forEach(([k, key, suf], i) => {
     const sx = x + (i % cols) * (w / cols), sy = y + rh / 2 + Math.floor(i / cols) * rh;
     const a = s.text(page, sx, sy, k, 'small').setOrigin(0, 0.5);

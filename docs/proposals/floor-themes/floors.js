@@ -4,7 +4,7 @@
 const COL = 'floors1', KEY = 'soldia-floors1';
 const ROWS = [
   ['sela', 'Floors 135 to 140: Sela the Mirror Witch', 'Mirrors under sheets first, then bare ones, then broken ones. On 139 she looks out of the glass, and on 140 she waits in a room full of mirrors.', [135, 136, 137, 138, 139, [140, 'her room']]],
-  ['lake', 'Floors 155 to 160: Vharox and the drowned grove', 'The wall falls apart and the lake comes in. Behind it the lake runs between two mountains, under a small moon. On 160 only the door is left, standing in a bit of broken wall.', [155, 156, 157, 158, 159, [160, 'the lake']]]];
+  ['lake', 'Floors 155 to 160: Vharox and the drowned grove', 'The wall falls apart and the lake comes in. Behind it the lake runs into a gorge, with cliffs so tall you never see the top and a small moon in the gap. On 160 only the door is left, standing in a bit of broken wall.', [155, 156, 157, 158, 159, [160, 'the lake']]]];
 let notes = {}, db = null; const dirty = new Set(), views = {}, timers = {};
 try { notes = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };

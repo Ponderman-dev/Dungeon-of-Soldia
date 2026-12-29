@@ -11,7 +11,7 @@ export const SAVE_KEY = 'dungeon-of-soldia-save-v1';
 export function emptyProgress() {
   return {
     version: 1,
-    stats: { bestFloor: 0, totalKills: 0, totalFloors: 0, runs: 0, bossesBeaten: 0, bossIds: [], playMs: 0, itemsFound: 0, heroRuns: {}, deaths: 0, heroRecords: {}, recentRuns: [] },
+    stats: { bestFloor: 0, totalKills: 0, totalFloors: 0, runs: 0, bossesBeaten: 0, bossIds: [], playMs: 0, itemsFound: 0, heroRuns: {}, deaths: 0, heroRecords: {}, heroBosses: {}, recentRuns: [] },
     profile: {}, // name, profile hero, banner (ProfileScene; defaults in profile.json)
     achievements: [], // ids earned (systems/achievements.js)
     seen: { met: [], beaten: {}, statuses: [], items: [] }, // the Glossary's memory (systems/glossary.js)
@@ -83,7 +83,7 @@ function cleanRun(r) {
     floor: count(r.floor), kills: count(r.kills), ms: count(r.ms), items: count(r.items),
     bosses: strings(r.bosses), heroes: heroIds(r.heroes).slice(0, 3),
     heroStats: (Array.isArray(r.heroStats) ? r.heroStats : []).filter((h) => isObj(h) && typeof h.id === 'string').slice(0, 3)
-      .map((h) => ({ id: heroId(h.id), fellFloor: count(h.fellFloor), reached: count(h.reached ?? h.fellFloor), kills: count(h.kills), damage: count(h.damage), healing: count(h.healing) })),
+      .map((h) => ({ id: heroId(h.id), fellFloor: count(h.fellFloor), reached: count(h.reached ?? h.fellFloor), kills: count(h.kills), damage: count(h.damage), healing: count(h.healing), bosses: counts(h.bosses) })),
   };
 }
 
@@ -98,6 +98,9 @@ export function cleanProgress(data) {
   for (const [id, n] of Object.entries(counts(st.heroRuns))) stats.heroRuns[heroId(id)] = (stats.heroRuns[heroId(id)] || 0) + n;
   stats.heroRecords = {};
   for (const [id, r] of Object.entries(isObj(st.heroRecords) ? st.heroRecords : {})) if (isObj(r) && (id === heroId(id) || !isObj(st.heroRecords[heroId(id)]))) stats.heroRecords[heroId(id)] = counts(r);
+  // Bosses beaten per hero, hero id -> boss id -> times (quests.js: Champion skins).
+  stats.heroBosses = {};
+  for (const [id, b] of Object.entries(isObj(st.heroBosses) ? st.heroBosses : {})) if (isObj(b)) stats.heroBosses[heroId(id)] = { ...stats.heroBosses[heroId(id)], ...counts(b) };
   // Recent runs (recordRun): only well-formed entries, max RECENT_RUNS.
   stats.recentRuns = (Array.isArray(st.recentRuns) ? st.recentRuns : []).filter((r) => isObj(r) && typeof r.code === 'string' && r.code.length <= 40)
     .slice(0, RECENT_RUNS).map((r) => ({ code: r.code, share: cleanShare(r.share), floor: count(r.floor), kills: count(r.kills), ms: count(r.ms), heroes: heroIds(r.heroes).slice(0, 3), at: Number.isFinite(r.at) && r.at > 0 ? Math.floor(r.at) : 0 })); // at = a date in ms (past the 1e12 counter cap)
@@ -185,7 +188,9 @@ export function recordRun(progress, { code = null, share = null, floor, kills, m
   for (const id of heroes) s.heroRuns[id] = (s.heroRuns[id] || 0) + 1;
   // Per-hero records (Heroes page STATS): heroStats = the run summary's heroes (runStats.js finishRun).
   s.heroRecords = { ...(s.heroRecords || {}) };
+  s.heroBosses = { ...(s.heroBosses || {}) }; // only bosses the hero was still standing for (runStats.js)
   for (const h of heroStats) {
+    for (const [boss, n] of Object.entries(h.bosses || {})) s.heroBosses[h.id] = { ...s.heroBosses[h.id], [boss]: ((s.heroBosses[h.id] || {})[boss] || 0) + n };
     const r = { runs: 0, bestFloor: 0, floors: 0, kills: 0, damage: 0, healing: 0, deaths: 0, ...s.heroRecords[h.id] };
     r.runs += 1;
     const reached = h.reached ?? h.fellFloor ?? 0; // the deepest floor, also when a resurrection led back up

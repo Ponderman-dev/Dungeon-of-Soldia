@@ -1,13 +1,15 @@
 // Quests (systems/quests.js, data/quests.json): skins by kills, Genesis skins by floors, token quests, the daily three.
 import fs from 'fs';
 import { lookGoal, lookEarned, nextLook, repeatGoal, rollDaily, dailyGoals, settleQuests } from '../../src/systems/quests.js';
-import { ownsLook, wearLook } from '../../src/systems/looks.js';
-import { emptyProgress, cleanProgress, recordRun } from '../../src/systems/progress.js';
+import { ownsLook, wearLook, forSale } from '../../src/systems/looks.js';
+import { newRunStats, countEvents, finishRun } from '../../src/systems/runStats.js';
+import { emptyProgress, cleanProgress, recordRun, checkpointRun, settlePendingRun } from '../../src/systems/progress.js';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const Q = r('quests.json'), looks = r('shop.json').looks, heroes = r('heroes.json').map((h) => h.id), prof = r('profile.json'), start = r('unlocks.json').start;
 const free = looks.filter((l) => l.free), gen = looks.filter((l) => l.seeker), gift = gen.find((l) => l.id === Q.seeker.gift);
 const settle = (p, o) => settleQuests(p, Q, looks, o);
+const settle2 = (p) => { const q = cleanProgress(JSON.parse(JSON.stringify(p))); settlePendingRun(q); return q; };
 const run = (p, hero, kills, floor = 10, bosses = []) => recordRun(p, { floor, kills, bosses, heroes: [hero], heroStats: [{ id: hero, fellFloor: floor, kills }] });
 
 ok('every free skin has a goal, and every goal is a free skin', free.every((l) => Q.skins[l.id] > 0) && Object.keys(Q.skins).every((id) => free.some((l) => l.id === id)));
@@ -30,6 +32,19 @@ ok('icons are clean rectangles', Object.values(Q.icons).every((rows) => rows.eve
   p.seeker = true; settle(p);
   ok('an owner gets the gift at once, and the one whose floors are done', ownsLook(gift, p) && ownsLook(other, p) && gen.filter((l) => ownsLook(l, p)).length === 2);
   p.seeker = false; ok('no Seeker any more: they rest', !ownsLook(gift, p)); p.seeker = true; ok('...and come back', ownsLook(gift, p)); }
+
+// Champion skins (`earned`; user: 'beat morthul with the hero'): the boss, with that hero still standing. A made-up skin, so this does not wait for the shop.
+{ const boss = Q.champion.boss, champ = (hero) => ({ id: 'test_' + hero, hero, earned: true }), list = [champ('knight'), champ('mage')], p = emptyProgress();
+  const units = ['knight', 'mage'].map((id, i) => ({ uid: i + 1, side: 'hero', def: { id, name: id }, items: [] })), foe = (id) => ({ uid: 9, side: 'enemy', def: { id, name: id, boss: true } });
+  const fight = (...deaths) => { const rs = newRunStats(units); countEvents(rs, deaths.map((unit) => ({ type: 'death', unit })), { floor: 20 }); const s = finishRun(rs, units, { floor: 21, kills: 1, ms: 1 });
+    return { floor: 21, kills: 1, bosses: s.bosses.map((b) => b.id), heroes: ['knight', 'mage'], heroStats: s.heroes }; };
+  ok('the champion boss is a real boss', r('enemies.json')[boss].boss && Object.values(r('dungeons.json')).some((d) => JSON.stringify(d.bosses || {}).includes(`"${boss}"`)));
+  recordRun(p, fight(foe('grukk'))); ok('another boss does not open a Champion skin', !settleQuests(p, Q, list).length);
+  const cut = settle2(checkpointRun(cleanProgress(JSON.parse(JSON.stringify(p))), fight(units[1], foe(boss), units[0])));
+  recordRun(p, fight(units[1], foe(boss), units[0])); settleQuests(p, Q, list);
+  ok('only the hero still standing gets it', ownsLook(list[0], p) && !ownsLook(list[1], p));
+  ok('...also from a run that was cut off, and the save keeps the count', [cut, cleanProgress(JSON.parse(JSON.stringify(p)))].every((x) => lookEarned(x, Q, list[0]) && !lookEarned(x, Q, list[1])));
+  ok('Champion skins are never sold', !forSale(list).length); }
 
 { const p = emptyProgress(), a = nextLook(p, Q, looks, start);
   ok('the next skin is one for a hero the player has', a.free && start.includes(a.hero));

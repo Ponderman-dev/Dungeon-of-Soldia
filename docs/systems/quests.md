@@ -7,6 +7,9 @@ Camp > QUESTS. Skins, Genesis skins, banners and tokens are earned by playing; e
   walked alive, new here. `progress.quests` holds only: `used` (paid-out part of repeating quests), the day's quests, `news`.
 - **Free skins:** kills with that hero, a different goal per hero, because heroes kill at very different speeds (median per bot run: Rogue 135,
   Cleric 20). First skin = about 5 good runs, second = 3x. A new free skin needs a goal in `skins` (the test says so).
+- **Champion skins** (user, 2026-12-29: 'beat morthul with the hero'): beat Morthul once with that hero STILL STANDING when he falls (`champion` in quests.json).
+  Counted in `stats.heroBosses[hero][boss]` (runStats.js notes who stands at each boss death; every boss is kept). A look with `earned: true` follows this rule and is never sold.
+  The skins are NOT in shop.json yet (waiting for Keep on the review page); when they go in, the Quests page needs a place for them. Old saves: earlier wins are not known per hero, so they start at 0.
 - **Genesis skins:** Seeker owners only: 200 floors with that hero; `gift` (Genesis Knight) at once. Play before owning a Seeker counts.
 - **Banners:** banners of profile.json that open with an achievement (achievements.json), only shown here.
 - **Tokens:** daily quests (3 of a pool of 6, new at midnight, all done = 1 reroll), 50 floors = 1 reroll (tokens.md), 10 bosses = 1 resurrection.

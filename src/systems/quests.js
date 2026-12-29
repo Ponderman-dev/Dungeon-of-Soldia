@@ -12,9 +12,11 @@ export const emptyQuests = () => ({ used: {}, day: 0, list: [], paid: false, new
 const record = (p, hero) => (p.stats.heroRecords || {})[hero] || {};
 const goal = (have, need) => ({ have: Math.min(have, need), need, done: have >= need });
 
-// How far a skin of the game (shop.json look) is: { have, need, done, kind: 'kills' | 'floors' }, or null (a sold one).
+// How far a skin of the game (shop.json look) is: { have, need, done, kind: 'kills' | 'floors' | 'boss' }, or null (a sold one).
 export function lookGoal(progress, Q, look) {
   if (look.free && Q.skins[look.id]) return { ...goal(record(progress, look.hero).kills || 0, Q.skins[look.id]), kind: 'kills' };
+  // Champion skins (`earned`): beat Q.champion.boss with this hero still standing.
+  if (look.earned) return { ...goal(((progress.stats.heroBosses || {})[look.hero] || {})[Q.champion.boss] || 0, Q.champion.value), kind: 'boss' };
   if (!look.seeker) return null;
   const g = goal(record(progress, look.hero).floors || 0, Q.seeker.floors);
   return { ...g, kind: 'floors', gift: look.id === Q.seeker.gift, done: g.done || look.id === Q.seeker.gift };

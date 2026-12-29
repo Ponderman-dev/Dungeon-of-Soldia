@@ -1,10 +1,10 @@
 // FLOOR THEMES review (2026-12-28): its own file on the shared review page, above the other cards. Pictures: above-100.mjs (Sela), lake.mjs (Vharox), kraken.mjs (floor-<n>.png, 390 x 846).
-// Notes: db collection `floors1`, docs kraken / waters / sela2 / lake2 (earlier rounds: sela, lake = 'perfect', rooms / brood / frost / bandits / morthul) { verdict, text }.
+// Notes: db collection `floors1`, docs kraken2 / waters2 / sela2 / lake2 (earlier rounds: sela, lake = 'perfect', rooms / brood / frost / bandits / morthul) { verdict, text }.
 {
 const COL = 'floors1', KEY = 'soldia-floors1';
 const ROWS = [
-  ['kraken', 'Floors 175 to 180: the Abyss Kraken', 'Clouds close over the moon, her black ink runs through the water and coral covers the ruins. Then her arms come up, first small ones, then two giant ones behind the door.', [175, 176, 177, 178, 179, [180, 'her room']]],
-  ['waters', 'Floors 161 to 174: the open lake', 'After Vharox you stay outside. The lake gets a little deeper and darker as you go: ruins and lilies first, then coral, shells and a sunken ship.', [161, 167, 173]],
+  ['kraken2', 'Floors 175 to 180: down into the abyss', 'No moon. The cliffs close in until the last strip of light is gone, and only the glowing things of the sea give light. Her ink spreads and her arms come up.', [175, 176, 177, 178, 179, [180, 'her room']]],
+  ['waters2', 'Floors 161 to 174: the valley closes in', 'After Vharox the moon is gone and the cliffs move closer. The gap gets thinner and the lake darker as you go.', [161, 167, 173]],
   ['sela2', 'Floors 135 to 140: Sela, darker', 'Your note: less light. Darker walls and floor, darkest at the sides. The mirrors still catch the light.', [135, 136, 137, 138, 139, [140, 'her room']]],
   ['lake2', 'Floors 155 to 160: Vharox (you said perfect)', 'Not changed. Here to compare.', [155, 156, 157, 158, 159, [160, 'the lake']]]];
 let notes = {}, db = null; const dirty = new Set(), views = {}, timers = {};

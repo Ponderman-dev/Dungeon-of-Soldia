@@ -187181,10 +187181,10 @@
         "name": "Blink",
         "minor": true,
         "everyMs": 5000,
-        "firstMs": 2500,
+        "firstMs": 5000,
         "target": "lowestHero",
         "blink": true,
-        "damageMultiplier": 1.3
+        "damageMultiplier": 1
       }
     ],
     "flying": false,

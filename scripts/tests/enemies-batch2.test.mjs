@@ -54,7 +54,7 @@ ok('the Banshee flies', defs.banshee.flying === true);
   const { s, es, h } = mk(['blinkimp']);
   freeze(s);
   h[1].hp = h[1].maxHp * 0.3; // the weakest
-  const ev = run(s, 2600);
+  const ev = run(s, defs.blinkimp.abilities[0].firstMs + 100); // its first Blink (the time comes from the data)
   const b = ev.find((e) => e.type === 'blink');
   ok('Blink Imp: teleports next to the hero with the lowest health and stabs it', b && b.target === h[1] && Math.hypot(es[0].x - h[1].x, es[0].y - h[1].y) < 60 && ev.some((e) => e.type === 'attack' && e.target === h[1] && e.attacker === es[0]));
   ok('...and keeps fighting that hero', es[0].foe === h[1].uid);

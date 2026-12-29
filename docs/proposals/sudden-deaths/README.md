@@ -26,7 +26,7 @@ No single idea is enough; together they are.
 ## The version that works (new-version.json)
 1. HIT LIMIT (new rule): one hit takes at most 35% of a hero's max health.
 2. GUARD (new rule): a hero who loses 40% of max health within 1 s takes half damage for 1.5 s (then 6 s before it can happen again).
-3. Blink Imp: Blink 130% -> 100%, first at 5 s (was 2.5). Storm Wyvern: Swoop 140% -> 110%, first at 6 s (was 4).
+3. Blink Imp: Blink 130% -> 100%, first at 5 s (was 2.5): BUILT 2026-12-29 (user: 'go!'; alone: imp kills 28 -> 3 in 240 runs, depth unchanged). Storm Wyvern: Swoop 140% -> 110%, first at 6 s (was 4).
 4. Enemy growth per 3 floors: attack +45% (was 53), health +54% (was 40). Floors 80+: health +2.5% a floor, attack +1% (both were 1.5).
 5. Heroes gain +0.5 defense, +0.5 resist, +0.5 attack speed per level (the user's idea).
 6. Enemies gain +1 defense and resist per 3 floors, at most +30 and never above 40 in total (the user's idea).
@@ -47,6 +47,7 @@ No single idea is enough; together they are.
 | Bosses 40 / 60 / 100 won | 91 / 69 / 97% | 95 / 73 / 93% |
 
 ## Open points
+- THE USER DOES NOT WANT THE 35% HIT LIMIT (2026-12-29: 'I still want some one hit death just not frequently'): one-hit deaths must stay possible, only rarer.
 - A bit easier than today on floors 41-60 (74% of runs pass floor 50, today 63%): tune with enemy health or count after the user plays it.
 - The hit limit also softens boss moves; decide whether telegraphed boss moves should ignore it.
 - Items: attack speed items (Quick Gloves, Bloodlust Mask, Jolly Banner, War Banner) are a percent of the hero's own speed, so they get

@@ -1,5 +1,5 @@
 // AFTER THE KRAKEN (user, 2026-12-29: 'after kraken, the heroes walk on 5 empty floors then they arrive at the entrance castle').
-// 181-187 (first 5, then '2 more floors'): no enemies, no wall, no door: one long stone road out of the black water, over the nothing, to the castle.
+// 181-187 (first 5, then '2 more floors'): no enemies, no wall, no door: one long stone road out of the black water, over the nothing. The castle is NOT shown on the way (user: 'we dont need to see the full castle'): more lamps, statues, then the road opens at the gate.
 // 188: the entrance.
 // Run: node docs/proposals/floor-themes/walk.mjs <out folder>  -> floor-181..188 .png
 import fs from 'node:fs';
@@ -8,16 +8,8 @@ import * as L from './lib.mjs';
 import { field, hash, clamp } from './lake.mjs';
 import { P, S, KNIGHT, MAGE, ARCHER, ROGUE, banner } from './castle.mjs';
 const { W, H, WALL, mix, shade } = L, out = process.argv[2] || '.'; const RUN = process.argv[1] === fileURLToPath(import.meta.url); if (RUN) fs.mkdirSync(out, { recursive: true });
-const HOR = 50; // where the far castle stands
 const SP = { ...P, post: ['.eee.', 'eeEEd', 'EEEdd', '.EEd.', '.EEd.', '.EEd.', 'eEEdd', 'EEddd'], postLit: ['.f...', '.ff..', 'fRff.', 'fRRf.', 'xyyyx', '.xyx.', '.eee.', 'eeEEd', 'EEEdd', '.EEd.', '.EEd.', '.EEd.', 'eEEdd', 'EEddd'], jelly: ['.OOo.', 'OOooo', 'ooooo', '.o.o.', 'o.o..', '..o.o'] };
 const pal = { ...P, O: 0x9ad8d8, o: 0x4f9aa4 };
-// a tower: face, lit left edge, dark right edge, a pointed roof in his indigo, small lit windows
-function tower(C, x, base, w, h, roof, T, seed) { const [f, l, d] = T.stone, top = base - h;
-  for (let y = top; y < base; y++) for (let i = 0; i < w; i++) C.set(x + i, y, i === 0 ? l : i >= w - Math.max(1, w >> 2) ? d : T.bricks && (y - top) % 5 === 0 ? d : T.bricks && ((y - top) % 5 === 2 && hash((x + i) >> 1, y + seed) > 0.8) ? l : f);
-  for (let i = -1; i <= w; i++) { C.set(x + i, top, l); C.set(x + i, top + 1, d); }
-  for (let j = 0; j < roof; j++) { const r = ((w + 2) / 2) * (1 - (j + 0.5) / roof), m = x + (w - 1) / 2; for (let i = Math.ceil(m - r); i <= Math.floor(m + r); i++) C.set(i, top - 1 - j, i < m - r * 0.3 ? T.roof[1] : i > m + r * 0.4 ? T.roof[2] : T.roof[0]); }
-  if (w > 3) for (let y = top + 5; y < base - 6; y += 9) if (hash(x, y + seed) < T.lit) { const m = x + (w >> 1) - 1; C.set(m, y, 0xe0a050); C.set(m, y + 1, 0xc07c3c); if (w > 7) { C.set(m, y + 2, 0xc07c3c); C.set(m, y - 1, 0x7a5a48); } C.glow(m, y, w > 7 ? 5 : 3, 0xd99a50, 0.2); } }
-// time (seconds) moves the mist, the water, the flames and the sea life (walk-clip.mjs); 0 = the sample picture
 // ONE LONG ROAD (user: heroes getting smaller = 'jarring', 'we can add more floors'): straight, seen from above, the same width everywhere; every floor is the next piece
 // of the same picture, so nothing jumps when the floors slide. All numbers glide from this floor's value (bottom) to the next floor's (top).
 const HALF = 31, FIRST = 181, LAST = 187, NUM = ['cliff', 'water', 'light', 'dark', 'worn', 'holes'];
@@ -31,34 +23,29 @@ function walk(n, time = 0) {
   // the cliffs of the abyss on both sides stand back, floor by floor
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const g = y + up, side = x < 65 ? 0 : 1, e = side ? W - 1 - x : x, edge = P_[y].cliff + (wall(side * 60 + 5, g * 0.6) - 0.5) * 15; if (P_[y].cliff < 1 || e > edge) continue; const v = hash(Math.floor(e / 4 + (wall(x, g * 0.3) - 0.5) * 3), 31 + side), c = [0x101823, 0x151f2c, 0x121b27, 0x1a2533][Math.floor(v * 4)]; C.set(x, y, e > edge - 1.4 ? 0x33475a : e > edge - 3 ? shade(c, 8) : c); }
   // the road
-  const slab = [0x4a4d5e, 0x434656, 0x505366, 0x3e4151], bay = (y) => { for (const [a, b] of T.bays || []) if (y >= a && y < b) return 15 - Math.max(0, 5 - (y - a), 5 - (b - 1 - y)); return 0; };
+  const slab = [0x4a4d5e, 0x434656, 0x505366, 0x3e4151], bay = (y) => { if (T.flare && y < T.flare) return y < T.flare - 22 ? 26 : y < T.flare - 11 ? 18 : 9; // three broad steps out to the terrace of the gate
+    for (const [a, b] of T.bays || []) if (y >= a && y < b) return 15 - Math.max(0, 5 - (y - a), 5 - (b - 1 - y)); return 0; };
   for (let y = 0; y < H; y++) { const g = y + up, p = P_[y], r = Math.floor(g / 11), v = g % 11, more = bay(y), l = HALF + more - (more ? 0 : Math.floor(hash(r, 41) * p.worn * 7)), rr = HALF + more - (more ? 0 : Math.floor(hash(r, 42) * p.worn * 7));
     for (let x = 65 - l; x <= 65 + rr; x++) { const u = x + (r % 2) * 7, i = Math.floor(u / 14), f = u % 14; if (hash(i * 5, r + 7) < p.holes && Math.abs(x - 65) > 13 && !more) continue;
       let c = slab[Math.floor(hash(i, r + 3) * 4)]; if (f < 1 || v === 0) c = 0x262834; else if (v === 1) c = shade(c, 6); else if (v === 10) c = shade(c, -6); else if (hash(x, g) > 0.97) c = shade(c, 7);
       if (x < 66 - l) c = 0x6a6d7e; else if (x > 64 + rr) c = 0x2a2c38; c = mix(c, 0x0a0d17, 0.14 + p.dark); C.set(x, y, c);
       if (p.water > 0.4) { const d = film(x, g) - (1.42 - p.water * 0.84); if (d > 0) C.set(x, y, d < 0.035 ? 0x3c6474 : 0x0d1f2c, d < 0.035 ? 0.7 : 0.8); } } }
   for (let q = 0; q < 9; q++) { let x = C.int(44, 86), y = C.int(6, H - 14); for (let k = C.int(4, 10); k > 0; k--) { C.lit(x, y, -13); x += C.rnd() < 0.5 ? 1 : -1; if (C.rnd() < 0.6) y++; } }
-  // the last floors: the castle at the end of the road, which goes into the mist below it
-  if (T.castle) { for (let y = 0; y < 92; y++) for (let x = 0; x < W; x++) { const b = clamp(1 - Math.hypot((x - 65) / 66, (y - 46) / 52)), step = Math.floor((b + (soft(x, y) - 0.5) * 0.12) * 5) / 5, sky = mix(0x070a12, 0x2c3558, clamp(step) * T.sky), k = clamp((92 - y + (big(x + time * 2.2, y * 2) - 0.5) * 26) / 26); C.set(x, y, sky, Math.round(k * 5) / 5); }
-    for (const [x, w, h, roof] of T.castle) tower(C, x, HOR + 2, w, h, roof, T.look, T.seed);
-    for (let x = 0; x < W; x++) { const a = T.castle.reduce((m, [cx, w]) => Math.max(m, Math.min(x - cx + 3, cx + w + 3 - x)), 0), low = HOR + 3 + Math.min(a * 0.9, T.crag) * (0.55 + soft(x * 1.4, 70) * 0.8); if (a > 0) for (let y = HOR + 2; y < low; y++) { const v = hash(Math.floor(x / 3 + (wall(x, y * 0.4) - 0.5) * 2), 77); C.set(x, y, v > 0.7 ? T.look.stone[0] : v > 0.35 ? T.look.stone[2] : shade(T.look.stone[2], -5)); } }
-    for (let y = HOR; y < 90; y++) for (let x = 0; x < W; x++) { const m = big(x + time * 3 + 40, y * 2.2) * 0.7 + soft(x + time * 5, y * 2.4) * 0.3 + 0.28 - Math.abs(y - 68) / 42; if (m > 0.5) C.set(x, y, m > 0.62 ? 0x232c4c : 0x1a2140, 0.85); } }
   for (const [name, x0, y0, side] of T.things) { const y = y0 + (name === 'jelly' ? Math.round(Math.sin(time * 1.3 + x0) * 2 - Math.sin(x0) * 2) : 0), lamp = name === 'postLit' ? Math.floor(time * 7 + y0 * 3 + (x0 === 'R' ? 4 : 0)) : 0, flip = name === 'postLit' && time ? lamp % 3 === 1 : side, x = x0 === 'L' ? 65 - HALF + 1 : x0 === 'R' ? 65 + HALF - 6 : x0;
     if (WHO[name]) { const b = WHO[name], cut = side === 'broken' ? b.length - 7 : 0, rows = b.slice(cut).map((r, j) => [...r].map((c, i) => (cut && j < 3 && hash(i + x, 9) * 4 > j + 0.6 ? '.' : c)).join('')); C.stamp(S.foot, x, y, pal, {}); C.stamp(rows, x + 1, y - rows.length + 1, pal, { shadow: 0 }); continue; }
-    const s = SP[name] || S[name]; if (name === 'postLit') C.glow(x + 2, y + 1, 19, 0xd99a50, 0.26 + (time ? (hash(lamp, 5) - 0.5) * 0.07 : 0)); if (name === 'jelly') C.glow(x + 2, y + 2, 12, 0x5fc0c8, 0.16); C.stamp(s, x, y, pal, { flip, shadow: name === 'jelly' ? 0 : 10 }); }
+    const s = SP[name] || S[name]; if (name === 'postLit') C.glow(x + 2, y + 1, 19, 0xd99a50, 0.26 + (time ? (hash(lamp, 5) - 0.5) * 0.07 : 0)); if (name === 'brazier') C.glow(x + 4, y + 2, 20, 0xd99a50, 0.22 + (time ? (hash(Math.floor(time * 7) + x, y) - 0.5) * 0.08 : 0)); if (name === 'jelly') C.glow(x + 2, y + 2, 12, 0x5fc0c8, 0.16); C.stamp(s, x, y, pal, { flip, shadow: name === 'jelly' ? 0 : 10 }); }
   for (let q = 0; q < T.motes; q++) { const x = C.int(2, W - 3) + Math.round((Math.sin(time * 0.5 + q) - Math.sin(q)) * 4), y = C.int(8, H - 8) - Math.round((Math.sin(time * 0.4 + q * 2) - Math.sin(q * 2)) * 5); C.set(x, y, 0x8fd0d4, 0.8); C.glow(x, y, 3, 0x5fc0c8, 0.14); }
   return C;
 }
 const WHO = { knight: KNIGHT, mage: MAGE, archer: ARCHER, rogue: ROGUE };
-const far1 = { stone: [0x1b2138, 0x2a3252, 0x141829], roof: [0x20204a, 0x2f3064, 0x171735], lit: 0.75 }, mid = { stone: [0x222840, 0x363d5c, 0x181d2f], roof: [0x262655, 0x393a72, 0x1b1b3d], lit: 0.75 }, far2 = { stone: [0x2b3149, 0x434a68, 0x1d2234], roof: [0x2c2c60, 0x43457f, 0x1f1f45], lit: 0.7, bricks: true };
 const FLOORS = {
   181: { seed: 4, cliff: 30, water: 1, light: 0.05, dark: 0.18, worn: 1, holes: 0.12, motes: 16, things: [['coral', 98, 128], ['tubes', 27, 60], ['jelly', 26, 196], ['jelly', 100, 34], ['weed', 97, 214], ['weed', 28, 128], ['rubbleS', 50, 246]] },
   182: { seed: 17, cliff: 16, water: 0.72, light: 0.14, dark: 0.16, worn: 0.9, holes: 0.1, motes: 5, things: [['jelly', 14, 214], ['weed', 99, 236], ['rubble', 42, 110], ['rubbleS', 82, 40]] },
   183: { seed: 23, cliff: 6, water: 0.3, light: 0.24, dark: 0.14, worn: 1, holes: 0.14, motes: 0, things: [['rubbleS', 44, 196], ['rubble', 78, 74]] },
   184: { seed: 37, cliff: 0, water: 0, light: 0.46, dark: 0.1, worn: 0.9, holes: 0.11, motes: 0, bays: [[96, 134]], things: [['knight', 21, 118, 'broken'], ['mage', 97, 118, 'broken'], ['rubble', 36, 124], ['head', 88, 126], ['post', 'R', 220], ['post', 'L', 40], ['postLit', 'R', 35]] },
-  185: { seed: 47, cliff: 0, water: 0, light: 0.68, dark: 0.06, worn: 0.45, holes: 0.03, motes: 0, sky: 0.6, look: far1, crag: 8, castle: [[45, 4, 11, 5], [81, 4, 11, 5], [51, 5, 17, 7], [74, 5, 17, 7], [49, 32, 9, 0], [57, 5, 24, 8], [68, 5, 24, 8], [61, 8, 31, 11]], things: [['postLit', 'L', 210], ['postLit', 'R', 210], ['postLit', 'L', 136], ['postLit', 'R', 136]] },
-  186: { seed: 53, cliff: 0, water: 0, light: 0.8, dark: 0.04, worn: 0.25, holes: 0, motes: 0, sky: 0.8, look: mid, crag: 12, castle: [[25, 6, 17, 8], [99, 6, 17, 8], [28, 74, 13, 0], [36, 8, 26, 10], [86, 8, 26, 10], [44, 42, 20, 0], [47, 9, 35, 11], [74, 9, 35, 11], [57, 16, 41, 13]], bays: [[150, 188]], things: [['archer', 21, 172], ['rogue', 97, 172], ['postLit', 'L', 226], ['postLit', 'R', 226], ['postLit', 'L', 108], ['postLit', 'R', 108]] },
-  187: { seed: 59, cliff: 0, water: 0, light: 0.95, dark: 0.02, worn: 0.1, holes: 0, motes: 0, sky: 0.95, look: far2, crag: 17, castle: [[8, 9, 26, 11], [113, 9, 26, 11], [12, 106, 20, 0], [24, 11, 38, 13], [95, 11, 38, 13], [36, 58, 31, 0], [40, 12, 50, 14], [78, 12, 50, 14], [54, 22, 64, 14]], bays: [[150, 188]], things: [['knight', 21, 172], ['mage', 97, 172], ['postLit', 'L', 232], ['postLit', 'R', 232], ['postLit', 'L', 196], ['postLit', 'R', 196], ['postLit', 'L', 126], ['postLit', 'R', 126], ['postLit', 'L', 96], ['postLit', 'R', 96]] },
+  185: { seed: 47, cliff: 0, water: 0, light: 0.6, dark: 0.06, worn: 0.5, holes: 0.05, motes: 0, things: [['postLit', 'L', 232], ['post', 'R', 237], ['postLit', 'L', 142], ['postLit', 'R', 142], ['postLit', 'L', 52], ['postLit', 'R', 52], ['rubbleS', 80, 96], ['shieldOld', 44, 196]] },
+  186: { seed: 53, cliff: 0, water: 0, light: 0.7, dark: 0.04, worn: 0.3, holes: 0.02, motes: 0, bays: [[96, 134]], things: [['archer', 21, 118], ['rogue', 97, 118], ['postLit', 'L', 244], ['postLit', 'R', 244], ['postLit', 'L', 178], ['postLit', 'R', 178], ['postLit', 'L', 38], ['postLit', 'R', 38], ['helm', 82, 216]] },
+  187: { seed: 59, cliff: 0, water: 0, light: 0.8, dark: 0.02, worn: 0, holes: 0, motes: 0, flare: 46, bays: [[150, 188]], things: [['knight', 21, 172], ['mage', 97, 172], ['postLit', 'L', 246], ['postLit', 'R', 246], ['postLit', 'L', 206], ['postLit', 'R', 206], ['postLit', 'L', 118], ['postLit', 'R', 118], ['postLit', 'L', 76], ['postLit', 'R', 76], ['brazier', 13, 14], ['brazier', 107, 14]] },
 };
 // ---- 188: the entrance
 function entrance(time = 0, open = 0) { // open 0-1 = the two leaves swing in

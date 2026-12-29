@@ -64,7 +64,11 @@ const plainFloor = (floorArt, over, size, tint, seed) => floorArtPixels({
 // `under` = flat things on the floor (rugs, a web: [first step, sprite, x, y, flip, strength]), the only ones allowed in the fight area.
 export function buildUp(D, { step, layout, boss = false }, floorArt, size) {
   const B = (boss && D.boss) || {}, skip = B.skip || [], sprites = { ...D.sprites, ...B.sprites }, P = paletteOf({ ...D.palette, ...B.palette });
-  const pic = plainFloor(floorArt, B.art || {}, size, B.tint || D.tint, B.seed || D.seeds[layout]), C = painter(pic, 1);
+  // `old` = built on the catacombs (the floors after 100): their stone, shelves and a few of their props ([last step it shows, prop, x, y, flip]).
+  const seed = B.seed || D.seeds[layout], K = themes.catacombs, old = D.old;
+  const pic = old ? catacombs({ ...K, art: { ...K.art, ...B.art }, layouts: [{ seed, fills: old.fills, props: old.props.filter((e) => step <= e[0]).map((e) => e.slice(1)) }] }, { layout: 0, room: boss && !!D.boss }, floorArt, size)
+    : plainFloor(floorArt, B.art || {}, size, B.tint || D.tint, seed);
+  const C = painter(pic, 1);
   const all = (k) => [...(D[k] || []).filter((e) => step >= e[0] && !skip.includes(e[1])), ...(B[k] || [])];
   for (const [, name, x, y, flip, alpha] of all('under')) C.stamp(sprites[name], x, y, P, { shadow: 0, flip, alpha });
   for (const [, name, x, y, flip] of all('wall')) C.stamp(sprites[name], x, y, P, { shadow: 0, flip });

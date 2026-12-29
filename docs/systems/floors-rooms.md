@@ -39,5 +39,6 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   STYLE: the first set (one giant carved tusk gate / skull / silk tunnel, shaded by a formula) was REFUSED: 'looks too much renders and different artstyle'. Only small hand-typed sprites,
   three flat shades, the same floor stones as the build-up; anything big = a stack of small ones. `buildUp()` already draws them from `D.boss` ({ seed, art, palette, skip, sprites, under, wall, glows, props });
   `themeFor()` sets `look.boss` (key `<theme>-boss`) on the theme's last floor when it has a `boss`; Ignatius (120) has none and keeps the last forge step.
-  Later: 120 Ignatius' own room, 135-139 Sela, 155-159 Vharox, a last look near 200 (sample 199, first round 'good').
+  SAMPLES (2026-12-29, on the review page, not in the game): Sela 135-140 (mirrors) and Vharox 155-160 (storm breaks the wall open), `above-100.mjs`; built on the catacombs (`old` in a theme). Vharox also gets a GAMEPLAY gimmick: ideas offered (lightning rods + marked strikes / the storm breaks the dungeon / steal his eggs), waiting for the pick.
+  Later: 120 Ignatius' own room, a last look near 200 (sample 199, first round 'good').
   Review page file `floors.js`, notes in db `floors1` (rooms / brood / frost / bandits / morthul). Props stay along the wall and at the far edges; no swords as props (they read as crosses).

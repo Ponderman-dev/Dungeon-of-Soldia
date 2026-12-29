@@ -28,6 +28,10 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   **2.5 = 3 reach floor 160 (all 3 beat the 8th boss), deepest run 265, none pass 300**; 3.5 = 2, deepest 200; 5 = none
   pass 140. Floors 1-80 are untouched (median floor 53 in every variant). Bosses themselves are still won almost
   every time on floors 100+: it is the normal floors between them that end the runs now.
+- SUDDEN DEATHS (`node scripts/tests/sudden.mjs <runsPerSquad> <maxFloor> '<variant json>' ...`, 2026-12-28, user: 'mostly we got one shot kills'): smart-player
+  runs that record HOW heroes fall. SUDDEN = from 70%+ health to dead within 2 seconds. Per floor band: enemies, fight seconds, sudden share of all falls and of
+  FIRST falls, and what did it (attackers, biggest hit, basic / ability / dot, elites, main killers). Variants (`set`, `enemy`, `hg`, `ed`, `late`, `hitCap`,
+  `guard`...; the list is at the top of the file) play the SAME squads and dice and change no data file. About 4 minutes per 240 runs.
 - BOSS VERSIONS (`node scripts/dev/boss-versions.mjs <floor> <squads> now "<id>.path=value,..."`): the same ready squads fight each version of a boss, so a
   number change is judged fairly; also counts his moves per fight. Data files are not changed. About a minute (4 processes).
 - DEEP ENEMIES (`node scripts/dev/deep-enemies.mjs [reps] [kinds|floors|both] ["id.stats.attack=8,..."]`): floors 120+ are too deep for `curve.mjs`, so the

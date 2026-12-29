@@ -11,6 +11,7 @@ import * as bossFx from '../../systems/bossFx.js';
 import { ELEMENT_SLASH, MOMENT_MS } from '../../systems/hitFx.js';
 import { countEvents } from '../../systems/runStats.js';
 import { noteEvents } from '../../systems/glossary.js';
+import { shotLandMs, shotHit, barLoss } from '../../systems/hitLanding.js';
 import { SLOT_Y, T, FX, itemDefs, TUNE, DASH_BY_NAME, LOOK_BY_NAME, waveLook, charScale, DEPTH, SLOT_HUD } from './shared.js';
 
 // A boss that has its own animation clips: its wind-ups and flinch are animated, so it is not flashed for them.
@@ -28,18 +29,32 @@ export const eventsMethods = {
   // One batch of events. A v2 skill look (combat.json skillFx.look / wave / flask / counter) HOLDS the hits it draws:
   // that caster's damage numbers, the heals and the enemy deaths of the same batch wait until the look lands (hitMs,
   // + staggerMs per target in the look's target order), and projectiles the look already draws are not drawn again.
+  // Any other thrown shot whose damage was dealt as it left (Ricochet and boss knives, the Grimoire's ghost fire...)
+  // holds its own hit the same way until it arrives (systems/hitLanding.js). Health bars wait too (`view.owed`, setBar).
   // Only the drawing waits: the fight itself (BattleState) has already done it all.
   showEvents(events) {
     if (this.runStats) countEvents(this.runStats, events, { floor: this.floor, floorMs: this.state.floorMs }); // for the game-over summary
     if (this.seenBuf) noteEvents(this.seenBuf, events); // for the Glossary
     let hold = null;
-    for (const e of events) {
+    const shots = new Map(); // a shot's hit, and the enemy it hits (for its death) -> ms until it arrives
+    for (const [i, e] of events.entries()) {
       if (hold && e.type === 'projectile' && e.from === hold.unit && (hold.swallow || []).includes(e.kind)) continue;
       const opened = this.holdFor(e);
       if (opened !== undefined) { hold = opened; this.showEvent(e); continue; }
-      const late = hold && this.heldMs(hold, e);
+      const hit = shotHit(events, i);
+      // A hero who falls to the shot is shown at once: the defeat does not wait.
+      if (hit && (hit.target.alive || hit.target.side === 'enemy')) {
+        const ms = shotLandMs(e.kind, TUNE);
+        if (ms) { shots.set(hit, ms); shots.set(hit.target, Math.max(ms, shots.get(hit.target) || 0)); }
+      }
+      const late = Math.max((hold && this.heldMs(hold, e)) || 0, shots.get(e) || 0, e.type === 'death' && shots.has(e.unit) ? shots.get(e.unit) + 1 : 0);
       // (heldEvents: how many held events are still waiting; a won floor waits for them, BattleScene.update)
-      if (late) { this.heldEvents = (this.heldEvents || 0) + 1; this.time.delayedCall(late, () => { this.heldEvents -= 1; this.showEvent(e, true); }); }
+      if (late) {
+        const view = e.type === 'attack' ? this.views.get(e.target.uid) : null, loss = barLoss(e);
+        if (view) view.owed = (view.owed || 0) + loss; // its bar drops when the hit lands
+        this.heldEvents = (this.heldEvents || 0) + 1;
+        this.time.delayedCall(late, () => { this.heldEvents -= 1; if (view) view.owed = Math.max(0, view.owed - loss); this.showEvent(e, true); });
+      }
       else this.showEvent(e);
     }
   },

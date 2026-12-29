@@ -43,40 +43,36 @@ function tree(C, x, y, crown, flip = 1) { // (x, y) = the foot
 // Outside: night sky, a wood far away, the lake.
 const MOON = { x: 85, y: 10 };
 function outside(step) {
-  const C = L.canvas(new Uint32Array(W * H), 31), near = field(6, 8), sky = [0x1a2b36, 0x22363f, 0x2d454c, 0x3b575b];
+  const C = L.canvas(new Uint32Array(W * H), 31), near = field(6, 8), sky = [0x35546d, 0x3b5d76, 0x43677d, 0x4b7183];
   // the lake lies in a GORGE: sheer cliffs that run off the top of the picture (user: 'very steep valley ... that we didn't see the top'), a strip of sky and a small moon between them
   const mx = MOON.x, my = MOON.y, water = 44, rough = field(5, 21), long = field(1, 33);
   // half the gap at height y: nearly straight up, in steps (ledges); [gap at the water, how much wider at the top, seed]
-  const gap = (y, side, [g, more, k]) => { const n = Math.floor((y + (side > 0 ? 3 : 0) + k) / 6); return g + ((water - y) / water) * more + long(n, k + side * 5) * 4 - 2 + (rough(y, k + side) - 0.5) * 1.6; };
-  const CLIFFS = [[[3, 6, 1], 0x3a5b60, 0x466a6e, 0x334f55], [[11, 6, 7], 0x294850, 0x365a61, 0x213c44], [[22, 6, 13], 0x1b333a, 0x27454c, 0x152930]];
+  const gap = (y, side, [g, more, k]) => { const n = Math.floor((y + (side > 0 ? 3 : 0) + k) / 6); return g + ((water - y) / water) * more + long(n, k + side * 5) * 3 - 1.5 + (rough(y, k + side) - 0.5) * 1.6; };
+  const CLIFFS = [[[1, 9, 1], 0x2b474f, 0x375760, 0x243d45], [[11, 6, 7], 0x1b3139, 0x264049, 0x162930], [[22, 6, 13], 0x122329, 0x1b3037, 0x0e1c21]]; // dark against a moonlit sky (user: 'more contrast with the sky and moon')
   const rock = (x, y, [G, base, light, dark]) => { const side = x < mx ? -1 : 1, d = Math.abs(x - mx) - gap(y, side, G); if (d < 0) return null;
     const above = Math.abs(x - mx) - gap(y - 1, side, G) < 0; if (above) return light; // a ledge, lit from the sky
     if (d < 1) return side > 0 ? base : light;
-    // rough rock: tall uneven faces that lean a little, a slanted crack here and there, short ledges (straight lines all round looked like houses)
-    const lean = x + side * y * 0.16 + (rough(y * 0.6, G[2]) - 0.5) * 5, face = rough(lean * 1.15, y * 0.3 + G[2] * 3) * 0.75 + rough(x * 2.2, y * 0.9 + 40) * 0.25;
-    const ledge = (yy) => { const r = Math.floor((yy + Math.round(rough(x * 0.7, G[2]) * 7)) / 8), q = (yy + Math.round(rough(x * 0.7, G[2]) * 7)) - r * 8; return q === 0 && rough(x * 0.9 + r * 31, r * 9 + G[2]) > 0.6; };
-    if (ledge(y)) return light; if (ledge(y - 1) || ledge(y - 2)) return dark;
-    if (Math.abs(rough(x * 0.9 - side * y * 0.25, y * 0.45 + 70) - 0.5) < 0.025) return dark;
-    return face > 0.62 ? light : face < 0.42 ? dark : base; };
+    const strip = long(Math.floor((x + Math.floor(rough(y * 0.5, G[2]) * 3)) / 3), G[2]) * 0.7 + rough(x * 0.8, y * 0.22 + G[2]) * 0.5; // tall narrow faces, top to bottom (the version in the user's picture)
+    return strip > 0.8 ? light : strip < 0.42 ? dark : base; };
   for (let y = 0; y < WALL + 4; y++) for (let x = 0; x < W; x++) {
     let c = sky[Math.min(3, Math.floor((y + ((x * 7 + y * 3) % 5 === 0 ? 2 : 0)) / 11))];
     if (y < water) for (const K of CLIFFS) c = rock(x, y, K) ?? c;
     if (y >= water) c = y < 46 ? 0x2b4a4d : y < 55 ? 0x21474c : WATER.mid; C.set(x, y, c);
   }
-  for (let y = 34; y < water; y++) for (let x = 0; x < W; x++) if (Math.abs(x - mx) < 26) C.set(x, y, 0x6d908f, (y - 33) * 0.018 * (1 - Math.abs(x - mx) / 30)); // mist where the gorge goes on
+  for (let y = 34; y < water; y++) for (let x = 0; x < W; x++) if (Math.abs(x - mx) < 26) C.set(x, y, 0x4b7183, (y - 33) * 0.02 * (1 - Math.abs(x - mx) / 30)); // mist where the gorge goes on
   // small trees and hanging green on the ledges
-  for (const [K, side, y, small] of [[1, -1, 17, 1], [1, 1, 24, 1], [2, -1, 11, 0], [2, 1, 13, 0], [2, -1, 31, 1], [2, 1, 35, 1]]) { const G = CLIFFS[K][0], x = Math.round(mx + side * (gap(y, side, G) + 2)), c = K === 1 ? 0x355a50 : 0x2b4a3c; for (const [i, j] of small ? [[0, 0], [1, 0], [-1, 0], [0, -1], [1, -1], [0, 1], [2, 0], [0, 2]] : [[0, 0], [1, 0], [-1, 0], [2, 0], [-2, 0], [0, -1], [1, -1], [-1, -1], [0, -2], [1, 1], [0, 1], [0, 2], [0, 3], [2, 1]]) C.set(x + i * -side, y + j, j < 0 ? shade(c, 10) : c); }
+  for (const [K, side, y, small] of [[1, -1, 17, 1], [1, 1, 24, 1], [2, -1, 11, 0], [2, 1, 13, 0], [2, -1, 31, 1], [2, 1, 35, 1]]) { const G = CLIFFS[K][0], x = Math.round(mx + side * (gap(y, side, G) + 2)), c = K === 1 ? 0x274840 : 0x1d3a30; for (const [i, j] of small ? [[0, 0], [1, 0], [-1, 0], [0, -1], [1, -1], [0, 1], [2, 0], [0, 2]] : [[0, 0], [1, 0], [-1, 0], [2, 0], [-2, 0], [0, -1], [1, -1], [-1, -1], [0, -2], [1, 1], [0, 1], [0, 2], [0, 3], [2, 1]]) C.set(x + i * -side, y + j, j < 0 ? shade(c, 10) : c); }
   for (let x = 0; x < W; x++) if (Math.abs(x - mx) > 24) { const n = 2 + Math.floor(near(x, 2) * 5); for (let j = 0; j < n; j++) C.set(x, water - 1 - j, j === n - 1 ? 0x233d38 : 0x162826); } // the wood at their feet
   const skyAt = (x, y) => CLIFFS.every((K) => rock(x, y, K) === null);
-  for (const [x, y] of [[79, 4], [91, 3], [80, 17], [90, 18], [84, 23], [77, 10], [93, 9], [87, 1]]) if (skyAt(x, y)) C.set(x, y, 0x8fa9a6, 0.8);
+  for (const [x, y] of [[79, 4], [91, 3], [80, 17], [90, 18], [84, 23], [77, 10], [93, 9], [87, 1]]) if (skyAt(x, y)) C.set(x, y, 0xc0d2cc, 0.7);
   for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) { const d = Math.hypot(x, y); if (d < 3.3) C.set(mx + x, my + y, (x - 1) ** 2 + (y + 1) ** 2 < 1.5 || (x === -2 && y === 1) || x + y > 3 ? 0xb4bfb0 : 0xd3dac8); }
-  C.glow(mx, my, 11, 0xa9c4bd, 0.14);
+  for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) { const d = Math.hypot(x, y); if (d > 3.3 && d < 9 && skyAt(mx + x, my + y)) C.set(mx + x, my + y, 0xc4dcd8, d < 6 ? 0.2 : 0.09); } // its light stays in the sky, off the cliffs
   // ruins far out in the water: a row of thin columns, some broken
   for (const [x, top, w] of [[33, 26, 3], [41, 33, 3], [49, 24, 3], [97, 34, 3]]) { for (let y = top; y < 47; y++) for (let i = 0; i < w; i++) C.set(x + i, y, i === 0 ? 0x4d6866 : i === w - 1 ? 0x2c4344 : 0x3b5453); if (top < 27) for (let i = -1; i <= w; i++) C.set(x + i, top - 1, 0x4d6866); for (let y = 47; y < 53; y += 2) for (let i = 0; i < w; i++) C.set(x + i, y, 0x35595a, 0.7); }
   for (let i = -1; i < 12; i++) { C.set(41 + i, 23, 0x4d6866); C.set(41 + i, 24, 0x35504f); } // a beam still up on two of them
   for (let y = 46; y < WALL + 3; y += 2) for (let k = 0; k < 2; k++) { const n = C.int(2, 6), x0 = mx - 3 + C.int(-3, 2); for (let i = 0; i < n; i++) C.set(x0 + i, y, 0x9db9ad, 0.55); }
   for (let k = 0; k < 26; k++) { const y = C.int(47, WALL + 2), x = C.int(0, W - 6), n = C.int(2, 6); for (let i = 0; i < n; i++) C.set(x + i, y, 0x3f6d6e, 0.6); }
-  if (step === 4) C.stamp(['b.............b', 'bb...........bb', '.bbb..b.b..bbb.', '..bbbbbbbbbbb..', '....bbbbbbb....', '......bbb..b...', '.......b..b....', '........bb.....'], 68, 11, { b: 0x15203a }, { shadow: 0 }); // he crosses the moon
+  if (step === 4) C.stamp(['..........bb.', '........bbb..', '.bb..b.bbb...', 'bbbbbbbbb....', '..b.bbbbb....', '.....bbbbbb..', '......bb..bb.', '.......b...bb'], 77, 11, { b: 0x15203a }, { shadow: 0 }); // he flies past just under the moon, wings up (seen from the side: straight on it made a smiley)
   return C;
 }
 

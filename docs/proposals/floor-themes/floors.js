@@ -3,8 +3,8 @@
 {
 const COL = 'floors1', KEY = 'soldia-floors1';
 const ROWS = [
-  ['castle1', 'Floors 187 to 200: the hallowed castle of the First Hero', 'Statues of the four heroes who came here first. From 195 they break one after the other, the windows go out and the dark creeps in. 200 is his hall: the tombs of his three friends, and one that is still open.', [187, 193, 195, 196, 197, 198, 199, [200, 'his hall']]],
-  ['walk1', 'Floors 181 to 186: the empty road, then the gate', 'After the Kraken: five floors with no enemies, no walls and no doors. The black water ends, one window is lit far away, then the castle grows. 186 is the entrance, now with one real gate. The first one is a video.', [181, 182, 183, 184, 185, [186, 'the entrance']]],
+  ['castle1', 'Floors 189 to 200: the hallowed castle of the First Hero', 'Statues of the four heroes who came here first. From 195 they break one after the other, the windows go out and the dark creeps in. 200 is his hall: the tombs of his three friends, and one that is still open.', [189, 193, 195, 196, 197, 198, 199, [200, 'his hall']]],
+  ['walk1', 'Floors 181 to 188: the long road, then the gate', 'After the Kraken: seven floors with no enemies, one straight road from floor to floor. The black water ends, the first lamp burns, then the castle grows. 188 is the entrance. The first one is a video.', [181, 182, 183, 184, 185, 186, 187, [188, 'the entrance']]],
   ['kraken2', 'Floors 175 to 180: down into the abyss', 'No moon. The cliffs close in until the last strip of light is gone, and only the glowing things of the sea give light. Her ink spreads and her arms come up.', [175, 176, 177, 178, 179, [180, 'her room']]],
   ['waters2', 'Floors 161 to 174: the valley closes in', 'After Vharox the moon is gone and the cliffs move closer. The gap gets thinner and the lake darker as you go.', [161, 167, 173]],
   ['sela2', 'Floors 135 to 140: Sela, darker', 'Your note: less light. Darker walls and floor, darkest at the sides. The mirrors still catch the light.', [135, 136, 137, 138, 139, [140, 'her room']]],
@@ -39,7 +39,7 @@ function paint() { for (const [id, v] of Object.entries(views)) { const n = note
 for (const [id, name, words, list] of ROWS) {
   const card = el('div', 'card'), top = el('div', 'in'), strip = el('div', 'strip'), box = el('div', 'in');
   top.append(el('h3', '', name), el('p', '', words)); strip.tabIndex = 0; strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', name);
-  if (id === 'walk1') { const f = el('figure'), v = el('video'); v.src = 'long-walk.mp4'; v.controls = v.loop = v.muted = v.playsInline = true; v.preload = 'metadata'; v.poster = 'floor-184.png'; v.width = 390; v.height = 846; v.setAttribute('aria-label', 'Video of the walk, floors 181 to 186'); f.append(el('figcaption', '', 'Video: the walk'), v); strip.append(f); }
+  if (id === 'walk1') { const f = el('figure'), v = el('video'); v.src = 'long-walk.mp4'; v.controls = v.loop = v.muted = v.playsInline = true; v.preload = 'metadata'; v.poster = 'floor-186.png'; v.width = 390; v.height = 846; v.setAttribute('aria-label', 'Video of the walk, floors 181 to 188'); f.append(el('figcaption', '', 'Video: the walk'), v); strip.append(f); }
   for (const one of list) { const [file, who] = [].concat(one), n = who ? `${file}, ${who}` : file; const f = el('figure'), img = el('img'); img.src = `floor-${file}.png`; img.alt = `Floor ${n}`; img.width = 390; img.height = 846; f.append(el('figcaption', '', `Floor ${n}`), img); strip.append(f); }
   form(id, box, 'What should change?'); card.append(top, strip, box); if (list.length === 1) card.className = 'card one'; row.append(card);
 }

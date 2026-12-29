@@ -1,8 +1,8 @@
-// THE HALLOWED CASTLE OF THE FIRST HERO (user, 2026-12-29: 'a new dungeon inside dungeon, the hallowed castles of the first hero'): floors 187-200, behind the gate (181-186 = walk.mjs).
+// THE HALLOWED CASTLE OF THE FIRST HERO (user, 2026-12-29: 'a new dungeon inside dungeon, the hallowed castles of the first hero'): floors 189-200, behind the gate (181-188 = walk.mjs).
 // It stands at the bottom of the Kraken's abyss: pale stone, checkered floor, his indigo and gold, statues of the four heroes who came here first.
 // 195-199: his friends' statues break one after the other, the windows go out, darkness creeps in from the sides. 200: his hall, with the tombs of his friends and an open one.
 // Rules kept: no crosses (no swords as props, windows with slanted leading), nothing holy, no black outlines, flat shades, only flat things in the fight area.
-// Run: node docs/proposals/floor-themes/castle.mjs <out folder>  -> floor-187, 193, 195..200 .png
+// Run: node docs/proposals/floor-themes/castle.mjs <out folder>  -> floor-189, 193, 195..200 .png
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as L from './lib.mjs';
@@ -83,7 +83,7 @@ function castle(T) {
 }
 const F = true;
 const FLOORS = {
-  187: { seed: 9, dark: 0.16, worn: 0.35, carpet: 262, banner: [34, 0], windows: { out: 0.15, broken: 0.05 }, things: [['archer', 34, 61], ['rogue', 84, 61], ['shield', 11, 24], ['shield', 111, 24], ['brazier', 3, 82], ['brazier', 117, 82], ['tomb', -3, 122], ['candle', 5, 117], ['helm', 117, 128], ['candles', 118, 152], ['candle', 1, 170], ['shieldOld', 119, 186]] },
+  189: { seed: 9, dark: 0.16, worn: 0.35, carpet: 262, banner: [34, 0], windows: { out: 0.15, broken: 0.05 }, things: [['archer', 34, 61], ['rogue', 84, 61], ['shield', 11, 24], ['shield', 111, 24], ['brazier', 3, 82], ['brazier', 117, 82], ['tomb', -3, 122], ['candle', 5, 117], ['helm', 117, 128], ['candles', 118, 152], ['candle', 1, 170], ['shieldOld', 119, 186]] },
   193: { seed: 14, dark: 0.2, worn: 0.5, carpet: 262, banner: [33, 1], windows: { out: 0.3, broken: 0.12 }, things: [['knight', 34, 61], ['archer', 84, 61], ['mage', -1, 104], ['rogue', 118, 104, 0, F], ['candles', 1, 134], ['candle', 122, 134], ['brazier', 3, 160], ['brazier', 117, 160], ['helm', 16, 76], ['rubbleS', 112, 78], ['shieldOld', 118, 188]] },
   195: { seed: 21, dark: 0.22, worn: 0.6, carpet: 262, creep: 0.1, banner: [33, 1], windows: { out: 0.4, broken: 0.18 }, things: [['knight', 34, 61], ['archer', 84, 61], ['mage', -1, 104], ['rogue', 118, 104, 0, F], ['candles', 1, 136], ['candles', 119, 136, F], ['brazier', 3, 162], ['brazier', 117, 162], ['helm', 14, 76]] },
   196: { seed: 26, dark: 0.25, worn: 0.75, carpet: 258, creep: 0.2, banner: [33, 2], windows: { out: 0.52, broken: 0.26 }, cracks: [[84, 78, 16, 1]], things: [['knight', 34, 61], ['archer', 84, 61, 2], ['mage', -1, 104], ['rogue', 118, 104, 0, F], ['candle', 3, 136], ['candles', 119, 136, F], ['brazier', 3, 162], ['embers', 117, 162], ['shieldOld', 108, 126]] },
@@ -93,7 +93,7 @@ const FLOORS = {
   200: { seed: 52, dark: 0.3, worn: 1, carpet: 236, creep: 0.4, rose: true, windows: null, cracks: [[50, 92, 20, -1], [80, 92, 20, 1], [44, 150, 26, 1], [88, 146, 26, -1]],
     things: [['shield', 36, 26], ['shield', 85, 26], ['rubble', 32, 65], ['rubble', 86, 65, F], ['tomb', -3, 92], ['bow', 1, 88], ['candles', 1, 106], ['tomb', 113, 92], ['hat', 118, 87], ['candles', 119, 106, F], ['tomb', -3, 142], ['hood', 3, 137], ['candles', 1, 156], ['tombOpen', 113, 142], ['embers', 14, 72], ['embers', 106, 72], ['rubbleS', 108, 158]] },
 };
-const FOES = { 187: [['doomHerald', 42, 118], ['sentinel', 88, 120]], 193: [['fallenPaladin', 42, 120], ['soulLeech', 88, 120]], 195: [['sentinel', 44, 120], ['voidEye', 88, 118]], 196: [['doomHerald', 42, 118], ['fallenPaladin', 88, 120]], 197: [['frostRevenant', 42, 120], ['voidEye', 88, 116]], 198: [['fallenPaladin', 40, 120], ['doomHerald', 66, 112], ['soulLeech', 92, 120]], 199: [['sentinel', 40, 120], ['fallenPaladin', 66, 114], ['frostRevenant', 92, 120]] };
+const FOES = { 189: [['doomHerald', 42, 118], ['sentinel', 88, 120]], 193: [['fallenPaladin', 42, 120], ['soulLeech', 88, 120]], 195: [['sentinel', 44, 120], ['voidEye', 88, 118]], 196: [['doomHerald', 42, 118], ['fallenPaladin', 88, 120]], 197: [['frostRevenant', 42, 120], ['voidEye', 88, 116]], 198: [['fallenPaladin', 40, 120], ['doomHerald', 66, 112], ['soulLeech', 92, 120]], 199: [['sentinel', 40, 120], ['fallenPaladin', 66, 114], ['frostRevenant', 92, 120]] };
 const raw = JSON.parse(fs.readFileSync(new URL('../art-redraw/first-hero/anims.json', import.meta.url), 'utf8')), him = Array.isArray(raw) ? raw[0] : raw.parts ? raw : Object.values(raw).find((v) => v && v.parts);
 if (RUN) for (const [n, T] of Object.entries(FLOORS)) { const C = castle(T); L.door(C); L.torches(C); if (n === '200') L.actor(C, him, 65, 124); L.squad(C, FOES[n] || []); L.png(C, `${out}/floor-${n}.png`); }
 export { P, S, KNIGHT, MAGE, ARCHER, ROGUE, banner };

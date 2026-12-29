@@ -10,6 +10,7 @@
 //     ed, edMax, edCap  enemy defense + resist per 3 floors, its most, never above edCap in total
 //     snowAtk           floors 80+: attack % per floor (health keeps floorScaling.snowballPercentPerFloor)
 //     late {from, per}  threat budget per floor from floor "from" (0.04 before it): more enemies later
+//     hitCapNormalOnly  the hit limit does not count for hits by elites and bosses
 //     hitCap, hitSoft   TRIAL RULE: one hit takes at most hitCap% of a hero's max health (hitSoft = share of the rest that still lands)
 //     guard {window, lose, cut, ms, cd}  TRIAL RULE: after losing lose% of max health within window ms, hits are cut by cut% for ms (then cd ms rest)
 //     saveEvery n       the death save comes back every n floors        desync  ranged enemies do not all fire their first shot together
@@ -46,10 +47,12 @@ if (!isMainThread) {
     return u;
   };
   // experimental hero protections
+  const st = P.strike;
+  P.strike = function (a, ...r) { const old = this._by; this._by = a; try { return st.call(this, a, ...r); } finally { this._by = old; } }; // who is hitting (for hitCapNormalOnly)
   const dd = P.dealDamage;
   P.dealDamage = function (t, amount, events) {
     if (t.side === 'hero' && !t.minion && amount > 0) {
-      if (v.hitCap) { const cap = Math.ceil((t.maxHp * v.hitCap) / 100); if (amount > cap) amount = Math.ceil(cap + (amount - cap) * (v.hitSoft || 0)); }
+      if (v.hitCap && !(v.hitCapNormalOnly && this._by && (this._by.elite || (this._by.def && this._by.def.boss)))) { const cap = Math.ceil((t.maxHp * v.hitCap) / 100); if (amount > cap) amount = Math.ceil(cap + (amount - cap) * (v.hitSoft || 0)); }
       if (v.guard) { // burst guard: after losing `lose`% of max health within `window` ms, hits are cut by `cut`% for `ms`
         const G = v.guard, now = this._t || 0;
         if ((t._guardUntil || 0) > now) amount = Math.ceil(amount * (1 - G.cut / 100));

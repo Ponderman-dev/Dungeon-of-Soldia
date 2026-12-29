@@ -15,19 +15,28 @@ export function canReceive(unit, item) {
   return unit.alive && countOf(unit, item.id) < (item.maxStacks ?? Infinity);
 }
 
+// The elements a hero's items switch off (see itemOff). Almost always none: then nothing new is made.
+const NOTHING = [];
+function blockedBy(hero, itemDefs) {
+  let out = NOTHING;
+  for (const id of hero.items) if (itemDefs[id] && itemDefs[id].blocks) out = out.concat(itemDefs[id].blocks);
+  return out;
+}
+
 // Sharpest Blade (item field `blocks`: a list of elements): while a hero holds it, every item of those elements on that
 // hero is OFF, all of it. An item counts by its `provides` tags, or by `elemental: true` (Shatter Hammer, Frost Mantle:
 // they chill without an ice tag). Minion items still work: the minion is its own fighter.
-export function itemOff(hero, item, itemDefs) {
+// (`blocked`: a caller that asks about many items works out blockedBy() once and hands it in.)
+export function itemOff(hero, item, itemDefs, blocked = blockedBy(hero, itemDefs)) {
   if (!item || item.type === 'minion') return false;
-  const blocked = hero.items.flatMap((id) => (itemDefs[id] && itemDefs[id].blocks) || []);
   return blocked.length > 0 && (!!item.elemental || (item.provides || []).some((t) => blocked.includes(t)));
 }
 
 // The items (one id per kind) that do nothing on this hero, or that WOULD do nothing once it also holds `extra`.
 export function itemsOff(hero, itemDefs, extra = null) {
   const h = { items: extra ? [...hero.items, extra.id] : hero.items };
-  return [...new Set(h.items)].filter((id) => itemOff(h, itemDefs[id], itemDefs));
+  const blocked = blockedBy(h, itemDefs);
+  return [...new Set(h.items)].filter((id) => itemOff(h, itemDefs[id], itemDefs, blocked));
 }
 
 // Mixing elements (combat.json `elementMix`): the different elements among the hero's items (`provides` tags) and
@@ -39,7 +48,8 @@ export function itemsOff(hero, itemDefs, extra = null) {
 export function elementMix(hero, itemDefs, mixRules) {
   const list = (mixRules && mixRules.elements) || [];
   const isMinion = (def) => (def.effects || []).some((e) => e.minionSpawner || e.greaterMinion || e.minionOnHit);
-  const held = hero.items.map((id) => itemDefs[id]).filter((def) => def && !isMinion(def) && !itemOff(hero, def, itemDefs));
+  const blocked = blockedBy(hero, itemDefs);
+  const held = hero.items.map((id) => itemDefs[id]).filter((def) => def && !isMinion(def) && !itemOff(hero, def, itemDefs, blocked));
   const elements = [...new Set(held.flatMap((def) => (def.provides || []).filter((t) => list.includes(t))))];
   let count = elements.length;
   const fused = new Set();
@@ -50,7 +60,7 @@ export function elementMix(hero, itemDefs, mixRules) {
     count -= 1; // the pair counts as one element
   }
   count = Math.max(elements.length ? 1 : 0, count);
-  const euclidIds = hero.items.filter((id) => itemDefs[id] && !itemOff(hero, itemDefs[id], itemDefs) && (itemDefs[id].effects || []).some((e) => e.special === 'euclid'));
+  const euclidIds = hero.items.filter((id) => itemDefs[id] && !itemOff(hero, itemDefs[id], itemDefs, blocked) && (itemDefs[id].effects || []).some((e) => e.special === 'euclid'));
   if (euclidIds.length) {
     const e = itemDefs[euclidIds[0]].effects.find((x) => x.special === 'euclid');
     const per = e.percent + (e.perExtra || 0) * (euclidIds.length - 1);
@@ -118,13 +128,14 @@ export function computeHeroStats(hero, heroes, itemDefs, levelStats, moraleRules
   };
   for (const holder of heroes) {
     if (!holder.alive) continue;
+    const blocked = blockedBy(holder, itemDefs);
     const copies = {}; // how many copies of each item we have already counted for this hero
     for (const id of holder.items) {
       const index = copies[id] || 0;
       copies[id] = index + 1;
       const item = itemDefs[id];
       if (item.scope !== 'squad' && holder !== hero) continue;
-      if (itemOff(holder, item, itemDefs)) continue; // Sharpest Blade: its holder's element items do nothing
+      if (itemOff(holder, item, itemDefs, blocked)) continue; // Sharpest Blade: its holder's element items do nothing
       // Each extra copy of an item with a falloffRatio adds a bit less than the one before:
       // the nth copy gives (effect x ratio^(n-1)). `perExtra`: the first copy gives the effect's value, every
       // extra copy gives `perExtra` instead (Blood Chalice: +20%, then +10% per extra chalice).

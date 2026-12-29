@@ -34,7 +34,7 @@
   "layout": {
     "side": 24, "pad": 16, "back": { "x": 24, "y": 20, "w": 76, "h": 34 },
     "stage": { "y": 72, "h": 262, "floorH": 170, "feetDy": 156, "scale": 5 },
-    "today": { "y": 346, "rowH": 48, "barX": 176, "barW": 80 },
+    "today": { "y": 346, "rowH": 48, "barX": 194, "barW": 62 },
     "tiles": { "y": 538, "h": 134, "gap": 12 },
     "cards": { "y": 72, "h": 214, "gap": 12, "perPage": 6, "floorH": 112, "scale": 3 },
     "pagerY": 762, "noteY": 818, "howY": 820,

@@ -12,6 +12,7 @@ import { popFontKey, popPx, smallFontKey } from './popFont.js';
 import combatRules from '../data/combat.json';
 import { floorTextureKey } from './floorTexture.js';
 import { layerTexture } from './pixelLayer.js';
+import { picturesPerBatch } from './oneTexture.js';
 import { warmCamp } from './campLayers.js';
 import { doorArtLayers } from '../systems/doorArt.js';
 import { torchLayers } from '../systems/torchArt.js';
@@ -82,8 +83,7 @@ export function warmUpSteps(scene) {
   // Text: the font's letters in every text size, drawn once.
   steps.push(() => { for (const size of ['small', 'normal', 'big']) uiText(scene, -400, -400, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 +-%/>.,:!?()', size).destroy(); });
   // The graphics card's drawing programs (shaders), one per texture count (below).
-  const r = scene.game.renderer;
-  for (let n = 1; n <= ((r && r.maxTextures) || 0); n++) steps.push(() => warmShader(scene.game, n));
+  for (let n = 1; n <= picturesPerBatch(scene.game); n++) steps.push(() => warmShader(scene.game, n));
   return steps;
 }
 
@@ -92,7 +92,7 @@ export function warmUpSteps(scene) {
 // the first time that number comes up. On the walk through the door two floors are on screen at once, so new high
 // numbers (13, 14, 15) came up there, and the game stopped to build a shader (very slow on a phone). Building all of
 // them now, behind the loading bar, means none is built in play. (Phaser 4.2 internals: BatchHandlerQuad; skipped
-// safely if they change.)
+// safely if they change.) Since 2026-12-29 every device draws ONE picture per batch (oneTexture.js), so only that one is built.
 export function warmShader(game, n) {
   try {
     const node = game.renderer && game.renderer.renderNodes && game.renderer.renderNodes.getNode('BatchHandlerQuad');
@@ -128,7 +128,7 @@ export function drawAllOnce(scene) {
 // page that happened to draw 9, 12 or 13 pictures in one go still paused (~0.1 s, Glossary / Shop, 2026-12-26). One box per
 // count: that many different pictures, then a window shape (another kind of drawing, which ends the batch).
 function drawEachCount(scene, keys) {
-  const max = Math.min((scene.game.renderer && scene.game.renderer.maxTextures) || 0, keys.length), boxes = [];
+  const max = Math.min(picturesPerBatch(scene.game), keys.length), boxes = [];
   for (let n = 1; n <= max; n++) {
     const pics = keys.slice(0, n).map((k) => scene.add.image(0, 0, k).setOrigin(0).setScale(0.05));
     boxes.push(scene.add.container(0, 0, [...pics, scene.add.graphics().fillStyle(0xffffff, 1).fillRect(0, 0, 8, 8)]));

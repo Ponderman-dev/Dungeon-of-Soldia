@@ -253,6 +253,18 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   (3) TEST 'speed (fps)' readout lists the last 6 SLOW MOMENTS (frames over 50 ms: ms, the game's own share, screens
   open + fight mode + reward step): ask the user for a screenshot of it before guessing again.
 
+- 2026-12-29 HEALTH CHECK (user: 'make sure we are good in performance and coding issues will not popup, along with visual issues').
+  Measured with 4x slowed CPU, late squads with ~28 items, old code vs new code (both one picture per batch, like a phone):
+  floor 160 middle frame 21 -> 17 ms, slow frames (over 33 ms) 72 -> 22, freeze as the fight starts 417 -> 273 ms;
+  floor 120: 21 -> 15 ms, 58 -> 20, 243 -> 136 ms. Loading 4.6 -> 3.4 s. Changes (none changes a rule or a look):
+  (1) items.js `blockedBy()`: what Sharpest Blade switches off is worked out once per hero, not once per item;
+  (2) `entities/pixelPaint.js`: effect pixels side by side are drawn as one rectangle (test `pixel-paint.test.mjs`);
+  (3) puff circles are pooled, and made ready while the squad walks in (`readyPuffs`);
+  (4) ONE PICTURE PER BATCH on computers too (`entities/oneTexture.js`, called by BootScene): Phaser's 16-pictures-in-one
+  drawing left holes (triangles, strips) in the heroes on computers. Phones always drew one at a time. So warmUp builds 1
+  shader, not 16. MEASURING: wait until Title's `busy` is false, or LOADING is skipped and every number is wrong.
+  LEFT: the start of a fight with many minions (each new minion works out all stats again), the reward sheet opening (~0.1 s).
+
 ## Page open smoothness (session 58)
 - `pageEnter` starts the slide only after the page has been DRAWN TWICE (like RewardScene): building a page = one long
   frame on a phone; before, the slide jumped (Heroes: 794 of 844 px in one frame). Now 5-7 even steps (4x slow CPU).

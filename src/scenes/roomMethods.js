@@ -15,7 +15,6 @@ import { sceneFadeIn } from '../entities/uiKit.js';
 import { squadCopy, keepTrail } from '../systems/resurrection.js';
 import { itemDefs } from './battle/shared.js';
 import { roomForFloor } from '../systems/rooms.js';
-import { isEmptyFloor } from '../systems/dungeon.js';
 import { flipWins, wheelStop } from '../systems/gamble.js';
 import { softenArt, softenDef, shadowCells } from '../systems/roomLook.js';
 
@@ -64,7 +63,6 @@ function glowTexture(scene, r, color, alpha, steps = 3) {
 export const roomMethods = {
   // Which room (or null = a fight) floor n is. Never two rooms in a row.
   roomKindFor(n) {
-    if (isEmptyFloor(this.dungeon, n)) return null; // the road after the Kraken
     const prev = this.layer && this.layer.room ? this.layer.room.kind : null;
     if (this.testRoom && this.testRoom.floor === n && this.testRoom.kind) return this.testRoom.kind === 'fight' ? null : this.testRoom.kind; // TEST tools
     // Dev server only: ?room=treasure makes every odd floor that room (browser checks).
@@ -82,6 +80,7 @@ export const roomMethods = {
 
   // After the heroes walked in: a fight, or the room's props wake up.
   beginFloor() {
+    if (this.layer.walk !== null) return this.crossRoad(() => this.nextFloor()); // the long road: not a floor, nobody there
     keepTrail(this.trail, squadCopy(this.state, this.floor, this.director), tokenRules.resurrect.floorsBack); // for a resurrection
     const go = () => (this.layer.room ? this.startRoom() : this.startFighting());
     // The first floor of a run: a hero says something as the fight starts (purely for show, BattleScene.sayLine; the
@@ -90,7 +89,6 @@ export const roomMethods = {
     this.saidStart = true;
     if (this.risen) sceneFadeIn(this); // back from a resurrection: out of its black screen
     this.risen = false;
-    if (this.layer.empty) return this.crossEmptyFloor(() => this.nextFloor());
     this.enterHeroes(() => {
       if (first) this.sayLine('start');
       go();

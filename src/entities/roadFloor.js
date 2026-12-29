@@ -1,11 +1,11 @@
-// The empty road after the Kraken and the castle gate at its end, on the screen (pictures: systems/roadFloors.js, data:
+// The long road after the Kraken and the castle gate at its end, on the screen (pictures: systems/roadFloors.js, data:
 // floorThemes.json `road`). The mist sways, flames flicker, jellyfish float; everything sits in the floor's container, so it slides with it.
 import Phaser from 'phaser';
 import floorArt from '../data/floorArt.json';
 import themes from '../data/floorThemes.json';
 import { GAME_WIDTH, GAME_HEIGHT } from '../config.js';
 import { roadLayers, gateLayers } from '../systems/roadFloors.js';
-import { themeFor } from '../systems/floorThemes.js';
+import { themeFor, walkLooks } from '../systems/floorThemes.js';
 import { layerTexture } from './pixelLayer.js';
 import * as sfx from '../audio/sfx.js';
 
@@ -24,12 +24,14 @@ export function roadTextures(scene, look, wallH) {
   return { R: kept[look.key], keys };
 }
 
-// No reward screen stands still on the empty floors, so the ones before the road make its pictures: one at a time from
-// as many floors away as there are pictures, and all that are missing on the last one. n = the floor that comes next.
+// No reward screen stands still on the road, so the ones before it make its pictures: one at a time from as many floors
+// away as there are pictures, and all that are missing on the last one. n = the floor that comes next.
 export function prepareRoad(scene, dungeon, n, wallH) {
-  const T = (dungeon.floorThemes || []).find((t) => themes[t.theme].kind === 'road');
-  if (!T || n > T.to || n <= T.from - (T.to - T.from + 1)) return;
-  for (let f = T.from; f <= T.to; f++) { const look = themeFor(dungeon, f); if (kept[look.key]) continue; roadTextures(scene, look, wallH); if (n < T.from) return; }
+  const to = dungeon.walk && dungeon.walk.before;
+  if (!to || n > to) return;
+  const looks = [...walkLooks(dungeon, to), themeFor(dungeon, to)];
+  if (n <= to - looks.length) return;
+  for (const look of looks) { if (kept[look.key]) continue; roadTextures(scene, look, wallH); if (n < to) return; }
 }
 
 const sprite = (rows, flip) => ({ w: rows[0].length, h: rows.length, pixels: rows.flatMap((r) => { const l = [...r].map((c) => (c === '.' ? -1 : palette[c])); return flip ? l.reverse() : l; }) });

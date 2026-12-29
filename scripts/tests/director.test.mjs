@@ -1,7 +1,7 @@
 // The floor director (dungeon.js directFloor): a threat budget per floor spent on fodder / normal / strong
 // enemies in a random shape; fodder are weaker, grow slower and are drawn smaller; crowds stand in rows.
 import fs from 'fs';
-import { enemiesForFloor, isEmptyFloor, directFloor } from '../../src/systems/dungeon.js';
+import { enemiesForFloor, directFloor } from '../../src/systems/dungeon.js';
 import { enemySpots } from '../../src/systems/formation.js';
 import BattleState from '../../src/systems/BattleState.js';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
@@ -20,7 +20,7 @@ for (let run = 0; run < 30; run++) {
   const mem = {};
   let lastShape = null;
   for (let n = 4; n <= 200; n++) {
-    if (A.bosses[n] || isEmptyFloor(A, n)) continue;
+    if (A.bosses[n]) continue;
     const before = mem.lastSwing ?? 0;
     const ids = enemiesForFloor(A, n, rng, mem, defs);
     if (ids.monsterHouse) continue; // a Monster House has its own rules (monster-house.test.mjs)

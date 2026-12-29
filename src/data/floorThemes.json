@@ -736,7 +736,7 @@
   },
   "road": {
     "kind": "road",
-    "_about": "AFTER THE KRAKEN (user): empty floors, one straight stone road seen from above that runs on from floor to floor (systems/roadFloors.js draws it, entities/roadFloor.js puts it on screen), then the castle gate (the theme's last floor). floors = one entry per empty floor, from the bottom up: cliff (px of rock at the sides), water (1 = black water, 0 = none), light (of the mist), dark (of the stones), worn (ragged edges), holes glide from one floor's value to the next one's; motes = floating lights; bays [y from, y to] = the road is wider (statues), flare = it opens wide in the top px (the gate's terrace). things: [sprite, x or L / R = the road's edge, y, 'broken' = a smashed statue]. NO far castle, heroes keep their size (user).",
+    "_about": "AFTER THE KRAKEN (user): a long walk that does not count as floors, one straight stone road seen from above that runs on from picture to picture (systems/roadFloors.js draws it, entities/roadFloor.js puts it on screen), then the castle gate (a real floor). floors = one entry per picture of the walk, from the bottom up: cliff (px of rock at the sides), water (1 = black water, 0 = none), light (of the mist), dark (of the stones), worn (ragged edges), holes glide from one floor's value to the next one's; motes = floating lights; bays [y from, y to] = the road is wider (statues), flare = it opens wide in the top px (the gate's terrace). things: [sprite, x or L / R = the road's edge, y, 'broken' = a smashed statue]. NO far castle, heroes keep their size (user).",
     "torches": false,
     "half": 31,
     "slabs": ["0x4a4d5e", "0x434656", "0x505366", "0x3e4151"],

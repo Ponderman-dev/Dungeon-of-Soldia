@@ -17,7 +17,7 @@ import statusInfo from '../data/statuses.json';
 import Character from '../entities/Character.js';
 import Door from '../entities/Door.js';
 import { floorTextureKey, FLOOR_PIXEL, themeTextureKey } from '../entities/floorTexture.js';
-import { themeFor } from '../systems/floorThemes.js';
+import { themeFor, walkLooks } from '../systems/floorThemes.js';
 import { drawWallTorches } from '../entities/wallTorches.js';
 import floorArt from '../data/floorArt.json';
 import * as sfx from '../audio/sfx.js';
@@ -26,7 +26,7 @@ import { bodyBox } from '../systems/statusFx.js';
 import BattleState from '../systems/BattleState.js';
 import { validateDungeon, validateHeroSkills, validateDamageTypes } from '../systems/validate.js';
 import { drawRoad, prepareRoad } from '../entities/roadFloor.js';
-import { enemiesForFloor, isEmptyFloor, monsterHouse } from '../systems/dungeon.js';
+import { enemiesForFloor, monsterHouse } from '../systems/dungeon.js';
 import { enemySpots } from '../systems/formation.js';
 import { pickSquad } from '../systems/party.js';
 import { newRunStats } from '../systems/runStats.js';
@@ -182,8 +182,8 @@ export default class BattleScene extends Phaser.Scene {
     if (demo) this.floor = demoSquad.floor;
     if (jump) this.floor = jump.floor;
     if (back) this.floor = back.copy.floor;
-    this.layer = this.buildFloor(this.floor, 0);
-    this.floorText.setText(`FLOOR ${this.floor}`);
+    this.layer = this.buildFloor(this.floor, 0, !back && walkLooks(this.dungeon, this.floor).length ? 0 : null); // (TEST jump to the castle gate: the long road first)
+    this.showFloorNumber();
     this.risen = !!back; // beginFloor fades in out of the black
     this.beginFloor(); // a fight, or a special room (roomMethods.js)
   }
@@ -409,23 +409,32 @@ export default class BattleScene extends Phaser.Scene {
     if (!look || !look.road) this.floorKey(n, room);
   }
 
+  // The floor counter; empty on the long road, which is not a floor (user).
+  showFloorNumber() {
+    this.floorText.setText(this.layer.walk === null ? `FLOOR ${this.floor}` : '');
+  }
+
   // Builds one floor: back wall, door, tiled ground and the enemies. yOffset places it off-screen.
-  buildFloor(n, yOffset) {
+  buildFloor(n, yOffset, walk = null) { // walk = a picture of the long road before floor n instead
     const container = this.add.container(0, yOffset).setDepth(DEPTH.floor);
     // (kept for the floor slide; the heroes now fade out in the doorway instead of being covered)
     const front = this.add.container(0, yOffset).setDepth(DEPTH.doorFront);
     // A special room (treasure, Mimic, fountain, dealer, puzzle...) or a fight: decided first, since a room's floor
     // picture has no random barrels / crates (its own decorations stand there).
-    const kind = this.roomKindFor(n);
+    const kind = walk === null ? this.roomKindFor(n) : null;
     // The floor's pixel art (old flagstones, dirt, grass; a brick wall with pillars): entities/floorTexture.js.
-    const look = themeFor(this.dungeon, n, !!kind);
-    const road = !!(look && look.road); // the empty road after the Kraken, and the castle gate (its own great door)
+    const look = walk === null ? themeFor(this.dungeon, n, !!kind) : walkLooks(this.dungeon, n)[walk];
+    const road = !!(look && look.road); // the long road after the Kraken, and the castle gate (its own great door)
     const gate = road ? drawRoad(this, container, look, WALL_H) : null;
     if (!road) container.add(this.add.image(0, 0, this.floorKey(n, !!kind)).setOrigin(0).setScale(FLOOR_PIXEL));
     const wallFoot = Math.round(WALL_H / FLOOR_PIXEL) * FLOOR_PIXEL; // where the drawn wall ends (whole art pixels), so nothing shows under the door
     if (floorArt.torches && (!look || look.torches)) drawWallTorches(this, wallFoot, (o) => { container.add(o); return o; }); // torches on the pillars (entities/wallTorches.js)
 
     // The door in the back wall: closed wooden doors that swing open when the floor is cleared.
+    if (walk !== null) {
+      this.state.spawnEnemies([], n);
+      return { container, front, room: null, walk, sameSize: true, setDoorOpen: () => {} };
+    }
     const door = road ? gate : new Door(this, container, DOOR_X, wallFoot, { look: look && look.door });
 
     // A special room has props instead of enemies.
@@ -436,7 +445,7 @@ export default class BattleScene extends Phaser.Scene {
     // The MONSTER HOUSE DEMO page (`npm run build:house-demo`, VITE_DEMO=house): it starts on floor 61 with a real squad
     // (demoSquad.json) and EVERY fight floor is a Monster House (boss floors stay boss fights).
     const demo = DEMO === 'house';
-    if ((devHouse || demo) && !room && !isEmptyFloor(this.dungeon, n) && !lineUp.monsterHouse && !(this.dungeon.bosses || {})[n]) {
+    if ((devHouse || demo) && !room && !lineUp.monsterHouse && !(this.dungeon.bosses || {})[n]) {
       const always = { ...this.dungeon, director: { ...this.dungeon.director, monsterHouse: { ...this.dungeon.director.monsterHouse, fromFloor: 0, chance: 100 } }, bosses: {} };
       const house = monsterHouse(always, n, Math.random, enemyDefs);
       lineUp.splice(0, lineUp.length, ...house);
@@ -444,7 +453,7 @@ export default class BattleScene extends Phaser.Scene {
     }
     // Dev server only: `?lineup=risen_skeleton*12,goblin` replaces every directed fight's enemies (effect reviews).
     // The simulator page: a squad entry's `enemies` (same wording) does the same for its fights.
-    const forcedLineUp = !room && !isEmptyFloor(this.dungeon, n) && ((DEMO === 'sim' && demoSquad.lineup) || (import.meta.env.DEV && new URLSearchParams(location.search).get('lineup')));
+    const forcedLineUp = !room && ((DEMO === 'sim' && demoSquad.lineup) || (import.meta.env.DEV && new URLSearchParams(location.search).get('lineup')));
     if (forcedLineUp) {
       const ids = forcedLineUp.split(',').flatMap((part) => { const [id, n] = part.split('*'); return enemyDefs[id] ? Array(Number(n) || 1).fill(id) : []; });
       if (ids.length) { lineUp.splice(0, lineUp.length, ...ids); lineUp.elites = []; lineUp.monsterHouse = false; }
@@ -465,7 +474,7 @@ export default class BattleScene extends Phaser.Scene {
       container,
       front,
       room,
-      empty: isEmptyFloor(this.dungeon, n), // nobody here: the squad only walks through (walk.js crossEmptyFloor)
+      walk, // which picture of the long road this is (walk.js crossRoad), null = a real floor
       sameSize: road, // the heroes do not get smaller up the screen (user: 'jarring' on the long road)
       setDoorOpen: (open) => door && (open ? door.open() : door.close()),
     };

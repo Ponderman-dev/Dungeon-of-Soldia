@@ -5,6 +5,7 @@ import { GAME_HEIGHT, CHAR_SCALE } from '../../config.js';
 import { DEMO } from '../demoMode.js';
 import * as sfx from '../../audio/sfx.js';
 import { SLOT_Y, WALL_H, DOOR_X, T, DEPTH } from './shared.js';
+import { walkLooks } from '../../systems/floorThemes.js';
 import { pruneTextures } from '../../entities/textureCache.js';
 
 export const walkMethods = {
@@ -103,9 +104,9 @@ export const walkMethods = {
     });
   },
 
-  // An empty floor (the road after the Kraken): the squad comes in as always and walks straight on in its line, off the
+  // One picture of the long road after the Kraken (dungeons.json walk): the squad comes in as always and walks straight on in its line, off the
   // top of the screen; nobody stops, nobody gets smaller (user: part of the game, not a cutscene).
-  crossEmptyFloor(done) {
+  crossRoad(done) {
     const living = this.livingHeroViews();
     let left = living.length;
     living.forEach((v, i) => {
@@ -146,8 +147,11 @@ export const walkMethods = {
   // The camera slides up: the old floor drops away and the new floor comes in from above.
   slideToNextFloor(done) {
     const old = this.layer;
-    if (DEMO !== 'brood' && DEMO !== 'sim') this.floor += 1; // the Brood Mother demo and the simulator pages: the same floor again and again
-    const next = this.buildFloor(this.floor, -GAME_HEIGHT);
+    // The long road is walked before its floor and does not count: the floor number goes up once, then picture after picture.
+    const onRoad = old.walk !== null;
+    if (!onRoad && DEMO !== 'brood' && DEMO !== 'sim') this.floor += 1; // the Brood Mother demo and the simulator pages: the same floor again and again
+    const at = onRoad ? old.walk + 1 : 0, walk = at < walkLooks(this.dungeon, this.floor).length ? at : null;
+    const next = this.buildFloor(this.floor, -GAME_HEIGHT, walk);
     this.tweens.add({ targets: [old.container, old.front], y: GAME_HEIGHT, duration: T.slideMs, ease: 'Sine.easeInOut' });
     this.tweens.add({
       targets: [next.container, next.front],
@@ -159,7 +163,7 @@ export const walkMethods = {
         old.front.destroy();
         if (this.dungeon.bosses && this.dungeon.bosses[this.floor - 1]) pruneTextures(this.game); // past a boss: unused part pictures go (textureCache.js)
         this.layer = next;
-        this.floorText.setText(`FLOOR ${this.floor}`);
+        this.showFloorNumber();
         done();
       },
     });

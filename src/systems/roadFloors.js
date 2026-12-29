@@ -1,4 +1,4 @@
-// THE ROAD AFTER THE KRAKEN (no Phaser): the pictures of the empty floors (one straight stone road over the nothing) and of the
+// THE ROAD AFTER THE KRAKEN (no Phaser): the pictures of the long walk (one straight stone road over the nothing) and of the
 // castle gate at its end. Data: floorThemes.json `road`. entities/roadFloor.js puts them on the screen and moves the living bits.
 //   roadLayers(D, layout, size) -> { back, front, lamps, jellies, motes }   back = the mist (wider than the screen: it sways), front = everything that stands still
 //   gateLayers(D, size)         -> { floor, frame, leaf, hall, braziers }   frame = the wall round the opening, drawn over the two leaves

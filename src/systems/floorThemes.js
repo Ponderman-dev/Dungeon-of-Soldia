@@ -17,13 +17,19 @@ export function themeFor(dungeon, n, room = false) {
   const T = (dungeon.floorThemes || []).find((t) => n >= t.from && (t.to === undefined || n <= t.to));
   if (!T || (room && ['props', 'road'].includes(themes[T.theme].kind))) return null; // (a theme of props only: a room there is a plain one)
   const D = themes[T.theme], at = n - T.from;
-  if (D.kind === 'road') { const gate = at >= D.floors.length; return { id: T.theme, road: true, gate, layout: at, key: gate ? 'road-gate' : `road-${at}`, torches: false, door: null }; } // the empty road and the castle gate at its end: drawn by entities/roadFloor.js
+  if (D.kind === 'road') return { id: T.theme, road: true, gate: true, layout: 0, key: `${T.theme}-gate`, torches: false, door: null }; // the castle gate: drawn by entities/roadFloor.js
   const step = room ? 1 : T.steps ? Math.min(T.steps, at + 1) : 1; // a room in the forge has not caught fire
   const boss = !room && !!D.boss && n === T.to; // the boss floor: a room of its own
   const layout = D.layouts ? at % D.layouts.length : D.seeds ? Math.min(at, D.seeds.length - 1) : step - 1;
   const warm = D.doorWarm ? D.warmIron[step - 1] : 0;
   const door = D.door && Object.fromEntries(Object.entries(D.door).map(([k, c]) => [k, warm && ['iron', 'ironLight', 'rivet'].includes(k) ? mix(num(c), num(D.doorWarm), warm) : num(c)]));
   return { id: T.theme, step, layout, room, boss, key: `${T.theme}-${boss ? 'boss' : layout}${room ? '-np' : ''}`, torches: D.torches !== false, door: door ? { key: `${T.theme}${warm ? step : ''}`, colors: door } : null };
+}
+
+// The long road before floor n (dungeons.json `walk`; it does not count as floors): the looks of its pictures in order, [] = no walk there.
+export function walkLooks(dungeon, n) {
+  const W = dungeon.walk;
+  return W && W.before === n ? themes[W.theme].floors.map((f, i) => ({ id: W.theme, road: true, gate: false, layout: i, key: `${W.theme}-${i}`, torches: false, door: null })) : [];
 }
 
 // A picture to paint on, with its own small seeded random.

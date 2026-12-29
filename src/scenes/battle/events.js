@@ -27,24 +27,21 @@ export const eventsMethods = {
   },
 
   // One batch of events. The rules deal a skill's or a shot's damage when it LANDS (BattleState.landLater), so hits are drawn
-  // as they come. Only the HEALS of a skill look (combat.json skillFx.look / flask) wait here until the look lands (hitMs).
+  // as they come, and a skill's heal too (healLater).
   // A shot whose damage was still dealt as it left holds its own hit until it arrives (systems/hitLanding.js), its health
   // bar too (`view.owed`, setBar): a safety net, no shot of ours needs it now.
   showEvents(events) {
     if (this.runStats) countEvents(this.runStats, events, { floor: this.floor, floorMs: this.state.floorMs }); // for the game-over summary
     if (this.seenBuf) noteEvents(this.seenBuf, events); // for the Glossary
-    let hold = null;
     const shots = new Map(); // a shot's hit, and the enemy it hits (for its death) -> ms until it arrives
     for (const [i, e] of events.entries()) {
-      const opened = this.holdFor(e);
-      if (opened !== undefined) { hold = opened; this.showEvent(e); continue; }
       const hit = shotHit(events, i);
       // A hero who falls to the shot is shown at once: the defeat does not wait.
       if (hit && (hit.target.alive || hit.target.side === 'enemy')) {
         const ms = shotLandMs(e.kind, TUNE);
         if (ms) { shots.set(hit, ms); shots.set(hit.target, Math.max(ms, shots.get(hit.target) || 0)); }
       }
-      const late = Math.max(hold && e.type === 'heal' ? hold.ms : 0, shots.get(e) || 0, e.type === 'death' && shots.has(e.unit) ? shots.get(e.unit) + 1 : 0);
+      const late = Math.max(shots.get(e) || 0, e.type === 'death' && shots.has(e.unit) ? shots.get(e.unit) + 1 : 0);
       // (heldEvents: how many held events are still waiting; a won floor waits for them, BattleScene.update)
       if (late) {
         const view = e.type === 'attack' ? this.views.get(e.target.uid) : null, loss = barLoss(e);
@@ -54,20 +51,6 @@ export const eventsMethods = {
       }
       else this.showEvent(e);
     }
-  },
-
-  // Does this event start a hold? Returns the hold, null (it ends the last one) or undefined (not a look's event).
-  holdFor(e) {
-    if (e.type === 'cast' && e.unit.side === 'hero') {
-      const L = LOOK_BY_NAME[e.skill.name];
-      return L && L.hitMs ? { ms: L.hitMs } : null;
-    }
-    if (e.type === 'wave' && e.unit.side === 'hero') {
-      const W = waveLook(e.skill);
-      return W && W.hitMs ? { ms: W.hitMs } : undefined;
-    }
-    if (e.type === 'flask' && e.flask && e.flask.name) return { ms: FX.flask.hitMs };
-    return undefined;
   },
 
   showEvent(e, late = false) {

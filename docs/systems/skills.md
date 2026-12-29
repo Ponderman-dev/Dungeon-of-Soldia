@@ -14,7 +14,9 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - DAMAGE counts when the hit is SEEN landing, not at the cast: `skillLanding()` reads combat.json `skillFx.look[id].hitMs` /
   `staggerMs` (waves: `skillFx.wave`, flasks: `skillFx.flask.hitMs`), `landLater()` runs the hit then (with the cast's skill book
   pages). Its debuffs, on-hit items, kill effects, Chain Hook's pull and the after-cast pages come with it. No `hitMs` = at once.
-- At the cast, as before: heals, shields, buffs, and skills that only debuff (Lockdown, Hunter's Mark).
+- HEALS too (user, 2026-12-29): Holy Nova's heal and the Healing Flask restore health when they are seen to arrive (`healLater()`);
+  still on their way when the floor is won = given at once (`endFloor()`); the hero died meanwhile = nothing.
+- At the cast, as before: shields, buffs, speed and shield flasks, and skills that only debuff (Lockdown, Hunter's Mark).
 - Its enemy died on the way: a one-enemy skill or flask hits the nearest other enemy, an area skill skips it. The hero fell: it
   still lands (a fallen hero is never healed by it). The floor ends: hits still in the air are dropped.
 - THROWN SHOTS (Volley, Pierce, Grimoire, Counter Stance's crescent) use `throwStrike()`: combat.json `attackTiming.shotMs`,

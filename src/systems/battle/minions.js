@@ -112,7 +112,9 @@ export const minionsMethods = {
     this.bonfirePayout(events); // Soothing Bonfire: the rest of each fire's healing at once, then they go out
     this.bookTimers = []; // Aftershock pulses do not follow the squad to the next floor
     this.airBombs = []; // bombs still in the air burst on the empty floor (only drawn)
+    const heals = (this.delays || []).filter((d) => d.atFloorEnd);
     this.delays = []; // nor do fireballs / crescents still on their way
+    for (const d of heals) d.fn(events); // but a heal still on its way is given at once (healLater)
     for (const b of this.bombs || []) events.push({ type: 'bombFizzle', bomb: b }); // a Sapper bomb still lit when the floor is won goes out
     this.bombs = [];
     this.thunders = []; // a Thunderstruck circle still growing when the floor is won just goes away

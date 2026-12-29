@@ -362,8 +362,8 @@ export const skillsMethods = {
 
   // WHEN A SKILL'S HITS LAND (user, 2026-12-29: the damage counted at the cast, so the squad stood frozen until the skill
   // that killed the last enemy was seen to hit). combat.json skillFx.look (a rotation spell: 'skillId:SHORT') or, for a
-  // wave, skillFx.wave: `hitMs` after the cast, + `staggerMs` per target in order. Only DAMAGE waits: heals, shields, buffs
-  // and pure debuff skills work at the cast. Returns { ms, stagger, skill } (skill: without the shots its look draws, `swallow`).
+  // wave, skillFx.wave: `hitMs` after the cast, + `staggerMs` per target in order. DAMAGE and heals (healLater) wait; shields,
+  // buffs and pure debuff skills work at the cast. Returns { ms, stagger, skill } (skill: without the shots its look draws, `swallow`).
   skillLanding(hero, skill, slotId, targets, kind = 'look') {
     const looks = (this.rules.skillFx && this.rules.skillFx[kind]) || {};
     const L = looks[`${slotId}:${skill.short}`] || looks[slotId];
@@ -387,6 +387,13 @@ export const skillsMethods = {
       hit(to, ev);
       this.castPages = saved;
     });
+  },
+
+  // A skill's HEAL (Holy Nova, Healing Flask) counts when it is seen to arrive, like the damage. A heal still on its way when
+  // the floor is won is not lost: endFloor() gives it at once. Its hero died on the way: nothing.
+  healLater(ms, ally, heal, events) {
+    this.landLater(ms, ally, heal, events);
+    if (ms > 0) this.delays[this.delays.length - 1].atFloorEnd = true;
   },
 
   // A skill with skill book power `power` (1.08 = +8%: damage, heals, shields, buff sizes) and `dur` (1.15 = what it
@@ -596,9 +603,9 @@ export const skillsMethods = {
       healed.add(target);
     }
     events.push({ type: 'flask', unit: hero, target, flask, skillId: slotId }); // skillId: the scene can play that skill's own sound when it lands
-    // A damage flask hits as it shatters (combat.json skillFx.flask.hitMs); a healing one works at once.
-    const ms = r.target === 'enemy' && flask.name && this.rules.skillFx && this.rules.skillFx.flask ? this.rules.skillFx.flask.hitMs : 0;
-    this.landLater(ms, target, (target, events) => {
+    // A damage or healing flask works as it shatters (combat.json skillFx.flask.hitMs); speed and shield flasks at once.
+    const ms = (r.target === 'enemy' || flask.heal) && flask.name && this.rules.skillFx && this.rules.skillFx.flask ? this.rules.skillFx.flask.hitMs : 0;
+    const land = (target, events) => {
       this.skillHit(hero, { damageType: flask.damageType, damageMultiplier: flask.damageMultiplier, apply: flask.apply, heal: flask.heal }, `${slotId}_${flask.name}`, target, events);
       // Enemy flasks splash a small area where they land (`splash: { radius, multiplier }`).
       if (r.target === 'enemy' && r.splash) {
@@ -606,7 +613,9 @@ export const skillsMethods = {
           this.skillHit(hero, { damageType: flask.damageType, damageMultiplier: flask.damageMultiplier * r.splash.multiplier, apply: flask.apply }, `${slotId}_${flask.name}_splash`, e, events);
         }
       }
-    }, events, [target]);
+    };
+    if (r.target === 'enemy') this.landLater(ms, target, land, events, [target]);
+    else this.healLater(ms, target, land, events);
     return true;
   },
 

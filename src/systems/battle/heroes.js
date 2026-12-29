@@ -155,9 +155,13 @@ export const heroesMethods = {
     const N = skill.holyNova;
     if (!ally) return;
     const raw = this.healAmount(hero, ally, N.heal) * this.regenAura().factor * this.clericHealScale(hero);
-    this.clericHeal(hero, ally, raw, events);
+    const look = this.rules.skillFx && this.rules.skillFx.look[slotId], ms = (look && look.hitMs) || 0; // the heal arrives with its look
+    this.healLater(ms, ally, (to, ev) => this.clericHeal(hero, to, raw, ev), events);
     // Radiance page (`extraHeals`): the next most hurt allies are healed the same way.
-    for (const other of this.heroes.filter((h) => h.alive && h !== ally).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp).slice(0, N.extraHeals || 0)) this.clericHeal(hero, other, this.healAmount(hero, other, N.heal) * this.regenAura().factor * this.clericHealScale(hero), events);
+    for (const other of this.heroes.filter((h) => h.alive && h !== ally).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp).slice(0, N.extraHeals || 0)) {
+      const amount = this.healAmount(hero, other, N.heal) * this.regenAura().factor * this.clericHealScale(hero);
+      this.healLater(ms, other, (to, ev) => this.clericHeal(hero, to, amount, ev), events);
+    }
     const zone = { shape: 'circle', x: ally.x, y: ally.y, radius: N.radius, ySquash: 0.7 };
     const foes = this.enemies.filter((e) => e.alive && (!this.hasPositions(e) || !this.hasPositions(ally) || this.inZone(e, zone)));
     events.push({ type: 'wave', unit: hero, skill, wave: 0, waves: 1, targets: foes, zone: this.hasPositions(ally) ? zone : null });

@@ -39,9 +39,19 @@ for (const def of heroes) {
 { const { s, a } = mk(['mage'], 4); a.skills[0].rotation = skills.mage_rotation.rotation.findIndex((x) => x.short === 'CL');
   const L = F.look['mage_rotation:CL'], t = land(s, a, s.castSkill(a.uid, 0)).map((x) => x.t);
   ok('Chain Lightning jumps from enemy to enemy, staggerMs apart', t.length === 4 && t.every((x, i) => near(x, L.hitMs + L.staggerMs * i)), t.join()); }
-{ const { s, a, h } = mk(['cleric', 'knight']); h[1].hp = 10;
-  const ev = s.castSkill(a.uid, 0);
-  ok('Holy Nova heals at once...', ev.some((e) => e.type === 'heal' && e.unit === h[1])); }
+// ---- heals arrive when they are seen to
+const healsAt = (s, first, ms = 900) => { const out = first.map((e) => ({ t: 0, e })); for (let t = STEP; t <= ms; t += STEP) { const ev = []; s.tickDelays(STEP, ev); out.push(...ev.map((e) => ({ t, e }))); } return out.filter((x) => x.e.type === 'heal'); };
+{ const { s, a, h } = mk(['cleric', 'knight']); h[1].hp = 10; const ev = s.castSkill(a.uid, 0), before = h[1].hp, got = healsAt(s, ev);
+  ok('Holy Nova heals when its light lands, not at the cast', before === 10 && got[0].e.unit === h[1] && near(got[0].t, F.look.holy_nova.hitMs) && h[1].hp > 10, got.map((x) => x.t).join()); }
+{ const { s, a, h } = mk(['cleric', 'knight']); h[1].hp = 10; s.castSkill(a.uid, 0); const ev = s.endFloor();
+  ok('...a heal on its way when the floor is won is given at once, only once', h[1].hp > 10 && ev.some((e) => e.type === 'heal') && healsAt(s, []).length === 0); }
+{ const { s, a, h } = mk(['cleric', 'knight']); h[1].hp = 10; s.castSkill(a.uid, 0); h[1].hp = 0; h[1].alive = false;
+  ok('...and does nothing for a hero who fell meanwhile', healsAt(s, []).every((x) => x.e.unit !== h[1]) && h[1].hp === 0); }
+{ const { s, a, h } = mk(['alchemist', 'knight']); h[1].hp = 10; const slot = a.skills.find((x) => x.kind === 'support'), sk = skills[slot.id], ev = [];
+  const heal = { ...sk, random: { ...sk.random, pool: sk.random.pool.filter((f) => f.heal) } }, buff = { ...sk, random: { ...sk.random, pool: sk.random.pool.filter((f) => !f.heal) } };
+  s.throwFlask(a, heal, slot.id, new Set(), ev); const before = h[1].hp, got = healsAt(s, ev);
+  ok('Healing Flask heals as it shatters', before === 10 && got.length && near(got[0].t, F.flask.hitMs), got.map((x) => x.t).join());
+  const ev2 = []; s.throwFlask(a, buff, slot.id, new Set(), ev2); ok('...speed and shield flasks work at once', ev2.some((e) => e.type === 'status')); }
 { const { s, a, es, h } = mk(['cleric', 'knight']); h[1].hp = 10; h[1].x = es[1].x; h[1].y = es[1].y + 20;
   const got = land(s, a, s.castSkill(a.uid, 0)), W = F.wave.holy_nova;
   ok('...its smites come down one by one after it', got.length === 3 && got.every((x, i) => near(x.t, W.hitMs + W.staggerMs * i)), got.map((x) => x.t).join()); }

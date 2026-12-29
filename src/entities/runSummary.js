@@ -48,7 +48,7 @@ export function drawRunCard(s, page, y, S) {
     const mx = x + (W * (i * 2 + 1)) / 6;
     s.text(page, mx, y + R.labelY, label, 'small', UI.dim).setOrigin(0.5, 0);
     const t = s.text(page, mx, y + R.valueY, String(v), 'big').setOrigin(0.5, 0);
-    if (t.width > W / 3 - 8) { t.destroy(); s.text(page, mx, y + R.valueY + 4, String(v), 'normal').setOrigin(0.5, 0); } // 1:33:30
+    if (t.width > W / 3 - 16) { t.destroy(); s.text(page, mx, y + R.valueY + 4, String(v), 'normal').setOrigin(0.5, 0); } // 1:33:30, 1 200 kills
   });
   if (S.day !== undefined) { s.text(page, cx, y + R.bestY, S.day, 'small', UI.dim).setOrigin(0.5, 0); return; } // an old run: when it was played
   const line = S.newBest ? `NEW BEST!${S.oldBest ? `   Old best: ${S.oldBest}` : ''}` : `Best: ${S.oldBest}`;
@@ -88,7 +88,9 @@ function drawHeroRow(s, page, h, i, y, hh, L) {
   const fell = s.text(page, tx, y + P.fellY, `Fell on floor ${h.fellFloor}`, 'small', UI.dim);
   if (h.killer) {
     const by = s.text(page, fell.x + fell.width, y + P.fellY, ' to ', 'small', UI.dim);
-    s.text(page, by.x + by.width, y + P.fellY, shortName(h.killer.name).toUpperCase(), 'small', UI.red);
+    const who = s.text(page, by.x + by.width, y + P.fellY, shortName(h.killer.name).toUpperCase(), 'small', UI.red);
+    // A long name (CURSED THORNY BANDIT) ran off the card: it goes on its own line, a very long one on two (user, 2026-12-29).
+    if (who.x + who.width > x + W - pad) who.setPosition(tx, y + P.fellY + P.fellLineH).setWordWrapWidth(x + W - pad - tx);
   }
   // DAMAGE / HEALING / KILLS / TAKEN in 4 columns across the card (DAMAGE and HEALING get the wider ones).
   [['DAMAGE', h.damage], ['HEALING', h.healing], ['KILLS', h.kills], ['TAKEN', h.taken]].forEach(([label, v], k) => {

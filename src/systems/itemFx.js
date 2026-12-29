@@ -46,7 +46,7 @@ function spikes(g, u, p, size = 1) {
 // explodes in its element's colours.
 const BOMB_COLORS = { fire: [C.fire, C.fire2, C.blood], ice: [C.ice, C.ice2, C.white], electric: [C.elec, C.white, C.gold], dark: [C.dark, 0xd6a8ff, C.dark2], poison: [C.poison, GREEN2, GREEN] };
 export const BOMB_KINDS = { bomb: 'fire', iceBomb: 'ice', electricBomb: 'electric', darkBomb: 'dark', poisonBomb: 'poison' }; // projectile kind -> element
-export const BOMB_LAND = 0.6; // the bomb lands (and its hit shows) at this part of ITEM_MS.bomb
+export const BOMB_LAND = 0.6; // the bomb lands at this part of the effect (when = combat.json attackTiming.bombFlightMs)
 // (user, session 40: 'slower and bigger') a round bomb 7 px wide with a shine, a band in its element's colour and a
 // sputtering fuse with sparks, lobbed in a higher arc; a bigger blast.
 export function bombFx(q, a, b, t, seed = 0, element = 'fire') {

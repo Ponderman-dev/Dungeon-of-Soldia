@@ -101,6 +101,7 @@
       "rangedHitMs": 260
     },
     "retargetMinMs": 200,
+    "bombFlightMs": 690,
     "knifeMs": 200, "extraArrowGapMs": 120
   },
   "phoenixFeather": {

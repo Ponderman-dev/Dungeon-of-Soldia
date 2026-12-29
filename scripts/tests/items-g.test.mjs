@@ -37,7 +37,7 @@ ok('Siege Cannon is legendary, Feather Boots / Lucky Coin / Dice / Totem / Bulwa
   s.rollProcs(k, 'onAttack', [], { target: es[0], hit: true });
   ok('item damage never triggers lifesteal (proc depth 1)', k.hp === 1); }
 { const { s, es, k } = mk(['goblin'], () => 0.001); give(s, k, 'fire_bombs'); es[0].specials = { thorns: 100 }; k.hp = 1000; k.maxHp = 1e6; es[0].hp = es[0].maxHp = 1e6;
-  s.rollProcs(k, 'onAttack', [], { target: es[0], hit: true });
+  s.rollProcs(k, 'onAttack', [], { target: es[0], hit: true }); s.tickDelays(5000, []);
   ok('...and an item hit does not trigger the target\'s thorns', k.hp === 1000); }
 
 // ================= G2

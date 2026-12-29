@@ -174,6 +174,17 @@ const mk = (ids = ['goblin', 'goblin', 'goblin'], rng = () => 0) => {
 const give = (s, u, id, n = 1) => { for (let i = 0; i < n; i++) s.giveItem(u.uid, id); s.refreshStats(); };
 const bombProc = (k, id) => k.procs.find((p) => p.itemId === id);
 const shots = (ev) => ev.filter((x) => x.type === 'projectile');
+const FLY = r('combat.json').attackTiming.bombFlightMs; // a bomb does its damage when it lands
+// Its enemy died while it flew: it turns to the nearest one. The floor was won meanwhile: nothing more happens.
+{ const { s, es, e, k } = mk(); give(s, k, 'fire_bombs'); const ev = []; s.throwBomb(k, e, bombProc(k, 'fire_bombs'), ev);
+  s.killUnit(e, ev); s.tickDelays(FLY / 2, ev); const next = shots(ev)[0].bomb.target;
+  ok('A bomb whose enemy died turns to another one', next !== e && next.alive && next.hp === 1e7);
+  s.tickDelays(FLY, ev); ok('...and hits it, once', next.hp === 1e7 - 300 && es.filter((x) => x.hp === 1e7 - 300).length === 1 && !s.airBombs.length);
+  s.throwBomb(k, next, bombProc(k, 'fire_bombs'), ev); for (const x of es) if (x.alive) s.killUnit(x, ev);
+  const n = ev.length; s.tickDelays(FLY, ev); ok('...nobody left: it just bursts', ev.length === n);
+  s.throwBomb(k, next, bombProc(k, 'fire_bombs'), ev); s.endFloor(ev); ok('...and none follows the squad to the next floor', !s.airBombs.length); }
+{ const { s, es, e, k } = mk(['goblin']); give(s, k, 'fire_bombs'); e.hp = 1; for (const u of s.heroes) u.timer = -1e9; s.throwBomb(k, e, bombProc(k, 'fire_bombs'), []);
+  s.update(50); ok('The last enemy lives until the bomb lands (the squad fights on)', !s.allEnemiesDead()); for (let t = 0; t < FLY; t += 50) s.update(50); ok('...then dies', s.allEnemiesDead()); }
 
 // Every bomb: same chance / damage as Fire Bombs, its own element, its own debuff on the enemy it hits.
 const fire = itemDefs.fire_bombs.effects[0];
@@ -183,18 +194,20 @@ for (const [id, status] of [['ice_bomb', 'chill'], ['electric_bomb', 'stun'], ['
   const { s, e, k } = mk(); give(s, k, id, 2);
   ok('...one roll per copy (2 copies = 2 procs)', k.procs.filter((p) => p.itemId === id).length === 2);
   const ev = []; s.throwBomb(k, e, bombProc(k, id), ev);
+  ok('...no damage while it flies', e.hp === 1e7);
+  s.tickDelays(FLY, ev);
   const want = def.strike.apply[0];
   const count = e.statuses.filter((st) => st.type === status).length;
   ok('...hits for ' + def.strike.damageMultiplier * 100 + '% ' + def.strike.damageType + ' and puts ' + (want.stacks || 1) + ' ' + status + ' on it', e.hp === 1e7 - 300 && count === (want.stacks || 1), `${1e7 - e.hp} ${count}`);
   ok('...with its own bomb look', shots(ev).some((x) => x.kind === def.strike.projectile));
 }
-{ const { s, e, k } = mk(); give(s, k, 'dark_bomb'); s.throwBomb(k, e, bombProc(k, 'dark_bomb'), []);
+{ const { s, e, k } = mk(); give(s, k, 'dark_bomb'); s.throwBomb(k, e, bombProc(k, 'dark_bomb'), []); s.tickDelays(FLY, []);
   const w = e.statuses.find((st) => st.type === 'weaken');
   ok('Dark Bomb: the enemy deals ' + -w.attackPercent + '% less damage', w.attackPercent === itemDefs.dark_bomb.effects[0].strike.apply[0].attackPercent); }
 // Bombardier's Barrel.
 { const bd = itemDefs.bombardiers_barrel.effects.find((x) => x.special === 'bombDamage'), bb = itemDefs.bombardiers_barrel.effects.find((x) => x.special === 'bombBarrel');
   const { s, e, k } = mk(['goblin'], () => 0.99); give(s, k, 'fire_bombs'); give(s, k, 'bombardiers_barrel', 2);
-  s.throwBomb(k, e, bombProc(k, 'fire_bombs'), []);
+  s.throwBomb(k, e, bombProc(k, 'fire_bombs'), []); s.tickDelays(FLY, []);
   const pct = bd.percent + bd.perExtra; // the first barrel gives percent, every extra one perExtra (session 29: no snowball)
   ok("Bombardier's Barrel: 2 barrels = +" + pct + '% bomb damage', e.hp === 1e7 - Math.round(300 * (1 + pct / 100)), `${1e7 - e.hp}`);
   ok('...barrel chance ' + bb.percent + '% +' + bb.perExtra + '% per extra', k.specials.bombBarrel === bb.percent + bb.perExtra);
@@ -219,7 +232,7 @@ for (const [id, status] of [['ice_bomb', 'chill'], ['electric_bomb', 'stun'], ['
   const extras = ev4.filter((x) => x.type === 'projectile' && x.kind === 'poisonBomb').length;
   ok('...picked at random among them (both kinds can come)', extras > 0 && ev4.filter((x) => x.type === 'projectile' && x.kind === 'iceBomb').length > 60, `${extras} poison bombs`); }
 // A real attack: a bomb proc goes through throwBomb (debuff + barrel), Fire Bombs counts as a bomb.
-{ const { s, e, k } = mk(); give(s, k, 'electric_bomb'); const ev = []; s.rollProcs(k, 'onAttack', ev, { target: e });
+{ const { s, e, k } = mk(); give(s, k, 'electric_bomb'); const ev = []; s.rollProcs(k, 'onAttack', ev, { target: e }); s.tickDelays(FLY, ev);
   ok('An attack proc throws the bomb with its debuff', e.statuses.some((st) => st.type === 'stun') && shots(ev).some((x) => x.kind === 'electricBomb')); }
 }
 

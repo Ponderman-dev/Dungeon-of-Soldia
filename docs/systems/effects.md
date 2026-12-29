@@ -26,7 +26,7 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - **HITS SHOW WHEN THE SHOT ARRIVES (2026-12-28, user: 'hits register damage even before the projectiles land'):** a thrown shot whose damage the
   rules deal at once (`strike()` with `projectile`: Ricochet and boss knives, the Grimoire's ghost fire, shot arrows) now holds its number, impact and the
   enemy's death until it lands (`systems/hitLanding.js` `shotLandMs()` / `shotHit()`, used by `showEvents()`). HEALTH BARS (hero, enemy, boss bar, danger glow)
-  wait too, for these AND for skill looks / bombs: `view.owed` = damage still on its way, `shownHp()`. A hero who dies to a shot is shown at once.
+  wait too, for these AND for skill looks: `view.owed` = damage still on its way, `shownHp()`. A hero who dies to a shot is shown at once.
   Drawing only, no rule or balance change. Test `hit-landing.test.mjs`.
 - **Frozen Demon Head icicle (session 28, user's sketch):** `itemFx.iceSpikeFx(ms, body, t, shatterMs)`, outline `ICICLE` (a wide block round the enemy, a spike out of each side, a crooked spire leaning right, `ICE_SPIKE.headTall` = 0.7x the enemy's height and narrow (2026-12-28, user twice: smaller; Frost Warden's keeps 2.7), see-through, glint, cracks). BattleScene `iceSpikes` event: it stays while the enemy has `freeze` (the enemy holds its pose inside: `Character.encase()`), shatters when the freeze ends or the enemy dies (a dodged Ice Spikes = no freeze = it breaks at once). ONE icicle per enemy (`view.icicle`, session 29 bug hunt: two holders stacked two): a burst on an enemy already inside one keeps it; it also shatters at 90% of its 36s effect so a long refreshed freeze never leaves the enemy stuck in its pose. Studio stage: `iceSpike`.
 - **Sharpest Blade Heart strike (session 28, user: 'a very yellow slash'):** `itemFx.heartSlashFx(q, body, side)` (`heartSlash`, 620ms, itemFx.json `sharpest_blade`): one huge bright-yellow crescent slashes down through the enemy from the holder's side (white core, gold edges), sparks burst from its heart + a small shake.
@@ -45,8 +45,7 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   ALCHEMIST flask = a real tumbling flask (skillFx `flask`, also used by Bandage Roll / Aid Kit / Mystery Brew-less
   flasks) and SLOWER: `passive.lobbed.flightMs` 450 (BattleState.hitDelay; his hit lands with it; review 15 runs:
   34.7 vs 35.7 = noise). BOMBS bigger + slower (itemFx `bombFx`, ITEM_MS.bomb 800 -> 1150, `BOMB_LAND` 0.6) and the
-  bomb's hit (number, impact, kill) now WAITS until it lands (BattleScene `holdFor` bomb hold, `attacksOnly`: heals
-  and other hits are not held). GRACE = no projectile: a 'grace' moment on the healed hero (`graceFx`: gold light
+  bomb's hit comes when it lands: since 2026-12-29 in the RULES (items.md 'bombs'), the drawing follows `e.ms` and `e.bomb.target`. GRACE = no projectile: a 'grace' moment on the healed hero (`graceFx`: gold light
   column, twinkling stars, rising motes, gold glow; MOMENT_MS.grace). Round 2 on the page: changed shots use doc
   `<id>@2`; new rows (bandage, aidkit, lifesteal, plague, euclid) were missed in round 1.
   ROUND 2 notes applied (session 40): GRACE calmer (3 small gold twinkles, 4 motes, faint glow; no light column;

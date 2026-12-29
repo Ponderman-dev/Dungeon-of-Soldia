@@ -193,6 +193,7 @@ export default class BattleState {
   }
 
   tickDelays(dt, events) {
+    this.tickAirBombs(dt, events); // thrown item bombs (itemAttacks.js)
     if (!this.delays || !this.delays.length) return;
     const due = [];
     for (const d of this.delays) { d.remaining -= dt; if (d.remaining <= 0) due.push(d); }

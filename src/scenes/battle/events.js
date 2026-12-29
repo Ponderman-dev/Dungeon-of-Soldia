@@ -72,22 +72,15 @@ export const eventsMethods = {
     if (e.type === 'flask' && e.flask && e.flask.name) return { unit: e.unit, ms: FX.flask.hitMs, stagger: 0, order: [e.target] };
     // A crescent that is not part of a Wind Cutter (those are swallowed by its cast hold) is a Counter Stance counter-cut.
     if (e.type === 'projectile' && e.kind === 'crescent' && e.from.side === 'hero') return { unit: e.from, ms: FX.counter.hitMs, stagger: 0, order: [e.to] };
-    // A bomb (Fire Bombs...): its hit shows when the lobbed bomb lands (user, session 40: slower bombs), not at the throw.
-    if (e.type === 'projectile' && itemFx.BOMB_KINDS[e.kind]) return { unit: e.from, ms: TUNE.ms('item', 'bomb', itemFx.ITEM_MS.bomb) * itemFx.BOMB_LAND, stagger: 0, order: [e.to], attacksOnly: true };
     return undefined;
   },
 
   // How long an event waits under a hold (0 = now).
   heldMs(hold, e) {
     const at = (u) => hold.ms + hold.stagger * Math.max(0, hold.order.indexOf(u));
-    if (hold.attacksOnly && e.type === 'attack') { // a bomb: only ITS hit waits (the next hit by the thrower on that enemy)
-      if (hold.done || e.attacker !== hold.unit || e.basic || !hold.order.includes(e.target)) return 0;
-      hold.done = true;
-      return hold.ms;
-    }
     if (e.type === 'attack' && e.attacker === hold.unit && !e.basic) return at(e.target);
-    if (e.type === 'heal') return hold.attacksOnly ? 0 : hold.ms;
-    if (e.type === 'death' && e.unit.side === 'enemy') return hold.attacksOnly && !hold.order.includes(e.unit) ? 0 : at(e.unit) + 1;
+    if (e.type === 'heal') return hold.ms;
+    if (e.type === 'death' && e.unit.side === 'enemy') return at(e.unit) + 1;
     return 0;
   },
 
@@ -171,7 +164,7 @@ export const eventsMethods = {
       this.popText(t, `${amount}${mark}`, crit ? UI.fightGold : color, crit);
     } else if (e.type === 'projectile') {
       if (e.kind === 'crescent' && e.from.side === 'hero') this.playCounterLook(this.views.get(e.from.uid), this.views.get(e.to.uid)); // Counter Stance
-      else this.showProjectile(this.views.get(e.from.uid), this.views.get(e.to.uid), e.kind, e.ms);
+      else this.showProjectile(this.views.get(e.from.uid), this.views.get(e.to.uid), e.kind, e.ms, e.bomb);
     } else if (e.type === 'castStart' && e.boss) {
       // A boss winds up a move: its name in red over it, and a red bar fills (drawCastBars).
       sfx.play('bossWarn');

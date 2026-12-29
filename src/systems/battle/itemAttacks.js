@@ -677,15 +677,18 @@ export const itemAttacksMethods = {
     }
   },
 
-  // A bomb (Fire / Ice / Electric / Dark / Poison Bombs: procs with `bomb: true`) hits `foe` for its strike, boosted
-  // by Bombardier's Barrel (`bombDamage`%), and puts its `strike.apply` statuses on the enemy it hit.
+  // A bomb (Fire / Ice / Electric / Dark / Poison Bombs: procs with `bomb: true`) flies to `foe` for combat.json
+  // `attackTiming.bombFlightMs` and does everything when it LANDS (landBomb; user, 2026-12-29: the damage counted at the
+  // throw, so the squad stood frozen until the bomb that killed the last enemy came down).
   // Then the Barrel: `bombBarrel`% chance to throw `bombBarrelCount` [2, 4] more bombs at random enemies, one every
   // `bombBarrelStaggerMs` (0.15s), each a random pick from the holder's bomb items. Those bombs can set the Barrel
   // off again, but it has a `bombBarrelCooldownMs` (0.3s) cooldown, so it can't loop forever in one go.
   throwBomb(hero, foe, proc, events) {
     const sp = hero.specials || {};
-    const hit = this.strike(hero, foe, events, { multiplier: proc.strike.damageMultiplier * (1 + (sp.bombDamage || 0) / 100), damageType: proc.strike.damageType, projectile: proc.strike.projectile, item: true });
-    if (!hit.dodged && foe.alive) for (const spec of proc.strike.apply || []) this.applyStatus(foe, spec, hero, `proc_${proc.itemId}`, events);
+    const ms = this.rules.attackTiming.bombFlightMs;
+    const bomb = { hero, target: foe, proc, remaining: ms };
+    (this.airBombs = this.airBombs || []).push(bomb);
+    events.push({ type: 'projectile', from: hero, to: foe, kind: proc.strike.projectile, ms, bomb }); // the scene follows bomb.target
     if (!sp.bombBarrel || hero.barrelCd > 0 || this.rng() * 100 >= sp.bombBarrel) return;
     hero.barrelCd = sp.bombBarrelCooldownMs ?? 300;
     const bombs = [...new Map(hero.procs.filter((p) => p.bomb).map((p) => [p.itemId, p])).values()];
@@ -702,6 +705,24 @@ export const itemAttacksMethods = {
       if (step > 0) this.later(step * (i + 1), go);
       else go(events);
     }
+  },
+
+  // Bombs in the air. Their enemy died first: they turn to the enemy nearest to it (nobody left: they burst on the floor).
+  tickAirBombs(dt, events) {
+    for (const b of [...(this.airBombs || [])]) {
+      if (!b.target.alive) b.target = this.nearest(b.target, this.targetableEnemies()) || b.target;
+      b.remaining -= dt;
+      if (b.remaining > 0) continue;
+      this.airBombs = this.airBombs.filter((x) => x !== b);
+      if (b.target.alive) this.landBomb(b, events);
+    }
+  },
+
+  // Its strike, boosted by Bombardier's Barrel (`bombDamage`%), and its `strike.apply` statuses on the enemy it hit.
+  landBomb({ hero, target, proc }, events) {
+    const S = proc.strike, boost = 1 + ((hero.specials && hero.specials.bombDamage) || 0) / 100;
+    const hit = this.strike(hero, target, events, { multiplier: S.damageMultiplier * boost, damageType: S.damageType, item: true });
+    if (!hit.dodged && target.alive) for (const spec of S.apply || []) this.applyStatus(target, spec, hero, `proc_${proc.itemId}`, events);
   },
 
   // Excalibur: a tornado lives `durationMs`, hits its enemy every `tickMs` (item damage) and drifts to another

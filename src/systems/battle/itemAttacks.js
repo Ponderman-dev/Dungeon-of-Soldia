@@ -211,9 +211,21 @@ export const itemAttacksMethods = {
     others.sort((a, b) => (this.hasPositions(a) ? this.distance(a, from) - this.distance(b, from) : 0));
     for (const e of others) {
       if (n-- <= 0) break;
-      const res = this.strike(unit, e, events, { multiplier: V.damageMultiplier, projectile: 'arrow', riders: true });
-      this.rollProcs(unit, 'onAttack', events, { target: e, hit: !res.dodged, folded: true });
+      this.throwStrike(unit, e, 'arrow', events, { multiplier: V.damageMultiplier, riders: true }, (res, to, ev) => this.rollProcs(unit, 'onAttack', ev, { target: to, hit: !res.dodged, folded: true }));
     }
+  },
+
+  // A THROWN HIT: the shot is drawn now, its strike counts when it arrives (combat.json attackTiming.shotMs per kind; none =
+  // at once). Its enemy died on the way: it hits the enemy nearest to it. `opts` = strike options (or a function giving
+  // them as it lands; `from` = where it is thrown from), `after(result, enemy, events)` runs after the strike.
+  throwStrike(unit, target, kind, events, opts, after = null) {
+    const ms = ((this.rules.attackTiming || {}).shotMs || {})[kind] || 0;
+    events.push({ type: 'projectile', from: opts.from || unit, to: target, kind, ...(ms ? { ms } : {}) });
+    this.landLater(ms, target, (to, ev) => {
+      const { from, ...o } = typeof opts === 'function' ? opts() : opts;
+      const res = this.strike(unit, to, ev, o);
+      if (after) after(res, to, ev);
+    }, events, [target]);
   },
 
   // Quiver of Plenty (DOUBLE SHOT, user session 40): a RANGED basic attack of the holder has `extraArrow`% (25, +8 per

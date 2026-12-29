@@ -1,4 +1,5 @@
 // Skill books (skillBooks.json pages on a hero's skill): stat pages, limits, modifiers.
+import { instantHits } from './util.mjs';
 import fs from 'fs';
 import BattleState from '../../src/systems/BattleState.js';
 import { loadItems } from '../../src/systems/items.js';
@@ -9,8 +10,8 @@ const cutPages = JSON.parse(fs.readFileSync(new URL('./fixtures/pages-cut.json',
 const books = { ...cutPages, ...livePages }; // live pages + the cut ones (mechanics still checked)
 const page = (id) => ({ id, ...books[id] });
 const heroes = r('heroes.json');
-const capped = { ...r('combat.json'), books: { maxStatPages: 3, modifierSlots: 2 } }; // the old caps: limits still work when set
-const mk = (ids = ['knight', 'rogue', 'archer'], castMs = null, rules = r('combat.json')) => {
+const capped = { ...instantHits(r('combat.json')), books: { maxStatPages: 3, modifierSlots: 2 } }; // the old caps: limits still work when set
+const mk = (ids = ['knight', 'rogue', 'archer'], castMs = null, rules = instantHits(r('combat.json'))) => {
   const skills = Object.fromEntries(Object.entries(r('skills.json')).map(([k, v]) => [k, castMs === null ? v : { ...v, castMs }]));
   const s = new BattleState({ heroDefs: ids.map((id) => ({ ...heroes.find((h) => h.id === id), perk: undefined })), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs: loadItems(r('items.json')), skillDefs: skills, statusDefs: r('statuses.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng: () => 0.5 });
   const es = s.spawnEnemies(['goblin', 'goblin', 'goblin'], 1);

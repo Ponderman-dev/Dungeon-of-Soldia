@@ -181,6 +181,7 @@ ok('Spiderling: EVERY hit poisons (a weak poison)', enemies.spiderling.onHit.som
   ok('...Switch! and Shoulder Bash are gone', ![...ra.abilities, ...ve.abilities].some((a) => a.swap || a.id === 'shoulder_bash'));
   ok('...Smoke & Daggers blocks healing', ve.abilities.find((a) => a.id === 'smoke_daggers').daggers.apply.some((x) => x.status === 'noHeal')); }
 { const { s, h } = mk(['rask', 'vesh']); const k = h[0]; k.hp = 50;
+  s.applyStatus(k, { status: 'invulnerable', durationMs: 60000 }, k, 'alive', []); // the bosses must not kill him meanwhile
   s.applyStatus(k, { status: 'noHeal', durationMs: 4000 }, k, 'test', []);
   const got = s.healUnit(k, 30, []);
   ok('No Heal: a heal does nothing', got === 0 && k.hp === 50);

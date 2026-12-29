@@ -12,6 +12,10 @@ import { castFx, shotFx, CAST_MS, SHOT_MS } from '../../systems/skillFx.js';
 import { M, FX, TUNE, DASH_BY_NAME, SKILL_FX_BY_NAME, LOOK_BY_NAME, charScale, DEPTH } from './shared.js';
 import { headHeight } from '../../systems/looks.js';
 
+// A look's hit-stop holds the RULES still, and they deal its damage around the same frame: the stop starts two frames later,
+// so the number is always out before the freeze.
+const STOP_AFTER_MS = 34;
+
 export const motionMethods = {
   // ---- hero attack motion (melee run-up, arrows) --------------------------------------------
 
@@ -287,7 +291,7 @@ export const motionMethods = {
     }
     this.time.delayedCall(L.hitMs || 0, () => {
       if (L.shakeMs) this.cameras.main.shake(L.shakeMs, L.shakeIntensity);
-      if (L.stopMs) this.hitStop = Math.max(this.hitStop || 0, L.stopMs);
+      if (L.stopMs) this.time.delayedCall(STOP_AFTER_MS, () => { this.hitStop = Math.max(this.hitStop || 0, L.stopMs); });
       if (e.land) for (const v of nudged) this.knockFrom(v, e.land, L.leap.pushPx);
       hitViews.forEach((v, i) => {
         if (L.leap && L.leap.knockPx && e.land) this.knockFrom(v, e.land, L.leap.knockPx);
@@ -373,7 +377,7 @@ export const motionMethods = {
     }, ['skill', K.recipe]);
     this.time.delayedCall(K.hitMs, () => {
       this.cameras.main.shake(K.shakeMs, K.shakeIntensity);
-      if (K.stopMs) this.hitStop = Math.max(this.hitStop || 0, K.stopMs);
+      if (K.stopMs) this.time.delayedCall(STOP_AFTER_MS, () => { this.hitStop = Math.max(this.hitStop || 0, K.stopMs); });
       this.jitter(to, K.jitterPx, K.jitterMs);
     });
   },

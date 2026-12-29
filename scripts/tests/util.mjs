@@ -34,3 +34,6 @@ export const plainRules = (rules) => ({ ...rules, heroHealth: { percent: 0 }, he
 // statuses.json without Chill's own ice hit (chill.applyHit, session 69), for older tests that count hits or check
 // exact damage of other mechanics that also happen to chill.
 export const noChillHit = (defs) => ({ ...defs, chill: { ...defs.chill, applyHit: undefined } });
+// combat.json with every skill hit and thrown shot landing AT ONCE, for tests of what a hit does. WHEN hits land
+// (skillFx hitMs, attackTiming.shotMs) has its own test: skill-landing.test.mjs.
+export const instantHits = (rules) => ({ ...rules, skillFx: undefined, attackTiming: { ...rules.attackTiming, shotMs: {} } });

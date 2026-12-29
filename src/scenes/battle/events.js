@@ -26,19 +26,16 @@ export const eventsMethods = {
     return this.mode === 'fighting' || this.mode === 'won' ? ids.every((u) => !u || this.views.get(u.uid)) : false;
   },
 
-  // One batch of events. A v2 skill look (combat.json skillFx.look / wave / flask / counter) HOLDS the hits it draws:
-  // that caster's damage numbers, the heals and the enemy deaths of the same batch wait until the look lands (hitMs,
-  // + staggerMs per target in the look's target order), and projectiles the look already draws are not drawn again.
-  // Any other thrown shot whose damage was dealt as it left (Ricochet and boss knives, the Grimoire's ghost fire...)
-  // holds its own hit the same way until it arrives (systems/hitLanding.js). Health bars wait too (`view.owed`, setBar).
-  // Only the drawing waits: the fight itself (BattleState) has already done it all.
+  // One batch of events. The rules deal a skill's or a shot's damage when it LANDS (BattleState.landLater), so hits are drawn
+  // as they come. Only the HEALS of a skill look (combat.json skillFx.look / flask) wait here until the look lands (hitMs).
+  // A shot whose damage was still dealt as it left holds its own hit until it arrives (systems/hitLanding.js), its health
+  // bar too (`view.owed`, setBar): a safety net, no shot of ours needs it now.
   showEvents(events) {
     if (this.runStats) countEvents(this.runStats, events, { floor: this.floor, floorMs: this.state.floorMs }); // for the game-over summary
     if (this.seenBuf) noteEvents(this.seenBuf, events); // for the Glossary
     let hold = null;
     const shots = new Map(); // a shot's hit, and the enemy it hits (for its death) -> ms until it arrives
     for (const [i, e] of events.entries()) {
-      if (hold && e.type === 'projectile' && e.from === hold.unit && (hold.swallow || []).includes(e.kind)) continue;
       const opened = this.holdFor(e);
       if (opened !== undefined) { hold = opened; this.showEvent(e); continue; }
       const hit = shotHit(events, i);
@@ -47,7 +44,7 @@ export const eventsMethods = {
         const ms = shotLandMs(e.kind, TUNE);
         if (ms) { shots.set(hit, ms); shots.set(hit.target, Math.max(ms, shots.get(hit.target) || 0)); }
       }
-      const late = Math.max((hold && this.heldMs(hold, e)) || 0, shots.get(e) || 0, e.type === 'death' && shots.has(e.unit) ? shots.get(e.unit) + 1 : 0);
+      const late = Math.max(hold && e.type === 'heal' ? hold.ms : 0, shots.get(e) || 0, e.type === 'death' && shots.has(e.unit) ? shots.get(e.unit) + 1 : 0);
       // (heldEvents: how many held events are still waiting; a won floor waits for them, BattleScene.update)
       if (late) {
         const view = e.type === 'attack' ? this.views.get(e.target.uid) : null, loss = barLoss(e);
@@ -63,25 +60,14 @@ export const eventsMethods = {
   holdFor(e) {
     if (e.type === 'cast' && e.unit.side === 'hero') {
       const L = LOOK_BY_NAME[e.skill.name];
-      return L && L.hitMs ? { unit: e.unit, ms: L.hitMs, stagger: L.staggerMs || 0, order: e.targets, swallow: L.swallow } : null;
+      return L && L.hitMs ? { ms: L.hitMs } : null;
     }
     if (e.type === 'wave' && e.unit.side === 'hero') {
       const W = waveLook(e.skill);
-      return W && W.hitMs ? { unit: e.unit, ms: W.hitMs, stagger: W.staggerMs || 0, order: e.targets, swallow: W.swallow } : undefined;
+      return W && W.hitMs ? { ms: W.hitMs } : undefined;
     }
-    if (e.type === 'flask' && e.flask && e.flask.name) return { unit: e.unit, ms: FX.flask.hitMs, stagger: 0, order: [e.target] };
-    // A crescent that is not part of a Wind Cutter (those are swallowed by its cast hold) is a Counter Stance counter-cut.
-    if (e.type === 'projectile' && e.kind === 'crescent' && e.from.side === 'hero') return { unit: e.from, ms: FX.counter.hitMs, stagger: 0, order: [e.to] };
+    if (e.type === 'flask' && e.flask && e.flask.name) return { ms: FX.flask.hitMs };
     return undefined;
-  },
-
-  // How long an event waits under a hold (0 = now).
-  heldMs(hold, e) {
-    const at = (u) => hold.ms + hold.stagger * Math.max(0, hold.order.indexOf(u));
-    if (e.type === 'attack' && e.attacker === hold.unit && !e.basic) return at(e.target);
-    if (e.type === 'heal') return hold.ms;
-    if (e.type === 'death' && e.unit.side === 'enemy') return at(e.unit) + 1;
-    return 0;
   },
 
   showEvent(e, late = false) {

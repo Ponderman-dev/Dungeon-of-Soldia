@@ -374,8 +374,8 @@
         "base": 3,
         "perFloor": 0.04,
         "startFloor": 4,
-        "lateFrom": 45,
-        "latePerFloor": 0.13
+        "lateFrom": 25,
+        "latePerFloor": 0.1
       },
       "swing": 0.15,
       "minCount": 2,

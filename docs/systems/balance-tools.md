@@ -7,8 +7,9 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - **ENEMY GROWTH REWORK (2026-12-29, user OK 'Build full version'; replaces the numbers above):** softer hits on tankier enemies.
   `floorScaling`: attackPerStep 0.53 -> 0.45, hpPerStep 0.4 -> 0.54; floors 80+: health x1.025 a floor, attack x1.01 (`snowballAttackPercentPerFloor`; both
   were 1.015); defense AND resist +1 per 3 floors (`defensePerStep`, at most +30 `defenseMax`, never above 40 in total `defenseCap`, not objects); attack speed
-  from floor 20 at +0.3% a floor, max +30% (was from 80, +1%, max +40%). More enemies later: `dungeons.json director.budget.lateFrom` 45 /
-  `latePerFloor` 0.13 (`dungeon.js floorBudget()`). Blink Imp and Storm Wyvern dives softer and later (enemies.md). Hero side: combat.md 'SUDDEN DEATH REWORK'.
+  from floor 20 at +0.3% a floor, max +30% (was from 80, +1%, max +40%). More enemies later: `dungeons.json director.budget.lateFrom` 25 /
+  `latePerFloor` 0.10 (`dungeon.js floorBudget()`; first built as 45 / 0.13, then moved earlier the same day, user: 'Make middle harder': about 7 enemies
+  a floor on 41-60, was 5.8). Blink Imp and Storm Wyvern dives softer and later (enemies.md). Hero side: combat.md 'SUDDEN DEATH REWORK'.
   BOSS FLOORS DID NOT CHANGE: `floorScaling.boss` holds the old growth for the boss and whatever it calls (`bossFloor`), because the bosses are tuned by hand.
   Heroes do gain defense / speed per level there too, so bosses got a little easier: see the result table in `docs/proposals/sudden-deaths/README.md`.
 - **HEROES +8% MAX HEALTH (2026-12-24, user: 'instead of hitting less'):** `heroHealth` in combat.json, before items (`levelStats()` in stats.js, also used by the reward preview). Replaced a one-day -7% enemy attack. With the Spade / Blade changes and Grukk 1250 (360 smart runs, both capped at floor 120): median 56 -> 59, alive after 50: 57 -> 63%, Grukk 97%, Brood Mother 89 -> 90%, Frost Warden 67 -> 74%.

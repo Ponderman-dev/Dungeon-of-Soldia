@@ -13,8 +13,11 @@ REWORK', balance-tools.md 'ENEMY GROWTH REWORK'. `new-version.json` is the teste
 | Median floor | 60 | 61 |
 | Runs past floor 50 / 60 / 100 | 64 / 39 / 17% | 77 / 51 / 20% |
 | Bosses 40 / 60 / 80 / 100 won | 93 / 70 / 98 / 98% | 97 / 84 / 100 / 96% |
-STILL OPEN: it is EASIER in the middle (floor 60's Frost Warden 70 -> 84%, heroes now gain defense and speed and the bosses did not change): tune
-after the user has played it. The Guard has only a 'Guard!' text: pick a look on the review page. Items: one `rankitems.mjs` pass.
+MIDDLE MADE HARDER (same day, user: 'Make middle harder'): the extra enemies now start at floor 25 (0.10 a floor) instead of 45 (0.13). Result, same
+240 runs: past floor 40 / 50 / 60 / 80 / 100 = 78 / 65 / 35 / 18 / 12% (before the rework 76 / 64 / 39 / 25 / 17%), bosses 40 / 60 won 95 / 75%
+(93 / 70%), sudden first falls 41-60 / 61-80 / 81-100 / 101+ = 6 / 16 / 16 / 31%. Tried and not taken: tankier enemies alone (health 0.62: still
+73% past floor 50), both lighter (61% past 50, a bit too hard).
+STILL OPEN: deep floors are now slightly harder than before (few runs get there, so the numbers are rough). The Guard has only a 'Guard!' text: pick a look on the review page. Items: one `rankitems.mjs` pass.
 
 ## The measuring (2026-12-28)
 Tool: `node scripts/tests/sudden.mjs` (balance-tools.md). Re-run the check (about 15 minutes, 480 runs each):

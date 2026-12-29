@@ -167,6 +167,7 @@ Next ideas: real screens behind the NPCs, settings.
   (24,16), title at y 76, 12-16px gaps between boxes, 16px inside every box. Leaders: timer bar under the WEEK/ALL TIME
   tabs (hourglass + 'ENDS IN 3D 14:22:05', week resets Monday); ALL TIME shows a crown + 'HALL OF FAME' there
   (`leaderboard-week-alltime.png`). Glossary + Heroes redone the same way (`glossary-heroes-spaced.png`).
+- SHOP LOOKS tab: 9 looks a page, arrows below (`grid.perPage`, `pagerY`; 24 looks for sale since 2026-12-29).
 - SHOP — BUILT, LOOK ONLY (session 37): `ShopScene` (camp SHOP button), data `shop.json`. Gem balance + '+' top right
   (progress.gems, 0: no payments yet), tabs DEALS (merchant npc + bubble, timer to midnight, 3 daily deals from the date
   with -33/-40/-20%) / LOOKS (3-col grid) / GEMS (4 packs, Coming soon). Tap a look = try-on (big on the floor, arrows =

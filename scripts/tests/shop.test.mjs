@@ -1,5 +1,6 @@
 // Shop (look only): the drawn skins (systems/looks.js) and daily deals; shop.json.
 import fs from 'fs';
+import { SETS } from '../art/skins/sets.mjs';
 import { lookDef, forSale, dailyDeals, localDay } from '../../src/systems/looks.js';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
@@ -9,6 +10,7 @@ ok('every hero has exactly one Seeker look', heroes.every((h) => S.looks.filter(
 ok('the shop never sells a Seeker, free or Champion look', forSale(S.looks).length > 0 && forSale(S.looks).every((l) => !l.seeker && !l.free && !l.earned));
 ok('every hero has a free look', heroes.every((h) => S.looks.some((l) => l.free && l.hero === h.id)));
 ok('every hero has exactly one Champion look', heroes.every((h) => S.looks.filter((l) => l.earned && l.hero === h.id).length === 1));
+ok('every hero has two Beast Hunters for sale', heroes.every((h) => forSale(S.looks).filter((l) => l.hero === h.id && SETS.find((k) => k.id === 'beast_hunters').skins.includes(l.id)).length === 2));
 ok('look ids are unique', new Set(S.looks.map((l) => l.id)).size === S.looks.length);
 const look = S.looks[0], knight = heroes.find((h) => h.id === look.hero), dressed = lookDef(knight, look);
 for (const l of S.looks) {

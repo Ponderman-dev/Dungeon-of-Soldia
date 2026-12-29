@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, UI } from '../config.js';
-import { drawWindow, uiText, comingSoonWindow, drawButton, buttonTextColor, pageEnter, pageLeave, markBar, menuHead, menuTabs, pageBackdrop } from '../entities/uiKit.js';
+import { drawWindow, uiText, comingSoonWindow, drawButton, buttonTextColor, pageEnter, pageLeave, markBar, menuHead, menuTabs, menuPager, pageBackdrop } from '../entities/uiKit.js';
 import Character from '../entities/Character.js';
 import { floorCrop } from '../entities/floorTexture.js';
 import { bareIconKey } from '../entities/itemIconTexture.js';
@@ -23,7 +23,7 @@ const GEM_CSS = '#' + GEM.toString(16).padStart(6, '0');
 const W = GAME_WIDTH - L.side * 2;
 const heroDef = (id) => heroes.find((h) => h.id === id);
 const num = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-let lastTab = 'deals';
+let lastTab = 'deals', looksPage = 0;
 
 // Time left until midnight (local), as '08:14:33'.
 function dayLeft(now = new Date()) {
@@ -172,10 +172,11 @@ export default class ShopScene extends Phaser.Scene {
     });
   }
 
-  // LOOKS: every look in a 3-column grid (look on the floor, name, hero, price).
+  // LOOKS: every look in a 3-column grid (look on the floor, name, hero, price), `perPage` at a time with arrows below.
   drawLooks(page) {
-    const x = L.side, G2 = L.grid, cw = (W - G2.gap * (G2.cols - 1)) / G2.cols;
-    SOLD.forEach((lk, i) => {
+    const x = L.side, G2 = L.grid, cw = (W - G2.gap * (G2.cols - 1)) / G2.cols, pages = Math.ceil(SOLD.length / G2.perPage), pg = looksPage = Math.min(looksPage, pages - 1);
+    if (pages > 1) page.add(menuPager(this, x, W, G2.pagerY, pg, pages, (i) => { if (this.modal) return; sfx.play('tap'); looksPage = i; this.showTab('looks'); }));
+    SOLD.slice(pg * G2.perPage, (pg + 1) * G2.perPage).forEach((lk, i) => {
       const cx = x + (i % G2.cols) * (cw + G2.gap), cy = G2.y + Math.floor(i / G2.cols) * (G2.h + G2.gap), owned = this.owned(lk);
       page.add(drawWindow(this.add.graphics(), cx, cy, cw, G2.h, { line: this.worn(lk) ? gold() : UI.line }));
       this.lookTile(page, lk, cx + 2, cy + 2, cw - 4, G2.tileH, 3);

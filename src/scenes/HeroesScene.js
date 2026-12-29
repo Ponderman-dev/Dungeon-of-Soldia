@@ -139,7 +139,7 @@ export default class HeroesScene extends Phaser.Scene {
   looksOf(def) {
     const worn = wornLook(def.id, this.progress, shop.looks);
     return [{ id: 'classic', name: D.lookName, look: null, owned: true, worn: !worn },
-      ...shop.looks.filter((l) => l.hero === def.id && (SHOP_OPEN || l.free || l.seeker || ownsLook(l, this.progress))).map((l) => ({ id: l.id, name: l.name, look: l, owned: ownsLook(l, this.progress), worn: l === worn, seeker: !!l.seeker, tag: l.seeker ? D.armoury.seeker : l.free ? D.armoury.free : `${l.price} ${D.armoury.currency}` }))];
+      ...shop.looks.filter((l) => l.hero === def.id && (SHOP_OPEN || l.free || l.earned || l.seeker || ownsLook(l, this.progress))).map((l) => ({ id: l.id, name: l.name, look: l, owned: ownsLook(l, this.progress), worn: l === worn, seeker: !!l.seeker, tag: l.seeker ? D.armoury.seeker : l.free || l.earned ? D.armoury.free : `${l.price} ${D.armoury.currency}` }))];
   }
 
   // ---- GLOSSARY HERO (the card: opened from the Glossary, or HERO DETAILS on the hero page) ----------------

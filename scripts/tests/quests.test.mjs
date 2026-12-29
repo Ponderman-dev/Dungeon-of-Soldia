@@ -50,7 +50,8 @@ ok('icons are clean rectangles', Object.values(Q.icons).every((rows) => rows.eve
   ok('the next skin is one for a hero the player has', a.free && start.includes(a.hero));
   run(p, 'archer', 50); ok('...the one nearest to done', nextLook(p, Q, looks, start).hero === 'archer');
   for (const h of heroes) run(p, h, 1e5); settle(p);
-  ok('every free skin open: none left, or a Genesis one for an owner', nextLook(p, Q, looks, heroes) === null && (p.seeker = true, nextLook(p, Q, looks, heroes).seeker)); }
+  ok('every free skin open: a Champion is next, or a Genesis one for an owner', nextLook(p, Q, looks, heroes).earned && (p.seeker = true, nextLook(p, Q, looks, heroes).seeker));
+  p.seeker = false; for (const h of heroes) p.stats.heroBosses[h] = { [Q.champion.boss]: 1 }; settle(p); ok('...and nothing after the Champions', nextLook(p, Q, looks, heroes) === null && looks.filter((l) => l.earned).every((l) => ownsLook(l, p))); }
 
 { const p = emptyProgress(), q = Q.repeat[0], bosses = (n) => Array(n).fill('grukk');
   run(p, 'knight', 0, 5, bosses(q.value * 2 + 3)); settle(p);
@@ -73,4 +74,5 @@ ok('icons are clean rectangles', Object.values(Q.icons).every((rows) => rows.eve
 { const odd = [null, 5, 'x', [], { used: 'x', list: [null, { id: 5 }, { id: 'gone', value: 3 }], news: [{ kind: 'x' }, 7], day: -4 }].map((quests) => cleanProgress({ quests }));
   ok('a damaged save cannot break it', odd.every((p) => { rollDaily(p, Q, looks, start, 3); settle(p); return dailyGoals(p, Q).length === Q.daily.count; })); }
 { const old = cleanProgress({ stats: { heroRecords: { knight: { runs: 3, kills: Q.skins.free_knight_a } } } }); settle(old);
+  ok('the words name the right floor', Q.text.howBoss.includes('floor ' + Object.entries(r('dungeons.json').A.bosses).find(([, b]) => JSON.stringify(b).includes(Q.champion.boss))[0]));
   ok('an older save gets what its kills already earned', old.looks.includes('free_knight_a')); }

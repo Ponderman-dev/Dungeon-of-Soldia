@@ -9,7 +9,7 @@ import { emptyProgress, cleanProgress } from '../../src/systems/progress.js';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const looks = r('shop.json').looks, banners = r('profile.json').banners, tokens = r('tokens.json'), page = r('seeker.json'), heroes = r('heroes.json');
-const gen = genesisLooks(looks), sold = looks.find((l) => !l.seeker && !l.free), sb = banners.filter((b) => b.seeker);
+const gen = genesisLooks(looks), sold = looks.find((l) => !l.seeker && !l.free && !l.earned), sb = banners.filter((b) => b.seeker);
 
 const p = emptyProgress();
 ok('a new player is no owner: no Genesis skin, banner or daily reroll', !isSeeker(p) && gen.every((l) => !ownsLook(l, p)) && !openBanners(p, banners).includes(sb[0].id) && dailyRerolls(p, tokens) === 0);

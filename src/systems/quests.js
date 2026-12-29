@@ -28,12 +28,12 @@ export function lookEarned(progress, Q, look) {
   return !!g && (g.done || (progress.looks || []).includes(look.id)) && (!look.seeker || isSeeker(progress));
 }
 
-// The skin nearest to done: free ones first, heroes the player has first; then an owner's Genesis skins. null = all earned.
+// The skin nearest to done: free ones first, heroes the player has first; then an owner's Genesis skins, then the Champions. null = all earned.
 export function nextLook(progress, Q, looks, unlocked) {
   const share = (l) => { const g = lookGoal(progress, Q, l); return g.have / g.need; };
   const best = (list) => list.filter((l) => !lookEarned(progress, Q, l)).reduce((a, l) => (!a || share(l) > share(a) ? l : a), null);
   const free = looks.filter((l) => l.free && Q.skins[l.id]);
-  return best(free.filter((l) => unlocked.includes(l.hero))) || (isSeeker(progress) ? best(looks.filter((l) => l.seeker)) : null) || best(free);
+  return best(free.filter((l) => unlocked.includes(l.hero))) || (isSeeker(progress) ? best(looks.filter((l) => l.seeker)) : null) || best(free) || best(looks.filter((l) => l.earned));
 }
 
 // A repeating token quest: { have, need, done } of the round it is in.

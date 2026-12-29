@@ -38073,8 +38073,8 @@
     "damageType": "melee",
     "xp": 120,
     "stats": {
-      "health": 1500,
-      "attack": 11,
+      "health": 3600,
+      "attack": 6,
       "defense": 10,
       "attackEfficiency": 65
     },
@@ -45490,8 +45490,8 @@
     "damageType": "ranged",
     "xp": 120,
     "stats": {
-      "health": 1100,
-      "attack": 5,
+      "health": 2700,
+      "attack": 3,
       "defense": 5,
       "evasion": 10,
       "attackEfficiency": 110
@@ -45515,8 +45515,8 @@
       {
         "id": "smoke_daggers",
         "name": "Smoke & Daggers",
-        "everyMs": 11000,
-        "firstMs": 6000,
+        "everyMs": 6000,
+        "firstMs": 4000,
         "castMs": 700,
         "target": "allHeroes",
         "apply": [
@@ -45544,8 +45544,8 @@
       {
         "id": "shadow_kunai",
         "name": "Shadow Kunai",
-        "everyMs": 14000,
-        "firstMs": 14000,
+        "everyMs": 8000,
+        "firstMs": 6000,
         "castMs": 0,
         "fan": {
           "clones": 3,

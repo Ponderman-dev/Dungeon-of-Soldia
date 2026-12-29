@@ -1,8 +1,10 @@
 // FLOOR THEMES review (2026-12-28): its own file on the shared review page, above the other cards. Pictures: above-100.mjs (Sela), lake.mjs (Vharox), kraken.mjs (floor-<n>.png, 390 x 846).
-// Notes: db collection `floors1`, docs kraken2 / waters2 / sela2 / lake2 (earlier rounds: sela, lake = 'perfect', rooms / brood / frost / bandits / morthul) { verdict, text }.
+// Notes: db collection `floors1`, docs castle1 / walk1 / kraken2 / waters2 / sela2 / lake2 (earlier rounds: sela, lake = 'perfect', rooms / brood / frost / bandits / morthul) { verdict, text }.
 {
 const COL = 'floors1', KEY = 'soldia-floors1';
 const ROWS = [
+  ['castle1', 'Floors 187 to 200: the hallowed castle of the First Hero', 'Statues of the four heroes who came here first. From 195 they break one after the other, the windows go out and the dark creeps in. 200 is his hall: the tombs of his three friends, and one that is still open.', [187, 193, 195, 196, 197, 198, 199, [200, 'his hall']]],
+  ['walk1', 'Floors 181 to 186: the empty road, then the gate', 'After the Kraken: five floors with no enemies, no walls and no doors. The black water ends, one window is lit far away, then the castle grows. 186 is the entrance.', [181, 182, 183, 184, 185, [186, 'the entrance']]],
   ['kraken2', 'Floors 175 to 180: down into the abyss', 'No moon. The cliffs close in until the last strip of light is gone, and only the glowing things of the sea give light. Her ink spreads and her arms come up.', [175, 176, 177, 178, 179, [180, 'her room']]],
   ['waters2', 'Floors 161 to 174: the valley closes in', 'After Vharox the moon is gone and the cliffs move closer. The gap gets thinner and the lake darker as you go.', [161, 167, 173]],
   ['sela2', 'Floors 135 to 140: Sela, darker', 'Your note: less light. Darker walls and floor, darkest at the sides. The mirrors still catch the light.', [135, 136, 137, 138, 139, [140, 'her room']]],
@@ -16,7 +18,7 @@ const css = el('style'); css.textContent = `.fl{margin:0 0 40px;color:#f2ead8;fo
 .fl button{font:inherit;min-height:44px;padding:8px 12px;color:#f2ead8;background:#2b3558;border:0;cursor:pointer}.fl button.on{background:#f0b84a;color:#1a1408;font-weight:700}.fl button:focus-visible,.fl textarea:focus-visible{outline:3px solid #fff;outline-offset:1px}
 .fl textarea{display:block;width:100%;min-height:72px;font:inherit;color:#f2ead8;background:#0f1220;border:1px solid #46527e;padding:10px;resize:vertical}.fl .st{min-height:20px;font-size:13px;color:#c9c6d2}.fl .verdict,.fl textarea{max-width:760px}`;
 const root = el('section', 'fl'), row = el('div', 'row');
-root.append(css, el('h2', '', 'The waters of the Kraken'), el('p', '', 'Samples, not in the game yet. Swipe a row sideways: the boss room is last.'), row);
+root.append(css, el('h2', '', 'The castle of the First Hero'), el('p', '', 'Samples, not in the game yet. Swipe a row sideways: the last picture is the end of that part.'), row);
 function send(id) {
   const v = views[id]; if (!db) { v.st.textContent = 'Saved on this device only'; return; }
   const n = notes[id] || {}, sent = JSON.stringify(n); v.st.textContent = 'Saving...';

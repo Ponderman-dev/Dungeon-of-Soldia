@@ -2,14 +2,21 @@
 // same move, with the user's verdict + note. Notes: db collection `skins2`, doc per skin id { verdict 'keep' / 'change' /
 // 'drop', text }, doc `general` { text }. (Round 1, `skins1`, showed the old recolours: the user wants new shapes instead.)
 // The online page is SHARED: `bosses.js` (boss animation review, make-anim-review.mjs EMBED=1) puts its cards above the skins.
-// Publish only index.html (patch mode, on the live version) and never drop bosses.js / last3x.js or their script lines.
+// Publish only the file you made (patch mode, on the live version); never drop another file or its script line in index.html.
+// EMBED=1 writes <out> as `skins.js` instead: the same cards in a box of their own (shadow root) at the top of whatever page loads it
+// (2026-12-28: another chat's wallet screens hold index.html). Then publish only skins.js.
 // Usage: node docs/proposals/skill-fx/make-skin-review.mjs <out.html> [skin ids]
 import fs from 'node:fs';
+import { execSync } from 'node:child_process';
 import { CLIPS } from '../../../src/systems/animClips.js';
 import { skins as all } from '../../../scripts/art/skins/draw.mjs';
+import { SETS } from '../../../scripts/art/skins/sets.mjs';
 
 const only = (process.argv[3] || '').split(',').filter(Boolean); // a check of named skins (never for the online page)
-const todo = all.filter((s) => only.length ? only.includes(s.id) : !s.picked && !s.kept), kept = all.filter((s) => s.kept), skins = todo.length ? todo : kept.length ? kept : all; // what still needs a yes; nothing left = the kept ones
+// no ids = the online page: every skin, grouped in its set (sets.mjs)
+const byId = (id) => { const k = all.find((x) => x.id === id); if (!k) throw new Error('no skin ' + id); return k; };
+const lost = all.filter((k) => SETS.filter((g) => g.skins.includes(k.id)).length !== 1); if (lost.length) throw new Error('not in exactly one set: ' + lost.map((k) => k.id));
+const skins = only.length ? only.map(byId) : SETS.flatMap((g) => g.skins.map((id) => ({ ...byId(id), set: g.id }))), fresh = all.filter((k) => !k.picked).length;
 const root = new URL('../../../', import.meta.url).pathname;
 const read = (f) => JSON.parse(fs.readFileSync(root + 'src/data/' + f + '.json', 'utf8'));
 const heroes = read('heroes'), skills = read('skills');
@@ -21,7 +28,7 @@ const data = {
   heroes: Object.fromEntries(used.map((h) => [h.id, { name: h.name, parts: h.parts,
     clips: WANT.filter(([c]) => h.anims[c]).map(([c, t]) => [c, typeof t === 'string' ? t : skills[t ? h.skills.support : h.skills.attack].name]),
     anims: Object.fromEntries(WANT.filter(([c]) => h.anims[c]).map(([c]) => [c, h.anims[c]])) }])),
-  looks: skins,
+  looks: skins, sets: only.length ? [] : SETS, all: heroes.map((h) => h.id), names: Object.fromEntries(heroes.map((h) => [h.id, h.name])),
 };
 
 const html = `<!DOCTYPE html>
@@ -39,6 +46,12 @@ p { margin: 0 0 10px; max-width: 66ch; color: #c9c6d2; }
 #bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; background: #0f1220; }
 #count { margin-left: auto; color: #f0b84a; font-weight: 600; }
 #list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.set { grid-column: 1 / -1; background: #232b48; }
+.set canvas { height: auto; }
+.set .open { width: 100%; margin: 4px 0 12px; }
+.tag { padding: 0 8px; font-size: 15px; font-weight: 600; color: #1a1408 !important; background: #7ed08a; } .tag.bought { background: #f0b84a; } .tag.seeker { background: #7cc3c9; }
+.new { color: #f0b84a !important; font-weight: 600; }
+[hidden] { display: none !important; }
 .card { background: #1a2036; }
 .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 12px 14px 10px; }
 .top span { color: #c9c6d2; font-size: 15px; }
@@ -54,8 +67,8 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid #fff; outline-
 textarea { display: block; width: 100%; min-height: 64px; font: inherit; color: #f2ead8; background: #0f1220; border: 1px solid #46527e; padding: 10px; resize: vertical; }
 .st { min-height: 20px; font-size: 13px; color: #c9c6d2; }
 </style></head><body><main>
-<h1>New hero skins</h1>
-<p>${todo.length ? 'New ones to judge. Already in the shop: ' + all.filter((s) => s.picked).map((s) => s.name).join(', ') + '. Kept, waiting to go in: ' + all.filter((s) => s.kept).map((s) => s.name).join(', ') + '.' : kept.length ? 'Nothing left to pick. These ' + kept.length + ' are kept and wait to go into the game.' : 'All ' + all.length + ' finished skins, now in the game shop. Nothing left to pick here.'} Tap a move to see it. <b>Keep</b>, <b>Change</b> and <b>Drop</b> still work if you change your mind.</p>
+<h1>Hero skins, in sets</h1>
+<p>All ${all.length} skins in ${SETS.length} sets. Open a set to see its skins move. ${fresh} are new and wait for your <b>Keep</b>, <b>Change</b> or <b>Drop</b>.</p>
 <div id="bar"><button id="size" aria-pressed="false">Show at battle size</button><span id="count"></span></div>
 <div id="list"></div>
 <div class="card" style="margin-top:16px"><div class="in"><h2 style="margin-bottom:10px">What should I draw next?</h2>
@@ -118,13 +131,32 @@ function save(id, st) {
     } catch (e) { st.textContent = 'Could not save. Your note is kept on this device.'; }
   });
 }
-const views = {}, live = [];
+const views = {}, live = [], NEW = DATA.looks.filter((l) => !l.picked);
 function field(id, ta, st) { let tm; ta.addEventListener('input', () => { notes[id] = { ...(notes[id] || {}), text: ta.value }; dirty.add(id); keep(); st.textContent = 'Typing...'; clearTimeout(tm); tm = setTimeout(() => save(id, st), 700); }); }
-const count = () => { document.getElementById('count').textContent = DATA.looks.filter((l) => (notes[l.id] || {}).verdict).length + ' of ' + DATA.looks.length + ' decided'; };
+const count = () => { document.getElementById('count').textContent = NEW.filter((l) => (notes[l.id] || {}).verdict).length + ' of ' + NEW.length + ' new ones decided'; };
 const seen = new IntersectionObserver((es) => { for (const e of es) e.target._s.seen = e.isIntersecting; }, { rootMargin: '150px' });
+// one panel per set: a picture of everyone in it, who is missing, a note, and a button that opens its cards
+const cards = {};
+function panel(g) {
+  const mine = DATA.looks.filter((l) => l.set === g.id), box = el('section', 'card set'), top = el('div', 'top'), body = el('div', 'in'), cv = el('canvas'), open = el('button', 'open'), ta = el('textarea'), st = el('div', 'st');
+  const miss = DATA.all.filter((id) => !mine.some((l) => l.hero === id)).map((id) => DATA.names[id]), news = mine.filter((l) => !l.picked).length;
+  top.append(el('h2', '', g.name), el('span', 'tag ' + g.kind, { free: 'Free', earned: 'Earned by playing', bought: 'Bought', seeker: 'Seeker only' }[g.kind]));
+  const z = 2, wide = Math.min(1088, (document.documentElement.clientWidth || 400) - 32), cols = Math.max(4, Math.min(mine.length, Math.floor(wide / 76))), cw = Math.min(108, Math.floor(wide / cols)), ch = 88, rows = Math.ceil(mine.length / cols);
+  cv.width = wide; cv.height = rows * ch; cv.style.maxWidth = cv.width + 'px'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Everyone in the set ' + g.name + ': ' + mine.map((l) => l.name).join(', '));
+  const k = cv.getContext('2d'); k.imageSmoothingEnabled = false;
+  mine.forEach((l, i) => drawChar(k, prepare(l.parts), z, (i % cols) * cw + Math.round(cw / 2) - 4, Math.floor(i / cols) * ch + 80, {}));
+  const say = (on) => { open.textContent = (on ? 'Close ' : 'Open the ' + mine.length + ' skins of ') + g.name; open.classList.toggle('on', on); open.setAttribute('aria-expanded', String(on)); };
+  say(false); cards[g.id] = [];
+  open.onclick = () => { const on = cards[g.id][0].hidden; for (const c of cards[g.id]) c.hidden = !on; say(on); };
+  ta.placeholder = 'Another name for this set? Move a skin to another set?'; ta.setAttribute('aria-label', 'Note for the set ' + g.name); st.setAttribute('role', 'status'); field('set_' + g.id, ta, st); views['set_' + g.id] = { set() {}, ta };
+  body.append(el('p', '', g.about), el('p', '', mine.length + ' skins' + (news ? ', ' + news + ' new' : ', all in the game') + '. ' + (miss.length ? 'No skin yet for: ' + miss.join(', ') + '.' : 'Every hero has one.')), open, ta, st);
+  box.append(top, cv, body); document.getElementById('list').append(box);
+}
+let group = '';
 for (const l of DATA.looks) {
+  if (l.set && l.set !== group) { group = l.set; panel(DATA.sets.find((g) => g.id === group)); }
   const h = DATA.heroes[l.hero], card = el('section', 'card'), top = el('div', 'top'), cv = el('canvas'), body = el('div', 'in'), moves = el('div', 'moves'), ver = el('div', 'verdict'), ta = el('textarea'), st = el('div', 'st');
-  top.append(el('h2', '', l.name), el('span', '', h.name));
+  top.append(el('h2', '', l.name), el('span', l.picked ? '' : 'new', h.name + (l.picked ? '' : ', new')));
   cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', h.name + ', normal and in the ' + l.name + ' skin');
   const s = { cv, h, l, clip: 'idle', start: performance.now(), a: prepare(h.parts), b: prepare(l.parts), seen: false };
   for (const [id, label] of h.clips) { const b = el('button', id === 'idle' ? 'on' : '', label); b.onclick = () => { s.clip = id; s.start = performance.now(); for (const x of moves.children) x.classList.toggle('on', x === b); }; moves.append(b); }
@@ -133,7 +165,7 @@ for (const l of DATA.looks) {
   ta.id = 'note-' + l.id; ta.placeholder = 'What should change? (helmet, weapon, colours, name...)'; ta.setAttribute('aria-label', 'Note for ' + l.name); st.setAttribute('role', 'status');
   field(l.id, ta, st);
   body.append(el('p', '', l.idea), moves, ver, ta, st); card.append(top, cv, body); card._s = s; live.push(s); seen.observe(card); views[l.id] = { set, ta };
-  document.getElementById('list').append(card);
+  document.getElementById('list').append(card); if (l.set) { card.hidden = true; cards[l.set].push(card); }
 }
 const gen = document.getElementById('general'); field('general', gen, document.getElementById('st-general')); views.general = { set() {}, ta: gen };
 const size = document.getElementById('size'); size.onclick = () => { big = !big; size.classList.toggle('on', !big); size.setAttribute('aria-pressed', String(!big)); };
@@ -167,5 +199,11 @@ paint(); requestAnimationFrame(frame);
 <script src="bosses.js"></script>
 <script src="last3x.js"></script></body></html>
 `;
-fs.writeFileSync(process.argv[2], html);
+const between = (a, b) => html.slice(html.indexOf(a) + a.length, html.indexOf(b));
+const embed = () => {
+  const css = between('<style>', '</style>').replace(':root {', ':host { display: block;').replace('body { margin: 0;', ':host {').replace('* { box', '*, :host { box');
+  const code = between('<script>', '</script>').replaceAll('document.getElementById(', 'ROOT.getElementById(');
+  return `{\nconst HOST = document.createElement('div'), ROOT = HOST.attachShadow({ mode: 'open' });\nROOT.innerHTML = ${JSON.stringify('<style>' + css + '</style><main>' + between('<main>', '</main>') + '</main>')};\ndocument.body.prepend(HOST);\n${code}\n}\n`;
+};
+fs.writeFileSync(process.argv[2], process.env.EMBED ? embed() : html);
 console.log('wrote', process.argv[2], Math.round(html.length / 1024), 'KB,', data.looks.length, 'skins');

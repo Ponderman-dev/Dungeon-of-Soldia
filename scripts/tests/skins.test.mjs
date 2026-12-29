@@ -2,6 +2,7 @@
 // (user, 2026-12-25: 'Why is the hand is too far?'). It must touch the body, like the plain hero's does.
 import fs from 'node:fs';
 import { skins } from '../art/skins/draw.mjs';
+import { SETS } from '../art/skins/sets.mjs';
 let bad = 0;
 const ok = (name, pass, info = '') => { if (!pass) bad++; console.log(`${pass ? 'PASS' : 'FAIL'} ${name}${pass ? '' : ' ' + info}`); };
 const HAND = ['0xf2c9a0', '0xefe6cf', '0xc88860']; // skin, bone (Necromage), skin shade
@@ -32,4 +33,19 @@ const heroes = JSON.parse(fs.readFileSync(new URL('../../src/data/heroes.json', 
 const looks = JSON.parse(fs.readFileSync(new URL('../../src/data/shop.json', import.meta.url), 'utf8')).looks.filter((l) => l.parts && l.parts.weapon && l.parts.body);
 for (const s of [...heroes, ...skins, ...looks]) { const g = handGap(s.parts); if (g !== null) { const two = twoHands(s.parts); ok(`${s.id}: the hand touches the body`, g <= 0, `gap ${g}`); ok(`${s.id}: one right hand`, !two, two); } }
 ok('...and the check does see hands', heroes.filter((h) => handGap(h.parts) !== null).length > 5);
+// User: 'some of these skin have the same body': a hero's two Beast Hunters must be two drawings, not one body in other colours.
+// Compared: the filled cells and the borders between colours (the colours themselves don't count).
+function drawing({ rows }, left) {
+  const m = new Set();
+  rows.forEach((r, y) => [...r].forEach((c, x) => { if (c === '.') return; const at = `${x + left},${y}`; m.add(at); if (r[x + 1] !== c) m.add(`r${at}`); if (rows[y + 1]?.[x] !== c) m.add(`d${at}`); }));
+  return m;
+}
+function sameBody(a, b) {
+  const [p, q] = [a, b].map((s) => drawing(s.parts.body.art, Math.round(s.parts.body.x - s.parts.body.w / 2)));
+  const both = [...p].filter((k) => q.has(k)).length;
+  return both / (p.size + q.size - both);
+}
+const hunters = SETS.find((s) => s.id === 'beast_hunters').skins.map((id) => skins.find((s) => s.id === id));
+for (const a of hunters) for (const b of hunters) if (a.id < b.id && a.hero === b.hero) { const n = Math.round(sameBody(a, b) * 100); ok(`${a.id} and ${b.id}: not the same body`, n < 80, `${n}% the same`); }
+ok('...and the check does see a copy', sameBody(hunters[0], hunters[0]) === 1);
 if (bad) process.exit(1);

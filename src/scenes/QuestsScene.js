@@ -26,6 +26,7 @@ const L = Q.layout, T = Q.text, X = L.side, W = GAME_WIDTH - X * 2, P = L.pad, C
 const TEST = import.meta.env.VITE_TESTER !== '1';
 const GOLD = hexNum(UI.gold), MINT = hexNum(Q.colors.mint), DONE = hexNum(Q.colors.done), RULE = hexNum(Q.colors.rule);
 const FREE = shop.looks.filter((l) => l.free && Q.skins[l.id]), GENESIS = shop.looks.filter((l) => l.seeker);
+const CHAMPIONS = shop.looks.filter((l) => l.earned), SKINS = [...FREE, ...CHAMPIONS]; // one list; the Champions start on a page of their own
 const BANNERS = profileData.banners.filter((b) => b.unlock);
 const heroDef = (id) => heroes.find((h) => h.id === id);
 const num = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -150,7 +151,7 @@ export default class QuestsScene extends Phaser.Scene {
       this.text(X + P, y + 20, this.goalText(next), 'small', UI.dim);
       this.right(X + W - P, y + 20, `${num(g.have)} / ${num(g.need)}`);
       this.bar(X + P, y + 44, W - P * 2, g, seekerNext ? MINT : GOLD, 14);
-      this.tap(X, S.y, W, S.h, () => this.showLooks(seekerNext ? GENESIS : FREE, (seekerNext ? GENESIS : FREE).indexOf(next)));
+      this.tap(X, S.y, W, S.h, () => this.showLooks(seekerNext ? GENESIS : SKINS, (seekerNext ? GENESIS : SKINS).indexOf(next)));
     } else {
       this.hero(dressed(heroDef((p.profile && p.profile.hero) || profileData.defaults.hero) || heroes[0], p, shop.looks), CX, S.y + S.feetDy, S.scale);
       this.text(CX, S.y + S.floorH + 34, T.allDone, 'small', UI.gold).setOrigin(0.5);
@@ -161,9 +162,9 @@ export default class QuestsScene extends Phaser.Scene {
     // One tile per kind of reward.
     const count = (looks) => ({ have: looks.filter((l) => lookEarned(p, Q, l)).length, need: looks.length });
     const open = openBanners(p, profileData.banners), res = repeatGoal(p, Q.repeat[0]), of = (g) => `${g.have} / ${g.need}`;
-    const sk = count(FREE), ge = count(GENESIS), ba = { have: BANNERS.filter((b) => open.includes(b.id)).length, need: BANNERS.length };
+    const sk = count(SKINS), ge = count(GENESIS), ba = { have: BANNERS.filter((b) => open.includes(b.id)).length, need: BANNERS.length };
     const tiles = [
-      { a: T.skins, g: sk, pic: (x, y) => this.look(FREE.find((l) => l.id === 'free_archer_c') || FREE[0], x, y + 34, 3), go: () => this.showLooks(FREE) },
+      { a: T.skins, g: sk, pic: (x, y) => this.look(FREE.find((l) => l.id === 'free_archer_c') || FREE[0], x, y + 34, 3), go: () => this.showLooks(SKINS) },
       // like the Seeker perks page: a store build shows it only to owners, until there is a real wallet to connect
       ...(TEST || isSeeker(p) ? [{ a: T.seeker, g: ge, color: MINT, pic: (x, y) => this.look(GENESIS.find((l) => l.hero === 'rogue') || GENESIS[0], x, y + 34, 3), go: () => this.showLooks(GENESIS) }] : []),
       { a: T.banners, g: ba, pic: (x, y, w) => this.banner(BANNERS[1].id, x - w / 2 + 16, y - 32, w - 32, 66), go: () => this.showBanners() },
@@ -181,14 +182,17 @@ export default class QuestsScene extends Phaser.Scene {
     });
   }
 
-  // ---- skins (free ones, or the Seeker's) -------------------------------------------------------------
+  // ---- skins (the free ones, then the Champions; or the Seeker's) -------------------------------------------------------------
 
   // `at` = the look whose page of cards opens.
   showLooks(list, at = 0) {
-    const C = L.cards, p = this.progress, seek = list === GENESIS, color = seek ? MINT : GOLD, pages = Math.ceil(list.length / C.perPage), pg = Math.floor(Math.max(0, at) / C.perPage);
-    this.subPage(seek ? T.seekerTitle : T.skins);
+    const C = L.cards, p = this.progress, seek = list === GENESIS, color = seek ? MINT : GOLD;
+    const starts = []; // the first look of every page; a new kind of skin opens a new page
+    list.forEach((l, i) => { if (!i || i - starts[starts.length - 1] === C.perPage || !!l.earned !== !!list[i - 1].earned) starts.push(i); });
+    const pages = starts.length, pg = Math.max(0, starts.filter((s) => s <= at).length - 1), champ = !!list[starts[pg]].earned;
+    this.subPage(seek ? T.seekerTitle : champ ? T.champions : T.skins);
     const w = (W - C.gap) / 2;
-    list.slice(pg * C.perPage, (pg + 1) * C.perPage).forEach((l, i) => {
+    list.slice(starts[pg], starts[pg + 1]).forEach((l, i) => {
       const x = X + (i % 2) * (w + C.gap), y = C.y + Math.floor(i / 2) * (C.h + C.gap), mid = x + w / 2;
       const g = lookGoal(p, Q, l), mine = lookEarned(p, Q, l), worn = wornLook(l.hero, p, shop.looks) === l, by = y + C.floorH;
       this.box(x, y, w, C.h, mine && worn ? color : null);
@@ -197,15 +201,15 @@ export default class QuestsScene extends Phaser.Scene {
       this.text(mid, by + 18, l.name.toUpperCase(), 'small', seek ? Q.colors.mint : UI.gold).setOrigin(0.5);
       this.text(mid, by + 36, g.gift ? T.gift : this.goalText(l), 'small', UI.dim).setOrigin(0.5);
       if (mine) {
-        this.button(x + 12, by + 52, w - 24, 36, worn ? T.takeOff : T.wear, () => { wearLook(p, l.hero, worn ? null : l.id, shop.looks); saveProgress(p); this.showLooks(list, pg * C.perPage); }, !worn);
+        this.button(x + 12, by + 52, w - 24, 36, worn ? T.takeOff : T.wear, () => { wearLook(p, l.hero, worn ? null : l.id, shop.looks); saveProgress(p); this.showLooks(list, starts[pg]); }, !worn);
         return;
       }
       this.bar(x + 12, by + 56, w - 24, g.gift ? { have: 0, need: 1 } : g, color);
       this.text(mid, by + 80, g.gift ? '0 / 1' : `${num(g.have)} / ${num(g.need)}`, 'small', UI.dim).setOrigin(0.5);
     });
     // What to do, under the cards (user: 'I don't really know what should I do with the 200 floors').
-    this.text(CX, L.howY, (seek && !isSeeker(p) ? T.seekerOnly + ' ' : '') + T[seek ? 'howFloors' : 'howKills'], 'small', seek && !isSeeker(p) ? Q.colors.mint : UI.dim, { align: 'center', lineSpacing: 5 }).setOrigin(0.5);
-    this.page.add(menuPager(this, X, W, L.pagerY, pg, pages, (i) => { if (this.modal || this.pageLeaving) return; sfx.play('tap'); this.showLooks(list, i * C.perPage); }));
+    this.text(CX, L.howY, (seek && !isSeeker(p) ? T.seekerOnly + ' ' : '') + T[seek ? 'howFloors' : champ ? 'howBoss' : 'howKills'], 'small', seek && !isSeeker(p) ? Q.colors.mint : UI.dim, { align: 'center', lineSpacing: 5 }).setOrigin(0.5);
+    this.page.add(menuPager(this, X, W, L.pagerY, pg, pages, (i) => { if (this.modal || this.pageLeaving) return; sfx.play('tap'); this.showLooks(list, starts[i]); }));
   }
 
   // ---- banners ---------------------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 // One picture of every skin on the review page beside its plain hero: standing, attacking and in the attack skill.
 // Look at it before showing the user anything. Usage (files in the scratchpad):
-//   node docs/proposals/skill-fx/make-skin-review.mjs <page.html> && node scripts/art/skins/sheet.cjs <page.html> <out.png>
+//   node docs/proposals/skill-fx/make-skin-review.mjs <page.html> <id,id,...> && node scripts/art/skins/sheet.cjs <page.html> <out.png>
 const { chromium } = require('playwright');
 const path = require('node:path'), fs = require('node:fs');
 (async () => {

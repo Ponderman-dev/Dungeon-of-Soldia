@@ -43,9 +43,10 @@ export function pen() {
   g.ring = (cx, cy, r, c, a = 1, ry = r) => {
     if (r < 0.5) return g.px(cx, cy, c, a);
     const n = Math.max(8, Math.round(r * 7)); const seen = new Set();
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < n; i++) { // (a number per spot, not a text: this runs for every ring, every frame)
       const t = (i / n) * Math.PI * 2; const x = Math.round(cx + Math.cos(t) * r), y = Math.round(cy + Math.sin(t) * ry);
-      if (!seen.has(x + ',' + y)) { seen.add(x + ',' + y); g.px(x, y, c, a); }
+      const spot = x * 65536 + y;
+      if (!seen.has(spot)) { seen.add(spot); g.px(x, y, c, a); }
     }
   };
   return g;

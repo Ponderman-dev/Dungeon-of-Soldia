@@ -19,14 +19,37 @@ import { projectileFx, impactFx, critFx, IMPACT_MS, ELEMENT_SLASH, CRIT_MS, MOME
 import { popFontKey, popPx, popFontHas, smallFontKey, SMALL_TEXT_PAD } from '../../entities/popFont.js';
 import { BAR_WIDTH, POP_REPEAT_MS, FX, itemDefs, TUNE, charScale, DEPTH } from './shared.js';
 import { headHeight } from '../../systems/looks.js';
+import { paintPixels } from '../../entities/pixelPaint.js';
+
+const PUFF_SIZES = [5, 7, 9]; // the radius of a puff's circles
+const PUFFS_READY = 24; // circles of each size kept ready (readyPuffs)
 
 export const effectsMethods = {
   // A little cloud of puffs at a spot (spawn / vanish cue).
   puff(x, y, color, count = 6) {
     for (let i = 0; i < count; i++) {
       const dx = (i - (count - 1) / 2) * 7;
-      const c = this.add.circle(x + dx, y - 2, 5 + (i % 3) * 2, color, 0.8).setDepth(DEPTH.popup - 2);
-      this.tweens.add({ targets: c, y: y - 22 - (i % 3) * 8, x: x + dx * 1.6, alpha: 0, scale: 1.6, duration: 520 + (i % 3) * 90, ease: 'Quad.easeOut', onComplete: () => c.destroy() });
+      // The circles are REUSED (one pool per size): working out a new circle's shape made the start of a fight with many minions stutter.
+      const radius = PUFF_SIZES[i % 3], pool = this.puffPool(radius), c = pool.pop() || this.newPuff(radius);
+      c.setPosition(x + dx, y - 2).setFillStyle(color, 0.8).setScale(1).setAlpha(1).setVisible(true);
+      this.tweens.add({ targets: c, y: y - 22 - (i % 3) * 8, x: x + dx * 1.6, alpha: 0, scale: 1.6, duration: 520 + (i % 3) * 90, ease: 'Quad.easeOut', onComplete: () => { if (c.active) { c.setVisible(false); pool.push(c); } } });
+    }
+  },
+
+  newPuff(radius) { return this.add.circle(0, 0, radius, 0xffffff, 0.8).setDepth(DEPTH.popup - 2).setVisible(false); },
+
+  // The waiting circles of one size (those destroyed with an old fight are dropped).
+  puffPool(radius) {
+    const pools = (this.puffPools = this.puffPools || {});
+    if (!pools[radius] || (pools[radius][0] && !pools[radius][0].active)) pools[radius] = [];
+    return pools[radius];
+  },
+
+  // While the squad walks in: one circle a frame is made ready, for the minions that rise together when the fight starts.
+  readyPuffs() {
+    for (const radius of PUFF_SIZES) {
+      const pool = this.puffPool(radius);
+      if (pool.length < PUFFS_READY) { pool.push(this.newPuff(radius)); return; }
     }
   },
 
@@ -38,10 +61,10 @@ export const effectsMethods = {
     g.clear();
     if (this.forgeBackG) { this.forgeBackG.clear(); this.forgeTopG.clear(); }
     const now = this.time.now;
+    const forge = this.state.enemies.find((e) => e.def.stages); // Ignatius: his burns turn blue with him
     for (const v of this.views.values()) {
       const u = v.unit;
       if (!u.alive || !v.ch.active) { if (v.ch.active) v.ch.setStatusLook(null, 0); continue; }
-      const forge = this.state.enemies.find((e) => e.def.stages); // Ignatius: his burns turn blue with him
       const kinds = {};
       for (const st of u.statuses) {
         const age = isFinite(st.total) && isFinite(st.remaining) ? st.total - st.remaining : 1e9;
@@ -280,7 +303,7 @@ export const effectsMethods = {
     g.clear();
     const now = this.time.now, S = CHAR_SCALE;
     for (const v of this.views.values()) { v.hitTint = null; }
-    const draw = (draws) => { for (const [x, y, w, h, c, a] of draws) { g.fillStyle(c, a); g.fillRect(x * S - S / 2, y * S, w * S, h * S); } };
+    const draw = (draws) => paintPixels(g, draws, -S / 2, 0, S);
     const at = (v) => { const c = this.center(v); return { x: c.x / S, y: c.y / S }; };
     // Shots in the air.
     for (const v of this.views.values()) {
@@ -701,10 +724,7 @@ export const effectsMethods = {
     const S = Math.abs(v.ch.scaleY);
     const box = v.box || { cx: 0 };
     const X = v.ch.x + box.cx * v.ch.scaleX, Y = v.ch.y;
-    for (const [x, y, w, h, c, a] of draws) {
-      g.fillStyle(c, a * v.ch.alpha);
-      g.fillRect(X + x * S - S / 2, Y + y * S, w * S, h * S);
-    }
+    paintPixels(g, draws, X - S / 2, Y, S, v.ch.alpha);
   },
 
   // A thin red line from every taunted enemy to the one who taunted it, so you can see who it is forced to hit.

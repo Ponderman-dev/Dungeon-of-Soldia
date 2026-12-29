@@ -10,8 +10,8 @@ const W = 98, H = 75, CX = 49;
 // `sky` from top to bottom, `disc` [x, y, r], `far` = the shape's colour, `ground` = [edge, field, the lighter pool under the hero].
 // shape(set, box): draws the far shape; everything it draws stands on the ground (row `floor`).
 const BACKS = {
-  mage: { // the academy that expelled her: one light still on
-    sky: [0x231c3f, 0x2b234c, 0x342a59], disc: [CX, 33, 25], disc1: 0x54457f, disc2: 0x493b71, far: 0x1c1735, ground: [0x3d3263, 0x18132c, 0x231c3e], floor: 55,
+  mage: { // the academy that expelled her: one light still on (gold moon: a purple one was exactly her hat's colour, the hat vanished)
+    sky: [0x231c3f, 0x2b234c, 0x342a59], disc: [CX, 33, 25], disc1: 0xb8935a, disc2: 0x9f7d50, far: 0x1c1735, ground: [0x3d3263, 0x18132c, 0x231c3e], floor: 55,
     shape(set, box) {
       box(0, 97, 47); // the long low hall
       for (const [x, r, top, cap] of [[4, 4, 28, 11], [17, 5, 18, 14], [81, 5, 23, 13], [94, 4, 33, 10]]) { box(x - r, x + r, top); box(x - r - 1, x + r + 1, top, top + 1); for (let j = 0; j < cap; j++) { const w = Math.round((j * (r + 1)) / cap); box(x - w, x + w, top - cap + j, top - cap + j); } }

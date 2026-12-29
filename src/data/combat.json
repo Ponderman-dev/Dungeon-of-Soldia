@@ -49,6 +49,24 @@
     "_about": "Every hero's attack (after levels, before items) is raised by this percent (user, session 25: +15%; reverted to 0 in session 26).",
     "percent": 0
   },
+  "heroGrowth": {
+    "_about": "Flat points EVERY hero gains per level, on top of its own growth in heroes.json (user, 2026-12-29: defense and attack speed should scale; before this only the Knight and Warden grew defense and only the Rogue speed). stats.js levelStats.",
+    "defense": 0.5,
+    "resist": 0.5,
+    "attackEfficiency": 0.5
+  },
+  "heroHitLimit": {
+    "_about": "One hit by a NORMAL enemy (not an elite, not a boss) takes at most this percent of a hero's max health (user, 2026-12-29: '45% hit limits only on the normal enemies', one-hit deaths stay possible from elites and bosses). battle/protection.js hitLimit.",
+    "percent": 45
+  },
+  "heroGuard": {
+    "_about": "GUARD: a hero who loses losePercent of max health within windowMs takes cutPercent less damage (from anything) for durationMs, then cannot go on guard again for restMs. battle/protection.js; event `guard`.",
+    "windowMs": 1000,
+    "losePercent": 40,
+    "cutPercent": 50,
+    "durationMs": 1500,
+    "restMs": 6000
+  },
   "heroDanger": {
     "_about": "How a hero in danger looks (BattleScene.drawDangerGlow / heroFell). Low health: below lowHpPercent a soft red glow rises from the bottom edge of the screen under that hero, stronger the lower its health, pulsing slowly (pulseMs). Death: the whole screen pulses red (deathFlash*: colour, top alpha, in/out ms) with the heroDeath sound (a low bell toll, sounds.json), a white flash, the hero tips over (fallMs), lies there lieMs, then POOF: a cloud of smoke (poof*) and the body is replaced by a tombstone, '<NAME> FELL' shows over it (text*) and its column of the glow flares (fellGlowMs).",
     "deathFlashColor": "#ff1a1a",
@@ -78,17 +96,34 @@
     "damagePercent": 50
   },
   "floorScaling": {
-    "hpPerStep": 0.4,
+    "_rework": "2026-12-29 (user OK, docs/proposals/sudden-deaths): softer hits on tankier enemies. attackPerStep 0.53 -> 0.45, hpPerStep 0.4 -> 0.54; floors 80+: health 2.5% a floor and attack 1% (both 1.5); defense and resist +1 per 3 floors (max +30, never above 40 in total); attack speed from floor 20 at 0.3% a floor, max 30% (was from 80, 1%, max 40).",
+    "hpPerStep": 0.54,
     "hpStepFloors": 3,
-    "attackPerStep": 0.53,
+    "attackPerStep": 0.45,
     "attackStepFloors": 3,
     "_snowball": "From snowballFromFloor, health and attack are also multiplied by (1 + snowballPercentPerFloor%) per floor past it, compounding (user, session 26: option 3 = +1.5%: x1.35 at floor 100, x2.8 at 150). Fodder use their growthShare of the percent.",
     "snowballFromFloor": 80,
-    "snowballPercentPerFloor": 1.5,
+    "snowballPercentPerFloor": 2.5,
+    "snowballAttackPercentPerFloor": 1,
+    "defensePerStep": 1,
+    "defenseStepFloors": 3,
+    "defenseMax": 30,
+    "defenseCap": 40,
     "_speed": "From speedFromFloor, enemies attack speedPercentPerFloor% faster per floor past it (added, not compounding), at most speedMaxPercent (user, session 26: option 2 = +1%/floor, max +40% at floor 120).",
-    "speedFromFloor": 80,
-    "speedPercentPerFloor": 1,
-    "speedMaxPercent": 40
+    "speedFromFloor": 20,
+    "speedPercentPerFloor": 0.3,
+    "speedMaxPercent": 30,
+    "boss": {
+      "_about": "BOSS FLOORS use these instead (the boss and whatever it calls): the growth from before the 2026-12-29 rework, so the hand-tuned bosses did not change. BattleState.makeUnit / spawnEnemies (bossFloor).",
+      "hpPerStep": 0.4,
+      "attackPerStep": 0.53,
+      "snowballPercentPerFloor": 1.5,
+      "snowballAttackPercentPerFloor": 1.5,
+      "defensePerStep": 0,
+      "speedFromFloor": 80,
+      "speedPercentPerFloor": 1,
+      "speedMaxPercent": 40
+    }
   },
   "meleeVsFlyingMissPercent": 15,
   "attackTiming": {

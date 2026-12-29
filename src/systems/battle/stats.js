@@ -31,9 +31,11 @@ export const statsMethods = {
   },
 
   // A hero's stats at its level, before items, with the global hero tuning of combat.json (heroHealth, heroDefense for
-  // defense and resist, heroAttack: percents).
+  // defense and resist, heroAttack: percents; heroGrowth: flat points per level).
   levelStats(hero) {
     const st = statsAtLevel(hero.baseStats, hero.def, hero.level);
+    // heroGrowth: flat points EVERY hero gains per level on top of its own growth (defense, resist, attack speed).
+    for (const [key, pts] of Object.entries(this.rules.heroGrowth || {})) if (typeof pts === 'number') st[key] = (st[key] || 0) + pts * (hero.level - 1);
     const up = (rule) => 1 + ((this.rules[rule] && this.rules[rule].percent) || 0) / 100;
     st.health = (st.health || 0) * up('heroHealth');
     st.defense = (st.defense || 0) * up('heroDefense');

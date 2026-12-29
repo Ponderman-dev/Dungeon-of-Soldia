@@ -17,9 +17,9 @@ const F = S.snowballFromFloor, later = F + 20;
 ok('snowball is set (from a floor, a percent)', F > 0 && S.snowballPercentPerFloor > 0);
 { const a = goblinAt(F), b = goblinAt(F, off);
   ok('no change up to the snowball floor', a.maxHp === b.maxHp && a.stats.attack === b.stats.attack, `${a.maxHp} ${b.maxHp}`); }
-{ const a = goblinAt(later), b = goblinAt(later, off), m = Math.pow(1 + S.snowballPercentPerFloor / 100, later - F);
+{ const a = goblinAt(later), b = goblinAt(later, off), m = Math.pow(1 + S.snowballPercentPerFloor / 100, later - F), ma = Math.pow(1 + (S.snowballAttackPercentPerFloor ?? S.snowballPercentPerFloor) / 100, later - F); // attack has its own percent
   ok('20 floors past it: health x(1+p)^20', Math.abs(a.maxHp / b.maxHp - m) < 0.01, `${a.maxHp} ${b.maxHp} x${m.toFixed(2)}`);
-  ok('20 floors past it: attack x(1+p)^20', Math.abs(a.stats.attack / b.stats.attack - m) < 0.02, `${a.stats.attack} ${b.stats.attack}`); }
+  ok('20 floors past it: attack x(1+p)^20', Math.abs(a.stats.attack / b.stats.attack - ma) < 0.02, `${a.stats.attack} ${b.stats.attack}`); }
 { const sp = (f) => goblinAt(f).stats.attackEfficiency / goblinAt(f, off).stats.attackEfficiency;
   ok('attack speed: same up to its floor', Math.abs(sp(S.speedFromFloor) - 1) < 1e-9);
   ok('attack speed: +percent per floor past it', Math.abs(sp(S.speedFromFloor + 10) - (1 + (10 * S.speedPercentPerFloor) / 100)) < 1e-9, sp(S.speedFromFloor + 10));

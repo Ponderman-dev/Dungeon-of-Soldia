@@ -201152,10 +201152,10 @@
         "name": "Swoop",
         "minor": true,
         "everyMs": 8000,
-        "firstMs": 4000,
+        "firstMs": 6000,
         "target": "backHero",
         "blink": true,
-        "damageMultiplier": 1.4,
+        "damageMultiplier": 1.1,
         "apply": [
           {
             "status": "shock",

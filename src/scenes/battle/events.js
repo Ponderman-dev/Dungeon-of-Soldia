@@ -410,6 +410,10 @@ export const eventsMethods = {
       const kv = this.views.get(e.unit.uid), av = this.views.get(e.ally.uid);
       if (kv) { this.popText(kv, 'Intercept!', '#6fa8ff', true); kv.ch.flash(0x6fa8ff, 160); }
       if (av) av.ch.flash(0x6fa8ff, 160);
+    } else if (e.type === 'guard') {
+      // A hero who lost a lot at once is on GUARD (combat.json heroGuard): hits on it are cut for a moment.
+      const gv = this.views.get(e.unit.uid);
+      if (gv) this.popText(gv, 'Guard!', '#9fc4ff', true);
     } else if (e.type === 'intercepted') {
       const kv = this.views.get(e.unit.uid);
       if (kv) { this.setBar(kv); if (e.amount > 0) this.popText(kv, `-${e.amount}`, '#9cc4ff'); }

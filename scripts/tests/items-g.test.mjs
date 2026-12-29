@@ -96,12 +96,12 @@ ok('Siege Cannon is legendary, Feather Boots / Lucky Coin / Dice / Totem / Bulwa
   const { s: s2, es: e2, k: k2 } = mk(['goblin']); give(s2, k2, 'brawlers_streak', 3);
   const h2 = Array.from({ length: 20 }, () => basicHit(s2, k2, e2[0]).amount); ok('...each extra copy raises the MAX (3 copies: +30%)', Math.abs(h2[19] / h2[0] - 1.3) < 0.05, `${h2[19] / h2[0]}`); }
 // Tough Skin
-{ const { s, es, k } = mk(['goblin']); give(s, k, 'tough_skin'); k.hp = k.maxHp; es[0].stats.attack = 100; k.stats.defense = 0; k.stats.evasion = 0;
+{ const { s, es, k } = mk(['goblin']); give(s, k, 'tough_skin'); k.hp = k.maxHp; es[0].stats.attack = 20; /* small hits: under the hero hit limit and guard (combat.json) */ k.stats.defense = 0; k.stats.evasion = 0;
   const first = s.strike(es[0], k, [], {}).amount, second = s.strike(es[0], k, [], {}).amount;
-  const { s: s0, es: e0, k: k0 } = mk(['goblin']); e0[0].stats.attack = 100; k0.stats.defense = 0; k0.stats.evasion = 0; const plain = s0.strike(e0[0], k0, [], {}).amount;
+  const { s: s0, es: e0, k: k0 } = mk(['goblin']); e0[0].stats.attack = 20; /* small hits: under the hero hit limit and guard (combat.json) */ k0.stats.defense = 0; k0.stats.evasion = 0; const plain = s0.strike(e0[0], k0, [], {}).amount;
   ok('Tough Skin: EVERY hit deals 2 less (not only the first)', first === plain - 2 && second === plain - 2, `${plain} ${first} ${second}`); }
 { const hit = (n, atk) => { const { s, es, k } = mk(['goblin']); if (n) give(s, k, 'tough_skin', n); es[0].stats.attack = atk; k.stats.defense = 0; k.stats.evasion = 0; return s.strike(es[0], k, [], {}).amount; };
-  const p = hit(0, 100); ok('...2 less PER COPY (5 copies = 10 less)', hit(5, 100) === p - 10);
+  const p = hit(0, 30); ok('...2 less PER COPY (5 copies = 10 less)', hit(5, 30) === p - 10); // 30: under the hero hit limit (combat.json)
   ok('...a hit never drops below 1', hit(50, 3) === 1); }
 // Type charms
 { const { s, es, k } = mk(['goblin']); const fire = (u) => s.strike(u, es[0], [], { damageType: 'fire' }).amount; const base = fire(k); give(s, k, 'kindling', 2); const up = fire(k);

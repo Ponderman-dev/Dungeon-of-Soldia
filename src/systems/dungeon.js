@@ -39,6 +39,13 @@ export function randomEnemies(dungeon, n, count, rng = Math.random) {
   return picked;
 }
 
+// A floor's threat budget before the swing: base + perFloor a floor after startFloor; from `lateFrom` it grows by
+// `latePerFloor` a floor instead (more enemies later; without them: perFloor all the way).
+export function floorBudget(D, n) {
+  const B = D.budget, late = B.lateFrom ?? Infinity;
+  return B.base + B.perFloor * Math.max(0, Math.min(n, late) - B.startFloor) + (B.latePerFloor ?? B.perFloor) * Math.max(0, n - late);
+}
+
 // THE FLOOR DIRECTOR (dungeon `director`, user's choice: a true roguelike mix, but delicate): from
 // `fromFloor` every normal floor gets a THREAT BUDGET (`budget.base` + `budget.perFloor` per floor after
 // `budget.startFloor`, swung by up to +-`swing`) and spends it on enemies of the floor's roster. Every enemy
@@ -63,7 +70,7 @@ export function directFloor(dungeon, n, rng = Math.random, memory = {}, enemyDef
   // The budget, with a swing (after a hard floor the swing can only go down).
   let swing = (rng() * 2 - 1) * D.swing;
   if ((memory.lastSwing ?? 0) > D.swing / 2) swing = -Math.abs(swing);
-  let budget = (D.budget.base + D.budget.perFloor * Math.max(0, n - D.budget.startFloor)) * (1 + swing);
+  let budget = floorBudget(D, n) * (1 + swing);
   const maxCount = [...D.maxCount].reverse().find(([f]) => f <= n)?.[1] ?? D.maxCount[0][1];
 
   const picked = [];

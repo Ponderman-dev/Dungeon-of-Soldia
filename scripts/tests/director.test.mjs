@@ -1,7 +1,7 @@
 // The floor director (dungeon.js directFloor): a threat budget per floor spent on fodder / normal / strong
 // enemies in a random shape; fodder are weaker, grow slower and are drawn smaller; crowds stand in rows.
 import fs from 'fs';
-import { enemiesForFloor, directFloor } from '../../src/systems/dungeon.js';
+import { enemiesForFloor, directFloor, floorBudget } from '../../src/systems/dungeon.js';
 import { enemySpots } from '../../src/systems/formation.js';
 import BattleState from '../../src/systems/BattleState.js';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
@@ -11,7 +11,7 @@ const D = A.director;
 let seed = 7; const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const tier = (id) => defs[id].tier || 'normal';
 const cost = (ids) => ids.reduce((t, id) => t + D.costs[tier(id)], 0);
-const budgetAt = (n) => D.budget.base + D.budget.perFloor * Math.max(0, n - D.budget.startFloor);
+const budgetAt = (n) => floorBudget(D, n);
 const maxAt = (n) => [...D.maxCount].reverse().find(([f]) => f <= n)[1];
 
 ok('floors 1-3 stay the fixed intro fights', JSON.stringify(enemiesForFloor(A, 1, rng, {}, defs)) === '["slime","goblin"]');

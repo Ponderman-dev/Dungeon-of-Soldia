@@ -10,6 +10,7 @@ import { statusesMethods } from './battle/statuses.js';
 import { skillsMethods } from './battle/skills.js';
 import { skillBooksMethods } from './battle/skillBooks.js';
 import { statsMethods } from './battle/stats.js';
+import { protectionMethods } from './battle/protection.js';
 import { SKILL_SLOTS } from './battle/constants.js';
 import { enemyTraitsMethods } from './battle/enemyTraits.js';
 
@@ -75,7 +76,10 @@ export default class BattleState {
     delete stats.mana; // mana is switched off for now (skills run on cooldown only)
     let xpScale = 1;
     if (side === 'enemy' && !def.noFloorScaling) {
-      const s = this.rules.floorScaling;
+      // BOSS FLOORS keep their own growth (`floorScaling.boss` over the normal values): the bosses are tuned by hand,
+      // so the boss, and whatever it calls on its floor, do not follow changes to the normal enemies.
+      const base = this.rules.floorScaling;
+      const s = (def.boss || this.bossFloor) && base.boss ? { ...base, ...base.boss } : base;
       // A tier (combat.json enemyTiers, e.g. fodder): weaker, grows slower, smaller, less XP.
       const tier = def.tier && this.rules.enemyTiers && this.rules.enemyTiers[def.tier];
       const tiered = tier && floor >= tier.fromFloor;
@@ -89,8 +93,16 @@ export default class BattleState {
       const deep = s.snowballFromFloor ? Math.max(0, floor - s.snowballFromFloor) : 0;
       if (deep) {
         const m = Math.pow(1 + ((s.snowballPercentPerFloor || 0) * growth) / 100, deep);
+        // (attack has its own percent, `snowballAttackPercentPerFloor`; without one it grows like health)
+        const ma = s.snowballAttackPercentPerFloor === undefined ? m : Math.pow(1 + (s.snowballAttackPercentPerFloor * growth) / 100, deep);
         stats.health = Math.round(stats.health * m);
-        stats.attack = Math.round(stats.attack * m);
+        stats.attack = Math.round(stats.attack * ma);
+      }
+      // Defense and resist grow too: +defensePerStep every defenseStepFloors floors, at most +defenseMax, and never
+      // lifting a stat above defenseCap in total (an enemy that is already armoured gains less or nothing). Not objects.
+      if (s.defensePerStep && !def.object) {
+        const steps = Math.floor((floor - 1) / (s.defenseStepFloors || 3));
+        for (const k of ['defense', 'resist']) stats[k] += Math.max(0, Math.min(s.defenseMax ?? Infinity, steps * s.defensePerStep, (s.defenseCap ?? Infinity) - stats[k]));
       }
       stats.attackEfficiency *= this.rules.enemyAttackSpeedMultiplier ?? 1; // global enemy slowdown
       // Deep floors: attack speed +speedPercentPerFloor% per floor past speedFromFloor, at most speedMaxPercent.
@@ -234,6 +246,7 @@ export default class BattleState {
     if (fightOnly) this.refreshStats();
     this.floorNo = floor;
     this.hasStarted = false;
+    this.bossFloor = ids.some((id) => this.enemyDefs[id] && this.enemyDefs[id].boss); // a boss floor: old enemy growth, no hit limit / guard (makeUnit, protection.js)
     this.enemies = ids.map((id) => this.makeUnit(this.enemyDefs[id], 'enemy', floor));
     for (const i of ids.elites || []) if (this.enemies[i]) this.makeElite(this.enemies[i]); // the director's elites (elites.js)
     this.floorHadElite = this.enemies.some((e) => e.elite); // one reward card a rarity higher after this fight
@@ -726,6 +739,7 @@ export default class BattleState {
     }
     // Mirror Buckler: a RANGED or MAGIC enemy hit on the holder may bounce back at the attacker (the holder takes nothing).
     if (!result.dodged && attacker.side === 'enemy' && target.side === 'hero' && !target.minion && attacker.alive && this.mirrorBounce(attacker, target, result, opts, events)) return result;
+    if (!result.dodged) result.amount = this.hitLimit(attacker, target, result.amount); // a normal enemy's hit takes at most a share of a hero's max health (protection.js)
     let dealt = null;
     if (!result.dodged && target.def.hitsToKill && result.amount > 0) result.amount = 1; // Shield Totem: every hit takes exactly one
     if (!result.dodged) {
@@ -736,6 +750,7 @@ export default class BattleState {
         result.invulnerable = true;
         result.amount = 0;
       } else {
+        if (dealt.guarded) result.amount = Math.max(0, result.amount - dealt.guarded); // on guard: the number shows what landed
         result.absorbed = dealt.absorbed; // taken by shields
         if (dealt.lost === 0) result.fullyAbsorbed = true;
       }
@@ -847,6 +862,8 @@ export default class BattleState {
     if (this.has(target, 'invulnerable')) return { lost: 0, absorbed: 0, immune: true, broken: [] };
     if (target.def.hitsToKill && amount > 0) amount = 1; // Shield Totem (minions.json hitsToKill): it dies after a number of HITS, whatever their size
     if (target.elite && amount > 0) target.elite.unhit = 0; // a Shielded elite's shield only regrows while it is left alone
+    const guarded = this.guardCut(target, amount); // a hero on guard takes less (protection.js)
+    amount -= guarded;
     let left = amount;
     let absorbed = 0;
     let burnShield = false;
@@ -865,6 +882,7 @@ export default class BattleState {
     }
     if (left >= target.hp && left > 0) left = this.deathSave(target, left, events || []);
     target.hp = Math.max(0, target.hp - left);
+    this.guardNote(target, left, events); // losing a lot at once puts a hero on guard
     if (target.hp <= 0) this.phoenixSave(target, events || []); // Phoenix Feather: one feather is used up instead of dying
     if (target.hp <= 0) this.phoenixPage(target, events || []); // Phoenix Page (skill book): once per floor
     if (left > 0 && target.def.passive && target.def.passive.rage) this.gainRage(target, target.def.passive.rage.perHitTaken, events); // Berserker: hits taken fill Rage
@@ -876,7 +894,7 @@ export default class BattleState {
       }
     }
     this.afterDamage(target, events);
-    return { lost: left, absorbed, immune: false, broken, burnShield };
+    return { lost: left, absorbed, immune: false, broken, burnShield, guarded };
   }
 
   afterDamage(target, events) {
@@ -1005,4 +1023,4 @@ export default class BattleState {
 }
 
 // The other rule files (see the note above the class). Bosses and elites go last.
-Object.assign(BattleState.prototype, movementMethods, minionsMethods, itemAttacksMethods, itemReactionsMethods, heroesMethods, statusesMethods, skillsMethods, skillBooksMethods, statsMethods, bossMethods, eliteMethods, enemyTraitsMethods);
+Object.assign(BattleState.prototype, movementMethods, minionsMethods, itemAttacksMethods, itemReactionsMethods, heroesMethods, statusesMethods, skillsMethods, skillBooksMethods, statsMethods, protectionMethods, bossMethods, eliteMethods, enemyTraitsMethods);

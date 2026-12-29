@@ -330,6 +330,7 @@ export const statusesMethods = {
         } else amount = computeDotDamage(unit, total, damageType, this.rules, this.damageTypes, { ignoresArmor });
         amount = this.shellCut(unit, this.barrierCut(unit, amount));
         const d = this.dealDamage(unit, amount, events);
+        if (d.guarded) amount -= d.guarded; // a hero on guard: the tick shows what landed
         const shares = {}; // who put the stacks on, as parts of the tick (run stats)
         for (const st of stacks) if (st.sourceUid != null && total > 0) shares[st.sourceUid] = (shares[st.sourceUid] || 0) + (st.damage * mult(st)) / total;
         events.push({ type: 'dot', unit, amount: d.immune ? 0 : amount - d.absorbed, absorbed: d.absorbed, immune: d.immune, damageType, status: type, stacks: stacks.length, crit, shares });

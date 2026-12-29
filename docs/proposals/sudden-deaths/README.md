@@ -1,6 +1,22 @@
-# Sudden deaths ('one shot kills'): what was measured, and the version waiting for the user's yes
+# Sudden deaths ('one shot kills'): what was measured, and what was built
 
-2026-12-28. NOTHING HERE IS IN THE GAME. The user asked for ideas and deep runs, then logged off; ask before building.
+BUILT 2026-12-29 (user: 'Build full version'), with two changes from the list below: the hit limit is 45% and only for NORMAL enemies (user), and
+BOSS FLOORS keep the old enemy growth, with no hit limit or guard there (the bosses are tuned by hand). Where it lives: combat.md 'SUDDEN DEATH
+REWORK', balance-tools.md 'ENEMY GROWTH REWORK'. `new-version.json` is the tested trial version, not the game's data.
+
+## The built game (240 smart runs to floor 140, same squads and dice; 'before' already has the weaker Blink Imp)
+| | Before | Built |
+|---|---|---|
+| Sudden first falls, floors 41-60 / 61-80 / 81-100 / 101+ | 22 / 43 / 58 / 88% | 9 / 13 / 31 / 47% |
+| Dead within 1 second, floors 61-80 | 20% | 7% |
+| Fight length, floors 41-60 / 61-80 / 81-100 | 8 / 6 / 5 s | 11 / 10 / 10 s |
+| Median floor | 60 | 61 |
+| Runs past floor 50 / 60 / 100 | 64 / 39 / 17% | 77 / 51 / 20% |
+| Bosses 40 / 60 / 80 / 100 won | 93 / 70 / 98 / 98% | 97 / 84 / 100 / 96% |
+STILL OPEN: it is EASIER in the middle (floor 60's Frost Warden 70 -> 84%, heroes now gain defense and speed and the bosses did not change): tune
+after the user has played it. The Guard has only a 'Guard!' text: pick a look on the review page. Items: one `rankitems.mjs` pass.
+
+## The measuring (2026-12-28)
 Tool: `node scripts/tests/sudden.mjs` (balance-tools.md). Re-run the check (about 15 minutes, 480 runs each):
 `node scripts/tests/sudden.mjs 4 140 '{"name":"TODAY"}' "$(cat docs/proposals/sudden-deaths/new-version.json)"`
 

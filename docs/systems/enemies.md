@@ -47,3 +47,4 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
     The Titan's `windup_shell` ends hidden and is held until `shellOpen` plays the release. Effects: `harpoonFx`, `lampFlareFx` (bossFx.js), `sirenSong` (statusFx.js).
   - Also fixed: a normal enemy's small move (`minor`) now plays its release clip (Storm Caller, Doom Herald, Bog Hag... had one that was never shown).
   - The Kraken itself (floor 180) has art and moves but is NOT in the game yet.
+- **2026-12-29 (sudden death rework):** Storm Wyvern Swoop 140% -> 110%, first at 6 s (was 4 s); Blink Imp see above. Every enemy gains defense / resist with the floors and enemies come in bigger groups from floor 45: balance-tools.md 'ENEMY GROWTH REWORK'.

@@ -41,22 +41,32 @@ function tree(C, x, y, crown, flip = 1) { // (x, y) = the foot
 }
 
 // Outside: night sky, a wood far away, the lake.
+const MOON = { x: 85, y: 10 };
 function outside(step) {
-  const C = L.canvas(new Uint32Array(W * H), 31), far = field(9, 4), near = field(6, 8), sky = [0x18272f, 0x1c2f36, 0x22383d, 0x294245];
+  const C = L.canvas(new Uint32Array(W * H), 31), near = field(6, 8), sky = [0x1a2b36, 0x22363f, 0x2d454c, 0x3b575b];
+  // the lake lies between two mountain sides (user: 'between two valleys'), a small moon in the gap (user: 'smaller')
+  const rough = field(7, 21), fine = field(3, 5), mx = MOON.x, my = MOON.y, water = 44;
+  // how high a side stands at x (y of its edge): steep at the outside, running out into the lake near the gap; [reach from the gap, height, steepness, roughness]
+  const side = (x, [reach, high, steep, k]) => { const d = Math.abs(x - mx) - reach; return d <= 0 ? water : water - Math.min(1.2, (d / (x < mx ? 40 : 30)) ** steep) * high - (rough(x, k) - 0.5) * 9 * Math.min(1, d / 8) - fine(x, k) * 2; };
+  const RIDGES = [[[1, 27, 0.8, 1], 0x36565b, 0x426469, 0x304d53], [[5, 43, 0.85, 7], 0x26434a, 0x3a5c62, 0x1f383f], [[17, 40, 0.9, 13], 0x1a3035, 0x294750, 0x15282c]];
   for (let y = 0; y < WALL + 4; y++) for (let x = 0; x < W; x++) {
     let c = sky[Math.min(3, Math.floor((y + ((x * 7 + y * 3) % 5 === 0 ? 2 : 0)) / 11))];
-    if (y > 22 + far(x, 0) * 14) c = 0x20363a; if (y > 31 + near(x, 2) * 9) c = 0x182b2c;
-    if (y >= 44) c = y < 46 ? 0x2b4a4d : y < 55 ? 0x21474c : WATER.mid; C.set(x, y, c);
+    for (const [R, base, light, dark] of RIDGES) { const top = Math.round(side(x, R)); if (y < top || y >= water) continue;
+      const slope = x < mx ? 1 : -1, face = rough(x * 1.3 + slope * (y - top) * 0.7, y * 0.35 + R[3]); // cliffs: flat faces that run down the slope
+      c = y - top < 1 ? light : face > 0.64 ? light : face < 0.34 ? dark : base; }
+    if (y >= water) c = y < 46 ? 0x2b4a4d : y < 55 ? 0x21474c : WATER.mid; C.set(x, y, c);
   }
-  for (const [x, y] of [[44, 4], [52, 12], [70, 6], [38, 15], [101, 5], [58, 19], [82, 3], [118, 14], [14, 9], [31, 6]]) C.set(x, y, 0x8fa9a6, 0.8);
-  const mx = 88, my = 13; for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++) { const d = Math.hypot(x, y); if (d < 7.4) C.set(mx + x, my + y, (x - 2) ** 2 + (y + 1) ** 2 < 4 || (x + 3) ** 2 + (y - 3) ** 2 < 3 ? 0xb4bfb0 : x + y > 6 ? 0xb4bfb0 : 0xd3dac8); }
-  C.glow(mx, my, 19, 0xa9c4bd, 0.16);
+  for (let x = 0; x < W; x++) { const top = side(x, RIDGES[2][0]); if (top < water - 1) { const n = 2 + Math.floor(near(x, 2) * 5); for (let j = 0; j < n; j++) C.set(x, water - 1 - j, j === n - 1 ? 0x233d38 : 0x162826); } } // the wood at their feet
+  const skyAt = (x, y) => RIDGES.every(([R]) => y < side(x, R) - 1);
+  for (const [x, y] of [[44, 4], [52, 12], [70, 6], [38, 15], [101, 5], [62, 19], [92, 3], [98, 12], [58, 5], [76, 17], [74, 10], [30, 3]]) if (skyAt(x, y)) C.set(x, y, 0x8fa9a6, 0.8);
+  for (let y = -5; y <= 5; y++) for (let x = -5; x <= 5; x++) { const d = Math.hypot(x, y); if (d < 3.3) C.set(mx + x, my + y, (x - 1) ** 2 + (y + 1) ** 2 < 1.5 || (x === -2 && y === 1) || x + y > 3 ? 0xb4bfb0 : 0xd3dac8); }
+  C.glow(mx, my, 11, 0xa9c4bd, 0.14);
   // ruins far out in the water: a row of thin columns, some broken
-  for (const [x, top, w] of [[33, 26, 3], [41, 33, 3], [49, 24, 3], [97, 29, 3], [112, 36, 3], [15, 31, 3]]) { for (let y = top; y < 47; y++) for (let i = 0; i < w; i++) C.set(x + i, y, i === 0 ? 0x4d6866 : i === w - 1 ? 0x2c4344 : 0x3b5453); if (top < 27) for (let i = -1; i <= w; i++) C.set(x + i, top - 1, 0x4d6866); for (let y = 47; y < 53; y += 2) for (let i = 0; i < w; i++) C.set(x + i, y, 0x35595a, 0.7); }
+  for (const [x, top, w] of [[33, 26, 3], [41, 33, 3], [49, 24, 3], [97, 34, 3]]) { for (let y = top; y < 47; y++) for (let i = 0; i < w; i++) C.set(x + i, y, i === 0 ? 0x4d6866 : i === w - 1 ? 0x2c4344 : 0x3b5453); if (top < 27) for (let i = -1; i <= w; i++) C.set(x + i, top - 1, 0x4d6866); for (let y = 47; y < 53; y += 2) for (let i = 0; i < w; i++) C.set(x + i, y, 0x35595a, 0.7); }
   for (let i = -1; i < 12; i++) { C.set(41 + i, 23, 0x4d6866); C.set(41 + i, 24, 0x35504f); } // a beam still up on two of them
-  for (let y = 46; y < WALL + 3; y += 2) for (let k = 0; k < 2; k++) { const n = C.int(2, 6), x0 = mx - 5 + C.int(-3, 5); for (let i = 0; i < n; i++) C.set(x0 + i, y, 0x9db9ad, 0.55); }
+  for (let y = 46; y < WALL + 3; y += 2) for (let k = 0; k < 2; k++) { const n = C.int(2, 6), x0 = mx - 3 + C.int(-3, 2); for (let i = 0; i < n; i++) C.set(x0 + i, y, 0x9db9ad, 0.55); }
   for (let k = 0; k < 26; k++) { const y = C.int(47, WALL + 2), x = C.int(0, W - 6), n = C.int(2, 6); for (let i = 0; i < n; i++) C.set(x + i, y, 0x3f6d6e, 0.6); }
-  if (step === 4) C.stamp(['b.............b', 'bb...........bb', '.bbb..b.b..bbb.', '..bbbbbbbbbbb..', '....bbbbbbb....', '......bbb..b...', '.......b..b....', '........bb.....'], 64, 13, { b: 0x1d2a45 }, { shadow: 0 }); // he crosses the moon
+  if (step === 4) C.stamp(['b.............b', 'bb...........bb', '.bbb..b.b..bbb.', '..bbbbbbbbbbb..', '....bbbbbbb....', '......bbb..b...', '.......b..b....', '........bb.....'], 68, 11, { b: 0x15203a }, { shadow: 0 }); // he crosses the moon
   return C;
 }
 
@@ -98,12 +108,12 @@ function lake(step) {
   }
   const isWet = (x, y, m = 0.05) => x >= 0 && x < W && y >= WALL && y < H && wet[y * W + x] > m;
   for (let k = 0; k < 60 + step * 45; k++) { const x = C.int(0, W - 4), y = C.int(WALL + 1, H - 3), n = C.int(2, 7); for (let i = 0; i < n; i++) if (isWet(x + i, y)) C.set(x + i, y, WATER.light, 0.55); }
-  if (step > 4) for (let y = WALL; y < WALL + 44; y += 2) { const n = C.int(2, 7), x0 = 84 + C.int(-3, 6); for (let i = 0; i < n; i++) if (isWet(x0 + i, y)) C.set(x0 + i, y, 0x9db9ad, 0.45 * (1 - (y - WALL) / 60)); } // the moon on the water
+  if (step > 4) for (let y = WALL; y < WALL + 44; y += 2) { const n = C.int(2, 7), x0 = MOON.x - 4 + C.int(-3, 4); for (let i = 0; i < n; i++) if (isWet(x0 + i, y)) C.set(x0 + i, y, 0x9db9ad, 0.45 * (1 - (y - WALL) / 60)); } // the moon on the water
   // ---- what grows and what fell
   const put = (list) => { for (const [from, name, x, y, flip, to = 9] of list) if (step >= from && step <= to) { const inWater = isWet(x + 5, y + S[name].length - 1); C.stamp(S[name], x, y, P, { flip, shadow: name.startsWith('pad') ? 6 : 12 });
     if (inWater && !name.startsWith('pad')) { const w = S[name][0].length; for (let i = 0; i < w; i++) if (isWet(x + i, y + S[name].length)) C.set(x + i, y + S[name].length, WATER.light, i % 4 ? 0.7 : 0.2); } } };
   if (step >= 5) tree(C, step === 5 ? 3 : 8, WALL + 14, [[-14, 60], [-6, 68], [3, 66], [10, 58], [-2, 58], [15, 51, 1], [-10, 50], [6, 49, 1]]);
-  if (step >= 6) tree(C, 121, WALL + 18, [[-20, 58], [-12, 66], [-3, 70], [4, 62], [-8, 56], [-21, 49, 1], [2, 51], [-13, 48, 1]], -1);
+  if (step >= 6) tree(C, 121, WALL + 18, [[-20, 58], [-12, 66], [-3, 70], [4, 62], [-21, 49, 1], [2, 51], [-13, 48, 1]], -1);
   put([[2, 'stones', 36, 64], [3, 'stoneS', 28, 67], [3, 'stones', 83, 64, true], [4, 'stones', 92, 65], [4, 'drum', 14, 67], [5, 'column', 99, 66], [3, 'stoneS', 49, 66], [5, 'stones', 30, 68, true],
     [1, 'reedsS', 1, 84], [2, 'reeds', 120, 86], [2, 'bloomS', 122, 128], [3, 'reeds', 0, 108], [3, 'fern', 0, 150], [4, 'bloom', 119, 146], [4, 'reedsS', 122, 176], [5, 'bloom', 1, 170], [5, 'fern', 118, 196], [5, 'reeds', 120, 112], [4, 'reedsS', 2, 196], [6, 'column', -6, 132], [6, 'drum', 118, 162], [6, 'bloomS', 14, 92], [6, 'bloomS', 108, 94],
     [2, 'padS', 12, 98], [3, 'pad', 108, 108], [4, 'padF', 12, 124], [4, 'padS', 106, 134], [5, 'pad', 14, 156], [5, 'padF', 104, 164], [6, 'pad', 40, 84], [6, 'padF', 92, 82], [6, 'padS', 28, 104], [6, 'padS', 98, 118], [6, 'pad', 10, 186], [5, 'padS', 110, 186], [6, 'pad', 104, 206],

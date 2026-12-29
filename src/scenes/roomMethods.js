@@ -15,6 +15,7 @@ import { sceneFadeIn } from '../entities/uiKit.js';
 import { squadCopy, keepTrail } from '../systems/resurrection.js';
 import { itemDefs } from './battle/shared.js';
 import { roomForFloor } from '../systems/rooms.js';
+import { isEmptyFloor } from '../systems/dungeon.js';
 import { flipWins, wheelStop } from '../systems/gamble.js';
 import { softenArt, softenDef, shadowCells } from '../systems/roomLook.js';
 
@@ -63,6 +64,7 @@ function glowTexture(scene, r, color, alpha, steps = 3) {
 export const roomMethods = {
   // Which room (or null = a fight) floor n is. Never two rooms in a row.
   roomKindFor(n) {
+    if (isEmptyFloor(this.dungeon, n)) return null; // the road after the Kraken
     const prev = this.layer && this.layer.room ? this.layer.room.kind : null;
     if (this.testRoom && this.testRoom.floor === n && this.testRoom.kind) return this.testRoom.kind === 'fight' ? null : this.testRoom.kind; // TEST tools
     // Dev server only: ?room=treasure makes every odd floor that room (browser checks).
@@ -88,6 +90,7 @@ export const roomMethods = {
     this.saidStart = true;
     if (this.risen) sceneFadeIn(this); // back from a resurrection: out of its black screen
     this.risen = false;
+    if (this.layer.empty) return this.crossEmptyFloor(() => this.nextFloor());
     this.enterHeroes(() => {
       if (first) this.sayLine('start');
       go();
@@ -438,9 +441,12 @@ export const roomMethods = {
     this.bankFloor();
     this.showSlots(false);
     if (this.dungeon.bosses && this.dungeon.bosses[this.floor + 1]) music.play('bossWait'); // the song fades out as the squad walks into the door to a boss (user, session 59)
-    this.heroesWalkToDoor(() => {
-      this.removeFallenHeroes();
-      this.slideToNextFloor(() => this.beginFloor());
-    });
+    this.heroesWalkToDoor(() => this.nextFloor());
+  },
+
+  // Everyone has left the screen: the floor slides and the next one begins.
+  nextFloor() {
+    this.removeFallenHeroes();
+    this.slideToNextFloor(() => this.beginFloor());
   },
 };

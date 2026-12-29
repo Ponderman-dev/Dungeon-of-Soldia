@@ -1,4 +1,8 @@
 // Which enemies appear on a floor (no Phaser here).
+
+// A floor with nobody on it, only walked through (dungeons.json `emptyFloors`: the road after the Kraken).
+export const isEmptyFloor = (dungeon, n) => !!(dungeon && dungeon.emptyFloors) && n >= dungeon.emptyFloors.from && n <= dungeon.emptyFloors.to;
+
 // A floor entry applies until the next listed floor. An entry can also repeat: with `every: N`
 // its enemies are used on its floor, then every Nth floor after it, and `otherwise` is used on
 // the floors in between (e.g. a rare 4-enemy fight).
@@ -7,6 +11,7 @@
 // From the director's `fromFloor` the floor director picks them instead (directFloor below); `memory` and
 // `enemyDefs` are passed on to it.
 export function enemiesForFloor(dungeon, n, rng = Math.random, memory = {}, enemyDefs = null) {
+  if (isEmptyFloor(dungeon, n)) return [];
   if (dungeon.bosses && dungeon.bosses[n]) return dungeon.bosses[n]; // a boss floor (every 20 floors)
   if (dungeon.director && n >= dungeon.director.fromFloor) return monsterHouse(dungeon, n, rng, enemyDefs) || directFloor(dungeon, n, rng, memory, enemyDefs);
   const entry = [...dungeon.floors].reverse().find((f) => f.floor <= n) || dungeon.floors[0];

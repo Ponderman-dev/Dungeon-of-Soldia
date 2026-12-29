@@ -44,8 +44,11 @@
       { "theme": "bandits", "from": 75, "to": 80, "steps": 5 },
       { "theme": "morthul", "from": 95, "to": 100, "steps": 5 },
       { "theme": "forge", "from": 115, "to": 120, "steps": 5 },
+      { "theme": "road", "from": 181, "to": 188 },
       { "theme": "catacombs", "from": 101 }
     ],
+    "_emptyFloors": "Floors with nobody on them (user: after the Kraken the squad walks 7 empty floors, then stands at the castle gate, floor 188): no fight, no special room, no reward; the squad walks through in one line. The gate floor after them is always a fight.",
+    "emptyFloors": { "from": 181, "to": 187 },
     "tileColors": [
       "0x1d1730",
       "0x172338",

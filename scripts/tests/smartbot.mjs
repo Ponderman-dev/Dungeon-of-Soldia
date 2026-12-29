@@ -12,7 +12,7 @@ import fs from 'fs';
 import BattleState from '../../src/systems/BattleState.js';
 import { loadItems, canReceive, countOf, itemOff, itemsOff } from '../../src/systems/items.js';
 import { rollChoices, squadSources } from '../../src/systems/rewards.js';
-import { enemiesForFloor } from '../../src/systems/dungeon.js';
+import { enemiesForFloor, isEmptyFloor } from '../../src/systems/dungeon.js';
 import { maybeAddBook, rollBookPages, pageFit, bossNumber } from '../../src/systems/books.js';
 import { rerollCards } from '../../src/systems/tokens.js';
 import { roomForFloor } from '../../src/systems/rooms.js';
@@ -164,6 +164,7 @@ export function playRun(squad, opts = {}) {
   let prevRoom = null;
   for (let floor = 1; floor <= (opts.maxFloor || 400); floor++) {
     out.floor = floor;
+    if (isEmptyFloor(dungeon, floor)) { prevRoom = null; continue; } // only walked through
     const room = opts.noRooms ? null : roomForFloor(DATA.rooms, dungeon, floor, prevRoom, rng);
     prevRoom = room;
     if (room) {

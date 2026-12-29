@@ -25,7 +25,8 @@ import * as music from '../audio/music.js';
 import { bodyBox } from '../systems/statusFx.js';
 import BattleState from '../systems/BattleState.js';
 import { validateDungeon, validateHeroSkills, validateDamageTypes } from '../systems/validate.js';
-import { enemiesForFloor, monsterHouse } from '../systems/dungeon.js';
+import { drawRoad, prepareRoad } from '../entities/roadFloor.js';
+import { enemiesForFloor, isEmptyFloor, monsterHouse } from '../systems/dungeon.js';
 import { enemySpots } from '../systems/formation.js';
 import { pickSquad } from '../systems/party.js';
 import { newRunStats } from '../systems/runStats.js';
@@ -402,6 +403,12 @@ export default class BattleScene extends Phaser.Scene {
     return floorTextureKey(this, tint, variant, WALL_H, FLOOR_PIXEL, { props: !room });
   }
 
+  prepareFloor(n) {
+    const room = !!this.roomKindFor(n), look = themeFor(this.dungeon, n, room);
+    prepareRoad(this, this.dungeon, n, WALL_H);
+    if (!look || !look.road) this.floorKey(n, room);
+  }
+
   // Builds one floor: back wall, door, tiled ground and the enemies. yOffset places it off-screen.
   buildFloor(n, yOffset) {
     const container = this.add.container(0, yOffset).setDepth(DEPTH.floor);
@@ -411,13 +418,15 @@ export default class BattleScene extends Phaser.Scene {
     // picture has no random barrels / crates (its own decorations stand there).
     const kind = this.roomKindFor(n);
     // The floor's pixel art (old flagstones, dirt, grass; a brick wall with pillars): entities/floorTexture.js.
-    container.add(this.add.image(0, 0, this.floorKey(n, !!kind)).setOrigin(0).setScale(FLOOR_PIXEL));
     const look = themeFor(this.dungeon, n, !!kind);
+    const road = !!(look && look.road); // the empty road after the Kraken, and the castle gate (its own great door)
+    const gate = road ? drawRoad(this, container, look, WALL_H) : null;
+    if (!road) container.add(this.add.image(0, 0, this.floorKey(n, !!kind)).setOrigin(0).setScale(FLOOR_PIXEL));
     const wallFoot = Math.round(WALL_H / FLOOR_PIXEL) * FLOOR_PIXEL; // where the drawn wall ends (whole art pixels), so nothing shows under the door
     if (floorArt.torches && (!look || look.torches)) drawWallTorches(this, wallFoot, (o) => { container.add(o); return o; }); // torches on the pillars (entities/wallTorches.js)
 
     // The door in the back wall: closed wooden doors that swing open when the floor is cleared.
-    const door = new Door(this, container, DOOR_X, wallFoot, { look: look && look.door });
+    const door = road ? gate : new Door(this, container, DOOR_X, wallFoot, { look: look && look.door });
 
     // A special room has props instead of enemies.
     const room = kind ? this.buildRoom(kind, container) : null;
@@ -427,7 +436,7 @@ export default class BattleScene extends Phaser.Scene {
     // The MONSTER HOUSE DEMO page (`npm run build:house-demo`, VITE_DEMO=house): it starts on floor 61 with a real squad
     // (demoSquad.json) and EVERY fight floor is a Monster House (boss floors stay boss fights).
     const demo = DEMO === 'house';
-    if ((devHouse || demo) && !room && !lineUp.monsterHouse && !(this.dungeon.bosses || {})[n]) {
+    if ((devHouse || demo) && !room && !isEmptyFloor(this.dungeon, n) && !lineUp.monsterHouse && !(this.dungeon.bosses || {})[n]) {
       const always = { ...this.dungeon, director: { ...this.dungeon.director, monsterHouse: { ...this.dungeon.director.monsterHouse, fromFloor: 0, chance: 100 } }, bosses: {} };
       const house = monsterHouse(always, n, Math.random, enemyDefs);
       lineUp.splice(0, lineUp.length, ...house);
@@ -435,7 +444,7 @@ export default class BattleScene extends Phaser.Scene {
     }
     // Dev server only: `?lineup=risen_skeleton*12,goblin` replaces every directed fight's enemies (effect reviews).
     // The simulator page: a squad entry's `enemies` (same wording) does the same for its fights.
-    const forcedLineUp = !room && ((DEMO === 'sim' && demoSquad.lineup) || (import.meta.env.DEV && new URLSearchParams(location.search).get('lineup')));
+    const forcedLineUp = !room && !isEmptyFloor(this.dungeon, n) && ((DEMO === 'sim' && demoSquad.lineup) || (import.meta.env.DEV && new URLSearchParams(location.search).get('lineup')));
     if (forcedLineUp) {
       const ids = forcedLineUp.split(',').flatMap((part) => { const [id, n] = part.split('*'); return enemyDefs[id] ? Array(Number(n) || 1).fill(id) : []; });
       if (ids.length) { lineUp.splice(0, lineUp.length, ...ids); lineUp.elites = []; lineUp.monsterHouse = false; }
@@ -456,7 +465,9 @@ export default class BattleScene extends Phaser.Scene {
       container,
       front,
       room,
-      setDoorOpen: (open) => (open ? door.open() : door.close()),
+      empty: isEmptyFloor(this.dungeon, n), // nobody here: the squad only walks through (walk.js crossEmptyFloor)
+      sameSize: road, // the heroes do not get smaller up the screen (user: 'jarring' on the long road)
+      setDoorOpen: (open) => door && (open ? door.open() : door.close()),
     };
   }
 

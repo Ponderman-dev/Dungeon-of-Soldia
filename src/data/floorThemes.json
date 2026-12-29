@@ -733,5 +733,50 @@
       "glows": [[6,65,24,13,"0x4f8a45",0.12],[6,27,70,13,"0x4f8a45",0.12],[6,102,70,13,"0x4f8a45",0.12]],
       "props": [[6,"bones",34,66],[6,"bones",76,66,true],[6,"pile",3,60],[6,"pile",107,60,true],[6,"brazier",21,63],[6,"brazier",98,63],[6,"pileSmall",-2,72],[6,"pileSmall",120,72],[6,"ribs",-2,90],[6,"ribs",116,188,true],[6,"pileSmall",117,210]]
     }
+  },
+  "road": {
+    "kind": "road",
+    "_about": "AFTER THE KRAKEN (user): empty floors, one straight stone road seen from above that runs on from floor to floor (systems/roadFloors.js draws it, entities/roadFloor.js puts it on screen), then the castle gate (the theme's last floor). floors = one entry per empty floor, from the bottom up: cliff (px of rock at the sides), water (1 = black water, 0 = none), light (of the mist), dark (of the stones), worn (ragged edges), holes glide from one floor's value to the next one's; motes = floating lights; bays [y from, y to] = the road is wider (statues), flare = it opens wide in the top px (the gate's terrace). things: [sprite, x or L / R = the road's edge, y, 'broken' = a smashed statue]. NO far castle, heroes keep their size (user).",
+    "torches": false,
+    "half": 31,
+    "slabs": ["0x4a4d5e", "0x434656", "0x505366", "0x3e4151"],
+    "cliffs": ["0x101823", "0x151f2c", "0x121b27", "0x1a2533"],
+    "mist": { "sway": 14, "swayMs": 7000, "gap": "0x070910", "thin": ["0x0b0f1c", "0x171e36"], "thick": ["0x10162a", "0x232c4c"] },
+    "flame": { "frameMs": 140, "color": "0xd99a50", "lampRadius": 19, "brazierRadius": 20, "alpha": 0.3 },
+    "glow": { "color": "0x5fc0c8", "jellyRadius": 12, "jellyAlpha": 0.16, "mote": "0x8fd0d4", "moteRadius": 3, "moteAlpha": 0.14 },
+    "gate": { "half": 22, "arch": 25, "openScale": 0.28, "swingMs": 800, "braziers": [[14, 118], [106, 118], [16, 164], [104, 164]] },
+    "palette": {"S":"0x9a9daa","s":"0x7d808f","g":"0x5f6272","k":"0x34363f","G":"0x8a7444","e":"0x8b8e9c","E":"0x6c6f7e","d":"0x4d4f5d","y":"0xb8924a","Y":"0xdcc07a","x":"0x84652f","i":"0x3b3b78","j":"0x2a2a57","l":"0x8f929f","o":"0x4f9aa4","R":"0xf0a184","f":"0xf0b860","m":"0x5a5e70","M":"0x7f8496","n":"0x3f4252","u":"0x3d7a80","U":"0x5fa0a0","a":"0xa04a5c","A":"0xc46c74","t":"0x4d6a40","T":"0x6a8850","O":"0x9ad8d8"},
+    "sprites": {
+      "post": [".eee.","eeEEd","EEEdd",".EEd.",".EEd.",".EEd.","eEEdd","EEddd"],
+      "lamp": ["xyyyx",".xyx.",".eee.","eeEEd","EEEdd",".EEd.",".EEd.",".EEd.","eEEdd","EEddd"],
+      "foot": [".eeeeeeeeeeE.","eeEEEEEEEEEdd",".EdddddddddE.",".EEEyyyyyEEd.",".EEEEEEEEEEd.","eeEEEEEEEEEdd","EEEEEEEEEEddd"],
+      "brazier": [".xyyYyyyx.",".xyyyyyxx.","..xyyyxx..","....yx....","....yx....","....yx....","...yyxx...","..yy..xx..",".yy....xx."],
+      "coral": ["..A..A..","A.a.Aa..","aAa.a..A",".aa.a.Aa","..aaaaa.","...aaa..","..aaaaa."],
+      "tubes": [".UU...","UuuU..","uuuuUU","uuuUuu",".uuuuu",".uuuu."],
+      "weed": ["..T....",".T.t.T.","..t.t..","t..tt.t",".t.t.t.","..ttt.."],
+      "rubble": ["....eE......","..eEEd..eE..",".eEEddeEEEd.","eEEddeEEEddd",".ddd.dddddd."],
+      "rubbleS": ["..eE...",".eEEd..","eEEddeE",".ddd.dd"],
+      "head": ["..SSs..",".SSsss.",".Skkss.","SskSsgg",".sssgg."],
+      "helm": ["..MMm..",".MMmmm.",".Mmmmn.","Mkkmkkn",".mmkmn.","..mkn.."],
+      "shield": ["...MMm..",".MMmmin.","MmiiYi..","miiyy.n.","mii.iijn",".miiijn.","..mnnn.."],
+      "knight": [".....S.....","....SSs....","...SSsss...","...SkkkS...","...skSks...","..SSgkgSs..",".SSssgssSs.","SSsgSSsgsSs","SsgsSSssgss","SsgSSsssgsg","ss.SGGGs.sg",".s.SSsss.g.","...SSgss...","..SSsgsss..","..Sss.ssg..","..Sss.ssg..","..sSs.ssg..","..SSs.ssgg."],
+      "mage": [".....SS....","....SSs....","...SSss....","...SSsg....","..SSSssg...",".SSSsssssg.","...SkSkg..o","...sSSsg..l","..SSSssss.l",".SSsSSssssl",".Ss.SSss.ss",".ss.sSsg..l","...SSSssg.l","...SSsssg.l","..SSsSsssgl","..SSsSssssl",".SSSsSsssgg",".sssssssggg"],
+      "archer": [".....SS....",".l..SSSs...","l..SSkkss..","l..SskSsg..","l...sSsg...","l..SSSsss..","lSSSsSsssg.","l..SsSssss.","l...SSs.sg.","l...SGGg.s.",".l..SSsg...","....SSsg...","...SSgssg..","...Ss.ssg..","...Ss.ssg..","...Ss.ssg..","..SSs.sssg."],
+      "rogue": ["....SSS....","...SSSss...","..SSkkkss..","..SskSksg..","...SSsssg..","..SSSsssss.",".SSssSsssss",".SSSSSsssss",".ssSsssssgg","...SSSssg..","...SGGGg...","...SSsss...","..SSsgssg..","..Ss..ssg..","..Ss..ssg..","..Ss..ssg..",".SSs..sssg."]
+    },
+    "live": {
+      "lampFlame": [".f...",".ff..","fRff.","fRRf."],
+      "brazierFlame": ["...f.f....","..ffRff...","..fRRRf.f."],
+      "jelly": [".OOo.","OOooo","ooooo",".o.o.","o.o..","..o.o"]
+    },
+    "floors": [
+      {"seed":4,"cliff":30,"water":1,"light":0.05,"dark":0.18,"worn":1,"holes":0.12,"motes":16,"things":[["coral",98,128],["tubes",27,60],["jelly",26,196],["jelly",100,34],["weed",97,214],["weed",28,128],["rubbleS",50,246]]},
+      {"seed":17,"cliff":16,"water":0.72,"light":0.14,"dark":0.16,"worn":0.9,"holes":0.1,"motes":5,"things":[["jelly",14,214],["weed",99,236],["rubble",42,110],["rubbleS",82,40]]},
+      {"seed":23,"cliff":6,"water":0.3,"light":0.24,"dark":0.14,"worn":1,"holes":0.14,"motes":0,"things":[["rubbleS",44,196],["rubble",78,74]]},
+      {"seed":37,"cliff":0,"water":0,"light":0.46,"dark":0.1,"worn":0.9,"holes":0.11,"motes":0,"bays":[[96,134]],"things":[["knight",21,118,"broken"],["mage",97,118,"broken"],["rubble",36,124],["head",88,126],["post","R",220],["post","L",40],["lamp","R",39]]},
+      {"seed":47,"cliff":0,"water":0,"light":0.6,"dark":0.06,"worn":0.5,"holes":0.05,"motes":0,"things":[["lamp","L",236],["post","R",237],["lamp","L",146],["lamp","R",146],["lamp","L",56],["lamp","R",56],["rubbleS",80,96],["shield",44,196]]},
+      {"seed":53,"cliff":0,"water":0,"light":0.7,"dark":0.04,"worn":0.3,"holes":0.02,"motes":0,"bays":[[96,134]],"things":[["archer",21,118],["rogue",97,118],["lamp","L",248],["lamp","R",248],["lamp","L",182],["lamp","R",182],["lamp","L",42],["lamp","R",42],["helm",82,216]]},
+      {"seed":59,"cliff":0,"water":0,"light":0.8,"dark":0.02,"worn":0,"holes":0,"motes":0,"flare":46,"bays":[[150,188]],"things":[["knight",21,172],["mage",97,172],["lamp","L",250],["lamp","R",250],["lamp","L",210],["lamp","R",210],["lamp","L",122],["lamp","R",122],["lamp","L",80],["lamp","R",80],["brazier",13,17],["brazier",107,17]]}
+    ]
   }
 }

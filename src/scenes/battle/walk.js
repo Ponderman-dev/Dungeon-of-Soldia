@@ -18,7 +18,7 @@ export const walkMethods = {
   // One hero walks along a path of points at a steady pace, hopping with each step.
   // The further up the screen, the smaller the hero (perspective). Heroes lower on the
   // screen are drawn in front of heroes higher up.
-  walkPath(view, points, { delay, onDone, fadeLastPx = 0 }) {
+  walkPath(view, points, { delay, onDone, fadeLastPx = 0, sameSize = this.layer.sameSize }) {
     const ch = view.ch;
     const lengths = [];
     let total = 0;
@@ -28,7 +28,7 @@ export const walkMethods = {
       total += len;
     }
     const doorY = WALL_H - 10;
-    const scaleAt = (y) => Phaser.Math.Clamp(CHAR_SCALE * (0.5 + 0.5 * ((y - doorY) / (SLOT_Y - doorY))), CHAR_SCALE * 0.5, CHAR_SCALE * 1.3);
+    const scaleAt = (y) => sameSize ? CHAR_SCALE : Phaser.Math.Clamp(CHAR_SCALE * (0.5 + 0.5 * ((y - doorY) / (SLOT_Y - doorY))), CHAR_SCALE * 0.5, CHAR_SCALE * 1.3);
 
     this.tweens.addCounter({
       from: 0,
@@ -101,6 +101,20 @@ export const walkMethods = {
         },
       );
     });
+  },
+
+  // An empty floor (the road after the Kraken): the squad comes in as always and walks straight on in its line, off the
+  // top of the screen; nobody stops, nobody gets smaller (user: part of the game, not a cutscene).
+  crossEmptyFloor(done) {
+    const living = this.livingHeroViews();
+    let left = living.length;
+    living.forEach((v, i) => {
+      v.ch.setScale(CHAR_SCALE).setAlpha(1).setVisible(true).setPosition(DOOR_X, GAME_HEIGHT + 90);
+      v.ch.setWash(0x000000, 0);
+      this.setBarsVisible(v, false);
+      this.walkPath(v, [{ x: DOOR_X, y: GAME_HEIGHT + 90 }, { x: DOOR_X, y: -T.offTopPx }], { delay: this.lineDelay(i), onDone: () => { v.ch.setVisible(false); if (--left === 0 && this.mode !== 'lost') done(); } });
+    });
+    this.drawMoraleWash();
   },
 
   // Heroes gather into a line at the centre and walk into the door one after another.

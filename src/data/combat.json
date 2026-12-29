@@ -351,6 +351,8 @@
     "stepLenPx": 90,
     "stepHeight": 6,
     "slideMs": 1000,
+    "_offTopPx": "An empty floor is left when a hero's feet are this far above the top of the screen.",
+    "offTopPx": 20,
     "doorFadePx": 70,
     "doorDarken": 0.9,
     "doorFadeLate": 2.2,

@@ -5,6 +5,7 @@
 //   themePixels(look, floorArt, { width, height, wallH }) -> { width, height, pixels } like floorArtPixels
 import themes from '../data/floorThemes.json' with { type: 'json' };
 import { floorArtPixels, mix, shade } from './floorArt.js';
+import { roadPixels } from './roadFloors.js';
 
 const num = (c) => (typeof c === 'number' ? c : Number(c));
 const nums = (list) => list.map(num);
@@ -14,8 +15,9 @@ const clamp01 = (v) => Math.max(0, Math.min(1, v));
 // room = a special room's floor: its own props stand there, so the theme only gives the stones.
 export function themeFor(dungeon, n, room = false) {
   const T = (dungeon.floorThemes || []).find((t) => n >= t.from && (t.to === undefined || n <= t.to));
-  if (!T || (room && themes[T.theme].kind === 'props')) return null; // (a theme of props only: a room there is a plain one)
+  if (!T || (room && ['props', 'road'].includes(themes[T.theme].kind))) return null; // (a theme of props only: a room there is a plain one)
   const D = themes[T.theme], at = n - T.from;
+  if (D.kind === 'road') { const gate = at >= D.floors.length; return { id: T.theme, road: true, gate, layout: at, key: gate ? 'road-gate' : `road-${at}`, torches: false, door: null }; } // the empty road and the castle gate at its end: drawn by entities/roadFloor.js
   const step = room ? 1 : T.steps ? Math.min(T.steps, at + 1) : 1; // a room in the forge has not caught fire
   const boss = !room && !!D.boss && n === T.to; // the boss floor: a room of its own
   const layout = D.layouts ? at % D.layouts.length : D.seeds ? Math.min(at, D.seeds.length - 1) : step - 1;
@@ -52,6 +54,7 @@ function painter({ width: W, height: H, pixels }, seed) {
 
 export function themePixels(look, floorArt, size) {
   const D = themes[look.id];
+  if (D.kind === 'road') return roadPixels(D, look, size);
   return { props: buildUp, catacombs, forge }[D.kind](D, look, floorArt, size);
 }
 

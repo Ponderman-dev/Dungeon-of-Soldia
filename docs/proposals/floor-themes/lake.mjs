@@ -3,10 +3,10 @@
 // One room that crumbles and floods, like the forge heats up: every brick and every bit of floor has a number, and a floor takes all below its own amount.
 // Run: node docs/proposals/floor-themes/lake.mjs <out folder>  -> floor-155..160.png
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import * as L from './lib.mjs';
 import { buildUp } from '../../../src/systems/floorThemes.js';
 const { W, H, WALL, mix, shade } = L;
-const out = process.argv[2] || '.'; fs.mkdirSync(out, { recursive: true });
 const clamp = (v) => Math.max(0, Math.min(1, v));
 // smooth 2D noise 0..1
 const field = (cell, seed) => { const h = (i, j) => { let t = (i * 374761393 + j * 668265263 + seed * 144269) | 0; t = Math.imul(t ^ (t >>> 13), 1274126177); return ((t ^ (t >>> 16)) >>> 0) / 4294967296; };
@@ -128,5 +128,9 @@ function lake(step) {
   return C;
 }
 const FOES = [[['stormSprite', 44, 118], ['reefShark', 88, 120]], [['stormWyvern', 46, 118], ['stormSprite', 90, 120]], [['stormCaller', 42, 118], ['stormWyvern', 88, 118]], [['stormSprite', 40, 120], ['stormCaller', 66, 112], ['stormWyvern', 94, 120]], [['stormWyvern', 42, 118], ['stormCaller', 66, 114], ['stormWyvern', 92, 118]], [['vharox', 65, 124]]];
-const only = process.argv[3];
-for (let step = 1; step <= 6; step++) { const C = lake(step); L.door(C); if (step < 6) L.torches(C); if (only !== 'bare') L.squad(C, FOES[step - 1]); L.png(C, `${out}/floor-${154 + step}.png`); }
+export { field, hash, clamp, outside, tree, S, P, MOON }; // kraken.mjs goes on from here
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const out = process.argv[2] || '.'; fs.mkdirSync(out, { recursive: true });
+  const only = process.argv[3];
+  for (let step = 1; step <= 6; step++) { const C = lake(step); L.door(C); if (step < 6) L.torches(C); if (only !== 'bare') L.squad(C, FOES[step - 1]); L.png(C, `${out}/floor-${154 + step}.png`); }
+}

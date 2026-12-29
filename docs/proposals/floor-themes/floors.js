@@ -1,10 +1,12 @@
-// FLOOR THEMES review (2026-12-28): its own file on the shared review page, above the other cards. Pictures: above-100.mjs (Sela), lake.mjs (Vharox) (floor-<n>.png, 390 x 846).
-// Notes: db collection `floors1`, docs sela / lake (earlier rounds: rooms / brood / frost / bandits / morthul) { verdict, text }.
+// FLOOR THEMES review (2026-12-28): its own file on the shared review page, above the other cards. Pictures: above-100.mjs (Sela), lake.mjs (Vharox), kraken.mjs (floor-<n>.png, 390 x 846).
+// Notes: db collection `floors1`, docs kraken / waters / sela2 / lake2 (earlier rounds: sela, lake = 'perfect', rooms / brood / frost / bandits / morthul) { verdict, text }.
 {
 const COL = 'floors1', KEY = 'soldia-floors1';
 const ROWS = [
-  ['sela', 'Floors 135 to 140: Sela the Mirror Witch', 'Mirrors under sheets first, then bare ones, then broken ones. On 139 she looks out of the glass, and on 140 she waits in a room full of mirrors.', [135, 136, 137, 138, 139, [140, 'her room']]],
-  ['lake', 'Floors 155 to 160: Vharox and the drowned grove', 'The wall falls apart and the lake comes in. Behind it the lake runs into a gorge, with cliffs so tall you never see the top and a small moon in the gap. On 160 only the door is left, standing in a bit of broken wall.', [155, 156, 157, 158, 159, [160, 'the lake']]]];
+  ['kraken', 'Floors 175 to 180: the Abyss Kraken', 'Clouds close over the moon, her black ink runs through the water and coral covers the ruins. Then her arms come up, first small ones, then two giant ones behind the door.', [175, 176, 177, 178, 179, [180, 'her room']]],
+  ['waters', 'Floors 161 to 174: the open lake', 'After Vharox you stay outside. The lake gets a little deeper and darker as you go: ruins and lilies first, then coral, shells and a sunken ship.', [161, 167, 173]],
+  ['sela2', 'Floors 135 to 140: Sela, darker', 'Your note: less light. Darker walls and floor, darkest at the sides. The mirrors still catch the light.', [135, 136, 137, 138, 139, [140, 'her room']]],
+  ['lake2', 'Floors 155 to 160: Vharox (you said perfect)', 'Not changed. Here to compare.', [155, 156, 157, 158, 159, [160, 'the lake']]]];
 let notes = {}, db = null; const dirty = new Set(), views = {}, timers = {};
 try { notes = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -14,7 +16,7 @@ const css = el('style'); css.textContent = `.fl{margin:0 0 40px;color:#f2ead8;fo
 .fl button{font:inherit;min-height:44px;padding:8px 12px;color:#f2ead8;background:#2b3558;border:0;cursor:pointer}.fl button.on{background:#f0b84a;color:#1a1408;font-weight:700}.fl button:focus-visible,.fl textarea:focus-visible{outline:3px solid #fff;outline-offset:1px}
 .fl textarea{display:block;width:100%;min-height:72px;font:inherit;color:#f2ead8;background:#0f1220;border:1px solid #46527e;padding:10px;resize:vertical}.fl .st{min-height:20px;font-size:13px;color:#c9c6d2}.fl .verdict,.fl textarea{max-width:760px}`;
 const root = el('section', 'fl'), row = el('div', 'row');
-root.append(css, el('h2', '', 'Sela and Vharox: their floors and rooms'), el('p', '', 'Samples, not in the game yet. Swipe a row sideways: the boss room is last.'), row);
+root.append(css, el('h2', '', 'The waters of the Kraken'), el('p', '', 'Samples, not in the game yet. Swipe a row sideways: the boss room is last.'), row);
 function send(id) {
   const v = views[id]; if (!db) { v.st.textContent = 'Saved on this device only'; return; }
   const n = notes[id] || {}, sent = JSON.stringify(n); v.st.textContent = 'Saving...';

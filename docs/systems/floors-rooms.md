@@ -40,6 +40,7 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   three flat shades, the same floor stones as the build-up; anything big = a stack of small ones. `buildUp()` already draws them from `D.boss` ({ seed, art, palette, skip, sprites, under, wall, glows, props });
   `themeFor()` sets `look.boss` (key `<theme>-boss`) on the theme's last floor when it has a `boss`; Ignatius (120) has none and keeps the last forge step.
   SAMPLES (2026-12-29, on the review page, not in the game): Sela 135-140 (mirrors, `above-100.mjs`, built on the catacombs = `old` in a theme) and Vharox 155-160 (`lake.mjs`).
+  Verdicts (user, 2026-12-29): the lake 'perfect'; Sela 'little darker like less light' (done: `darken()` in above-100.mjs). KRAKEN samples: `kraken.mjs` (161-174 the open lake, 175-179 ink, coral, clouds, arms, 180 her room).
   THE WAY AFTER 155 (user, 2026-12-29; replaced the 'storm breaks the wall' round and a short tower idea): Vharox's floors break open into a LAKE + GROVE (mood: a drowned shrine; behind it a GORGE: sheer cliffs whose tops you never see, a small moon in the gap; user refused sloping mountains, then asked for more contrast = dark cliffs, brighter blue sky),
   the door stands in a bit of broken wall; it does NOT go back to the plain dungeon: 161-180 stays out there (the Kraken's waters); after the Kraken they arrive at a new dungeon inside the
   dungeon, the HALLOWED CASTLE of the First Hero (181-200). Vharox also gets a GAMEPLAY gimmick (ideas offered, waiting for the pick). Later: 120 Ignatius' own room.

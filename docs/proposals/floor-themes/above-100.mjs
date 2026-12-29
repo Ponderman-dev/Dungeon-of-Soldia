@@ -102,10 +102,23 @@ export const ROOMS = {
 };
 const FOES = { 135: [['glassWeaver', 44, 118], ['doomHerald', 88, 120]], 136: [['frostRevenant', 44, 118], ['reefShark', 88, 120]], 137: [['glassWeaver', 42, 118], ['harpooner', 90, 120]], 138: [['glassWeaver', 42, 120], ['frostRevenant', 66, 112], ['lanternJelly', 92, 122]], 139: [['glassWeaver', 42, 118], ['doomHerald', 66, 112], ['glassWeaver', 92, 120]], 140: [['sela', 65, 122]],
   155: [['stormSprite', 44, 118], ['reefShark', 88, 120]], 156: [['stormWyvern', 46, 118], ['stormSprite', 90, 120]], 157: [['stormCaller', 42, 118], ['stormWyvern', 88, 118]], 158: [['stormSprite', 40, 120], ['stormCaller', 66, 112], ['stormWyvern', 94, 120]], 159: [['stormWyvern', 42, 118], ['stormCaller', 66, 114], ['stormWyvern', 92, 118]], 160: [['vharox', 65, 122]] };
+// SELA IN THE DARK (user's note: 'the dungeon can be little darker like less light'): less light on every floor, darkest at the sides and the bottom; glass keeps its shine
+function darken(C, step) {
+  const less = 0.2 + step * 0.035;
+  for (let y = 0; y < L.H; y++) for (let x = 0; x < L.W; x++) {
+    const c = C.get(x, y), r = c >> 16, g = (c >> 8) & 255, b = c & 255, glass = b > r + 14 || (r > 130 && b > 130);
+    const side = Math.max(0, 1 - Math.min(x, L.W - 1 - x) / 34) * 0.16, low = Math.max(0, (y - 190) / 92) * 0.14, torch = Math.max(...[24, 106].map((t) => Math.max(0, 1 - Math.hypot(x - t, (y - 36) * 0.9) / 34))) * 0.2;
+    C.set(x, y, 0x0c1016, Math.max(0, (less + side + low - torch) * (glass ? 0.4 : 1)));
+  }
+}
 for (const [id, T] of Object.entries(THEMES)) {
   if (id === 'vharox') continue; // refused (user: a lake and a grove instead, lake.mjs)
   T.boss = ROOMS[id]; const all = { ...T.sprites, ...T.boss.sprites };
   for (const [n, s] of Object.entries(all)) { if (s.some((r) => r.length !== s[0].length)) console.log(id, n, 'uneven', s.map((r) => r.length).join()); for (const c of new Set(s.join(''))) if (c !== '.' && !T.palette[c]) throw new Error(`${id} ${n}: no colour ${c}`); }
   for (const p of [...T.wall, ...T.props, ...T.under, ...T.boss.wall, ...T.boss.props, ...T.boss.under]) if (!all[p[1]]) throw new Error(`${id}: no ${p[1]}`);
-  for (let step = 1; step <= 6; step++) { const C = L.canvas(buildUp(T, { step: Math.min(5, step), layout: step - 1, boss: step === 6 }, L.art, { width: L.W, height: L.H, wallH: L.WALL }).pixels); L.door(C); L.torches(C); L.squad(C, FOES[T.from + step - 1]); L.png(C, `${out}/floor-${T.from + step - 1}.png`); }
+  for (let step = 1; step <= 6; step++) {
+    const C = L.canvas(buildUp(T, { step: Math.min(5, step), layout: step - 1, boss: step === 6 }, L.art, { width: L.W, height: L.H, wallH: L.WALL }).pixels);
+    if (id === 'sela') darken(C, step);
+    L.door(C); L.torches(C); L.squad(C, FOES[T.from + step - 1]); L.png(C, `${out}/floor-${T.from + step - 1}.png`);
+  }
 }

@@ -15,6 +15,7 @@
   "hero": { "h": 140, "icon": 22, "portrait": 56, "headScale": 3, "colorBarH": 4, "textX": 80, "nameY": 14, "fellY": 47, "killer": 30,
     "statsY": 76, "valueDy": 12, "statX": [0, 88, 170, 240], "itemsY": 114, "extraRowH": 24 },
   "icon": { "frame": 2, "fill": "0x0a0c16", "maxScale": 3, "over": 1.25 },
+  "iconClose": { "ignatius": { "parts": ["body", "fire", "head", "shoulderL", "shoulderR"], "x": 0, "y": -32, "scale": 1 } },
   "iconWhole": ["beetle", "puffshroom", "mushling"],
   "bosses": { "h": 62, "labelY": 9, "rowY": 24, "rowH": 33, "cols": 5, "icon": 28, "floorDy": 4, "timeDy": 16 },
   "bottom": { "h": 64, "gap": 12, "margin": 24, "space": 12 },

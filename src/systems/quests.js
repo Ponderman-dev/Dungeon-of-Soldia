@@ -12,9 +12,11 @@ export const emptyQuests = () => ({ used: {}, day: 0, list: [], paid: false, new
 const record = (p, hero) => (p.stats.heroRecords || {})[hero] || {};
 const goal = (have, need) => ({ have: Math.min(have, need), need, done: have >= need });
 
-// How far a skin of the game (shop.json look) is: { have, need, done, kind: 'kills' | 'floors' }, or null (a sold one).
+// How far a skin of the game (shop.json look) is: { have, need, done, kind: 'kills' | 'floors' | 'boss' }, or null (a sold one).
 export function lookGoal(progress, Q, look) {
   if (look.free && Q.skins[look.id]) return { ...goal(record(progress, look.hero).kills || 0, Q.skins[look.id]), kind: 'kills' };
+  // Champion skins (`earned`): beat Q.champion.boss with this hero still standing.
+  if (look.earned) return { ...goal(((progress.stats.heroBosses || {})[look.hero] || {})[Q.champion.boss] || 0, Q.champion.value), kind: 'boss' };
   if (!look.seeker) return null;
   const g = goal(record(progress, look.hero).floors || 0, Q.seeker.floors);
   return { ...g, kind: 'floors', gift: look.id === Q.seeker.gift, done: g.done || look.id === Q.seeker.gift };
@@ -26,12 +28,12 @@ export function lookEarned(progress, Q, look) {
   return !!g && (g.done || (progress.looks || []).includes(look.id)) && (!look.seeker || isSeeker(progress));
 }
 
-// The skin nearest to done: free ones first, heroes the player has first; then an owner's Genesis skins. null = all earned.
+// The skin nearest to done: free ones first, heroes the player has first; then an owner's Genesis skins, then the Champions. null = all earned.
 export function nextLook(progress, Q, looks, unlocked) {
   const share = (l) => { const g = lookGoal(progress, Q, l); return g.have / g.need; };
   const best = (list) => list.filter((l) => !lookEarned(progress, Q, l)).reduce((a, l) => (!a || share(l) > share(a) ? l : a), null);
   const free = looks.filter((l) => l.free && Q.skins[l.id]);
-  return best(free.filter((l) => unlocked.includes(l.hero))) || (isSeeker(progress) ? best(looks.filter((l) => l.seeker)) : null) || best(free);
+  return best(free.filter((l) => unlocked.includes(l.hero))) || (isSeeker(progress) ? best(looks.filter((l) => l.seeker)) : null) || best(free) || best(looks.filter((l) => l.earned));
 }
 
 // A repeating token quest: { have, need, done } of the round it is in.

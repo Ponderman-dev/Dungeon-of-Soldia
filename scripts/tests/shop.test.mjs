@@ -4,10 +4,11 @@ import { lookDef, forSale, dailyDeals, localDay } from '../../src/systems/looks.
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const S = r('shop.json'), heroes = r('heroes.json');
-ok('every look is for a real hero; a sold one has a price, a free / Seeker one has none', S.looks.every((l) => heroes.find((h) => h.id === l.hero) && (l.seeker || l.free ? l.price === undefined : l.price > 0)));
+ok('every look is for a real hero; a sold one has a price, a free / Seeker one has none', S.looks.every((l) => heroes.find((h) => h.id === l.hero) && (l.seeker || l.free || l.earned ? l.price === undefined : l.price > 0)));
 ok('every hero has exactly one Seeker look', heroes.every((h) => S.looks.filter((l) => l.seeker && l.hero === h.id).length === 1));
-ok('the shop never sells a Seeker or free look', forSale(S.looks).length > 0 && forSale(S.looks).every((l) => !l.seeker && !l.free));
+ok('the shop never sells a Seeker, free or Champion look', forSale(S.looks).length > 0 && forSale(S.looks).every((l) => !l.seeker && !l.free && !l.earned));
 ok('every hero has a free look', heroes.every((h) => S.looks.some((l) => l.free && l.hero === h.id)));
+ok('every hero has exactly one Champion look', heroes.every((h) => S.looks.filter((l) => l.earned && l.hero === h.id).length === 1));
 ok('look ids are unique', new Set(S.looks.map((l) => l.id)).size === S.looks.length);
 const look = S.looks[0], knight = heroes.find((h) => h.id === look.hero), dressed = lookDef(knight, look);
 for (const l of S.looks) {

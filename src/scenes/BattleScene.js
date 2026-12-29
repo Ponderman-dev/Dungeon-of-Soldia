@@ -342,7 +342,8 @@ export default class BattleScene extends Phaser.Scene {
       const foe = (u.pending && u.pending.target) || (this.views.get(u.foe) || {}).unit || v.lookAt;
       if (foe && foe.alive && foe.x !== undefined && Math.abs(foe.x - u.x) > 6) v.ch.face(foe.x < u.x ? -1 : 1);
       v.ch.setWalking(!!u.moving || !!v.ch.moveTween); // walk clip (if it has one)
-      v.ch.setStunned(this.state.isStunned(u), this.state.has(u, 'freeze')); // stunned clip (if it has one); frozen = dead still
+      if (u.panic) v.ch.face(u.panic.dir); // ON FIRE: it looks where it runs
+      v.ch.setStunned(this.state.heldStill(u) && !this.state.changing(u), this.state.has(u, 'freeze')); // stunned clip (if it has one); frozen = dead still
       v.ch.setDepth(DEPTH.hero + (u.y + (u.def.inFront || 0)) / 10000); // heroes, minions and enemies: lower on the screen = in front (inFront: px, a flyer above the crowd)
       this.syncBar(v);
     }

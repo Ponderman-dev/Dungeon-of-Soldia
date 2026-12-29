@@ -94,7 +94,7 @@ export const itemAttacksMethods = {
       if (!pct) continue;
       const mine = stacks.filter((s) => s.sourceUid === h.uid).reduce((n, s) => n + s.damage, 0);
       if (!mine) continue;
-      const amount = Math.max(1, Math.round(computeDotDamage(unit, (mine * pct) / 100, 'dark', this.rules, this.damageTypes, {})));
+      const amount = this.changeCut(unit, Math.max(1, Math.round(computeDotDamage(unit, (mine * pct) / 100, 'dark', this.rules, this.damageTypes, {}))));
       const d = this.dealDamage(unit, amount, events);
       events.push({ type: 'dot', unit, amount: d.immune ? 0 : amount - d.absorbed, absorbed: d.absorbed, immune: d.immune, damageType: 'dark', status: 'burn', stacks: 0, shares: { [h.uid]: 1 } });
       if (!d.immune) this.storeDark(h, amount - d.absorbed, events);

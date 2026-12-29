@@ -21,7 +21,7 @@ export function makeRunCode(rand = cryptoRand) {
 
 export function newRunStats(heroUnits) {
   const heroes = {};
-  for (const h of heroUnits) heroes[h.uid] = { uid: h.uid, id: h.def.id, name: h.def.name, damage: 0, healing: 0, taken: 0, kills: 0, fellFloor: null, killer: null, lastHitBy: null };
+  for (const h of heroUnits) heroes[h.uid] = { uid: h.uid, id: h.def.id, name: h.def.name, damage: 0, healing: 0, taken: 0, kills: 0, fellFloor: null, killer: null, lastHitBy: null, bosses: {} };
   return { code: makeRunCode(), heroes, bosses: [] };
 }
 
@@ -63,11 +63,12 @@ export function countEvents(rs, events, { floor = 0, floorMs = 0 } = {}) {
       if (isEnemy(e.unit)) {
         const h = heroOf(rs, e.killer);
         if (h) h.kills += 1;
+        if (e.unit.def.boss) for (const x of Object.values(rs.heroes)) if (x.fellFloor === null) x.bosses = { ...x.bosses, [e.unit.def.id]: ((x.bosses || {})[e.unit.def.id] || 0) + 1 }; // standing when it fell (Champion skins)
         if (e.unit.def.boss) rs.bosses.push({ id: e.unit.def.id, name: e.unit.def.name, floor, ms: Math.round(floorMs), ...(aliveOf(rs) === 1 ? { alone: true } : {}) }); // alone = one hero left
       } else if (isHero(e.unit)) {
         const h = rs.heroes[e.unit.uid];
         h.fellFloor = floor;
-        h.killer = isEnemy(e.killer) ? who(e.killer) : h.lastHitBy;
+        h.killer = isEnemy(e.killer) ? who(e.killer) : e.cause && isEnemy(e.cause.by) ? who(e.cause.by) : h.lastHitBy; // (a burn or poison names who lit it)
       }
     }
   }
@@ -84,7 +85,7 @@ export function finishRun(rs, heroUnits, { floor, at = floor, kills, ms, bestBef
     return {
       id: h.id, name: h.name,
       damage: Math.round(h.damage), healing: Math.round(h.healing), taken: Math.round(h.taken), kills: h.kills,
-      fellFloor: h.fellFloor ?? at, reached: Math.max(h.deepest || 0, h.fellFloor ?? at), killer: h.killer,
+      fellFloor: h.fellFloor ?? at, reached: Math.max(h.deepest || 0, h.fellFloor ?? at), killer: h.killer, bosses: { ...h.bosses },
       items: [...new Set(u.items || [])],
       copies: (u.items || []).reduce((c, id) => ({ ...c, [id]: (c[id] || 0) + 1 }), {}), // id -> copies held
     };

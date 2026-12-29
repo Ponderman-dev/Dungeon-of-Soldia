@@ -2,8 +2,10 @@
   "_about": "QUESTS page (docs/systems/quests.md; rules systems/quests.js, screen scenes/QuestsScene.js, user's pick C). skins = kills with that hero for each free skin (measured with scripts/dev/quest-pace.mjs: about 5 good runs for a hero's first skin, 3x that for the second; every hero kills at a different pace). seeker = Seeker owners only: floors walked with that hero for each Genesis skin; `gift` is theirs at once. repeat = token quests that start again; stat = progress.stats; reroll's 50 floors are tokens.json floorsPerToken. daily = `count` of the `pool` a day, all done = the reward; type stat / deed = progress.stats / progress.deeds, hero = kills with one of the player's heroes (heroShare x that hero's first skin goal, rounded to 5). {n} = the goal, {hero} = the hero's name.",
   "skins": {
     "free_knight_a": 250, "free_knight_b": 750, "free_rogue_a": 600, "free_rogue_b": 1800, "free_mage_a": 300, "free_mage_b": 900,
-    "free_berserker_c": 400, "free_archer_c": 300, "free_necromage_c": 350, "free_cleric_c": 100, "free_warden_c": 200, "free_alchemist_c": 150, "free_samurai_b": 300
+    "free_berserker_c": 400, "free_archer_c": 300, "free_necromage_c": 350, "free_cleric_c": 100, "free_warden_c": 200, "free_alchemist_c": 150, "free_samurai_b": 300,
+    "free_berserker_d": 1200, "free_archer_d": 900, "free_necromage_d": 1050, "free_cleric_d": 300, "free_warden_d": 600, "free_alchemist_d": 450, "free_samurai_c": 900
   },
+  "champion": { "boss": "morthul", "value": 1 },
   "seeker": { "gift": "genesis_knight", "floors": 200 },
   "repeat": [
     { "id": "resurrect", "token": "resurrect", "stat": "bossesBeaten", "value": 10, "title": "1 RESURRECTION TOKEN", "text": "Beat bosses", "icon": "heart" }
@@ -20,10 +22,10 @@
     ]
   },
   "text": {
-    "title": "QUESTS", "back": "< CAMP", "backSub": "< BACK", "next": "NEXT SKIN: {name}", "kills": "Kills with {hero}", "floors": "Floors with {hero}",
-    "howKills": "Take the hero on runs.\nEvery enemy they beat adds up.", "howFloors": "Take the hero on runs.\nEvery floor they clear adds up.", "allDone": "EVERY SKIN IS YOURS", "allDoneSub": "More skins are coming",
+    "title": "QUESTS", "back": "< CAMP", "backSub": "< BACK", "next": "NEXT SKIN: {name}", "kills": "Kills with {hero}", "floors": "Floors with {hero}", "boss": "Beat Morthul",
+    "howKills": "Take the hero on runs.\nEvery enemy they beat adds up.", "howFloors": "Take the hero on runs.\nEvery floor they clear adds up.", "howBoss": "Beat Morthul, the boss of floor 100,\nwith the hero still standing.", "allDone": "EVERY SKIN IS YOURS", "allDoneSub": "More skins are coming",
     "today": "TODAY: 1 REROLL TOKEN", "done": "{n} / {max}", "paid": "Got it!", "skins": "SKINS", "seeker": "SEEKER SKINS", "banners": "BANNERS", "tokens": "TOKENS",
-    "seekerOnly": "Only for Seeker owners.", "seekerTitle": "SEEKER",  "gift": "Gift for owners", "wear": "WEAR", "takeOff": "TAKE OFF", "use": "USE", "inUse": "IN USE", "yours": "YOURS",
+    "seekerOnly": "Only for Seeker owners.", "seekerTitle": "SEEKER", "champions": "CHAMPIONS",  "gift": "Gift for owners", "wear": "WEAR", "takeOff": "TAKE OFF", "use": "USE", "inUse": "IN USE", "yours": "YOURS",
     "have": "YOU HAVE", "rerolls": "Rerolls", "resurrections": "Resurrections", "earn": "EARN MORE", "always": "Starts again when done", "rerollTitle": "1 REROLL TOKEN", "rerollText": "Clear floors",
     "newIn": "New in {time}", "note": "Kills and bosses count when a run ends.", "news": "QUEST DONE!", "newsClose": "Tap to close",
     "newsLook": "{name} skin", "newsBanner": "{name} banner", "newsReroll": "{n}x Reroll token", "newsResurrect": "{n}x Resurrection token"

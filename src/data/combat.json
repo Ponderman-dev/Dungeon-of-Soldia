@@ -26,7 +26,7 @@
   },
   "winHealPercent": 25,
   "euclidBarrage": {"_about":"Euclid of Elements barrage (session 74): one comet per element, staggerMs apart; each ricochets hero -> enemy 1 (flightMs) -> enemy 2 (hopMs) -> enemy 3 (hopMs), hitting each; projectile look and status per element (looks: user pick B, comets).","staggerMs":150,"flightMs":330,"hopMs":230,"projectile":{"fire":"comet_fire","ice":"comet_ice","electric":"comet_electric","dark":"comet_dark"},"status":{"fire":{"status":"burn","durationMs":3000,"damageMultiplier":0.2,"damageType":"fire"},"ice":{"status":"chill","durationMs":5000},"electric":{"status":"shock","durationMs":3000},"dark":{"status":"weaken","attackPercent":-15,"durationMs":4000}}},
-  "frostfire": {"_about":"Frostfire Core (session 74): the extra status its Chill / Burn adds, and the Armor Break of its burst (a freeze turned into a burst).","burn":{"status":"burn","durationMs":3000,"damageMultiplier":0.2,"damageType":"fire"},"chill":{"status":"chill","durationMs":5000},"armorBreak":{"status":"armorBreak","durationMs":5000,"defenseFlat":-15}},
+  "frostfire": {"_about":"Frostfire Core (session 74): the extra status its Chill / Burn adds, and the Armor Break of its burst (a freeze turned into a burst). waitMs: an enemy can only take one burst in this time, from anyone (a freeze that comes sooner does nothing).","waitMs":1000,"burn":{"status":"burn","durationMs":3000,"damageMultiplier":0.2,"damageType":"fire"},"chill":{"status":"chill","durationMs":5000},"armorBreak":{"status":"armorBreak","durationMs":5000,"defenseFlat":-15}},
   "stormFurnace": {"_about":"Storm Furnace (session 74): the Burn its electric hits add, and the Burn that jumps when a burning enemy dies.","burn":{"status":"burn","durationMs":3000,"damageMultiplier":0.2,"damageType":"fire"}},
   "graveFrost": {"_about":"Grave Frost (session 74): an enemy that dies frozen or chilled leaves a cold patch: chill (spec) + poolDamage% of the holder's attack as dark, once per second on enemies within patchRadius for patchMs.","patchMs":4000,"patchRadius":70,"poolDamage":60,"chill":{"status":"chill","durationMs":5000}},
   "shatterHammer": {"_about":"Shatter Hammer (session 74, user): a hit on a frozen enemy shatters it: the item's shatterHammer% as ice to every enemy within radius px.","radius":70},
@@ -100,7 +100,8 @@
       "swingMs": 220,
       "rangedHitMs": 260
     },
-    "retargetMinMs": 200, "extraArrowGapMs": 120
+    "retargetMinMs": 200,
+    "knifeMs": 200, "extraArrowGapMs": 120
   },
   "phoenixFeather": {
     "_about": "Phoenix Feather save (session 31): invulnerable this long, heals back to healToPercent over healMs, every OTHER living hero heals squadHealPercent of max health.",
@@ -124,12 +125,15 @@
     "maxIntervalMs": 1500
   },
   "bossBreakFree": {
-    "_about": "Bosses (session 59, user: no perma-freeze / perma-stun): after a stun or freeze on a boss ENDS, the boss cannot be stunned or frozen again for `ms` (a 'Resist' pops). The window is counted from when the control was put on: its duration (already halved by the boss's statusDurationScale) + ms. A boss's own moves on itself are never blocked.",
+    "_about": "Bosses (session 59, user: no perma-freeze / perma-stun): after a stun or freeze on a boss ENDS, the boss cannot be stunned or frozen again for `ms`, or `msAfter[status]` after that status (a 'Resist' pops). The window is counted from when the control was put on: its duration (already halved by the boss's statusDurationScale) + ms. A boss's own moves on itself are never blocked.",
     "statuses": [
       "stun",
       "freeze"
     ],
-    "ms": 3000
+    "ms": 3000,
+    "msAfter": {
+      "freeze": 4500
+    }
   },
   "minions": {
     "_about": "Minion rules (D4b). upkeep: while a hero's MINION ITEMS have live minions the holder pays this per minion item (percent of the level stat, like item effects; hero passives like the Necromancer's skeletons cost nothing). revivalFloors: a dead greater minion comes back after this many floors are cleared. copyStatBonus: each extra copy of a greater-minion item adds this share of its health and attack (no second minion). itemWeakCap: the shared cap of weak minions from a hero's items. upkeepWeakScale: weak spawner items cost this much of the full upkeep (greater = full). rangedTargetWeight: in an enemy's random target pick a RANGED minion counts as this much of a normal target (user: half as often). Boosters (Bone Charm, Overseer's Whistle, Grave Dust, Necro Crown) cost nothing and reach every minion.",

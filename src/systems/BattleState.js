@@ -1,4 +1,5 @@
 import { bossMethods } from './bosses.js';
+import { ignatiusMethods } from './ignatius.js';
 import { eliteMethods } from './elites.js';
 import { computeDamage } from './combat.js';
 import { movementMethods } from './battle/movement.js';
@@ -181,8 +182,9 @@ export default class BattleState {
     // Opening Horn: faster for the first `openingHornMs` (4s) of every floor.
     if (unit.side === 'hero' && unit.specials && unit.specials.openingHorn && (this.floorMs || 0) < (unit.specials.openingHornMs || 0)) change += unit.specials.openingHorn;
     if (unit.side === 'enemy') change += this.auraSpeed(unit) - this.ghastlySlow(unit) + this.bloodScentSpeed(unit); // War Drum; Ghastly Fire burns slow; Reef Shark
+    if (unit.def.stages) change += this.stageOf(unit).attackSpeedPercent + unit.forgeSpeed; // Ignatius: faster every stage and with his upgrades
     const speed = (unit.stats.attackEfficiency / 100) * Math.max(0.2, 1 + change / 100);
-    return this.rules.baseAttackIntervalMs / speed;
+    return Math.max((unit.def.stages && this.stageOf(unit).punchEveryMs) || 0, this.rules.baseAttackIntervalMs / speed); // Ignatius: never faster than his stage allows
   }
 
   // Things that happen a little later (Flame Spirit fireballs, Moonlight hits): `this.delays`, ticked in update().
@@ -202,9 +204,14 @@ export default class BattleState {
     return unit.statuses.some((s) => s.type === type);
   }
 
-  // Stunned or frozen: can't attack or cast.
+  // Held still by a stun, a freeze or a web (or burnt out).
+  heldStill(unit) {
+    return unit.statuses.some((s) => s.type === 'stun' || s.type === 'freeze' || s.type === 'webbed') || !!unit.crust; // (crust: Ignatius changing stage or cracked open)
+  }
+
+  // Can't attack or cast: held still, or ON FIRE (running around in a panic: move()).
   isStunned(unit) {
-    return unit.statuses.some((s) => s.type === 'stun' || s.type === 'freeze' || s.type === 'webbed');
+    return this.heldStill(unit) || this.has(unit, 'onFire');
   }
 
   spawnEnemies(ids, floor) {
@@ -347,7 +354,8 @@ export default class BattleState {
   }
 
   // Marks a unit dead. Enemies give XP; a dead hero's items stop working.
-  killUnit(target, events, killer = null) {
+  // `cause` = { word, by }: what did it, for the defeat screen (it uses `by`) (statuses.json `fell`, a boss move's name).
+  killUnit(target, events, killer = null, cause = null) {
     if (target.def.phylactery && !target.finalDeath) return this.turnToDust(target, events); // Morthul: his crystal appears
     // Phoenix (minions.json `reviveOncePerFloor`): rises again once per floor at that % of max health.
     if (target.minion && target.def.reviveOncePerFloor && !target.floorRevived) {
@@ -372,13 +380,14 @@ export default class BattleState {
     }
     this.retargetAttacksOn(target, events);
     if (this.focusUid === target.uid) this.focusUid = null;
-    events.push({ type: 'death', unit: target, killer });
+    events.push({ type: 'death', unit: target, killer, cause });
     if (target.minion) {
       this.minionDied(target, events); // no XP, no morale
       return;
     }
     if (target.side === 'enemy') {
       if (target.def.reformFor) this.phylacteryBroken(target, events); // Morthul's crystal broke: he dies for good
+      if (target.def.stages) this.forgeDeath(target, events); // Ignatius: his bombs go cold
       if (target.def.link) this.linkDeath(target, events); // Rask & Vesh: the other one enrages
       if (!target.xpless) this.awardXp(target, events);
       if (!target.def.object) this.soulLanternKill(events);
@@ -575,7 +584,7 @@ export default class BattleState {
     const lob = unit.def.passive && unit.def.passive.lobbed; // the Alchemist's flask flies slower (`lobbed.flightMs`)
     if (lob && lob.flightMs && unit.damageType !== 'melee') return lob.flightMs;
     if (unit.def.boneThrow) return unit.def.boneThrow.hitMs; // Bone Abomination: the arm swings back, then the bone flies
-    return (unit.damageType === 'melee' ? timing.swingMs : timing.rangedHitMs) || 0;
+    return (unit.damageType === 'melee' ? (unit.def.stages && this.stageOf(unit).swingMs) ?? unit.def.swingMs ?? timing.swingMs : unit.def.swingMs ?? timing.rangedHitMs) || 0; // a boss swings its own, slower `swingMs`: you see the blow coming
   }
 
   // A basic attack hits. If its target died in the meantime it goes to a new target instead.
@@ -595,7 +604,7 @@ export default class BattleState {
     const pure = this.pureSteel(unit); // Sharpest Blade: all its holder's attacks
     const heart = pure ? this.heartStrike(unit) : 0; // ...every 5th one strikes at the heart
     const plus = (metro || 0) + (pure ? unit.specials.pureSteel || 0 : 0) + (unit.side === 'hero' ? this.spendMomentum(unit) : 0); // Metronome beat + Pure Steel + Momentum page
-    const hit = this.strike(unit, target, events, { basic: true, riders: true, ...(coil.length ? { extraRiders: coil } : {}), ...(heart ? { multiplier: heart } : bite ? { multiplier: bite } : {}), ...(plus ? { damagePercent: plus } : {}), ...(unit.hitType ? { damageType: unit.hitType } : {}) }); // an elite hits with its element; riders = element charms in the same hit
+    const hit = this.strike(unit, target, events, { basic: true, riders: true, ...(coil.length ? { extraRiders: coil } : {}), ...(heart ? { multiplier: heart } : bite ? { multiplier: bite } : unit.def.stages ? { multiplier: this.stageOf(unit).punchPercent / 100 } : {}), ...(plus ? { damagePercent: plus } : {}), ...(unit.hitType ? { damageType: unit.hitType } : {}) }); // an elite hits with its element; riders = element charms in the same hit
     if (heart && !hit.dodged) {
       events.push({ type: 'proc', unit, label: 'Heart strike!', itemId: 'sharpest_blade', target });
       // Armor break (user): the enemy's defense drops by `heartStrikeBreak`% for a while, for the whole squad.
@@ -626,6 +635,7 @@ export default class BattleState {
         if (this.rng() * 100 < (spec.chance ?? 100)) this.applyStatus(target, spec, unit, `enemy_${unit.name}`, events);
       }
     }
+    if (unit.side === 'enemy' && unit.def.punchBurn && target.alive && !hit.dodged) this.hotHit(unit, target, events); // Ignatius
     if (unit.side === 'enemy' && unit.def.leech && !hit.dodged) this.leechHeal(unit, hit, events); // Soul Leech heals a hurt friend
     // An empowered beat (Mage Spellweaver, Bard Rhythm): a free extra hit and debuffs on the target.
     for (const f of empower) {
@@ -710,6 +720,8 @@ export default class BattleState {
     const result = forced ? { dodged: true, blocked: true, parried: true, crit: false, amount: 0, mult: 1 }
       : opts.fixedAmount ? { dodged: false, crit: false, amount: Math.max(1, Math.round(opts.fixedAmount)), mult: 1 }
         : computeDamage(attacker, target, this.rules, this.damageTypes, this.rng, shred ? { ...opts, defenseShred: shred } : opts);
+    // Ignatius (his stage's `punchCapPercent`): one punch never takes more than that share of a hero's max health, melted armor or not (user).
+    if (opts.basic && attacker.def.stages && target.side === 'hero' && !target.minion) result.amount = Math.min(result.amount, Math.max(1, Math.floor((target.maxHp * this.stageOf(attacker).punchCapPercent) / 100)));
     if (!result.dodged && attacker.side === 'enemy' && target.side === 'hero') result.amount = this.interceptHit(attacker, target, result.amount, events); // Knight takes his share
     if (!result.dodged && attacker.side === 'enemy' && target.side === 'hero') this.addGrudge(target, events, 'hit'); // Knight v4: every hit he takes charges Grudge
     if (!result.dodged && target.side === 'enemy' && !opts.fixedAmount) {
@@ -717,6 +729,7 @@ export default class BattleState {
       this.heatFromHit(target, opts.damageType || attacker.damageType, events); // Ignatius: fire heats him, ice cools him
     }
     if (!result.dodged && target.def.reformFor) result.amount = this.barrierCut(target, result.amount); // Morthul's crystal behind the dragon's barrier
+    if (!result.dodged && target.crust) result.amount = this.changeCut(target, result.amount); // Ignatius between two stages
     if (!result.dodged && target.shelled) result.amount = this.shellCut(target, result.amount); // Coral Titan in its shell
     if (!result.dodged && target.side === 'enemy' && target.def.boss) result.amount = this.bodyguardHit(attacker, target, result.amount, events); // Bone Abomination takes its share
     if (!result.dodged) for (const [itemId, label] of this.bonusItems || []) events.push({ type: 'proc', unit: attacker, label, itemId, target });
@@ -778,7 +791,7 @@ export default class BattleState {
       const near = this.enemies.filter((e) => e.alive && e !== target && (!this.hasPositions(e) || !this.hasPositions(target) || this.distance(e, target) <= react.overload.radius));
       for (const e of near) this.strike(attacker, e, events, { multiplier: react.overload.damageMultiplier, damageType: 'fire', item: true, burst: true });
     }
-    if (target.hp <= 0 && target.alive) this.killUnit(target, events, attacker);
+    if (target.hp <= 0 && target.alive) this.killUnit(target, events, attacker, { word: opts.moveName || null, by: attacker });
     // Iaido: a parried / blocked / dodged hit on the Samurai is answered (not a blind miss, not his own counter).
     if (ia && result.dodged && !result.missed && !opts.counter) this.counterCut(target, attacker, events);
     // Riposte Cloak: a hit the holder DODGED (evasion only: not a block, a blind miss or invulnerability) is answered.
@@ -827,7 +840,7 @@ export default class BattleState {
     }
     const thorns = ((target.specials && target.specials.thorns) || 0) + (target.taunting ? target.specials.spiteReflect || 0 : 0); // Spite Mail adds reflect while taunting
     if (thorns > 0 && target.alive && target.hp > 0 && attacker.damageType === 'melee' && attacker.alive) {
-      const back = Math.max(1, Math.round((amount * thorns) / 100));
+      const back = this.changeCut(attacker, Math.max(1, Math.round((amount * thorns) / 100)));
       const d = this.dealDamage(attacker, back, events);
       if (!d.immune) events.push({ type: 'thorns', unit: attacker, amount: back - d.absorbed, holder: target });
       this.addGrudge(target, events);
@@ -1005,4 +1018,4 @@ export default class BattleState {
 }
 
 // The other rule files (see the note above the class). Bosses and elites go last.
-Object.assign(BattleState.prototype, movementMethods, minionsMethods, itemAttacksMethods, itemReactionsMethods, heroesMethods, statusesMethods, skillsMethods, skillBooksMethods, statsMethods, bossMethods, eliteMethods, enemyTraitsMethods);
+Object.assign(BattleState.prototype, movementMethods, minionsMethods, itemAttacksMethods, itemReactionsMethods, heroesMethods, statusesMethods, skillsMethods, skillBooksMethods, statsMethods, bossMethods, ignatiusMethods, eliteMethods, enemyTraitsMethods);

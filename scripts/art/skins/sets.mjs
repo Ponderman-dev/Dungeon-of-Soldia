@@ -10,8 +10,8 @@ export const SETS = [
     skins: ['lion_knight', 'wolf_knight', 'fox_duelist', 'raven_rogue', 'owl_magus', 'cobra_magus', 'bull_berserker', 'boar_berserker', 'lynx_archer', 'stag_archer', 'tiger_ronin', 'panther_ronin', 'swan_cleric', 'ram_cleric', 'bat_cultist', 'goat_cultist', 'rhino_warden', 'gorilla_warden', 'spider_alchemist', 'centipede_alchemist'] },
   { id: 'beastfolk', name: 'Beastfolk', kind: 'bought', about: 'The hero IS the animal.',
     skins: ['turtle_knight', 'raccoon_rogue', 'owl_mage', 'shark_berserker', 'hare_archer', 'tiger_samurai', 'moth_cleric', 'bat_necromage', 'elephant_warden', 'octopus_alchemist'] },
-  { id: 'storybook', name: 'Storybook', kind: 'bought', about: 'Strange ones out of old tales: a dragon, a sly fox, a mushroom, a pumpkin, the deep sea.',
-    skins: ['dragon_knight', 'fox_rogue', 'mushroom_mage', 'pumpkin_necromage', 'diver_warden'] },
+  { id: 'storybook', name: 'Storybook', kind: 'bought', about: 'Strange ones out of old tales: a dragon, a sly fox, a mushroom, a pumpkin, a troll, the Snow Queen.',
+    skins: ['dragon_knight', 'fox_rogue', 'mushroom_mage', 'pumpkin_necromage', 'diver_warden', 'troll_berserker', 'scarecrow_archer', 'oni_ronin', 'snow_cleric', 'hatter_alchemist'] },
   { id: 'genesis', name: 'Genesis', kind: 'seeker', about: 'Only for Seeker owners, in the metal of the Genesis Token.',
     skins: ['genesis_knight', 'genesis_rogue', 'genesis_mage', 'genesis_berserker', 'genesis_archer', 'genesis_samurai', 'genesis_cleric', 'genesis_necromage', 'genesis_warden', 'genesis_alchemist'] },
 ];

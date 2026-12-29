@@ -213,6 +213,7 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   and 100 colour changes per 100 pixels; plain armour, one or two trims. A busier round (stripes, trim bands, more colours) was refused: 'this is overkill'. The hornet was 'busier than others', so he was calmed down.
   KEEP THE HERO VISIBLE (user: 'necromage, alchemist and barbarian is not good'; our reading: they were silver knights with a helmet): Berserker = bare chest + harness + red loincloth, Necromage = skull + green fire + robe,
   Alchemist = goggles + white coat (no grin, no round ears: 'alchemist look funny'), armour only on top (shoulders, brow). Croc, Spider and Scorpion were replaced (old ones in git, d6a2ea19).
+  STORYBOOK is full (2026-12-29, user: 'let's do more'): + Bridge Troll, Scarecrow, Oni Ronin, Snow Queen, Mad Hatter. Still missing: Wanderers for cleric, necromancer, warden, alchemist (free).
   EVERY SKIN ITS OWN BODY (user: 'some of these skin have the same body'): the second skins were the first body recoloured; now each has its own shape (skins.test.mjs fails at 80% the same). Steel must sit low (arms, belt, boots): the big heads hide the shoulders.
 - SEEKER looks: same hero, whole outfit in the token's metal; `seeker: true`, never sold (docs/seeker-plan.md).
 - Review page: `EMBED=1 node docs/proposals/skill-fx/make-skin-review.mjs <dir>/skins.js`, publish only `skins.js` (its own box at the top of the shared page; index.html loads it with `<script src="skins.js"></script>`). Notes: db `skins2`.

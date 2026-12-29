@@ -266,8 +266,29 @@ export const skillsMethods = {
       this.castPages = null;
       return;
     }
-    let first = true;
-    for (const target of targets) {
+    // THE HITS LAND WHEN THEY ARE SEEN TO (skillLanding / landLater): everything below that touches an enemy waits for it.
+    const at = this.skillLanding(hero, skill, slot.id, targets);
+    skill = at.skill;
+    const extra = skill.secondBand ? this.secondBandTargets(hero, skill, zone, targets, events) : []; // Twin Crescent page
+    const oneTarget = skill.target === 'enemy' || skill.target === 'farthestEnemy';
+    const struck = [...targets]; // who was really hit (a one-enemy skill turns to another enemy if its own died first)
+    let done = false;
+    const finish = (events) => {
+      if (done) return;
+      done = true;
+      // Chain Hook: drag it over (Long Reach page: every target, the next one a bit further back so they don't stack).
+      if (skill.pull) struck.slice(0, skill.pullCount || 1).forEach((t, i) => this.pullTo(hero, t, { ...skill.pull, gapPx: skill.pull.gapPx + i * 30, delayMs: Math.max(0, (skill.pull.delayMs || 0) - at.ms) }, events));
+      const all = [...struck, ...extra];
+      // Wind Cutter v3 (`killCooldownCutPercent`): if the cast killed an enemy, its cooldown is cut.
+      if (skill.killCooldownCutPercent && !echo && all.some((t) => !t.alive)) {
+        slot.cooldownLeft *= 1 - skill.killCooldownCutPercent / 100;
+        events.push({ type: 'proc', unit: hero, label: 'Perfect Cut!' });
+      }
+      if (!echo) this.bookAfterCast(hero, skill, slot.id, all, book.mods, events);
+    };
+    const hitOne = (target, i, events) => {
+      const first = i === 0;
+      struck[i] = target;
       // Eviscerate (`finisher`): spends the combo points on this enemy; a full combo crits, bleeds and fires every on-hit item.
       let fin = null;
       if (skill.finisher) {
@@ -277,7 +298,7 @@ export const skillsMethods = {
         hero.combo = { uid: target.uid, points: 0 };
         events.push({ type: 'combo', unit: hero, target, points: 0, spent: pts });
       }
-      const res = this.skillHit(hero, skill, slot.id, target, events, { jumpFrom: skill.chain && !first ? targets[targets.indexOf(target) - 1] : null, scale: echo ? echo.power : 1, multiplier: fin ? fin.multiplier : undefined, critBonus: fin ? fin.critBonus : 0, riders: !!(skill.triggersOnHit || skill.procBoost) }); // on-hit skills carry the element charms in the hit
+      const res = this.skillHit(hero, skill, slot.id, target, events, { jumpFrom: skill.chain && !first ? targets[i - 1] : null, scale: echo ? echo.power : 1, multiplier: fin ? fin.multiplier : undefined, critBonus: fin ? fin.critBonus : 0, riders: !!(skill.triggersOnHit || skill.procBoost) }); // on-hit skills carry the element charms in the hit
       if (fin && fin.full && target.alive && res && !res.dodged) {
         for (const spec of skill.finisher.applyAtMax || []) this.applyStatus(target, spec, hero, `${slot.id}_max`, events);
         this.rollProcs(hero, 'onAttack', events, { target, hit: true, force: true });
@@ -298,21 +319,17 @@ export const skillsMethods = {
       }
       // Shockwave page (`neighbourApply`): the skill's statuses (Defense Bash's stun) also go on the target's neighbours.
       if (skill.neighbourApply && first && res && !res.dodged) for (const n of this.neighbours(target)) for (const spec of skill.apply || []) this.applyStatus(n, spec, hero, `${slot.id}_wave`, events);
-      first = false;
       // Fireball: the neighbours of its target are hit too, for a share of the damage, with the same debuffs.
-      if (skill.splash && target === targets[0] && skill.target === 'enemy') {
+      if (skill.splash && first && skill.target === 'enemy') {
         for (const n of this.neighbours(target)) this.skillHit(hero, skill, slot.id, n, events, { multiplier: skill.splash.damageMultiplier, scale: echo ? echo.power : 1 });
       }
-    }
-    // Chain Hook: drag it over (Long Reach page: every target, the next one a bit further back so they don't stack).
-    if (skill.pull) targets.slice(0, skill.pullCount || 1).forEach((t, i) => this.pullTo(hero, t, i ? { ...skill.pull, gapPx: skill.pull.gapPx + i * 30 } : skill.pull, events));
-    if (skill.secondBand) targets = [...targets, ...this.secondBandHit(hero, skill, slot.id, zone, targets, events)]; // Twin Crescent page
-    // Wind Cutter v3 (`killCooldownCutPercent`): if the cast killed an enemy, its cooldown is cut.
-    if (skill.killCooldownCutPercent && !echo && targets.some((t) => !t.alive)) {
-      slot.cooldownLeft *= 1 - skill.killCooldownCutPercent / 100;
-      events.push({ type: 'proc', unit: hero, label: 'Perfect Cut!' });
-    }
-    if (!echo) this.bookAfterCast(hero, skill, slot.id, targets, book.mods, events);
+    };
+    targets.forEach((t, i) => this.landLater(at.ms + at.stagger * i, t, (to, ev) => {
+      hitOne(to, i, ev);
+      if (at.ms && !this.enemies.some((e) => e.alive)) finish(ev); // that was the last enemy: the floor may end right now
+    }, events, oneTarget && i === 0 ? targets : null));
+    for (const e of extra) this.landLater(at.ms, e, (to, ev) => this.skillHit(hero, skill, slot.id, to, ev), events);
+    this.landLater(at.ms + at.stagger * (targets.length - 1), null, (_, ev) => finish(ev), events);
     this.castPages = null;
     // Echo Rune: a skill sometimes casts a second time (the echo cannot echo, the Mage's rotation does not move again).
     // Channels (Rain of Arrows, Crescendo) and flasks thrown one by one do not echo.
@@ -341,6 +358,35 @@ export const skillsMethods = {
       const copies = hero.specials.echoCopies || 1;
       this.releaseSkill(hero, index, events, { spell: skill, power: (hero.specials.echoPower || 60) / 100 + 0.1 * (copies - 1) }); // Echo Rune: echo power, +10% per extra rune
     }
+  },
+
+  // WHEN A SKILL'S HITS LAND (user, 2026-12-29: the damage counted at the cast, so the squad stood frozen until the skill
+  // that killed the last enemy was seen to hit). combat.json skillFx.look (a rotation spell: 'skillId:SHORT') or, for a
+  // wave, skillFx.wave: `hitMs` after the cast, + `staggerMs` per target in order. Only DAMAGE waits: heals, shields, buffs
+  // and pure debuff skills work at the cast. Returns { ms, stagger, skill } (skill: without the shots its look draws, `swallow`).
+  skillLanding(hero, skill, slotId, targets, kind = 'look') {
+    const looks = (this.rules.skillFx && this.rules.skillFx[kind]) || {};
+    const L = looks[`${slotId}:${skill.short}`] || looks[slotId];
+    if (!L || !L.hitMs || !targets.some((t) => t.side === 'enemy') || !(skill.damageMultiplier || skill.channel || skill.holyNova)) return { ms: 0, stagger: 0, skill };
+    const drawn = (L.swallow || []).includes(skill.chain ? 'lightning' : skill.projectile);
+    return { ms: L.hitMs, stagger: L.staggerMs || 0, skill: drawn ? { ...skill, noShot: true } : skill };
+  },
+
+  // Runs `hit(target, events)` in `ms` (0 = now), with this cast's skill book pages. A target that died on the way is skipped;
+  // with `others` (the cast's targets, for a one-enemy skill) the hit goes to the enemy nearest to it instead, like a bomb.
+  // `target` null = no target needed. It lands even if the hero falls meanwhile: it was already on its way.
+  landLater(ms, target, hit, events, others = null) {
+    if (!(ms > 0)) { hit(target, events); return; }
+    const pages = this.castPages;
+    this.later(ms, (ev) => {
+      let to = target;
+      if (to && others && (!to.alive || this.untargetable(to))) to = this.nearest(to, this.targetableEnemies().filter((e) => !others.includes(e)));
+      if (target && (!to || !to.alive)) return;
+      const saved = this.castPages;
+      this.castPages = pages;
+      hit(to, ev);
+      this.castPages = saved;
+    });
   },
 
   // A skill with skill book power `power` (1.08 = +8%: damage, heals, shields, buff sizes) and `dur` (1.15 = what it
@@ -432,7 +478,7 @@ export const skillsMethods = {
         ignoreArmor: !!skill.ignoresArmor,
         ...(bk.armorPierce ? { armorPierce: bk.armorPierce } : {}),
         skill,
-        projectile: skill.chain ? 'lightning' : skill.projectile,
+        projectile: skill.noShot ? undefined : skill.chain ? 'lightning' : skill.projectile, // noShot: the skill's own look draws it
         from: opts.jumpFrom || undefined,
         riders: !!opts.riders,
       });
@@ -477,14 +523,15 @@ export const skillsMethods = {
       targets = one ? [one] : [];
     }
     events.push({ type: 'wave', unit: hero, skill: ch.skill, wave: ch.wave, waves: ch.waves.length, targets, zone: z });
-    for (const t of targets) {
-      const res = this.skillHit(hero, { ...ch.skill, apply: null, onCrit: ch.skill.onCrit }, ch.slotId, t, events, { multiplier: mult });
+    const at = this.skillLanding(hero, ch.skill, ch.slotId, targets, 'wave'); // Arrow Rain: the arrows fall first
+    targets.forEach((target, i) => this.landLater(at.ms + at.stagger * i, target, (t, events) => {
+      const res = this.skillHit(hero, { ...at.skill, apply: null }, ch.slotId, t, events, { multiplier: mult });
       if (res && !res.dodged && t.alive) for (const spec of ch.skill.waveApply || []) if (this.rng() * 100 < (spec.chance ?? 100)) this.applyStatus(t, spec, hero, ch.slotId, events);
       // Arrow Rain (`waveOnHit`): every wave rolls the caster's on-hit items on each enemy it hits.
       if (ch.skill.waveOnHit && res && t.alive) {
         this.rollProcs(hero, 'onAttack', events, { target: t, hit: !res.dodged });
       }
-    }
+    }, events));
     this.castPages = null;
     ch.wave++;
   },
@@ -549,13 +596,17 @@ export const skillsMethods = {
       healed.add(target);
     }
     events.push({ type: 'flask', unit: hero, target, flask, skillId: slotId }); // skillId: the scene can play that skill's own sound when it lands
-    this.skillHit(hero, { damageType: flask.damageType, damageMultiplier: flask.damageMultiplier, apply: flask.apply, heal: flask.heal }, `${slotId}_${flask.name}`, target, events);
-    // Enemy flasks splash a small area where they land (`splash: { radius, multiplier }`).
-    if (r.target === 'enemy' && r.splash) {
-      for (const e of this.enemies.filter((x) => x.alive && x !== target && this.hasPositions(x) && this.hasPositions(target) && this.distance(x, target) <= r.splash.radius)) {
-        this.skillHit(hero, { damageType: flask.damageType, damageMultiplier: flask.damageMultiplier * r.splash.multiplier, apply: flask.apply }, `${slotId}_${flask.name}_splash`, e, events);
+    // A damage flask hits as it shatters (combat.json skillFx.flask.hitMs); a healing one works at once.
+    const ms = r.target === 'enemy' && flask.name && this.rules.skillFx && this.rules.skillFx.flask ? this.rules.skillFx.flask.hitMs : 0;
+    this.landLater(ms, target, (target, events) => {
+      this.skillHit(hero, { damageType: flask.damageType, damageMultiplier: flask.damageMultiplier, apply: flask.apply, heal: flask.heal }, `${slotId}_${flask.name}`, target, events);
+      // Enemy flasks splash a small area where they land (`splash: { radius, multiplier }`).
+      if (r.target === 'enemy' && r.splash) {
+        for (const e of this.enemies.filter((x) => x.alive && x !== target && this.hasPositions(x) && this.hasPositions(target) && this.distance(x, target) <= r.splash.radius)) {
+          this.skillHit(hero, { damageType: flask.damageType, damageMultiplier: flask.damageMultiplier * r.splash.multiplier, apply: flask.apply }, `${slotId}_${flask.name}_splash`, e, events);
+        }
       }
-    }
+    }, events, [target]);
     return true;
   },
 
@@ -575,6 +626,7 @@ export const skillsMethods = {
   // A heal that really restored health is a "heal received": the Lost Cleric's Grimoire reacts to it.
   // Returns the health restored.
   healUnit(unit, amount, events, opts = {}) {
+    if (!unit.alive) return 0; // his skill landed after he fell: no lifesteal back from the dead
     if (this.blocksHeal(unit)) return 0; // No Heal (Vesh's daggers)
     if (unit.def.hitsToKill) return 0; // Shield Totem: counts hits, healing does not give them back
     const raw = Math.round(amount * (opts.aura === false ? 1 : this.regenAura().factor));
@@ -618,6 +670,6 @@ export const skillsMethods = {
     unit.soul = 0;
     unit.soulCd = 100;
     events.push({ type: 'proc', unit, label: 'Grimoire!', itemId: 'lost_clerics_grimoire', target });
-    this.strike(unit, target, events, { multiplier: damage / Math.max(1, unit.stats.attack), damageType: 'fire', projectile: 'greenfire', item: true });
+    this.throwStrike(unit, target, 'greenfire', events, () => ({ multiplier: damage / Math.max(1, unit.stats.attack), damageType: 'fire', item: true }));
   },
 };

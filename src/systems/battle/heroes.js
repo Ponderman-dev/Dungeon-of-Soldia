@@ -66,7 +66,7 @@ export const heroesMethods = {
     if (!others.length) return;
     const next = this.nearest(target, others);
     events.push({ type: 'proc', unit, label: 'Pierce!' });
-    this.strike(unit, next, events, { multiplier: p.damageMultiplier, projectile: 'knife', from: target });
+    this.throwStrike(unit, next, 'knife', events, { multiplier: p.damageMultiplier, from: target });
   },
 
   // Alchemist's LOBBED SHOTS (passive.lobbed): his basic attack is a flask. It poisons the target (`apply`) and
@@ -162,7 +162,8 @@ export const heroesMethods = {
     const foes = this.enemies.filter((e) => e.alive && (!this.hasPositions(e) || !this.hasPositions(ally) || this.inZone(e, zone)));
     events.push({ type: 'wave', unit: hero, skill, wave: 0, waves: 1, targets: foes, zone: this.hasPositions(ally) ? zone : null });
     const mult = N.damageMultiplier + ((N.healSharePercent / 100) * raw) / Math.max(1, hero.stats.attack);
-    for (const e of foes) this.skillHit(hero, { damageType: skill.damageType, damageMultiplier: mult }, slotId, e, events);
+    const at = this.skillLanding(hero, skill, slotId, foes, 'wave'); // the smites come down after the heal
+    foes.forEach((e, i) => this.landLater(at.ms + at.stagger * i, e, (t, ev) => this.skillHit(hero, { damageType: skill.damageType, damageMultiplier: mult }, slotId, t, ev), events));
   },
 
   // Berserker's BLOODTHIRST (passive.bloodthirst): below `belowPercent` health he gets +`attackPercent`% attack and
@@ -281,9 +282,11 @@ export const heroesMethods = {
     const stance = this.has(samurai, 'parry');
     if (!stance && this.hasPositions(samurai) && this.hasPositions(attacker) && !this.inReach(samurai, attacker)) return; // too far to cut back
     events.push({ type: 'proc', unit: samurai, label: 'Counter!' });
-    // v3 `counterCrit`: the counter-cut is a sure crit, so it uses his CRIT DAMAGE.
-    const res = this.strike(samurai, attacker, events, { multiplier: ia.counterMultiplier, counter: true, critBonus: ia.counterCrit ? 100 : 0, ...(stance && !this.inReach(samurai, attacker) ? { projectile: 'crescent' } : {}), riders: true });
-    this.rollProcs(samurai, 'onAttack', events, { target: attacker, hit: !res.dodged, folded: true });
+    // v3 `counterCrit`: the counter-cut is a sure crit, so it uses his CRIT DAMAGE. Thrown back: it cuts when the crescent arrives.
+    const opts = { multiplier: ia.counterMultiplier, counter: true, critBonus: ia.counterCrit ? 100 : 0, riders: true };
+    const after = (res, foe, ev) => this.rollProcs(samurai, 'onAttack', ev, { target: foe, hit: !res.dodged, folded: true });
+    if (stance && !this.inReach(samurai, attacker)) this.throwStrike(samurai, attacker, 'crescent', events, opts, after);
+    else after(this.strike(samurai, attacker, events, opts), attacker, events);
   },
 
   // ---- passives that change over time or need a living hero --------------------------------------

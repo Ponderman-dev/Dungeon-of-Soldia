@@ -1,6 +1,6 @@
 // Phase G item batches G1-G8: the old per-batch test files in one file. Each block below is one old file, with its own helpers.
 import fs from 'fs';
-import { noPerks, frozenItems, kitsV1, noChillHit } from './util.mjs';
+import { noPerks, frozenItems, kitsV1, noChillHit, instantHits } from './util.mjs';
 import BattleState from '../../src/systems/BattleState.js';
 import { loadItems, canReceive } from '../../src/systems/items.js';
 import { squadSources, dropWeight } from '../../src/systems/rewards.js';
@@ -10,7 +10,7 @@ import { squadSources, dropWeight } from '../../src/systems/rewards.js';
 // Phase G1 (updated built items) and G2 (simple commons). Item defs are the REAL ones from items.json.
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
-const itemDefs = loadItems(frozenItems()), rules = { ...r('combat.json'), skillWindUp: { defaultCastMs: 0 } };
+const itemDefs = loadItems(frozenItems()), rules = { ...instantHits(r('combat.json')), skillWindUp: { defaultCastMs: 0 } };
 const mk = (enemyIds = ['goblin'], rng = () => 0.99) => { // rng .99: no crits, no dodges, no chance effects
   const s = new BattleState({ heroDefs: noPerks(r('heroes.json')).slice(0, 3), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs, statusDefs: noChillHit(r('statuses.json')), skillDefs: r('skills.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });
   const es = s.spawnEnemies(enemyIds, 1);
@@ -37,7 +37,7 @@ ok('Siege Cannon is legendary, Feather Boots / Lucky Coin / Dice / Totem / Bulwa
   s.rollProcs(k, 'onAttack', [], { target: es[0], hit: true });
   ok('item damage never triggers lifesteal (proc depth 1)', k.hp === 1); }
 { const { s, es, k } = mk(['goblin'], () => 0.001); give(s, k, 'fire_bombs'); es[0].specials = { thorns: 100 }; k.hp = 1000; k.maxHp = 1e6; es[0].hp = es[0].maxHp = 1e6;
-  s.rollProcs(k, 'onAttack', [], { target: es[0], hit: true });
+  s.rollProcs(k, 'onAttack', [], { target: es[0], hit: true }); s.tickDelays(5000, []);
   ok('...and an item hit does not trigger the target\'s thorns', k.hp === 1000); }
 
 // ================= G2
@@ -142,7 +142,7 @@ ok('every new G2 item exists with a rarity, a type and a description', ['sucker_
 // Phase G3: debuff appliers (real items.json).
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
-const itemDefs = loadItems(frozenItems()), rules = { ...r('combat.json'), skillWindUp: { defaultCastMs: 0 } };
+const itemDefs = loadItems(frozenItems()), rules = { ...instantHits(r('combat.json')), skillWindUp: { defaultCastMs: 0 } };
 const mk = (enemyIds = ['goblin'], rng = () => 0.99, heroIds = null) => {
   const real = kitsV1(r('heroes.json'));
   const defs = heroIds ? heroIds.map((id) => ({ ...real.find((x) => x.id === id), perk: undefined })) : noPerks(real).slice(0, 3);
@@ -234,7 +234,7 @@ for (const [id, st] of [['ember_charm', 'burn'], ['venom_fang', 'poison'], ['tho
 // Phase G4: debuff payoffs (real items.json).
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
-const itemDefs = loadItems(frozenItems()), rules = { ...r('combat.json'), skillWindUp: { defaultCastMs: 0 } };
+const itemDefs = loadItems(frozenItems()), rules = { ...instantHits(r('combat.json')), skillWindUp: { defaultCastMs: 0 } };
 const mk = (enemyIds = ['goblin'], rng = () => 0.99) => {
   const s = new BattleState({ heroDefs: noPerks(r('heroes.json')).slice(0, 3), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs, statusDefs: noChillHit(r('statuses.json')), skillDefs: r('skills.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });
   const es = s.spawnEnemies(enemyIds, 1);
@@ -366,7 +366,7 @@ ok('all 9 G4 items exist', ['executioners_axe', 'magma_core', 'shatter_hammer', 
 // Phase G5: shield / heal / taunt items (real items.json).
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
-const itemDefs = loadItems(frozenItems()), rules = { ...r('combat.json'), skillWindUp: { defaultCastMs: 0 } };
+const itemDefs = loadItems(frozenItems()), rules = { ...instantHits(r('combat.json')), skillWindUp: { defaultCastMs: 0 } };
 const mk = (enemyIds = ['goblin'], rng = () => 0.99) => {
   const s = new BattleState({ heroDefs: noPerks(r('heroes.json')).slice(0, 3), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs, statusDefs: noChillHit(r('statuses.json')), skillDefs: r('skills.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });
   const es = s.spawnEnemies(enemyIds, 1);
@@ -481,7 +481,7 @@ ok('all 8 G5 items exist', ['warding_charm', 'overheal_ring', 'spiked_aegis', 'p
 // Phase G6: skill items (real items.json): Conductor's Baton, Echo Rune, Metronome.
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
-const itemDefs = loadItems(frozenItems()), rules = { ...r('combat.json'), skillWindUp: { defaultCastMs: 0 } };
+const itemDefs = loadItems(frozenItems()), rules = { ...instantHits(r('combat.json')), skillWindUp: { defaultCastMs: 0 } };
 const heroDefs = kitsV1(r('heroes.json')), skills = r('skills.json');
 const noCast = Object.fromEntries(Object.entries(skills).map(([id, d]) => [id, { ...d, castMs: 0, ...(d.rotation ? { rotation: d.rotation.map((x) => ({ ...x, castMs: 0 })) } : {}) }]));
 const mk = (ids, enemyIds = ['goblin'], rng = () => 0.99) => {
@@ -557,7 +557,7 @@ ok('all 3 G6 items exist', ['conductors_baton', 'echo_rune', 'metronome'].every(
 // Phase G7: minion items (real items.json).
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
-const itemDefs = loadItems(frozenItems()), rules = { ...r('combat.json'), skillWindUp: { defaultCastMs: 0 } };
+const itemDefs = loadItems(frozenItems()), rules = { ...instantHits(r('combat.json')), skillWindUp: { defaultCastMs: 0 } };
 const heroDefs = r('heroes.json');
 const mk = (ids = ['knight', 'rogue', 'archer'], rng = () => 0.99) => {
   const s = new BattleState({ heroDefs: ids.map((id) => ({ ...heroDefs.find((x) => x.id === id), perk: undefined })), enemyDefs: r('enemies.json'), minionDefs: r('minions.json'), itemDefs, statusDefs: noChillHit(r('statuses.json')), skillDefs: r('skills.json'), rules, damageTypes: r('damageTypes.json'), leveling: r('leveling.json'), rng });

@@ -198,9 +198,9 @@ const near = (v, t, tol = 0.02) => Math.abs(v / t - 1) < tol;
 // Minion upkeep: no defense part any more.
 ok('Minion upkeep: the defense part is 0', r('combat.json').minions.upkeepDefensePercent === 0);
 // Bombs: Fire Bombs burn; Poison Bombs are NO element (plain damage, plain poison, never in the mix penalty).
-{ const { s, e, k } = mk(['goblin'], () => 0); give(s, k, 'fire_bombs'); const ev = []; s.rollProcs(k, 'onAttack', ev, { target: e, hit: true });
+{ const { s, e, k } = mk(['goblin'], () => 0); give(s, k, 'fire_bombs'); const ev = []; s.rollProcs(k, 'onAttack', ev, { target: e, hit: true }); s.tickDelays(5000, ev);
   ok('Fire Bombs: the bomb also Burns', e.statuses.some((x) => x.type === 'burn')); }
-{ const { s, e, k } = mk(['goblin'], () => 0); give(s, k, 'poison_bombs'); const ev = []; s.rollProcs(k, 'onAttack', ev, { target: e, hit: true });
+{ const { s, e, k } = mk(['goblin'], () => 0); give(s, k, 'poison_bombs'); const ev = []; s.rollProcs(k, 'onAttack', ev, { target: e, hit: true }); s.tickDelays(5000, ev);
   const hit = ev.find((x) => x.type === 'attack' && x.target === e); const p = e.statuses.find((x) => x.type === 'poison');
   ok('Poison Bombs: plain (physical) damage and a plain poison', hit && r('damageTypes.json')[hit.damageType].category === 'physical' && p && r('damageTypes.json')[p.damageType].category === 'physical', `${hit && hit.damageType} ${p && p.damageType}`);
   ok('...never counts as an element', !(itemDefs.poison_bombs.provides || []).includes('dark')); }

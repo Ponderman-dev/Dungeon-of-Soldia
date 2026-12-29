@@ -136,13 +136,12 @@ export const skillBooksMethods = {
   },
 
   // Twin Crescent: a band skill also slashes the band right behind the first one (further from the squad), hitting
-  // the enemies there that the first slash missed. Returns the extra enemies hit.
-  secondBandHit(hero, skill, slotId, zone, targets, events) {
+  // the enemies there that the first slash missed. Returns those extra enemies (releaseSkill hits them).
+  secondBandTargets(hero, skill, zone, targets, events) {
     if (!zone || zone.shape !== 'band') return [];
     const z2 = { ...zone, y: zone.y - zone.halfHeight * (skill.secondBand.offset || 2) };
     const extra = this.targetableEnemies().filter((e) => !targets.includes(e) && this.inZone(e, z2));
     events.push({ type: 'wave', unit: hero, skill, wave: 1, waves: 2, targets: extra, zone: z2 });
-    for (const e of extra) this.skillHit(hero, skill, slotId, e, events);
     return extra;
   },
 

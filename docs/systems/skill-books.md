@@ -50,7 +50,7 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
   other hero or skill; the reward screen says 'Not this skill'. `heroPagePatch(skill, mods)` (skillBooks.js) changes the
   skill in releaseSkill (before power scaling): Shockwave (Knight, `neighbourApply`: Defense Bash's stun on the
   target's neighbours), Earthshaker (Berserker, `landApply`: stun 0.8s on the leap target + landSplash), Flurry (Rogue,
-  `addWaves` 2), Downpour (Archer, `addWaves` 2), Twin Crescent (Samurai, `secondBand {offset}`: `secondBandHit` slashes
+  `addWaves` 2), Downpour (Archer, `addWaves` 2), Twin Crescent (Samurai, `secondBand {offset}`: `secondBandTargets` slashes
   the band 2 half-heights behind, a 'wave' event flashes it), Convergence (Mage, `convergeEvery` 3: `slot.converge`
   counter, the other rotation spells fire as echoes at full power), Radiance (Cleric, `extraHeals` 1 in holyNova),
   Bone Harvest (Necromancer, `raiseCount` 2 = onKill.count), Mass Charm (Bard, `applyDurationAdd {charm: 1000}`),

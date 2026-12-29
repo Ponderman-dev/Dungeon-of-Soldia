@@ -101,7 +101,9 @@
       "rangedHitMs": 260
     },
     "retargetMinMs": 200,
-    "knifeMs": 200, "extraArrowGapMs": 120
+    "bombFlightMs": 690,
+    "knifeMs": 200, "extraArrowGapMs": 120,
+    "shotMs": {"_about": "Thrown hits (Archer's Pierce and Volley, the Grimoire's ghost fire, the Counter Stance crescent): ms until the shot arrives and its damage counts. Must match the look (hit-landing test).", "arrow": 200, "knife": 200, "greenfire": 440, "crescent": 260}
   },
   "phoenixFeather": {
     "_about": "Phoenix Feather save (session 31): invulnerable this long, heals back to healToPercent over healMs, every OTHER living hero heals squadHealPercent of max health.",

@@ -9,8 +9,12 @@ import * as itemFx from '../../systems/itemFx.js';
 import * as newFx from '../../systems/newItemFx.js';
 import { projectileFx } from '../../systems/hitFx.js';
 import { castFx, shotFx, CAST_MS, SHOT_MS } from '../../systems/skillFx.js';
-import { M, FX, DASH_BY_NAME, SKILL_FX_BY_NAME, LOOK_BY_NAME, charScale, DEPTH } from './shared.js';
+import { M, FX, TUNE, DASH_BY_NAME, SKILL_FX_BY_NAME, LOOK_BY_NAME, charScale, DEPTH } from './shared.js';
 import { headHeight } from '../../systems/looks.js';
+
+// A look's hit-stop holds the RULES still, and they deal its damage around the same frame: the stop starts two frames later,
+// so the number is always out before the freeze.
+const STOP_AFTER_MS = 34;
 
 export const motionMethods = {
   // ---- hero attack motion (melee run-up, arrows) --------------------------------------------
@@ -135,7 +139,7 @@ export const motionMethods = {
     }, ['skill', name]);
   },
 
-  showProjectile(from, to, kind, ms) {
+  showProjectile(from, to, kind, ms, bomb) {
     if (!from || !to) return;
     if (kind === 'arrow') return this.shootArrow(from, to, ms || 200); // Quiver of Plenty's extra arrow: a normal shot (it lands with its hit)
     const start = this.center(from);
@@ -154,7 +158,19 @@ export const motionMethods = {
       const a = this.fxPoint(from);
       let b = this.fxPoint(to);
       const seed = (this.impactSeed = (this.impactSeed || 0) + 1);
-      this.addFx(itemFx.ITEM_MS.bomb, (q, now) => { if (to.ch.active) b = this.fxPoint(to); return itemFx.bombFx(q, a, b, now, seed, itemFx.BOMB_KINDS[kind]); }, ['item', 'bomb']);
+      // The rules say when it lands (`ms`) and on whom: `bomb.target` changes if its enemy dies first, and it curves over there.
+      // (x speed: addFx divides by the Studio's speed; the landing must stay the rules' own)
+      const total = (ms / itemFx.BOMB_LAND) * TUNE.speed('item', 'bomb');
+      let last = this.time.now;
+      this.addFx(total, (q, now) => {
+        const v = q < itemFx.BOMB_LAND && bomb.target.alive ? this.views.get(bomb.target.uid) : null; // landed, or nobody left: it bursts where it is
+        if (v && v.ch.active) {
+          const p = this.fxPoint(v), k = v === to ? 1 : Math.min(1, (now - last) / 80);
+          b = { x: b.x + (p.x - b.x) * k, y: b.y + (p.y - b.y) * k };
+        }
+        last = now;
+        return itemFx.bombFx(q, a, b, now, seed, itemFx.BOMB_KINDS[kind]);
+      }, ['item', 'bomb']);
       return;
     }
     // Session-74 item looks (systems/newItemFx.js, user picks on the item design review page): Chain of Night's black
@@ -275,7 +291,7 @@ export const motionMethods = {
     }
     this.time.delayedCall(L.hitMs || 0, () => {
       if (L.shakeMs) this.cameras.main.shake(L.shakeMs, L.shakeIntensity);
-      if (L.stopMs) this.hitStop = Math.max(this.hitStop || 0, L.stopMs);
+      if (L.stopMs) this.time.delayedCall(STOP_AFTER_MS, () => { this.hitStop = Math.max(this.hitStop || 0, L.stopMs); });
       if (e.land) for (const v of nudged) this.knockFrom(v, e.land, L.leap.pushPx);
       hitViews.forEach((v, i) => {
         if (L.leap && L.leap.knockPx && e.land) this.knockFrom(v, e.land, L.leap.knockPx);
@@ -361,7 +377,7 @@ export const motionMethods = {
     }, ['skill', K.recipe]);
     this.time.delayedCall(K.hitMs, () => {
       this.cameras.main.shake(K.shakeMs, K.shakeIntensity);
-      if (K.stopMs) this.hitStop = Math.max(this.hitStop || 0, K.stopMs);
+      if (K.stopMs) this.time.delayedCall(STOP_AFTER_MS, () => { this.hitStop = Math.max(this.hitStop || 0, K.stopMs); });
       this.jitter(to, K.jitterPx, K.jitterMs);
     });
   },

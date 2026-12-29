@@ -255,6 +255,8 @@ Next ideas: real screens behind the NPCs, settings.
   LAYOUT THAT ALWAYS FITS (user, 2026-12-24: bosses box over the buttons): `systems/gameOverLayout.js` tries
   `gameOver.json fits` in order: all -> no damage-share bar -> item icons overlapping -> no title. Bosses: 2 columns, the
   box grows by row. Test: game-over-layout.test.mjs (0-50 item kinds per hero, 0-9 bosses).
+  WHO A HERO FELL TO and the BOSSES BEATEN are PICTURES, not names (user, 2026-12-29: 'CURSED THORNY BANDIT' ran off the card): `entities/enemyIcon.js` = the enemy's own head (no head part, or in
+  gameOver.json `iconWhole`: the whole creature; `iconClose`: a close-up, Ignatius's grill face over his furnace), drawn from its pixels, centred, 1x-3x so all look equally big (gameOver.json `icon`), cut off at the frame; an elite in its element's colours (`killer.element`, not kept in old runs of the Profile); a boss has its floor and time beside it. Numbers have no gap (1200).
 - GAME OVER (replaces today's `BattleScene.showDefeat()`) PICKED B (`gameover-picked-B.png`; others tried:
   `gameover-variations.png`; a first all-on-one-page try was 'not neat'). User wants EVERYTHING, split by taps: red
   SQUAD DEFEATED; run card = FLOOR / TIME / KILLS in 3 columns + gold 'NEW BEST!' tag + old best; the 3 heroes on the

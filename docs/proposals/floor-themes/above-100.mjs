@@ -103,6 +103,7 @@ export const ROOMS = {
 const FOES = { 135: [['glassWeaver', 44, 118], ['doomHerald', 88, 120]], 136: [['frostRevenant', 44, 118], ['reefShark', 88, 120]], 137: [['glassWeaver', 42, 118], ['harpooner', 90, 120]], 138: [['glassWeaver', 42, 120], ['frostRevenant', 66, 112], ['lanternJelly', 92, 122]], 139: [['glassWeaver', 42, 118], ['doomHerald', 66, 112], ['glassWeaver', 92, 120]], 140: [['sela', 65, 122]],
   155: [['stormSprite', 44, 118], ['reefShark', 88, 120]], 156: [['stormWyvern', 46, 118], ['stormSprite', 90, 120]], 157: [['stormCaller', 42, 118], ['stormWyvern', 88, 118]], 158: [['stormSprite', 40, 120], ['stormCaller', 66, 112], ['stormWyvern', 94, 120]], 159: [['stormWyvern', 42, 118], ['stormCaller', 66, 114], ['stormWyvern', 92, 118]], 160: [['vharox', 65, 122]] };
 for (const [id, T] of Object.entries(THEMES)) {
+  if (id === 'vharox') continue; // refused (user: a lake and a grove instead, lake.mjs)
   T.boss = ROOMS[id]; const all = { ...T.sprites, ...T.boss.sprites };
   for (const [n, s] of Object.entries(all)) { if (s.some((r) => r.length !== s[0].length)) console.log(id, n, 'uneven', s.map((r) => r.length).join()); for (const c of new Set(s.join(''))) if (c !== '.' && !T.palette[c]) throw new Error(`${id} ${n}: no colour ${c}`); }
   for (const p of [...T.wall, ...T.props, ...T.under, ...T.boss.wall, ...T.boss.props, ...T.boss.under]) if (!all[p[1]]) throw new Error(`${id}: no ${p[1]}`);

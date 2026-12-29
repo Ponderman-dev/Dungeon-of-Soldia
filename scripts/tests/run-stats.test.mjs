@@ -48,6 +48,8 @@ const mk = (ids, enemies, floor = 1) => {
   ok('heals go to the healer, else to the hero healed; enemy heals never count', R[c.uid].healing === 50 && R[k.uid].healing === 5);
   ok('damage taken = health lost (shield part not counted)', R[k.uid].taken === 25);
   ok('a boss death is kept with its floor and time', rs.bosses.length === 1 && rs.bosses[0].floor === 20 && rs.bosses[0].ms === 161000);
+  { const rs2 = JSON.parse(JSON.stringify(rs)); g.elite = { element: 'cursed' }; countEvents(rs2, [{ type: 'death', unit: k, killer: g }], { floor: 21 }); delete g.elite;
+    ok('an elite killer keeps its element (its colours on the summary)', rs2.heroes[k.uid].killer.element === 'cursed'); }
   ok('a hero who fell keeps the floor and the last enemy that hit them', R[k.uid].fellFloor === 20 && R[k.uid].killer && R[k.uid].killer.id === 'goblin');
   k.items = ['heart_charm', 'heart_charm', 'war_banner']; c.items = ['heart_charm'];
   const sum = finishRun(rs, s.heroes, { floor: 47, kills: 312, ms: 1453000, bestBefore: 41, bossFloors: ['20', '40', '60', '80'] });

@@ -12,9 +12,11 @@
   "run": { "y": 64, "h": 82, "labelY": 10, "valueY": 24, "bestY": 60 },
   "share": { "h": 52, "labelY": 9, "barY": 23, "barH": 10, "pctY": 38, "minPctW": 34 },
   "heroColors": ["#e08a72", "#7fb0ff", "#6ee07a"],
-  "hero": { "h": 140, "icon": 22, "portrait": 56, "headScale": 3, "colorBarH": 4, "textX": 80, "nameY": 14, "fellY": 40, "fellLineH": 13,
+  "hero": { "h": 140, "icon": 22, "portrait": 56, "headScale": 3, "colorBarH": 4, "textX": 80, "nameY": 14, "fellY": 47, "killer": 30,
     "statsY": 76, "valueDy": 12, "statX": [0, 88, 170, 240], "itemsY": 114, "extraRowH": 24 },
-  "bosses": { "h": 44, "labelY": 9, "rowY": 26, "rowH": 13, "cols": 2 },
+  "icon": { "frame": 2, "fill": "0x0a0c16", "maxScale": 3, "over": 1.25 },
+  "iconWhole": ["beetle", "puffshroom", "mushling"],
+  "bosses": { "h": 62, "labelY": 9, "rowY": 24, "rowH": 33, "cols": 5, "icon": 28, "floorDy": 4, "timeDy": 16 },
   "bottom": { "h": 64, "gap": 12, "margin": 24, "space": 12 },
   "bg": "0x0c0b10"
 }

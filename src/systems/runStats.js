@@ -33,7 +33,7 @@ function heroOf(rs, unit) {
 const isHero = (u) => u && u.side === 'hero' && !u.minion;
 const isEnemy = (u) => u && u.side === 'enemy';
 const aliveOf = (rs) => (Object.keys(rs.heroes).length > 1 ? Object.values(rs.heroes).filter((h) => h.fellFloor === null).length : 0);
-const who = (u) => ({ id: u.def.id, name: u.def.name });
+const who = (u) => ({ id: u.def.id, name: u.def.name, ...(u.elite ? { element: u.elite.element } : {}) }); // element: an elite's colours on the summary
 
 // Adds one update's events. `floor` = the floor being fought, `floorMs` = time into it (a boss's beat time).
 export function countEvents(rs, events, { floor = 0, floorMs = 0 } = {}) {

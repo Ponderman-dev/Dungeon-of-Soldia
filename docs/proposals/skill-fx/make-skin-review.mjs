@@ -140,7 +140,7 @@ const cards = {};
 function panel(g) {
   const mine = DATA.looks.filter((l) => l.set === g.id), box = el('section', 'card set'), top = el('div', 'top'), body = el('div', 'in'), cv = el('canvas'), open = el('button', 'open'), ta = el('textarea'), st = el('div', 'st');
   const miss = DATA.all.filter((id) => !mine.some((l) => l.hero === id)).map((id) => DATA.names[id]), news = mine.filter((l) => !l.picked).length;
-  top.append(el('h2', '', g.name), el('span', 'tag ' + g.kind, { free: 'Free', bought: 'Bought', seeker: 'Seeker only' }[g.kind]));
+  top.append(el('h2', '', g.name), el('span', 'tag ' + g.kind, { free: 'Free', earned: 'Earned by playing', bought: 'Bought', seeker: 'Seeker only' }[g.kind]));
   const z = 2, wide = Math.min(1088, (document.documentElement.clientWidth || 400) - 32), cols = Math.max(4, Math.min(mine.length, Math.floor(wide / 76))), cw = Math.min(108, Math.floor(wide / cols)), ch = 88, rows = Math.ceil(mine.length / cols);
   cv.width = wide; cv.height = rows * ch; cv.style.maxWidth = cv.width + 'px'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Everyone in the set ' + g.name + ': ' + mine.map((l) => l.name).join(', '));
   const k = cv.getContext('2d'); k.imageSmoothingEnabled = false;

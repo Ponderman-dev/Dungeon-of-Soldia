@@ -478,6 +478,6 @@ line colours replace the dark outline. Still no lip under a button. Samples: `do
   One colour family per hero, a big disc behind them, ONE flat dark shape, plain ground; no texture, no props. NO CROSSES in the art (user, 2026-12-26). REFUSED before: bright
   detailed paintings ('entirely different game feeling'), dungeon rooms from the game's own wall and props ('still a lot', 'very samey as
   the camp'). User: 'good'. All 10 done: a new hero needs an entry
-  in `BACKS` (keep the shape at the sides, x 0-30 and 68-97, above row 38: the hero and the side skins cover the rest). The old small
+  in `BACKS` (its moon must not be a colour of the hero or a skin: the Mage's moon is GOLD since 2026-12-29, her purple hat vanished on a purple one; keep the shape at the sides, x 0-30 and 68-97, above row 38: the hero and the side skins cover the rest). The old small
   banners are kept in `docs/proposals/hero-banners/old/`. Drawing in the game: `entities/heroScene.js`.
   Review: `docs/proposals/hero-pages/heropages.js` + screenshots on the shared review page, notes in db `heropages1`.

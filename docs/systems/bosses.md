@@ -155,7 +155,12 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
     mechanics. WHIRLPOOL: drags all heroes together, then she spins and hits everyone close to her; killing enough creatures in time closes it.
     TIDAL WAVE: announced, crosses the room from one side, pushes the heroes and brings a new row in with it.
   - Not picked: The Grab (a tentacle holds a hero), she eats her own creatures to heal.
-  - PROPOSED, waiting for the user's OK: feeders = 2 new small weak creatures (only a few pictures: minions); sea magic = Ink Burst (dark, all heroes
+  - ROWS = THE SEA CREATURES ALREADY IN THE GAME (user, 2026-12-30: 'We use already built sea creatures as enemies'): draw no new ones. They are
+    strong on their own, so her rows get their own health / attack scale (like Morthul's `armyScale`); the same creatures on other floors stay as they are.
+  - PORTALS: three looks, WAITING FOR THE PICK: A Giant clam, B Coral gate, C Her own arms. `scripts/art/boss-draw/nerezza-portals.mjs` ->
+    `docs/proposals/art-redraw/kraken/portals.json` (5 opening pictures + 8 of turning water); review file `portals.js` made by
+    `docs/proposals/skill-fx/make-portals.mjs`, note in db `portals1` / `pick`.
+  - PROPOSED, not answered yet: sea magic = Ink Burst (dark, all heroes
     miss more for a few seconds) and Sea Lances (ice, 2 random heroes); phase 2 has no shield, the rows keep coming while she can be hit.
 - Sela, Vharox: no ideas shown yet (Vharox's parked SWOOP idea is above).
 - The full `bosscheck.mjs` (120 squads) takes minutes on floors 100+: use a scratchpad copy that takes a random sample of squads.

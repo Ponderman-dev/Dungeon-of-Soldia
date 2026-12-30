@@ -186,6 +186,7 @@
     "attackColor": "#ff7a3d",
     "supportColor": "#5dff96",
     "flashMs": 140,
+    "bossCrit": { "_about": "A crit on a boss with its own clips: a see-through red over him that fades (strength 0-1), at most once per gapMs, so his art always shows.", "color": "#ff4a3a", "strength": 0.4, "ms": 220, "gapMs": 700 },
     "ringRadius": 48,
     "ringMs": 380,
     "bannerY": 250,

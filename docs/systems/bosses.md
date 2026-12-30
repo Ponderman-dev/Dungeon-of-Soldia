@@ -146,5 +146,16 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   LOOK: fire recoloured by stage (`setEliteLook`, `bossFx.forgeColor`), heroes' burns turn blue with him; clips stoke / slag_bombs in boss-anims.mjs.
   FIRE from 50% on: `bossFx.forgeFire` (drawn by `drawForgeFire`, each fire rides on a body part). A big version (wall of fire, crown, feet) was 'too much fire': keep it low. No fire on the floor and no trail (user). WILDFIRE also turns his iron a bit red (user's note, `REDDEN` in bossFx.js).
   BALANCE on squads from REAL smart runs (`scripts/dev/boss-real.mjs`): the old one lost 83 of 84 fights in ~5 s; now they win 33% (55 of 168), median fight 53 s, a win takes ~46 s, one in ten fights is over 190 s. More than half of them arrive with ONE living hero.
+- NEREZZA THE ABYSS KRAKEN (floor 180; name picked by the user 2026-12-30). FIGHT PLAN, NOTHING BUILT YET. The user's own idea: 'Rows rows of feeders
+  enemies before attacking her. Enemies coming from portal left and right. While her tentacles attacks the hero. Then sea magic. Then phase two after
+  she dies, the stage turn wholly water. And more and more rows of enemies. And some sea magic as well. And more mechanic when phase 2.'
+  - PICKED, phase 1: WAVES, THEN HER. She stays back behind a water shield while a set of rows comes out of the left and right portals and her tentacles
+    attack the heroes. Rows cleared = shield down, about 10 s to hit her while she casts sea magic, then the next rows; repeats until she falls.
+  - PICKED, phase 2: her death turns into the enraged form (drawn), the whole stage becomes water, more rows, spin + whip, sea magic, and two new
+    mechanics. WHIRLPOOL: drags all heroes together, then she spins and hits everyone close to her; killing enough creatures in time closes it.
+    TIDAL WAVE: announced, crosses the room from one side, pushes the heroes and brings a new row in with it.
+  - Not picked: The Grab (a tentacle holds a hero), she eats her own creatures to heal.
+  - PROPOSED, waiting for the user's OK: feeders = 2 new small weak creatures (only a few pictures: minions); sea magic = Ink Burst (dark, all heroes
+    miss more for a few seconds) and Sea Lances (ice, 2 random heroes); phase 2 has no shield, the rows keep coming while she can be hit.
 - Sela, Vharox: no ideas shown yet (Vharox's parked SWOOP idea is above).
 - The full `bosscheck.mjs` (120 squads) takes minutes on floors 100+: use a scratchpad copy that takes a random sample of squads.

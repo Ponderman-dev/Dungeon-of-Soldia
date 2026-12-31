@@ -18,9 +18,9 @@ E.kraken = {
   hitCapPercent: 12,
   armyScale: { healthPercent: 100, attackPercent: 11, squeeze: 0.75 },
   waves: {
-    ms: 30000, firstMs: 1500, everyMs: 1600, maxAlive: 12, openMs: 10000,
-    portals: [{ x: 52, y: 520, side: 1 }, { x: 338, y: 520, side: -1 }],
-    walkOut: { melee: [40, 70], ranged: [55, 125], up: 70 },
+    ms: 30000, firstMs: 1500, everyMs: 800, maxAlive: 24, openMs: 10000,
+    portals: [{ x: 50, y: 395, side: 1 }, { x: 340, y: 395, side: -1 }],
+    walkOut: { melee: [40, 70], ranged: [30, 110], up: -50 },
     boost: { lanternJelly: { health: 9, attack: 10 } },
     list: [ // in pairs: left, right
       'pearlCrab', 'pearlCrab', 'spitSeahorse', 'pearlCrab', 'lanternJelly', 'reefShark', 'pearlCrab', 'spitSeahorse', 'harpooner', 'pearlCrab', 'pearlCrab', 'lanternJelly',

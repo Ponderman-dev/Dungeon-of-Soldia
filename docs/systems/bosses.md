@@ -164,14 +164,16 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   - PHASE 1 AS BUILT. Boss id `kraken`. Rules `src/systems/kraken.js` (its top explains every data field), look `src/systems/krakenFx.js` +
     `src/scenes/battle/krakenView.js`, portal pictures `src/data/krakenArt.json`, test `scripts/tests/kraken.test.mjs`. ALL NUMBERS live in
     `scripts/art/add-kraken.mjs`: change them there and run it (it writes enemies.json, dungeons.json, krakenArt.json).
-    - A WAVE = 30 seconds of creatures coming steadily (user): a pair every 1.6 s, one out of each portal, 36 in all, none while 12 or more are alive.
-      Pearl Crab, Spitting Seahorse, Lantern Jelly often; Reef Shark x3, Drowned Harpooner x2, Siren x2, Deep Angler x1. No Coral Titan (too slow to
+    - A WAVE = 30 seconds of creatures coming steadily (user): a pair every 0.8 s, one out of each portal, up to 72 in all, none
+      while 24 or more are alive (user, 2026-12-31: 'More enemies maybe 2x, also portal need to be more back': it was 36 / 12). The portals stand beside her,
+      behind her arms (y 395, was 520).
+      Pearl Crab, Spitting Seahorse, Lantern Jelly often; in every 36: Reef Shark x3, Drowned Harpooner x2, Siren x2, Deep Angler x1. No Coral Titan (too slow to
       kill for a steady wave). Then the portals go down; the shield falls when the last creature does; 10 s to hit her; next wave.
     - Moves: in a wave TENTACLE SLAM (every 7.5 s), QUEEN'S ORDER (every 14 s), ONE WHIRLPOOL a wave (user: 'No stolen voice maybe 1 whirlpools'); while
       the shield is down SEA LANCES. Stolen Voice is OUT.
     - Hits are capped at a share of the hero's max health: normal 12%, Sea Lances 18%, Tentacle Slam 25%. Her army: 11% attack, `boost` for the Jelly.
-    - FIRST NUMBERS, no balance pass yet (`node scripts/dev/nerezza-numbers.mjs fight`): 218 000 health; the five floor 160 squads win in 71-260 s, 2-4
-      waves; squads of floors 120-140 mostly fall in the first wave.
+    - FIRST NUMBERS, no balance pass yet (`node scripts/dev/nerezza-numbers.mjs fight`): 218 000 health; the five floor 160 squads: four win in 41-108 s, 1-2 waves,
+      one (two heroes fall early) needs over 5 minutes; squads of floors 120-140 mostly fall in the first wave.
     - `unfinished: true` on her: the trophy stays `soon` until phase 2 is in (then remove both).
     - Film it: `ROOM=<room png> node scripts/dev/record-bosses.mjs <out> 160 2,4,5 3 portals` (stops 2.5 s after her shield falls). HER ROOM IS NOT IN THE GAME: floor 180
       still shows the catacombs. Her drawn room = `docs/proposals/floor-themes/kraken.mjs` on the branch `claude/exciting-franklin-6ci4bl`; the clips use its picture.

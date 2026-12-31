@@ -34,7 +34,7 @@ export const krakenViewMethods = {
         const now = this.time.now;
         for (const o of this.portals) {
           if (o.img && o.img.active) o.img.destroy();
-          o.img = this.add.image(o.p.x, o.p.y + (P.h - P.foot) * S, this.portalKey(0)).setOrigin(0.5, 1).setScale(o.p.side * S, S).setDepth(DEPTH.hero + (o.p.y - 12) / 10000).setAlpha(0);
+          o.img = this.add.image(o.p.x, o.p.y + (P.h - P.foot) * S, this.portalKey(0)).setOrigin(0.5, 1).setScale(o.p.side * S, S).setDepth(DEPTH.hero + Math.min(o.p.y - 12, (v ? v.ch.y : o.p.y) - 1) / 10000).setAlpha(0);
           this.tweens.add({ targets: o.img, alpha: 1, duration: 160 });
           o.from = now; o.down = null;
           this.puff(o.p.x, o.p.y, SEA, 9);

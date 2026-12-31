@@ -163,3 +163,7 @@ export function deathPuffFx(q, x, y) {
   if (q > 0 && q < 1) for (let i = 0; i < 5; i++) g.disc(x + (i - 2) * 3, y - 3 - q * (6 + (i % 3) * 3), 2 + (i % 2), C.grey2, (1 - q) * 0.8);
   return g.out;
 }
+// The see-through colour of a crit or a skill hit (combat.json skillFx.softHit), `age` = ms since the last one began:
+// how strong it is now (fades out), and whether a new one may begin.
+export const softHitNow = (age, spec) => (age >= 0 && age < spec.ms ? spec.strength * (1 - age / spec.ms) : 0);
+export const softHitStarts = (age, spec) => !(age < spec.gapMs);

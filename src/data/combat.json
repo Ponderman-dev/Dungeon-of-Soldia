@@ -186,6 +186,7 @@
     "attackColor": "#ff7a3d",
     "supportColor": "#5dff96",
     "flashMs": 140,
+    "softHit": { "_about": "A crit on anyone (critColor) or a skill hit (attackColor): a see-through colour over the body that fades (strength 0-1), at most once per gapMs, so the art always shows.", "critColor": "#ff4a3a", "strength": 0.4, "ms": 220, "gapMs": 700 },
     "ringRadius": 48,
     "ringMs": 380,
     "bannerY": 250,

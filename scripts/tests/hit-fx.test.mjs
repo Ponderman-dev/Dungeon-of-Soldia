@@ -1,6 +1,6 @@
 // Hit effects (systems/hitFx.js): every damage type has its own shot and its own impact; crits add a layer.
 import fs from 'fs';
-import { projectileFx, impactFx, critFx, IMPACT_MS, HIT_TYPES } from '../../src/systems/hitFx.js';
+import { projectileFx, impactFx, critFx, softHitNow, softHitStarts, IMPACT_MS, HIT_TYPES } from '../../src/systems/hitFx.js';
 const r = (f) => JSON.parse(fs.readFileSync(new URL('../../src/data/' + f, import.meta.url)));
 const ok = (name, cond, extra = '') => console.log(cond ? 'PASS' : 'FAIL', name, extra);
 const types = Object.entries(r('damageTypes.json')).filter(([, t]) => t.element !== false).map(([k]) => k); // not Poison's own type: it only ever ticks, never hits
@@ -57,3 +57,8 @@ const { slagHammerFx } = await import('../../src/systems/bossFx.js');
 ok('Slag Hammer smash: draws all the way, blue differs, gone at the end', [0.05, 0.3, 0.6].every((q) => slagHammerFx(q, u).length > 10 && slagHammerFx(q, u).every((d) => d.every(Number.isFinite))) && JSON.stringify(slagHammerFx(0.3, u)) !== JSON.stringify(slagHammerFx(0.3, u, true)) && !slagHammerFx(1, u).length);
 ok('the melee looks all look different', new Set(MELEE_LOOK_NAMES.map((k) => JSON.stringify(impactFx(k, 0.3, u, 0).draws))).size === MELEE_LOOK_NAMES.length);
 ok('a shot hit works without knowing the attacker', ['ranged', 'fire', 'ice', 'electric', 'dark', 'holy'].every((k) => clean(impactFx(k, 0.3, u, 0, 1, null).draws)));
+{ // the red of a crit: the art must always show through, also when every hit is a crit
+  const spec = r('combat.json').skillFx.softHit; let at = NaN, red = 0, most = 0;
+  for (let t = 0; t < 20000; t += 16) { if (softHitStarts(t - at, spec)) at = t; const q = softHitNow(t - at, spec); most = Math.max(most, q); if (q > 0) red++; }
+  ok('a crit\'s red is see-through, and gone most of the time even with a crit every frame', most > 0 && most <= 0.5 && red / 1250 < 0.5, `strongest ${most}, shown ${Math.round(red / 12.5)}% of the time`);
+}

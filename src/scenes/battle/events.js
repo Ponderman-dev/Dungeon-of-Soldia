@@ -8,7 +8,7 @@ import * as sfx from '../../audio/sfx.js';
 import * as itemFx from '../../systems/itemFx.js';
 import * as newFx from '../../systems/newItemFx.js';
 import * as bossFx from '../../systems/bossFx.js';
-import { ELEMENT_SLASH, MOMENT_MS } from '../../systems/hitFx.js';
+import { ELEMENT_SLASH, MOMENT_MS, softHitStarts } from '../../systems/hitFx.js';
 import { countEvents } from '../../systems/runStats.js';
 import { noteEvents } from '../../systems/glossary.js';
 import { shotLandMs, shotHit, barLoss } from '../../systems/hitLanding.js';
@@ -20,6 +20,14 @@ const ownMoves = (view) => !!(view.ch.def && view.ch.def.boss && view.ch.def.ani
 const BOSS_CONTACT_MS = 40; // a boss's blow is seen touching the hero this long before the hit counts
 
 export const eventsMethods = {
+  // A crit (red) or a skill hit (orange): a see-through colour that fades (drawStatusFx), with a pause before the next one, never a
+  // solid colour over the whole body (user, 2026-12-31: 'all other crits' like Morthul's). A crit does not wait for a skill's orange.
+  softHit(view, crit) {
+    const now = this.time.now, last = view.soft;
+    if (view.ch.steady || (last && !softHitStarts(now - last.at, FX.softHit) && (last.crit || !crit))) return;
+    view.soft = { at: now, crit, color: Phaser.Display.Color.HexStringToColor(crit ? FX.softHit.critColor : FX.attackColor).color };
+  },
+
   // A held event can still be drawn: its fighters still have their views.
   lateOk(e) {
     const ids = e.type === 'attack' ? [e.attacker, e.target] : e.type === 'death' || e.type === 'heal' ? [e.unit] : [];
@@ -118,16 +126,15 @@ export const eventsMethods = {
         this.hitSound({ ...e, damageType: r.damageType, result: { crit: false } });
       }
       if (e.skill) {
-        // A skill hit: flashes in the skill colour and shows a big coloured number that pops.
-        if (!ownMoves(t)) t.ch.flash(Phaser.Display.Color.HexStringToColor(FX.attackColor).color, FX.flashMs);
-        else if (crit) t.ch.flash(0xff4a3a, FX.flashMs);
+        // A skill hit: a faint skill colour (a boss with its own flinch clip: only on a crit) and a big coloured number that pops.
+        if (crit || !ownMoves(t)) this.softHit(t, crit);
         t.ch.hurt();
         this.popText(t, `${amount}${mark}`, crit ? UI.fightGold : FX.attackColor, true, FX.numberSizePx);
         return;
       }
       // NO WHITE FLASH on a hit (user: 'remove the white flash'; it hid the art in big fights): the flinch, the hit's own look
-      // and the number show it. A boss with its own flinch clip flashes red on a CRIT only.
-      if (ownMoves(t) && crit) t.ch.flash(0xff4a3a, FX.flashMs);
+      // and the number show it; a CRIT also gets a see-through red.
+      if (crit) this.softHit(t, true);
       t.ch.hurt();
       const color = e.attacker.side === 'hero' ? damageTypes[e.damageType || e.attacker.damageType].color : '#ff6b6b';
       this.popText(t, `${amount}${mark}`, crit ? UI.fightGold : color, crit);

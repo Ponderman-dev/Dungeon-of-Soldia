@@ -157,10 +157,24 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   - Not picked: The Grab (a tentacle holds a hero), she eats her own creatures to heal.
   - ROWS = THE SEA CREATURES ALREADY IN THE GAME (user, 2026-12-30: 'We use already built sea creatures as enemies'): draw no new ones. They are
     strong on their own, so her rows get their own health / attack scale (like Morthul's `armyScale`); the same creatures on other floors stay as they are.
-  - PORTALS: three looks, WAITING FOR THE PICK: A Giant clam, B Coral gate, C Her own arms. `scripts/art/boss-draw/nerezza-portals.mjs` ->
-    `docs/proposals/art-redraw/kraken/portals.json` (5 opening pictures + 8 of turning water); review file `portals.js` made by
-    `docs/proposals/skill-fx/make-portals.mjs`, note in db `portals1` / `pick`.
-  - PROPOSED, not answered yet: sea magic = Ink Burst (dark, all heroes
-    miss more for a few seconds) and Sea Lances (ice, 2 random heroes); phase 2 has no shield, the rows keep coming while she can be hit.
+  - PORTAL: PICKED C, HER OWN ARMS (two octopus arms cross their tips and hold the sea open; user, 2026-12-31). `scripts/art/boss-draw/nerezza-portals.mjs` ->
+    `docs/proposals/art-redraw/kraken/portals.json` (5 opening pictures + 8 of turning water). Her card on the review page = its file `portals.js`,
+    made by `docs/proposals/skill-fx/make-nerezza.mjs`.
+  - SMALL CREATURES (user, 2026-12-31: 'Try add 2 new small creatures', besides the sea creatures of the game): three to choose TWO from, WAITING FOR
+    THE PICK (review page, db `feeders1` / `pick`): Pearl Crab (front, pinches), Spitting Seahorse (back, ranged), Puffer (pops when it dies and hurts
+    everyone near). `scripts/art/ocean-draw/feeders.mjs` -> `docs/proposals/art-redraw/ocean/feeders.json` (idle + walk only so far).
+  - PROPOSED STATS, waiting for the OK. Measured with `scripts/dev/nerezza-numbers.mjs` (15 saved squads of floors 120-160, only 5 from 160, so a
+    first guess): the floor 160 squads do ~11 000 damage per second to a boss with 40 defense / 40 resist; base health x109 on floor 180.
+    Phase 1: base health 3000 (~327 000 there = three openings of 10 s), phase 2: 2500 (~273 000). Defense 40, resist 40. Attacks with ice, weak
+    electric, resists ice. HITS ARE CAPPED at a share of the hero's max health (like Ignatius' `punchCapPercent`): basic 12%, Sea Lances 18%,
+    Tentacle Slam 25%. Without a cap a boss with Sela's attack hits for ~1700 on heroes with ~245 health (median).
+    Rows: big creatures normal health, 40% attack (a mixed set then falls in ~10-12 s); small ones need their own health (~8 000-12 000 on
+    floor 180): fodder hardly grows with the floor and would die at once.
+  - PROPOSED GIMMICKS, phase 1, waiting for the OK: 1. TENTACLE SLAM (rows): the water bubbles beside a hero 1.2 s, a tentacle rises and slams them (stun
+    1 s); enough damage on the tentacle first stops it. 2. QUEEN'S ORDER (rows): she points at one hero, every creature goes for that hero for 5 s. 3. STOLEN VOICE
+    (opening): she takes one hero's voice into a glowing pearl, no skills for that hero; hit her for 5% of her health within 8 s and it comes back, else
+    she uses it for a strong Sea Lance on the whole squad. Between them her normal magic: Sea Lances (ice, 2 random heroes). Ink Burst (all heroes miss) is
+    dropped from phase 1: the Deep Angler already blinds.
+  - PROPOSED, phase 2: no shield, the rows keep coming while she can be hit.
 - Sela, Vharox: no ideas shown yet (Vharox's parked SWOOP idea is above).
 - The full `bosscheck.mjs` (120 squads) takes minutes on floors 100+: use a scratchpad copy that takes a random sample of squads.

@@ -22,7 +22,7 @@ const mk = (enemyIds, floor = 20) => {
 const run = (s, ms, step = 50) => { const ev = []; for (let t = 0; t < ms; t += step) ev.push(...s.update(step)); return ev; };
 const A = r('dungeons.json').A;
 
-ok('8 boss floors (20, 40 ... 160), every id exists', Object.keys(A.bosses).length === 8 && Object.values(A.bosses).flat().every((id) => enemies[id]));
+ok('9 boss floors (20, 40 ... 180), every id exists', Object.keys(A.bosses).length === 9 && Object.values(A.bosses).flat().every((id) => enemies[id]));
 ok('a boss floor always brings its own line-up', JSON.stringify(enemiesForFloor(A, 40, Math.random)) === JSON.stringify(['brood_mother']));
 
 // ---- Grukk + War Drum

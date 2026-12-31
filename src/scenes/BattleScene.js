@@ -42,6 +42,7 @@ import { walkMethods } from './battle/walk.js';
 import { eventsMethods } from './battle/events.js';
 import { motionMethods } from './battle/motion.js';
 import { bossViewMethods } from './battle/bossView.js';
+import { krakenViewMethods } from './battle/krakenView.js';
 import { resultsMethods } from './battle/results.js';
 import { aimMethods } from './battle/aim.js';
 import { tutorialMethods } from './battle/tutorialHooks.js';
@@ -534,4 +535,4 @@ export default class BattleScene extends Phaser.Scene {
 }
 
 // The other method files (see the note above the class).
-Object.assign(BattleScene.prototype, aimMethods, hudMethods, ordersMethods, effectsMethods, walkMethods, eventsMethods, motionMethods, bossViewMethods, resultsMethods, roomMethods, tutorialMethods);
+Object.assign(BattleScene.prototype, aimMethods, hudMethods, ordersMethods, effectsMethods, walkMethods, eventsMethods, motionMethods, bossViewMethods, krakenViewMethods, resultsMethods, roomMethods, tutorialMethods);

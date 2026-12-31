@@ -4,7 +4,7 @@
 // node scripts/dev/record-bosses.mjs <outDir> [floors=80,100,120,140,160] [runs=1,2,3,4,5] [atOnce=3]
 // The squads: boss-squads.json (5 per boss, made 2026-12-25: levels like the smart player's real runs at that floor, items
 // and pages from a reward every floor, the heroes kept alive on the way up). Keep them: the same squads make fair
-// before / after videos. About 4-6 minutes per video, 3 at once. Keep outDir OUT of the repo.
+// before / after videos. A fifth word `portals`: the squads fight Nerezza (floor 180) and the film stops as her first wave is over. About 4-6 minutes per video, 3 at once. Keep outDir OUT of the repo.
 import { createRequire } from 'node:module';
 import { spawn, execFileSync } from 'node:child_process';
 import http from 'node:http';
@@ -12,11 +12,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createServer } from 'vite';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const [outArg, floors, runs, atOnce] = process.argv.slice(2);
-if (!outArg) { console.log('usage: node scripts/dev/record-bosses.mjs <outDir> [floors] [runs] [atOnce]'); process.exit(1); }
+const [outArg, floors, runs, atOnce, wave] = process.argv.slice(2); // wave: `portals` = Nerezza's first wave only (see the top)
+if (!outArg) { console.log('usage: node scripts/dev/record-bosses.mjs <outDir> [floors] [runs] [atOnce] [portals]'); process.exit(1); }
 const OUT = path.resolve(outArg), list = (s) => s && s.split(',').map(Number);
 const jobs = JSON.parse(fs.readFileSync(new URL('./boss-squads.json', import.meta.url)))
   .filter((j) => (!floors || list(floors).includes(j.floor)) && (!runs || list(runs).includes(Number(j.name.match(/run(\d+)$/)[1]))));
+if (wave === 'portals') for (const j of jobs) { j.squadOf = j.floor; j.floor = 180; j.name = `nerezza-${j.name}`; j.untilOpen = true; j.room = process.env.ROOM && `data:image/png;base64,${fs.readFileSync(process.env.ROOM).toString('base64')}`; }
 fs.mkdirSync(OUT, { recursive: true });
 process.env.VITE_TESTER = '1'; // no TEST buttons in the picture
 const vite = await createServer({ root: new URL('../..', import.meta.url).pathname, logLevel: 'error', server: { port: 5199 } });
@@ -79,6 +80,7 @@ async function film({ job, port }) {
   for (const s of g.scene.getScenes(true)) g.scene.stop(s.scene.key);
   g.registry.set('squadIds', job.heroes.map((h) => h.id));
   g.registry.set('testJump', { floor: job.floor, heroes: job.heroes });
+  if (job.room) { await new Promise((ok) => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = i.width / 3; c.height = i.height / 3; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(i, 0, 0, c.width, c.height); g.textures.addCanvas('roomPic', c); ok(); }; i.src = job.room; }); g.scene.getScene('Battle').floorKey = () => 'roomPic'; }
   V.take();
   window.dispatchEvent(new Event('pointerup')); // the first tap unlocks the game's sound
   g.scene.start('Battle');
@@ -119,9 +121,10 @@ async function film({ job, port }) {
         }
       }
     }
+    if (job.untilOpen && sc.state.enemies.some((e) => e.tide && e.tide.part === 'open')) { endAt ||= V.now; if (V.now - endAt > 2500) break; }
     if (sc.mode === 'lost') return { won: false, secs: (fightTo - fightFrom) / 1000 };
     if (g.scene.isActive('Reward')) endAt ||= V.now; // the fight, the boss's death and 'Floor cleared' are over
-    if (endAt) break;
+    if (endAt && !job.untilOpen) break;
     if (frames > 60 * 200) return { won: false, secs: 200, tooLong: true };
   }
   await wait; if (n) await post(buf.subarray(0, n * W * H * 4));

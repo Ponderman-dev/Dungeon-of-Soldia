@@ -569,7 +569,7 @@ export const hudMethods = {
       g.fillStyle(0x3a1018, 1).fillRect(X, y, W, 8);
       const bv = this.views.get(u.uid) || {};
       const p = (u.alive || bv.owed > 0) && !u.dust ? shownHp(u, bv.owed, bv.shownHp) / u.maxHp : 0;
-      g.fillStyle(u.dust ? 0x8a8a9a : 0xe04b4b, 1).fillRect(X, y, W * p, 8);
+      g.fillStyle(u.dust ? 0x8a8a9a : u.tideShield ? 0x4a8ca0 : 0xe04b4b, 1).fillRect(X, y, W * p, 8); // (sea blue: Nerezza behind her water)
       g.fillStyle(0xffffff, 0.25).fillRect(X, y, W * p, 2);
       if (u.def.plates) for (let k = 0; k < u.def.plates.count; k++) {
         const px = X + W - 10 - k * 14;
@@ -583,6 +583,7 @@ export const hudMethods = {
       const guard = u.def.boneGuard && u.alive && kept && kept.def.boneGuard ? kept.guardCount || 0 : 0;
       if (guard && u.dust) t.setText(kept.name);
       if (!u.forged) q.setText(guard ? `DEFENSE +${guard * u.def.boneGuard.defense}` : '').setPosition(X + W, y - 3).setVisible(guard > 0);
+      if (u.tide) q.setText(this.tideText(u)).setPosition(X + W, y - 3).setVisible(true); // Nerezza (krakenView.js)
       if (u.forged) q.setText(`UPGRADES ${u.forged}`).setPosition(X + W, y - 3).setVisible(true); // Ignatius: what he has forged so far
       if (guard) { g.fillStyle(0xefe6cf, 0.9).fillRect(X, y + 9, (W * guard) / u.def.boneGuard.maxCount, 2); }
       if (u.def.heat) {

@@ -126,6 +126,7 @@ export const effectsMethods = {
     }
     this.drawElites(now);
     this.drawBombs(now);
+    this.drawKraken(now); // Nerezza (krakenView.js)
     this.drawThunders(now);
     // Assault Breastplate's ARMOR DOWN icon comes and goes with its holder (item given, holder fell): redraw enemy icons.
     const shred = this.assaultCopies();

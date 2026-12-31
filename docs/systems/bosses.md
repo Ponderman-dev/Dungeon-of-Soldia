@@ -146,7 +146,7 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
   LOOK: fire recoloured by stage (`setEliteLook`, `bossFx.forgeColor`), heroes' burns turn blue with him; clips stoke / slag_bombs in boss-anims.mjs.
   FIRE from 50% on: `bossFx.forgeFire` (drawn by `drawForgeFire`, each fire rides on a body part). A big version (wall of fire, crown, feet) was 'too much fire': keep it low. No fire on the floor and no trail (user). WILDFIRE also turns his iron a bit red (user's note, `REDDEN` in bossFx.js).
   BALANCE on squads from REAL smart runs (`scripts/dev/boss-real.mjs`): the old one lost 83 of 84 fights in ~5 s; now they win 33% (55 of 168), median fight 53 s, a win takes ~46 s, one in ten fights is over 190 s. More than half of them arrive with ONE living hero.
-- NEREZZA THE ABYSS KRAKEN (floor 180; name picked by the user 2026-12-30). FIGHT PLAN, NOTHING BUILT YET. The user's own idea: 'Rows rows of feeders
+- NEREZZA THE ABYSS KRAKEN (floor 180; name picked by the user 2026-12-30). PHASE 1 IS IN THE GAME (session branch, 2026-12-31), phase 2 is only a plan. The user's own idea: 'Rows rows of feeders
   enemies before attacking her. Enemies coming from portal left and right. While her tentacles attacks the hero. Then sea magic. Then phase two after
   she dies, the stage turn wholly water. And more and more rows of enemies. And some sea magic as well. And more mechanic when phase 2.'
   - PICKED, phase 1: WAVES, THEN HER. She stays back behind a water shield while a set of rows comes out of the left and right portals and her tentacles
@@ -155,26 +155,26 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
     mechanics. WHIRLPOOL: drags all heroes together, then she spins and hits everyone close to her; killing enough creatures in time closes it.
     TIDAL WAVE: announced, crosses the room from one side, pushes the heroes and brings a new row in with it.
   - Not picked: The Grab (a tentacle holds a hero), she eats her own creatures to heal.
-  - ROWS = THE SEA CREATURES ALREADY IN THE GAME (user, 2026-12-30: 'We use already built sea creatures as enemies'): draw no new ones. They are
+  - ROWS = THE SEA CREATURES ALREADY IN THE GAME (user, 2026-12-30: 'We use already built sea creatures as enemies') + two new small ones. They are
     strong on their own, so her rows get their own health / attack scale (like Morthul's `armyScale`); the same creatures on other floors stay as they are.
   - PORTAL: PICKED C, HER OWN ARMS (two octopus arms cross their tips and hold the sea open; user, 2026-12-31). `scripts/art/boss-draw/nerezza-portals.mjs` ->
     `docs/proposals/art-redraw/kraken/portals.json` (5 opening pictures + 8 of turning water). Her card on the review page = its file `portals.js`,
     made by `docs/proposals/skill-fx/make-nerezza.mjs`.
-  - SMALL CREATURES (user, 2026-12-31: 'Try add 2 new small creatures', besides the sea creatures of the game): three to choose TWO from, WAITING FOR
-    THE PICK (review page, db `feeders1` / `pick`): Pearl Crab (front, pinches), Spitting Seahorse (back, ranged), Puffer (pops when it dies and hurts
-    everyone near). `scripts/art/ocean-draw/feeders.mjs` -> `docs/proposals/art-redraw/ocean/feeders.json` (idle + walk only so far).
-  - PROPOSED STATS, waiting for the OK. Measured with `scripts/dev/nerezza-numbers.mjs` (15 saved squads of floors 120-160, only 5 from 160, so a
-    first guess): the floor 160 squads do ~11 000 damage per second to a boss with 40 defense / 40 resist; base health x109 on floor 180.
-    Phase 1: base health 3000 (~327 000 there = three openings of 10 s), phase 2: 2500 (~273 000). Defense 40, resist 40. Attacks with ice, weak
-    electric, resists ice. HITS ARE CAPPED at a share of the hero's max health (like Ignatius' `punchCapPercent`): basic 12%, Sea Lances 18%,
-    Tentacle Slam 25%. Without a cap a boss with Sela's attack hits for ~1700 on heroes with ~245 health (median).
-    Rows: big creatures normal health, 40% attack (a mixed set then falls in ~10-12 s); small ones need their own health (~8 000-12 000 on
-    floor 180): fodder hardly grows with the floor and would die at once.
-  - PROPOSED GIMMICKS, phase 1, waiting for the OK: 1. TENTACLE SLAM (rows): the water bubbles beside a hero 1.2 s, a tentacle rises and slams them (stun
-    1 s); enough damage on the tentacle first stops it. 2. QUEEN'S ORDER (rows): she points at one hero, every creature goes for that hero for 5 s. 3. STOLEN VOICE
-    (opening): she takes one hero's voice into a glowing pearl, no skills for that hero; hit her for 5% of her health within 8 s and it comes back, else
-    she uses it for a strong Sea Lance on the whole squad. Between them her normal magic: Sea Lances (ice, 2 random heroes). Ink Burst (all heroes miss) is
-    dropped from phase 1: the Deep Angler already blinds.
+  - SMALL CREATURES: PICKED Pearl Crab and Spitting Seahorse (2026-12-31; Puffer not picked). `scripts/art/ocean-draw/feeders.mjs` has all their clips.
+  - PHASE 1 AS BUILT. Boss id `kraken`. Rules `src/systems/kraken.js` (its top explains every data field), look `src/systems/krakenFx.js` +
+    `src/scenes/battle/krakenView.js`, portal pictures `src/data/krakenArt.json`, test `scripts/tests/kraken.test.mjs`. ALL NUMBERS live in
+    `scripts/art/add-kraken.mjs`: change them there and run it (it writes enemies.json, dungeons.json, krakenArt.json).
+    - A WAVE = 30 seconds of creatures coming steadily (user): a pair every 1.6 s, one out of each portal, 36 in all, none while 12 or more are alive.
+      Pearl Crab, Spitting Seahorse, Lantern Jelly often; Reef Shark x3, Drowned Harpooner x2, Siren x2, Deep Angler x1. No Coral Titan (too slow to
+      kill for a steady wave). Then the portals go down; the shield falls when the last creature does; 10 s to hit her; next wave.
+    - Moves: in a wave TENTACLE SLAM (every 7.5 s), QUEEN'S ORDER (every 14 s), ONE WHIRLPOOL a wave (user: 'No stolen voice maybe 1 whirlpools'); while
+      the shield is down SEA LANCES. Stolen Voice is OUT.
+    - Hits are capped at a share of the hero's max health: normal 12%, Sea Lances 18%, Tentacle Slam 25%. Her army: 11% attack, `boost` for the Jelly.
+    - FIRST NUMBERS, no balance pass yet (`node scripts/dev/nerezza-numbers.mjs fight`): 218 000 health; the five floor 160 squads win in 71-260 s, 2-4
+      waves; squads of floors 120-140 mostly fall in the first wave.
+    - `unfinished: true` on her: the trophy stays `soon` until phase 2 is in (then remove both).
+    - Film it: `ROOM=<room png> node scripts/dev/record-bosses.mjs <out> 160 2,4,5 3 portals` (stops 2.5 s after her shield falls). HER ROOM IS NOT IN THE GAME: floor 180
+      still shows the catacombs. Her drawn room = `docs/proposals/floor-themes/kraken.mjs` on the branch `claude/exciting-franklin-6ci4bl`; the clips use its picture.
   - PROPOSED, phase 2: no shield, the rows keep coming while she can be hit.
 - Sela, Vharox: no ideas shown yet (Vharox's parked SWOOP idea is above).
 - The full `bosscheck.mjs` (120 squads) takes minutes on floors 100+: use a scratchpad copy that takes a random sample of squads.

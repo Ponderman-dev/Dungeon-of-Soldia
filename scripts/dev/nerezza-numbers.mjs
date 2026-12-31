@@ -1,5 +1,5 @@
 // NEREZZA'S NUMBERS (floor 180, before her fight exists): what the saved ready squads (boss-squads.json, floors 120-160) do there.
-// node scripts/dev/nerezza-numbers.mjs dummy = damage per second on a boss that does nothing; rows = how fast sets of creatures fall. Seconds each.
+// node scripts/dev/nerezza-numbers.mjs dummy = damage per second on a boss that does nothing; rows = how fast sets of creatures fall; fight = phase 1 as it is in the game. Seconds each.
 import fs from 'node:fs';
 const R=new URL('../../',import.meta.url).pathname;
 const {seeded,DATA}=await import(R+'scripts/tests/smartbot.mjs');
@@ -22,4 +22,11 @@ else if(mode==='rows'){const sets={A:[['crab',4],['horse',2]],B:[['crab',4],['ho
  for(const k of ['reefShark','harpooner','siren','deepAngler','lanternJelly','crab','horse']){defs[k].stats.health*=hpc;defs[k].stats.attack*=apc}
  const ids=l.flatMap(([k,c])=>Array(c).fill(k)),T=[],left=[];let lost=0,info;for(const sq of SQ){const s=mk(sq,defs,7,ids);let t=0;info=[...new Set(s.enemies.map(e=>e.def.name+' hp '+Math.round(e.maxHp)))].join(', ');while(!s.allEnemiesDead()&&!s.allHeroesDead()&&t<60000){step(s);t+=50}if(s.allHeroesDead()||t>=60000)lost++;else{T.push(t/100);left.push(100*s.heroes.reduce((a,h)=>a+Math.max(0,h.hp),0)/s.heroes.reduce((a,h)=>a+h.maxHp,0))}}
  console.log('hp x',hpc,'atk x',apc,'set',n,'clear 0.1s',med(T),'lost',lost,'/15 hp left%',med(left),info)}}
+// fight = the real phase 1 with every saved squad: when the first wave is cleared, the squad's health then, how it ends.
+else if(mode==='fight'){for(const sq of SQ){const s=mk(sq,DATA.enemyDefs,11,['kraken']),b=s.enemies[0];const hp=()=>s.heroes.map(h=>h.alive?Math.round(100*h.hp/h.maxHp):0).join('/');
+ let t=0,open=null,peak=0,log=[],arms=[0,0],by={},waves=0;const old=s.update.bind(s);s.update=(d)=>{const ev=old(d);for(const e of ev){if(e.type==='portalsUp')waves++;if(e.type==='tideOpen'){open??=t;log.push((t/1000).toFixed(0)+'s squad '+hp())}if(e.type==='armLand')arms[0]++;if(e.type==='death'&&e.unit.def.arm)arms[1]++;
+  if(e.type==='attack'&&e.target.side==='hero'&&!e.target.minion&&!e.result.dodged)by[e.attacker.def.id||e.attacker.name]=(by[e.attacker.def.id||e.attacker.name]||0)+e.result.amount/e.target.maxHp*100;if(e.type==='death'&&e.unit.side==='hero'&&!e.unit.minion)log.push((t/1000).toFixed(0)+'s '+e.unit.def.id+' falls to '+(e.killer&&e.killer.name))}return ev};
+ for(;t<300000&&!s.allEnemiesDead()&&!s.allHeroesDead();t+=50){step(s);if(t<40000)peak=Math.max(peak,s.tideCreatures(b).length)}
+ console.log(sq.name,s.allHeroesDead()?'LOST':'WON',(t/1000).toFixed(0)+'s','her hp left',Math.round(100*b.hp/b.maxHp)+'%','waves',waves,'most at once',peak,'slams landed/arms',arms.join('/'),'|',log.join(', '),'|',Object.entries(by).map(([k,v])=>k+' '+Math.round(v)).join(' '))}
+ const s=mk(SQ[0],DATA.enemyDefs,1,['kraken']);console.log('her health',s.enemies[0].maxHp,'attack',s.enemies[0].stats.attack);for(const id of new Set(DATA.enemyDefs.kraken.waves.list.concat('kraken_tentacle'))){const e=s.spawnEnemyUnit(id,s.enemies[0],[]);console.log(id,'health',e.maxHp,'attack',e.stats.attack)}}
 console.log('secs',(Date.now()-start)/1000);

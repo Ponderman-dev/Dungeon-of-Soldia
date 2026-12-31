@@ -1,5 +1,6 @@
 import { bossMethods } from './bosses.js';
 import { ignatiusMethods } from './ignatius.js';
+import { krakenMethods } from './kraken.js';
 import { eliteMethods } from './elites.js';
 import { computeDamage } from './combat.js';
 import { movementMethods } from './battle/movement.js';
@@ -226,6 +227,7 @@ export default class BattleState {
     this.bombs = []; // Kobold Sapper bombs on the floor
     this.thunders = []; // Thunderstruck circles growing under enemies
     this.spirits = []; // Reaper's Bell haunting spirits
+    this.queenMark = null; // Nerezza's order: the hero all her creatures go for (kraken.js)
     let fightOnly = false;
     for (const h of this.heroes) {
       if (h.floor && h.floor.arcane) fightOnly = true; // Mage's Arcane Power stacks end with the floor: refresh her stats
@@ -389,6 +391,7 @@ export default class BattleState {
     if (target.side === 'enemy') {
       if (target.def.reformFor) this.phylacteryBroken(target, events); // Morthul's crystal broke: he dies for good
       if (target.def.stages) this.forgeDeath(target, events); // Ignatius: his bombs go cold
+      if (target.def.waves) this.tideDeath(target, events); // Nerezza: her creatures go with her
       if (target.def.link) this.linkDeath(target, events); // Rask & Vesh: the other one enrages
       if (!target.xpless) this.awardXp(target, events);
       if (!target.def.object) this.soulLanternKill(events);
@@ -723,6 +726,9 @@ export default class BattleState {
         : computeDamage(attacker, target, this.rules, this.damageTypes, this.rng, shred ? { ...opts, defenseShred: shred } : opts);
     // Ignatius (his stage's `punchCapPercent`): one punch never takes more than that share of a hero's max health, melted armor or not (user).
     if (opts.basic && attacker.def.stages && target.side === 'hero' && !target.minion) result.amount = Math.min(result.amount, Math.max(1, Math.floor((target.maxHp * this.stageOf(attacker).punchCapPercent) / 100)));
+    // Nerezza (`hitCapPercent`, a move's `capPercent`): one hit never takes more than that share of a hero's max health.
+    const cap = opts.capPercent || (opts.basic && attacker.def.hitCapPercent);
+    if (cap && attacker.side === 'enemy' && target.side === 'hero' && !target.minion) result.amount = Math.min(result.amount, Math.max(1, Math.floor((target.maxHp * cap) / 100)));
     if (!result.dodged && attacker.side === 'enemy' && target.side === 'hero') result.amount = this.interceptHit(attacker, target, result.amount, events); // Knight takes his share
     if (!result.dodged && attacker.side === 'enemy' && target.side === 'hero') this.addGrudge(target, events, 'hit'); // Knight v4: every hit he takes charges Grudge
     if (!result.dodged && target.side === 'enemy' && !opts.fixedAmount) {
@@ -858,7 +864,7 @@ export default class BattleState {
   //    `broken`, callers pass it to breakEffects() once the hit has been reported).
   // Returns { lost (health lost), absorbed (taken by shields), immune, broken }.
   dealDamage(target, amount, events = null) {
-    if (this.has(target, 'invulnerable')) return { lost: 0, absorbed: 0, immune: true, broken: [] };
+    if (target.tideShield || this.has(target, 'invulnerable')) return { lost: 0, absorbed: 0, immune: true, broken: [] };
     if (target.def.hitsToKill && amount > 0) amount = 1; // Shield Totem (minions.json hitsToKill): it dies after a number of HITS, whatever their size
     if (target.elite && amount > 0) target.elite.unhit = 0; // a Shielded elite's shield only regrows while it is left alone
     let left = amount;
@@ -1019,4 +1025,4 @@ export default class BattleState {
 }
 
 // The other rule files (see the note above the class). Bosses and elites go last.
-Object.assign(BattleState.prototype, movementMethods, minionsMethods, itemAttacksMethods, itemReactionsMethods, heroesMethods, statusesMethods, skillsMethods, skillBooksMethods, statsMethods, bossMethods, ignatiusMethods, eliteMethods, enemyTraitsMethods);
+Object.assign(BattleState.prototype, movementMethods, minionsMethods, itemAttacksMethods, itemReactionsMethods, heroesMethods, statusesMethods, skillsMethods, skillBooksMethods, statsMethods, bossMethods, ignatiusMethods, krakenMethods, eliteMethods, enemyTraitsMethods);

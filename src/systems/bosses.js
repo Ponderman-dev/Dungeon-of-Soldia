@@ -55,6 +55,7 @@
 //   phylactery: { id, hpPercent, reformMs, reformPercent, toughen, maxReforms, summon, boneGuard (true: the crystal gets his boneGuard too) }   a second life (Morthul; back at most maxReforms times)
 //   heat: { max, perSec, perFireHit, perIceHit, freezeDrop, chillDrop, eruption: { damageMultiplier, damageType, apply } }
 //   stages / upgrades / armor / punchBurn / crust, heatAura, fuse, abilities with bombs   Ignatius: see ignatius.js
+//   waves / arm / hitCapPercent, abilities with during, arms, order, pool, lances   Nerezza: see kraken.js
 //   mirror: { atStart, atHp: [..], statPercent }                       glass clones of the heroes (Sela)
 //   sky: { atHp: [..], durationMs, strikeEveryMs, strike, summon, groundedMs, vulnerable }   flies out of reach (Vharox)
 
@@ -73,6 +74,7 @@ export const bossMethods = {
     if (d.plates) { u.plates = d.plates.count; u.plateHp = (u.maxHp * d.plates.plateHpPercent) / 100; }
     if (d.heat) u.heat = 0;
     if (d.stages) this.initForge(u); // Ignatius (ignatius.js)
+    if (d.waves) this.initTide(u); // Nerezza (kraken.js)
     if (d.hatch) u.hatchTimer = d.hatch.afterMs;
     if (d.sky) u.skyDone = [];
     if (d.mirror) u.mirrorDone = [];
@@ -83,9 +85,9 @@ export const bossMethods = {
     return !!(u && u.def && u.def.boss);
   },
 
-  // Can heroes aim at it? (Morthul's dust and Vharox in the sky cannot be hit.)
+  // Can heroes aim at it? (Morthul's dust, Vharox in the sky, a Cave Worm underground, Nerezza behind her water cannot be hit.)
   untargetable(u) {
-    return !!(u.dust || u.burrowed || u.chargeAway > 0 || (u.statuses && u.statuses.some((s) => s.type === 'airborne'))); // Cave Worm underground
+    return !!u.tideShield || this.outOfPlay(u); // (kraken.js: behind her water she still casts)
   },
 
   // Enemies that heroes can hit right now.
@@ -143,6 +145,7 @@ export const bossMethods = {
         }
       }
       if (d.fuse) { this.tickFuse(u, dt, events); continue; } // Ignatius's slag bombs (ignatius.js)
+      if (d.arm) { this.tickArm(u, dt, events); continue; } // Nerezza's tentacle (kraken.js)
       if (d.bomber) { this.tickBomber(u, events); continue; }
       if (u.spikes && u.spikes.length) this.tickSpikes(u, dt, events);
       if (u.fans && u.fans.length) this.tickFans(u, dt, events);
@@ -152,6 +155,7 @@ export const bossMethods = {
       if (d.reformFor) { this.tickBarrier(u, events); this.tickPhylactery(u, dt, events); }
       if (d.heat) this.tickHeat(u, dt, events);
       if (d.stages) this.tickForge(u, dt, events); // Ignatius: stages, armour, rock (ignatius.js)
+      if (d.waves) this.tickTide(u, dt, events); // Nerezza: portals, shield, whirlpool (kraken.js)
       if (!u.alive) continue;
       if (d.opening && !u.opened) { u.opened = true; this.summonFor(u, d.opening, events); } // Morthul: skeletons stand with him from the start
       if (d.hpCalls && !u.dust) this.tickHpCalls(u, events);
@@ -252,7 +256,7 @@ export const bossMethods = {
   },
 
   tickAbilities(u, dt, events) {
-    if (u.dust || u.shelled || this.untargetable(u)) return;
+    if (u.dust || u.shelled || this.outOfPlay(u)) return;
     this.tickUnstoppable(u, dt, events);
     const c = u.bossCast;
     if (c) {
@@ -284,6 +288,7 @@ export const bossMethods = {
     if (this.isStunned(u) || this.has(u, 'fear')) return;
     for (const ab of u.abilities) {
       if (ab.def.unstoppable) continue; // tickUnstoppable()
+      if (ab.def.during && ab.def.during !== this.tidePart(u)) continue; // Nerezza (kraken.js): this move belongs to the other part of the wave
       const a = ab.def.army ? this.armyCall(u, ab.def) : ab.def;
       // A heal with nobody hurt waits (it stays ready).
       if (a.needsHurt && !this.enemies.some((e) => e.alive && !e.def.object && e.hp < e.maxHp)) { if (ab.timer > 0) ab.timer -= dt; continue; }
@@ -418,6 +423,10 @@ export const bossMethods = {
     if (a.shell) this.shellUp(u, a, events); // Coral Titan
     if (a.hunt) this.startHunt(u, a, events); // Deep Angler
     if (a.bombs) return this.throwBombs(u, a.bombs, events); // Ignatius
+    if (a.arms) return this.callArms(u, a.arms, events); // Nerezza (kraken.js), and the next three
+    if (a.pool) return this.openPool(u, a.pool, events);
+    if (a.order && targets[0]) { this.queenMark = { hero: targets[0], left: a.order.ms, total: a.order.ms }; return; }
+    if (a.lances) return this.throwLances(u, targets, a.lances, events);
     for (const t of targets) {
       if (!t.alive) continue;
       if (a.percentMaxHp) this.percentHit(u, t, a.percentMaxHp, events, 'percentHit', a.minionPercent);

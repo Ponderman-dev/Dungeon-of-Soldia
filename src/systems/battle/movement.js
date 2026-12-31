@@ -69,6 +69,7 @@ export const movementMethods = {
     if (taunter) return taunter;
     const prey = unit.hunt && this.huntPrey(unit); // Deep Angler, after its light
     if (prey) return this.setFoe(unit, prey);
+    if (this.queenMark && unit.armyScale && this.queenMark.hero.alive) return this.setFoe(unit, this.queenMark.hero); // Queen's Order (kraken.js)
     const foes = (unit.side === 'hero' ? this.targetableEnemies() : this.defenders());
     if (!foes.length) return null;
     if (unit.side === 'hero' && !unit.minion) { // minions ignore tap focus and orders

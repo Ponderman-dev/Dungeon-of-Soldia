@@ -59,6 +59,7 @@ export const bossViewMethods = {
     const v = e.unit && this.views.get(e.unit.uid);
     switch (e.type) {
       case 'enemySpawn': {
+        if (e.portal || e.arm) { this.showKrakenSpawn(e); return true; } // Nerezza (krakenView.js)
         this.showEnemySpawn(e.unit);
         const bv = this.views.get(e.unit.uid), from = e.thrownBy && this.views.get(e.thrownBy.uid);
         if (!bv || !from) return true;
@@ -237,7 +238,7 @@ export const bossViewMethods = {
         if (v && e.ability.look === 'slagHammer') { // Ignatius: a molten smash on each hero it lands on (blue in Blue Flame), instead of the ring
           const blue = ((v.unit.def.stages || [])[v.unit.stage] || {}).flame === 'blue';
           for (const t of e.targets) { const tv = this.views.get(t.uid); if (!tv) continue; const at = this.fxBody(tv); tv.ch.flash(blue ? 0x9fe8ff : 0xffb040, 120); this.addFx(bossFx.SLAG_HAMMER_MS, (q) => bossFx.slagHammerFx(q, at, blue), ['boss', 'slagHammer']); }
-        } else for (const t of e.targets) this.ring(this.views.get(t.uid), 0xff4a3a);
+        } else if (e.ability.look !== 'sea') for (const t of e.targets) this.ring(this.views.get(t.uid), 0xff4a3a); // (Nerezza's moves have their own water)
         const sp = e.ability.spikes; // Ice Spikes: the ground shakes for the whole barrage
         if (sp) this.cameras.main.shake(sp.warnMs + sp.count * (sp.gapMs || 0), 0.003);
         else if (e.ability.look === 'slagHammer') this.cameras.main.shake(180, 0.006);
@@ -398,7 +399,7 @@ export const bossViewMethods = {
         this.cameras.main.shake(200, 0.006);
         return true;
       case 'reflect': if (v) this.popText(v, 'Reflected!', '#bfe0ff', true); return true;
-      default: return false;
+      default: return this.showKrakenEvent(e);
     }
   },
 

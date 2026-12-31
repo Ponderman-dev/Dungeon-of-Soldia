@@ -21,6 +21,7 @@ export const statusesMethods = {
 
   // Puts a copy of a damage-over-time stack on a unit (Plague Flask).
   addDotStack(unit, stack) {
+    if (unit.tideShield) return; // Nerezza behind her water (kraken.js)
     unit.statuses.push({ ...stack, key: `${stack.key}#${unit.uid}` });
     if (!(stack.type in unit.dotClocks)) unit.dotClocks[stack.type] = 0;
   },

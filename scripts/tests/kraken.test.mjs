@@ -30,7 +30,7 @@ ok('nothing holy about her or her creatures', ['kraken', 'pearlCrab', 'spitSeaho
   ok('...and the portals are still up', !ev.some((e) => e.type === 'portalsDown'));
   const ev2 = run(s, 5000);
   ok('after the wave the portals go down and nobody new comes', ev2.filter((e) => e.type === 'portalsDown').length === 1 && !ev2.some((e) => e.portal));
-  s.strike(h[1], b, [], { multiplier: 1e12 }); s.dealDamage(b, 1e6); s.applyStatus(b, { status: 'stun', durationMs: 5000 }, h[0], 'x', []);
+  s.strike(h[1], b, [], { multiplier: 1e12 }); s.dealDamage(b, 1e6); s.applyStatus(b, { status: 'stun', durationMs: 5000 }, h[0], 'x', []); s.addDotStack(b, { type: 'poison', remaining: 5000, total: 5000, stats: {}, sourceUid: h[0].uid });
   ok('the shield stays while one creature lives: no hit, no status', b.tideShield && b.hp === hp && !b.statuses.length);
   wipe(s, b);
   const ev3 = run(s, 100);

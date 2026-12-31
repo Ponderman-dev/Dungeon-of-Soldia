@@ -1,5 +1,5 @@
 // NEREZZA on the shared review page: writes portals.js (its own file there, loaded by one <script> line before </body>). Now: clips of her first
-// wave in the real game (nerezza-3.mp4, nerezza-4.mp4 next to it; filmed with scripts/dev/record-bosses.mjs ... portals) and the creatures of the wave.
+// wave in the real game (nerezza-5.mp4, nerezza-6.mp4 next to it; filmed with scripts/dev/record-bosses.mjs ... portals) and the creatures of the wave.
 // Notes: db `phase1`, doc `note` { text }. (Earlier rounds: `portals1`, `feeders1`.)
 // Usage: node docs/proposals/skill-fx/make-nerezza.mjs <out/portals.js>
 import fs from 'node:fs';
@@ -19,8 +19,8 @@ const css = el('style'); css.textContent = \`.np{margin:0 0 40px;color:#f2ead8;f
 .np .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 16px;max-width:900px}.np .one{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:center}.np canvas{display:block;width:112px;height:112px;background:#20203c}
 .np textarea{display:block;width:100%;max-width:900px;min-height:88px;font:inherit;color:#f2ead8;background:#0f1220;border:1px solid #46527e;padding:10px;resize:vertical}.np .st{min-height:20px;font-size:13px;color:#c9c6d2}\`;
 const root = el('section', 'np'), clips = el('div', 'clips'), list = el('div', 'list');
-root.append(css, el('h2', '', 'Nerezza, first wave'), el('p', '', 'New: twice as many enemies, and the portals stand further back, beside her. Each clip ends when the portals are down and her shield falls.'), clips);
-for (const [src, cap] of [['nerezza-3.mp4', 'Knight, Mage, Warden'], ['nerezza-4.mp4', 'Archer, Mage, Cleric']]) { const f = el('div'), v = el('video'); v.controls = true; v.playsInline = true; v.loop = true; v.preload = 'metadata'; v.src = src + '#t=8'; v.setAttribute('aria-label', cap); f.append(v, el('div', 'cap', cap)); clips.append(f); }
+root.append(css, el('h2', '', 'Nerezza, first wave'), el('p', '', 'New: her water barrier is now behind the portals, no more overlap. Each clip ends when the portals are down and her shield falls.'), clips);
+for (const [src, cap] of [['nerezza-5.mp4', 'Knight, Mage, Warden'], ['nerezza-6.mp4', 'Archer, Mage, Cleric']]) { const f = el('div'), v = el('video'); v.controls = true; v.playsInline = true; v.loop = true; v.preload = 'metadata'; v.src = src + '#t=8'; v.setAttribute('aria-label', cap); f.append(v, el('div', 'cap', cap)); clips.append(f); }
 root.append(el('h3', '', 'The enemies in the wave'));
 for (const d of LIST) { const one = el('div', 'one'), cv = el('canvas'), text = el('div'); cv.width = cv.height = 112; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', d.name); const k = cv.getContext('2d'), px = [];
   for (const p of d.parts) p.rows.forEach((r, y) => [...r].forEach((c, x) => { if (c !== '.') px.push([Math.round(p.x - r.length / 2) + x, Math.round(p.y - p.rows.length / 2) + y, p.pal[parseInt(c, 36)]]); }));

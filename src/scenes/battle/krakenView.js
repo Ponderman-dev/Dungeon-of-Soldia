@@ -34,7 +34,7 @@ export const krakenViewMethods = {
         const now = this.time.now;
         for (const o of this.portals) {
           if (o.img && o.img.active) o.img.destroy();
-          o.img = this.add.image(o.p.x, o.p.y + (P.h - P.foot) * S, this.portalKey(0)).setOrigin(0.5, 1).setScale(o.p.side * S, S).setDepth(DEPTH.hero + Math.min(o.p.y - 12, (v ? v.ch.y : o.p.y) - 1) / 10000).setAlpha(0);
+          o.img = this.add.image(o.p.x, o.p.y + (P.h - P.foot) * S, this.portalKey(0)).setOrigin(0.5, 1).setScale(o.p.side * S, S).setDepth(DEPTH.hero + ((v ? v.ch.y : o.p.y - 12) + 1) / 10000).setAlpha(0);
           this.tweens.add({ targets: o.img, alpha: 1, duration: 160 });
           o.from = now; o.down = null;
           this.puff(o.p.x, o.p.y, SEA, 9);
@@ -101,9 +101,9 @@ export const krakenViewMethods = {
   drawKraken(now) {
     const u = this.state.enemies.find((e) => e.def.waves);
     if (!u && !this.krakenG) return;
-    if (!this.krakenG || !this.krakenG.active) { this.krakenG = this.add.graphics().setDepth(DEPTH.hero - 0.5); this.krakenTopG = this.add.graphics().setDepth(DEPTH.popup - 2); }
+    if (!this.krakenG || !this.krakenG.active) { this.krakenG = this.add.graphics().setDepth(DEPTH.hero - 0.5); this.krakenTopG = this.add.graphics().setDepth(DEPTH.popup - 2); this.krakenShieldG = this.add.graphics(); }
     const g = this.krakenG, top = this.krakenTopG, S = CHAR_SCALE;
-    g.clear(); top.clear();
+    g.clear(); top.clear(); this.krakenShieldG.clear();
     const paint = (to, draws) => { for (const [x, y, w, h, c, a] of draws) to.fillStyle(c, a).fillRect(x * S, y * S, w * S, h * S); };
     for (const o of this.portals || []) {
       if (!o.img || !o.img.active) continue;
@@ -121,7 +121,10 @@ export const krakenViewMethods = {
       paint(g, fx.whirlpoolFx(p.x / S, p.y / S, (p.spec.hurtPx * 1.7) / S, k, now, p.warn <= 0));
     }
     const v = this.views.get(u.uid);
-    if (v && v.ch.active && !v.ch.parentContainer && u.tideShield && u.tide.begun) paint(top, fx.shieldFx(this.fxBody(v), now, Math.min(1, (now - (v.tideFrom || now)) / 600)));
+    if (v && v.ch.active && !v.ch.parentContainer && u.tideShield && u.tide.begun) { // just over her, under her portals and everyone in front
+      this.krakenShieldG.setDepth(DEPTH.hero + (v.ch.y + 0.5) / 10000);
+      paint(this.krakenShieldG, fx.shieldFx(this.fxBody(v), now, Math.min(1, (now - (v.tideFrom || now)) / 600)));
+    }
     const m = this.state.queenMark, hv = m && this.views.get(m.hero.uid);
     if (hv && hv.ch.active) paint(top, fx.orderFx(this.fxBody(hv), m.left / m.total, now));
   },

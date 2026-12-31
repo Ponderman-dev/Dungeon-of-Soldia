@@ -166,7 +166,7 @@ Bot wins before (75 random squads): Morthul 77% (31 s), Ignatius 16% (16 s), Sel
     `scripts/art/add-kraken.mjs`: change them there and run it (it writes enemies.json, dungeons.json, krakenArt.json).
     - A WAVE = 30 seconds of creatures coming steadily (user): a pair every 0.8 s, one out of each portal, up to 72 in all, none
       while 24 or more are alive (user, 2026-12-31: 'More enemies maybe 2x, also portal need to be more back': it was 36 / 12). The portals stand beside her,
-      behind her arms (y 395, was 520).
+      (y 395, was 520), IN FRONT of her arms and her water barrier (user: 'the barrier is overlapping the portal').
       Pearl Crab, Spitting Seahorse, Lantern Jelly often; in every 36: Reef Shark x3, Drowned Harpooner x2, Siren x2, Deep Angler x1. No Coral Titan (too slow to
       kill for a steady wave). Then the portals go down; the shield falls when the last creature does; 10 s to hit her; next wave.
     - Moves: in a wave TENTACLE SLAM (every 7.5 s), QUEEN'S ORDER (every 14 s), ONE WHIRLPOOL a wave (user: 'No stolen voice maybe 1 whirlpools'); while

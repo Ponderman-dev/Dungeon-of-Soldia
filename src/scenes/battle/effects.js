@@ -15,7 +15,7 @@ import { statusLook, iceBreak, bodyBox } from '../../systems/statusFx.js';
 import { eliteGlow, crownPixels, eliteSprite, eliteBodyColor, eliteOverlay, ELITE_FRAME_MS, ELITE_FRAMES } from '../../systems/eliteFx.js';
 import { artPixels, partArt } from '../../systems/pixelArt.js';
 import * as bossFx from '../../systems/bossFx.js';
-import { projectileFx, impactFx, critFx, IMPACT_MS, ELEMENT_SLASH, CRIT_MS, MOMENT_MS, dodgeFx, blockFx, soakFx, shieldBreakFx, healFx, graceFx, deathPuffFx, bossCritRed } from '../../systems/hitFx.js';
+import { projectileFx, impactFx, critFx, IMPACT_MS, ELEMENT_SLASH, CRIT_MS, MOMENT_MS, dodgeFx, blockFx, soakFx, shieldBreakFx, healFx, graceFx, deathPuffFx, softHitNow } from '../../systems/hitFx.js';
 import { popFontKey, popPx, popFontHas, smallFontKey, SMALL_TEXT_PAD } from '../../entities/popFont.js';
 import { BAR_WIDTH, POP_REPEAT_MS, FX, itemDefs, TUNE, charScale, DEPTH } from './shared.js';
 import { headHeight } from '../../systems/looks.js';
@@ -97,8 +97,8 @@ export const effectsMethods = {
       if ((kinds.burn || kinds.onFire) && u.side === 'hero' && forge && this.state.stageOf(forge).flame === 'blue') look = bossFx.blueFlames(look);
       if (v.hitTint && isWhiteFlash(v.hitTint[0])) v.hitTint = null; // no white flashes (config.js)
       let tint = (!selfFrozen && v.hitTint) || look.tint; // frozen: the ice wins over the green heal glow
-      const red = bossCritRed(now - v.critAt, FX.bossCrit); // a crit on a boss
-      if (red > 0 && !(tint && tint[1] > red)) tint = [Number(FX.bossCrit.color.replace('#', '0x')), red];
+      const soft = v.soft ? softHitNow(now - v.soft.at, FX.softHit) : 0; // a crit or a skill hit (softHit)
+      if (soft > 0 && !(tint && tint[1] > soft)) tint = [v.soft.color, soft];
       // A Gravedigger's Spade shadow (`unit.ghost`) is always a one-colour ghostly purple silhouette (a dark one vanished on the dark floor): its tint wins over every status tint.
       v.ch.setStatusLook(u.ghost ? [0x7a5cf0, 0.9] : tint, look.ice);
       // Still sliding in with its floor (an elite's shield at the start): the screen-space effects wait until it

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Soldia shield review</title>
-<meta name="claude:search" content="A review page for a pixel-art dungeon game: the shield effect as it is today beside three calmer looks, each playing on a squad of heroes, with a button to pick one and a note.">
+<meta name="claude:search" content="A review page for a pixel-art dungeon game: the picked shield effect, a light-blue line around the hero, in three thicknesses, each playing on a squad of heroes, with a button to pick one and a note.">
 <style>
 :root { color-scheme: dark; }
 * { box-sizing: border-box; min-width: 0; }
@@ -23,12 +23,12 @@ label { display: block; font-weight: 600; margin-bottom: 6px; }
 textarea { display: block; width: 100%; min-height: 80px; font: inherit; color: #f2ead8; background: #1a2036; border: 1px solid #46527e; padding: 10px; resize: vertical; }
 #st { min-height: 20px; margin-top: 4px; font-size: 14px; color: #c9c6d2; }
 </style></head><body><main>
-<h1>Shield looks</h1>
-<p>Each one plays the same fight: the shield arrives, takes two hits, then breaks. The blue strip over the health bar stays in all of them.</p>
+<h1>Light-blue shield line</h1>
+<p>You picked C and asked for a thicker line. Here it is in three thicknesses. Each plays the same fight: the shield arrives, takes two hits, then breaks.</p>
 <div class="bar"><button id="play">Pause</button><button id="slow" aria-pressed="false">Slow</button></div>
 <div class="grid" id="list"></div>
 <label for="note">What should change?</label>
-<textarea id="note" placeholder="Example: B, but smaller"></textarea>
+<textarea id="note" placeholder="Example: C2, but brighter"></textarea>
 <div id="st" role="status"></div>
 </main>
 <script>/*BUNDLE*/</script>
@@ -38,7 +38,7 @@ let db = null, mine = { pick: '', text: '' }, dirty = false, tm, clock = 0, last
 for (const [k, o] of Object.entries(S.OPTS)) {
   const a = document.createElement('article'), cv = document.createElement('canvas'), h = document.createElement('h2'), p = document.createElement('p'), b = document.createElement('button');
   cv.width = S.W * S.Z; cv.height = S.H * S.Z; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', o.name + ': ' + o.desc);
-  h.textContent = k === 'today' ? o.name : k + '. ' + o.name; p.textContent = o.desc; b.textContent = k === 'today' ? 'Keep today' : 'Pick ' + k;
+  h.textContent = k + '. ' + o.name; p.textContent = o.desc; b.textContent = 'Pick ' + k;
   b.onclick = () => { mine.pick = mine.pick === k ? '' : k; dirty = true; paint(); save(); };
   a.append(cv, h, p, b); $('list').append(a); cards[k] = { ctx: cv.getContext('2d'), b };
 }
@@ -49,7 +49,7 @@ function paint() {
 }
 async function save() {
   if (!db) { $('st').textContent = 'Connecting, not saved yet'; return; }
-  try { await db.collection('shields1').doc('pick').set({ ...mine, updatedAt: new Date().toISOString() }); dirty = false; $('st').textContent = 'Saved'; } catch (e) { $('st').textContent = 'Could not save. Tap again to retry.'; }
+  try { await db.collection('shields1').doc('pick2').set({ ...mine, updatedAt: new Date().toISOString() }); dirty = false; $('st').textContent = 'Saved'; } catch (e) { $('st').textContent = 'Could not save. Tap again to retry.'; }
 }
 $('note').oninput = () => { mine.text = $('note').value; dirty = true; $('st').textContent = 'Typing...'; clearTimeout(tm); tm = setTimeout(save, 700); };
 $('play').onclick = () => { playing = !playing; paint(); };
@@ -66,7 +66,7 @@ paint(); requestAnimationFrame((n) => { last = n; frame(n); });
 (async () => {
   try { db = window.claude ? await window.claude.use('db') : null; } catch (e) { db = null; }
   if (!db) { $('st').textContent = 'This page is not connected, so picks are not saved. Tell me in the chat instead.'; return; }
-  db.collection('shields1').onSnapshot((snap) => { for (const d of snap.docs) if (d.id === 'pick' && !dirty) { const v = d.data() || {}; mine = { pick: v.pick || '', text: v.text || '' }; paint(); } }, () => {});
+  db.collection('shields1').onSnapshot((snap) => { for (const d of snap.docs) if (d.id === 'pick2' && !dirty) { const v = d.data() || {}; mine = { pick: v.pick || '', text: v.text || '' }; paint(); } }, () => {});
   if (dirty) save();
 })();
 </script>

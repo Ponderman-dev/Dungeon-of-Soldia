@@ -14,7 +14,8 @@ import combat from '../../../src/data/combat.json';
 import { artPixels } from '../../../src/systems/pixelArt.js';
 import { pen, rnd, statusLook, iceColor, iceBreak, FX_COLORS as C } from '../../../src/systems/statusFx.js';
 import { impactFx, critFx, blockFx, dodgeFx, IMPACT_MS } from '../../../src/systems/hitFx.js';
-import { thornsFx } from '../../../src/systems/itemFx.js';
+import { thornsFx, lightningFx } from '../../../src/systems/itemFx.js';
+import { plateSpots, plateBreakFx, dragonBarrierFx, barrierBreakFx, slagBoomFx } from '../../../src/systems/bossFx.js';
 import { actor, drawActor, body, paint, itemLook, mix, hex, clamp, ph, easeOut } from './shields.js';
 
 export const Z = 3, W = 130, NAME_H = 118, WORD_H = 64, STILL = 700;
@@ -131,8 +132,8 @@ export function drawName(ctx, key, t0) {
 // ---- WORDS -----------------------------------------------------------------------------------------------------------
 // Round 1 answers: 'Use new' for every word marked done, 'Keep' for the keep words, then 'keep as word can make 15% smaller'.
 export const GROUPS = {
-  cue: { name: 'The long words', desc: 'The word goes away and a small picture tells it.' },
-  gone: { name: 'Same idea for these three', desc: 'You have not answered these yet. The picture that is already there says enough, so the word can go.' },
+  more: { name: 'New small pictures', desc: 'Each of these gets its own picture, and the word goes away.' },
+  bare: { name: 'Only the word goes', desc: 'The game already shows these well, so nothing new is drawn.' },
 };
 const E = 600, LOOP = 2400; // when the thing happens, and the loop
 const GOLD = 0xffd24d, GREEN = 0x6dff8f;
@@ -140,10 +141,10 @@ const GOLD = 0xffd24d, GREEN = 0x6dff8f;
 export const WORDS = {
   blocked: { group: 'done', word: 'Blocked!', desc: 'A shield flashes and there is a sound.', hero: 'knight', foe: 'goblin', who: 'hero' },
   miss: { group: 'done', word: 'Miss!', desc: 'The hero steps aside and there is a sound.', hero: 'rogue', foe: 'goblin', who: 'hero' },
-  shatter: { group: 'gone', word: 'Shatter!', desc: 'The ice breaks off the enemy.', hero: 'mage', foe: 'frostRevenant', who: 'foe' },
-  reflected: { group: 'gone', word: 'Reflected!', desc: 'The Mirror Buckler icon pops up.', hero: 'knight', foe: 'skeletonArcher', who: 'hero' },
+  shatter: { group: 'done', word: 'Shatter!', desc: 'The ice breaks off the enemy.', hero: 'mage', foe: 'frostRevenant', who: 'foe' },
+  reflected: { group: 'done', word: 'Reflected!', desc: 'The Mirror Buckler icon pops up.', hero: 'knight', foe: 'skeletonArcher', who: 'hero' },
   orders: { group: 'done', word: 'On it! / Moving!', desc: 'You gave this order yourself, and the hero walks off.', hero: 'berserker', foe: 'goblin', who: 'hero' },
-  counter: { group: 'gone', word: 'Counter!', desc: 'The Samurai cuts back and a big number shows.', hero: 'samurai', foe: 'goblin', who: 'hero' },
+  counter: { group: 'done', word: 'Counter!', desc: 'The Samurai cuts back and a big number shows.', hero: 'samurai', foe: 'goblin', who: 'hero' },
   volley: { group: 'done', word: 'Volley!', desc: 'The extra arrows and their numbers show it.', hero: 'archer', foe: 'goblin', who: 'hero' },
   buffs: { group: 'done', word: 'BUFF! / REGEN! / STANCE! / DARK!', desc: 'The status icon above the health bar shows it.', hero: 'berserker', foe: 'goblin', who: 'hero' },
   thorns: { group: 'done', word: '12 thorns', desc: 'Only a small purple number.', hero: 'knight', foe: 'goblin', who: 'foe' },
@@ -151,13 +152,30 @@ export const WORDS = {
   grudge: { group: 'done', word: 'Grudge x5!', desc: 'A cracked shield that counts up. It would replace the thin orange bar too.', hero: 'knight', foe: 'goblin', who: 'hero' },
   feed: { group: 'done', word: 'Feed x3', desc: 'Meat on a bone, above the Pit Fiend that grows stronger.', hero: 'mage', foe: 'pitFiend', who: 'foe' },
   echo: { group: 'done', word: 'Echo!', desc: 'A small double wave pops up when a skill goes off twice.', hero: 'mage', foe: 'goblin', who: 'hero' },
-  interrupted: { group: 'cue', word: 'Interrupted!', desc: 'The skill bar snaps in two and falls. The magic on the staff goes out in a puff of smoke.', hero: 'mage', foe: 'goblin', who: 'hero' },
-  perfectCut: { group: 'cue', word: 'Perfect Cut!', desc: 'One long thin cut flashes through the enemy. You only see it when the skill kills.', hero: 'samurai', foe: 'goblin', who: 'hero' },
-  bloodthirst: { group: 'cue', word: 'Bloodthirst!', desc: 'The Berserker turns red and steams for as long as his rage lasts, so you also see when it stops.', hero: 'berserker', foe: 'goblin', who: 'hero' },
-  convergence: { group: 'cue', word: 'Convergence!', desc: 'Fire, ice and lightning spin into the staff, then all three fly out.', hero: 'mage', foe: 'goblin', who: 'hero' },
-  invulnerable: { group: 'cue', word: 'INVULNERABLE!', desc: 'The gold line with feathers, the one you picked for Phoenix Feather.', hero: 'knight', foe: 'goblin', who: 'hero' },
-  split: { group: 'cue', word: 'Split!', desc: 'The big one flashes white and bursts, and the small ones jump out of it.', hero: 'archer', foe: 'abyssSpawn', who: 'foe' },
-  leech: { group: 'cue', word: 'Leech!', desc: 'Red drops fly from your hero to the enemy that gets healed.', hero: 'archer', foe: 'soulLeech', third: 'goblin', who: 'foe' },
+  interrupted: { group: 'done', word: 'Interrupted!', desc: 'The skill bar snaps in two and falls. The magic on the staff goes out in a puff of smoke.', hero: 'mage', foe: 'goblin', who: 'hero' },
+  perfectCut: { group: 'done', word: 'Perfect Cut!', desc: 'One long thin cut flashes through the enemy. You only see it when the skill kills.', hero: 'samurai', foe: 'goblin', who: 'hero' },
+  bloodthirst: { group: 'done', word: 'Bloodthirst!', desc: 'The Berserker turns red and steams for as long as his rage lasts, so you also see when it stops.', hero: 'berserker', foe: 'goblin', who: 'hero' },
+  convergence: { group: 'done', word: 'Convergence!', desc: 'Fire, ice and lightning spin into the staff, then all three fly out.', hero: 'mage', foe: 'goblin', who: 'hero' },
+  invulnerable: { group: 'done', word: 'INVULNERABLE!', desc: 'The gold line with feathers, the one you picked for Phoenix Feather.', hero: 'knight', foe: 'goblin', who: 'hero' },
+  split: { group: 'done', word: 'Split!', desc: 'The big one flashes white and bursts, and the small ones jump out of it.', hero: 'archer', foe: 'abyssSpawn', who: 'foe' },
+  leech: { group: 'done', word: 'Leech!', desc: 'Red drops fly from your hero to the enemy that gets healed.', hero: 'archer', foe: 'soulLeech', third: 'goblin', who: 'foe' },
+  detonate: { group: 'more', word: 'Detonate x3!', desc: 'Each stack of poison, bleed or burn bursts, one after the other, and the count goes down.' },
+  levelUp: { group: 'more', word: 'LEVEL UP Lv5', desc: 'A gold arrow and the new level.' },
+  doomLifted: { group: 'more', word: 'Doom lifted!', desc: 'The purple doom mark over the hero cracks in two and falls.' },
+  hunt: { group: 'more', word: 'Hunt!', desc: 'A red eye opens over the hero the Deep Angler is after, so you see it before the bite and not after.' },
+  punish: { group: 'more', word: 'Punish!', desc: 'The Warden whips his chain around the enemy and pulls it tight.' },
+  timeWarp: { group: 'more', word: 'Time Warp!', desc: 'A small clock turns backwards when his other skill is ready again.' },
+  phoenixPage: { group: 'more', word: 'Phoenix Page!', desc: 'Wings of fire open behind the hero who was saved.' },
+  revived: { group: 'more', word: 'Revived!', desc: 'Embers pull together and the fighter stands up out of them.' },
+  hatched: { group: 'more', word: 'Hatched!', desc: 'The egg shakes, the shell flies apart, and the spiders jump out.' },
+  rise: { group: 'more', word: 'Rise!', desc: 'Green light runs from the Bone Acolyte to the floor, and the skeleton climbs out.' },
+  arc: { group: 'bare', word: 'Arc!', desc: 'You see the lightning jump to the next hero.' },
+  boom: { group: 'bare', word: 'Boom!', desc: 'The explosion says it already.' },
+  plate: { group: 'bare', word: 'Armor cracked! / Armor shattered!', desc: 'The ice armor breaks off the Frost Warden.' },
+  barrier: { group: 'bare', word: 'Barrier broken!', desc: 'The scales burst off the Skeleton Dragon.' },
+  titan: { group: 'bare', word: 'Titan!', desc: 'The hero grows, which is hard to miss.' },
+  roar: { group: 'bare', word: 'Roar!', desc: 'The red ring and the small shake stay.' },
+  fumble: { group: 'bare', word: 'Fumble!', desc: 'STUN! shows at the same moment, so this was a second word for the same thing.' },
   status: { group: 'keep', word: 'FREEZE! STUN! FEAR! CHARM! SILENCE! ROOTED! WEBBED! NO HEAL! ON FIRE! INVULNERABLE!', desc: 'They tell you who cannot act, or what is going wrong.' },
   moments: { group: 'keep', word: 'Interrupted! Immune! DOOM!', desc: 'LEVEL UP is already much smaller than these, so it stays as it is.' },
   boss: { group: 'keep', word: 'Enraged! Exposed! Break the crystal!', desc: 'Boss words tell you what to do next.' },
@@ -263,7 +281,132 @@ function cue(ctx, id, isNew, t) {
   if (o.extra) o.extra(); drawActor(ctx, h, o.hTint, Math.round(o.hx)); paint(ctx, o.fx);
   bar(ctx, o.hx ? { ...h, fx: h.fx + Math.round(o.hx) } : h, '#4caf50', o.hpH); if (!o.fHide && !(id === 'perfectCut' && s > 0)) bar(ctx, f, '#d0473c', o.hpF); if (g) bar(ctx, g, '#d0473c', o.hpG); o.after.forEach((fn) => fn());
 }
+// ---- MORE WORDS (user: 'any other text we can convert as well', 'yes, draw them') -----------------------------------------
+const MORE_ICONS = {
+  arrow: { palette: ['0xb87818', '0xffd24d', '0xfff2b0'], rows: ['....0....', '...020...', '..02110..', '.0211110.', '021111110', '000111000', '..01110..', '..01110..', '..00000..'] },
+  eye: { palette: ['0x8a1c24', '0xe8402f', '0xffb08a', '0x3c0a14'], rows: ['...00000...', '.001111100.', '01112321110', '11122322111', '01112321110', '.001111100.', '...00000...'] },
+  clock: { palette: ['0x8a6a2c', '0xd8b060', '0xfff4d8', '0xe0cfa8'], rows: ['...000...', '.0011100.', '.0122210.', '012222310', '012222310', '012222310', '.0123310.', '.0011100.', '...000...'] },
+};
+const WING = ['.00.........', '0110........', '01221.......', '.0122100....', '.01223321000', '..0122333221', '.00112233332', '.01112223333', '..0011122333', '...011.12223', '...00.011223', '......01.112', '......0..011', '.........01.']; // one raised wing, its tip on the left, feathers under it
+const WING_C = [0xc83a1e, 0xf0702a, 0xffb040, 0xfff0a8];
+const kept = {}, at3 = (k, def, x, left, y = 58) => (kept[k] ||= actor(def, x, y, left));
+const icon = (ctx, a, name, s, k = Z, up = 0, al = 1) => { const u = body(a); if (s >= 0) art(ctx, MORE_ICONS[name], u.x * Z, u.top * Z - 34 - up - (s < 60 ? 0 : s < 130 ? 4 : 0), k, al); };
+// An actor coming out of the floor: shown from its head down to q (0..1) of its height, feet hidden under the ground line.
+function climb(ctx, a, q, tint) { const u = body(a), H = u.bot - u.top + 2; ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W * Z, (a.fy + 1) * Z); ctx.clip(); drawActor(ctx, { ...a, fy: a.fy + Math.round(H * (1 - q)) }, tint, 0); ctx.restore(); }
+const jabs = (s, w = 6) => Math.round(-w * Math.max(0, 1 - Math.abs(s) / 150));
+const words = (ctx, isNew, str, a, s, color, size = BIG, up = 22) => { if (!isNew) pop(ctx, str, body(a).x * Z, body(a).top * Z - up, s, color, size); };
+const hpBar = (ctx, a, hp, foe = a.faceLeft) => bar(ctx, a, foe ? '#d0473c' : '#4caf50', hp);
+const MORE = {
+  detonate(ctx, isNew, s, t) {
+    const h = at3('al', H1('alchemist'), 17, false), f = at3('go', enemies.goblin, 47, true), u = body(f), fx = [], G = [0x4a9a2a, 0x8fd84a, 0xe0ffa0];
+    const left = s < 0 ? 3 : isNew ? Math.max(0, 2 - Math.floor(s / 110)) : 0; let hit = 0;
+    if (isNew) for (let k = 0; k < 3; k++) { const q = (s - k * 110) / 360; if (q <= 0 || q >= 1) continue; const x = u.x + [-4, 4, 0][k], y = u.mid + [1, -2, -5][k]; if (q < 0.2) hit = 1;
+      if (q < 0.3) for (let yy = -3; yy <= 3; yy++) { const w = [1, 3, 3, 4, 4, 3, 1][yy + 3]; fx.push([x - w, y + yy, w * 2, 1, Math.abs(yy) < 2 ? G[2] : G[1], 1 - q]); }
+      for (let i = 0; i < 11; i++) { const a = (i + rnd(i + k * 20)) / 11 * Math.PI * 2, d = (4 + 10 * rnd(i * 3 + k)) * easeOut(q); fx.push([x + Math.cos(a) * d, y + Math.sin(a) * d * 0.9 + 9 * q * q, q < 0.5 && i % 2 ? 2 : 1, q < 0.5 && i % 2 ? 2 : 1, G[i % 3], 1 - q * q]); } }
+    drawActor(ctx, h, null, 0); drawActor(ctx, f, hit ? [0xe0ffa0, 0.45] : null, 0); paint(ctx, fx); hpBar(ctx, h, 0.9); hpBar(ctx, f, s < 0 ? 0.9 : 0.35);
+    if (left) chip(ctx, f, statusIcons.poison, left, 1e9); pop(ctx, '96', u.x * Z, u.top * Z - 22, s - (isNew ? 220 : 0), 0x8fd84a, BIG); words(ctx, isNew, 'Detonate x3!', h, s, GOLD, 23, 30);
+  },
+  levelUp(ctx, isNew, s, t) {
+    const h = at3('kn', H1('knight'), 32, false), u = body(h), fx = [];
+    if (isNew && s > 0) for (let i = 0; i < 7; i++) { const q = (s - i * 45) / 480; if (q > 0 && q < 1) fx.push([u.x - u.hw - 1 + (i * 5) % (u.hw * 2 + 3), u.bot - 3 - q * 20, 1, 3, i % 2 ? GOLD : 0xfff2b0, 0.85 * Math.sin(Math.PI * q)]); }
+    drawActor(ctx, h, null, 0); paint(ctx, fx); hpBar(ctx, h, 1);
+    if (!isNew) { pop(ctx, 'LEVEL UP', u.x * Z, u.top * Z - 32, s, GOLD, 10); pop(ctx, 'Lv5', u.x * Z, u.top * Z - 20, s, GOLD, 10); }
+    else if (s > 0 && s < 950) { const y = u.top * Z - 30 - 12 * easeOut(ph(s, 0, 220)), a = 1 - ph(s, 750, 950), n = flat('5', 30, GOLD, 1, 0, 'Narrow'); art(ctx, MORE_ICONS.arrow, u.x * Z - 12, y, s > 60 && s < 130 ? 4 : 3, a); put(ctx, n, u.x * Z + 15, y, a); }
+  },
+  doomLifted(ctx, isNew, s, t) {
+    const h = at3('cl', H1('cleric'), 32, false), g = artPixels(statusIcons.doom), [x, y] = iconAt(h); drawActor(ctx, h, null, 0); hpBar(ctx, h, 0.8);
+    if (s < 0) chip(ctx, h, statusIcons.doom, 1, 1e9);
+    else if (isNew && s < 620) { const q = ph(s, 130, 620), w = g[0].length; // a crack first, then the halves part and drop
+      g.forEach((r, j) => r.forEach((c, i) => { if (c === null) return; const cut = w / 2 + (j % 2 ? 0.5 : -0.5), k = i < cut ? -1 : 1; ctx.globalAlpha = 1 - q * q; ctx.fillStyle = hex(s < 70 ? 0xffffff : mix(c, 0x8a8494, 0.7 * q)); ctx.fillRect(Math.round(x - w * 1.5 + i * 3 + k * (s < 70 ? 0 : 2 + 15 * q)), Math.round(y - g.length * 1.5 + j * 3 + 34 * q * q), 3, 3); })); ctx.globalAlpha = 1; }
+    words(ctx, isNew, 'Doom lifted!', h, s, GOLD, 23);
+  },
+  hunt(ctx, isNew, s, t) {
+    const h = at3('ar', H1('archer'), 11, false), f = at3('an', foeDef('deepAngler'), 43, true), u = body(h), fx = [];
+    if (s > 0 && s < 300) fx.push(...(impactFx('melee', s / 300, u, t, 1, null, true).draws || []));
+    drawActor(ctx, h, null, 0); drawActor(ctx, f, null, jabs(s, 9)); paint(ctx, fx); hpBar(ctx, h, s < 0 ? 0.9 : 0.45);
+    if (isNew && t > 60 && s < 260) { const o = t - 60, blink = o < 90 || s > 170, a = MORE_ICONS.eye; art(ctx, blink ? { ...a, rows: a.rows.map((r, i) => (i === 3 ? '00000000000' : '...........')) } : a, u.x * Z, u.top * Z - 30, s > 0 ? 4 : 3); }
+    pop(ctx, '71!', u.x * Z, u.top * Z - 24 - (isNew ? 22 : 0), s, GOLD, BIG, 800); words(ctx, isNew, 'Hunt!', f, s, GOLD, BIG, 10);
+  },
+  punish(ctx, isNew, s, t) {
+    const h = at3('wa', H1('warden'), 15, false), f = at3('go2', enemies.goblin, 48, true), a = body(h), b = body(f), fx = [], back = [];
+    if (isNew && s > -140 && s < 420) { const out = ph(s, -140, 0), fade = 1 - ph(s, 300, 420), n = Math.round((b.x - 5 - a.x - 5) * out), tight = ph(s, 120, 200);
+      for (let i = 0; i < n; i++) { const y = a.mid + 1 + Math.sin(i * 0.35 + s / 60) * 2.5 * (1 - tight), ring = i % 4; if (ring < 3) fx.push([a.x + 6 + i, y, 1, 1, ring === 1 ? 0xeef2f8 : 0xa8b2c4, fade], [a.x + 6 + i, y + 1, 1, 1, ring === 1 ? 0x6c7488 : 0x8a94a8, fade]); else fx.push([a.x + 6 + i, y + 0.5, 1, 1, 0x6c7488, fade]); }
+      if (s > 0) for (let i = 0; i < 40; i++) { const an = (i / 40) * Math.PI * 2, rx = 9 - 2 * tight, q = ph(s, 0, 110); if (i / 40 > q) continue; (Math.sin(an) < 0 ? back : fx).push([b.x + Math.cos(an + Math.PI) * rx, b.mid + 1 + Math.sin(an) * 3, 1, 1, i % 4 === 1 ? 0xeef2f8 : i % 4 === 3 ? 0x6c7488 : 0xa8b2c4, fade]); } }
+    drawActor(ctx, h, null, isNew ? 0 : -jabs(s)); paint(ctx, back); drawActor(ctx, f, null, isNew ? -Math.round(3 * Math.sin(Math.PI * ph(s, 120, 320))) : 0);
+    if (!isNew && s > 0 && s < 300) fx.push(...(impactFx('melee', s / 300, { ...b, side: 1 }, t, 1, null, true).draws || [])); paint(ctx, fx);
+    hpBar(ctx, h, 0.9); hpBar(ctx, f, s < 0 ? 0.9 : 0.5); pop(ctx, '88', b.x * Z, b.top * Z - 22, s - (isNew ? 130 : 0), 0xffc870, BIG, 800); words(ctx, isNew, 'Punish!', h, s, GOLD, BIG, 30);
+  },
+  timeWarp(ctx, isNew, s, t) {
+    const h = at3('be', H1('berserker'), 32, false), u = body(h), fx = []; drawActor(ctx, h, isNew && s > 520 && s < 640 ? [0xffe8a0, 0.35] : null, 0); hpBar(ctx, h, 0.9);
+    if (isNew && s > 0 && s < 900) { const q = easeOut(ph(s, 60, 560)), a = -Math.PI / 2 - q * Math.PI * 4, al = 1 - ph(s, 740, 900), y = u.top * Z - 34; icon(ctx, h, 'clock', s, 3, 0, al); ctx.globalAlpha = al; ctx.fillStyle = '#7a3c1c'; for (let i = 0; i < 4; i++) ctx.fillRect(Math.round(u.x * Z + Math.cos(a) * i * 2.4 - 1.5), Math.round(y + Math.sin(a) * i * 2.4 - 1.5), 3, 3); ctx.globalAlpha = 1;
+      for (let i = 0; i < 9; i++) { const b = a + 0.5 + i * 0.16; if (s > 60 && s < 560) fx.push([u.x + Math.cos(b) * 7.5, u.top - 11.3 + Math.sin(b) * 7.5, 1, 1, i < 4 ? 0xfff4d8 : 0xd8b060, 1 - i / 9]); } paint(ctx, fx); }
+    words(ctx, isNew, 'Time Warp!', h, s, GOLD, 24);
+  },
+  phoenixPage(ctx, isNew, s, t) {
+    const h = at3('ma', H1('mage'), 22, false), f = at3('go3', enemies.goblin, 53, true), u = body(h), fx = [], back = [], open = ph(s, 40, 260), shut = ph(s, 650, 850);
+    if (isNew && s > 40 && s < 850) { const lift = Math.round(Math.sin(s / 90)), w = Math.max(1, Math.round(WING[0].length * easeOut(open)));
+      for (const k of [-1, 1]) WING.forEach((r, j) => [...r].forEach((c, i) => { const from = r.length - 1 - i; if (c !== '.' && from < w) back.push([u.x + k * (from + 3) - (k < 0 ? 0 : 1), u.mid - 14 + j + lift * (from > 6 ? 1 : 0), 1, 1, WING_C[(+c + (s % 160 < 80 && j % 3 === 0 ? 1 : 0)) % 4], 1 - shut]); }));
+      for (let i = 0; i < 9; i++) { const q = (s / 600 + i / 9) % 1; fx.push([u.x + (rnd(i) - 0.5) * 26, u.bot - q * 26, 1, q < 0.5 ? 2 : 1, WING_C[1 + i % 3], (1 - q) * (1 - shut)]); } }
+    paint(ctx, back); drawActor(ctx, h, isNew && s > 0 && s < 300 ? [0xffb040, 0.5 * (1 - s / 300)] : null, 0); drawActor(ctx, f, null, jabs(s)); paint(ctx, fx); hpBar(ctx, h, s < 0 ? 0.15 : 0.2); hpBar(ctx, f, 0.9);
+    pop(ctx, '45', u.x * Z + 14, u.top * Z - 22, s, 0xffffff); words(ctx, isNew, 'Phoenix Page!', h, s, GOLD, 21, 40);
+  },
+  revived(ctx, isNew, s, t) {
+    const f = at3('ve', enemies.vesh, 32, true, 62), u = body(f), fx = [];
+    if (isNew) { if (s > -420 && s < 420) for (let i = 0; i < 26; i++) { const q = ph(s, -420 + i * 14, 40 + i * 14); if (q <= 0 || q >= 1) continue; const a = rnd(i) * Math.PI * 2, d = 26 * (1 - q * q), ty = u.bot - rnd(i + 40) * (u.bot - u.top) * 0.8; fx.push([u.x + Math.cos(a) * d, ty + Math.abs(Math.sin(a)) * d * 0.35, q > 0.6 ? 1 : 2, q > 0.6 ? 1 : 2, [0xc83a1e, 0xf0702a, 0xffb040][i % 3], 0.3 + 0.7 * q]); }
+      if (s > 0) climb(ctx, f, easeOut(ph(s, 0, 420)), [0xff9a40, 0.75 * (1 - ph(s, 200, 700))]); }
+    else { if (s > 0) drawActor(ctx, f, null, 0); for (let i = 0; i < 8; i++) { const q = s / 400, a = i * 0.785; if (q > 0 && q < 1) fx.push([u.x + Math.cos(a) * 18 * q, u.mid + Math.sin(a) * 14 * q, 2, 2, 0xffd24d, 1 - q]); } }
+    paint(ctx, fx); words(ctx, isNew, 'Revived!', f, s, GOLD, BIG, 0);
+  },
+  hatched(ctx, isNew, s, t) {
+    const e = at3('eg', enemies.egg_sac, 32, true), kids = [14, 32, 50].map((x, i) => at3('sp' + i, enemies.spiderling, x, true)), u = body(e), fx = [], P = [0xe8e0c8, 0xcdbf9c, 0xa8946c];
+    if (s < 0) { drawActor(ctx, e, null, isNew && s > -380 ? Math.round(Math.sin(s / 22) * 1.2) : 0); hpBar(ctx, e, 0.7); }
+    else { kids.forEach((k, i) => { const q = isNew ? ph(s, 0, 300 + i * 50) : 1, d = Math.round((u.x - body(k).x) * (1 - easeOut(q))); drawActor(ctx, { ...k, fy: k.fy - Math.round(Math.sin(q * Math.PI) * 13) }, null, d); if (q === 1) smallBar(ctx, k); });
+      for (let i = 0; i < (isNew ? 13 : 6); i++) { const a = -Math.PI * (0.05 + 0.9 * rnd(i + 3)), v = 12 + 10 * rnd(i + 11), q = s / (430 + 200 * rnd(i)); if (q < 1) { const y = Math.min(u.y - 1, u.mid + Math.sin(a) * v * q * 1.4 + 20 * q * q); if (!isNew) fx.push([u.x + Math.cos(a) * v * q, y, 2, 2, 0xd8d0a0, 1 - q]); else { const x = u.x + Math.cos(a) * v * q * 1.5; fx.push([x, y, 3, 1, P[i % 3], 1 - q * q], [x + (i % 2), y + 1, 2, 1, P[(i + 1) % 3], 1 - q * q]); } } } }
+    paint(ctx, fx); words(ctx, isNew, 'Hatched!', e, s, 0xe8e0b0, SMALL);
+  },
+  rise(ctx, isNew, s, t) {
+    const a = at3('ac', enemies.acolyte, 50, true), k = at3('rs', enemies.risen_skeleton, 17, true), u = body(a), v = body(k), fx = [], G = [0x3f8a3a, 0x7ad860, 0xd8ffb0];
+    if (isNew) { for (let i = 0; i < 12; i++) { const q = ph(s, -380 + i * 26, -60 + i * 26); if (q <= 0 || q >= 1) continue; const x = u.x - 6 + (v.x - u.x + 6) * q, y = u.mid + (v.bot - u.mid) * q - Math.sin(q * Math.PI) * 9 + Math.sin(i * 2 + q * 9) * 1.5; fx.push([x, y, 2, 1, G[i % 3], 1], [x + 2, y, 2, 1, G[0], 0.5]); }
+      if (s > 0) { climb(ctx, k, easeOut(ph(s, 0, 520)), [0x7ad860, 0.55 * (1 - ph(s, 250, 750))]); for (let i = 0; i < 10; i++) { const q = (s - i * 30) / 380; if (q > 0 && q < 1) fx.push([v.x + (rnd(i) - 0.5) * 18 * (0.5 + q), v.bot - 9 * Math.sin(Math.PI * q), i % 3 ? 1 : 2, 1, i % 2 ? 0x6a5a4e : 0x8f7c68, 1 - q]); } } }
+    else if (s > 0) drawActor(ctx, k, null, 0);
+    drawActor(ctx, a, null, 0); paint(ctx, fx); hpBar(ctx, a, 0.9); if (s > (isNew ? 520 : 0)) hpBar(ctx, k, 1); words(ctx, isNew, 'Rise!', a, s, 0x9fe07a);
+  },
+  arc(ctx, isNew, s, t) {
+    const a = at3('kn2', H1('knight'), 10, false), b = at3('ma2', H1('mage'), 32, false), f = at3('go4', enemies.goblin, 54, true), ua = body(a), ub = body(b), fx = [];
+    if (s > 0 && s < 300) fx.push(...(impactFx('electric', s / 400, ub, t, 1, null, true).draws || [])); if (s > 90 && s < 410) fx.push(...lightningFx((s - 90) / 320, { x: ub.x, y: ub.mid, mid: ub.mid, top: ub.top }, { x: ua.x, y: ua.mid, mid: ua.mid, top: ua.top }, t, 2));
+    [a, b].forEach((x) => drawActor(ctx, x, null, 0)); drawActor(ctx, f, null, jabs(s)); paint(ctx, fx); hpBar(ctx, a, s < 90 ? 0.9 : 0.75); hpBar(ctx, b, s < 0 ? 0.9 : 0.7); hpBar(ctx, f, 0.9);
+    pop(ctx, '24', ub.x * Z, ub.top * Z - 22, s, 0xffe45a); pop(ctx, '13', ua.x * Z, ua.top * Z - 22, s - 90, 0xffe45a); words(ctx, isNew, 'Arc!', f, s, GOLD);
+  },
+  boom(ctx, isNew, s, t) {
+    const h = at3('sa', H1('samurai'), 15, false), b = at3('sl', enemies.slag_bomb, 44, true), u = body(b), fx = []; if (s > 0 && s < 620) fx.push(...slagBoomFx(s / 620, u.x, u.bot - 3, 19));
+    drawActor(ctx, h, null, 0); if (s < 0) drawActor(ctx, b, t % 200 < 90 ? [0xffe0a0, 0.4] : null, 0); paint(ctx, fx); hpBar(ctx, h, s < 0 ? 0.9 : 0.55); pop(ctx, '52', body(h).x * Z, body(h).top * Z - 22, s, 0xff9a5a, BIG); words(ctx, isNew, 'Boom!', b, s, 0xffb040);
+  },
+  plate(ctx, isNew, s, t) {
+    const D = enemies.frost_warden, arm = D.parts.armL, f = s > 30 ? at3('fw1', { ...D, parts: { ...D.parts, armL: { ...arm, art: Array.isArray(arm.frames[0]) ? { ...arm.art, rows: arm.frames[0] } : { ...arm.art, ...arm.frames[0] } } } }, 32, true, 62) : at3('fw', D, 32, true, 62), fx = []; drawActor(ctx, f, null, s > 0 && s < 200 ? Math.round(Math.sin(s / 14)) : 0);
+    if (s > 0 && s < 600) fx.push(...plateBreakFx(s / 600, plateSpots(body(f))[1])); paint(ctx, fx); if (!isNew) pop(ctx, 'Armor cracked!', 97, 36, s, 0xbfe0ff, 20);
+  },
+  barrier(ctx, isNew, s, t) {
+    const f = at3('sd', enemies.skeleton_dragon, 49, true, 88), u = { x: 49, y: 88 }, move = (d) => d.map(([x, y, ...r]) => [x + u.x, y + u.y, ...r]);
+    ctx.save(); ctx.scale(2 / 3, 2 / 3); drawActor(ctx, f, null, 0); if (s < 0) paint(ctx, move(dragonBarrierFx(f.def.height, t))); else if (s < 600) paint(ctx, move(barrierBreakFx(f.def.height, s / 600))); ctx.restore();
+    if (!isNew) pop(ctx, 'Barrier broken!', 97, 40, s, 0xeee2ff, 19);
+  },
+  titan(ctx, isNew, s, t) {
+    const h = at3('be2', H1('berserker'), 32, false), k = 1 + 0.3 * (ph(s, 0, 200) + 0.25 * Math.sin(Math.PI * ph(s, 120, 260))) * (1 - ph(s, 1500, 1700)), u = body(h);
+    ctx.save(); ctx.translate(h.fx * Z, h.fy * Z); ctx.scale(k, k); ctx.translate(-h.fx * Z, -h.fy * Z); drawActor(ctx, h, null, 0); ctx.restore(); ctx.save(); ctx.translate(0, -(k - 1) * (u.y - u.top) * Z); hpBar(ctx, h, 0.9); ctx.restore(); words(ctx, isNew, 'Titan!', h, s, GOLD, BIG, 40);
+  },
+  roar(ctx, isNew, s, t) {
+    const h = at3('wa2', H1('warden'), 17, false), f = at3('go5', enemies.goblin, 50, true), u = body(h), dx = s > 0 && s < 90 ? Math.round(Math.sin(s / 8)) : 0; drawActor(ctx, h, null, dx); drawActor(ctx, f, null, dx);
+    if (s > 0 && s < 350) { const q = s / 350; ctx.strokeStyle = `rgba(255,122,106,${1 - q})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(u.x * Z, u.mid * Z, 12 + 50 * q, 0, 7); ctx.stroke(); }
+    hpBar(ctx, h, 0.9); hpBar(ctx, f, 0.9); if (s > 0) chip(ctx, f, statusIcons.taunt, 1, s); words(ctx, isNew, 'Roar!', h, s, 0xff7a6a);
+  },
+  fumble(ctx, isNew, s, t) {
+    const h = at3('kn3', H1('knight'), 17, false), f = at3('go6', enemies.goblin, 47, true), u = body(f), fx = [], k = s < 0 ? { shock: { stacks: 1, age: 1e9 } } : { shock: { stacks: 1, age: 1e9 }, stun: { stacks: 1, age: s } }, l = statusLook(k, f.box, t);
+    fx.push(...l.draws.map(([x, y, ...r]) => [x + u.x, y + u.y, ...r])); drawActor(ctx, h, null, 0); drawActor(ctx, f, l.tint, s < 0 ? Math.round(-3 * ph(s, -200, 0)) : 0); paint(ctx, fx); hpBar(ctx, h, 0.9); hpBar(ctx, f, 0.8);
+    chip(ctx, f, s < 0 ? statusIcons.shock : statusIcons.stun, 1, s < 0 ? 1e9 : s); pop(ctx, 'STUN!', u.x * Z, u.top * Z - 42, s, 0xffd84d); words(ctx, isNew, 'Fumble!', f, s, GOLD, BIG, 62);
+  },
+};
 function half(ctx, id, isNew, t) {
+  if (MORE[id]) { ground(ctx, 65, WORD_H); MORE[id](ctx, isNew, t - E, t); return; }
   if (CUES[id]) { cue(ctx, id, isNew, t); return; }
   const d = WORDS[id], { h, f } = pair(d, id), s = t - E, uh = { ...body(h), side: 1 }, uf = { ...body(f), side: -1 }, fx = []; let hx = 0, fdx = 0, hTint = null, fTint = null, ice = 0;
   ground(ctx, 65, WORD_H);

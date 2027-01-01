@@ -29,19 +29,19 @@ h2.g { font-size: 24px; margin: 28px 0 0; }
 article h3 { font-size: 18px; line-height: 1.25; margin: 10px 0 2px; overflow-wrap: anywhere; }
 .two { margin-top: 10px; }
 </style></head><body><main>
-<h1>Small pictures instead of words</h1>
-<p>Left is the game now. Right is the new idea, with no word and your narrow font. Tap Slow to see it better. (The longest words are drawn a little smaller here so they fit.)</p>
+<h1>More words to pictures</h1>
+<p>Left is the game now. Right is the new idea. Tap Slow to see it better. (The longest words are drawn a little smaller here so they fit.)</p>
 <div class="bar"><button id="play">Pause</button><button id="slow" aria-pressed="false">Slow</button></div>
 <div id="words"></div>
 <label for="note-words">What should change?</label>
-<textarea id="note-words" placeholder="Example: Split could be faster"></textarea>
+<textarea id="note-words" placeholder="Example: make the clock bigger"></textarea>
 <div class="st" id="st-words" role="status"></div>
 </main>
 <script>/*BUNDLE*/</script>
 <script>
 const S = window.SoldiaTexts, $ = (id) => document.getElementById(id), cards = {}, TA = { words: $('note-words') };
 const docs = { words: { text: '' } }, dirty = new Set(), timers = {};
-const DOC = { words: 'words4' }, FROM = { words4: 'words' };
+const DOC = { words: 'words5' }, FROM = { words5: 'words' };
 let db = null, clock = 0, last = 0, speed = 1, fontOk = false, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 function card(k, into, o) {

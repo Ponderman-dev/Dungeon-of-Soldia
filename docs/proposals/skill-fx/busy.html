@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soldia skin review</title>
+<meta name="claude:search" content="Four clips of busy fights in a pixel-art dungeon game, filmed from the newest version, with sound.">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #0f1220; color: #f2ead8; font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 480px; margin: 0 auto; padding: 20px 0 48px; }
+h1, h2, p { margin: 0; padding: 0 16px; }
+h1 { font-size: 32px; line-height: 1.05; margin-bottom: 8px; }
+h2 { font-size: 22px; line-height: 1.2; margin-top: 36px; }
+p { color: #c9c6d2; }
+video { display: block; width: 100%; aspect-ratio: 1170 / 2532; margin-top: 10px; background: #000; }
+</style></head><body><main>
+<h1>Four busy fights</h1>
+<p>Filmed from the new version that is in your game now, with sound. Tap play.</p>
+<h2>1. Monster House, floor 95</h2>
+<p>Knight, Mage, Alchemist. 21 seconds.</p>
+<video src="busy-1.mp4#t=3" controls playsinline preload="metadata"></video>
+<h2>2. Monster House, floor 115</h2>
+<p>Berserker, Samurai, Cleric. 10 seconds, won fast.</p>
+<video src="busy-2.mp4#t=3" controls playsinline preload="metadata"></video>
+<h2>3. Morthul, floor 100</h2>
+<p>Mage, Necromancer, Warden, with an army of minions. 23 seconds.</p>
+<video src="busy-3.mp4#t=3" controls playsinline preload="metadata"></video>
+<h2>4. Monster House, floor 75</h2>
+<p>Rogue, Cleric, Necromancer. 21 seconds, and the Necromancer falls.</p>
+<video src="busy-4.mp4#t=3" controls playsinline preload="metadata"></video>
+</main>
+<script>for (const v of document.querySelectorAll('video')) v.onplay = () => { for (const o of document.querySelectorAll('video')) if (o !== v) o.pause(); }; // one at a time</script>
+</body></html>

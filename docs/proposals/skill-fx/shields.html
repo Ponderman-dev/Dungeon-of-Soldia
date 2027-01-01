@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soldia shield review</title>
+<meta name="claude:search" content="A review page for a pixel-art dungeon game: the shield effect as it is today beside three calmer looks, each playing on a squad of heroes, with a button to pick one and a note.">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #0f1220; color: #f2ead8; font: 16px/1.5 system-ui, sans-serif; overflow-x: clip; }
+main { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; }
+h1 { font-size: 32px; line-height: 1.05; margin: 0 0 8px; }
+h2 { font-size: 20px; line-height: 1.2; margin: 12px 0 2px; }
+p { margin: 0; max-width: 62ch; color: #c9c6d2; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; padding: 10px 0; background: #0f1220; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 28px 24px; margin: 6px 0 32px; }
+article { display: flex; flex-direction: column; max-width: 390px; }
+article p { flex: 1; }
+canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+button { font: inherit; min-height: 44px; padding: 8px 14px; color: #f2ead8; background: #2b3558; border: 0; cursor: pointer; }
+article button { margin-top: 10px; }
+button[aria-pressed=true] { background: #f0b84a; color: #1a1408; font-weight: 700; }
+button:focus-visible, textarea:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+label { display: block; font-weight: 600; margin-bottom: 6px; }
+textarea { display: block; width: 100%; min-height: 80px; font: inherit; color: #f2ead8; background: #1a2036; border: 1px solid #46527e; padding: 10px; resize: vertical; }
+#st { min-height: 20px; margin-top: 4px; font-size: 14px; color: #c9c6d2; }
+</style></head><body><main>
+<h1>Shield looks</h1>
+<p>Each one plays the same fight: the shield arrives, takes two hits, then breaks. The blue strip over the health bar stays in all of them.</p>
+<div class="bar"><button id="play">Pause</button><button id="slow" aria-pressed="false">Slow</button></div>
+<div class="grid" id="list"></div>
+<label for="note">What should change?</label>
+<textarea id="note" placeholder="Example: B, but smaller"></textarea>
+<div id="st" role="status"></div>
+</main>
+<script>/*BUNDLE*/</script>
+<script>
+const S = window.SoldiaShields, $ = (id) => document.getElementById(id), cards = {};
+let db = null, mine = { pick: '', text: '' }, dirty = false, tm, clock = 0, last = 0, speed = 1, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+for (const [k, o] of Object.entries(S.OPTS)) {
+  const a = document.createElement('article'), cv = document.createElement('canvas'), h = document.createElement('h2'), p = document.createElement('p'), b = document.createElement('button');
+  cv.width = S.W * S.Z; cv.height = S.H * S.Z; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', o.name + ': ' + o.desc);
+  h.textContent = k === 'today' ? o.name : k + '. ' + o.name; p.textContent = o.desc; b.textContent = k === 'today' ? 'Keep today' : 'Pick ' + k;
+  b.onclick = () => { mine.pick = mine.pick === k ? '' : k; dirty = true; paint(); save(); };
+  a.append(cv, h, p, b); $('list').append(a); cards[k] = { ctx: cv.getContext('2d'), b };
+}
+function paint() {
+  for (const [k, c] of Object.entries(cards)) c.b.setAttribute('aria-pressed', String(mine.pick === k));
+  if (document.activeElement !== $('note')) $('note').value = mine.text;
+  $('play').textContent = playing ? 'Pause' : 'Play'; $('slow').setAttribute('aria-pressed', String(speed !== 1));
+}
+async function save() {
+  if (!db) { $('st').textContent = 'Connecting, not saved yet'; return; }
+  try { await db.collection('shields1').doc('pick').set({ ...mine, updatedAt: new Date().toISOString() }); dirty = false; $('st').textContent = 'Saved'; } catch (e) { $('st').textContent = 'Could not save. Tap again to retry.'; }
+}
+$('note').oninput = () => { mine.text = $('note').value; dirty = true; $('st').textContent = 'Typing...'; clearTimeout(tm); tm = setTimeout(save, 700); };
+$('play').onclick = () => { playing = !playing; paint(); };
+$('slow').onclick = () => { speed = speed === 1 ? 0.3 : 1; paint(); };
+if (!playing) clock = S.STILL;
+function frame(now) {
+  if (playing) clock += Math.min(100, now - last) * speed;
+  last = now;
+  for (const k in cards) S.drawLook(cards[k].ctx, k, clock);
+  requestAnimationFrame(frame);
+}
+window.__at = (ms) => { playing = false; clock = ms; };
+paint(); requestAnimationFrame((n) => { last = n; frame(n); });
+(async () => {
+  try { db = window.claude ? await window.claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) { $('st').textContent = 'This page is not connected, so picks are not saved. Tell me in the chat instead.'; return; }
+  db.collection('shields1').onSnapshot((snap) => { for (const d of snap.docs) if (d.id === 'pick' && !dirty) { const v = d.data() || {}; mine = { pick: v.pick || '', text: v.text || '' }; paint(); } }, () => {});
+  if (dirty) save();
+})();
+</script>
+</body></html>

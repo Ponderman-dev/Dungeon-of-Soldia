@@ -10,7 +10,7 @@ import * as itemFx from '../../systems/itemFx.js';
 import * as newFx from '../../systems/newItemFx.js';
 import * as bossFx from '../../systems/bossFx.js';
 import { ELEMENT_SLASH, MOMENT_MS, softHitStarts } from '../../systems/hitFx.js';
-import { showsStatusWord } from '../../systems/statusWords.js';
+import { showsStatusWord } from '../../systems/fightText.js';
 import { countEvents } from '../../systems/runStats.js';
 import { noteEvents } from '../../systems/glossary.js';
 import { shotLandMs, shotHit, barLoss } from '../../systems/hitLanding.js';
@@ -110,8 +110,7 @@ export const eventsMethods = {
       if (t.unit.side === 'hero' && e.result.amount > 0) this.buzz();
       this.drawChips(t); // the shield tag shows what is left
       if (e.result.absorbed > 0) {
-        sfx.play('shieldSoak');
-        this.popText(t, `Shield -${e.result.absorbed}`, '#6fd0ff');
+        sfx.play('shieldSoak'); // no words for shields (user): the bubble and the light-blue bar show it
         this.addMoment('soak', t, a);
         if (e.result.fullyAbsorbed) { if (a && e.basic && e.attacker.def.boss) this.addImpact(e, a, t); return; } // a boss's blow always shows on the hero it struck
         e.result = { ...e.result, amount: e.result.amount - e.result.absorbed };
@@ -340,7 +339,6 @@ export const eventsMethods = {
       const v = this.views.get(e.unit.uid);
       this.drawChips(v);
       this.setBar(v);
-      this.popText(v, 'Shield broken!', '#6fd0ff', true);
       this.addMoment('shieldBreak', v);
       this.cameras.main.shake(90, 0.003);
     } else if (e.type === 'soulFeed') { // Soul Lantern: every kill, glowing green lines swirl round the holder
@@ -372,7 +370,6 @@ export const eventsMethods = {
         this.popText(v, 'Immune!', '#ffe08a');
         return;
       }
-      if (e.absorbed > 0) this.popText(v, `Shield -${e.absorbed}`, '#6fd0ff');
       if (e.amount > 0) { // no white flash on a tick (user): in a big fight every body blinked white all the time; the status' own look shows it
         this.popText(v, e.crit ? `${e.amount}!` : String(e.amount), e.crit ? UI.fightGold : damageTypes[e.damageType].color, e.crit); // Catalyst Vial: a crit tick is big and gold
       }

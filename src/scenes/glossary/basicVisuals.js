@@ -371,7 +371,7 @@ export const basicVisualMethods = {
 
   // CRIT AND DODGE (+ block and shield, user): four small fights with the fight's own hit looks and words.
   // CRIT: crossing slashes + a big peach number. DODGE: the rogue side-steps, 'Miss!'. BLOCK: a shield flash, 'Blocked!'.
-  // SHIELD: a blue ring soaks the hit, the light-blue shield line over the health bar shrinks, 'Shield -12'.
+  // SHIELD: a blue ring soaks the hit, the light-blue shield line over the health bar shrinks (no words, like the fight).
   visual_crit(page, x, y, w, h) {
     const C = V.crit, cw = Math.round(w / 2), chh = Math.round(h / 2);
     page.add(this.add.graphics().fillStyle(0x000000, 0.35).fillRect(x + cw - 1, y + 6, 2, h - 12).fillRect(x + 6, y + chh - 1, w - 12, 2));
@@ -397,7 +397,6 @@ export const basicVisualMethods = {
       go(shield, 2000, () => {
         this.vImpact(shield.tgt, shield.tDef, shield.att.x, 'melee', 'soak');
         const p = { s: 0.6 }; this.vTween({ targets: p, s: 0.25, duration: 300, onUpdate: () => sBar.set(1, p.s) });
-        this.vWord(page, shield.tgt.x, sBar.y - 12, C.shieldText, '#6fd0ff', 14);
       });
     });
   },

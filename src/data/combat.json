@@ -257,13 +257,13 @@
       "defense_bash": { "stopPx": 24, "minPx": 22, "maxPx": 70, "inMs": 80, "holdMs": 90, "outMs": 240, "knockPx": 16, "knockMs": 90, "knockBackMs": 320, "shakeMs": 170, "shakeIntensity": 0.009 }
     },
     "name": {
-      "_about": "The skill NAME when a hero's skill goes off (user's pick B, 2026-10-18): once, in CAPITALS, over the hero at one fixed pixel size (never scaled): slides up risePx while it fades in, holds, then rises and fades. Colour = the hero's skill colour (heroColors), else defaultColor.",
-      "sizePx": 16,
+      "_about": "The skill NAME when a hero's skill goes off (user's pick B, 2026-10-18): once, in CAPITALS, over the hero at one fixed pixel size (never scaled), two words on two rows: SNAPS in and out (user: very fast, it must not linger), rising risePx each time. Colour = the hero's skill colour (heroColors), else defaultColor.",
+      "sizePx": 14,
       "abovePx": 32,
       "risePx": 9,
-      "inMs": 120,
-      "holdMs": 380,
-      "outMs": 200,
+      "inMs": 50,
+      "holdMs": 350,
+      "outMs": 70,
       "defaultColor": "#ffffff",
       "heroColors": { "knight": "#ffc870", "berserker": "#ff8a7a", "rogue": "#7fe8ff", "cleric": "#ffe08a", "necromancer": "#a8f08a", "archer": "#b8f07a", "mage": "#c8a8ff", "warden": "#c8d0dc", "samurai": "#ff6a7f", "alchemist": "#7ae0b0" }
     },

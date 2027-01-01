@@ -11,6 +11,8 @@ import { projectileFx } from '../../systems/hitFx.js';
 import { castFx, shotFx, CAST_MS, SHOT_MS } from '../../systems/skillFx.js';
 import { M, FX, TUNE, DASH_BY_NAME, SKILL_FX_BY_NAME, LOOK_BY_NAME, charScale, DEPTH } from './shared.js';
 import { headHeight } from '../../systems/looks.js';
+import { twoRows } from '../../systems/fightText.js';
+import { popFontKey } from '../../entities/popFont.js';
 
 // A look's hit-stop holds the RULES still, and they deal its damage around the same frame: the stop starts two frames later,
 // so the number is always out before the freeze.
@@ -452,19 +454,24 @@ export const motionMethods = {
     const N = FX.name;
     const hero = caster.unit.def && caster.unit.def.id;
     const color = (caster.unit.side === 'hero' && N.heroColors[hero]) || N.defaultColor;
-    let y = Math.round(caster.ch.y + caster.ch.hopOffset - headHeight(caster.unit.def) * charScale(caster.unit.def) - N.abovePx);
+    const text = twoRows(name.toUpperCase()), rows = text.split('\n'), rowH = N.sizePx + 2;
+    // abovePx = the lowest row; a second row goes on top of it.
+    let y = Math.round(caster.ch.y + caster.ch.hopOffset - headHeight(caster.unit.def) * charScale(caster.unit.def) - N.abovePx - (rows.length - 1) * rowH / 2);
     // Never on top of another skill name or the 'Floor cleared!' banner: it goes above them instead.
     this.nameLabels = (this.nameLabels || []).filter((o) => o.t.active);
     const blocks = this.nameLabels.map((o) => o.box);
     if (this.banner.text) blocks.push(this.banner.getBounds());
-    const w = name.length * N.sizePx + 12, h = N.sizePx + 8, x0 = Phaser.Math.Clamp(caster.ch.x, w / 2 + 6, GAME_WIDTH - w / 2 - 6);
+    const w = Math.max(...rows.map((r) => r.length)) * N.sizePx + 12, h = rows.length * rowH + 6, x0 = Phaser.Math.Clamp(caster.ch.x, w / 2 + 6, GAME_WIDTH - w / 2 - 6);
     for (let i = 0; i < 6; i++) {
       const hit = blocks.find((b) => Math.abs(b.centerX - x0) < (b.width + w) / 2 && Math.abs(b.centerY - y) < (b.height + h) / 2);
       if (!hit) break;
       y = Math.round(hit.y - h / 2 - 2);
     }
+    // The pop-up numbers' bitmap font (crisp at any whole size; a Text would snap to the interface's 8 / 16px grid).
     const t = this.add
-      .text(caster.ch.x, y + N.risePx, name.toUpperCase(), { fontFamily: UI.font, fontSize: `${N.sizePx}px`, color, stroke: '#000000', strokeThickness: 4 })
+      .bitmapText(caster.ch.x, y + N.risePx, popFontKey(this, N.sizePx), text)
+      .setCenterAlign()
+      .setTint(Phaser.Display.Color.HexStringToColor(color).color)
       .setOrigin(0.5)
       .setDepth(DEPTH.popup + 1)
       .setAlpha(0);

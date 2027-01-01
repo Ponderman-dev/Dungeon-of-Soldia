@@ -129,7 +129,7 @@ Next ideas: real screens behind the NPCs, settings.
   red, light-blue shield line, 'Lv' label); item procs = the framed icon popping over the HERO (iconPop); statuses = the
   icon over the ENEMY's bar; drag = orders.js arrow (red onto an enemy + red ring, white onto the floor + white ring,
   orange order rings); tap = the red ring burst; LEVEL UP = 8px peach two lines over the bar. CRIT AND DODGE shows 4
-  fights (crit, dodge 'Miss', block 'Blocked!', shield 'Shield -12'). REACTIONS removed (user: Mage-only, not a basic).
+  fights (crit, dodge 'Miss', block 'Blocked!', shield: no word). REACTIONS removed (user: Mage-only, not a basic).
   Holy removed from DAMAGE TYPES (user: 'we don't have holy damage'; NOTE: the Cleric's smite / holy_nova still have
   damageType holy in skills.json, and some enemies are weak to holy: ask the user before changing those). Grave pixels shared: `entities/grave.js`. One line per status + tab bad/good/control, shortNames, hiddenEnemies, layout). Chapters with found
   counts: BASICS (2 pages), STATUSES (tabs, coloured tag or '???'), ENEMIES (12 per page + card: floor-1 stats, hits

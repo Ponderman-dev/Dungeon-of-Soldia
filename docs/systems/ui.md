@@ -43,8 +43,9 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   combat.json `popups` `normalMs` / `skillMs` (were 800 / 1000), and drawn at 85% (`size`; `popFont.js`: whole pixels, a thin 1px outline). Their brightness = Settings DAMAGE TEXT. NOTHING flashes white when it is hurt (hits, thorns, damage-over-time ticks: user); skill hits keep their orange flash.
   Tried: one running number per fighter (turned down), simpler smaller fonts (parked, commit 369a906).
 - **LESS FIGHT TEXT (2027-01-01, from trailer feedback, user said yes):** no TAUNT! word (statuses.json `popup: false`; the red "!", the icon and the
-  line show it); several enemies getting the same status within combat.json `popups.groupMs` show its word ONCE (`systems/statusWords.js`;
-  heroes and bosses always show theirs); skill names stay 0.7s in all (`skillFx.name`, was 1.1s).
+  line show it); several enemies getting the same status within combat.json `popups.groupMs` show its word ONCE (`systems/fightText.js`;
+  heroes and bosses always show theirs); skill names are on TWO rows (`twoRows()`), 14px (was 16,
+  now the numbers' bitmap font) and snap in and out (`skillFx.name`: 50 + 350 + 70 ms, was 1.1s; user: 'very fast, not linger'). Shields have NO words ('Shield -N' and 'Shield broken!' are gone): the bubble, the crack, the sound and the bar.
 - **Pop-ups and bars at the edges (2026-10-19):** the same WORD popped over one fighter again within `POP_REPEAT_MS` (600) is skipped (a Samurai's 'Counter! Blocked! Counter!' pile); numbers always show. Health bars (+ Lv label, shields, chips) are clamped inside the screen when a fighter stands at a side wall (`BattleScene.syncBar`). Skill names (`BattleScene.skillName`) never land on another skill name or the 'Floor cleared!' banner: they go above them. Reward sheet: when a step changes the sheet's size, the new step's content waits hidden until the sheet has resized, then fades in (no title over the banner while it moves).
 - **Speech bubbles (session 20, user idea, purely for show):** a hero says a short line in a small OFF-WHITE window (dark line + dark text, `drawWindow(..., { plain: true })` so the theme never repaints it; session 41 user: the themed dark box was unreadable) with
   a stepped tail over its head (`BattleScene.sayLine` / `placeSpeech`, the bubble follows the hero). When: the run's

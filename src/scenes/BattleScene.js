@@ -69,7 +69,7 @@ export default class BattleScene extends Phaser.Scene {
     // with the last run (bug: on a second run status effects, hits, elites, bombs... were drawn on dead layers).
     // (bossG = the boss bar, eliteTopG = elite sparkles, thunderG = Thunderstruck circles: they were missing here, so a
     // second run in one sitting had no boss bar.)
-    for (const k of ['arrowG', 'bombG', 'bombTopG', 'bossG', 'bossCastBars', 'castBars', 'crownG', 'eliteG', 'eliteTopG', 'heroHud', 'cueBackG', 'heroFxG', 'hitG', 'orderG', 'statusG', 'tauntLines', 'thunderG']) this[k] = null;
+    for (const k of ['arrowG', 'bombG', 'bombTopG', 'bossG', 'castBars', 'crownG', 'eliteG', 'eliteTopG', 'heroHud', 'cueBackG', 'hitG', 'orderG', 'statusG', 'tauntLines', 'thunderG']) this[k] = null;
     this.dyingEnemies = 0; // enemies whose death animation is still playing (events.js)
     this.heldEvents = 0; // skill hits still on their way to the screen (events.js showEvents)
     this.popMemory = []; // the last floating numbers (effects.js popText: what counts as a small hit)
@@ -345,18 +345,9 @@ export default class BattleScene extends Phaser.Scene {
       v.ch.setWalking(!!u.moving || !!v.ch.moveTween); // walk clip (if it has one)
       if (u.panic) v.ch.face(u.panic.dir); // ON FIRE: it looks where it runs
       v.ch.setStunned(this.state.heldStill(u) && !this.state.changing(u), this.state.has(u, 'freeze')); // stunned clip (if it has one); frozen = dead still
-      if (u.side === 'hero' && !u.minion) this.layerHero(v, true);
-      else v.ch.setDepth(DEPTH.hero + (u.y + (u.def.inFront || 0)) / 10000); // minions and enemies: lower on the screen = in front (inFront: px, a flyer above the crowd)
+      v.ch.setDepth(DEPTH.hero + (u.y + (u.def.inFront || 0)) / 10000); // heroes, minions and enemies: lower on the screen = in front (inFront: px, a flyer above the crowd)
       this.syncBar(v);
     }
-  }
-
-  // HEROES IN FRONT (user: in a big fight you lose track of where they are): while they fight, the heroes and their bars
-  // are drawn over every other fighter, effect, number and item icon. Off again when the fight ends or the hero falls:
-  // on the walk they must go behind the door frame.
-  layerHero(v, front) {
-    v.ch.setDepth((front ? DEPTH.heroFront : DEPTH.hero) + v.ch.y / 10000);
-    for (const part of [v.bg, v.fill, v.shieldFill, v.chipBox, v.lvl]) if (part) part.setDepth(front ? DEPTH.heroFrontBar : DEPTH.heroBar);
   }
 
   // Draws one fighter: the character, plus a health bar above it.

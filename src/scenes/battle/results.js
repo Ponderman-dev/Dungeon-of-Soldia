@@ -40,8 +40,7 @@ export const resultsMethods = {
     this.mode = 'won';
     sfx.play('floorClear');
     for (const e of this.state.endFloor()) this.showEvent(e); // weak minions vanish with the floor
-    for (const g of [this.castBars, this.bossCastBars]) if (g) g.clear(); // a wind-up still going is dropped
-    for (const h of this.state.heroes) this.layerHero(this.views.get(h.uid), false);
+    if (this.castBars) this.castBars.clear(); // a wind-up still going is dropped
     if (this.tauntLines) this.tauntLines.clear();
     this.drawBossHud(); // mode is 'won': the boss bar goes away
     this.focusMarker.setVisible(false);
@@ -250,7 +249,6 @@ export const resultsMethods = {
   // The squad fell (or gave up: then there is no resurrection). The run is recorded when it is really over (endRun).
   onLoss({ gaveUp = false } = {}) {
     this.mode = 'lost';
-    for (const h of this.state.heroes) this.layerHero(this.views.get(h.uid), false); // GIVE UP: they still stand
     sfx.play('defeat');
     this.drawBossHud();
     this.banner.setText('');

@@ -84,7 +84,7 @@ function rim(a, u, n) {
   return (a[key] = out);
 }
 const FEATHER = ['..01', '.012', '0120', '120.', '2...'], FCOL = [0xff8a3d, 0xf2b632, 0xffe9a0];
-function itemLook(kind, a, u, s, h, broke, t) {
+export function itemLook(kind, a, u, s, h, broke, t) {
   const g = pen(), line = edges(a).filter(([, , n]) => n <= 1), H = u.bot - u.top, hitK = h < 300 ? 1 - ph(h, 60, 300) : 0;
   const col = (x, y, i) => {
     const v = (u.bot - y) / H; // 0 at the feet, 1 at the top

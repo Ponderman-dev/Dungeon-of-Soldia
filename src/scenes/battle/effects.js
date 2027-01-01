@@ -58,6 +58,7 @@ export const effectsMethods = {
   },
 
   drawStatusFx() {
+    this.drawBars();
     this.drawHeroHud();
     this.drawHitFx(); // hits first: a hit's colour flash wins over the status tint this frame
     if (!this.statusG) this.statusG = this.add.graphics().setDepth(DEPTH.heroBar - 0.05);

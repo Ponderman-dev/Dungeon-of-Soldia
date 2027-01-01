@@ -175,11 +175,18 @@
   },
   "bars": {
     "_about": "Health bars in a crowd (user, 2027-01-01: 'let's try tackle the health bar too'). use = the look in the game. now = as before; tidy = enemies and minions get a slim bar, heroes' bars lie on top of the others, no 'Lv' label in the fight; onHit = tidy + an enemy's or minion's bar only shows for showMs after its health changed, then fades (elites and the focused enemy keep theirs).",
-    "use": "tidy",
+    "_designs": "short / blocks / shaded / line = the drawn designs (systems/barLook.js barPixels): bar length by who it is = widths (px; elite also = bosses), colours = colors. Add showMs + fadeMs to any look for 'only when hit'.",
+    "use": "short",
+    "widths": { "hero": 44, "elite": 44, "strong": 34, "normal": 24, "fodder": 18, "minion": 24 },
+    "colors": { "hero": "0x4cd16a", "minion": "0x3c9c5e", "enemy": "0xe04b4b" },
     "looks": {
       "now": {},
       "tidy": { "thinOthers": true, "heroesOnTop": true, "hideLevel": true },
-      "onHit": { "thinOthers": true, "heroesOnTop": true, "hideLevel": true, "showMs": 1500, "fadeMs": 300 }
+      "onHit": { "thinOthers": true, "heroesOnTop": true, "hideLevel": true, "showMs": 1500, "fadeMs": 300 },
+      "short": { "design": "short", "heroesOnTop": true, "hideLevel": true },
+      "blocks": { "design": "blocks", "heroesOnTop": true, "hideLevel": true },
+      "shaded": { "design": "shaded", "heroesOnTop": true, "hideLevel": true },
+      "line": { "design": "line", "heroesOnTop": true, "hideLevel": true }
     }
   },
   "popups": {

@@ -13,7 +13,6 @@ import { artPixels } from '../../../src/systems/pixelArt.js';
 import { pen, rnd, statusLook, iceColor, iceBreak, FX_COLORS as C } from '../../../src/systems/statusFx.js';
 import { impactFx, critFx, blockFx, dodgeFx, IMPACT_MS } from '../../../src/systems/hitFx.js';
 import { thornsFx } from '../../../src/systems/itemFx.js';
-import { twoRows } from '../../../src/systems/fightText.js';
 import { actor, drawActor, body, paint, mix, hex, clamp, ph, easeOut } from './shields.js';
 
 export const Z = 3, W = 130, NAME_H = 118, WORD_H = 64, STILL = 700;
@@ -44,7 +43,7 @@ function pic(str, px, fillKey, fill, edgeColor, edge) {
 const flat = (str, px, color, edge = 1, edgeColor = 0) => pic(str, px, color, () => color, edgeColor, edge);
 const put = (ctx, c, cx, cy, a = 1) => { ctx.globalAlpha = a; ctx.drawImage(c, Math.round(cx - c.width / 2), Math.round(cy - c.height / 2)); ctx.globalAlpha = 1; };
 // A fight pop-up, like BattleScene.popText: rises 30px and fades in 650ms.
-const BIG = 26, SMALL = 17; let room = W * Z; // room = how wide the picture is (words stay inside it)
+const BIG = 26, SMALL = 17, LESS = 0.85; let room = W * Z; // room = how wide the picture is (words stay inside it)
 function pop(ctx, str, x, y, age, color, size = SMALL, ms = 650) { if (age < 0 || age >= ms) return; const q = age / ms, c = flat(str, size, color); put(ctx, c, clamp(x, c.width / 2 + 2, room - c.width / 2 - 2), Math.max(y, 42) - 30 * (1 - (1 - q) * (1 - q)), 1 - q * q); }
 
 // ---- pictures --------------------------------------------------------------------------------------------------------
@@ -75,12 +74,11 @@ function chip(ctx, a, icon, n = 1, age = 1e9) {
 }
 
 // ---- SKILL NAMES -----------------------------------------------------------------------------------------------------
+// Round 1 (2027-01-01): now / A ribbon / B blade stroke / C skill icon + name / D hero call. User: 'How about C but only skill icons'.
 export const NAMES = {
-  now: { name: 'Now', desc: 'Plain coloured letters with a black line around them.' },
-  A: { name: 'Ribbon', desc: 'The name on a cloth ribbon in the hero\'s colour. Nothing else in the fight looks like it.' },
-  B: { name: 'Blade stroke', desc: 'Bright two-colour letters, no black line, with a sword stroke that flashes under them.' },
-  C: { name: 'Skill icon', desc: 'The skill\'s own icon next to its name, so you know it by the picture too.' },
-  D: { name: 'Hero call', desc: 'The hero\'s face and the name at the top, always in the same spot. Nothing covers the fight.' },
+  C1: { name: 'Icon', desc: 'Only the skill\'s icon, the same size as in C.' },
+  C2: { name: 'Big icon', desc: 'The icon one and a half times as big, so it stands out in a busy fight.' },
+  C3: { name: 'Big icon with a stroke', desc: 'The big icon, with a sword stroke in the hero\'s colour that flashes under it.' },
 };
 const CASTS = [
   { at: 300, i: 0, id: 'knight', skill: 'defense_bash', name: 'DEFENSE BASH', hit: [0], dmg: 148 },
@@ -93,58 +91,25 @@ const fight = () => (cast ||= {
   squad: [actor(H1('knight'), 50, 58, false), actor(H1('mage'), 27, 84, false), actor(H1('cleric'), 50, 112, false)],
   foes: [actor(enemies.goblin, 80, 58, true), actor(enemies.skeletonArcher, 106, 84, true), actor(enemies.goblin, 80, 112, true)],
 });
-const rowsOf = (name) => twoRows(name).split('\n');
 // The name's in / hold / out (the game's own timing): [alpha, dy]
 function beat(s) {
   const end = N.inMs + N.holdMs;
   if (s < 0 || s > end + N.outMs) return null;
   return s < N.inMs ? [s / N.inMs, N.risePx * (1 - s / N.inMs)] : s < end ? [1, 0] : [1 - (s - end) / N.outMs, -N.risePx * ((s - end) / N.outMs)];
 }
-function ribbon(ctx, cx, cy, w, h, col, s, a) { // a cloth band with folded, notched tails; it unrolls from the middle
-  const open = easeOut(ph(s, 0, 110)), half = (w / 2) * open, k = 3, dye = (m) => [16, 8, 0].reduce((o, b) => { const v = (col >> b) & 255; return o | (Math.round(v * (v / 255) * m) << b); }, 0), dark = dye(0.66), deep = dye(0.42), lite = mix(col, 0xffffff, 0.15);
-  ctx.globalAlpha = a;
-  const wave = (x) => Math.round(Math.sin(x / 26 + s / 260) * 1.2) * k / 3 * 2;
-  const cell = (x, y, c, ww = k, hh = k) => { ctx.fillStyle = hex(c); ctx.fillRect(Math.round(x), Math.round(y), ww, hh); };
-  for (const d of [-1, 1]) for (let i = 0; i < 7; i++) { // the tails hang lower, behind the band, with a V cut
-    const x = cx + d * (half - 9 + i * k), top = cy - h / 2 + 7 + i * 0.6, hh = h - 3, notch = Math.max(0, i - 3) * 3;
-    for (let y = 0; y < hh; y += k) if (Math.abs(y - hh / 2) >= notch) cell(x - (d < 0 ? k : 0), top + y, i < 2 ? deep : mix(dark, deep, 0.35));
-  }
-  for (let x = -half; x < half; x += k) { const dy = wave(x); cell(cx + x, cy - h / 2 + dy, dark, k, h); cell(cx + x, cy - h / 2 + dy, lite); cell(cx + x, cy + h / 2 - k + dy, mix(col, dark, 0.45)); if (Math.abs(x) > half - 8) cell(cx + x, cy - h / 2 + dy + k, deep, k, h - 2 * k); }
-  ctx.globalAlpha = 1;
-}
 function stroke(ctx, cx, y, w, col, s, a) { // a sword stroke: thin, thick, thin; drawn left to right, then it stays
   const p = easeOut(ph(s, 20, 150)); ctx.globalAlpha = a;
   for (let i = 0; i < w * p; i += 2) { const q = i / w, th = Math.max(1, Math.round(Math.sin(Math.pow(q, 0.6) * Math.PI) * 5)), x = cx - w / 2 + i, yy = y + 4 - q * 8; ctx.fillStyle = hex(mix(col, 0x200a20, 0.35)); ctx.fillRect(Math.round(x), Math.round(yy), 2, th + 1); ctx.fillStyle = hex(mix(col, 0xffffff, s < 220 ? 0.85 : 0.45)); ctx.fillRect(Math.round(x), Math.round(yy), 2, Math.max(1, th - 1)); }
   ctx.globalAlpha = 1;
 }
-function face(ctx, a, x, y, size) { // the hero's head in a clipped window
-  const u = body(a); ctx.save(); ctx.beginPath(); ctx.rect(x, y, size, size); ctx.clip();
-  ctx.translate(Math.round(x + size / 2 - u.x * Z), Math.round(y + 4 - u.top * Z)); drawActor(ctx, a, null, 0); ctx.restore();
-}
 function nameOf(ctx, key, c, s, a) {
   const b = beat(s); if (!b) return;
-  const [al, dy] = b, css = HC[c.id], col = num(css), u = body(a), rows = rowsOf(c.name), R = N.rowPx;
-  const txt = (r, edge = 2, ec = 0) => flat(r, 20, col, edge, ec);
+  const [al, dy] = b, css = HC[c.id], col = num(css), u = body(a);
   let cx = u.x * Z; const low = u.top * Z - N.abovePx; // the lowest row
-  const wide = (list) => Math.max(...list.map((p) => p.width));
   const keep = (w) => { cx = clamp(cx, w / 2 + 6, W * Z - w / 2 - 6); };
-  if (key === 'now') { const p = rows.map((r) => txt(r)); keep(wide(p)); p.forEach((q, i) => put(ctx, q, cx, low + dy - (rows.length - 1 - i) * (R - 4), al)); return; }
-  if (key === 'A') {
-    const ink = mix(col, 0x1a0a20, 0.78), p = rows.map((r) => flat(r, 20, mix(col, 0xffffff, 0.78), 1, ink)), w = wide(p) + 22, h = rows.length * 18 + 12; keep(w + 30);
-    ribbon(ctx, cx, low + dy - (rows.length - 1) * 9, w, h, col, s, al); if (s > 50) p.forEach((q, i) => put(ctx, q, cx, low + dy - (rows.length - 1 - i) * 18 + 1, al)); return;
-  }
-  if (key === 'B') {
-    const ink = mix(col, 0x200a20, 0.72), p = rows.map((r) => pic(r, 20, `two${col}`, (x, q) => (q < 0.45 ? mix(col, 0xffffff, 0.75) : q < 0.58 ? 0xffffff : col), ink, 2)), w = wide(p); keep(w + 20);
-    stroke(ctx, cx, low + dy + 12, w + 20, col, s, al); p.forEach((q, i) => put(ctx, q, cx, low + dy - 3 - (rows.length - 1 - i) * (R - 4), al)); return;
-  }
-  if (key === 'C') {
-    const p = rows.map((r) => txt(r, 2, mix(col, 0x140a1c, 0.85))), w = wide(p), all = w + 38; keep(all);
-    const cy = low + dy - (rows.length - 1) * 9, hop = s < 130 ? 1 : 0; art(ctx, skillIcons[c.skill], cx - all / 2 + 16, cy - hop * 3, 2, al);
-    p.forEach((q, i) => { ctx.globalAlpha = al; ctx.drawImage(q, Math.round(cx - all / 2 + 36), Math.round(cy - q.height / 2 - ((rows.length - 1) / 2 - i) * 18)); ctx.globalAlpha = 1; }); return;
-  }
-  const slide = -14 * (1 - al), q = flat(c.name, 20, mix(col, 0xffffff, 0.2), 1, mix(col, 0x140a1c, 0.85)), w = q.width + 56, x0 = Math.round((W * Z - w) / 2 + slide), y0 = 10; // D: always here
-  ctx.globalAlpha = al; for (let i = 0; i < w; i += 3) { const fade = Math.min(1, (w - i) / 60); ctx.globalAlpha = al * 0.88 * fade; ctx.fillStyle = hex(mix(col, 0x140a1c, 0.8)); ctx.fillRect(x0 + i, y0, 3, 36); ctx.fillStyle = css; ctx.fillRect(x0 + i, y0 + 33, 3, 3); }
-  ctx.globalAlpha = al; face(ctx, a, x0 + 3, y0, 42); ctx.drawImage(q, x0 + 48, Math.round(y0 + 17 - q.height / 2)); ctx.globalAlpha = 1;
+  const k = key === 'C1' ? 2 : 3, size = 16 * k, grow = s < 60 ? 1 : 0, cy = low + 10 - size / 2 + dy; keep(size); // it pops in a step bigger, then settles
+  if (key === 'C3') stroke(ctx, cx, cy + size / 2 + 2, size + 26, col, s, al);
+  art(ctx, skillIcons[c.skill], cx, cy, k + grow, al);
 }
 export function drawName(ctx, key, t0) {
   const t = t0 % NAME_LOOP, { squad, foes } = fight(), fx = []; ctx.imageSmoothingEnabled = false; ground(ctx, W, NAME_H);
@@ -160,39 +125,38 @@ export function drawName(ctx, key, t0) {
 }
 
 // ---- WORDS -----------------------------------------------------------------------------------------------------------
+// Round 1 answers: 'Use new' for every word marked done, 'Keep' for the keep words, then 'keep as word can make 15% smaller'.
 export const GROUPS = {
-  gone: { name: 'Take the word away', desc: 'The picture already shows what happened.' },
-  small: { name: 'Make it smaller', desc: 'It is damage, so the number stays.' },
-  icon: { name: 'Use an icon instead', desc: 'Like the Mage\'s purple orb. These icons are new.' },
-  keep: { name: 'Keep as words', desc: 'You need to read these, so I would leave them as they are.' },
+  gone: { name: 'Still need your answer', desc: 'You did not tap these three. My idea is to take the word away, because the picture already shows it.' },
+  keep: { name: 'Words we keep', desc: 'Left is the size now, right is 15% smaller.' },
 };
 const E = 600, LOOP = 2400; // when the thing happens, and the loop
 const GOLD = 0xffd24d, GREEN = 0x6dff8f;
 // hero / foe: who stands there; play(k, isNew, s) paints over them (s = ms since it happened).
 export const WORDS = {
-  blocked: { group: 'gone', word: 'Blocked!', desc: 'A shield flashes and there is a sound.', hero: 'knight', foe: 'goblin', who: 'hero' },
-  miss: { group: 'gone', word: 'Miss!', desc: 'The hero steps aside and there is a sound.', hero: 'rogue', foe: 'goblin', who: 'hero' },
+  blocked: { group: 'done', word: 'Blocked!', desc: 'A shield flashes and there is a sound.', hero: 'knight', foe: 'goblin', who: 'hero' },
+  miss: { group: 'done', word: 'Miss!', desc: 'The hero steps aside and there is a sound.', hero: 'rogue', foe: 'goblin', who: 'hero' },
   shatter: { group: 'gone', word: 'Shatter!', desc: 'The ice breaks off the enemy.', hero: 'mage', foe: 'frostRevenant', who: 'foe' },
   reflected: { group: 'gone', word: 'Reflected!', desc: 'The Mirror Buckler icon pops up.', hero: 'knight', foe: 'skeletonArcher', who: 'hero' },
-  orders: { group: 'gone', word: 'On it! / Moving!', desc: 'You gave this order yourself, and the hero walks off.', hero: 'berserker', foe: 'goblin', who: 'hero' },
+  orders: { group: 'done', word: 'On it! / Moving!', desc: 'You gave this order yourself, and the hero walks off.', hero: 'berserker', foe: 'goblin', who: 'hero' },
   counter: { group: 'gone', word: 'Counter!', desc: 'The Samurai cuts back and a big number shows.', hero: 'samurai', foe: 'goblin', who: 'hero' },
-  volley: { group: 'gone', word: 'Volley!', desc: 'The extra arrows and their numbers show it.', hero: 'archer', foe: 'goblin', who: 'hero' },
-  buffs: { group: 'gone', word: 'BUFF! / REGEN! / STANCE! / DARK!', desc: 'The status icon above the health bar shows it.', hero: 'berserker', foe: 'goblin', who: 'hero' },
-  thorns: { group: 'small', word: '12 thorns', desc: 'Only a small purple number.', hero: 'knight', foe: 'goblin', who: 'foe' },
-  souls: { group: 'icon', word: 'Souls x5!', desc: 'A soul that counts up. It would replace the thin purple bar too.', hero: 'necromancer', foe: 'goblin', who: 'hero' },
-  grudge: { group: 'icon', word: 'Grudge x5!', desc: 'A cracked shield that counts up. It would replace the thin orange bar too.', hero: 'knight', foe: 'goblin', who: 'hero' },
-  feed: { group: 'icon', word: 'Feed x3', desc: 'Meat on a bone, above the Pit Fiend that grows stronger.', hero: 'mage', foe: 'pitFiend', who: 'foe' },
-  echo: { group: 'icon', word: 'Echo!', desc: 'A small double wave pops up when a skill goes off twice.', hero: 'mage', foe: 'goblin', who: 'hero' },
+  volley: { group: 'done', word: 'Volley!', desc: 'The extra arrows and their numbers show it.', hero: 'archer', foe: 'goblin', who: 'hero' },
+  buffs: { group: 'done', word: 'BUFF! / REGEN! / STANCE! / DARK!', desc: 'The status icon above the health bar shows it.', hero: 'berserker', foe: 'goblin', who: 'hero' },
+  thorns: { group: 'done', word: '12 thorns', desc: 'Only a small purple number.', hero: 'knight', foe: 'goblin', who: 'foe' },
+  souls: { group: 'done', word: 'Souls x5!', desc: 'A soul that counts up. It would replace the thin purple bar too.', hero: 'necromancer', foe: 'goblin', who: 'hero' },
+  grudge: { group: 'done', word: 'Grudge x5!', desc: 'A cracked shield that counts up. It would replace the thin orange bar too.', hero: 'knight', foe: 'goblin', who: 'hero' },
+  feed: { group: 'done', word: 'Feed x3', desc: 'Meat on a bone, above the Pit Fiend that grows stronger.', hero: 'mage', foe: 'pitFiend', who: 'foe' },
+  echo: { group: 'done', word: 'Echo!', desc: 'A small double wave pops up when a skill goes off twice.', hero: 'mage', foe: 'goblin', who: 'hero' },
   status: { group: 'keep', word: 'FREEZE! STUN! FEAR! CHARM! SILENCE! ROOTED! WEBBED! NO HEAL! ON FIRE! INVULNERABLE!', desc: 'They tell you who cannot act, or what is going wrong.' },
-  moments: { group: 'keep', word: 'LEVEL UP, Interrupted!, Immune!, DOOM!', desc: 'They are rare, and each one matters.' },
+  moments: { group: 'keep', word: 'Interrupted! Immune! DOOM!', desc: 'LEVEL UP is already much smaller than these, so it stays as it is.' },
   boss: { group: 'keep', word: 'Enraged! Exposed! Break the crystal!', desc: 'Boss words tell you what to do next.' },
-  rare: { group: 'keep', word: 'Bloodthirst! Perfect Cut! Convergence! Split! Leech!', desc: 'They show up now and then. I can turn them into icons later if they bother you.' },
+  rare: { group: 'keep', word: 'Bloodthirst! Perfect Cut! Convergence! Split! Leech!', desc: 'They show up now and then.' },
 };
 const KEEP = {
   status: [['FREEZE!', 0x9fe0ff], ['STUN!', 0xffd84d], ['FEAR!', 0xb08aff], ['CHARM!', 0xff9fd8], ['SILENCE!', 0xc8b8e8], ['ROOTED!', 0xc8a070], ['WEBBED!', 0xe8e8f0], ['NO HEAL!', 0xff7a7a], ['ON FIRE!', 0xffa040], ['INVULNERABLE!', 0xffe08a]],
-  moments: [['LEVEL UP', GOLD], ['Interrupted!', 0xff8a5c], ['Immune!', 0xffe08a], ['DOOM!', 0xc070ff]],
-  boss: [['Enraged!', 0xff4a3a], ['Exposed!', 0xff9a7a], ['Break the crystal!', 0xc8a0ff]],
-  rare: [['Bloodthirst!', GOLD], ['Perfect Cut!', GOLD], ['Convergence!', GOLD], ['Split!', GOLD], ['Leech!', GOLD]],
+  moments: [['Immune!', 0xffe08a], ['DOOM!', 0xc070ff]],
+  boss: [['Enraged!', 0xff4a3a], ['Exposed!', 0xff9a7a]],
+  rare: [['Split!', GOLD], ['Leech!', GOLD]],
 };
 const pairs = {};
 const foeDef = (id) => enemies[id] || Object.values(enemies).find((e) => e && e.parts && (e.id === id || (e.name || '').replace(/\W/g, '').toLowerCase() === id.toLowerCase()));
@@ -238,9 +202,12 @@ let clock = 0; const turn = () => Math.floor(clock / LOOP);
 export function drawWord(ctx, id, t0) {
   clock = t0; const d = WORDS[id]; ctx.imageSmoothingEnabled = false;
   if (d.group === 'keep') {
-    const list = KEEP[id], a = (pairs[id] ||= id === 'boss' ? actor(enemies.grukk, 65, 74, true) : id === 'status' ? actor(enemies.goblin, 65, 58, true) : actor(H1(id === 'rare' ? 'samurai' : 'knight'), 65, 58, false)), i = Math.floor(t0 / 900) % list.length, u = body(a);
-    ground(ctx, W, WORD_H); drawActor(ctx, a, null, 0); bar(ctx, a, a.faceLeft ? '#d0473c' : '#4caf50', 0.8); pop(ctx, list[i][0], u.x * Z, u.top * Z - 18, t0 % 900, list[i][1], id === 'status' ? SMALL : BIG, 850); return;
+    const list = KEEP[id], a = (pairs[id] ||= id === 'boss' ? actor(enemies.grukk, 32, 74, true) : id === 'status' ? actor(enemies.goblin, 32, 58, true) : actor(H1(id === 'rare' ? 'samurai' : 'knight'), 32, 58, false)), i = Math.floor(t0 / 900) % list.length, u = body(a), size = id === 'status' ? SMALL : BIG;
+    sides(ctx, (isNew) => { ground(ctx, 65, WORD_H); drawActor(ctx, a, null, 0); bar(ctx, a, a.faceLeft ? '#d0473c' : '#4caf50', 0.8); pop(ctx, list[i][0], u.x * Z, u.top * Z - 18, t0 % 900, list[i][1], isNew ? Math.round(size * LESS) : size, 850); }); return;
   }
-  const t = t0 % LOOP, w = W * Z / 2, hgt = WORD_H * Z;
-  for (const k of [0, 1]) { ctx.save(); ctx.beginPath(); ctx.rect(k * w, 0, w - (k ? 0 : 2), hgt); ctx.clip(); ctx.translate(k * w, 0); room = w - 2; half(ctx, id, !!k, t); room = W * Z; ctx.restore(); }
+  sides(ctx, (isNew) => half(ctx, id, isNew, t0 % LOOP));
+}
+function sides(ctx, fn) {
+  const w = W * Z / 2;
+  for (const k of [0, 1]) { ctx.save(); ctx.beginPath(); ctx.rect(k * w, 0, w - (k ? 0 : 2), WORD_H * Z); ctx.clip(); ctx.translate(k * w, 0); room = w - 2; fn(!!k); room = W * Z; ctx.restore(); }
 }

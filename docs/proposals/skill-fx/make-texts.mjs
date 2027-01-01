@@ -1,5 +1,5 @@
 // Builds the FIGHT TEXT REVIEW (texts.js: skill name designs + every fight word now / new), published as the review page's index.html (CLAUDE.md 'Preview pages').
-// Answers are kept in the page's db: collection `texts1`, doc `names` { pick, text } and doc `words` { <word id>: 'yes' | 'no', text } (round 1); round 2 = `names2`, `words2`.
+// Answers are kept in the page's db: collection `texts1`, doc `names` { pick, text } and doc `words` { <word id>: 'yes' | 'no', text } (round 1); round 2 = `names2`, `words2`; fonts = `font1`.
 // Run: node docs/proposals/skill-fx/make-texts.mjs <out.html>
 import fs from 'node:fs';
 import { build } from 'vite';

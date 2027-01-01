@@ -3,6 +3,12 @@
 //   drawName(ctx, key, t): a skill name design in a small fight (three heroes cast in turn).
 //   drawWord(ctx, id, t): one fight word, left half = now, right half = the idea (a `keep` word fills the whole picture).
 import fontUrl from '../../../src/assets/fonts/ironslab.ttf?inline';
+import smallUrl from '../../../src/assets/fonts/soldia-small.woff2?inline';
+import narrowUrl from './fonts/ironslab-narrow.ttf?inline'; // make-narrow-font.py
+import j10 from './fonts/jersey-10.woff2?inline'; // (Jersey and VT323: free fonts, SIL Open Font License, from @fontsource)
+import j15 from './fonts/jersey-15.woff2?inline';
+import j20 from './fonts/jersey-20.woff2?inline';
+import vt from './fonts/vt323.woff2?inline';
 import heroes from '../../../src/data/heroes.json';
 import enemies from '../../../src/data/enemies.json';
 import statusIcons from '../../../src/data/statusIcons.json';
@@ -16,7 +22,7 @@ import { thornsFx } from '../../../src/systems/itemFx.js';
 import { actor, drawActor, body, paint, mix, hex, clamp, ph, easeOut } from './shields.js';
 
 export const Z = 3, W = 130, NAME_H = 118, WORD_H = 64, STILL = 700;
-export const ready = (async () => { const f = new FontFace('Ironslab', `url(${fontUrl})`); await f.load(); document.fonts.add(f); })();
+export const ready = Promise.all(Object.entries({ Ironslab: fontUrl, SoldiaSmall: smallUrl, Narrow: narrowUrl, Jersey10: j10, Jersey15: j15, Jersey20: j20, VT323: vt }).map(async ([n, u]) => { const f = new FontFace(n, `url(${u})`); await f.load(); document.fonts.add(f); }));
 const N = combat.skillFx.name, HC = N.heroColors;
 const num = (css) => parseInt(css.slice(1), 16);
 const H1 = (id) => heroes.find((h) => h.id === id);
@@ -24,11 +30,11 @@ const H1 = (id) => heroes.find((h) => h.id === id);
 // ---- text -----------------------------------------------------------------------------------------------------------
 // One line of game text as a ready picture: crisp pixels, an outline `edge` px thick. `fill(x, y, h)` colours each pixel.
 const made = new Map();
-function pic(str, px, fillKey, fill, edgeColor, edge) {
-  const key = [str, px, fillKey, edgeColor, edge].join('|'); if (made.has(key)) return made.get(key);
+function pic(str, px, fillKey, fill, edgeColor, edge, family = 'Ironslab') {
+  const key = [family, str, px, fillKey, edgeColor, edge].join('|'); if (made.has(key)) return made.get(key);
   const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), pad = edge + 1;
-  const font = `${px}px Ironslab`; x.font = font; const w = Math.ceil(x.measureText(str).width), h = px;
-  c.width = w + pad * 2; c.height = h + pad * 2; x.font = font; x.textBaseline = 'alphabetic'; x.fillText(str, pad, pad + Math.round(px * 0.8));
+  const font = `${px}px ${family}`; x.font = font; const w = Math.ceil(x.measureText(str).width), h = Math.ceil(px * 1.15);
+  c.width = w + pad * 2; c.height = h + pad * 2; x.font = font; x.textBaseline = 'alphabetic'; x.fillText(str, pad, pad + Math.round(px * (family === 'SoldiaSmall' ? 1 : 0.8)));
   const img = x.getImageData(0, 0, c.width, c.height), d = img.data, on = [];
   for (let i = 0; i < d.length / 4; i++) on[i] = d[i * 4 + 3] >= 110;
   let y0 = h, y1 = 0; on.forEach((v, i) => { if (v) { const y = Math.floor(i / c.width); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } });
@@ -40,7 +46,7 @@ function pic(str, px, fillKey, fill, edgeColor, edge) {
   }
   x.putImageData(img, 0, 0); made.set(key, c); return c;
 }
-const flat = (str, px, color, edge = 1, edgeColor = 0) => pic(str, px, color, () => color, edgeColor, edge);
+const flat = (str, px, color, edge = 1, edgeColor = 0, family = 'Ironslab') => pic(str, px, color, () => color, edgeColor, edge, family);
 const put = (ctx, c, cx, cy, a = 1) => { ctx.globalAlpha = a; ctx.drawImage(c, Math.round(cx - c.width / 2), Math.round(cy - c.height / 2)); ctx.globalAlpha = 1; };
 // A fight pop-up, like BattleScene.popText: rises 30px and fades in 650ms.
 const BIG = 26, SMALL = 17, LESS = 0.85; let room = W * Z; // room = how wide the picture is (words stay inside it)
@@ -128,7 +134,6 @@ export function drawName(ctx, key, t0) {
 // Round 1 answers: 'Use new' for every word marked done, 'Keep' for the keep words, then 'keep as word can make 15% smaller'.
 export const GROUPS = {
   gone: { name: 'Still need your answer', desc: 'You did not tap these three. My idea is to take the word away, because the picture already shows it.' },
-  keep: { name: 'Words we keep', desc: 'Left is the size now, right is 15% smaller.' },
 };
 const E = 600, LOOP = 2400; // when the thing happens, and the loop
 const GOLD = 0xffd24d, GREEN = 0x6dff8f;
@@ -210,4 +215,30 @@ export function drawWord(ctx, id, t0) {
 function sides(ctx, fn) {
   const w = W * Z / 2;
   for (const k of [0, 1]) { ctx.save(); ctx.beginPath(); ctx.rect(k * w, 0, w - (k ? 0 : 2), WORD_H * Z); ctx.clip(); ctx.translate(k * w, 0); room = w - 2; fn(!!k); room = W * Z; ctx.restore(); }
+}
+
+// ---- FONTS (user: 'our font is very wide, maybe it's time for a new better font') ----------------------------------------
+// [family, px] per use: num = the big numbers, word = fight words (the 15% smaller size), stat = FREEZE! and small hits, menu = titles and buttons.
+export const FONT_H = 142;
+export const FONTS = {
+  now: { name: 'Now: Ironslab', desc: 'Your own font. Most letters are 7 pixels wide.', num: ['Ironslab', 26], word: ['Ironslab', 22], stat: ['Ironslab', 14], menu: ['Ironslab', 20] },
+  F1: { name: 'Ironslab Narrow', desc: 'Your own font again. I redrew the letters 5 pixels wide, with the same height and thickness.', num: ['Narrow', 30], word: ['Narrow', 20], stat: ['Narrow', 15], menu: ['Narrow', 20] },
+  F2: { name: 'Jersey', desc: 'A tall, clean font, like the numbers on a sports shirt. Free to use.', num: ['Jersey20', 34], word: ['Jersey15', 27], stat: ['Jersey10', 18.667], menu: ['Jersey15', 27] },
+  F3: { name: 'VT323', desc: 'A thin font, like an old computer screen. Free to use.', num: ['VT323', 32], word: ['VT323', 32], stat: ['VT323', 16], menu: ['VT323', 32] },
+};
+let crew = null;
+export function drawFont(ctx, key, t) {
+  const F = FONTS[key], fh = 74; crew ||= [actor(H1('knight'), 24, 64, false), actor(enemies.goblin, 52, 64, true), actor(H1('mage'), 82, 64, false), actor(enemies.skeletonArcher, 110, 64, true)];
+  const txt = ([f, px], str, color, edge = 1) => flat(str, px, color, edge, 0, f);
+  const rise = (at, c, x, y) => { const q = ((t - at + 9600) % 2400) / 1100; if (q < 1) put(ctx, c, clamp(x, c.width / 2 + 2, W * Z - c.width / 2 - 2), y - 30 * (1 - (1 - q) * (1 - q)), 1 - q * q * q); };
+  ctx.imageSmoothingEnabled = false; ground(ctx, W, fh); crew.forEach((a) => { drawActor(ctx, a, null, 0); bar(ctx, a, a.faceLeft ? '#d0473c' : '#4caf50', 0.8); });
+  const n = Math.floor(t / 2400), pick = (l) => l[n % l.length], X = crew.map((a) => body(a).x * Z), T = crew.map((a) => body(a).top * Z - 24);
+  rise(0, txt(F.num, pick(['148', '1275', '96!']), 0xffc870), X[1], T[1]); rise(250, txt(F.word, pick(['Interrupted!', 'Perfect Cut!', 'Bloodthirst!']), 0xffd24d), X[0], T[0] - 24);
+  rise(1100, txt(F.stat, pick(['FREEZE!', 'SILENCE!', 'ROOTED!']), 0x9fe0ff), X[3], T[3]); rise(1300, txt(F.num, pick(['203', '87', '364']), 0xc8a8ff), X[1] + 6, T[1]); rise(900, txt(F.stat, '+24', GREEN), X[2], T[2]);
+  // a piece of menu: the title, an item, a button (its small text stays as it is)
+  const y0 = fh * Z, left = (c, x, y) => ctx.drawImage(c, x, Math.round(y - c.height / 2)); ctx.fillStyle = '#0c0a12'; ctx.fillRect(0, y0, W * Z, FONT_H * Z - y0);
+  left(txt(F.menu, 'CHOOSE A REWARD', 0xffffff, 0), 14, y0 + 26); const fl = txt(F.menu, 'FLOOR 12', GOLD, 0); left(fl, W * Z - 14 - fl.width, y0 + 26);
+  ctx.fillStyle = '#2a2138'; ctx.fillRect(14, y0 + 50, W * Z - 28, 62); art(ctx, itemIcons.fire_heart, 46, y0 + 81, 2); left(txt(F.menu, 'Fire Heart', 0xffb060, 0), 78, y0 + 70);
+  left(flat('20% health shield that burns attackers', 8, 0xd8d0e0, 0, 0, 'SoldiaSmall'), 78, y0 + 95);
+  ctx.fillStyle = '#c8685a'; ctx.fillRect(14, y0 + 126, W * Z - 28, 42); put(ctx, txt(F.menu, 'TAKE IT TO THE DUNGEON', 0xffffff, 0), W * Z / 2, y0 + 148);
 }

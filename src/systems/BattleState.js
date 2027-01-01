@@ -637,7 +637,7 @@ export default class BattleState {
       }
     }
     if (unit.side === 'enemy' && unit.def.punchBurn && target.alive && !hit.dodged) this.hotHit(unit, target, events); // Ignatius
-    if (unit.side === 'enemy' && unit.def.leech && !hit.dodged) this.leechHeal(unit, hit, events); // Soul Leech heals a hurt friend
+    if (unit.side === 'enemy' && unit.def.leech && !hit.dodged) this.leechHeal(unit, target, hit, events); // Soul Leech heals a hurt friend
     // An empowered beat (Mage Spellweaver, Bard Rhythm): a free extra hit and debuffs on the target.
     for (const f of empower) {
       const c = f.counter;

@@ -13,6 +13,7 @@ import { ELEMENT_SLASH, MOMENT_MS, softHitStarts } from '../../systems/hitFx.js'
 import { showsStatusWord } from '../../systems/fightText.js';
 import { countEvents } from '../../systems/runStats.js';
 import { noteEvents } from '../../systems/glossary.js';
+import { cueOf, bodyColors } from '../../systems/cueFx.js';
 import { shotLandMs, shotHit, barLoss } from '../../systems/hitLanding.js';
 import { SLOT_Y, T, FX, itemDefs, TUNE, DASH_BY_NAME, LOOK_BY_NAME, waveLook, charScale, DEPTH, SLOT_HUD } from './shared.js';
 
@@ -101,8 +102,8 @@ export const eventsMethods = {
         return;
       }
       if (e.result.dodged) {
-        if (e.result.blocked) { this.popText(t, 'Blocked!', '#9fc4ff', true); this.addMoment('block', t, a); if (a && e.basic && e.attacker.def.boss) this.addImpact(e, a, t); sfx.play('block'); }
-        else { this.popText(t, 'Miss!', '#aaaaaa'); this.addMoment('dodge', t, a); sfx.play('miss'); }
+        if (e.result.blocked) { this.addMoment('block', t, a); if (a && e.basic && e.attacker.def.boss) this.addImpact(e, a, t); sfx.play('block'); }
+        else { this.addMoment('dodge', t, a); sfx.play('miss'); }
         return;
       }
       this.hitSound(e);
@@ -110,8 +111,8 @@ export const eventsMethods = {
       if (t.unit.side === 'hero' && e.result.amount > 0) this.buzz();
       this.drawChips(t); // the shield tag shows what is left
       if (e.result.absorbed > 0) {
-        sfx.play('shieldSoak'); // no words for shields (user): the bubble and the light-blue bar show it
-        this.addMoment('soak', t, a);
+        sfx.play('shieldSoak'); // no words for shields (user): its line blinks and the light-blue bar shrinks
+        this.shieldHit(t);
         if (e.result.fullyAbsorbed) { if (a && e.basic && e.attacker.def.boss) this.addImpact(e, a, t); return; } // a boss's blow always shows on the hero it struck
         e.result = { ...e.result, amount: e.result.amount - e.result.absorbed };
       }
@@ -178,7 +179,7 @@ export const eventsMethods = {
       cv.ch.castCancel();
       if (cv.laneFx) { this.dropFx(cv.laneFx); cv.laneFx = null; cv.laneNudge = false; } // a stopped Gang Charge: its lane goes away
       if (cv.leapLift && e.unit.side === 'enemy' && !e.unit.statuses.some((st) => st.type === 'airborne')) this.tweens.add({ targets: cv, leapLift: 0, duration: 200, ease: 'Quad.easeIn' }); // a stopped slam drops
-      if (e.reason === 'interrupted') { this.popText(this.views.get(e.unit.uid), 'Interrupted!', '#ff8a5c', true); sfx.play('interrupted'); }
+      if (e.reason === 'interrupted') { this.snapBar(cv); this.playCue('interrupted', cv); sfx.play('interrupted'); }
     } else if (e.type === 'cast') {
       const caster = this.views.get(e.unit.uid);
       if (e.unit.side === 'hero' && !e.unit.minion) this.dropSpeech();
@@ -341,7 +342,7 @@ export const eventsMethods = {
       const v = this.views.get(e.unit.uid);
       this.drawChips(v);
       this.setBar(v);
-      this.addMoment('shieldBreak', v);
+      this.shieldHit(v, true);
       this.cameras.main.shake(90, 0.003);
     } else if (e.type === 'soulFeed') { // Soul Lantern: every kill, glowing green lines swirl round the holder
       const hv = this.views.get(e.unit.uid);
@@ -349,7 +350,7 @@ export const eventsMethods = {
     } else if (e.type === 'proc') {
       const v = this.views.get(e.unit.uid);
       if (e.itemId && itemDefs[e.itemId]) this.itemProc(e, v); // an item: its icon pops + its own effect
-      else this.popText(v, e.label, UI.fightGold, true); // passives and other moments keep their text
+      else this.procCue(e, v); // passives and other moments: a small picture, or a word
     } else if (e.type === 'lifesteal') {
       const v = this.views.get(e.unit.uid), fv = this.views.get(e.from.uid);
       if (v && fv) { const a = this.fxPoint(fv); this.addFx(itemFx.ITEM_MS.lifesteal, (q) => itemFx.lifestealFx(q, a, v.ch.active ? this.fxPoint(v) : a), ['item', 'lifesteal']); }
@@ -361,7 +362,7 @@ export const eventsMethods = {
     } else if (e.type === 'thorns') {
       const v = this.views.get(e.unit.uid);
       this.setBar(v);
-      this.popText(v, `${e.amount} thorns`, '#e8a0ff');
+      this.popText(v, String(e.amount), '#e8a0ff'); // just the number: the spikes and its colour say thorns
       const hv = e.holder ? this.views.get(e.holder.uid) : null;
       if (hv) this.addFx(itemFx.ITEM_MS.thorns, (q) => (hv.ch.active ? itemFx.thornsFx(q, this.fxBody(hv)) : []), ['item', 'thorns']); // spikes jab out of the holder
     } else if (e.type === 'dot') {
@@ -392,8 +393,8 @@ export const eventsMethods = {
     } else if (e.type === 'reaction') {
       // Mage's reactions: a big coloured word over the enemy.
       const v = this.views.get(e.unit.uid);
-      const look = { steam: ['Steam!', '#e8e8f0'], shatter: ['Shatter!', '#8fe0ff'], overload: ['Overload!', '#ffa040'] }[e.kind];
-      if (v && look) { this.popText(v, look[0], look[1], true); v.ch.flash(Number('0x' + look[1].slice(1)), 140); }
+      const look = { steam: ['Steam!', '#e8e8f0'], shatter: [null, '#8fe0ff'], overload: ['Overload!', '#ffa040'] }[e.kind];
+      if (v && look) { if (look[0]) this.popText(v, look[0], look[1], true); v.ch.flash(Number('0x' + look[1].slice(1)), 140); }
     } else if (e.type === 'song') {
       const v = this.views.get(e.unit.uid);
       if (v && e.song) this.popText(v, e.song === 'ballad' ? 'Ballad!' : 'March!', e.song === 'ballad' ? '#6dff8f' : '#ffb84d', true); // song: null = it stopped
@@ -414,7 +415,7 @@ export const eventsMethods = {
       const v = this.views.get(e.unit.uid);
       this.setBar(v);
       if (v.lvl) v.lvl.setText(`Lv${e.unit.level}`);
-      this.popText(v, `LEVEL UP\nLv${e.unit.level}`, UI.fightGold, true, 8); // two short lines: three heroes levelling at once don't print over each other
+      this.levelUp(v);
     } else if (e.type === 'death') {
       const v = this.views.get(e.unit.uid);
       this.setBar(v);
@@ -431,6 +432,7 @@ export const eventsMethods = {
         const hold = v.heap ? 0 : Math.max(0, (v.ch.anims.death ? v.ch.anims.death.length : 0) - 420);
         this.dyingUntil = Math.max(this.dyingUntil || 0, this.time.now + 380 + hold);
         this.tweens.add({ targets: [v.bg, v.fill, v.shieldFill, v.chipBox], alpha: 0, duration: 250 });
+        if (v.burst) v.ch.setVisible(false); // split or hatched: it burst
         this.tweens.add({ targets: v.ch, scaleY: v.ch.scaleY * 0.1, alpha: 0.6, delay: 120 + hold, duration: 300, ease: 'Quad.easeIn' });
         // dyingEnemies: enemies whose death is still playing; a won floor waits for them (BattleScene.update). Counted
         // on the SAME clock as the animation (this timer), so at 2X speed there is no dead wait after the body is gone.
@@ -463,6 +465,26 @@ export const eventsMethods = {
     }
   },
 
+  // A passive or a trait went off (a `proc` with no item): its cue (systems/cueFx.js CUE_OF), nothing, or its word.
+  procCue(e, v) {
+    const cue = cueOf(e.label), tv = e.target ? this.views.get(e.target.uid) : null;
+    if (cue === undefined) { this.popText(v, e.label, UI.fightGold, true); return; }
+    if (!cue) return;
+    if (cue === 'perfectCut') { for (const t of e.targets || []) this.playCue(cue, this.views.get(t.uid)); return; }
+    if (cue === 'leech') { this.playCue(cue, e.from && this.views.get(e.from.uid), tv); return; }
+    if (cue === 'hunt') { this.playCue(cue, tv); return; }
+    if (cue === 'detonate') { this.playCue(cue, tv, null, { stacks: e.stacks }); return; }
+    if (cue === 'doomGone') { this.playCue(cue, v, null, { at: this.time.now }); return; }
+    if (cue === 'split') {
+      if (!v) return;
+      this.playCue(cue, v, null, { colors: bodyColors(Object.values(v.ch.parts).map((p) => p.pixels)) });
+      v.burst = true; // it is in bits: no body left to squash
+      return;
+    }
+    if (cue === 'punish' && !tv) return;
+    this.playCue(cue, v, tv);
+  },
+
   // A hit's sound: one per damage type (sounds.json hitMelee, hitFire...), plus a crack on top for a crit.
   hitSound(e) {
     const type = e.damageType || e.attacker.damageType;
@@ -482,11 +504,10 @@ export const eventsMethods = {
         const g = { k: 1 };
         this.tweens.add({ targets: g, k: e.scale, duration: 200, ease: 'Back.easeOut', onUpdate: () => set(g.k) });
         this.tweens.add({ targets: g, k: 1, delay: e.durationMs, duration: 250, onUpdate: () => set(g.k) });
-        this.popText(v, 'Titan!', UI.fightGold, true);
         return true;
       }
       case 'roar':
-        if (v) { this.popText(v, 'Roar!', '#ff7a6a', true); this.ring(v, 0xff7a6a); this.cameras.main.shake(90, 0.002); }
+        if (v) { this.ring(v, 0xff7a6a); this.cameras.main.shake(90, 0.002); }
         return true;
       case 'ricochet':
         this.ring(this.views.get(e.to.uid), 0xc8a0ff);

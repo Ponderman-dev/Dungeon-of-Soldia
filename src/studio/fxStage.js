@@ -6,13 +6,14 @@ import enemies from '../data/enemies.json';
 import statuses from '../data/statuses.json';
 import { artPixels, partArt, mixColor } from '../systems/pixelArt.js';
 import { statusLook, LOOPING, bodyBox, iceColor } from '../systems/statusFx.js';
-import { projectileFx, impactFx, critFx, IMPACT_MS, CRIT_MS, MOMENT_MS, HIT_TYPES, dodgeFx, blockFx, soakFx, shieldBreakFx, healFx, deathPuffFx } from '../systems/hitFx.js';
+import { projectileFx, impactFx, critFx, IMPACT_MS, CRIT_MS, MOMENT_MS, HIT_TYPES, dodgeFx, blockFx, healFx, deathPuffFx } from '../systems/hitFx.js';
+import { KINDS, shapeOf, edgeLine, shieldLook } from '../systems/shieldFx.js';
 import * as itemFx from '../systems/itemFx.js';
 import { castFx, shotFx, CAST_MS, SHOT_MS, CAST_FX, SHOT_FX } from '../systems/skillFx.js';
 
 export const W = 120, H = 60; // the stage in character pixels
-export const GROUPS = [['status', 'Status effects'], ['hit', 'Hits'], ['shot', 'Shots'], ['item', 'Item effects'], ['skill', 'Skill effects']];
-const HERO_STATUSES = ['buff', 'regenBoost', 'shield', 'invulnerable', 'parry', 'beastRegen', 'fireShield'];
+export const GROUPS = [['status', 'Status effects'], ['shield', 'Shields'], ['hit', 'Hits'], ['shot', 'Shots'], ['item', 'Item effects'], ['skill', 'Skill effects']];
+const HERO_STATUSES = ['buff', 'regenBoost', 'parry', 'beastRegen'];
 const nice = (s) => s.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase());
 export const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const HERO_ITEM_FX = ['battleCry', 'aegisBlast', 'thorns', 'mimic', 'spiritAxe', 'soulLantern']; // item effects drawn on the hero
@@ -21,9 +22,10 @@ const HERO_ITEM_FX = ['battleCry', 'aegisBlast', 'thorns', 'mimic', 'spiritAxe',
 export function catalog() {
   const list = [];
   for (const k of LOOPING) list.push({ group: 'status', name: k, label: (statuses[k] && statuses[k].label ? nice(k) : nice(k)), ms: 2400, on: HERO_STATUSES.includes(k) ? 'hero' : 'enemy' });
+  for (const k of KINDS) list.push({ group: 'shield', name: k, label: { plain: 'Shield', fire: 'Fire Heart shield', aegis: 'Spiked Aegis shield', charm: 'Warding Charm shield', banner: 'Cautious Banner shield', phoenix: 'Invulnerable' }[k], ms: 2600, on: 'hero' });
   for (const k of HIT_TYPES) list.push({ group: 'hit', name: k, label: `${nice(k)} hit`, ms: IMPACT_MS[k] });
   list.push({ group: 'hit', name: 'crit', label: 'Critical hit', ms: CRIT_MS });
-  for (const [k, l] of [['dodge', 'Miss / dodge'], ['block', 'Block'], ['soak', 'Shield soaks a hit'], ['shieldBreak', 'Shield breaks'], ['heal', 'Heal'], ['puff', 'Enemy dies (smoke)']]) list.push({ group: 'hit', name: k, label: l, ms: MOMENT_MS[k] });
+  for (const [k, l] of [['dodge', 'Miss / dodge'], ['block', 'Block'], ['heal', 'Heal'], ['puff', 'Enemy dies (smoke)']]) list.push({ group: 'hit', name: k, label: l, ms: MOMENT_MS[k] });
   for (const k of ['ranged', 'fire', 'ice', 'electric', 'dark', 'holy']) list.push({ group: 'shot', name: k, label: `${nice(k)} shot`, ms: 300 });
   for (const k of SHOT_FX) list.push({ group: 'shot', name: k, label: `${nice(k)} (skill)`, ms: SHOT_MS[k] });
   for (const k of itemFx.ITEM_FX) list.push({ group: 'item', name: k, label: nice(k), ms: itemFx.ITEM_MS[k], on: HERO_ITEM_FX.includes(k) ? 'hero' : 'enemy' });
@@ -68,12 +70,16 @@ export class FxStage {
       const look = statusLook({ [n]: { stacks: 3, age: t % 2400 } }, { ...u, x: 0, y: 0, top: u.top - u.y, mid: u.mid - u.y, bot: u.bot - u.y }, t, tune);
       return { draws: look.draws.map((d) => [d[0] + u.x, d[1] + u.y, d[2], d[3], d[4], d[5]]), tint: look.tint, on: e.on, ice: look.ice, dx: look.dx };
     }
+    if (g === 'shield') { // arrives, takes a hit, breaks (the invulnerable one never breaks)
+      const a = this.hero, s = q * 2600, broke = s > 1900 && n !== 'phoenix';
+      a.line ||= edgeLine(shapeOf(a.parts.map((p) => ({ pixels: p.px, x: p.left, y: p.top, ax: 0, ay: 0, angle: 0 }))));
+      const u = { ...a.box }; u.x = H0.x - a.fx;
+      return { draws: shieldLook(n, a.line, u, s, s > 1900 ? s - 1900 : s > 1000 ? s - 1000 : Infinity, broke, t).map(([x, y, ...r]) => [x + a.fx, y + a.fy, ...r]), on: 'hero' };
+    }
     if (g === 'hit') {
       if (n === 'crit') return { draws: tq(critFx(q, { ...E0, side: -1 }, t)), on: 'enemy' };
       if (n === 'dodge') { const o = dodgeFx(q, { ...E0, side: -1 }); return { draws: tq(o.draws), on: 'enemy', dx: o.dx }; }
       if (n === 'block') return { draws: tq(blockFx(q, { ...H0, side: 1 })), on: 'hero' };
-      if (n === 'soak') return { draws: tq(soakFx(q, { ...H0, side: 1 })), on: 'hero' };
-      if (n === 'shieldBreak') return { draws: tq(shieldBreakFx(q, { ...H0, side: 1 })), on: 'hero' };
       if (n === 'heal') { const o = healFx(q, H0, 2); return { draws: tq(o.draws), tint: o.tint && [tune.color(g, n, o.tint[0]), o.tint[1]], on: 'hero' }; }
       if (n === 'puff') return { draws: tq(deathPuffFx(q, E0.x, E0.y)), on: 'enemy', gone: true };
       const o = impactFx(n, q, { ...E0, side: -1 }, t, 1, at(H0));

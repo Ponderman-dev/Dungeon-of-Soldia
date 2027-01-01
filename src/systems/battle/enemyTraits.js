@@ -20,7 +20,7 @@ export const enemyTraitsMethods = {
   enemyTraitsOnDeath(dead, events) {
     const sp = dead.def.split;
     if (sp && !dead.def.object) {
-      for (let i = 0; i < sp.count; i++) this.spawnEnemyUnit(sp.into, dead, events, 30);
+      for (let i = 0; i < sp.count; i++) this.spawnEnemyUnit(sp.into, dead, events, 30, null, 'hop');
       events.push({ type: 'proc', unit: dead, label: 'Split!' });
     }
     if (!dead.def.object) {
@@ -41,7 +41,7 @@ export const enemyTraitsMethods = {
   },
 
   // Soul Leech: after a hit that connected, the most hurt other enemy nearby heals that share of the damage.
-  leechHeal(u, hit, events) {
+  leechHeal(u, bitten, hit, events) {
     const L = u.def.leech;
     const amount = Math.round(((hit.amount || 0) * L.percentOfDamage) / 100);
     if (amount <= 0) return;
@@ -50,7 +50,7 @@ export const enemyTraitsMethods = {
     if (!pool.length) return;
     const t = pool.reduce((a, b) => (b.hp / b.maxHp < a.hp / a.maxHp ? b : a));
     this.healUnit(t, amount, events, { aura: false });
-    events.push({ type: 'proc', unit: u, label: 'Leech!', target: t });
+    events.push({ type: 'proc', unit: u, label: 'Leech!', target: t, from: bitten });
   },
 
   // Storm Caller: lightning from the caster to the first hero, then to the nearest hero / minion not yet hit.

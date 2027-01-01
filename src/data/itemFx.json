@@ -96,9 +96,6 @@
   "provokers_horn": {
     "noPop": true
   },
-  "mirror_buckler": {
-    "text": "Reflected!"
-  },
   "kinetic_coil": {
     "effect": "thunderbolt",
     "glint": "0xffe94d"

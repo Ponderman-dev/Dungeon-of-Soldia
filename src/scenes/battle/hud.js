@@ -48,20 +48,6 @@ export const hudMethods = {
         g.fillStyle(0x000000, 0.85).fillRect(x - 1, y - 1, BAR_WIDTH + 2, 4);
         g.fillStyle(full ? 0xffd24d : 0xff6a2a, 1).fillRect(x, y, full ? BAR_WIDTH : (BAR_WIDTH * h.rage) / rage.max, 2);
       }
-      // Necromancer's Souls: a purple bar under his health bar fills with every minion death (pale when full).
-      const legion = h.def.passive && h.def.passive.legion;
-      if (legion && h.souls) {
-        const x = v.bg.x - BAR_WIDTH / 2, y = v.bg.y + 5;
-        g.fillStyle(0x000000, 0.85).fillRect(x - 1, y - 1, BAR_WIDTH + 2, 4);
-        g.fillStyle(h.souls >= legion.maxSouls ? 0xe6c8ff : 0xa064ff, 1).fillRect(x, y, (BAR_WIDTH * h.souls) / legion.maxSouls, 2);
-      }
-      // Knight's Grudge: a bar under his health bar fills with every reflected hit (gold when full).
-      const grudge = h.def.passive && h.def.passive.grudge;
-      if (grudge && h.grudge) {
-        const x = v.bg.x - BAR_WIDTH / 2, y = v.bg.y + 5;
-        g.fillStyle(0x000000, 0.85).fillRect(x - 1, y - 1, BAR_WIDTH + 2, 4);
-        g.fillStyle(h.grudge >= grudge.maxStacks ? 0xffd24d : 0xff9a3c, 1).fillRect(x, y, (BAR_WIDTH * h.grudge) / grudge.maxStacks, 2);
-      }
       if (h.def.passive && h.def.passive.combo && h.combo.points > 0) {
         const tv = this.views.get(h.combo.uid);
         if (tv && tv.unit.alive && tv.ch.active && tv.bg.visible) {
@@ -234,10 +220,11 @@ export const hudMethods = {
       this.drawDock(view, hero);
       const heart = hero.alive && this.state.heartStrikeIn(hero) === 0; // Sharpest Blade: the next attack is a Heart Strike
       const coil = hero.alive && this.state.coilReady(hero); // Kinetic Coil: 3 charges, the next attack is lightning
-      if (view.steadyShown !== hero.steady || view.heartShown !== heart || view.coilShown !== coil || view.arcaneShown !== hero.floor.arcane) {
+      if (view.steadyShown !== hero.steady || view.heartShown !== heart || view.coilShown !== coil || view.arcaneShown !== hero.floor.arcane || view.chargeShown !== (hero.souls || hero.grudge)) {
         view.steadyShown = hero.steady; // Steady Aim switched on or off: redraw the tags
         view.heartShown = heart; // (and the blade's glint)
         view.coilShown = coil;
+        view.chargeShown = hero.souls || hero.grudge; // Necromancer's Souls, Knight's Grudge
         view.arcaneShown = hero.floor.arcane; // Mage's Arcane Power: a new stack, or a new floor (none)
         this.drawChips(view);
       }
@@ -355,8 +342,10 @@ export const hudMethods = {
     // Assault Breastplate's aura (not a status): an ARMOR DOWN icon on every enemy, its number = copies held.
     const shredCopies = view.unit.side === 'enemy' && view.unit.alive ? this.assaultCopies() : 0;
     const arcane = (view.unit.alive && view.unit.floor && view.unit.floor.arcane) || 0; // Mage's Arcane Power stacks (user: an icon, not 'Arcane x3!')
-    const extra = [...(view.unit.steady ? ['steady'] : []), ...(shredCopies ? ['assaultShred'] : []), ...(arcane ? ['arcane'] : [])];
-    const list = iconList(statusIcons, kinds, (k) => (k === 'assaultShred' ? shredCopies : k === 'arcane' ? arcane : statusInfo[k] && (statusInfo[k].dot || statusInfo[k].stacking) ? this.state.stacks(view.unit, k) : 1), extra);
+    // Stacks that are no status show as an icon with their count: Souls, Grudge, the Pit Fiend's Feed.
+    const charge = view.unit.alive ? { souls: view.unit.souls || 0, grudge: view.unit.grudge || 0, feed: view.unit.feedStacks || 0 } : {};
+    const extra = [...Object.keys(charge).filter((k) => charge[k]), ...(view.unit.steady ? ['steady'] : []), ...(shredCopies ? ['assaultShred'] : []), ...(arcane ? ['arcane'] : [])];
+    const list = iconList(statusIcons, kinds, (k) => (k === 'assaultShred' ? shredCopies : k === 'arcane' ? arcane : charge[k] ? charge[k] : statusInfo[k] && (statusInfo[k].dot || statusInfo[k].stacking) ? this.state.stacks(view.unit, k) : 1), extra);
     const before = view.iconCounts || {};
     view.iconCounts = {};
     view.icons = [];

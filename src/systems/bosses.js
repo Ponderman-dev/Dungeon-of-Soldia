@@ -96,7 +96,7 @@ export const bossMethods = {
   // A new enemy joins the fight next to `near` (summons, hatchlings, clones). `def` may be a custom def (clones).
   // `beside` = { px, side: -1 | 1 }: at that distance to one side of `near`, level with it (Brood Mother's eggs: heroes
   // must walk over to them); a side without room flips to the other.
-  spawnEnemyUnit(defOrId, near, events, spread = 60, beside = null) {
+  spawnEnemyUnit(defOrId, near, events, spread = 60, beside = null, how = null) { // how: how it is seen to arrive ('hop' = jumps out of `near`, 'climb' = out of the floor)
     let def = typeof defOrId === 'string' ? this.enemyDefs[defOrId] : defOrId;
     if (!def) return null;
     // Morthul: HIS army is tougher and hits softer than the same enemies elsewhere (also what an Abomination splits into).
@@ -114,7 +114,7 @@ export const bossMethods = {
       } else this.place(u, Math.min(hi, Math.max(lo, near.x + (this.rng() - 0.5) * spread * 2)), near.y + (this.rng() - 0.5) * 30);
     }
     this.enemies.push(u);
-    events.push({ type: 'enemySpawn', unit: u, from: near || null });
+    events.push({ type: 'enemySpawn', unit: u, from: near || null, how });
     return u;
   },
 
@@ -135,7 +135,7 @@ export const bossMethods = {
       if (d.hatch) {
         u.hatchTimer -= dt;
         if (u.hatchTimer <= 0) {
-          for (let i = 0; i < d.hatch.count; i++) this.spawnEnemyUnit(d.hatch.into, u, events, 30);
+          for (let i = 0; i < d.hatch.count; i++) this.spawnEnemyUnit(d.hatch.into, u, events, 30, null, 'hop');
           events.push({ type: 'hatch', unit: u });
           u.xpless = true;
           this.killUnit(u, events);
@@ -220,7 +220,7 @@ export const bossMethods = {
       if (!r || !a.alive || a.usedRaise || a === victim) continue;
       if (this.hasPositions(a) && this.hasPositions(victim) && Math.hypot(a.x - victim.x, a.y - victim.y) > r.radius) continue;
       a.usedRaise = true; // (its own flag: `raised` means 'a Death Coil already raised a skeleton from this body')
-      const risen = this.spawnEnemyUnit(r.into, victim, events, 10);
+      const risen = this.spawnEnemyUnit(r.into, victim, events, 10, null, 'climb');
       events.push({ type: 'raiseDead', unit: a, from: victim, risen });
       return;
     }

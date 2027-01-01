@@ -14,7 +14,7 @@ const same = (a, b) => a.size === b.size && [...a].every(([k, v]) => b.get(k) ==
 
 const box = { hw: 6, top: -22, mid: -11, bot: 0 };
 let ok = true, before = 0, after = 0;
-for (const type of ['burn', 'poison', 'shield', 'freeze', 'chill', 'stun', 'mark', 'regen', 'regenBoost', 'taunt', 'fear', 'shock', 'bleed']) {
+for (const type of ['burn', 'poison', 'freeze', 'chill', 'stun', 'mark', 'regen', 'regenBoost', 'taunt', 'fear', 'shock', 'bleed']) {
   for (let t = 0; t < 3000; t += 130) {
     const { draws } = statusLook({ [type]: { stacks: 3, age: t } }, box, t), A = canvas(), B = canvas();
     plain(A, draws, 40, 50, 3, 0.75); paintPixels(B, draws, 40, 50, 3, 0.75);

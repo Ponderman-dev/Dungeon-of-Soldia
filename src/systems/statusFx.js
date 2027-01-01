@@ -182,25 +182,6 @@ const LOOPS = {
   beastRegen(g, u, t) {
     for (let i = 0; i < 3; i++) { const q = (t / 1600 + i / 3) % 1; const x = (i - 1) * 6, y = -4 - q * 22; for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) g.px(x + a, y + b, i % 2 ? C.fire2 : C.fire, 1 - q); }
   },
-  // Fire Heart's shield: a RED bubble with flames licking up around it.
-  fireShield(g, u, t) {
-    const R = u.hw + 7, RY = (u.bot - u.top) / 2 + 4; g.ring(0, u.mid, R, C.red, 0.55, RY);
-    const a = t / 300; for (let k = 0; k < 5; k++) g.px(Math.cos(a - k * 0.12) * R, u.mid + Math.sin(a - k * 0.12) * RY, C.fire2, 1 - k / 5);
-    for (let i = 0; i < 8; i++) {
-      const ang = (i / 8) * Math.PI * 2 + t / 900; const x = Math.cos(ang) * R, y = u.mid + Math.sin(ang) * RY;
-      flame(g, Math.round(x), Math.round(y), 2 + Math.round((Math.sin(t / 90 + i * 1.7) + 1) * 1.2), t, i + 3);
-    }
-    for (let i = 0; i < 4; i++) { const q = (t / 800 + i / 4) % 1; g.px((rnd(i + 9) - 0.5) * R * 2, u.top - 2 - q * 10, C.fire2, 1 - q); }
-  },
-  shield(g, u, t) {
-    const R = u.hw + 7, RY = (u.bot - u.top) / 2 + 4; g.ring(0, u.mid, R, C.shield, 0.45, RY);
-    const a = t / 300; for (let k = 0; k < 5; k++) g.px(Math.cos(a - k * 0.12) * R, u.mid + Math.sin(a - k * 0.12) * RY, C.white, 1 - k / 5);
-  },
-  invulnerable(g, u, t) {
-    const R = Math.round(u.hw + 4);
-    for (let y = Math.round(u.top - 6); y <= 0; y++) { const a = 0.35 + 0.35 * Math.sin(t / 120 + y * 0.4); g.px(-R, y, C.holy, a); g.px(R, y, C.holy, a); }
-    for (let i = 0; i < 5; i++) { const q = (t / 1200 + i / 5) % 1; g.px((rnd(i) - 0.5) * R * 1.6, -q * (-u.top + 8), C.gold2, 1 - q); }
-  },
   parry(g, u, t) {
     for (let i = 0; i < 6; i++) {
       const q = (t / 2000 + i / 6) % 1; const x = 16 - q * 32, y = u.top - 4 + q * -u.top + Math.sin(t / 200 + i) * 2; const a = Math.sin(q * Math.PI);
@@ -244,9 +225,9 @@ export const LOOPING = Object.keys(LOOPS);
 // Body colour per status (the whole sprite is mixed towards it). The first one in this list that the
 // fighter has wins. Pulsing ones change with time; amounts are rounded to steps of 0.05 (textures are cached).
 const TINTS = [
+  ['doomed', () => [0x4a2080, 0.5]], // a HERO under a Doom (the scene asks for it): dark purple, so the danger shows
   ['sirenSong', (t) => [0xff9fd8, 0.2 + 0.1 * Math.sin(t / 150)]],
   ['fear', () => [C.dark2, 0.25]],
-  ['invulnerable', (t) => [C.holy, 0.3 + 0.2 * Math.sin(t / 150)]],
   ['graveMark', (t) => [C.dark, 0.25 + 0.1 * Math.sin(t / 250)]],
   ['poison', (t) => [C.poison, t % 1000 < 160 ? 0.45 : 0.15]],
   ['onFire', (t) => [C.fire, 0.2 + 0.1 * Math.sin(t / 70)]],

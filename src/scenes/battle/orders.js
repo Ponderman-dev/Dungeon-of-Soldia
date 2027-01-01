@@ -64,7 +64,6 @@ export const ordersMethods = {
     if (!this.state.setOrder(drag.view.unit.uid, target.unit.uid)) return;
     sfx.play('tap');
     this.ring(target, 0xffa040);
-    this.popText(drag.view, 'On it!', '#ffa040');
   },
 
   // Is a point on the fight floor (where fighters can stand)? Same band the rules keep fighters in.
@@ -90,14 +89,13 @@ export const ordersMethods = {
     this.orderMove(null, p.worldX, p.worldY);
   },
 
-  // Sends heroes (null = the whole squad) to a floor spot; the spot gets a small white ring and the heroes say 'Moving!'.
+  // Sends heroes (null = the whole squad) to a floor spot; the spot gets a small white ring.
   orderMove(heroes, x, y) {
     const events = [];
     const moved = heroes ? heroes.filter((h) => this.state.setMove(h.uid, x, y, events)) : this.state.moveSquad(x, y, events);
     if (!moved.length) return;
     this.showEvents(events);
     sfx.play('tap');
-    if (heroes) this.popText(this.views.get(moved[0].uid), 'Moving!', '#ffffff');
     this.moveTap = { x, y, at: this.time.now };
   },
 

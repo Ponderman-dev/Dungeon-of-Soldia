@@ -221,7 +221,7 @@ export const skillBooksMethods = {
         if (gone.length) {
           target.statuses = target.statuses.filter((st) => !gone.includes(st));
           for (const st of gone) events.push({ type: 'status', unit: target, change: 'expire', status: st });
-          events.push({ type: 'proc', unit: hero, label: `Detonate x${gone.length}!`, target });
+          events.push({ type: 'proc', unit: hero, label: `Detonate x${gone.length}!`, target, stacks: gone.map((st) => st.type) });
           this.strike(hero, target, events, { multiplier: m.detonate.perStack * Math.min(gone.length, m.detonate.maxStacks || Infinity), ...(m.detonate.damageType ? { damageType: m.detonate.damageType } : {}) });
         }
       }

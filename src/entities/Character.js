@@ -1,3 +1,4 @@
+import { shapeOf, edgeLine } from '../systems/shieldFx.js';
 import { drawZoom } from '../systems/drawZoom.js';
 import Phaser from 'phaser';
 import { CHAR_SCALE, SHOOT_MOTION, BLESS_MOTION, isWhiteFlash } from '../config.js';
@@ -141,6 +142,7 @@ export default class Character extends Phaser.GameObjects.Container {
       over.alpha = part.alpha * tint.alpha;
       if (!over.visible) over.setVisible(true);
     }
+    if (this.climbing) this.climbStep();
   }
 
   // The status tint and the morale / shadow wash as ONE colour layer (see syncParts): mixing a pixel towards the tint and
@@ -471,6 +473,36 @@ export default class Character extends Phaser.GameObjects.Container {
     for (const part of Object.values(this.parts)) part.wash = amount > 0 ? { color, amount } : null;
     this.mixTints();
     this.syncParts();
+  }
+
+  // Comes up out of the floor: head first, what is still under its feet line is cut off (syncParts).
+  climb(ms) { this.climbing = { start: this.now(), ms }; this.syncParts(); }
+
+  climbStep() {
+    const c = this.climbing, q = Math.min(1, (this.now() - c.start) / c.ms), down = ((this.def.height || 24) + 2) * (1 - q) * (1 - q);
+    for (const part of Object.values(this.parts)) for (const img of [part.image, part.over]) {
+      if (!img) continue;
+      if (q >= 1) { img.setCrop(); continue; }
+      const top = img.y - part.originY * part.height + down;
+      img.y += down;
+      img.setCrop(0, 0, part.width, Math.max(0, Math.min(part.height, -top)));
+    }
+    if (q >= 1) this.climbing = null;
+  }
+
+  // The lit edge of the figure as it stands right now (a shield's line, systems/shieldFx.js): { line, ox, oy } in its own pixels,
+  // mirrored when it faces left. Worked out again only when a part has moved.
+  edgeLine() {
+    const parts = Object.values(this.parts).filter((p) => p.image.visible), flip = this.scaleX < 0;
+    const key = `${flip}` + parts.map((p) => `|${p.key},${Math.round(p.image.x * 2)},${Math.round(p.image.y * 2)},${Math.round(p.image.angle / 4)}`).join('');
+    const made = (this.edges = this.edges || new Map());
+    if (made.has(key)) return made.get(key);
+    const first = this.parts.body || parts[0], frac = (v) => v - Math.floor(v), gx = frac(first.restX - first.anchor[0]), gy = frac(first.restY - first.anchor[1]); // the grid its pixels sit on
+    const line = edgeLine(shapeOf(parts.map((p) => ({ pixels: p.pixels, x: p.image.x, y: p.image.y, ax: p.anchor[0], ay: p.anchor[1], angle: p.image.angle })), gx, gy), flip);
+    if (made.size > 40) made.clear();
+    const out = { line, ox: flip ? -gx : gx, oy: gy };
+    made.set(key, out);
+    return out;
   }
 
   // What its statuses do to the whole sprite: tint = [colour, amount] (mixed over every pixel) and

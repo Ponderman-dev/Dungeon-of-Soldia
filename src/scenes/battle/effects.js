@@ -12,10 +12,12 @@ import * as itemFx from '../../systems/itemFx.js';
 import * as newFx from '../../systems/newItemFx.js';
 import { BONFIRE_FRAME_MS, bonfireFrame, bonfireRisers, bonfireFloor } from '../../systems/bonfireFx.js';
 import { statusLook, iceBreak, bodyBox } from '../../systems/statusFx.js';
+import { shieldKind, shieldLook, SHIELD_BREAK_MS } from '../../systems/shieldFx.js';
+import { CUES, CUE_MS, bloodthirstFx, huntEye } from '../../systems/cueFx.js';
 import { eliteGlow, crownPixels, eliteSprite, eliteBodyColor, eliteOverlay, ELITE_FRAME_MS, ELITE_FRAMES } from '../../systems/eliteFx.js';
 import { artPixels, partArt } from '../../systems/pixelArt.js';
 import * as bossFx from '../../systems/bossFx.js';
-import { projectileFx, impactFx, critFx, IMPACT_MS, ELEMENT_SLASH, CRIT_MS, MOMENT_MS, dodgeFx, blockFx, soakFx, shieldBreakFx, healFx, graceFx, deathPuffFx, softHitNow } from '../../systems/hitFx.js';
+import { projectileFx, impactFx, critFx, IMPACT_MS, ELEMENT_SLASH, CRIT_MS, MOMENT_MS, dodgeFx, blockFx, healFx, graceFx, deathPuffFx, softHitNow } from '../../systems/hitFx.js';
 import { popFontKey, popPx, popFontHas, smallFontKey, SMALL_TEXT_PAD } from '../../entities/popFont.js';
 import { BAR_WIDTH, POP_REPEAT_MS, FX, itemDefs, TUNE, charScale, DEPTH } from './shared.js';
 import { headHeight } from '../../systems/looks.js';
@@ -72,11 +74,8 @@ export const effectsMethods = {
         k.stacks += 1;
         k.age = Math.min(k.age, age);
       }
+      if (kinds.doom && u.side === 'hero') kinds.doomed = kinds.doom; // dark purple: the danger shows
       if (kinds.charm && u.side === 'hero') kinds.sirenSong = kinds.charm; // the Siren's song (an enemy under Discord has the Bard's own hearts)
-      if (kinds.shield && u.statuses.some((st) => st.key === 'shield:fireheart')) { // Fire Heart: a red, fiery shield
-        kinds.fireShield = kinds.shield;
-        if (!u.statuses.some((st) => st.type === 'shield' && st.key !== 'shield:fireheart')) delete kinds.shield;
-      }
       if (u.side === 'hero' && u.items && u.items.includes('heart_of_the_beast') && this.state.enemies.some((en) => en.alive)) { // Heart of the Beast: orange regen wins
         kinds.beastRegen = kinds.regenBoost || { stacks: 1, age: 1e9 };
         delete kinds.regenBoost;
@@ -87,7 +86,6 @@ export const effectsMethods = {
       if (v.selfFrozen && !selfFrozen) {
         this.iceBreaks.push({ view: v, start: now });
         this.cameras.main.shake(160, 0.004);
-        if (u.alive) this.popText(v, 'Shatter!', '#bfe0ff', true);
       }
       v.selfFrozen = selfFrozen;
       if (!v.box) v.box = bodyBox(u.def.parts, u.def.height);
@@ -96,6 +94,11 @@ export const effectsMethods = {
       catch (err) { console.error(err); continue; } // a broken effect must never stop the fight
       if ((kinds.burn || kinds.onFire) && u.side === 'hero' && forge && this.state.stageOf(forge).flame === 'blue') look = bossFx.blueFlames(look);
       if (v.hitTint && isWhiteFlash(v.hitTint[0])) v.hitTint = null; // no white flashes (config.js)
+      if (u.thirst) { // Berserker's Bloodthirst: a red heartbeat as long as it lasts
+        v.thirstAt ??= now;
+        const b = bloodthirstFx(now - v.thirstAt, v.box, now);
+        look = { ...look, draws: [...look.draws, ...b.draws], tint: look.ice > 0 ? null : look.tint || b.tint };
+      } else v.thirstAt = undefined;
       let tint = (!selfFrozen && v.hitTint) || look.tint; // frozen: the ice wins over the green heal glow
       const soft = v.soft ? softHitNow(now - v.soft.at, FX.softHit) : 0; // a crit or a skill hit (softHit)
       if (soft > 0 && !(tint && tint[1] > soft)) tint = [v.soft.color, soft];
@@ -106,6 +109,8 @@ export const effectsMethods = {
       if (v.ch.parentContainer) continue;
       this.nudge(v, look.dx * Math.abs(v.ch.scaleY));
       this.paintFx(g, v, look.draws);
+      this.drawShield(g, v, now);
+      if (u.def.hatch && u.hatchTimer < 380) this.nudge(v, Math.sin(now / 22) * 1.2 * CHAR_SCALE); // an egg about to hatch trembles
       if (u.def.reformFor) this.drawCrystal(g, v, now);
       // Frost Warden's plates as PART PICTURES (`plates.parts`, in break order; picture 1 = that part without its plate).
       // Ignatius: his seams glow as his heat gauge fills (`heat.glow` = those parts; picture 1 from half full, 2 near bursting).
@@ -127,6 +132,7 @@ export const effectsMethods = {
         for (const [x, y, w, h, col, a] of bossFx.frostHealFx(this.fxBody(v), now)) { g.fillStyle(col, a); g.fillRect(x * S - S / 2, y * S, w * S, h * S); }
       }
     }
+    this.drawHunts(g, now);
     this.drawElites(now);
     this.drawBombs(now);
     this.drawThunders(now);
@@ -304,6 +310,7 @@ export const effectsMethods = {
     if (!this.hitG) this.hitG = this.add.graphics().setDepth(DEPTH.popup - 1);
     const g = this.hitG;
     g.clear();
+    if (this.cueBackG) this.cueBackG.clear();
     const now = this.time.now, S = CHAR_SCALE;
     for (const v of this.views.values()) { v.hitTint = null; }
     const draw = (draws) => paintPixels(g, draws, -S / 2, 0, S);
@@ -323,6 +330,10 @@ export const effectsMethods = {
         const out = f.fn((now - f.start) / f.ms, now);
         if (Array.isArray(out)) { draw(out); continue; }
         draw(out.draws || []);
+        if (out.back && out.back.length) { // behind the fighter (a cue's wings, the far side of a chain)
+          if (!this.cueBackG) this.cueBackG = this.add.graphics();
+          paintPixels(this.cueBackG.setDepth(out.backDepth), out.back, -S / 2, 0, S);
+        }
         for (const [v, tint] of out.tints || []) if (v && tint && (!v.hitTint || tint[1] > v.hitTint[1])) v.hitTint = tint; // a skill colours fighters for a moment
       } catch (err) { console.error(err); f.ms = 0; }
     }
@@ -342,8 +353,6 @@ export const effectsMethods = {
       if (h.kind) {
         if (h.kind === 'dodge') { const o = dodgeFx(q, u); paint('dodge', o.draws); this.nudge(v, o.dx * S); }
         else if (h.kind === 'block') paint('block', blockFx(q, u));
-        else if (h.kind === 'soak') paint('soak', soakFx(q, u));
-        else if (h.kind === 'shieldBreak') paint('shieldBreak', shieldBreakFx(q, u));
         else if (h.kind === 'grace') { const o = graceFx(q, u, now); paint('grace', o.draws); if (o.tint) v.hitTint = [TUNE.color('hit', 'grace', o.tint[0]), o.tint[1]]; }
         else if (h.kind === 'heal') { const o = healFx(q, u, h.seed); paint('heal', o.draws); if (o.tint && !v.hitTint) v.hitTint = [TUNE.color('hit', 'heal', o.tint[0]), o.tint[1]]; }
         continue;
@@ -487,7 +496,6 @@ export const effectsMethods = {
       sfx.play((spec && spec.sound) || 'itemProc'); // an item can have its own sound (itemFx.json `sound`: Overseer's Whistle)
       this.iconPop(v, e.itemId);
     }
-    if (spec && spec.text) this.popText(v, spec.text, spec.textColor || '#cfe8ff'); // e.g. Mirror Buckler: 'Reflected!'
     if (!spec || !spec.effect) return;
     const ms = itemFx.ITEM_MS[spec.effect] || newFx.NEW_FX_MS[spec.effect];
     const tag = ['item', spec.effect];
@@ -692,7 +700,7 @@ export const effectsMethods = {
     this.tweens.addCounter({ from: 0, to: 1, duration: ms, onUpdate: (tw) => draw(tw.getValue()), onComplete: () => g.destroy() });
   },
 
-  // Starts one of the other hit moments on a fighter: 'dodge', 'block', 'soak', 'shieldBreak', 'heal'.
+  // Starts one of the other hit moments on a fighter: 'dodge', 'block', 'heal'.
   addMoment(kind, v, attacker = null) {
     if (!v || !v.ch || !v.ch.active) return;
     const side = attacker && attacker.ch && attacker.ch.x < v.ch.x ? -1 : 1;
@@ -719,6 +727,84 @@ export const effectsMethods = {
       this.impacts.push({ crit: true, start: this.time.now, ms: TUNE.ms('hit', 'crit', CRIT_MS), view: t, attacker: a, side, seed });
       this.cameras.main.shake(90, 0.003); // a tiny shake for crits
     }
+  },
+
+  // A CUE (systems/cueFx.js): the small picture that took the place of a fight word. u = the view it happens to, v = the
+  // other one; `more` goes to the recipe. A fighter who is gone keeps its last spot.
+  playCue(name, u, v = null, more = {}) {
+    if (!u || !u.ch.active) return;
+    const up = (u.iconRows || 0) * 7, spot = { u: { ...this.fxBody(u), up }, v: v && v.ch.active ? this.fxBody(v) : null }, ms = CUE_MS[name];
+    this.addFx(ms, (q, now) => {
+      if (u.ch.active) spot.u = { ...this.fxBody(u), up };
+      if (v && v.ch.active) spot.v = this.fxBody(v);
+      const o = CUES[name](q * ms, Object.assign({}, more, spot), now), who = { u, v };
+      return { ...o, backDepth: (v && v.ch.active ? v : u).ch.depth - 0.0005, tints: (o.tints || []).map(([k, tint]) => [who[k], tint && tint[1] > 0.02 ? tint : null]) };
+    });
+  },
+
+  // LEVEL UP: a gold arrow and 'LV5' over the hero, gold sparks rising.
+  levelUp(v) {
+    const S = CHAR_SCALE, text = `LV${v.unit.level}`, arrowW = 9 * S, gap = 5, ms = CUE_MS.levelUp;
+    const t = this.add.bitmapText(0, 0, popFontKey(this, popPx('20px')), text).setOrigin(0.5).setDepth(DEPTH.popup).setTint(Phaser.Display.Color.HexStringToColor(UI.fightGold).color);
+    const at = { arrowX: 0, arrowY: 0 }, full = arrowW + gap + t.width;
+    const place = (s) => {
+      const top = v.ch.y + v.ch.hopOffset - headHeight(v.unit.def) * charScale(v.unit.def), y = Math.round(top - 30 - 12 * Math.min(1, 1 - (1 - Math.min(1, s / 220)) ** 2));
+      const x0 = Math.round(Phaser.Math.Clamp(v.ch.x - full / 2, 4, GAME_WIDTH - full - 4));
+      t.setPosition(Math.round(x0 + arrowW + gap + t.width / 2), y).setAlpha((1 - Math.max(0, (s - 750) / 200)) * (this.popAlpha ?? 1));
+      at.arrowX = (x0 + arrowW / 2) / S + 0.5; at.arrowY = y / S;
+    };
+    place(0);
+    this.tweens.addCounter({ from: 0, to: ms, duration: ms, onUpdate: (tw) => { if (t.active && v.ch.active) place(tw.getValue()); }, onComplete: () => t.destroy() });
+    this.playCue('levelUp', v, null, at);
+  },
+
+  // A wind-up that was stopped: its bar blinks white, snaps in two and the halves drop (drawCastBars drew it).
+  snapBar(v) {
+    const x = v.bg.x - BAR_WIDTH / 2, y = v.bg.y + 6, cut = Math.round(BAR_WIDTH * 0.45);
+    for (const k of [0, 1]) {
+      const w = k ? BAR_WIDTH - cut : cut;
+      const half = this.add.rectangle(k ? x + BAR_WIDTH : x, y, w, 3, 0xffffff).setOrigin(k, 0).setStrokeStyle(1, 0x000000).setDepth(DEPTH.popup - 1);
+      this.time.delayedCall(70, () => half.active && half.setFillStyle(0x8a8494));
+      this.tweens.add({ targets: half, x: half.x + (k ? 9 : -9), rotation: (k ? -1 : 1) * 0.9, delay: 70, duration: 450 });
+      this.tweens.add({ targets: half, y: y + 30, alpha: 0, delay: 70, duration: 450, ease: 'Quad.easeIn', onComplete: () => half.destroy() });
+    }
+  },
+
+  // The Deep Angler's eye over the hero it hunts, as long as it hunts.
+  drawHunts(g, now) {
+    for (const e of this.state.enemies) {
+      const ev = this.views.get(e.uid); if (!ev) continue;
+      if (!e.alive || !e.hunt) { ev.huntAt = undefined; continue; }
+      const pv = this.views.get(e.hunt.uid); if (!pv || !pv.unit.alive) continue;
+      ev.huntAt ??= now;
+      paintPixels(g, huntEye(now - ev.huntAt, { ...this.fxBody(pv), up: (pv.iconRows || 0) * 7 }), -CHAR_SCALE / 2, 0, CHAR_SCALE);
+    }
+  },
+
+  // A hit on a shield: its line blinks; `broke` = it falls apart (drawShield).
+  shieldHit(v, broke = false) {
+    if (!v || !v.ch.active) return;
+    v.shieldAt = { ...(v.shieldAt || { kind: 'plain', start: -1e9 }), hit: this.time.now };
+    if (broke && !shieldKind(v.unit.statuses)) v.shieldGone = { ...v.shieldAt };
+  },
+
+  // The shield's line round a fighter's own shape (systems/shieldFx.js), following every part as it moves.
+  drawShield(g, v, now) {
+    let kind = shieldKind(v.unit.statuses), at = v.shieldAt;
+    if (kind) {
+      if (!at || at.off || at.kind !== kind) at = v.shieldAt = { kind, start: now, hit: -1e9 };
+      v.shieldGone = null;
+    } else {
+      if (at) at.off = true;
+      at = v.shieldGone;
+      if (!at || now - at.hit > SHIELD_BREAK_MS) return;
+      kind = at.kind;
+    }
+    const ch = v.ch, S = Math.abs(ch.scaleX);
+    if (!ch.visible || ch.alpha <= 0 || Math.abs(ch.scaleY) < S * 0.7) return; // (still growing out of the floor)
+    const { line, ox, oy } = ch.edgeLine(), flip = ch.scaleX < 0, b = v.box;
+    const body = { x: (flip ? -1 : 1) * b.cx, top: b.top, mid: b.mid, bot: b.bot, hw: b.hw };
+    paintPixels(g, shieldLook(kind, line, body, now - at.start, now - at.hit, at === v.shieldGone, now + (v.unit.uid % 7) * 137), ch.x + ox * S, ch.y + oy * S, S, ch.alpha);
   },
 
   // Draws effect pixels (character pixels around the feet, x = 0 at the body's middle) on a fighter.

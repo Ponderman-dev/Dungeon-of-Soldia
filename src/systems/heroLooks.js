@@ -553,19 +553,13 @@ export const LOOKS = {
   // element sparks (fire, ice, lightning) circle each hero (the team elements: their hits leave an element).
   arcaneWardNew(q, c, t) {
     const g = pen(); const k = c.caster, heroes = c.targets; if (!k) return g.out;
-    const ms = q * LOOK_MS.arcaneWardNew, K = EL.arcane, o = staffTip(k), arrive = c.hitMs || 380, END = LOOK_MS.arcaneWardNew;
+    const ms = q * LOOK_MS.arcaneWardNew, K = EL.arcane, o = staffTip(k), arrive = c.hitMs || 380; // (the shield itself: its line, shieldFx.js)
     heroes.forEach((h, j) => {
       for (let r = 0; r < 3; r++) { // runes rise from the staff, then float to the hero's chest
         const p = ph(ms, r * 50 + j * 40, arrive + r * 50 + j * 40); if (p <= 0 || p >= 1) continue;
         const x = o.x + (h.x + (r - 1) * 5 - o.x) * easeOut(p), y = o.y - Math.sin(p * Math.PI) * 14 + (h.mid - o.y) * easeOut(p);
         runePx(g, x, y, r + j, p < 0.8 ? K.light : C.white, 1); g.px(x, y + 3, K.mid, 0.5);
       }
-      const bt = ms - arrive - j * 40; if (bt < 0) return;
-      const fade = 1 - ph(ms, END - 300, END), open = easeOut(ph(bt, 0, 160)), R = (h.hw + 5) * (0.6 + 0.4 * open), RY = (h.y - h.top) / 2 + 4;
-      for (let an = 0; an < Math.PI * 2; an += 0.07) { const x = h.x + Math.cos(an) * R, y = h.mid + Math.sin(an) * RY * (0.6 + 0.4 * open); g.px(x, y, Math.sin(an * 3 + t / 200) > 0.3 ? K.light : K.mid, 0.75 * fade); }
-      const gl = ((bt / 700) % 1) * Math.PI * 0.8 - Math.PI * 0.9; for (let d = 0; d < 3; d++) g.px(h.x + Math.cos(gl + d * 0.08) * R, h.mid + Math.sin(gl + d * 0.08) * RY, C.white, fade); // the glint
-      if (bt < 90) g.disc(h.x, h.mid, 3 + bt / 12, C.white, 0.7 * (1 - bt / 90));
-      ['fire', 'ice', 'electric'].forEach((el, i) => { const an = t / 260 + (i * Math.PI * 2) / 3 + j; g.rect(h.x + Math.cos(an) * (R + 3), h.mid + Math.sin(an) * (RY * 0.5), 2, 2, EL[el].mid, open * fade); g.px(h.x + Math.cos(an) * (R + 3), h.mid + Math.sin(an) * (RY * 0.5), EL[el].core, open * fade); });
     });
     return { draws: g.out, tints: heroes.map((h, i) => ['targets', i, ms > arrive + i * 40 && ms < arrive + i * 40 + 200 ? [K.light, 0.4] : null]) };
   },
@@ -737,7 +731,6 @@ export const LOOKS = {
     shatterPx(g, land.x, land.y, ht, col, hero ? 1.2 : 1.5, seed + 5);
     if (kind === 'heal') for (let i = 0; i < 4; i++) { const s2 = ph(ht, 60 + i * 80, 700 + i * 80); if (s2 <= 0 || s2 >= 1) continue; const x = u.x + (i - 1.5) * 4, y = u.mid - s2 * 16; for (const [dx, dy] of [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]]) g.px(x + dx, y + dy, ALC.heal, 1 - s2); }
     if (kind === 'speed') { const p = ph(ht, 50, 900); if (p < 1) for (let i = 0; i < 4; i++) { const yy = u.y - 2 - i * 2, x = u.x - u.hw - 3 - ((t / 6 + i * 7) % 10); g.line(x, yy, x + 4, yy, ALC.speed, 1 - p); g.px(u.x + (rnd(i + seed) - 0.5) * 12, u.mid - 6 + rnd(i * 3) * 12, C.white, Math.floor(t / 60 + i) % 2 ? 1 - p : 0); } }
-    if (kind === 'shield') { const op = easeOut(ph(ht, 60, 260)), R = u.hw + 5, RY = (u.y - u.top) / 2 + 4; for (let an = 0; an < Math.PI * 2; an += 0.08) if (rnd(Math.round(an * 50)) < op) g.px(u.x + Math.cos(an) * R, u.mid + Math.sin(an) * RY, Math.sin(an * 3 + t / 200) > 0.4 ? C.white : ALC.shield, 0.85 * fade); }
     return { draws: g.out, tints: [['targets', 0, ht < 70 && !hero ? [C.white, 0.85] : ht < 300 ? [col, 0.5 * (1 - ht / 300)] : !hero ? [ALC.poison, Math.round(0.3 * fade * 20) / 20] : null]] };
   },
 
@@ -839,7 +832,7 @@ export const LOOK_MS = {
   clericCharge: 700, holyNovaNew: 1300, sanctuaryNew: 1800,
   necroCharge: 700, deathCoilNew: 1100, boneSacrificeNew: 1700,
   archerChargeUp: 500, archerChargeAim: 400, arrowRainShot: 320, arrowRainWave: 1100, huntersMarkNew: 1900,
-  mageChargeFire: 800, mageChargeIce: 700, mageChargeElec: 700, mageChargeArcane: 600, fireballNew: 1900, frostNovaNew: 1700, chainNew: 1200, arcaneWardNew: 2100,
+  mageChargeFire: 800, mageChargeIce: 700, mageChargeElec: 700, mageChargeArcane: 600, fireballNew: 1900, frostNovaNew: 1700, chainNew: 1200, arcaneWardNew: 760,
   bardCharge: 600, bardChargeSong: 600, discordNew: 2300, marchNew: 1700, balladNew: 2200, changeSongNew: 2200,
   samuraiCharge: 700, windCutterNew: 1500, counterStance: 4000, counterCut: 760,
   alchCharge: 700, alchChargeBrew: 700, flaskThrow: 1900, flaskSplash: 1200,

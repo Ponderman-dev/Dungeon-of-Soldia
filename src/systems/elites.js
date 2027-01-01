@@ -113,7 +113,7 @@ export const eliteMethods = {
       const base = u.def.eliteOf;
       const hp = Math.max(1, Math.round((u.maxHp * tr.split.hpPercent) / 100));
       for (let i = 0; i < tr.split.count; i++) {
-        const c = this.spawnEnemyUnit({ ...base, drawScale: Math.max(2, (base.drawScale ?? 3) - 1) }, u, events, 40);
+        const c = this.spawnEnemyUnit({ ...base, drawScale: Math.max(2, (base.drawScale ?? 3) - 1) }, u, events, 40, null, 'hop');
         if (!c) continue;
         c.hp = c.maxHp = c.stats.health = c.baseStats.health = hp;
         c.splitCopy = true;

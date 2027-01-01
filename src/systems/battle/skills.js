@@ -281,7 +281,7 @@ export const skillsMethods = {
       // Wind Cutter v3 (`killCooldownCutPercent`): if the cast killed an enemy, its cooldown is cut.
       if (skill.killCooldownCutPercent && !echo && all.some((t) => !t.alive)) {
         slot.cooldownLeft *= 1 - skill.killCooldownCutPercent / 100;
-        events.push({ type: 'proc', unit: hero, label: 'Perfect Cut!' });
+        events.push({ type: 'proc', unit: hero, label: 'Perfect Cut!', targets: all.filter((t) => !t.alive) }); // targets: the scene draws the cut on them
       }
       if (!echo) this.bookAfterCast(hero, skill, slot.id, all, book.mods, events);
     };

@@ -7,7 +7,7 @@ const statuses = r('statuses.json');
 const u = { cx: 0, hw: 6, top: -22, mid: -11, bot: 0 };
 const one = (k, s = { stacks: 1, age: 1000 }, t = 1234) => statusLook({ [k]: s }, u, t);
 // Every lasting status that does something visible has a loop, and each loop draws at several moments.
-const needLoop = ['stun', 'freeze', 'chill', 'shock', 'fear', 'taunt', 'silence', 'weaken', 'armorBreak', 'curse', 'blind', 'mark', 'bleed', 'burn', 'poison', 'buff', 'regenBoost', 'shield', 'invulnerable', 'parry'];
+const needLoop = ['stun', 'freeze', 'chill', 'shock', 'fear', 'taunt', 'silence', 'weaken', 'armorBreak', 'curse', 'blind', 'mark', 'bleed', 'burn', 'poison', 'buff', 'regenBoost', 'parry'];
 ok('every visible status has its own effect', needLoop.every((k) => LOOPING.includes(k) && statuses[k]), needLoop.filter((k) => !LOOPING.includes(k)).join());
 const broken = [];
 for (const k of LOOPING) for (const t of [0, 137, 555, 999, 4321]) { try { const d = one(k, { stacks: 3, age: 2000 }, t).draws; if (!d.every((p) => p.length === 6 && p.every((v) => typeof v === 'number' && !Number.isNaN(v)))) broken.push(k); } catch (e) { broken.push(k + ': ' + e.message); } }
@@ -34,3 +34,4 @@ const knight = r('heroes.json').find((h) => h.id === 'knight');
 const box = bodyBox(knight.parts, knight.height);
 const withWeapon = bodyBox({ ...knight.parts, body2: knight.parts.weapon }, knight.height);
 ok('body box ignores the weapon', box.top < 0 && box.bot <= 0.5 && box.hw > 0 && withWeapon.hw >= box.hw);
+ok('a doomed hero is dark purple, an enemy under Doom is not', statusLook({ doom: { stacks: 1, age: 0 }, doomed: { stacks: 1, age: 0 } }, u, 0).tint[1] === 0.5 && !one('doom').tint);

@@ -11,7 +11,8 @@ import { bareIconKey, itemIconKey } from '../../entities/itemIconTexture.js';
 import { skillIconKey } from '../../entities/skillIconTexture.js';
 import { statusIconKey } from '../../entities/statusIconTexture.js';
 import { drawGrave } from '../../entities/grave.js';
-import { projectileFx, impactFx, critFx, dodgeFx, blockFx, soakFx, deathPuffFx, IMPACT_MS, CRIT_MS } from '../../systems/hitFx.js';
+import { shieldLook } from '../../systems/shieldFx.js';
+import { projectileFx, impactFx, critFx, dodgeFx, blockFx, deathPuffFx, IMPACT_MS, CRIT_MS } from '../../systems/hitFx.js';
 import { bodyBox } from '../../systems/statusFx.js';
 import heroes from '../../data/heroes.json';
 import enemies from '../../data/enemies.json';
@@ -81,14 +82,22 @@ export const basicVisualMethods = {
     const x = (ch.x + box.cx * ch.scaleX) / S, y = ch.y / S;
     return { x, y, top: y + box.top * k, mid: y + box.mid * k, bot: y + box.bot * k, hw: box.hw * k, side: from < ch.x ? -1 : 1 };
   },
-  // a hit landing on a sprite: type = a damage type, or kind = 'crit' | 'dodge' | 'block' | 'soak'
+  // a hit landing on a sprite: type = a damage type, or kind = 'crit' | 'dodge' | 'block'
   vImpact(ch, def, from, type = 'melee', kind = null) {
     const S = CHAR_SCALE, x0 = ch.x;
     if (kind === 'crit') return this.vFx(CRIT_MS, S, (q, now) => critFx(q, this.vBody(ch, def, from), now));
     if (kind === 'dodge') return this.vFx(500, S, (q) => { const o = dodgeFx(q, this.vBody(ch, def, from)); ch.x = q >= 0.98 ? x0 : x0 + o.dx * S; return o.draws; });
     if (kind === 'block') return this.vFx(420, S, (q) => blockFx(q, this.vBody(ch, def, from)));
-    if (kind === 'soak') return this.vFx(420, S, (q) => soakFx(q, this.vBody(ch, def, from)));
     return this.vFx(IMPACT_MS[type] || 300, S, (q, now) => impactFx(type, q, this.vBody(ch, def, from), now, 7, null, type === 'melee'));
+  },
+  // a shield's line round a sprite, as in the fight (systems/shieldFx.js): arrives, blinks on a hit `hitAt` ms later
+  vShield(ch, def, ms, hitAt) {
+    const k = Math.abs(ch.scaleX), box = (ch.vBox ||= bodyBox(def.parts, def.height)), side = ch.scaleX < 0 ? -1 : 1;
+    this.vFx(ms, k, (q, now) => {
+      if (!ch.active) return [];
+      const { line, ox, oy } = ch.edgeLine(), s = q * ms;
+      return shieldLook('plain', line, { ...box, x: side * box.cx }, s, s > hitAt ? s - hitAt : Infinity, false, now).map(([x, y, ...r]) => [x + ch.x / k + ox + 0.5, y + ch.y / k + oy, ...r]);
+    });
   },
   // a shot (arrow, fire bolt, ice shard, spark, dark orb) flying from a to b, drawn bigger; onHit when it lands
   vShot(type, a, b, ms, onHit) {
@@ -371,8 +380,8 @@ export const basicVisualMethods = {
   },
 
   // CRIT AND DODGE (+ block and shield, user): four small fights with the fight's own hit looks and words.
-  // CRIT: crossing slashes + a big peach number. DODGE: the rogue side-steps, 'Miss!'. BLOCK: a shield flash, 'Blocked!'.
-  // SHIELD: a blue ring soaks the hit, the light-blue shield line over the health bar shrinks (no words, like the fight).
+  // CRIT: crossing slashes + a big peach number. DODGE: the rogue side-steps. BLOCK: a shield flash.
+  // SHIELD: a light-blue line round him blinks as it soaks the hit, the light-blue shield line over the health bar shrinks (no words, like the fight).
   visual_crit(page, x, y, w, h) {
     const C = V.crit, cw = Math.round(w / 2), chh = Math.round(h / 2);
     page.add(this.add.graphics().fillStyle(0x000000, 0.35).fillRect(x + cw - 1, y + 6, 2, h - 12).fillRect(x + 6, y + chh - 1, w - 12, 2));
@@ -392,11 +401,12 @@ export const basicVisualMethods = {
     const go = (c, at, fn) => this.vLater(at, () => this.vStrike(c.att, c.tgt.x, fn, 10));
     this.vLoop(C.loopMs, () => {
       sBar.set(1, 0.6);
+      this.vShield(shield.tgt, shield.tDef, C.loopMs - 100, 2080);
       go(crit, 200, () => { this.vImpact(crit.tgt, crit.tDef, crit.att.x, 'melee', 'crit'); this.vFlash(crit.tgt); this.vWord(page, crit.tgt.x, crit.tgt.y - 30, C.critNumber, UI.fightGold, 20); });
-      go(dodge, 800, () => { this.vImpact(dodge.tgt, dodge.tDef, dodge.att.x, 'melee', 'dodge'); this.vWord(page, dodge.tgt.x, dodge.tgt.y - 30, 'Miss!', '#aaaaaa', 14); });
-      go(block, 1400, () => { this.vImpact(block.tgt, block.tDef, block.att.x, 'melee', 'block'); this.vWord(page, block.tgt.x, block.tgt.y - 30, 'Blocked!', '#9fc4ff', 16); });
+      go(dodge, 800, () => { this.vImpact(dodge.tgt, dodge.tDef, dodge.att.x, 'melee', 'dodge'); });
+      go(block, 1400, () => { this.vImpact(block.tgt, block.tDef, block.att.x, 'melee', 'block'); });
       go(shield, 2000, () => {
-        this.vImpact(shield.tgt, shield.tDef, shield.att.x, 'melee', 'soak');
+        this.vImpact(shield.tgt, shield.tDef, shield.att.x, 'melee');
         const p = { s: 0.6 }; this.vTween({ targets: p, s: 0.25, duration: 300, onUpdate: () => sBar.set(1, p.s) });
       });
     });

@@ -85,7 +85,7 @@ export function critFx(q, u, t) {
 
 // ---- the other hit moments (miss, block, shield, heal, death) ----------------------------------
 // Each takes q = 0..1 over its own time in MOMENT_MS and the unit's body u (as impactFx, plus bot).
-export const MOMENT_MS = { dodge: 600, block: 320, soak: 460, shieldBreak: 660, heal: 900, puff: 570, grace: 900 };
+export const MOMENT_MS = { dodge: 600, block: 320, heal: 900, puff: 570, grace: 900 };
 
 // Dodge: it side-steps away from the attacker and comes back; grey speed lines where it stood.
 // Returns { draws, dx } (dx = how far it is pushed sideways, in character pixels).
@@ -107,20 +107,6 @@ export function blockFx(q, u) {
     const r = ph(q, 0, 0.6); if (r < 1) g.ring(fx + u.side * 2, u.mid, 4 + r * 10, C.white, 1 - r, (4 + r * 10) * 1.2);
   }
   burst(g, fx + u.side * 2, u.mid, 14, [C.shield, C.white, C.gold2], q, 16, 2);
-  return g.out;
-}
-// A shield soaks a hit: the bubble lights up, a white ripple where it was hit.
-export function soakFx(q, u) {
-  const g = pen();
-  const R = u.hw + 7, RY = (u.bot - u.top) / 2 + 4;
-  if (q > 0 && q < 1) { g.ring(u.x, u.mid, R, C.shield, 0.3 + 0.6 * (1 - q), RY); g.ring(u.x + u.side * R, u.mid, 1 + q * 5, C.white, 1 - q); }
-  return g.out;
-}
-// The shield breaks: the bubble cracks into blue shards that fly out and fall.
-export function shieldBreakFx(q, u) {
-  const g = pen();
-  const R = u.hw + 7, RY = (u.bot - u.top) / 2 + 4;
-  if (q > 0 && q < 1) for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; const k = 1 + easeOut(q) * 0.7; g.px(u.x + Math.cos(a) * R * k, u.mid + Math.sin(a) * RY * k + q * q * 14, i % 2 ? C.shield : C.white, 1 - q); }
   return g.out;
 }
 // A heal: soft green motes rise around the body (some are little plus signs), a quick green glow.

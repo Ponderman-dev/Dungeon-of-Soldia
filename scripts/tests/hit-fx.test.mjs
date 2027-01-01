@@ -26,10 +26,10 @@ const centred = (d) => d.length > 0 && Math.abs(midX(d) - u.x) <= u.hw;
 ok('the melee slash lands on the middle of the body', centred(impactFx('melee', 0.3, u, 0).draws) && centred(impactFx('melee', 0.3, { ...u, side: 1 }, 0).draws));
 ok('the melee slash sweeps away from the attacker', midX(impactFx('melee', 0.15, u, 0).draws) < midX(impactFx('melee', 0.45, u, 0).draws));
 ok('crits add slashes and rays', critFx(0.3, u, 0).length > 20 && critFx(1, u, 0).length === 0);
-// The other hit moments: miss, block, shield soak, shield break, heal, death puff.
-import { MOMENT_MS, dodgeFx, blockFx, soakFx, shieldBreakFx, healFx, deathPuffFx } from '../../src/systems/hitFx.js';
+// The other hit moments: miss, block, heal, death puff.
+import { MOMENT_MS, dodgeFx, blockFx, healFx, deathPuffFx } from '../../src/systems/hitFx.js';
 const ub = { ...u, bot: 50 };
-const mom = { dodge: (q) => dodgeFx(q, ub).draws, block: (q) => blockFx(q, ub), soak: (q) => soakFx(q, ub), shieldBreak: (q) => shieldBreakFx(q, ub), heal: (q) => healFx(q, ub, 2).draws, puff: (q) => deathPuffFx(q, 60, 50) };
+const mom = { dodge: (q) => dodgeFx(q, ub).draws, block: (q) => blockFx(q, ub), heal: (q) => healFx(q, ub, 2).draws, puff: (q) => deathPuffFx(q, 60, 50) };
 ok('every moment has a duration', Object.keys(mom).every((k) => MOMENT_MS[k] > 0));
 const bad2 = [];
 for (const [k, fn] of Object.entries(mom)) for (const q of [0, 0.05, 0.2, 0.5, 0.9, 1]) { try { if (!clean(fn(q))) bad2.push(k); } catch (e) { bad2.push(k + ': ' + e.message); } }

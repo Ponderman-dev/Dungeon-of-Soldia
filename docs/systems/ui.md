@@ -10,7 +10,8 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   Colour only where it means something: gold (`UI.gold`) = chosen / rarity / stacks / important numbers, red = attack,
   green = support / heals, grey (`UI.dim`) = disabled. The chosen card gets a GOLD line; a ready button gets the
   blinking ▶ cursor. No rounded rectangles, no gradients, no smooth fonts.
-- Font: IRONSLAB (user's own pixel font, session 19, `src/assets/fonts/ironslab.ttf`; was Press Start 2P, whose file is
+- Font: IRONSLAB NARROW (2027-01-01, user's pick: the same font one pixel narrower, `src/assets/fonts/ironslab-narrow.ttf`; all below still holds;
+  the wide one, `ironslab.ttf`, is only for old proposal pages; was Press Start 2P, whose file is
   kept for the skill-fx proposal page). Packed into the code with `?inline` and loaded by `loadUiFont()` in BootScene
   before the first screen (FontFace from bytes, never fetch: the preview frame blocks it). Its grid is 10px (capitals
   8px tall), so it is only crisp at 10 / 20 / 30 / 40px. Scenes still ask for 8 / 16 / 24 / 32px; `uiKit.js` patches
@@ -40,14 +41,19 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
   test button. Next: per-screen changes with the user (reward, battle, hero select, puzzle).
 - **Defeat screen (screen review, user):** `BattleScene.showDefeat()`: the screen dims to black first, then a big red SQUAD DEFEATED pops in (small shake), then "The squad reached floor N, before <line>" (a random line from `src/data/defeat.json`: `withKiller` lines name the enemy whose hit felled the last hero, `death` events carry `killer`; `noKiller` when nobody did), then a BACK button to the squad screen (the old 3s auto-return, `restartDelayMs`, is gone). Timings and texts in defeat.json.
 - **FIGHT POP-UPS (2026-12-26, user: 'text damage are mostly blocking all visual'):** the look stays (one number per hit), but they are gone sooner:
-  combat.json `popups` `normalMs` / `skillMs` (were 800 / 1000), and drawn at 85% (`size`; `popFont.js`: whole pixels, a thin 1px outline). Their brightness = Settings DAMAGE TEXT. NOTHING flashes white when it is hurt (hits, thorns, damage-over-time ticks: user); skill hits keep their orange flash.
+  combat.json `popups` `normalMs` / `skillMs` (were 800 / 1000), and drawn at `size` (1 since the narrow font, was 85%; `popFont.js`: whole pixels, a thin 1px outline). Their brightness = Settings DAMAGE TEXT. NOTHING flashes white when it is hurt (hits, thorns, damage-over-time ticks: user); skill hits keep their orange flash.
   Tried: one running number per fighter (turned down), simpler smaller fonts (parked, commit 369a906).
-- **LESS FIGHT TEXT (2027-01-01, from trailer feedback, user said yes):** no TAUNT! word (statuses.json `popup: false`; the red "!", the icon and the
-  line show it); several enemies getting the same status within combat.json `popups.groupMs` show its word ONCE (`systems/fightText.js`;
-  heroes and bosses always show theirs); skill names are on TWO rows (`twoRows()`), the usual big size (14px
-  was tried: user could not see it) and snap in and out (`skillFx.name`: 50 + 600 + 70 ms, was 1.1s; 350 held was too short).
-  A skill cast again while its name still shows (an echo) bumps the SAME name and keeps it on, no second copy.
-  The speech bubble drops at once when the squad casts a skill (`dropSpeech()`); a quiet fight keeps it. Shields have NO words ('Shield -N' and 'Shield broken!' are gone): the bubble, the crack, the sound and the bar.
+- **LESS FIGHT TEXT (2027-01-01, from trailer feedback; every look picked by the user on the review page):**
+  - A SKILL shows only its ICON over the caster (`BattleScene.skillName`, combat.json `skillFx.name`: 48px, one step bigger for 60 ms,
+    in 50 / hold 600 / out 70 ms). The same skill again while it shows (an echo) bumps the SAME icon. No icon = its name as a word.
+  - WORDS THAT BECAME PICTURES: `systems/cueFx.js` (`CUE_OF`: word -> picture, `null` = just gone, not listed = the word still pops).
+    The scene plays them with `playCue()` / `procCue()` (effects.js, events.js); icons in `data/cueIcons.json`. Level up = gold arrow + 'LV5' (`levelUp()`).
+    Souls, Grudge and the Pit Fiend's Feed = a status icon with a count (the thin bars under the health bar are gone).
+  - JUST GONE: Blocked, Miss, On it, Moving, Volley, Boom, Arc, Counter, Shatter, Reflected, Armor cracked / shattered, Barrier broken, Titan, Roar, Fumble,
+    and the tags TAUNT, BUFF, REGEN, STANCE, DARK, INVULNERABLE (statuses.json `popup: false`, their icons stay). Thorns = only the number.
+  - STILL WORDS (user): STUN / FREEZE and the other big statuses, Immune, Resist!, DOOM, Enraged, Exposed, Grounded, boss attack names, Steam! / Overload!, Swap! ...
+  - Several enemies getting the same status within combat.json `popups.groupMs` show its word ONCE (`systems/fightText.js`; heroes and bosses always show theirs).
+  - The speech bubble drops at once when the squad casts a skill (`dropSpeech()`); a quiet fight keeps it. Shields have no words: see statuses.md.
 - **Pop-ups and bars at the edges (2026-10-19):** the same WORD popped over one fighter again within `POP_REPEAT_MS` (600) is skipped (a Samurai's 'Counter! Blocked! Counter!' pile); numbers always show. Health bars (+ Lv label, shields, chips) are clamped inside the screen when a fighter stands at a side wall (`BattleScene.syncBar`). Skill names (`BattleScene.skillName`) never land on another skill name or the 'Floor cleared!' banner: they go above them. Reward sheet: when a step changes the sheet's size, the new step's content waits hidden until the sheet has resized, then fades in (no title over the banner while it moves).
 - **Speech bubbles (session 20, user idea, purely for show):** a hero says a short line in a small OFF-WHITE window (dark line + dark text, `drawWindow(..., { plain: true })` so the theme never repaints it; session 41 user: the themed dark box was unreadable) with
   a stepped tail over its head (`BattleScene.sayLine` / `placeSpeech`, the bubble follows the hero). When: the run's

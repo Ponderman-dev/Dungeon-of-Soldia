@@ -1,5 +1,6 @@
 // Part of BattleScene (mixed into its prototype at the bottom of ../BattleScene.js; `this` is the scene).
 // Bosses and spawns on screen: boss events, roar, banners, Monster House banner (docs/systems/bosses.md).
+import { CLIMB_MS, HOP_MS } from '../../systems/cueFx.js';
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, CHAR_SCALE, UI } from '../../config.js';
 import damageTypes from '../../data/damageTypes.json';
@@ -59,7 +60,7 @@ export const bossViewMethods = {
     const v = e.unit && this.views.get(e.unit.uid);
     switch (e.type) {
       case 'enemySpawn': {
-        this.showEnemySpawn(e.unit);
+        this.showEnemySpawn(e.unit, undefined, e.how, e.from);
         const bv = this.views.get(e.unit.uid), from = e.thrownBy && this.views.get(e.thrownBy.uid);
         if (!bv || !from) return true;
         // Slag bomb: it flies in an arc out of his chimney to its spot
@@ -99,7 +100,6 @@ export const bossViewMethods = {
       case 'slagBoom': {
         const S = CHAR_SCALE, b = e.unit;
         this.addFx(bossFx.SLAG_BOOM_MS, (q) => bossFx.slagBoomFx(q, b.x / S, b.y / S, e.radius / S), ['boss', 'slagBoom']);
-        if (v) this.popText(v, 'Boom!', '#ffb040', true);
         this.cameras.main.shake(180, 0.006);
         return true;
       }
@@ -142,8 +142,8 @@ export const bossViewMethods = {
         this.time.delayedCall(20, () => { if (v) { this.ring(v, 0xd04a8a); this.puff(v.ch.x, v.ch.y, 0xd04a8a, 6); } });
         return true;
       }
-      case 'raiseDead': // Bone Acolyte: a green-black puff where the enemy fell, a popup over the acolyte
-        if (v) this.popText(v, 'Rise!', '#9fe07a', true);
+      case 'raiseDead': // Bone Acolyte: green wisps crawl from it to the fallen one, which digs itself out (enemySpawn 'climb')
+        if (v && e.risen) this.playCue('rise', v, this.views.get(e.risen.uid));
         return true;
       case 'dragonBarrier': // Morthul's crystal: the dragon's barrier closes / breaks
         if (!v) return true;
@@ -151,7 +151,6 @@ export const bossViewMethods = {
         else if (e.unit.alive) {
           const h = e.unit.def.height, x = v.ch.x / CHAR_SCALE, y = v.ch.y / CHAR_SCALE;
           this.addFx(600, (q) => bossFx.barrierBreakFx(h, q).map(([a, b, ...r]) => [a + x, b + y, ...r]));
-          this.popText(v, 'Barrier broken!', '#eee2ff', true);
           sfx.play('shieldBreak');
         }
         return true;
@@ -160,11 +159,11 @@ export const bossViewMethods = {
         return true;
       case 'revive':
         this.removeView(e.unit.uid); // its old figure may still be fading
-        this.showEnemySpawn(e.unit, 0xffd24d);
-        this.popText(this.views.get(e.unit.uid), 'Revived!', UI.fightGold, true);
+        this.showEnemySpawn(e.unit, 0xffb040, 'climb');
+        this.playCue('revived', this.views.get(e.unit.uid));
         return true;
-      case 'minionRevive': if (v) { this.puff(v.ch.x, v.ch.y, 0xffd24d, 8); this.popText(v, 'Revived!', UI.fightGold, true); } return true; // Phoenix rises again
-      case 'hatch': if (v) { this.puff(v.ch.x, v.ch.y, 0xd8d0a0, 6); this.popText(v, 'Hatched!', '#e8e0b0'); } return true;
+      case 'minionRevive': if (v) { v.ch.climb(CLIMB_MS); this.playCue('revived', v); } return true; // Phoenix rises again
+      case 'hatch': if (v) { this.playCue('hatched', v); v.burst = true; } return true;
       case 'dust':
         if (!v) return true;
         this.setBar(v);
@@ -181,7 +180,7 @@ export const bossViewMethods = {
         if (v.heap) v.ch.rise(900); // the heap gathers itself up again
         v.heap = false;
         this.tweens.add({ targets: v.ch, alpha: e.unit.def.alpha ?? 1, duration: 400 });
-        this.popText(v, 'Revived!', '#c070ff', true);
+        this.playCue('revived', v, null, { colors: [0x5a2c9c, 0x8a4dff, 0xd8b8ff] });
         this.cameras.main.shake(160, 0.004);
         return true;
       case 'bossSwing': // the blow of a boss move starts: it lands (`bossAbility`, the damage) `landMs` later
@@ -289,7 +288,6 @@ export const bossViewMethods = {
       }
       case 'plateBreak':
         if (!v) return true;
-        this.popText(v, e.left > 0 ? 'Armor cracked!' : 'Armor shattered!', '#bfe0ff', true);
         { const at = bossFx.plateSpots(this.fxBody(v))[e.left]; // the plate that just broke bursts into shards
           if (at) this.addFx(bossFx.PLATE_BREAK_MS, (q) => bossFx.plateBreakFx(q, at), ['boss', 'plateBreak']); }
         this.cameras.main.shake(140, 0.004);
@@ -375,7 +373,6 @@ export const bossViewMethods = {
         this.puff(at.ch.x, at.ch.y - 14, 0xffb040, 12);
         this.puff(at.ch.x, at.ch.y - 14, 0xe04a2a, 9);
         this.time.delayedCall(90, () => this.puff(at.ch.x, at.ch.y - 20, 0x3a3038, 10));
-        this.popText(at, 'Boom!', '#ffb040', true);
         this.cameras.main.shake(180, 0.008);
         return true;
       }
@@ -397,17 +394,26 @@ export const bossViewMethods = {
         this.popText(v, 'Grounded!', UI.fightGold, true);
         this.cameras.main.shake(200, 0.006);
         return true;
-      case 'reflect': if (v) this.popText(v, 'Reflected!', '#bfe0ff', true); return true;
+      case 'reflect': return true; // the shot flying back shows it
       default: return false;
     }
   },
 
   // A new enemy joins the fight (summon, hatchling, clone, a revived twin): it grows out of a dark puff.
-  showEnemySpawn(unit, color = 0x4a3a6a) {
+  // how: 'hop' = jumps out of `from` (a split body, an egg), 'climb' = comes up out of the floor, else it grows up in a puff.
+  showEnemySpawn(unit, color = 0x4a3a6a, how = null, from = null) {
     if (this.views.has(unit.uid)) return;
     const v = this.makeView(unit, unit.x ?? GAME_WIDTH / 2, unit.y ?? ENEMY_Y);
     v.ch.setDepth(DEPTH.hero + v.ch.y / 10000); // sorted with everyone else (followPositions keeps it up to date)
     for (const part of [v.bg, v.fill, v.shieldFill, v.chipBox]) part.setDepth(DEPTH.heroBar);
+    this.syncBar(v);
+    if (how === 'hop' && from && from.x !== undefined) {
+      const dx = from.x - v.ch.x, dy = from.y - v.ch.y, at = (p) => { const e = 1 - (1 - p) * (1 - p); v.leapX = dx * (1 - e); v.leapY = dy * (1 - e); v.leapLift = Math.sin(p * Math.PI) * 11 * CHAR_SCALE; };
+      at(0);
+      this.tweens.addCounter({ from: 0, to: 1, duration: HOP_MS, onUpdate: (tw) => at(tw.getValue()), onComplete: () => at(1) });
+      return;
+    }
+    if (how === 'climb') { v.ch.climb(CLIMB_MS); return; }
     const target = v.ch.scaleY;
     v.ch.scaleY = 0.05;
     this.puff(v.ch.x, v.ch.y, color, 6);

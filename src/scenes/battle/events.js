@@ -4,11 +4,13 @@ import Phaser from 'phaser';
 import { GAME_WIDTH, CHAR_SCALE, UI } from '../../config.js';
 import damageTypes from '../../data/damageTypes.json';
 import statusInfo from '../../data/statuses.json';
+import combatRules from '../../data/combat.json';
 import * as sfx from '../../audio/sfx.js';
 import * as itemFx from '../../systems/itemFx.js';
 import * as newFx from '../../systems/newItemFx.js';
 import * as bossFx from '../../systems/bossFx.js';
 import { ELEMENT_SLASH, MOMENT_MS, softHitStarts } from '../../systems/hitFx.js';
+import { showsStatusWord } from '../../systems/statusWords.js';
 import { countEvents } from '../../systems/runStats.js';
 import { noteEvents } from '../../systems/glossary.js';
 import { shotLandMs, shotHit, barLoss } from '../../systems/hitLanding.js';
@@ -200,7 +202,8 @@ export const eventsMethods = {
         (this.iceBreaks = this.iceBreaks || []).push({ view: v, start: this.time.now }); // the ice breaks off
       }
       if (e.change === 'apply' && (e.status.type === 'stun' || e.status.type === 'freeze')) sfx.play(e.status.type);
-      if (e.change === 'apply' && e.status.type !== 'buff' && statusInfo[e.status.type].popup !== false) {
+      if (e.change === 'apply' && e.status.type !== 'buff' && statusInfo[e.status.type].popup !== false
+        && showsStatusWord(this.statusWords = this.statusWords || {}, e.unit, e.status.type, this.time.now, combatRules.popups.groupMs)) {
         this.popText(v, statusInfo[e.status.type].label + '!', statusInfo[e.status.type].color);
       }
       if (e.status.type === 'buff') this.drawAllBars();

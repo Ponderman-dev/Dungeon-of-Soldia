@@ -166,11 +166,12 @@
     "defaultCastMs": 700
   },
   "popups": {
-    "_about": "How long a floating fight number or word stays before it is gone (ms; it rises and fades the whole time). normalMs = hits, damage over time, heals, words; skillMs = the big skill numbers. Were 800 / 1000 (user: they hang around too long and clutter the fight). size = how big they are drawn (1 = the interface font's full size; user: 85%). dimmest = how solid they are at the lowest DAMAGE TEXT level in Settings (1 = solid).",
+    "_about": "How long a floating fight number or word stays before it is gone (ms; it rises and fades the whole time). normalMs = hits, damage over time, heals, words; skillMs = the big skill numbers. Were 800 / 1000 (user: they hang around too long and clutter the fight). size = how big they are drawn (1 = the interface font's full size; user: 85%). dimmest = how solid they are at the lowest DAMAGE TEXT level in Settings (1 = solid). groupMs = when several ENEMIES get the same status (FREEZE!) within this time, the word shows once, not over each of them; heroes and bosses always show their own.",
     "size": 0.85,
     "dimmest": 0.25,
     "normalMs": 650,
-    "skillMs": 800
+    "skillMs": 800,
+    "groupMs": 600
   },
   "gainText": {
     "_about": "The name of a new item / skill book page over the hero who got it (BattleScene.gainText): one fixed pixel size, never scaled, abovePx over the health bar (clear of the icon pop), fades in sliding up, holds, rises and fades. The item's icon pops up too (itemFx.json iconPop).",
@@ -261,8 +262,8 @@
       "abovePx": 32,
       "risePx": 9,
       "inMs": 120,
-      "holdMs": 700,
-      "outMs": 300,
+      "holdMs": 380,
+      "outMs": 200,
       "defaultColor": "#ffffff",
       "heroColors": { "knight": "#ffc870", "berserker": "#ff8a7a", "rogue": "#7fe8ff", "cleric": "#ffe08a", "necromancer": "#a8f08a", "archer": "#b8f07a", "mage": "#c8a8ff", "warden": "#c8d0dc", "samurai": "#ff6a7f", "alchemist": "#7ae0b0" }
     },

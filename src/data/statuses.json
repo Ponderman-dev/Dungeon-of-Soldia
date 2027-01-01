@@ -104,6 +104,7 @@
   },
   "taunt": {
     "label": "TAUNT",
+    "popup": false,
     "color": "#e05a2a",
     "textColor": "#ffffff",
     "control": true,

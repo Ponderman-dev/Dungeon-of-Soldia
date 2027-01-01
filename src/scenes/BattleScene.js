@@ -44,6 +44,7 @@ import { motionMethods } from './battle/motion.js';
 import { bossViewMethods } from './battle/bossView.js';
 import { resultsMethods } from './battle/results.js';
 import { aimMethods } from './battle/aim.js';
+import { highlightMethods } from './battle/highlight.js';
 import { tutorialMethods } from './battle/tutorialHooks.js';
 
 // The battle screen: enemies at the top, the squad (3 heroes) at the bottom, everyone auto-attacks.
@@ -72,6 +73,7 @@ export default class BattleScene extends Phaser.Scene {
     for (const k of ['arrowG', 'bombG', 'bombTopG', 'bossG', 'castBars', 'crownG', 'eliteG', 'eliteTopG', 'heroHud', 'hitG', 'orderG', 'statusG', 'tauntLines', 'thunderG']) this[k] = null;
     this.dyingEnemies = 0; // enemies whose death animation is still playing (events.js)
     this.heldEvents = 0; // skill hits still on their way to the screen (events.js showEvents)
+    this.popMemory = []; // the last floating numbers (effects.js popText: what counts as a small hit)
     this.hitStop = 0; // a hit-stop left over from the last run must not freeze this one's first fight
     this.orderDrag = null;
     this.dyingUntil = 0; // a long death clip still playing (events.js death)
@@ -141,6 +143,7 @@ export default class BattleScene extends Phaser.Scene {
     }
 
     this.drawHeroSlots();
+    this.startHighlight(); // a bright line round each hero in crowded fights
     // The floor counter: plain text in the top-left corner (session 70: no box).
     this.floorText = uiText(this, 14, 30, '', 'normal', UI.text, { stroke: '#0b0f20', strokeThickness: 4 })
       .setOrigin(0, 0.5)
@@ -534,4 +537,4 @@ export default class BattleScene extends Phaser.Scene {
 }
 
 // The other method files (see the note above the class).
-Object.assign(BattleScene.prototype, aimMethods, hudMethods, ordersMethods, effectsMethods, walkMethods, eventsMethods, motionMethods, bossViewMethods, resultsMethods, roomMethods, tutorialMethods);
+Object.assign(BattleScene.prototype, aimMethods, hudMethods, ordersMethods, effectsMethods, walkMethods, eventsMethods, motionMethods, bossViewMethods, resultsMethods, roomMethods, tutorialMethods, highlightMethods);

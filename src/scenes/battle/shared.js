@@ -62,4 +62,4 @@ export const BANNER_Y = 520; // the big banner text (rooms); 'Floor N cleared!' 
 export const charScale = (def) => drawZoom(def, CHAR_SCALE);
 export const KNIFE_MAX_Y = (SKILL_Y - 34) / CHAR_SCALE; // Shadow Kunai lines and knives stop above the skill bar (char px)
 
-export const DEPTH = { floor: 0, slot: 1, marker: 2, hero: 5, heroBar: 6, doorFront: 7, popup: 10, hud: 20 };
+export const DEPTH = { floor: 0, slot: 1, marker: 2, hero: 5, heroBar: 6, doorFront: 7, popup: 10, highlight: 18, hud: 20 };

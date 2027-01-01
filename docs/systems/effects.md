@@ -97,3 +97,8 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - GIVE UP just after a win: the delayed reward (`results.js onWin`) and `goToNextFloor()` stop when the mode is `lost`.
 - The white move ring (`orders.js drawOrders`) is only drawn while fighting. Wall-torch flame timers end with their flame.
 - **WHAT KILLED A HERO (2026-12-28, user: 'sometimes it's not clear what killed the heroes'):** the `death` event has `cause: { word, by }` (`killUnit()`): a damage-over-time kill = statuses.json `fell` (BURNED, POISONED...) + who put on the biggest stack; a boss move = its name (strike `moveName`); else who hit. NOT shown in the fight: a third line under '<NAME> FELL' was tried and taken back out (user, same day), so it is just '<NAME> FELL'; the defeat screen and the run summary name the burner too.
+- **HERO HIGHLIGHT (2027-01-01, user: 'hero highlights, the very top overlay, overlapping everything'):** in a CROWDED fight (6+ living enemies + minions, off
+  again under 4) every living hero gets a bright one-pixel line round its body, over effects, numbers and item icons (`DEPTH.highlight`, under the
+  HUD). `scenes/battle/highlight.js` (a small render texture per hero: the body stamped to 4 sides, the body cut out, shown filled with one colour), rule
+  `systems/readable.js`, numbers combat.json `heroHighlight`. WebGL only (the canvas fallback has no line). Test `readable.test.mjs`.
+  Offered with it, not built: smaller item icons, thinner minion / enemy bars, see-through hit effects, a red pulsing line on a hero low on health.

@@ -170,7 +170,23 @@
     "size": 0.85,
     "dimmest": 0.25,
     "normalMs": 650,
-    "skillMs": 800
+    "skillMs": 550,
+    "_small": "SMALL HITS go quickly: a number under smallShare x the average of the last smallMemory numbers stays only smallMs (crits and skill numbers never count as small; the first smallAfter numbers of a run all stay normal).",
+    "smallMs": 260,
+    "smallShare": 0.5,
+    "smallMemory": 40,
+    "smallAfter": 8
+  },
+  "heroHighlight": {
+    "_about": "A bright line round every living hero, over everything on the field, in a CROWDED fight: on from fromOthers living enemies + minions, off again under untilOthers. The colour = the hero's own `color` mixed towardsWhite (0-1), or its own line colour in `colors` (the grey Knight and Warden blended with their armour). widthPx = the line (3 = one art pixel); boxPx = the square round a hero it is drawn in; fadeMs = in and out.",
+    "fromOthers": 6,
+    "untilOthers": 4,
+    "towardsWhite": 0.35,
+    "colors": { "knight": "0x6fb7ff", "warden": "0xf0f4ff" },
+    "alpha": 1,
+    "widthPx": 3,
+    "boxPx": 200,
+    "fadeMs": 250
   },
   "gainText": {
     "_about": "The name of a new item / skill book page over the hero who got it (BattleScene.gainText): one fixed pixel size, never scaled, abovePx over the health bar (clear of the icon pop), fades in sliding up, holds, rises and fades. The item's icon pops up too (itemFx.json iconPop).",
@@ -261,8 +277,8 @@
       "abovePx": 32,
       "risePx": 9,
       "inMs": 120,
-      "holdMs": 700,
-      "outMs": 300,
+      "holdMs": 350,
+      "outMs": 180,
       "defaultColor": "#ffffff",
       "heroColors": { "knight": "#ffc870", "berserker": "#ff8a7a", "rogue": "#7fe8ff", "cleric": "#ffe08a", "necromancer": "#a8f08a", "archer": "#b8f07a", "mage": "#c8a8ff", "warden": "#c8d0dc", "samurai": "#ff6a7f", "alchemist": "#7ae0b0" }
     },

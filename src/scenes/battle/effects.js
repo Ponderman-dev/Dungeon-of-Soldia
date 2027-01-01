@@ -19,6 +19,7 @@ import { projectileFx, impactFx, critFx, IMPACT_MS, ELEMENT_SLASH, CRIT_MS, MOME
 import { popFontKey, popPx, popFontHas, smallFontKey, SMALL_TEXT_PAD } from '../../entities/popFont.js';
 import { BAR_WIDTH, POP_REPEAT_MS, FX, itemDefs, TUNE, charScale, DEPTH } from './shared.js';
 import { headHeight } from '../../systems/looks.js';
+import { popMs } from '../../systems/readable.js';
 import { paintPixels } from '../../entities/pixelPaint.js';
 
 const PUFF_SIZES = [5, 7, 9]; // the radius of a puff's circles
@@ -910,6 +911,9 @@ export const effectsMethods = {
       if (last && now - last < POP_REPEAT_MS) return;
       view.recentPops[text] = now;
     }
+    // Small hits go quickly (systems/readable.js), so the ones that matter can be read.
+    const quick = popMs(text, big || !!sizePx, this.popMemory || (this.popMemory = []), combatRules.popups);
+    const stay = sizePx ? combatRules.popups.skillMs : quick;
     // Pop-ups that appear together stack upwards instead of overlapping.
     view.popSlot = ((view.popSlot ?? -1) + 1) % 4;
     // Above where the fighter is right now (a hero may be away at an enemy).
@@ -936,7 +940,7 @@ export const effectsMethods = {
       t.setScale(1.5); // skill numbers pop in big, then settle
       this.tweens.add({ targets: t, scale: 1, duration: 150, ease: 'Back.easeOut' });
     }
-    this.tweens.add({ targets: t, y: y - 30, alpha: 0, duration: sizePx ? combatRules.popups.skillMs : combatRules.popups.normalMs, onComplete: done });
+    this.tweens.add({ targets: t, y: y - 30, alpha: 0, duration: stay, onComplete: done });
   },
 
   // A new item or book page on a hero (user: the old 20px '+Name' popup looked 'stretchy and big'): its name at one

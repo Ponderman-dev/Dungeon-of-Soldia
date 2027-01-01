@@ -24,6 +24,16 @@ export const OPTS = {
   C3: { name: 'Thickest', desc: 'The line is 3 pixels thick, and the outer pixel is softer.', out: 2 },
 };
 
+// Round 2b (user: 'now make shield for other items like fireheart'): the same 2-pixel line, each item its own colour and one
+// small detail of its own. Colours from the item icons.
+export const ITEMS = {
+  fire: { name: 'Fire Heart', desc: 'A red line with small flames on top. It bursts into fire when it breaks.' },
+  aegis: { name: 'Spiked Aegis', desc: 'A steel line with little spikes. The spikes shoot out on a hit and fly off when it breaks.' },
+  charm: { name: 'Warding Charm', desc: 'The normal light-blue line, with a small gold glint that runs around it.' },
+  banner: { name: 'Cautious Banner', desc: 'Red and gold stripes, like the banner, that wave up the line. It tears into little scraps when it breaks.' },
+  phoenix: { name: 'Phoenix Feather', desc: 'A pale gold line, with feathers floating up beside the hero. Hits do nothing until it ends.' },
+};
+
 function actor(def, fx, fy, faceLeft) {
   const parts = Object.values(def.parts).map((p) => { const px = artPixels(partArt(p)); return { px, left: p.x - Math.max(...px.map((r) => r.length)) / 2, top: p.y - px.length / 2 }; });
   return { def, fx, fy, faceLeft, parts, box: bodyBox(def.parts, def.height) };
@@ -62,6 +72,50 @@ const floor = (ctx) => {
 };
 
 // Each look: (u body, s since the shield arrived, h since the last hit, broke) -> { draws, tint }
+// n spots spread around the line (left foot, over the head, right foot), each with the way out: [x, y, dx, dy]
+function rim(a, u, n) {
+  const key = 'rim' + n; if (a[key]) return a[key];
+  const line = edges(a).filter(([, , l]) => l === 1), out = [];
+  for (let i = 0; i < n; i++) {
+    const an = Math.PI * (1.06 + 0.88 * (i / (n - 1))), dx = Math.cos(an), dy = Math.sin(an); let best = null, far = -1e9;
+    for (const [x, y] of line) { const px = x - u.x, py = y - u.bot + 8, along = px * dx + py * dy, off = Math.abs(px * dy - py * dx), sc = along - off * 3; if (sc > far) { far = sc; best = [x, y, dx, dy]; } }
+    out.push(best);
+  }
+  return (a[key] = out);
+}
+const FEATHER = ['..01', '.012', '0120', '120.', '2...'], FCOL = [0xff8a3d, 0xf2b632, 0xffe9a0];
+function itemLook(kind, a, u, s, h, broke, t) {
+  const g = pen(), line = edges(a).filter(([, , n]) => n <= 1), H = u.bot - u.top, hitK = h < 300 ? 1 - ph(h, 60, 300) : 0;
+  const col = (x, y, i) => {
+    const v = (u.bot - y) / H; // 0 at the feet, 1 at the top
+    if (kind === 'fire') return v + 0.15 * Math.sin(t / 110 + x * 0.9) > 0.85 ? 0xff9a2e : v > 0.4 ? 0xff5a2a : 0xd9302a;
+    if (kind === 'aegis') return v > 0.75 ? 0xf2f6ff : x < u.x ? 0xc8d2e2 : 0x9aa6bc;
+    if (kind === 'banner') return Math.sin(y * 0.55 + t / 170) > 0.1 ? 0xffd75a : 0xe0453a;
+    if (kind === 'phoenix') return Math.sin(t / 260 + y * 0.25) > 0 ? 0xfffbe0 : 0xffec9a;
+    return 0x8fdcff;
+  };
+  const gone = broke ? 1 - ph(h, 60, 240) : 1, k = (1 - 0.15 * ph(s, 200, 420)) * gone, white = broke ? 0.9 : Math.max(0.5 * (1 - ph(s, 200, 420)), 0.85 * hitK), rise = u.bot - (H + 2) * ph(s, 0, 220);
+  for (const [x, y, n] of line) if (y >= rise) g.px(x, y, mix(col(x, y), C.white, white), k * (n ? 1 : 0.35));
+  const on = ph(s, 180, 360) * gone;
+  if (kind === 'fire') { // flames: a wide foot, one-sided above it (they must never read as a cross)
+    rim(a, u, 9).forEach(([x, y, dx, dy], i) => { const tall = Math.round(1 + (Math.sin(t / 95 + i * 2.1) + 1) * (dy < -0.5 ? 1.2 : 0.6) + 1.4 * hitK); const fx = x + Math.sign(dx) * (Math.abs(dx) > 0.7 ? 1 : 0), lean = Math.sin(t / 130 + i) > 0 ? 1 : -1; for (let j = 0; j <= tall; j++) g.px(fx + (j === tall && tall > 2 ? lean : 0), y - j, j === tall ? 0xffe07a : 0xff8a2a, on); for (const sx of [-1, 1]) { g.px(fx + sx, y, 0xff5a2a, on); if (tall > 3 && sx === -lean) g.px(fx + sx, y - 1, 0xff5a2a, on); } });
+    if (broke) for (let i = 0; i < 20; i++) { const p = ph(h, 0, 420 + rnd(i) * 160), an = (i / 20) * Math.PI * 2, d = 6 + 15 * easeOut(p) * (0.6 + rnd(i + 4) * 0.5); if (p > 0 && p < 1) { g.px(u.x + Math.cos(an) * d, u.mid + Math.sin(an) * d - p * 4, [0xffe07a, 0xff8a2a, 0xf0502c][i % 3], 1 - p); g.px(u.x + Math.cos(an) * d, u.mid + Math.sin(an) * d - p * 4 - 1, 0xffc23e, (1 - p) * 0.7); } }
+  } else if (kind === 'aegis') {
+    rim(a, u, 9).forEach(([x, y, dx, dy]) => {
+      const fly = broke ? 16 * easeOut(ph(h, 0, 420)) : 0, len = (broke ? 3 : 2 + Math.round(2 * hitK)), al = broke ? 1 - ph(h, 160, 480) : on;
+      for (let j = 1; j <= len; j++) g.px(x + dx * (j + fly), y + dy * (j + fly), j === len ? C.white : 0xaab6cc, al);
+    });
+  } else if (kind === 'charm') {
+    const ring = a.round || (a.round = line.filter(([, , n]) => n).map(([x, y]) => [x, y, Math.atan2(x - u.x, -(y - u.mid))]).sort((p, q) => p[2] - q[2])), at = ((t / 1700) % 1) * ring.length;
+    for (let j = 0; j < 7; j++) { const e = ring[Math.floor(at - j + ring.length) % ring.length]; g.px(e[0], e[1], j < 2 ? 0xfff2b0 : 0xf2c544, on * (1 - j / 8)); }
+    if (broke) line.forEach(([x, y], i) => { if (i % 6) return; const p = ph(h, 40 + rnd(i) * 80, 480); if (p > 0 && p < 1) g.px(x + Math.sign(x - u.x) * 5 * easeOut(p), y + p * p * 10, i % 4 ? 0x8fdcff : 0xf2c544, 1 - p); });
+  } else if (kind === 'banner') {
+    if (broke) line.forEach(([x, y], i) => { if (i % 5) return; const p = ph(h, 40 + rnd(i) * 80, 620); if (p > 0 && p < 1) g.rect(x + Math.sign(x - u.x) * 6 * easeOut(p) + Math.sin(p * 9 + i), y + p * p * 12, 2, 1, i % 2 ? 0xe0453a : 0xf2b632, 1 - p); });
+  } else if (kind === 'phoenix') {
+    for (let i = 0; i < 4; i++) { const q = (t / 2400 + i / 4) % 1, x = u.x + (i % 2 ? 1 : -1) * (u.hw + 4) + Math.sin(t / 330 + i * 2) * 2, y = u.mid + 5 - q * 24; FEATHER.forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== '.') g.px(x - 2 + (i % 2 ? 3 - c : c), y - 2 + r, FCOL[+ch], on * Math.sin(q * Math.PI)); })); }
+  }
+  return g.out;
+}
 const NEW = {
   C(u, s, h, broke, actorOf, out) {
     const g = pen(); const dim = out ? 0.2 : 0.4; let k = 1 - dim * ph(s, 200, 420), white = s < 420 ? 0.5 * (1 - ph(s, 200, 420)) : 0;
@@ -92,7 +146,8 @@ export function drawLook(ctx, key, t0) {
   ctx.imageSmoothingEnabled = false; floor(ctx);
   const mage = bodies[1], fx = [], tints = [null, null, null], steps = [0, 0, 0], bars = [];
   const ms = t - CAST, lookMs = LOOK_MS.arcaneWardNew; // the cast: Arcane Ward's runes
-  if (ms > 0 && ms < 400) {
+  const item = ITEMS[key] ? key : null;
+  if (!item && ms > 0 && ms < 400) {
     const o = LOOKS.arcaneWardNew(ms / lookMs, { caster: mage, targets: bodies, hitMs: 380 }, t);
     fx.push(...(o.draws || o));
   }
@@ -102,9 +157,10 @@ export function drawLook(ctx, key, t0) {
     const s = t - at, broke = n === 2;
     if (h < IMPACT_MS.melee) { const o = impactFx('melee', h / IMPACT_MS.melee, u, t, 1, null, i !== 1); fx.push(...(o.draws || [])); }
     if (s >= 0) {
-      const o = NEW.C(u, s, h, broke, a, OPTS[key].out); fx.push(...o.draws); if (o.tint) tints[i] = o.tint;
+      if (item) fx.push(...itemLook(item, a, u, s, h, broke, t));
+      else { const o = NEW.C(u, s, h, broke, a, OPTS[key].out); fx.push(...o.draws); if (o.tint) tints[i] = o.tint; }
     }
-    bars.push([u, 1, s < 0 ? 0 : [0.66, 0.33, 0][n] ?? 1]);
+    bars.push([u, 1, s < 0 || item === 'phoenix' ? 0 : [0.66, 0.33, 0][n] ?? 1]); // (invulnerable: no shield strip)
   });
   foes.forEach((a, i) => drawActor(ctx, a, null, Math.round(steps[i])));
   squad.forEach((a, i) => drawActor(ctx, a, tints[i], 0));

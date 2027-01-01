@@ -1,5 +1,5 @@
 // Builds the SHIELD REVIEW (shields.js: the picked look C in 3 thicknesses), published as the review page's index.html (CLAUDE.md 'Preview pages').
-// The pick + note are kept in the page's db: collection `shields1`, doc `pick2` { pick: 'C' | 'C2' | 'C3' | '', text } (round 1 = doc `pick`).
+// The pick + note are kept in the page's db: collection `shields1`, doc `pick2` { pick: 'C' | 'C2' | 'C3' | '', text } (round 1 = doc `pick`); item shields: doc `items` { <item>: 'keep' | 'change', text }.
 // Run: node docs/proposals/skill-fx/make-shields.mjs <out.html>
 import fs from 'node:fs';
 import { build } from 'vite';

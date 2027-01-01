@@ -100,3 +100,7 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
 - **HERO HIGHLIGHT, TRIED AND TAKEN OUT (2027-01-01):** a bright line in the hero's colour round each hero, over everything. First only in crowded fights (user:
   janky, 'looks like something else'), then the whole fight ('maybe not highlights like that'). Code: git history, `scenes/battle/highlight.js`. Don't bring the outline back.
 - **ITEM ICONS HALF SIZE (2027-01-01, user):** itemFx.json `iconPop.scale` 2 -> 1 (they covered whole fighters in big fights).
+- **HEROES IN FRONT (2027-01-01, user's pick after the outline and a darker room):** while they fight, the living heroes + their bars are drawn over all other
+  fighters, effects, numbers and item icons (`DEPTH.heroFront` / `heroFrontBar`, `BattleScene.layerHero(v, front)`, set every frame in `followPositions`).
+  Put back at the end of the fight (they walk BEHIND the door frame) and when a hero falls. Boss bar and speech bubbles stay above them. The boss's
+  wind-up bar has its own layer (`bossCastBars`), under the heroes. Turned down: light under the feet, arrow over the head, see-through minions, darker room.

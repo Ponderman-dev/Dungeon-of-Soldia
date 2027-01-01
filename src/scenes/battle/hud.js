@@ -35,7 +35,7 @@ export const hudMethods = {
   // the Rogue's combo pips under the enemy he is working on, and the Bard's current song (a note: gold = March,
   // green = Ballad) right of his health bar.
   drawHeroHud() {
-    if (!this.heroHud) this.heroHud = this.add.graphics().setDepth(DEPTH.heroBar + 0.5);
+    if (!this.heroHud) this.heroHud = this.add.graphics().setDepth(DEPTH.heroFrontBar + 0.05);
     const g = this.heroHud;
     g.clear();
     for (const h of this.state.heroes) {
@@ -85,9 +85,11 @@ export const hudMethods = {
   // A charge bar just under a hero's health bar while it winds up a skill, in the skill's colour
   // (attack red, support green). It fills up until the skill goes off.
   drawCastBars() {
-    if (!this.castBars) this.castBars = this.add.graphics().setDepth(DEPTH.heroBar);
-    const g = this.castBars;
+    if (!this.castBars) this.castBars = this.add.graphics().setDepth(DEPTH.heroFrontBar);
+    if (!this.bossCastBars) this.bossCastBars = this.add.graphics().setDepth(DEPTH.heroBar); // under the heroes, like the boss
+    const g = this.castBars, b = this.bossCastBars;
     g.clear();
+    b.clear();
     for (const h of this.state.heroes) {
       if (!h.alive || !h.casting) continue;
       const v = this.views.get(h.uid);
@@ -105,8 +107,8 @@ export const hudMethods = {
       if (!v || !(c.total > 0)) continue;
       const p = c.channel ? c.remaining / c.total : 1 - c.remaining / c.total;
       const x = v.bg.x - BAR_WIDTH / 2, y = v.bg.y + 6;
-      g.fillStyle(0x000000, 1).fillRect(x - 1, y - 1, BAR_WIDTH + 2, 5);
-      g.fillStyle(c.channel ? 0xc070ff : 0xff4a3a, 1).fillRect(x, y, BAR_WIDTH * Math.max(0, Math.min(1, p)), 3);
+      b.fillStyle(0x000000, 1).fillRect(x - 1, y - 1, BAR_WIDTH + 2, 5);
+      b.fillStyle(c.channel ? 0xc070ff : 0xff4a3a, 1).fillRect(x, y, BAR_WIDTH * Math.max(0, Math.min(1, p)), 3);
     }
   },
 

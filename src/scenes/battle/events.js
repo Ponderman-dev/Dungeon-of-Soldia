@@ -444,7 +444,8 @@ export const eventsMethods = {
       } else {
         // A hero who falls while away at an enemy is put back in its slot.
         v.ch.stopMove();
-        v.ch.setPosition(v.ch.homeX, v.ch.homeY).setDepth(DEPTH.hero);
+        v.ch.setPosition(v.ch.homeX, v.ch.homeY);
+        this.layerHero(v, false); // no longer in front of the living
         this.syncBar(v);
         v.ch.die(); // death clip if it has one, then it stops moving
         this.heroFell(v);

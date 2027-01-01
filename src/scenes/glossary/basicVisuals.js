@@ -16,6 +16,7 @@ import { bodyBox } from '../../systems/statusFx.js';
 import heroes from '../../data/heroes.json';
 import enemies from '../../data/enemies.json';
 import items from '../../data/items.json';
+import itemFx from '../../data/itemFx.json';
 import roomProps from '../../data/roomProps.json';
 import damageTypes from '../../data/damageTypes.json';
 import combat from '../../data/combat.json';
@@ -131,7 +132,7 @@ export const basicVisualMethods = {
   },
   // the item's framed icon jumping up over its holder, holding, then floating up and fading (effects.js iconPop)
   vIconPop(page, x, barY, itemId) {
-    const def = items[itemId], img = this.add.image(x, barY - 12, itemIconKey(this, itemId, def.rarity)).setScale(2).setAlpha(0);
+    const def = items[itemId], img = this.add.image(x, barY - 12, itemIconKey(this, itemId, def.rarity)).setScale(itemFx.iconPop.scale).setAlpha(0);
     page.add(img);
     this.vTween({ targets: img, y: barY - 24, alpha: 1, duration: 140, ease: 'Back.easeOut' });
     this.vTween({ targets: img, y: barY - 34, alpha: 0, delay: 700, duration: 300, onComplete: () => img.destroy() });

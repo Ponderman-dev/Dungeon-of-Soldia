@@ -154,7 +154,7 @@ Moved out of CLAUDE.md (2026-10-17). Keep this file up to date when the system c
     `heroes-v2.test.mjs`); their engine code stays. Rogue, Samurai, Berserker, Archer, Warden, Alchemist unchanged.
     - **Mage ARCANE POWER** (`passive.arcanePower {attackPercent 15, maxStacks 5}`, 10 -> 15 tested 32.0 -> 31.5 (no real change: short fights build few stacks); user KEPT 15 ("later floors she will dominate": longer fights = more stacks); user, after Splash Surge tested weak:
       'a reward from casting skills'): every skill she casts (attack or support) adds a stack, `hero.floor.arcane`, read by
-      `statUpkeep()` (+10% attack each, max +50%); popup 'Arcane xN!'; the stacks end with the floor (BattleState
+      `statUpkeep()` (+10% attack each, max +50%); shown as a purple icon with the stack number by her status icons (`arcane` in statusIcons.json; was the popup 'Arcane xN!'); the stacks end with the floor (BattleState
       spawnEnemies refreshes her stats). REPLACES Element Cycle + Reactions: her shots are plain fire now. Arcane Ward
       lost Team Elements (shield + resist only). SPLASH SURGE (first v4 try: next 3 attacks splash 50%) was built,
       tested weak (mage 30.8) and removed.

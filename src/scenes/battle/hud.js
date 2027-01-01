@@ -234,10 +234,11 @@ export const hudMethods = {
       this.drawDock(view, hero);
       const heart = hero.alive && this.state.heartStrikeIn(hero) === 0; // Sharpest Blade: the next attack is a Heart Strike
       const coil = hero.alive && this.state.coilReady(hero); // Kinetic Coil: 3 charges, the next attack is lightning
-      if (view.steadyShown !== hero.steady || view.heartShown !== heart || view.coilShown !== coil) {
+      if (view.steadyShown !== hero.steady || view.heartShown !== heart || view.coilShown !== coil || view.arcaneShown !== hero.floor.arcane) {
         view.steadyShown = hero.steady; // Steady Aim switched on or off: redraw the tags
         view.heartShown = heart; // (and the blade's glint)
         view.coilShown = coil;
+        view.arcaneShown = hero.floor.arcane; // Mage's Arcane Power: a new stack, or a new floor (none)
         this.drawChips(view);
       }
       view.skillButtons.forEach((b, j) => {
@@ -353,8 +354,9 @@ export const hudMethods = {
     const S = CHAR_SCALE;
     // Assault Breastplate's aura (not a status): an ARMOR DOWN icon on every enemy, its number = copies held.
     const shredCopies = view.unit.side === 'enemy' && view.unit.alive ? this.assaultCopies() : 0;
-    const extra = [...(view.unit.steady ? ['steady'] : []), ...(shredCopies ? ['assaultShred'] : [])];
-    const list = iconList(statusIcons, kinds, (k) => (k === 'assaultShred' ? shredCopies : statusInfo[k] && (statusInfo[k].dot || statusInfo[k].stacking) ? this.state.stacks(view.unit, k) : 1), extra);
+    const arcane = (view.unit.alive && view.unit.floor && view.unit.floor.arcane) || 0; // Mage's Arcane Power stacks (user: an icon, not 'Arcane x3!')
+    const extra = [...(view.unit.steady ? ['steady'] : []), ...(shredCopies ? ['assaultShred'] : []), ...(arcane ? ['arcane'] : [])];
+    const list = iconList(statusIcons, kinds, (k) => (k === 'assaultShred' ? shredCopies : k === 'arcane' ? arcane : statusInfo[k] && (statusInfo[k].dot || statusInfo[k].stacking) ? this.state.stacks(view.unit, k) : 1), extra);
     const before = view.iconCounts || {};
     view.iconCounts = {};
     view.icons = [];

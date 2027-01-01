@@ -21,6 +21,7 @@ import { projectileFx, impactFx, critFx, IMPACT_MS, ELEMENT_SLASH, CRIT_MS, MOME
 import { popFontKey, popPx, popFontHas, smallFontKey, SMALL_TEXT_PAD } from '../../entities/popFont.js';
 import { BAR_WIDTH, POP_REPEAT_MS, FX, itemDefs, TUNE, charScale, DEPTH } from './shared.js';
 import { headHeight } from '../../systems/looks.js';
+import { popMs } from '../../systems/readable.js';
 import { paintPixels } from '../../entities/pixelPaint.js';
 
 const PUFF_SIZES = [5, 7, 9]; // the radius of a puff's circles
@@ -57,15 +58,18 @@ export const effectsMethods = {
 
   drawStatusFx() {
     this.drawHeroHud();
+    // What plays on a HERO's own body (statuses, shield, cues, block) goes on its own layer: heroes stand in front of everything.
+    if (!this.heroFxG) this.heroFxG = this.add.graphics().setDepth(DEPTH.heroFront + 0.1);
+    this.heroFxG.clear();
     this.drawHitFx(); // hits first: a hit's colour flash wins over the status tint this frame
     if (!this.statusG) this.statusG = this.add.graphics().setDepth(DEPTH.heroBar - 0.05);
-    const g = this.statusG;
-    g.clear();
+    const enemyG = this.statusG, layer = (v) => (this.isSquad(v) ? this.heroFxG : enemyG);
+    enemyG.clear();
     if (this.forgeBackG) { this.forgeBackG.clear(); this.forgeTopG.clear(); }
     const now = this.time.now;
     const forge = this.state.enemies.find((e) => e.def.stages); // Ignatius: his burns turn blue with him
     for (const v of this.views.values()) {
-      const u = v.unit;
+      const u = v.unit, g = layer(v);
       if (!u.alive || !v.ch.active) { if (v.ch.active) v.ch.setStatusLook(null, 0); continue; }
       const kinds = {};
       for (const st of u.statuses) {
@@ -132,7 +136,7 @@ export const effectsMethods = {
         for (const [x, y, w, h, col, a] of bossFx.frostHealFx(this.fxBody(v), now)) { g.fillStyle(col, a); g.fillRect(x * S - S / 2, y * S, w * S, h * S); }
       }
     }
-    this.drawHunts(g, now);
+    this.drawHunts(this.heroFxG, now);
     this.drawElites(now);
     this.drawBombs(now);
     this.drawThunders(now);
@@ -145,7 +149,7 @@ export const effectsMethods = {
     this.drawOrders();
     // Ice breaking off a fighter whose Freeze just ended.
     this.iceBreaks = (this.iceBreaks || []).filter((b) => now - b.start < 400 && b.view.ch.active);
-    for (const b of this.iceBreaks) this.paintFx(g, b.view, iceBreak(b.view.box || bodyBox(b.view.unit.def.parts, b.view.unit.def.height), (now - b.start) / 400));
+    for (const b of this.iceBreaks) this.paintFx(layer(b.view), b.view, iceBreak(b.view.box || bodyBox(b.view.unit.def.parts, b.view.unit.def.height), (now - b.start) / 400));
   },
 
   // Ignatius: his fire's colours by stage, the fire on him, and his armour.
@@ -313,7 +317,7 @@ export const effectsMethods = {
     if (this.cueBackG) this.cueBackG.clear();
     const now = this.time.now, S = CHAR_SCALE;
     for (const v of this.views.values()) { v.hitTint = null; }
-    const draw = (draws) => paintPixels(g, draws, -S / 2, 0, S);
+    const draw = (draws, on = g) => paintPixels(on, draws, -S / 2, 0, S);
     const at = (v) => { const c = this.center(v); return { x: c.x / S, y: c.y / S }; };
     // Shots in the air.
     for (const v of this.views.values()) {
@@ -329,7 +333,7 @@ export const effectsMethods = {
       try {
         const out = f.fn((now - f.start) / f.ms, now);
         if (Array.isArray(out)) { draw(out); continue; }
-        draw(out.draws || []);
+        draw(out.draws || [], out.front ? this.heroFxG : g);
         if (out.back && out.back.length) { // behind the fighter (a cue's wings, the far side of a chain)
           if (!this.cueBackG) this.cueBackG = this.add.graphics();
           paintPixels(this.cueBackG.setDepth(out.backDepth), out.back, -S / 2, 0, S);
@@ -342,7 +346,8 @@ export const effectsMethods = {
     // Impacts and other hit moments (they follow the fighter while they play). A death puff stays put.
     this.impacts = (this.impacts || []).filter((h) => now - h.start < h.ms && (h.kind === 'puff' || h.view.ch.active));
     for (const h of this.impacts) {
-      const paint = (name, draws) => draw(TUNE.paint('hit', name, draws));
+      const own = h.kind && h.view && this.isSquad(h.view) ? this.heroFxG : g; // a hero's own block, dodge, heal: in front, like the hero
+      const paint = (name, draws) => draw(TUNE.paint('hit', name, draws), own);
       if (h.kind === 'puff') { paint('puff', deathPuffFx((now - h.start) / h.ms, h.x, h.y)); continue; }
       const v = h.view, ch = v.ch;
       if (h.attacker && h.attacker.ch.active) h.side = h.attacker.ch.x < ch.x ? -1 : 1;
@@ -738,14 +743,17 @@ export const effectsMethods = {
       if (u.ch.active) spot.u = { ...this.fxBody(u), up };
       if (v && v.ch.active) spot.v = this.fxBody(v);
       const o = CUES[name](q * ms, Object.assign({}, more, spot), now), who = { u, v };
-      return { ...o, backDepth: (v && v.ch.active ? v : u).ch.depth - 0.0005, tints: (o.tints || []).map(([k, tint]) => [who[k], tint && tint[1] > 0.02 ? tint : null]) };
+      return { ...o, front: this.isSquad(u) || !!(v && this.isSquad(v)), backDepth: (v && v.ch.active ? v : u).ch.depth - 0.0005, tints: (o.tints || []).map(([k, tint]) => [who[k], tint && tint[1] > 0.02 ? tint : null]) };
     });
   },
+
+  // A hero in the squad (not its minions).
+  isSquad(v) { return v.unit.side === 'hero' && !v.unit.minion; },
 
   // LEVEL UP: a gold arrow and 'LV5' over the hero, gold sparks rising.
   levelUp(v) {
     const S = CHAR_SCALE, text = `LV${v.unit.level}`, arrowW = 9 * S, gap = 5, ms = CUE_MS.levelUp;
-    const t = this.add.bitmapText(0, 0, popFontKey(this, popPx('20px')), text).setOrigin(0.5).setDepth(DEPTH.popup).setTint(Phaser.Display.Color.HexStringToColor(UI.fightGold).color);
+    const t = this.add.bitmapText(0, 0, popFontKey(this, popPx('20px')), text).setOrigin(0.5).setDepth(DEPTH.heroFrontBar + 0.1).setTint(Phaser.Display.Color.HexStringToColor(UI.fightGold).color);
     const at = { arrowX: 0, arrowY: 0 }, full = arrowW + gap + t.width;
     const place = (s) => {
       const top = v.ch.y + v.ch.hopOffset - headHeight(v.unit.def) * charScale(v.unit.def), y = Math.round(top - 30 - 12 * Math.min(1, 1 - (1 - Math.min(1, s / 220)) ** 2));
@@ -763,7 +771,7 @@ export const effectsMethods = {
     const x = v.bg.x - BAR_WIDTH / 2, y = v.bg.y + 6, cut = Math.round(BAR_WIDTH * 0.45);
     for (const k of [0, 1]) {
       const w = k ? BAR_WIDTH - cut : cut;
-      const half = this.add.rectangle(k ? x + BAR_WIDTH : x, y, w, 3, 0xffffff).setOrigin(k, 0).setStrokeStyle(1, 0x000000).setDepth(DEPTH.popup - 1);
+      const half = this.add.rectangle(k ? x + BAR_WIDTH : x, y, w, 3, 0xffffff).setOrigin(k, 0).setStrokeStyle(1, 0x000000).setDepth(DEPTH.heroFrontBar + 0.1);
       this.time.delayedCall(70, () => half.active && half.setFillStyle(0x8a8494));
       this.tweens.add({ targets: half, x: half.x + (k ? 9 : -9), rotation: (k ? -1 : 1) * 0.9, delay: 70, duration: 450 });
       this.tweens.add({ targets: half, y: y + 30, alpha: 0, delay: 70, duration: 450, ease: 'Quad.easeIn', onComplete: () => half.destroy() });
@@ -996,6 +1004,10 @@ export const effectsMethods = {
       if (last && now - last < POP_REPEAT_MS) return;
       view.recentPops[text] = now;
     }
+    // Small hits go quickly (systems/readable.js), so the ones that matter can be read.
+    const quick = popMs(text, big || !!sizePx, this.popMemory || (this.popMemory = []), combatRules.popups);
+    const hold = !sizePx && quick === combatRules.popups.smallMs ? combatRules.popups.smallHold : 0; // a small one is bright first, then fades
+    const stay = sizePx ? combatRules.popups.skillMs : quick;
     // Pop-ups that appear together stack upwards instead of overlapping.
     view.popSlot = ((view.popSlot ?? -1) + 1) % 4;
     // Above where the fighter is right now (a hero may be away at an enemy).
@@ -1022,7 +1034,7 @@ export const effectsMethods = {
       t.setScale(1.5); // skill numbers pop in big, then settle
       this.tweens.add({ targets: t, scale: 1, duration: 150, ease: 'Back.easeOut' });
     }
-    this.tweens.add({ targets: t, y: y - 30, alpha: 0, duration: sizePx ? combatRules.popups.skillMs : combatRules.popups.normalMs, onComplete: done });
+    this.tweens.add({ targets: t, y: y - 30, alpha: { value: 0, ease: (p) => Math.max(0, (p - hold) / (1 - hold)) }, duration: stay, onComplete: done });
   },
 
   // A new item or book page on a hero (user: the old 20px '+Name' popup looked 'stretchy and big'): its name at one

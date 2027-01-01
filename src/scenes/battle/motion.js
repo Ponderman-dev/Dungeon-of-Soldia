@@ -477,7 +477,7 @@ export const motionMethods = {
       if (!hit) break;
       y = Math.round(hit.y - h / 2 - 2);
     }
-    t.setOrigin(0.5).setPosition(x, y + N.risePx).setDepth(DEPTH.popup + 1).setAlpha(0);
+    t.setOrigin(0.5).setPosition(x, y + N.risePx).setDepth(DEPTH.heroFrontBar + 0.1).setAlpha(0);
     if (key) this.time.delayedCall(N.popMs, () => t.active && t.setScale(N.iconPx));
     const label = { t, y, id: id || name, uid, box: new Phaser.Geom.Rectangle(x - w / 2, y - h / 2, w, h) };
     this.nameLabels.push(label);

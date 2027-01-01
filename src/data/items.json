@@ -2535,18 +2535,19 @@
     "rarity": "epic",
     "type": "special",
     "scope": "self",
-    "description": "On kill: the 3 enemies nearest the death take 170% ice damage (a kill by it curses again) and are Frozen for 0.4s.",
+    "description": "On kill: the 3 enemies nearest the death take 120% ice damage (a kill by it curses again) and are Frozen for 0.4s (this freeze never sets off Frostfire Core).",
     "effects": [
       {
         "special": "iceCurse",
-        "percent": 170,
+        "percent": 120,
         "perExtra": 50,
         "radius": 160,
         "count": 3,
         "countPerCopy": 2,
         "spec": {
           "status": "freeze",
-          "durationMs": 400
+          "durationMs": 400,
+          "noBurst": true
         }
       }
     ],

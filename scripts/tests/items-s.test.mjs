@@ -396,6 +396,8 @@ ok('Fire Imp Brazier is rare now', itemDefs.fire_imp_brazier.rarity === 'rare');
   ok('...and they are Frozen for ' + ic.spec.durationMs + 'ms', one.frozen.length === ic.count && one.frozen.every((x) => near(x.statuses.find((q) => q.type === 'freeze').remaining, ic.spec.durationMs, 0.01)));
   ok('...the dead enemy is never a target', one.hits.every((x) => x.target !== one.es[1]));
   ok('...2 copies: +' + ic.countPerCopy + ' enemies, +' + ic.perExtra + '% damage, SAME freeze', two.hits.length === ic.count + ic.countPerCopy && near(two.hits[0].result.amount, two.k.stats.attack * (ic.percent + ic.perExtra) / 100, 0.1) && near(two.frozen[0].statuses.find((q) => q.type === 'freeze').remaining, ic.spec.durationMs, 0.01), String(two.hits.length));
+  { const t = mk(Array(9).fill('goblin'), () => 0.5); give(t.s, t.k, 'ice_curse'); give(t.s, t.k, 'frostfire_core'); const ev = []; t.es[1].hp = 0; t.s.killUnit(t.es[1], ev, t.k);
+    ok('...with Frostfire Core too: still a freeze, never a burst', t.es.filter((x) => t.s.has(x, 'freeze')).length === ic.count && !ev.some((x) => x.itemId === 'frostfire_core')); }
   ok('...no item, no curse', !none.hits.length && !none.frozen.length); }
 // Twin Soul Locket (session 69): a heal on the holder is shared with the most hurt other hero.
 { const ts = eff('twin_soul_locket', 'twinSoul');

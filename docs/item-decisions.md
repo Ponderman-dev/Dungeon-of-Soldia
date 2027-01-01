@@ -685,6 +685,10 @@ charms, heroes and items still make it much stronger. Numbers are first guesses,
 
 - 2026-12-28, user: Frostfire Core bursts an enemy at most once per second (combat.json `frostfire.waitMs`): with Frozen Demon Head they set each other off without end.
 - 2026-12-28, user: FREEZE 5s -> 3s, icicle much smaller (`ICE_SPIKE.headTall` 0.7). Bosses can be frozen again 4.5s after a freeze ends.
+- 2027-01-01, user: ICE CURSE nerf ('1 ice curse is enough to wipe the whole enemy in 1 single skill' with Frostfire Core). Cause: every cursed enemy's
+  mini Freeze became a 400% burst, whose kills cursed again. Now its freeze never sets off the Core (`noBurst`), and the ice hit is 170 -> 120% (+50% per extra
+  copy, 3 enemies and the chain are unchanged). Same 180 fights, on top of the Core, floors 42-53: one curse +24% -> +4% faster fights, floors where one chain
+  killed half or more 15% -> 0%. Floors 83-134: +18% -> +3%, 4% -> 1%.
 
 ## Text fixes from the review (2026-12-21)
 - Hourglass per copy: '7% of what is left' (the text said 5%; the item always gave 7%).

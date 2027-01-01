@@ -87,9 +87,9 @@ export const statusesMethods = {
       return;
     }
     // FROSTFIRE CORE (session 74, user's design): a freeze the holder would put on an enemy becomes a heavy fire + ice
-    // BURST instead (`frostfire`% of attack, half fire half ice, item damage) + Armor Break (combat.json frostfire).
+    // BURST instead (`frostfire`% of attack, half fire half ice, item damage) + Armor Break (combat.json frostfire). A `noBurst` freeze (Ice Curse) stays a freeze.
     const ff = source && source.side === 'hero' && source.specials ? source.specials.frostfire || 0 : 0;
-    if (ff && spec.status === 'freeze' && target.side === 'enemy' && target.alive) {
+    if (ff && spec.status === 'freeze' && !spec.noBurst && target.side === 'enemy' && target.alive) {
       const F = this.rules.frostfire || {}, now = this.floorMs || 0;
       // One burst per enemy every `waitMs` (user): its ice fills Frozen Demon Head, whose spikes freeze = the next burst, an endless loop (a boss died in 0.6 s).
       if (now < (target.nextFrostfire ?? -Infinity)) return;

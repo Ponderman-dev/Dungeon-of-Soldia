@@ -172,9 +172,10 @@ export const itemReactionsMethods = {
   },
 
   // Ice Curse (user's design, session 69): when the holder kills an enemy, the `count` (3, +`countPerCopy` 2 per extra copy) closest enemies
-  // within `iceCurseRadius` px of the death take an ice hit of `iceCurse`% of the holder's attack (50, +25 per extra
+  // within `iceCurseRadius` px of the death take an ice hit of `iceCurse`% of the holder's attack (120, +50 per extra
   // copy) and a mini Freeze (`iceCurseSpec`: 0.4s, does not grow with copies). Bosses take the hit but are NOT frozen (a mini
   // freeze would only use up their break-free window). A kill made BY the curse sets off the curse again (it chains).
+  // Its freeze is `noBurst`: Frostfire Core does not turn it into a burst (user: curse + core wiped a floor in one skill).
   iceCurse(killer, victim, events) {
     const sp = killer.specials, radius = sp.iceCurseRadius || 160;
     const def = (this.itemDefs.ice_curse.effects || []).find((e) => e.special === 'iceCurse') || {};
@@ -186,7 +187,7 @@ export const itemReactionsMethods = {
     const copies = killer.items.filter((id) => id === 'ice_curse').length;
     const n = (def.count || 3) + (def.countPerCopy || 0) * Math.max(0, copies - 1);
     const base = sp.iceCurseSpec || { status: 'freeze', durationMs: 400 };
-    const spec = { status: base.status, durationMs: base.durationMs + (base.durationPerCopyMs || 0) * Math.max(0, copies - 1) };
+    const spec = { status: base.status, durationMs: base.durationMs + (base.durationPerCopyMs || 0) * Math.max(0, copies - 1), noBurst: !!base.noBurst };
     events.push({ type: 'proc', unit: killer, label: 'Ice Curse!', itemId: 'ice_curse', target: near[0] });
     for (const e of near.slice(0, n)) {
       this.strike(killer, e, events, { multiplier: sp.iceCurse / 100, damageType: 'ice', item: true, burst: true });

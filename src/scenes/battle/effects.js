@@ -913,6 +913,7 @@ export const effectsMethods = {
     }
     // Small hits go quickly (systems/readable.js), so the ones that matter can be read.
     const quick = popMs(text, big || !!sizePx, this.popMemory || (this.popMemory = []), combatRules.popups);
+    const hold = !sizePx && quick === combatRules.popups.smallMs ? combatRules.popups.smallHold : 0; // a small one is bright first, then fades
     const stay = sizePx ? combatRules.popups.skillMs : quick;
     // Pop-ups that appear together stack upwards instead of overlapping.
     view.popSlot = ((view.popSlot ?? -1) + 1) % 4;
@@ -940,7 +941,7 @@ export const effectsMethods = {
       t.setScale(1.5); // skill numbers pop in big, then settle
       this.tweens.add({ targets: t, scale: 1, duration: 150, ease: 'Back.easeOut' });
     }
-    this.tweens.add({ targets: t, y: y - 30, alpha: 0, duration: stay, onComplete: done });
+    this.tweens.add({ targets: t, y: y - 30, alpha: { value: 0, ease: (p) => Math.max(0, (p - hold) / (1 - hold)) }, duration: stay, onComplete: done });
   },
 
   // A new item or book page on a hero (user: the old 20px '+Name' popup looked 'stretchy and big'): its name at one

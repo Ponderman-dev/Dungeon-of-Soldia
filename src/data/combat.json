@@ -171,8 +171,9 @@
     "dimmest": 0.25,
     "normalMs": 650,
     "skillMs": 550,
-    "_small": "SMALL HITS go quickly: a number under smallShare x the average of the last smallMemory numbers stays only smallMs (crits and skill numbers never count as small; the first smallAfter numbers of a run all stay normal).",
-    "smallMs": 260,
+    "_small": "SMALL HITS go quickly: a number under smallShare x the average of the last smallMemory numbers stays only smallMs, fully bright for the smallHold part of it and only then fading (crits and skill numbers never count as small; the first smallAfter numbers of a run all stay normal).",
+    "smallMs": 400,
+    "smallHold": 0.5,
     "smallShare": 0.5,
     "smallMemory": 40,
     "smallAfter": 8

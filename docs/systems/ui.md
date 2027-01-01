@@ -41,7 +41,7 @@ note: "black menu with white strokes like the early Dragon Quest style of UI").
 - **Defeat screen (screen review, user):** `BattleScene.showDefeat()`: the screen dims to black first, then a big red SQUAD DEFEATED pops in (small shake), then "The squad reached floor N, before <line>" (a random line from `src/data/defeat.json`: `withKiller` lines name the enemy whose hit felled the last hero, `death` events carry `killer`; `noKiller` when nobody did), then a BACK button to the squad screen (the old 3s auto-return, `restartDelayMs`, is gone). Timings and texts in defeat.json.
 - **FIGHT POP-UPS (2026-12-26, user: 'text damage are mostly blocking all visual'):** the look stays (one number per hit), but they are gone sooner:
   combat.json `popups` `normalMs` / `skillMs` (were 800 / 1000), and drawn at 85% (`size`; `popFont.js`: whole pixels, a thin 1px outline). Their brightness = Settings DAMAGE TEXT. NOTHING flashes white when it is hurt (hits, thorns, damage-over-time ticks: user); skill hits keep their orange flash.
-  SMALL HITS LINGER LESS (2027-01-01, user): a number under half the average of the last 40 stays 260 ms (`smallMs`, `smallShare`; rule in
+  SMALL HITS LINGER LESS (2027-01-01, user): a number under half the average of the last 40 stays 400 ms, bright for the first half (`smallMs`, `smallHold`; 260 was too short to read, `smallShare`; rule in
   `systems/readable.js` popMs, so it scales with the floor); crits and skill numbers never count as small. Skill texts too (user): skill numbers 800 -> 550 ms,
   skill NAMES about 1.1 s -> 0.65 s (`skillFx.name` holdMs / outMs).
   Tried: one running number per fighter (turned down), simpler smaller fonts (parked, commit 369a906).

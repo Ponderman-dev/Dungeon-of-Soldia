@@ -119,6 +119,14 @@ export const resultsMethods = {
     return R.inMs + R.holdMs + R.outMs;
   },
 
+  // The squad casts a skill: the bubble goes away at once (user: it covered busy fights; a quiet floor keeps it).
+  dropSpeech() {
+    if (!this.speech) return;
+    this.tweens.killTweensOf(this.speech.c);
+    this.speech.c.destroy();
+    this.speech = null;
+  },
+
   // Keeps the speech bubble over its hero's head (heroes walk home after a win) and inside the screen; the tail
   // always points at the hero.
   placeSpeech() {

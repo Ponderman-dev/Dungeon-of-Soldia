@@ -458,6 +458,15 @@ export const motionMethods = {
     let y = Math.round(caster.ch.y + caster.ch.hopOffset - headHeight(caster.unit.def) * charScale(caster.unit.def) - N.abovePx - (rows.length - 1) * rowH / 2);
     // Never on top of another skill name or the 'Floor cleared!' banner: it goes above them instead.
     this.nameLabels = (this.nameLabels || []).filter((o) => o.t.active);
+    // Cast again while the name still shows (an echo casts a skill twice): the SAME name bumps up and stays on, no second copy.
+    const same = this.nameLabels.find((o) => o.uid === caster.unit.uid && o.text === text);
+    if (same) {
+      this.tweens.killTweensOf(same.t);
+      same.t.setAlpha(1).setY(same.y);
+      this.tweens.add({ targets: same.t, y: same.y - N.risePx, duration: N.inMs, yoyo: true, ease: 'Quad.easeOut' });
+      this.nameOut(same);
+      return;
+    }
     const blocks = this.nameLabels.map((o) => o.box);
     if (this.banner.text) blocks.push(this.banner.getBounds());
     const w = Math.max(...rows.map((r) => r.length)) * N.sizePx + 12, h = rows.length * rowH + 6, x0 = Phaser.Math.Clamp(caster.ch.x, w / 2 + 6, GAME_WIDTH - w / 2 - 6);
@@ -472,8 +481,14 @@ export const motionMethods = {
       .setDepth(DEPTH.popup + 1)
       .setAlpha(0);
     t.x = Math.round(Phaser.Math.Clamp(t.x, t.width / 2 + 6, GAME_WIDTH - t.width / 2 - 6)); // keep it on screen
-    this.nameLabels.push({ t, box: new Phaser.Geom.Rectangle(t.x - t.width / 2, y - t.height / 2, t.width, t.height) });
+    const label = { t, y, text, uid: caster.unit.uid, box: new Phaser.Geom.Rectangle(t.x - t.width / 2, y - t.height / 2, t.width, t.height) };
+    this.nameLabels.push(label);
     this.tweens.add({ targets: t, y, alpha: 1, duration: N.inMs, ease: 'Quad.easeOut' });
+    this.nameOut(label);
+  },
+
+  nameOut({ t, y }) {
+    const N = FX.name;
     this.tweens.add({ targets: t, y: y - N.risePx, alpha: 0, delay: N.inMs + N.holdMs, duration: N.outMs, onComplete: () => t.destroy() });
   },
 

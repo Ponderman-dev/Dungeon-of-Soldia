@@ -167,6 +167,7 @@ export const eventsMethods = {
       }
       if (bv && e.ability && e.ability.slam) this.tweens.add({ targets: Object.assign(bv, { leapLift: bv.leapLift || 0 }), leapLift: e.ability.slam.liftPx, duration: e.castMs - (e.ability.landMs || 0), ease: 'Quad.easeOut' });
     } else if (e.type === 'castStart') {
+      if (e.unit.side === 'hero' && !e.unit.minion) this.dropSpeech();
       // The hero winds up and a charge bar fills (see drawCastBars); its name shows when it goes off (skillName).
       this.stopStep(this.views.get(e.unit.uid)); // the skill cuts the attack short (Character.stopAttack: the swing)
       this.views.get(e.unit.uid).ch.castWindUp(e.castMs);
@@ -180,6 +181,7 @@ export const eventsMethods = {
       if (e.reason === 'interrupted') { this.popText(this.views.get(e.unit.uid), 'Interrupted!', '#ff8a5c', true); sfx.play('interrupted'); }
     } else if (e.type === 'cast') {
       const caster = this.views.get(e.unit.uid);
+      if (e.unit.side === 'hero' && !e.unit.minion) this.dropSpeech();
       this.stopStep(caster); // an instant skill also cuts the attack short
       if (e.unit.side === 'hero' && !e.unit.minion && !sfx.atHit(`skill_${e.skillId}`)) sfx.play(sfx.has(`skill_${e.skillId}`) ? `skill_${e.skillId}` : 'skillCast'); // each skill its own sound (an `atHit` sound waits for the hit instead)
       const look = e.unit.side === 'hero' ? LOOK_BY_NAME[e.skill.name] : null;

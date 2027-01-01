@@ -1,5 +1,4 @@
-// READABLE BIG FIGHTS (no Phaser): which floating numbers are 'small' and go quickly, and when the heroes get their
-// highlight. All numbers in combat.json (`popups`, `heroHighlight`).
+// READABLE BIG FIGHTS (no Phaser): which floating numbers are 'small' and go quickly. All numbers in combat.json (`popups`).
 
 // How long a floating number stays. `memory` = the last numbers of this fight (kept by the caller, changed here). A number
 // under smallShare x their average is SMALL: what is small grows with the floor by itself, no fixed amount.
@@ -12,16 +11,4 @@ export function popMs(text, big, memory, P) {
   memory.push(n);
   if (memory.length > P.smallMemory) memory.shift();
   return !big && n < average * P.smallShare ? P.smallMs : P.normalMs;
-}
-
-// Is the fight crowded (the highlight is on)? `others` = living fighters that are not heroes (enemies + minions). It
-// comes on at fromOthers and only goes off again under untilOthers, so it never flickers.
-export function crowded(others, wasOn, H) {
-  return others >= (wasOn ? H.untilOthers : H.fromOthers);
-}
-
-// A hero's own colour mixed towards white, so the line is bright on every floor.
-export function brightColor(color, towardsWhite) {
-  const mix = (s) => { const c = (color >> s) & 255; return Math.round(c + (255 - c) * towardsWhite); };
-  return (mix(16) << 16) | (mix(8) << 8) | mix(0);
 }

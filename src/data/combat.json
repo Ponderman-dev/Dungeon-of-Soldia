@@ -178,17 +178,6 @@
     "smallMemory": 40,
     "smallAfter": 8
   },
-  "heroHighlight": {
-    "_about": "A bright line round every living hero, over everything on the field, in a CROWDED fight: on from fromOthers living enemies + minions, off again under untilOthers. The colour = the hero's own `color` mixed towardsWhite (0-1), or its own line colour in `colors` (the grey Knight and Warden blended with their armour). widthPx = the line (3 = one art pixel); boxPx = the square round a hero it is drawn in; fadeMs = in and out.",
-    "fromOthers": 6,
-    "untilOthers": 4,
-    "towardsWhite": 0.35,
-    "colors": { "knight": "0x6fb7ff", "warden": "0xf0f4ff" },
-    "alpha": 1,
-    "widthPx": 3,
-    "boxPx": 200,
-    "fadeMs": 250
-  },
   "gainText": {
     "_about": "The name of a new item / skill book page over the hero who got it (BattleScene.gainText): one fixed pixel size, never scaled, abovePx over the health bar (clear of the icon pop), fades in sliding up, holds, rises and fades. The item's icon pops up too (itemFx.json iconPop).",
     "sizePx": 8,

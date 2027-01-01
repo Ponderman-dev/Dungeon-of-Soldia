@@ -12,7 +12,7 @@ const easeOut = (p) => 1 - (1 - p) * (1 - p);
 export const mix = (a, b, k) => { const ch = (s) => Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k); return (ch(16) << 16) | (ch(8) << 8) | ch(0); };
 
 // Whose shield it is: the status key's end (`shield:<skillId>`) -> a look. Anything else = the plain light-blue line.
-const KEY_KINDS = { 'shield:fireheart': 'fire', 'shield:aegis': 'aegis', 'shield:warding': 'charm', 'shield:rally': 'banner' };
+export const KEY_KINDS = { 'shield:fireheart': 'fire', 'shield:aegis': 'aegis', 'shield:warding': 'charm', 'shield:rally': 'banner' };
 export const KINDS = ['plain', 'fire', 'aegis', 'charm', 'banner', 'phoenix'];
 // The look a fighter's statuses ask for, or null. With two shields only the item's line shows (the newest one).
 export function shieldKind(statuses) {
@@ -26,7 +26,7 @@ export function shieldKind(statuses) {
 
 // The pixels a figure covers right now, from its parts: { pixels (rows, null = empty), x, y (its turning point), ax, ay (that
 // point inside the picture), angle (degrees) }. ox / oy = where the pixel grid sits.
-const KEY = (x, y) => (x + 2048) * 4096 + y + 2048;
+export const KEY = (x, y) => (x + 2048) * 4096 + y + 2048;
 export function shapeOf(parts, ox = 0, oy = 0) {
   const on = new Set();
   for (const { pixels, x, y, ax, ay, angle } of parts) {

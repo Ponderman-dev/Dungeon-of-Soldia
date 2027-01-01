@@ -22,6 +22,7 @@ import { popFontKey, popPx, popFontHas, smallFontKey, SMALL_TEXT_PAD } from '../
 import { BAR_WIDTH, POP_REPEAT_MS, FX, itemDefs, TUNE, charScale, DEPTH } from './shared.js';
 import { headHeight } from '../../systems/looks.js';
 import { popMs } from '../../systems/readable.js';
+import { hiddenCells } from '../../systems/silhouette.js';
 import { paintPixels } from '../../entities/pixelPaint.js';
 
 const PUFF_SIZES = [5, 7, 9]; // the radius of a puff's circles
@@ -134,6 +135,7 @@ export const effectsMethods = {
       }
     }
     this.drawHunts(g, now);
+    this.drawSilhouettes();
     this.drawElites(now);
     this.drawBombs(now);
     this.drawThunders(now);
@@ -806,6 +808,25 @@ export const effectsMethods = {
     const { line, ox, oy } = ch.edgeLine(), flip = ch.scaleX < 0, b = v.box;
     const body = { x: (flip ? -1 : 1) * b.cx, top: b.top, mid: b.mid, bot: b.bot, hw: b.hw };
     paintPixels(g, shieldLook(kind, line, body, now - at.start, now - at.hit, at === v.shieldGone, now + (v.unit.uid % 7) * 137), ch.x + ox * S, ch.y + oy * S, S, ch.alpha);
+  },
+
+  // A hero behind other fighters: the covered part shows through as a soft shape in the hero's colour (systems/silhouette.js,
+  // combat.json `silhouette`). The part you can see is left alone.
+  drawSilhouettes() {
+    if (!this.hideG) this.hideG = this.add.graphics().setDepth(DEPTH.heroBar - 0.04); // over the fighters, under bars and numbers
+    const g = this.hideG.clear(), L = combatRules.silhouette;
+    if (!L.on || this.mode !== 'fighting') return;
+    const stand = (v) => { const { on, gx, gy } = v.ch.edgeLine(); return { on, gx, gy, x: v.ch.x, y: v.ch.y, dir: v.ch.scaleX < 0 ? -1 : 1, sx: Math.abs(v.ch.scaleX), sy: Math.abs(v.ch.scaleY) }; };
+    const reach = (v) => { v.box ||= bodyBox(v.unit.def.parts, v.unit.def.height); return [(v.box.hw + 14) * Math.abs(v.ch.scaleX), (16 - v.box.top) * Math.abs(v.ch.scaleY)]; }; // roughly, weapons included
+    const shown = [...this.views.values()].filter((v) => v.ch.active && v.ch.visible && v.ch.alpha > 0.5 && !v.ch.parentContainer && Math.abs(v.ch.scaleY) > 0.2);
+    for (const v of shown) {
+      if (v.unit.side !== 'hero' || v.unit.minion || !v.unit.alive) continue;
+      const [w, h] = reach(v);
+      const front = shown.filter((o) => { if (o === v || o.ch.depth <= v.ch.depth) return false; const [ow, oh] = reach(o); return Math.abs(o.ch.x - v.ch.x) < w + ow && o.ch.y - oh < v.ch.y + 12 && o.ch.y > v.ch.y - h; });
+      if (!front.length) continue;
+      const me = stand(v), color = Number(L.color || v.unit.def.color), rim = Phaser.Display.Color.GetColor(...[16, 8, 0].map((b) => { const c = (color >> b) & 255; return Math.round(c + (255 - c) * L.rimLight); }));
+      paintPixels(g, hiddenCells(me, front.map(stand)).map(([x, y, edge]) => [x, y, 1, 1, edge ? rim : color, edge ? L.rimAlpha : L.alpha]), me.x + me.dir * me.gx * me.sx, me.y + me.gy * me.sy, me.sx);
+    }
   },
 
   // Draws effect pixels (character pixels around the feet, x = 0 at the body's middle) on a fighter.

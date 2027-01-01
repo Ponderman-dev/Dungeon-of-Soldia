@@ -165,6 +165,14 @@
     "_about": "Skills wind up before they go off (castMs per skill in skills.json, else defaultCastMs). The skill goes on cooldown when tapped; stunned, frozen or silenced during the wind-up = the skill is lost (still on cooldown). No basic attacks and no walking while winding up.",
     "defaultCastMs": 700
   },
+  "silhouette": {
+    "_about": "A hero standing behind other fighters: only the COVERED pixels are drawn again on top as a soft flat shape in the hero's colour (user's idea, 2027-01-01). alpha = the shape, rimAlpha = the outer edge of the figure, rimLight = how much lighter that edge is (0..1). color = one colour for every hero ('0xdfe8ff'), null = the hero's own. on false = off.",
+    "on": true,
+    "color": null,
+    "alpha": 0.35,
+    "rimAlpha": 0.7,
+    "rimLight": 0.5
+  },
   "popups": {
     "_about": "How long a floating fight number or word stays before it is gone (ms; it rises and fades the whole time). normalMs = hits, damage over time, heals, words; skillMs = the big skill numbers. Were 800 / 1000 (user: they hang around too long and clutter the fight). size = how big they are drawn (1 = the interface font's full size: 30px for big hits, 20px for the rest; the narrow font is crisp only at 10 / 20 / 30). dimmest = how solid they are at the lowest DAMAGE TEXT level in Settings (1 = solid). groupMs = when several ENEMIES get the same status (FREEZE!) within this time, the word shows once, not over each of them; heroes and bosses always show their own.",
     "size": 1,

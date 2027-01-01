@@ -491,16 +491,17 @@ export default class Character extends Phaser.GameObjects.Container {
   }
 
   // The lit edge of the figure as it stands right now (a shield's line, systems/shieldFx.js): { line, ox, oy } in its own pixels,
-  // mirrored when it faces left. Worked out again only when a part has moved.
+  // mirrored when it faces left;
+  // `on` + gx / gy = its filled cells (not mirrored), for systems/silhouette.js. Worked out again only when a part has moved.
   edgeLine() {
     const parts = Object.values(this.parts).filter((p) => p.image.visible), flip = this.scaleX < 0;
     const key = `${flip}` + parts.map((p) => `|${p.key},${Math.round(p.image.x * 2)},${Math.round(p.image.y * 2)},${Math.round(p.image.angle / 4)}`).join('');
     const made = (this.edges = this.edges || new Map());
     if (made.has(key)) return made.get(key);
     const first = this.parts.body || parts[0], frac = (v) => v - Math.floor(v), gx = frac(first.restX - first.anchor[0]), gy = frac(first.restY - first.anchor[1]); // the grid its pixels sit on
-    const line = edgeLine(shapeOf(parts.map((p) => ({ pixels: p.pixels, x: p.image.x, y: p.image.y, ax: p.anchor[0], ay: p.anchor[1], angle: p.image.angle })), gx, gy), flip);
+    const on = shapeOf(parts.map((p) => ({ pixels: p.pixels, x: p.image.x, y: p.image.y, ax: p.anchor[0], ay: p.anchor[1], angle: p.image.angle })), gx, gy);
     if (made.size > 40) made.clear();
-    const out = { line, ox: flip ? -gx : gx, oy: gy };
+    const out = { on, gx, gy, line: edgeLine(on, flip), ox: flip ? -gx : gx, oy: gy };
     made.set(key, out);
     return out;
   }

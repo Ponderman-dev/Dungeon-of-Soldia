@@ -69,7 +69,7 @@ export default class BattleScene extends Phaser.Scene {
     // with the last run (bug: on a second run status effects, hits, elites, bombs... were drawn on dead layers).
     // (bossG = the boss bar, eliteTopG = elite sparkles, thunderG = Thunderstruck circles: they were missing here, so a
     // second run in one sitting had no boss bar.)
-    for (const k of ['arrowG', 'bombG', 'bombTopG', 'bossG', 'castBars', 'crownG', 'eliteG', 'eliteTopG', 'heroHud', 'cueBackG', 'hitG', 'orderG', 'statusG', 'tauntLines', 'thunderG']) this[k] = null;
+    for (const k of ['arrowG', 'bombG', 'bombTopG', 'bossG', 'castBars', 'crownG', 'eliteG', 'eliteTopG', 'heroHud', 'cueBackG', 'hideG', 'hitG', 'orderG', 'statusG', 'tauntLines', 'thunderG']) this[k] = null;
     this.dyingEnemies = 0; // enemies whose death animation is still playing (events.js)
     this.heldEvents = 0; // skill hits still on their way to the screen (events.js showEvents)
     this.popMemory = []; // the last floating numbers (effects.js popText: what counts as a small hit)

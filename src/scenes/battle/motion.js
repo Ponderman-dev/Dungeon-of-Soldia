@@ -12,7 +12,6 @@ import { castFx, shotFx, CAST_MS, SHOT_MS } from '../../systems/skillFx.js';
 import { M, FX, TUNE, DASH_BY_NAME, SKILL_FX_BY_NAME, LOOK_BY_NAME, charScale, DEPTH } from './shared.js';
 import { headHeight } from '../../systems/looks.js';
 import { twoRows } from '../../systems/fightText.js';
-import { popFontKey } from '../../entities/popFont.js';
 
 // A look's hit-stop holds the RULES still, and they deal its damage around the same frame: the stop starts two frames later,
 // so the number is always out before the freeze.
@@ -454,7 +453,7 @@ export const motionMethods = {
     const N = FX.name;
     const hero = caster.unit.def && caster.unit.def.id;
     const color = (caster.unit.side === 'hero' && N.heroColors[hero]) || N.defaultColor;
-    const text = twoRows(name.toUpperCase()), rows = text.split('\n'), rowH = N.sizePx + 2;
+    const text = twoRows(name.toUpperCase()), rows = text.split('\n'), rowH = N.rowPx;
     // abovePx = the lowest row; a second row goes on top of it.
     let y = Math.round(caster.ch.y + caster.ch.hopOffset - headHeight(caster.unit.def) * charScale(caster.unit.def) - N.abovePx - (rows.length - 1) * rowH / 2);
     // Never on top of another skill name or the 'Floor cleared!' banner: it goes above them instead.
@@ -467,11 +466,8 @@ export const motionMethods = {
       if (!hit) break;
       y = Math.round(hit.y - h / 2 - 2);
     }
-    // The pop-up numbers' bitmap font (crisp at any whole size; a Text would snap to the interface's 8 / 16px grid).
     const t = this.add
-      .bitmapText(caster.ch.x, y + N.risePx, popFontKey(this, N.sizePx), text)
-      .setCenterAlign()
-      .setTint(Phaser.Display.Color.HexStringToColor(color).color)
+      .text(caster.ch.x, y + N.risePx, text, { fontFamily: UI.font, fontSize: `${N.sizePx}px`, color, stroke: '#000000', strokeThickness: 4, align: 'center', lineSpacing: N.rowGapPx })
       .setOrigin(0.5)
       .setDepth(DEPTH.popup + 1)
       .setAlpha(0);

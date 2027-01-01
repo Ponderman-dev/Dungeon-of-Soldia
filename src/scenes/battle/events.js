@@ -414,7 +414,6 @@ export const eventsMethods = {
       sfx.play('levelUp');
       const v = this.views.get(e.unit.uid);
       this.setBar(v);
-      if (v.lvl) v.lvl.setText(`Lv${e.unit.level}`);
       this.levelUp(v);
     } else if (e.type === 'death') {
       const v = this.views.get(e.unit.uid);
@@ -457,7 +456,6 @@ export const eventsMethods = {
         v.dockParts.forEach((o) => o.setAlpha(SLOT_HUD.fallenAlpha));
         v.bg.setAlpha(0.4);
         v.fill.setAlpha(0.4);
-        if (v.lvl) v.lvl.setAlpha(0.4);
         if (v.dots) v.dots.setAlpha(0.3); // its items stop working
         this.drawChips(v);
         this.drawAllBars(); // squad items from this hero stop working, so max health may change

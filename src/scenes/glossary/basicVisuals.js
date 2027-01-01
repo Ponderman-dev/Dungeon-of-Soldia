@@ -11,6 +11,8 @@ import { bareIconKey, itemIconKey } from '../../entities/itemIconTexture.js';
 import { skillIconKey } from '../../entities/skillIconTexture.js';
 import { statusIconKey } from '../../entities/statusIconTexture.js';
 import { drawGrave } from '../../entities/grave.js';
+import { barPixels, barWidth } from '../../systems/barLook.js';
+import { paintPixels } from '../../entities/pixelPaint.js';
 import { shieldLook } from '../../systems/shieldFx.js';
 import { projectileFx, impactFx, critFx, dodgeFx, blockFx, deathPuffFx, IMPACT_MS, CRIT_MS } from '../../systems/hitFx.js';
 import { bodyBox } from '../../systems/statusFx.js';
@@ -26,7 +28,6 @@ import G from '../../data/glossary.json';
 const V = G.layout.basics.visuals; // which heroes / enemies / items / timings each picture uses
 const FXC = combat.skillFx; // the fight's number colours: damage (attackColor), heal; crits / LEVEL UP use UI.fightGold
 const SHOT_S = V.shotScale || 4; // projectiles are drawn bigger than in the fight (user: 'hard to see 2 dots')
-const BAR_W = 44; // the fight's health bar width (battle/shared.js BAR_WIDTH)
 const hero = (id) => heroes.find((h) => h.id === id);
 const enemy = (id) => ({ id, ...enemies[id] });
 const hex = (c) => Phaser.Display.Color.HexStringToColor(c).color;
@@ -122,18 +123,14 @@ export const basicVisualMethods = {
     this.vTween({ targets: t, y: y - 14, alpha: 0, delay: 650, duration: 450, onComplete: () => t.destroy() });
     return t;
   },
-  // a health bar over a sprite like the fight's: black frame, green (hero) / red (enemy) fill, an optional light-blue
-  // shield line above it and a hero's 'Lv' label on its left. Returns { y, set(frac, shield), lv }.
-  vBar(page, ch, def, side, { lv = null, shield = 0 } = {}) {
-    const top = Math.round(ch.y - (def.height || 24) * Math.abs(ch.scaleY) - 10), x = ch.x;
+  // a health bar over a sprite, drawn like the fight's (systems/barLook.js). Returns { y, set(frac, shield), show(on) }.
+  vBar(page, ch, def, side, { shield = 0 } = {}) {
+    const top = Math.round(ch.y - (def.height || 24) * Math.abs(ch.scaleY) - 10), x = Math.round(ch.x), big = side === 'hero', B = combat.bars;
     const g = this.add.graphics(); page.add(g);
-    const lvT = lv ? this.text(page, x - BAR_W / 2 - 3, top, lv, 8, UI.fightGold, { stroke: '#000000', strokeThickness: 3 }).setOrigin(1, 0.5) : null;
-    const bar = { y: top, lv: lvT, frac: 1, shield };
+    const bar = { y: top, frac: 1, shield };
     bar.set = (frac, sh = bar.shield) => {
       bar.frac = Math.max(0, frac); bar.shield = sh;
-      g.clear().fillStyle(0x000000, 1).fillRect(x - BAR_W / 2 - 1, top - 4, BAR_W + 2, 7)
-        .fillStyle(side === 'hero' ? 0x4cd16a : 0xe04b4b, 1).fillRect(x - BAR_W / 2, top - 3, Math.round(BAR_W * bar.frac), 5);
-      if (sh > 0) g.fillStyle(0x103050, 1).fillRect(x - BAR_W / 2 - 1, top - 9, Math.round(BAR_W * sh) + 2, 5).fillStyle(0x6fd0ff, 1).fillRect(x - BAR_W / 2, top - 8, Math.round(BAR_W * sh), 3);
+      paintPixels(g.clear(), barPixels({ w: barWidth(B.widths, { side, def }), big, frac: bar.frac, shield: sh, color: Number(B.colors[big ? 'hero' : 'enemy']) }), x, top, 1);
     };
     bar.show = (on) => g.setVisible(on);
     bar.set(1, shield);
@@ -432,23 +429,22 @@ export const basicVisualMethods = {
     });
   },
 
-  // LEVELS: like the fight: the knight (health bar, 'Lv1' on its left) beats a slime (its bar empties, a puff), then
-  // 'LEVEL UP / Lv2' rises over the knight in small peach letters and its label turns 'Lv2'.
+  // LEVELS: like the fight: the knight beats a slime (its bar empties, a puff), then
+  // 'LEVEL UP / Lv2' rises over the knight in small peach letters.
   visual_levels(page, x, y, w, h) {
     const Lv = V.levels, feet = y + h - 12, hDef = hero(Lv.hero), eDef = enemy(Lv.enemy);
     const ch = this.sprite(page, hDef, x + Math.round(w * 0.38), feet, h - 50);
     const foe = this.vFace(this.sprite(page, eDef, x + Math.round(w * 0.7), feet, 40), true);
-    const hb = this.vBar(page, ch, hDef, 'hero', { lv: 'Lv1' }), eb = this.vBar(page, foe, eDef, 'enemy');
+    const hb = this.vBar(page, ch, hDef, 'hero'), eb = this.vBar(page, foe, eDef, 'enemy');
     const word = this.text(page, ch.x, hb.y - 8, Lv.text, 8, UI.fightGold, { stroke: '#000000', strokeThickness: 3, align: 'center', lineSpacing: 2 }).setOrigin(0.5, 1).setAlpha(0);
     const wy = word.y;
     this.vLoop(Lv.loopMs, () => {
-      foe.setAlpha(1); eb.set(0.35); eb.show(true); hb.lv.setText('Lv1'); word.setAlpha(0).setY(wy);
+      foe.setAlpha(1); eb.set(0.35); eb.show(true); word.setAlpha(0).setY(wy);
       this.vLater(300, () => this.vStrike(ch, foe.x, () => {
         this.vImpact(foe, eDef, ch.x, 'melee'); eb.set(0);
         this.vLater(200, () => { this.vTween({ targets: foe, alpha: 0, duration: 250 }); this.vPuff(foe.x, foe.y - 8); eb.show(false); });
       }));
       this.vLater(1000, () => {
-        hb.lv.setText('Lv2');
         word.setScale(0.6).setAlpha(1);
         this.vTween({ targets: word, scale: 1, duration: 220, ease: 'Back.easeOut' });
         this.vTween({ targets: word, y: wy - 10, alpha: 0, delay: 1300, duration: 500 });

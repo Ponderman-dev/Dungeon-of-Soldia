@@ -1,7 +1,7 @@
 // Part of BattleScene (mixed into its prototype at the bottom of ../BattleScene.js; `this` is the scene).
 // The fight HUD: hero slots and skill squares, health bars, status chips, cast bars, the pause / speed buttons, the boss bar (docs/systems/ui.md).
 import { paintPixels } from '../../entities/pixelPaint.js';
-import { barLook, barPixels, barWidth } from '../../systems/barLook.js';
+import { barAlpha, barPixels, barWidth } from '../../systems/barLook.js';
 import { shownHp } from '../../systems/hitLanding.js';
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, CHAR_SCALE, SKILL_COLORS, UI } from '../../config.js';
@@ -296,52 +296,31 @@ export const hudMethods = {
   // Keeps a fighter's health bar attached to it while it moves.
   syncBar(view, baseY = view.ch.y + view.ch.hopOffset) {
     const y = baseY - headHeight(view.unit.def) * Math.abs(view.ch.scaleY) - 10;
-    // The bar (and the Lv label left of it) stays on screen when the fighter stands at a side wall.
-    const left = BAR_WIDTH / 2 + (view.lvl && !combatRules.bars.looks[combatRules.bars.use].hideLevel ? view.lvl.width + 5 : 2);
+    const left = BAR_WIDTH / 2 + 2; // the bar stays on screen when the fighter stands at a side wall
     const x = Phaser.Math.Clamp(view.ch.x, left, GAME_WIDTH - BAR_WIDTH / 2 - 2);
     view.bg.setPosition(x, y).setAlpha(view.ch.alpha);
     view.fill.setPosition(x - BAR_WIDTH / 2, y).setAlpha(view.ch.alpha);
     view.shieldFill.setPosition(x - BAR_WIDTH / 2, y - 5).setAlpha(view.ch.alpha);
     view.chipBox.setPosition(x, y - 18).setAlpha(view.ch.alpha);
-    if (view.lvl) view.lvl.setPosition(x - BAR_WIDTH / 2 - 3, y).setAlpha(view.bg.alpha);
-    this.lookBar(view);
     this.blinkIcons(view);
   },
 
-  // How loud this bar is (systems/barLook.js, combat.json `bars`): slim for enemies and minions, heroes' on top.
-  lookBar(view) {
-    const u = view.unit, hero = u.side === 'hero' && !u.minion, now = this.time.now, B = combatRules.bars;
-    const size = view.fill.width + view.shieldFill.width * 1000;
-    if (view.barSize !== undefined && view.barSize !== size) view.barAt = now;
-    view.barSize = size;
-    const L = barLook(B.looks[B.use], { hero, keep: !!u.elite || !!u.def.boss || this.state.focusUnit === u, hitAgo: view.barAt === undefined ? Infinity : now - view.barAt });
-    const drawn = !!B.looks[B.use].design; // a drawn design (drawBars): the plain rectangles go clear, but still say where the bar is
-    view.bg.fillAlpha = view.fill.fillAlpha = view.shieldFill.fillAlpha = view.shieldFill.strokeAlpha = drawn ? 0 : 1;
-    view.bg.scaleY = L.thin ? 5 / 7 : 1;
-    view.fill.scaleY = L.thin ? 3 / 5 : 1;
-    for (const part of [view.bg, view.fill, view.shieldFill]) {
-      part.alpha *= L.alpha;
-      if (hero) part.setDepth(DEPTH.heroBar + (L.top ? 0.01 : 0));
-    }
-    if (view.lvl) view.lvl.alpha *= L.level ? 1 : 0;
-  },
-
-  // Every frame: the health bars in the design in use (combat.json `bars`, systems/barLook.js barPixels).
+  // Every frame: all health bars (combat.json `bars`, systems/barLook.js). A view's bg / fill / shieldFill are clear: they only
+  // say where the bar is, how full, and how faded.
   drawBars() {
-    if (!this.barG) { this.barG = this.add.graphics().setDepth(DEPTH.heroBar - 0.01); this.barTopG = this.add.graphics().setDepth(DEPTH.heroBar + 0.01); }
+    if (!this.barG) { this.barG = this.add.graphics().setDepth(DEPTH.heroBar - 0.01); this.barTopG = this.add.graphics().setDepth(DEPTH.heroBar + 0.01); } // heroes' on top
     this.barG.clear(); this.barTopG.clear();
-    const B = combatRules.bars, A = B.looks[B.use], now = this.time.now;
-    if (!A.design) return;
+    const B = combatRules.bars, now = this.time.now, focus = this.state.focusUnit;
     for (const v of this.views.values()) {
       if (!v.bg.active) continue;
-      v.bg.fillAlpha = v.fill.fillAlpha = v.shieldFill.fillAlpha = v.shieldFill.strokeAlpha = 0; // (also before the fight, when syncBar has not run yet)
-      if (v.lvl && A.hideLevel) v.lvl.alpha = 0;
-      if (!v.bg.visible || v.bg.alpha <= 0 || !(v.shownHp > 0 || v.unit.hp > 0)) continue;
-      const u = v.unit, hero = u.side === 'hero' && !u.minion, frac = Math.max(0, Math.min(1, v.fill.width / BAR_WIDTH));
-      v.trail = Math.max(frac, (v.trail ?? frac) - Math.max(0, now - (v.trailAt ?? now)) / 900); v.trailAt = now; // the whole bar in 0.9 s
+      const u = v.unit, hero = u.side === 'hero' && !u.minion, frac = Math.max(0, Math.min(1, v.fill.width / BAR_WIDTH)), shield = v.shieldFill.width / BAR_WIDTH;
+      if (v.barWas && (v.barWas[0] !== frac || v.barWas[1] !== shield)) v.barAt = now;
+      v.barWas = [frac, shield];
+      v.trail = Math.max(frac, (v.trail ?? frac) - Math.max(0, now - (v.trailAt ?? now)) / B.trailMs); v.trailAt = now;
+      const alpha = v.bg.alpha * barAlpha(B, hero || !!u.elite || !!u.def.boss || focus === u, now - (v.barAt ?? -Infinity));
+      if (!v.bg.visible || alpha <= 0 || !(v.shownHp > 0 || u.hp > 0)) continue;
       const p = v.bg.parentContainer, x = Math.round(v.bg.x + (p ? p.x : 0)), y = Math.round(v.bg.y + (p ? p.y : 0));
-      const px = barPixels(A.design, { w: barWidth(B.widths, u), big: hero, frac, trail: v.trail, shield: v.shieldFill.width / BAR_WIDTH, color: Number(B.colors[hero ? 'hero' : u.side === 'hero' ? 'minion' : 'enemy']) });
-      paintPixels(hero ? this.barTopG : this.barG, px, x, y, 1, v.bg.alpha);
+      paintPixels(hero ? this.barTopG : this.barG, barPixels({ w: barWidth(B.widths, u), big: hero, frac, trail: v.trail, shield, color: Number(B.colors[hero ? 'hero' : u.side === 'hero' ? 'minion' : 'enemy']) }), x, y, 1, alpha);
     }
   },
 
@@ -351,7 +330,6 @@ export const hudMethods = {
     view.fill.setVisible(visible);
     view.shieldFill.setVisible(visible);
     view.chipBox.setVisible(visible);
-    if (view.lvl) view.lvl.setVisible(visible);
   },
 
   // Redraws the status tags on a fighter: one tag per kind of status it has right now.

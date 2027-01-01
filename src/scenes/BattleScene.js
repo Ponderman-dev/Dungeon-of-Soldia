@@ -282,7 +282,6 @@ export default class BattleScene extends Phaser.Scene {
       if (!h.alive) continue;
       this.state.levelUp(h);
       const v = this.views.get(h.uid);
-      if (v.lvl) v.lvl.setText(`Lv${h.level}`);
     }
     this.drawAllBars();
   }
@@ -356,22 +355,14 @@ export default class BattleScene extends Phaser.Scene {
     const hover = unit.flying ? unit.def.hover || 0 : 0;
     const ch = new Character(this, x, groundY - hover, unit.def);
     const barY = groundY - hover - headHeight(unit.def) * charScale(unit.def) - 10;
-    const bg = this.add.rectangle(x, barY, BAR_WIDTH + 2, 7, 0x000000);
-    const fill = this.add
-      .rectangle(x - BAR_WIDTH / 2, barY, BAR_WIDTH, 5, unit.side === 'hero' ? 0x4cd16a : 0xe04b4b)
-      .setOrigin(0, 0.5);
-    // A thin light-blue bar above the health bar: how much shield is left (full width = max health).
-    const shieldFill = this.add.rectangle(x - BAR_WIDTH / 2, barY - 5, 0, 3, 0x6fd0ff).setOrigin(0, 0.5).setStrokeStyle(1, 0x103050);
+    // Clear rectangles: where the bar is, how full (width) and how faded. drawBars() (hud.js) paints the bar itself.
+    const clear = (bx, by, w, h) => this.add.rectangle(bx, by, w, h, 0, 0);
+    const bg = clear(x, barY, BAR_WIDTH + 2, 7);
+    const fill = clear(x - BAR_WIDTH / 2, barY, BAR_WIDTH, 5).setOrigin(0, 0.5);
+    const shieldFill = clear(x - BAR_WIDTH / 2, barY - 5, 0, 3).setOrigin(0, 0.5); // how much shield is left (full width = max health)
     const view = { unit, ch, bg, fill, groundY, shieldFill };
     // Status icons (statusIcons.json, rows of 3) next to the bars.
     view.chipBox = this.add.container(x, barY - 18);
-    // A hero's level, just left of its health bar ("Lv3").
-    if (unit.side === 'hero' && !unit.minion) {
-      view.lvl = this.add
-        .text(x - BAR_WIDTH / 2 - 3, barY, `Lv${unit.level}`, { fontFamily: UI.font, fontSize: '8px', color: UI.fightGold, stroke: '#000000', strokeThickness: 3 })
-        .setOrigin(1, 0.5)
-        .setDepth(DEPTH.heroBar);
-    }
     this.views.set(unit.uid, view);
 
     if (unit.side === 'enemy') {
@@ -528,7 +519,6 @@ export default class BattleScene extends Phaser.Scene {
     v.fill.destroy();
     v.shieldFill.destroy();
     if (v.dots) v.dots.destroy();
-    if (v.lvl) v.lvl.destroy();
     v.chipBox.destroy();
     this.views.delete(uid);
   }

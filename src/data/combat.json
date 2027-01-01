@@ -174,20 +174,12 @@
     "rimLight": 0.5
   },
   "bars": {
-    "_about": "Health bars in a crowd (user, 2027-01-01: 'let's try tackle the health bar too'). use = the look in the game. now = as before; tidy = enemies and minions get a slim bar, heroes' bars lie on top of the others, no 'Lv' label in the fight; onHit = tidy + an enemy's or minion's bar only shows for showMs after its health changed, then fades (elites and the focused enemy keep theirs).",
-    "_designs": "short / blocks / shaded / line = the drawn designs (systems/barLook.js barPixels): bar length by who it is = widths (px; elite also = bosses), colours = colors. Add showMs + fadeMs to any look for 'only when hit'.",
-    "use": "short",
+    "_about": "Health bars in the fight (user's pick, 2027-01-01: shaded, only when hit; systems/barLook.js). widths = length by who it is (px; elite also = bosses). A hero's bar always shows and lies on top; an enemy's or minion's shows for showMs after its health or shield changed, then fades over fadeMs (elites, bosses and the focused enemy keep theirs). trailMs = how long the pale 'just lost' part would take to cross a whole bar.",
     "widths": { "hero": 44, "elite": 44, "strong": 34, "normal": 24, "fodder": 18, "minion": 24 },
     "colors": { "hero": "0x4cd16a", "minion": "0x3c9c5e", "enemy": "0xe04b4b" },
-    "looks": {
-      "now": {},
-      "tidy": { "thinOthers": true, "heroesOnTop": true, "hideLevel": true },
-      "onHit": { "thinOthers": true, "heroesOnTop": true, "hideLevel": true, "showMs": 1500, "fadeMs": 300 },
-      "short": { "design": "short", "heroesOnTop": true, "hideLevel": true },
-      "blocks": { "design": "blocks", "heroesOnTop": true, "hideLevel": true },
-      "shaded": { "design": "shaded", "heroesOnTop": true, "hideLevel": true },
-      "line": { "design": "line", "heroesOnTop": true, "hideLevel": true }
-    }
+    "showMs": 1500,
+    "fadeMs": 300,
+    "trailMs": 900
   },
   "popups": {
     "_about": "How long a floating fight number or word stays before it is gone (ms; it rises and fades the whole time). normalMs = hits, damage over time, heals, words; skillMs = the big skill numbers. Were 800 / 1000 (user: they hang around too long and clutter the fight). size = how big they are drawn (1 = the interface font's full size: 30px for big hits, 20px for the rest; the narrow font is crisp only at 10 / 20 / 30). dimmest = how solid they are at the lowest DAMAGE TEXT level in Settings (1 = solid). groupMs = when several ENEMIES get the same status (FREEZE!) within this time, the word shows once, not over each of them; heroes and bosses always show their own.",

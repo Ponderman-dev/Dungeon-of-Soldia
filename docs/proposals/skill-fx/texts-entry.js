@@ -1,0 +1,4 @@
+// The fight text review, bundled into one plain script by make-texts.mjs (window.SoldiaTexts).
+import { NAMES, WORDS, GROUPS, drawName, drawWord, ready, NAME_H, WORD_H, W, Z, STILL } from './texts.js';
+
+window.SoldiaTexts = { NAMES, WORDS, GROUPS, drawName, drawWord, ready, NAME_H, WORD_H, W, Z, STILL };

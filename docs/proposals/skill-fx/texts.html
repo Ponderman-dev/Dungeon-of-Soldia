@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soldia fight text review</title>
+<meta name="claude:search" content="A review page for a pixel-art dungeon game: designs for the hero skill names, and the words that pop up in a fight shown as it is now and as the new idea, with buttons to answer and a note.">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #0f1220; color: #f2ead8; font: 16px/1.5 system-ui, sans-serif; overflow-x: clip; }
+main { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; }
+h1 { font-size: 32px; line-height: 1.05; margin: 0 0 8px; }
+h2 { font-size: 20px; line-height: 1.2; margin: 12px 0 2px; }
+p { margin: 0; max-width: 62ch; color: #c9c6d2; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; padding: 10px 0; background: #0f1220; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 28px 24px; margin: 6px 0 32px; }
+article { display: flex; flex-direction: column; max-width: 390px; }
+article p { flex: 1; }
+canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+button { font: inherit; min-height: 44px; padding: 8px 14px; color: #f2ead8; background: #2b3558; border: 0; cursor: pointer; }
+article button { margin-top: 10px; }
+button[aria-pressed=true] { background: #f0b84a; color: #1a1408; font-weight: 700; }
+button:focus-visible, textarea:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+label { display: block; font-weight: 600; margin-bottom: 6px; }
+textarea { display: block; width: 100%; min-height: 80px; font: inherit; color: #f2ead8; background: #1a2036; border: 1px solid #46527e; padding: 10px; resize: vertical; }
+.next { margin-top: 48px; }
+.two { display: flex; gap: 8px; } .two button { flex: 1; }
+.st { min-height: 20px; margin-top: 4px; font-size: 14px; color: #c9c6d2; }
+.sides { display: flex; font-size: 14px; font-weight: 600; color: #c9c6d2; } .sides span { flex: 1; }
+h2.g { font-size: 24px; margin: 28px 0 0; }
+article h3 { font-size: 18px; line-height: 1.25; margin: 10px 0 2px; overflow-wrap: anywhere; }
+.two { margin-top: 10px; }
+</style></head><body><main>
+<h1>Skill names</h1>
+<p>Four designs for the name that shows when a hero uses a skill. Each plays in the same busy fight.</p>
+<div class="bar"><button id="play">Pause</button><button id="slow" aria-pressed="false">Slow</button></div>
+<div class="grid" id="names"></div>
+<label for="note-names">What should change on the skill names?</label>
+<textarea id="note-names" placeholder="Example: A, but smaller"></textarea>
+<div class="st" id="st-names" role="status"></div>
+<h1 class="next">Fight words</h1>
+<p>The words that pop up in a fight. Left is how it is now, right is my idea. Damage and heal numbers stay.</p>
+<div id="words"></div>
+<label for="note-words">What should change on the words?</label>
+<textarea id="note-words" placeholder="Example: keep Counter!"></textarea>
+<div class="st" id="st-words" role="status"></div>
+</main>
+<script>/*BUNDLE*/</script>
+<script>
+const S = window.SoldiaTexts, $ = (id) => document.getElementById(id), cards = {}, TA = { names: $('note-names'), words: $('note-words') };
+const docs = { names: { pick: '', text: '' }, words: { text: '' } }, dirty = new Set(), timers = {};
+let db = null, clock = 0, last = 0, speed = 1, fontOk = false, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+function card(k, into, o) {
+  const a = el('article'), cv = el('canvas'), row = el('div', '', 'two');
+  cv.width = S.W * S.Z; cv.height = o.h * S.Z; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', o.title + ': ' + o.desc);
+  const bs = o.btns.map(([label, on, tap]) => { const b = el('button', label); b.onclick = tap; row.append(b); return [b, on]; });
+  if (o.sides) { const s = el('div', '', 'sides'); s.append(el('span', 'Now'), el('span', 'New')); a.append(s); }
+  a.append(cv, el('h3', o.title), el('p', o.desc), row); into.append(a); cards[k] = { ctx: cv.getContext('2d'), cv, bs, seen: true, draw: o.draw };
+}
+const set = (id, f, v) => { docs[id][f] = docs[id][f] === v ? '' : v; dirty.add(id); paint(); save(id); };
+for (const [k, o] of Object.entries(S.NAMES)) card('n-' + k, $('names'), { h: S.NAME_H, title: k === 'now' ? o.name : k + '. ' + o.name, desc: o.desc, draw: (c, t) => S.drawName(c, k, t), btns: [[k === 'now' ? 'Keep this' : 'Pick ' + k, () => docs.names.pick === k, () => set('names', 'pick', k)]] });
+for (const [g, G] of Object.entries(S.GROUPS)) {
+  const grid = el('div', '', 'grid'); $('words').append(el('h2', G.name, 'g'), el('p', G.desc), grid);
+  for (const [k, o] of Object.entries(S.WORDS)) if (o.group === g) card('w-' + k, grid, { h: S.WORD_H, title: o.word, desc: o.desc, sides: g !== 'keep', draw: (c, t) => S.drawWord(c, k, t), btns: [[g === 'keep' ? 'Keep' : 'Use new', () => docs.words[k] === 'yes', () => set('words', k, 'yes')], [g === 'keep' ? 'Change' : 'Keep old', () => docs.words[k] === 'no', () => set('words', k, 'no')]] });
+}
+function paint() {
+  for (const c of Object.values(cards)) for (const [b, on] of c.bs) b.setAttribute('aria-pressed', String(on()));
+  for (const id in TA) if (document.activeElement !== TA[id]) TA[id].value = docs[id].text || '';
+  $('play').textContent = playing ? 'Pause' : 'Play'; $('slow').setAttribute('aria-pressed', String(speed !== 1));
+}
+async function save(id) {
+  const st = $('st-' + id); if (!db) { st.textContent = 'Connecting, not saved yet'; return; }
+  const sent = JSON.stringify(docs[id]);
+  try { await db.collection('texts1').doc(id).set({ ...docs[id], updatedAt: new Date().toISOString() }); if (JSON.stringify(docs[id]) === sent) dirty.delete(id); st.textContent = 'Saved'; } catch (e) { st.textContent = 'Could not save. Tap again to retry.'; }
+}
+for (const id in TA) TA[id].oninput = () => { docs[id].text = TA[id].value; dirty.add(id); $('st-' + id).textContent = 'Typing...'; clearTimeout(timers[id]); timers[id] = setTimeout(() => save(id), 700); };
+$('play').onclick = () => { playing = !playing; paint(); };
+$('slow').onclick = () => { speed = speed === 1 ? 0.3 : 1; paint(); };
+const io = new IntersectionObserver((es) => { for (const e of es) for (const c of Object.values(cards)) if (c.cv === e.target) c.seen = e.isIntersecting; }, { rootMargin: '80px' });
+for (const c of Object.values(cards)) io.observe(c.cv);
+if (!playing) clock = S.STILL;
+function frame(now) {
+  if (playing) clock += Math.min(100, now - last) * speed;
+  last = now;
+  if (fontOk) for (const c of Object.values(cards)) if (c.seen || window.__all) c.draw(c.ctx, clock); // only what is on the screen
+  requestAnimationFrame(frame);
+}
+window.__at = (ms) => { window.__all = true; playing = false; clock = ms; };
+paint(); S.ready.catch(() => {}).then(() => { fontOk = true; }); requestAnimationFrame((n) => { last = n; frame(n); });
+(async () => {
+  try { db = window.claude ? await window.claude.use('db') : null; } catch (e) { db = null; }
+  if (!db) { for (const id in TA) $('st-' + id).textContent = 'This page is not connected, so nothing is saved. Tell me in the chat instead.'; return; }
+  db.collection('texts1').onSnapshot((snap) => { for (const d of snap.docs) if (docs[d.id] && !dirty.has(d.id)) { const { updatedAt, ...v } = d.data() || {}; docs[d.id] = { text: '', ...v }; } paint(); }, () => {});
+  for (const id of dirty) save(id);
+})();
+</script></body></html>

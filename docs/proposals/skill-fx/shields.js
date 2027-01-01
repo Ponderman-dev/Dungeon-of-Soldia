@@ -9,10 +9,10 @@ import { impactFx, IMPACT_MS } from '../../../src/systems/hitFx.js';
 import { LOOKS, LOOK_MS } from '../../../src/systems/heroLooks.js';
 
 export const Z = 3, W = 130, H = 104;
-const hex = (n) => '#' + n.toString(16).padStart(6, '0');
-const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const ph = (q, a, b) => clamp((q - a) / (b - a));
-const easeOut = (p) => 1 - (1 - p) * (1 - p);
+export const hex = (n) => '#' + n.toString(16).padStart(6, '0');
+export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+export const ph = (q, a, b) => clamp((q - a) / (b - a));
+export const easeOut = (p) => 1 - (1 - p) * (1 - p);
 const CAST = 400, LAND = CAST + 380, HITS = [2000, 2800, 3600], GAP = 90;
 export const LOOP = 5400, STILL = 2120; // STILL = the picture shown while paused: just after the first hit
 
@@ -34,12 +34,12 @@ export const ITEMS = {
   phoenix: { name: 'Phoenix Feather', desc: 'A pale gold line, with feathers floating up beside the hero. Hits do nothing until it ends.' },
 };
 
-function actor(def, fx, fy, faceLeft) {
+export function actor(def, fx, fy, faceLeft) {
   const parts = Object.values(def.parts).map((p) => { const px = artPixels(partArt(p)); return { px, left: p.x - Math.max(...px.map((r) => r.length)) / 2, top: p.y - px.length / 2 }; });
   return { def, fx, fy, faceLeft, parts, box: bodyBox(def.parts, def.height) };
 }
-const mix = (a, b, k) => { const ch = (s) => Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k); return (ch(16) << 16) | (ch(8) << 8) | ch(0); };
-function drawActor(ctx, a, tint, dx) {
+export const mix = (a, b, k) => { const ch = (s) => Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k); return (ch(16) << 16) | (ch(8) << 8) | ch(0); };
+export function drawActor(ctx, a, tint, dx) {
   for (const p of a.parts) p.px.forEach((row, y) => row.forEach((c, x) => {
     if (c === null) return;
     const gx = Math.round((a.faceLeft ? a.fx - p.left - x - 1 : a.fx + p.left + x) + dx), gy = Math.round(a.fy + p.top + y);
@@ -61,8 +61,8 @@ function edges(a) {
   }
   return (a.edge = out);
 }
-const body = (a) => ({ x: a.fx + (a.faceLeft ? -a.box.cx : a.box.cx), y: a.fy, top: a.fy + a.box.top, mid: a.fy + a.box.mid, bot: a.fy + a.box.bot, hw: a.box.hw, side: 1 });
-function paint(ctx, draws) {
+export const body = (a) => ({ x: a.fx + (a.faceLeft ? -a.box.cx : a.box.cx), y: a.fy, top: a.fy + a.box.top, mid: a.fy + a.box.mid, bot: a.fy + a.box.bot, hw: a.box.hw, side: 1 });
+export function paint(ctx, draws) {
   for (const [x, y, w, h, c, a] of draws) { ctx.globalAlpha = a ?? 1; ctx.fillStyle = hex(c); ctx.fillRect(Math.round(x) * Z - 1, Math.round(y) * Z, w * Z, h * Z); }
   ctx.globalAlpha = 1;
 }

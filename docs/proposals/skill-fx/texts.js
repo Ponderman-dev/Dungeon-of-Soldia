@@ -132,8 +132,8 @@ export function drawName(ctx, key, t0) {
 // ---- WORDS -----------------------------------------------------------------------------------------------------------
 // Round 1 answers: 'Use new' for every word marked done, 'Keep' for the keep words, then 'keep as word can make 15% smaller'.
 export const GROUPS = {
-  more: { name: 'New small pictures', desc: 'Each of these gets its own picture, and the word goes away.' },
-  bare: { name: 'Only the word goes', desc: 'The game already shows these well, so nothing new is drawn.' },
+  doom: { name: 'Doom lifted: pick one', desc: 'The hero is dark while the doom is on him. Each idea shows it leaving in its own way.' },
+  level: { name: 'Level up', desc: 'Now it says LV5 too.' },
 };
 const E = 600, LOOP = 2400; // when the thing happens, and the loop
 const GOLD = 0xffd24d, GREEN = 0x6dff8f;
@@ -159,23 +159,25 @@ export const WORDS = {
   invulnerable: { group: 'done', word: 'INVULNERABLE!', desc: 'The gold line with feathers, the one you picked for Phoenix Feather.', hero: 'knight', foe: 'goblin', who: 'hero' },
   split: { group: 'done', word: 'Split!', desc: 'The big one flashes white and bursts, and the small ones jump out of it.', hero: 'archer', foe: 'abyssSpawn', who: 'foe' },
   leech: { group: 'done', word: 'Leech!', desc: 'Red drops fly from your hero to the enemy that gets healed.', hero: 'archer', foe: 'soulLeech', third: 'goblin', who: 'foe' },
-  detonate: { group: 'more', word: 'Detonate x3!', desc: 'Each stack of poison, bleed or burn bursts, one after the other, and the count goes down.' },
-  levelUp: { group: 'more', word: 'LEVEL UP Lv5', desc: 'A gold arrow and the new level.' },
-  doomLifted: { group: 'more', word: 'Doom lifted!', desc: 'The purple doom mark over the hero cracks in two and falls.' },
-  hunt: { group: 'more', word: 'Hunt!', desc: 'A red eye opens over the hero the Deep Angler is after, so you see it before the bite and not after.' },
-  punish: { group: 'more', word: 'Punish!', desc: 'The Warden whips his chain around the enemy and pulls it tight.' },
-  timeWarp: { group: 'more', word: 'Time Warp!', desc: 'A small clock turns backwards when his other skill is ready again.' },
-  phoenixPage: { group: 'more', word: 'Phoenix Page!', desc: 'Wings of fire open behind the hero who was saved.' },
-  revived: { group: 'more', word: 'Revived!', desc: 'Embers pull together and the fighter stands up out of them.' },
-  hatched: { group: 'more', word: 'Hatched!', desc: 'The egg shakes, the shell flies apart, and the spiders jump out.' },
-  rise: { group: 'more', word: 'Rise!', desc: 'Green light runs from the Bone Acolyte to the floor, and the skeleton climbs out.' },
-  arc: { group: 'bare', word: 'Arc!', desc: 'You see the lightning jump to the next hero.' },
-  boom: { group: 'bare', word: 'Boom!', desc: 'The explosion says it already.' },
-  plate: { group: 'bare', word: 'Armor cracked! / Armor shattered!', desc: 'The ice armor breaks off the Frost Warden.' },
-  barrier: { group: 'bare', word: 'Barrier broken!', desc: 'The scales burst off the Skeleton Dragon.' },
-  titan: { group: 'bare', word: 'Titan!', desc: 'The hero grows, which is hard to miss.' },
-  roar: { group: 'bare', word: 'Roar!', desc: 'The red ring and the small shake stay.' },
-  fumble: { group: 'bare', word: 'Fumble!', desc: 'STUN! shows at the same moment, so this was a second word for the same thing.' },
+  detonate: { group: 'done', word: 'Detonate x3!', desc: 'Each stack of poison, bleed or burn bursts, one after the other, and the count goes down.' },
+  doomD1: { group: 'doom', pick: 'D1', word: 'D1. The ghost leaves', desc: 'A small purple ghost is pulled out of the hero. It flies up and fades away.' },
+  doomD2: { group: 'doom', pick: 'D2', word: 'D2. The dark drains away', desc: 'The purple slides down the hero into the floor, and his colours come back from the top.' },
+  doomD3: { group: 'doom', pick: 'D3', word: 'D3. The spell bursts', desc: 'The dark swirl around the hero stops, blinks white, and flies apart.' },
+  levelUp: { group: 'level', word: 'LEVEL UP Lv5', desc: 'A gold arrow and LV5.' },
+  hunt: { group: 'done', word: 'Hunt!', desc: 'A red eye opens over the hero the Deep Angler is after, so you see it before the bite and not after.' },
+  punish: { group: 'done', word: 'Punish!', desc: 'The Warden whips his chain around the enemy and pulls it tight.' },
+  timeWarp: { group: 'done', word: 'Time Warp!', desc: 'A small clock turns backwards when his other skill is ready again.' },
+  phoenixPage: { group: 'done', word: 'Phoenix Page!', desc: 'Wings of fire open behind the hero who was saved.' },
+  revived: { group: 'done', word: 'Revived!', desc: 'Embers pull together and the fighter stands up out of them.' },
+  hatched: { group: 'done', word: 'Hatched!', desc: 'The egg shakes, the shell flies apart, and the spiders jump out.' },
+  rise: { group: 'done', word: 'Rise!', desc: 'Green light runs from the Bone Acolyte to the floor, and the skeleton climbs out.' },
+  arc: { group: 'done', word: 'Arc!', desc: 'You see the lightning jump to the next hero.' },
+  boom: { group: 'done', word: 'Boom!', desc: 'The explosion says it already.' },
+  plate: { group: 'done', word: 'Armor cracked! / Armor shattered!', desc: 'The ice armor breaks off the Frost Warden.' },
+  barrier: { group: 'done', word: 'Barrier broken!', desc: 'The scales burst off the Skeleton Dragon.' },
+  titan: { group: 'done', word: 'Titan!', desc: 'The hero grows, which is hard to miss.' },
+  roar: { group: 'done', word: 'Roar!', desc: 'The red ring and the small shake stay.' },
+  fumble: { group: 'done', word: 'Fumble!', desc: 'STUN! shows at the same moment, so this was a second word for the same thing.' },
   status: { group: 'keep', word: 'FREEZE! STUN! FEAR! CHARM! SILENCE! ROOTED! WEBBED! NO HEAL! ON FIRE! INVULNERABLE!', desc: 'They tell you who cannot act, or what is going wrong.' },
   moments: { group: 'keep', word: 'Interrupted! Immune! DOOM!', desc: 'LEVEL UP is already much smaller than these, so it stays as it is.' },
   boss: { group: 'keep', word: 'Enraged! Exposed! Break the crystal!', desc: 'Boss words tell you what to do next.' },
@@ -285,6 +287,7 @@ function cue(ctx, id, isNew, t) {
 const MORE_ICONS = {
   arrow: { palette: ['0xb87818', '0xffd24d', '0xfff2b0'], rows: ['....0....', '...020...', '..02110..', '.0211110.', '021111110', '000111000', '..01110..', '..01110..', '..00000..'] },
   eye: { palette: ['0x8a1c24', '0xe8402f', '0xffb08a', '0x3c0a14'], rows: ['...00000...', '.001111100.', '01112321110', '11122322111', '01112321110', '.001111100.', '...00000...'] },
+  ghost: { palette: ['0x5a2c9c', '0x8a4dff', '0xd8b8ff', '0x3a1a6a'], rows: ['...000...', '.0011100.', '011222110', '012222210', '013323310', '013323310', '012222210', '.0123210.', '.0122110.', '..012210.', '...01110.', '....010..', '.....0...'] },
   clock: { palette: ['0x8a6a2c', '0xd8b060', '0xfff4d8', '0xe0cfa8'], rows: ['...000...', '.0011100.', '.0122210.', '012222310', '012222310', '012222310', '.0123310.', '.0011100.', '...000...'] },
 };
 const WING = ['.00.........', '0110........', '01221.......', '.0122100....', '.01223321000', '..0122333221', '.00112233332', '.01112223333', '..0011122333', '...011.12223', '...00.011223', '......01.112', '......0..011', '.........01.']; // one raised wing, its tip on the left, feathers under it
@@ -296,6 +299,24 @@ function climb(ctx, a, q, tint) { const u = body(a), H = u.bot - u.top + 2; ctx.
 const jabs = (s, w = 6) => Math.round(-w * Math.max(0, 1 - Math.abs(s) / 150));
 const words = (ctx, isNew, str, a, s, color, size = BIG, up = 22) => { if (!isNew) pop(ctx, str, body(a).x * Z, body(a).top * Z - up, s, color, size); };
 const hpBar = (ctx, a, hp, foe = a.faceLeft) => bar(ctx, a, foe ? '#d0473c' : '#4caf50', hp);
+// A doomed hero (dark tint, the game's swirl, the mark over the bar); at s = 0 the Herald falls and the doom goes.
+function doomGone(kind, ctx, isNew, s, t) {
+  const h = at3('sam' + kind, H1('samurai'), 32, false), u = body(h), fx = [], DARK = [0x4a2080, 0.5], P = [0x5a2c9c, 0x8a4dff, 0xd8b8ff];
+  const swirl = (k, a) => statusLook({ doom: { stacks: 1, age: 1e9 } }, h.box, t).draws.forEach(([x, y, w, hh, c, al]) => fx.push([u.x + (x - 0) * k, u.mid + (y + u.y - u.mid) * k, w, hh, s > 0 && s < 90 ? 0xffffff : c, (al ?? 1) * a]));
+  const doomed = s < 0; let tint = doomed ? DARK : null, cut = null;
+  if (doomed) swirl(1, 1);
+  if (!isNew) { drawActor(ctx, h, tint, 0); paint(ctx, fx); hpBar(ctx, h, 0.7); if (doomed) chip(ctx, h, statusIcons.doom, 1, 1e9); words(ctx, isNew, 'Doom lifted!', h, s, GOLD, 23); return; }
+  if (kind === 'D1' && !doomed) { tint = [DARK[0], 0.5 * (1 - ph(s, 0, 260))];
+    for (let i = 0; i < 10; i++) { const q = (s - i * 28) / 420; if (q > 0 && q < 1) fx.push([u.x + (rnd(i) - 0.5) * 12 * (1 - q) + Math.sin(q * 6 + i) * 1.5, u.bot - 4 - rnd(i + 5) * 8 - q * 22, q < 0.5 ? 2 : 1, 2, P[i % 3], 0.9 * (1 - q)]); } }
+  if (kind === 'D2' && !doomed) cut = u.top - 1 + (u.bot - u.top + 2) * ph(s, 40, 440);
+  if (kind === 'D3' && !doomed) { tint = s < 90 ? [0xffffff, 0.6] : null; if (s < 90) swirl(1, 1);
+    else for (let i = 0; i < 20; i++) { const a = ((i + rnd(i)) / 20) * Math.PI * 2, q = ph(s, 90, 430 + 160 * rnd(i + 7)), d = 9 + (9 + 9 * rnd(i + 3)) * easeOut(q); if (q < 1) { const c = Math.cos(a), v = Math.sin(a); for (let k = 0; k < 3; k++) fx.push([u.x + c * (d - k * 1.3), u.mid + v * (d - k * 1.3) * 0.9 + 5 * q * q, k ? 1 : 2, 1, P[(i + 2 - k) % 3], (1 - q) * (1 - k * 0.3)]); } } }
+  drawActor(ctx, h, tint, 0);
+  if (cut !== null && cut < u.bot) { ctx.save(); ctx.beginPath(); ctx.rect(0, Math.round(cut) * Z, W * Z, W * Z); ctx.clip(); drawActor(ctx, h, DARK, 0); ctx.restore(); for (let x = -u.hw; x <= u.hw; x++) fx.push([u.x + x, cut - 1 + Math.sin(x * 0.9 + s / 50), 1, rnd(x + 40) > 0.5 ? 3 : 2, P[1 + (x & 1)], 0.95]); }
+  if (kind === 'D2' && s > 300 && s < 1000) { const q = ph(s, 300, 1000), w = (u.hw + 5) * (q < 0.3 ? q / 0.3 : 1 - (q - 0.3) / 0.7); for (let y = -1; y <= 1; y++) { const ww = Math.round(w * (y ? 0.75 : 1)); if (ww > 0) fx.unshift([u.x - ww, u.bot + y, ww * 2, 1, P[y === 0 ? 1 : 0], 0.85]); } }
+  paint(ctx, fx); hpBar(ctx, h, 0.7); if (doomed) chip(ctx, h, statusIcons.doom, 1, 1e9);
+  if (kind === 'D1' && s > 40 && s < 850) { const q = ph(s, 40, 850), k = Z; art(ctx, MORE_ICONS.ghost, u.x * Z + Math.round(Math.sin(q * 9) * 4) * 3, u.mid * Z - 20 - 105 * easeOut(q), k, Math.min(1, s / 140) * (1 - ph(q, 0.6, 1))); }
+}
 const MORE = {
   detonate(ctx, isNew, s, t) {
     const h = at3('al', H1('alchemist'), 17, false), f = at3('go', enemies.goblin, 47, true), u = body(f), fx = [], G = [0x4a9a2a, 0x8fd84a, 0xe0ffa0];
@@ -311,15 +332,9 @@ const MORE = {
     if (isNew && s > 0) for (let i = 0; i < 7; i++) { const q = (s - i * 45) / 480; if (q > 0 && q < 1) fx.push([u.x - u.hw - 1 + (i * 5) % (u.hw * 2 + 3), u.bot - 3 - q * 20, 1, 3, i % 2 ? GOLD : 0xfff2b0, 0.85 * Math.sin(Math.PI * q)]); }
     drawActor(ctx, h, null, 0); paint(ctx, fx); hpBar(ctx, h, 1);
     if (!isNew) { pop(ctx, 'LEVEL UP', u.x * Z, u.top * Z - 32, s, GOLD, 10); pop(ctx, 'Lv5', u.x * Z, u.top * Z - 20, s, GOLD, 10); }
-    else if (s > 0 && s < 950) { const y = u.top * Z - 30 - 12 * easeOut(ph(s, 0, 220)), a = 1 - ph(s, 750, 950), n = flat('5', 30, GOLD, 1, 0, 'Narrow'); art(ctx, MORE_ICONS.arrow, u.x * Z - 12, y, s > 60 && s < 130 ? 4 : 3, a); put(ctx, n, u.x * Z + 15, y, a); }
+    else if (s > 0 && s < 950) { const y = u.top * Z - 30 - 12 * easeOut(ph(s, 0, 220)), a = 1 - ph(s, 750, 950), n = flat('LV5', 30, GOLD, 1, 0, 'Narrow'), full = 27 + 5 + n.width, x0 = u.x * Z - full / 2; art(ctx, MORE_ICONS.arrow, x0 + 13, y, s > 60 && s < 130 ? 4 : 3, a); put(ctx, n, x0 + 32 + n.width / 2, y + 1, a); }
   },
-  doomLifted(ctx, isNew, s, t) {
-    const h = at3('cl', H1('cleric'), 32, false), g = artPixels(statusIcons.doom), [x, y] = iconAt(h); drawActor(ctx, h, null, 0); hpBar(ctx, h, 0.8);
-    if (s < 0) chip(ctx, h, statusIcons.doom, 1, 1e9);
-    else if (isNew && s < 620) { const q = ph(s, 130, 620), w = g[0].length; // a crack first, then the halves part and drop
-      g.forEach((r, j) => r.forEach((c, i) => { if (c === null) return; const cut = w / 2 + (j % 2 ? 0.5 : -0.5), k = i < cut ? -1 : 1; ctx.globalAlpha = 1 - q * q; ctx.fillStyle = hex(s < 70 ? 0xffffff : mix(c, 0x8a8494, 0.7 * q)); ctx.fillRect(Math.round(x - w * 1.5 + i * 3 + k * (s < 70 ? 0 : 2 + 15 * q)), Math.round(y - g.length * 1.5 + j * 3 + 34 * q * q), 3, 3); })); ctx.globalAlpha = 1; }
-    words(ctx, isNew, 'Doom lifted!', h, s, GOLD, 23);
-  },
+  doomD1: (...a) => doomGone('D1', ...a), doomD2: (...a) => doomGone('D2', ...a), doomD3: (...a) => doomGone('D3', ...a),
   hunt(ctx, isNew, s, t) {
     const h = at3('ar', H1('archer'), 11, false), f = at3('an', foeDef('deepAngler'), 43, true), u = body(h), fx = [];
     if (s > 0 && s < 300) fx.push(...(impactFx('melee', s / 300, u, t, 1, null, true).draws || []));

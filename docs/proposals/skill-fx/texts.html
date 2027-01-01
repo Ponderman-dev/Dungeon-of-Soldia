@@ -29,19 +29,19 @@ h2.g { font-size: 24px; margin: 28px 0 0; }
 article h3 { font-size: 18px; line-height: 1.25; margin: 10px 0 2px; overflow-wrap: anywhere; }
 .two { margin-top: 10px; }
 </style></head><body><main>
-<h1>More words to pictures</h1>
-<p>Left is the game now. Right is the new idea. Tap Slow to see it better. (The longest words are drawn a little smaller here so they fit.)</p>
+<h1>The last two</h1>
+<p>Left is the game now. Right is the new idea. Tap Slow to see it better. You said yes to all the others.</p>
 <div class="bar"><button id="play">Pause</button><button id="slow" aria-pressed="false">Slow</button></div>
 <div id="words"></div>
 <label for="note-words">What should change?</label>
-<textarea id="note-words" placeholder="Example: make the clock bigger"></textarea>
+<textarea id="note-words" placeholder="Example: D1, but a bigger ghost"></textarea>
 <div class="st" id="st-words" role="status"></div>
 </main>
 <script>/*BUNDLE*/</script>
 <script>
 const S = window.SoldiaTexts, $ = (id) => document.getElementById(id), cards = {}, TA = { words: $('note-words') };
 const docs = { words: { text: '' } }, dirty = new Set(), timers = {};
-const DOC = { words: 'words5' }, FROM = { words5: 'words' };
+const DOC = { words: 'words6' }, FROM = { words6: 'words' };
 let db = null, clock = 0, last = 0, speed = 1, fontOk = false, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 function card(k, into, o) {
@@ -54,7 +54,7 @@ function card(k, into, o) {
 const set = (id, f, v) => { docs[id][f] = docs[id][f] === v ? '' : v; dirty.add(id); paint(); save(id); };
 for (const [g, G] of Object.entries(S.GROUPS)) {
   const grid = el('div', '', 'grid'); $('words').append(el('h2', G.name, 'g'), el('p', G.desc), grid);
-  for (const [k, o] of Object.entries(S.WORDS)) if (o.group === g) card('w-' + k, grid, { h: S.WORD_H, title: o.word, desc: o.desc, sides: true, draw: (c, t) => S.drawWord(c, k, t), btns: [[g === 'keep' ? '15% smaller' : 'Use new', () => docs.words[k] === 'yes', () => set('words', k, 'yes')], ['Keep old', () => docs.words[k] === 'no', () => set('words', k, 'no')]] });
+  for (const [k, o] of Object.entries(S.WORDS)) if (o.group === g) card('w-' + k, grid, { h: S.WORD_H, title: o.word, desc: o.desc, sides: true, draw: (c, t) => S.drawWord(c, k, t), btns: o.pick ? [['Pick ' + o.pick, () => docs.words.doom === o.pick, () => set('words', 'doom', o.pick)]] : [[g === 'keep' ? '15% smaller' : 'Use new', () => docs.words[k] === 'yes', () => set('words', k, 'yes')], ['Keep old', () => docs.words[k] === 'no', () => set('words', k, 'no')]] });
 }
 function paint() {
   for (const c of Object.values(cards)) for (const [b, on] of c.bs) b.setAttribute('aria-pressed', String(on()));

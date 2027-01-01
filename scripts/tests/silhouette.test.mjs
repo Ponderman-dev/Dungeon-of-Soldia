@@ -13,3 +13,4 @@ const left = hiddenCells({ ...me, dir: -1 }, [at(box(-5, 4, -20, -1), 115, 200)]
 ok('facing left: still the right half of the screen', left.length === 100 && left.every(([x]) => x >= 0));
 ok('a bigger fighter in front (a boss) covers more', hiddenCells(me, [at(box(-5, 4, -20, -1), 100, 200, { sx: 6, sy: 6 })]).length === 200);
 ok('a cell hidden by two fighters is drawn once', hiddenCells(me, [at(box(-5, 4, -20, -1), 100, 200), at(box(-5, 4, -20, -1), 100, 200)]).length === 200);
+ok('never over another hero who stands in front', hiddenCells(me, [at(box(-5, 4, -20, -1), 100, 200)], [at(box(-5, 4, -20, -1), 115, 200)]).every(([x]) => x < 0));

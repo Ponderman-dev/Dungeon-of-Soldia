@@ -166,8 +166,8 @@
     "defaultCastMs": 700
   },
   "popups": {
-    "_about": "How long a floating fight number or word stays before it is gone (ms; it rises and fades the whole time). normalMs = hits, damage over time, heals, words; skillMs = the big skill numbers. Were 800 / 1000 (user: they hang around too long and clutter the fight). size = how big they are drawn (1 = the interface font's full size; user: 85%). dimmest = how solid they are at the lowest DAMAGE TEXT level in Settings (1 = solid). groupMs = when several ENEMIES get the same status (FREEZE!) within this time, the word shows once, not over each of them; heroes and bosses always show their own.",
-    "size": 0.85,
+    "_about": "How long a floating fight number or word stays before it is gone (ms; it rises and fades the whole time). normalMs = hits, damage over time, heals, words; skillMs = the big skill numbers. Were 800 / 1000 (user: they hang around too long and clutter the fight). size = how big they are drawn (1 = the interface font's full size: 30px for big hits, 20px for the rest; the narrow font is crisp only at 10 / 20 / 30). dimmest = how solid they are at the lowest DAMAGE TEXT level in Settings (1 = solid). groupMs = when several ENEMIES get the same status (FREEZE!) within this time, the word shows once, not over each of them; heroes and bosses always show their own.",
+    "size": 1,
     "dimmest": 0.25,
     "normalMs": 650,
     "skillMs": 800,
@@ -257,11 +257,11 @@
       "defense_bash": { "stopPx": 24, "minPx": 22, "maxPx": 70, "inMs": 80, "holdMs": 90, "outMs": 240, "knockPx": 16, "knockMs": 90, "knockBackMs": 320, "shakeMs": 170, "shakeIntensity": 0.009 }
     },
     "name": {
-      "_about": "The skill NAME when a hero's skill goes off (user's pick B, 2026-10-18): once, in CAPITALS, over the hero at one fixed pixel size (never scaled), two words on two rows: SNAPS in and out (user: very fast, it must not linger), rising risePx each time. sizePx 16 is drawn at 20 (uiKit gridPx); 14 in the thin number font was too small to read (user). rowPx = one row's height, rowGapPx = pulls the two rows together. Colour = the hero's skill colour (heroColors), else defaultColor.",
+      "_about": "A hero's skill going off shows the skill's ICON over the hero, no name (user's pick C2, 2027-01-01): iconPx = screen px per icon pixel (the icon is 16x16), one bigger for the first popMs; SNAPS in and out, rising risePx each time. abovePx = the gap between the top of the head and the icon's lower edge. sizePx = the name, only for a skill without an icon. Colour (also of the caster's flash) = heroColors, else defaultColor.",
+      "iconPx": 3,
+      "popMs": 60,
       "sizePx": 16,
-      "rowPx": 22,
-      "rowGapPx": -4,
-      "abovePx": 32,
+      "abovePx": 22,
       "risePx": 9,
       "inMs": 50,
       "holdMs": 600,

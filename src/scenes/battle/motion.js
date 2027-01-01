@@ -11,7 +11,7 @@ import { projectileFx } from '../../systems/hitFx.js';
 import { castFx, shotFx, CAST_MS, SHOT_MS } from '../../systems/skillFx.js';
 import { M, FX, TUNE, DASH_BY_NAME, SKILL_FX_BY_NAME, LOOK_BY_NAME, charScale, DEPTH } from './shared.js';
 import { headHeight } from '../../systems/looks.js';
-import { twoRows } from '../../systems/fightText.js';
+import { skillIconKey, ICON_SIZE } from '../../entities/skillIconTexture.js';
 
 // A look's hit-stop holds the RULES still, and they deal its damage around the same frame: the stop starts two frames later,
 // so the number is always out before the freeze.
@@ -438,7 +438,7 @@ export const motionMethods = {
       const ring = this.add.circle(c.x, c.y, 10).setStrokeStyle(4, color).setDepth(DEPTH.popup - 1);
       this.tweens.add({ targets: ring, radius: FX.ringRadius, alpha: 0, duration: FX.ringMs, ease: 'Quad.easeOut', onComplete: () => ring.destroy() });
     }
-    this.skillName(caster, e.skill.name);
+    this.skillName(caster, { id: e.skillId, name: e.skill.name });
     // A skill that puts statuses on every enemy (Smoke Bomb) also shows a grey cloud on each of them.
     if (e.skill.applyEnemies && !own) for (const en of this.state.enemies) if (en.alive && this.views.get(en.uid)) this.puff(this.views.get(en.uid).ch.x, this.views.get(en.uid).ch.y, 0x9a9aa8, 6);
     if (attack && !(caster.unit.side === 'hero' && LOOK_BY_NAME[e.skill.name])) { // a v2 look shakes / freezes at its own hit (lookMoves)
@@ -447,19 +447,15 @@ export const motionMethods = {
     }
   },
 
-  // The skill's NAME (user's pick B): once, in capitals, over the hero at one fixed pixel size (never scaled). It slides
-  // up a little while it fades in, holds, then rises and fades (combat.json skillFx.name).
-  skillName(caster, name) {
-    const N = FX.name;
-    const hero = caster.unit.def && caster.unit.def.id;
-    const color = (caster.unit.side === 'hero' && N.heroColors[hero]) || N.defaultColor;
-    const text = twoRows(name.toUpperCase()), rows = text.split('\n'), rowH = N.rowPx;
-    // abovePx = the lowest row; a second row goes on top of it.
-    let y = Math.round(caster.ch.y + caster.ch.hopOffset - headHeight(caster.unit.def) * charScale(caster.unit.def) - N.abovePx - (rows.length - 1) * rowH / 2);
-    // Never on top of another skill name or the 'Floor cleared!' banner: it goes above them instead.
+  // The skill's ICON (user's pick C2): big, over the hero, no name. It pops in a step bigger, slides up a little while it
+  // fades in, holds, then rises and fades (combat.json skillFx.name). A skill without an icon shows its name instead.
+  skillName(caster, { id, name }) {
+    const N = FX.name, uid = caster.unit.uid;
+    const at = Math.round(caster.ch.y + caster.ch.hopOffset - headHeight(caster.unit.def) * charScale(caster.unit.def) - N.abovePx);
+    // Never on top of another skill's icon or the 'Floor cleared!' banner: it goes above them instead.
     this.nameLabels = (this.nameLabels || []).filter((o) => o.t.active);
-    // Cast again while the name still shows (an echo casts a skill twice): the SAME name bumps up and stays on, no second copy.
-    const same = this.nameLabels.find((o) => o.uid === caster.unit.uid && o.text === text);
+    // Cast again while it still shows (an echo casts a skill twice): the SAME icon bumps up and stays on, no second copy.
+    const same = this.nameLabels.find((o) => o.uid === uid && o.id === (id || name));
     if (same) {
       this.tweens.killTweensOf(same.t);
       same.t.setAlpha(1).setY(same.y);
@@ -467,21 +463,23 @@ export const motionMethods = {
       this.nameOut(same);
       return;
     }
+    const key = skillIconKey(this, id);
+    const t = key
+      ? this.add.image(0, 0, key).setScale(N.iconPx + 1)
+      : this.add.text(0, 0, name.toUpperCase(), { fontFamily: UI.font, fontSize: `${N.sizePx}px`, color: N.heroColors[caster.unit.def.id] || N.defaultColor, stroke: '#000000', strokeThickness: 4 });
+    const w = key ? ICON_SIZE * N.iconPx : t.width, h = key ? w : t.height;
+    const x = Math.round(Phaser.Math.Clamp(caster.ch.x, w / 2 + 6, GAME_WIDTH - w / 2 - 6)); // on the screen
+    let y = at - h / 2;
     const blocks = this.nameLabels.map((o) => o.box);
     if (this.banner.text) blocks.push(this.banner.getBounds());
-    const w = Math.max(...rows.map((r) => r.length)) * N.sizePx + 12, h = rows.length * rowH + 6, x0 = Phaser.Math.Clamp(caster.ch.x, w / 2 + 6, GAME_WIDTH - w / 2 - 6);
     for (let i = 0; i < 6; i++) {
-      const hit = blocks.find((b) => Math.abs(b.centerX - x0) < (b.width + w) / 2 && Math.abs(b.centerY - y) < (b.height + h) / 2);
+      const hit = blocks.find((b) => Math.abs(b.centerX - x) < (b.width + w) / 2 && Math.abs(b.centerY - y) < (b.height + h) / 2);
       if (!hit) break;
       y = Math.round(hit.y - h / 2 - 2);
     }
-    const t = this.add
-      .text(caster.ch.x, y + N.risePx, text, { fontFamily: UI.font, fontSize: `${N.sizePx}px`, color, stroke: '#000000', strokeThickness: 4, align: 'center', lineSpacing: N.rowGapPx })
-      .setOrigin(0.5)
-      .setDepth(DEPTH.popup + 1)
-      .setAlpha(0);
-    t.x = Math.round(Phaser.Math.Clamp(t.x, t.width / 2 + 6, GAME_WIDTH - t.width / 2 - 6)); // keep it on screen
-    const label = { t, y, text, uid: caster.unit.uid, box: new Phaser.Geom.Rectangle(t.x - t.width / 2, y - t.height / 2, t.width, t.height) };
+    t.setOrigin(0.5).setPosition(x, y + N.risePx).setDepth(DEPTH.popup + 1).setAlpha(0);
+    if (key) this.time.delayedCall(N.popMs, () => t.active && t.setScale(N.iconPx));
+    const label = { t, y, id: id || name, uid, box: new Phaser.Geom.Rectangle(x - w / 2, y - h / 2, w, h) };
     this.nameLabels.push(label);
     this.tweens.add({ targets: t, y, alpha: 1, duration: N.inMs, ease: 'Quad.easeOut' });
     this.nameOut(label);

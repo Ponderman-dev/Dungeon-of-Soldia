@@ -1,7 +1,7 @@
-// The fight's texts (systems/fightText.js): one status word per crowd, no TAUNT word, skill names on two rows.
+// The fight's texts (systems/fightText.js): one status word per crowd, no TAUNT word.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { showsStatusWord, twoRows } from '../../src/systems/fightText.js';
+import { showsStatusWord } from '../../src/systems/fightText.js';
 
 const json = (f) => JSON.parse(readFileSync(new URL(`../../src/data/${f}.json`, import.meta.url)));
 const ms = json('combat').popups.groupMs;
@@ -16,7 +16,4 @@ assert.equal(showsStatusWord(seen, hero, 'freeze', 0, ms), true, 'so does a hero
 assert.equal(showsStatusWord(seen, hero, 'freeze', 0, ms), true, 'and the next hero');
 assert.equal(showsStatusWord(seen, enemy, 'freeze', ms, ms), true, 'later it shows again');
 assert.equal(json('statuses').taunt.popup, false, 'taunt has no word: the "!", the icon and the line show it');
-assert.equal(twoRows('CHALLENGE'), 'CHALLENGE');
-assert.equal(twoRows('FLASK BARRAGE'), 'FLASK\nBARRAGE');
-assert.equal(twoRows('A LONG SKILL NAME'), 'A LONG\nSKILL NAME');
 console.log('fight text OK');

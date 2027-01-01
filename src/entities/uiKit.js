@@ -1,7 +1,7 @@
 // The shared interface look: dark panels with a gold frame and stepped corners (colours: config.js UI.goldTheme), a blinking
-// ▶ cursor and Ironslab text (the game's own pixel font; small text in Press Start 2P). Every screen draws its windows, buttons and text through these helpers.
+// ▶ cursor and Ironslab Narrow text (the game's own pixel font; small text in Press Start 2P). Every screen draws its windows, buttons and text through these helpers.
 import Phaser from 'phaser';
-import fontUrl from '../assets/fonts/ironslab.ttf?inline';
+import fontUrl from '../assets/fonts/ironslab-narrow.ttf?inline';
 import smallFontUrl from '../assets/fonts/soldia-small.woff2?inline'; // Press Start 2P made proportional (scripts/art/make-small-font.py)
 import { UI } from '../config.js';
 import * as sfx from '../audio/sfx.js';

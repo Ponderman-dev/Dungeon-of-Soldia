@@ -1,5 +1,6 @@
 // Part of BattleScene (mixed into its prototype at the bottom of ../BattleScene.js; `this` is the scene).
 // The fight HUD: hero slots and skill squares, health bars, status chips, cast bars, the pause / speed buttons, the boss bar (docs/systems/ui.md).
+import { barLook } from '../../systems/barLook.js';
 import { shownHp } from '../../systems/hitLanding.js';
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, CHAR_SCALE, SKILL_COLORS, UI } from '../../config.js';
@@ -295,14 +296,31 @@ export const hudMethods = {
   syncBar(view, baseY = view.ch.y + view.ch.hopOffset) {
     const y = baseY - headHeight(view.unit.def) * Math.abs(view.ch.scaleY) - 10;
     // The bar (and the Lv label left of it) stays on screen when the fighter stands at a side wall.
-    const left = BAR_WIDTH / 2 + (view.lvl ? view.lvl.width + 5 : 2);
+    const left = BAR_WIDTH / 2 + (view.lvl && !combatRules.bars.looks[combatRules.bars.use].hideLevel ? view.lvl.width + 5 : 2);
     const x = Phaser.Math.Clamp(view.ch.x, left, GAME_WIDTH - BAR_WIDTH / 2 - 2);
     view.bg.setPosition(x, y).setAlpha(view.ch.alpha);
     view.fill.setPosition(x - BAR_WIDTH / 2, y).setAlpha(view.ch.alpha);
     view.shieldFill.setPosition(x - BAR_WIDTH / 2, y - 5).setAlpha(view.ch.alpha);
     view.chipBox.setPosition(x, y - 18).setAlpha(view.ch.alpha);
     if (view.lvl) view.lvl.setPosition(x - BAR_WIDTH / 2 - 3, y).setAlpha(view.bg.alpha);
+    this.lookBar(view);
     this.blinkIcons(view);
+  },
+
+  // How loud this bar is (systems/barLook.js, combat.json `bars`): slim for enemies and minions, heroes' on top.
+  lookBar(view) {
+    const u = view.unit, hero = u.side === 'hero' && !u.minion, now = this.time.now, B = combatRules.bars;
+    const size = view.fill.width + view.shieldFill.width * 1000;
+    if (view.barSize !== undefined && view.barSize !== size) view.barAt = now;
+    view.barSize = size;
+    const L = barLook(B.looks[B.use], { hero, keep: !!u.elite || !!u.def.boss || this.state.focusUnit === u, hitAgo: view.barAt === undefined ? Infinity : now - view.barAt });
+    view.bg.scaleY = L.thin ? 5 / 7 : 1;
+    view.fill.scaleY = L.thin ? 3 / 5 : 1;
+    for (const part of [view.bg, view.fill, view.shieldFill]) {
+      part.alpha *= L.alpha;
+      if (hero) part.setDepth(DEPTH.heroBar + (L.top ? 0.01 : 0));
+    }
+    if (view.lvl) view.lvl.alpha *= L.level ? 1 : 0;
   },
 
   // Shows or hides a fighter's health bar (and item dots).

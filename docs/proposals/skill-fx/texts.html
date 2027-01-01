@@ -29,25 +29,28 @@ h2.g { font-size: 24px; margin: 28px 0 0; }
 article h3 { font-size: 18px; line-height: 1.25; margin: 10px 0 2px; overflow-wrap: anywhere; }
 .two { margin-top: 10px; }
 </style></head><body><main>
-<h1>A narrower font</h1>
-<p>The same fight and the same menu in each font. The small text under the item name has its own font and stays as it is.</p>
+<h1>Ironslab Narrow</h1>
+<p>Your narrow font in three styles with more character. Under each fight and menu you see every letter.</p>
 <div class="bar"><button id="play">Pause</button><button id="slow" aria-pressed="false">Slow</button></div>
 <div class="grid" id="names"></div>
 <label for="note-names">What should change on the font?</label>
-<textarea id="note-names" placeholder="Example: F1, but taller"></textarea>
+<textarea id="note-names" placeholder="Example: N2, but the S looks odd"></textarea>
 <div class="st" id="st-names" role="status"></div>
 <h1 class="next">Fight words</h1>
-<p>You answered all the others, so they are off this page. The big skill icon (C2) is picked too.</p>
+<p>The words you already answered are off this page.</p>
+<h2 class="g">Shorter words</h2>
+<p>The long word is on top, with three short ones under it. Tap the one you like.</p>
+<div class="grid" id="swaps"></div>
 <div id="words"></div>
 <label for="note-words">What should change on the words?</label>
-<textarea id="note-words" placeholder="Example: keep Counter!"></textarea>
+<textarea id="note-words" placeholder="Example: Stopped! but in red"></textarea>
 <div class="st" id="st-words" role="status"></div>
 </main>
 <script>/*BUNDLE*/</script>
 <script>
 const S = window.SoldiaTexts, $ = (id) => document.getElementById(id), cards = {}, TA = { names: $('note-names'), words: $('note-words') };
 const docs = { names: { pick: '', text: '' }, words: { text: '' } }, dirty = new Set(), timers = {};
-const DOC = { names: 'font1', words: 'words2' }, FROM = { font1: 'names', words2: 'words' };
+const DOC = { names: 'font2', words: 'words3' }, FROM = { font2: 'names', words3: 'words' };
 let db = null, clock = 0, last = 0, speed = 1, fontOk = false, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 function card(k, into, o) {
@@ -58,7 +61,8 @@ function card(k, into, o) {
   a.append(cv, el('h3', o.title), el('p', o.desc), row); into.append(a); cards[k] = { ctx: cv.getContext('2d'), cv, bs, seen: true, draw: o.draw };
 }
 const set = (id, f, v) => { docs[id][f] = docs[id][f] === v ? '' : v; dirty.add(id); paint(); save(id); };
-for (const [k, o] of Object.entries(S.FONTS)) card('n-' + k, $('names'), { h: S.FONT_H, title: k === 'now' ? o.name : k + '. ' + o.name, desc: o.desc, draw: (c, t) => S.drawFont(c, k, t), btns: [[k === 'now' ? 'Keep this' : 'Pick ' + k, () => docs.names.pick === k, () => set('names', 'pick', k)]] });
+for (const [k, o] of Object.entries(S.FONTS)) card('n-' + k, $('names'), { h: S.FONT_H, title: k === 'N' ? o.name : k + '. ' + o.name, desc: o.desc, draw: (c, t) => S.drawFont(c, k, t), btns: [[k === 'N' ? 'Keep this' : 'Pick ' + k, () => docs.names.pick === k, () => set('names', 'pick', k)]] });
+for (const [k, o] of Object.entries(S.SWAPS)) card('s-' + k, $('swaps'), { h: S.SWAP_H, title: o.word, desc: o.desc, draw: (c) => S.drawSwap(c, k), btns: o.to.map((w) => [w, () => docs.words[k] === w, () => set('words', k, w)]) });
 for (const [g, G] of Object.entries(S.GROUPS)) {
   const grid = el('div', '', 'grid'); $('words').append(el('h2', G.name, 'g'), el('p', G.desc), grid);
   for (const [k, o] of Object.entries(S.WORDS)) if (o.group === g) card('w-' + k, grid, { h: S.WORD_H, title: o.word, desc: o.desc, sides: true, draw: (c, t) => S.drawWord(c, k, t), btns: [[g === 'keep' ? '15% smaller' : 'Use new', () => docs.words[k] === 'yes', () => set('words', k, 'yes')], ['Keep old', () => docs.words[k] === 'no', () => set('words', k, 'no')]] });

@@ -5,10 +5,9 @@
 import fontUrl from '../../../src/assets/fonts/ironslab.ttf?inline';
 import smallUrl from '../../../src/assets/fonts/soldia-small.woff2?inline';
 import narrowUrl from './fonts/ironslab-narrow.ttf?inline'; // make-narrow-font.py
-import j10 from './fonts/jersey-10.woff2?inline'; // (Jersey and VT323: free fonts, SIL Open Font License, from @fontsource)
-import j15 from './fonts/jersey-15.woff2?inline';
-import j20 from './fonts/jersey-20.woff2?inline';
-import vt from './fonts/vt323.woff2?inline';
+import slabUrl from './fonts/ironslab-slab.ttf?inline';
+import slashUrl from './fonts/ironslab-slash.ttf?inline';
+import fangUrl from './fonts/ironslab-fang.ttf?inline';
 import heroes from '../../../src/data/heroes.json';
 import enemies from '../../../src/data/enemies.json';
 import statusIcons from '../../../src/data/statusIcons.json';
@@ -22,7 +21,7 @@ import { thornsFx } from '../../../src/systems/itemFx.js';
 import { actor, drawActor, body, paint, mix, hex, clamp, ph, easeOut } from './shields.js';
 
 export const Z = 3, W = 130, NAME_H = 118, WORD_H = 64, STILL = 700;
-export const ready = Promise.all(Object.entries({ Ironslab: fontUrl, SoldiaSmall: smallUrl, Narrow: narrowUrl, Jersey10: j10, Jersey15: j15, Jersey20: j20, VT323: vt }).map(async ([n, u]) => { const f = new FontFace(n, `url(${u})`); await f.load(); document.fonts.add(f); }));
+export const ready = Promise.all(Object.entries({ Ironslab: fontUrl, SoldiaSmall: smallUrl, Narrow: narrowUrl, Slab: slabUrl, Slash: slashUrl, Fang: fangUrl }).map(async ([n, u]) => { const f = new FontFace(n, `url(${u})`); await f.load(); document.fonts.add(f); }));
 const N = combat.skillFx.name, HC = N.heroColors;
 const num = (css) => parseInt(css.slice(1), 16);
 const H1 = (id) => heroes.find((h) => h.id === id);
@@ -219,12 +218,12 @@ function sides(ctx, fn) {
 
 // ---- FONTS (user: 'our font is very wide, maybe it's time for a new better font') ----------------------------------------
 // [family, px] per use: num = the big numbers, word = fight words (the 15% smaller size), stat = FREEZE! and small hits, menu = titles and buttons.
-export const FONT_H = 142;
+export const FONT_H = 184;
 export const FONTS = {
-  now: { name: 'Now: Ironslab', desc: 'Your own font. Most letters are 7 pixels wide.', num: ['Ironslab', 26], word: ['Ironslab', 22], stat: ['Ironslab', 14], menu: ['Ironslab', 20] },
-  F1: { name: 'Ironslab Narrow', desc: 'Your own font again. I redrew the letters 5 pixels wide, with the same height and thickness.', num: ['Narrow', 30], word: ['Narrow', 20], stat: ['Narrow', 15], menu: ['Narrow', 20] },
-  F2: { name: 'Jersey', desc: 'A tall, clean font, like the numbers on a sports shirt. Free to use.', num: ['Jersey20', 34], word: ['Jersey15', 27], stat: ['Jersey10', 18.667], menu: ['Jersey15', 27] },
-  F3: { name: 'VT323', desc: 'A thin font, like an old computer screen. Free to use.', num: ['VT323', 32], word: ['VT323', 32], stat: ['VT323', 16], menu: ['VT323', 32] },
+  N: { name: 'Narrow as you saw it', desc: 'The version you picked, so you can compare.', num: ['Narrow', 30], word: ['Narrow', 20], stat: ['Narrow', 15], menu: ['Narrow', 20] },
+  N1: { name: 'Slab', desc: 'Closest to your old font. The feet and little hooks are back on the letters.', num: ['Slab', 30], word: ['Slab', 20], stat: ['Slab', 15], menu: ['Slab', 20] },
+  N2: { name: 'Slash', desc: 'Round letters have two corners cut off, as if by one sword swing. The other two corners stay square.', num: ['Slash', 30], word: ['Slash', 20], stat: ['Slash', 15], menu: ['Slash', 20] },
+  N3: { name: 'Fang', desc: 'Legs end in points and round letters turn sharp, like runes cut in stone.', num: ['Fang', 30], word: ['Fang', 20], stat: ['Fang', 15], menu: ['Fang', 20] },
 };
 let crew = null;
 export function drawFont(ctx, key, t) {
@@ -233,7 +232,7 @@ export function drawFont(ctx, key, t) {
   const rise = (at, c, x, y) => { const q = ((t - at + 9600) % 2400) / 1100; if (q < 1) put(ctx, c, clamp(x, c.width / 2 + 2, W * Z - c.width / 2 - 2), y - 30 * (1 - (1 - q) * (1 - q)), 1 - q * q * q); };
   ctx.imageSmoothingEnabled = false; ground(ctx, W, fh); crew.forEach((a) => { drawActor(ctx, a, null, 0); bar(ctx, a, a.faceLeft ? '#d0473c' : '#4caf50', 0.8); });
   const n = Math.floor(t / 2400), pick = (l) => l[n % l.length], X = crew.map((a) => body(a).x * Z), T = crew.map((a) => body(a).top * Z - 24);
-  rise(0, txt(F.num, pick(['148', '1275', '96!']), 0xffc870), X[1], T[1]); rise(250, txt(F.word, pick(['Interrupted!', 'Perfect Cut!', 'Bloodthirst!']), 0xffd24d), X[0], T[0] - 24);
+  rise(0, txt(F.num, pick(['148', '1275', '96!']), 0xffc870), X[1], T[1]); rise(250, txt(F.word, pick(['Denied!', 'Flawless!', 'Frenzy!']), 0xffd24d), X[0], T[0] - 24);
   rise(1100, txt(F.stat, pick(['FREEZE!', 'SILENCE!', 'ROOTED!']), 0x9fe0ff), X[3], T[3]); rise(1300, txt(F.num, pick(['203', '87', '364']), 0xc8a8ff), X[1] + 6, T[1]); rise(900, txt(F.stat, '+24', GREEN), X[2], T[2]);
   // a piece of menu: the title, an item, a button (its small text stays as it is)
   const y0 = fh * Z, left = (c, x, y) => ctx.drawImage(c, x, Math.round(y - c.height / 2)); ctx.fillStyle = '#0c0a12'; ctx.fillRect(0, y0, W * Z, FONT_H * Z - y0);
@@ -241,4 +240,19 @@ export function drawFont(ctx, key, t) {
   ctx.fillStyle = '#2a2138'; ctx.fillRect(14, y0 + 50, W * Z - 28, 62); art(ctx, itemIcons.fire_heart, 46, y0 + 81, 2); left(txt(F.menu, 'Fire Heart', 0xffb060, 0), 78, y0 + 70);
   left(flat('20% health shield that burns attackers', 8, 0xd8d0e0, 0, 0, 'SoldiaSmall'), 78, y0 + 95);
   ctx.fillStyle = '#c8685a'; ctx.fillRect(14, y0 + 126, W * Z - 28, 42); put(ctx, txt(F.menu, 'TAKE IT TO THE DUNGEON', 0xffffff, 0), W * Z / 2, y0 + 148);
+  ['ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz', '0123456789 !?+%'].forEach((l, i) => left(txt(F.menu, l, 0xd8d0e0, 0), 14, y0 + 200 + i * 38));
+}
+
+// ---- SHORTER WORDS (user: 'is there any other word for words like interrupted? And perfect cut?') ------------------------
+export const SWAP_H = 30;
+export const SWAPS = {
+  interrupted: { word: 'Interrupted!', desc: 'A skill was stopped before it went off.', to: ['Denied!', 'Stopped!', 'Broken!'] },
+  perfectCut: { word: 'Perfect Cut!', desc: 'The Samurai\'s skill killed an enemy, so it comes back sooner.', to: ['Flawless!', 'Slain!', 'Clean!'] },
+  bloodthirst: { word: 'Bloodthirst!', desc: 'The Berserker is hurt and hits much harder.', to: ['Frenzy!', 'Blood!', 'Rage!'] },
+  convergence: { word: 'Convergence!', desc: 'The Mage fires all her elements at once.', to: ['Fusion!', 'All in!', 'Unite!'] },
+  invulnerable: { word: 'INVULNERABLE!', desc: 'Nothing can hurt this fighter for a moment.', to: ['SAFE!', 'IMMORTAL!', 'GUARDED!'] },
+};
+export function drawSwap(ctx, id) {
+  const S = SWAPS[id]; ctx.imageSmoothingEnabled = false; ground(ctx, W, SWAP_H);
+  put(ctx, flat(S.word, 22, 0x9a90a8), W * Z / 2, 24); S.to.forEach((w, i) => put(ctx, flat(w, 20, GOLD, 1, 0, 'Fang'), W * Z * (i * 2 + 1) / 6, 64));
 }

@@ -204,8 +204,8 @@ export const eventsMethods = {
         (this.iceBreaks = this.iceBreaks || []).push({ view: v, start: this.time.now }); // the ice breaks off
       }
       if (e.change === 'apply' && (e.status.type === 'stun' || e.status.type === 'freeze')) sfx.play(e.status.type);
-      if (e.change === 'apply' && e.status.type !== 'buff' && statusInfo[e.status.type].popup !== false
-        && showsStatusWord(this.statusWords = this.statusWords || {}, e.unit, e.status.type, this.time.now, combatRules.popups.groupMs)) {
+      if (e.change === 'apply' && e.status.type !== 'buff'
+        && showsStatusWord(this.statusWords = this.statusWords || {}, e.unit, e.status.type, this.time.now, combatRules.popups.groupMs, statusInfo[e.status.type])) {
         this.popText(v, statusInfo[e.status.type].label + '!', statusInfo[e.status.type].color);
       }
       if (e.status.type === 'buff') this.drawAllBars();

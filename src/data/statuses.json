@@ -127,6 +127,7 @@
     "popup": false
   },
   "silence": {
+    "popup": "heroes",
     "label": "SILENCE",
     "color": "#8a86a0",
     "textColor": "#ffffff",

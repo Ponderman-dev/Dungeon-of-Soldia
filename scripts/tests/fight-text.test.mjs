@@ -1,6 +1,7 @@
 // The fight's texts (systems/fightText.js): one status word per crowd, no TAUNT word.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import fs from 'node:fs';
 import { showsStatusWord } from '../../src/systems/fightText.js';
 
 const json = (f) => JSON.parse(readFileSync(new URL(`../../src/data/${f}.json`, import.meta.url)));
@@ -15,5 +16,9 @@ assert.equal(showsStatusWord(seen, boss, 'freeze', 0, ms), true, 'a boss always 
 assert.equal(showsStatusWord(seen, hero, 'freeze', 0, ms), true, 'so does a hero');
 assert.equal(showsStatusWord(seen, hero, 'freeze', 0, ms), true, 'and the next hero');
 assert.equal(showsStatusWord(seen, enemy, 'freeze', ms, ms), true, 'later it shows again');
+const silence = JSON.parse(fs.readFileSync(new URL('../../src/data/statuses.json', import.meta.url))).silence;
+const word = (unit) => showsStatusWord({}, unit, 'silence', 0, ms, silence);
+assert.deepEqual([hero, { ...hero, minion: {} }, enemy, boss].map(word), [true, false, false, false], 'SILENCE! only over the heroes');
+assert.equal(showsStatusWord({}, hero, 'x', 0, ms, { popup: false }), false, 'popup false = never a word');
 assert.equal(json('statuses').taunt.popup, false, 'taunt has no word: the "!", the icon and the line show it');
 console.log('fight text OK');
